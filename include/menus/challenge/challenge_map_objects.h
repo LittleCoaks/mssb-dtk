@@ -144,7 +144,7 @@ typedef struct ChallengeMapView {
     /* 0x40EE */ ChallengeMapNode nodes[CHALLENGE_MAP_NODE_COUNT];
     /* 0x42EC */ u8 _42EC[0x43BC - 0x42EC];
     /* 0x43BC */ s16 coins;
-    /* 0x43BE */ s16 shownCoins; // follows coins once the counter has run
+    /* 0x43BE */ s16 previousCoins; // coins before the last change; the counter on screen starts from it
     /* 0x43C0 */ u8 _43C0[0x441C - 0x43C0];
     /* 0x441C */ E(u8, CHALLENGE_CAPTAIN) captain;
     /* 0x441D */ u8 _441D;
@@ -156,7 +156,7 @@ typedef struct ChallengeMapView {
     /* 0x443A */ u8 _443A[0x4448 - 0x443A];
     /* 0x4448 */ s8 lastMoveDirection; // column of challengeMapNodeLinks
     /* 0x4449 */ u8 _4449[0x44F2 - 0x4449];
-    /* 0x44F2 */ u8 mapMode; // 1-3 pause the map objects, 4 while a cutscene runs
+    /* 0x44F2 */ u8 screenMode; // 1-3 pause the map objects, 4 while a cutscene runs
     /* 0x44F3 */ E(u8, BOOL) bowserJrContactDisabled;
     /* 0x44F4 */ u8 _44F4[0x4508 - 0x44F4];
 } ChallengeMapView; // size: 0x4508

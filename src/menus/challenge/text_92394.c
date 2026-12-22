@@ -68,7 +68,7 @@ void mapObjects_updateTask(void) {
     MapObject *obj;
     u8 *flagBase;
 
-    if (challengeState->mapMode == 1 || challengeState->mapMode == 2 || challengeState->mapMode == 3) {
+    if (challengeState->screenMode == 1 || challengeState->screenMode == 2 || challengeState->screenMode == 3) {
         return;
     }
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {

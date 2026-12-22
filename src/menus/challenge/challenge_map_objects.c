@@ -9,7 +9,6 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "stl/math.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/system/menu_work.h"
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x800bdd74.h"
 #include "main/model/stadium_lights.h"
@@ -18,6 +17,7 @@
 #include "menus/challenge/rep_08E8.h"
 #include "menus/challenge/text_92394.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_work.h"
 
 typedef void (*MapObjectDrawFn)(s32 idx);
 
@@ -42,8 +42,10 @@ extern HugeAnimStruct *hugeAnimStructPtr;
 extern MapObjectAnims *mapObjectAnimsPtr;
 
 extern DrawingSceneStruct *currentDrawingItem;
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 
+// Three accessors only match through this cast.
+#define MAP ((ChallengeMapView *)(u8 *)challengeState)
 #define ACTOR_ENTRIES (*(MenuActorEntry **)&hugeAnimStructPtr->actorEntries)
 
 f32 mapObjectDebugHeading;
@@ -59,29 +61,56 @@ static inline void setState(int idx, u8 state) {
     o->step = 0;
 }
 
+// Starts an animation from its first frame, looping it.
+static inline void startAnim(ActorObjectEntry *e, ANIMBank *anim, s16 sequence) {
+    e->anim = anim;
+    e->seqNum = sequence;
+    e->frame = 0.0f;
+    e->animPending = 1;
+    e->framePending = (anim != NULL);
+    e->speedPending = (anim != NULL);
+    e->blendTime = 0.0f;
+    e->speed = 1.0f;
+    e->speedPending = 1;
+    e->frame = 0.0f;
+    e->framePending = 1;
+    e->boneParam = 3;
+}
+
+// Freezes the animation on its first frame.
+static inline void stopAnim(int idx) {
+    ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
+    e->speed = 0.0f;
+    e->speedPending = 1;
+    e->frame = 0.0f;
+    e->framePending = 1;
+    e->boneParam = 2;
+    e->animPending = 0;
+}
+
 // .text:0x00091D74 size:0x620 mapped:0x806D0E08
 void mapObject_loopAnim_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
-    if (obj->index >= 1 && obj->index <= 7) {
+    if (obj->index >= MAP_OBJECT_AREA_FIRST && obj->index <= MAP_OBJECT_AREA_LAST) {
         mapObject_setAreaAnim(obj->index, 0);
-    } else if (obj->index == 8) {
+    } else if (obj->index == MAP_OBJECT_BARRIER) {
         mapObject_setBarrierAnim(obj->index, 0);
-    } else if (obj->index >= 10 && obj->index <= 15) {
+    } else if (obj->index >= MAP_OBJECT_MARKER_FIRST && obj->index <= MAP_OBJECT_MARKER_LAST) {
         mapObject_setMarkerAnim(obj->index, 0);
-    } else if (obj->index == 22) {
+    } else if (obj->index == MAP_OBJECT_22) {
         mapObject_setObject22Anim(obj->index, 0);
-    } else if (obj->index == 24) {
+    } else if (obj->index == MAP_OBJECT_24) {
         mapObject_setObject24Anim(obj->index, 0);
-    } else if (obj->index == 27) {
+    } else if (obj->index == MAP_OBJECT_27) {
         mapObject_setObject27Anim(obj->index, 0);
-    } else if (obj->index == 25) {
+    } else if (obj->index == MAP_OBJECT_WARP_A) {
         mapObject_setWarpAAnim(obj->index, 0);
-    } else if (obj->index == 26) {
+    } else if (obj->index == MAP_OBJECT_WARP_B) {
         mapObject_setWarpBAnim(obj->index, 0);
-    } else if (obj->index == 28) {
+    } else if (obj->index == MAP_OBJECT_COINS) {
         mapObject_setCoinsAnim(obj->index, 0);
     }
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -90,28 +119,16 @@ void mapObject_loopAnim_checkStop(MapObject *obj) {
     int idx = obj->index;
     ActorObjectEntry *e;
 
-    if (obj->stopAnim == 1) {
+    if (obj->stopAnim == MAP_OBJECT_ANIM_STOP_NOW) {
         if (mapObjectAnimsPtr != NULL) {
-            e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-            e->speed = 0.0f;
-            e->speedPending = 1;
-            e->frame = 0.0f;
-            e->framePending = 1;
-            e->boneParam = 2;
-            e->animPending = 0;
+            stopAnim(idx);
             obj->step = 2;
         }
-    } else if (obj->stopAnim == 2) {
+    } else if (obj->stopAnim == MAP_OBJECT_ANIM_STOP_AT_START) {
         e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
         if (scanBoneAttachmentData(e->actor) == 0.0f) {
             if (mapObjectAnimsPtr != NULL) {
-                e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-                e->speed = 0.0f;
-                e->speedPending = 1;
-                e->frame = 0.0f;
-                e->framePending = 1;
-                e->boneParam = 2;
-                e->animPending = 0;
+                stopAnim(idx);
                 obj->step = 2;
             }
         }
@@ -131,7 +148,7 @@ void mapObject_showB(MapObject *obj) {
 // .text:0x00091B80 size:0x88 mapped:0x806D0C14
 void mapObject_showB_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -174,7 +191,7 @@ void mapObject_playGroundAnim(MapObject *obj) {
 void mapObject_playGroundAnim_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
     mapObject_setGroundAnim(obj->index);
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -196,7 +213,7 @@ void mapObject_fadeInFixed(MapObject *obj) {
 // .text:0x000918F4 size:0x88 mapped:0x806D0988
 void mapObject_fadeInFixed_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 2);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_IN_FIXED);
     obj->step = 1;
 }
 
@@ -219,7 +236,7 @@ void mapObject_areaOpen(MapObject *obj) {
 void mapObject_areaOpen_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
     mapObject_setAreaAnim(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -232,7 +249,7 @@ void mapObject_areaOpen_wait(MapObject *obj) {
 void mapObject_areaOpen_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
     if (scanBoneAttachmentData(e->actor) == 0.0f) {
-        setState(obj->index, 2);
+        setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
 
@@ -252,7 +269,7 @@ void mapObject_warpAppear_start(MapObject *obj) {
     } else {
         mapObject_setWarpBAnim(obj->index, 1);
     }
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -265,7 +282,7 @@ void mapObject_warpAppear_wait(MapObject *obj) {
 void mapObject_warpAppear_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
     if (scanBoneAttachmentData(e->actor) == 0.0f) {
-        setState(obj->index, 2);
+        setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
 
@@ -285,7 +302,7 @@ void mapObject_warpUse_start(MapObject *obj) {
     } else {
         mapObject_setWarpBAnim(obj->index, 3);
     }
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -298,7 +315,7 @@ void mapObject_warpUse_wait(MapObject *obj) {
 void mapObject_warpUse_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
     if (scanBoneAttachmentData(e->actor) == 0.0f) {
-        setState(obj->index, 2);
+        setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
 
@@ -315,22 +332,22 @@ void mapObject_giveCoins_start(MapObject *obj) {
 
     fn_2_8AC84(obj->index, 1);
     mapObject_setCoinsAnim(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 0);
-    obj->isHopping = 1;
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
+    obj->isHopping = TRUE;
     obj->hopPhase = 0.07f;
     obj->pos.y = 0.0f;
     obj->rotationY = 0.0f;
     obj->rotationY = 0.0f;
     playMenuSound(0x40);
-    a = base->actors[0].pos.x - base->actors[1].pos.x;
-    b = base->actors[0].pos.z - base->actors[1].pos.z;
+    a = base->actors[MAP_ACTOR_PLAYER].pos.x - base->actors[MAP_ACTOR_BOWSER_JR].pos.x;
+    b = base->actors[MAP_ACTOR_PLAYER].pos.z - base->actors[MAP_ACTOR_BOWSER_JR].pos.z;
     obj->moveHeading = atan2(-a, -b);
     obj->step = 1;
 }
 
 // .text:0x00090EC4 size:0x194 mapped:0x806CFF58
 void mapObject_giveCoins_hop(MapObject *obj) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
     Mtx m;
     Vec v;
 
@@ -344,12 +361,12 @@ void mapObject_giveCoins_hop(MapObject *obj) {
     obj->pos.z -= v.z;
     if (obj->pos.y >= 0.0f) {
         challenge_addStatCounter(lbl_2_data_38BC);
-        if (challengeState->shownCoins < 999) {
-            DrawingSceneStruct *d = insertSceneTask(mapEvent_countCoinsUp, 2);
-            *((u8 *) d + 0x28) = 0;
-            item->state = 0;
+        if (challengeState->previousCoins < 999) {
+            ChallengeTask *child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsUp, 2);
+            child->phase = 0;
+            task->childResult = 0;
         } else {
-            *(s16 *) (menuWork + 0x197740) = 1;
+            menuWork->counterDone = TRUE;
         }
         obj->step = 2;
     }
@@ -357,7 +374,7 @@ void mapObject_giveCoins_hop(MapObject *obj) {
 
 // .text:0x00090E98 size:0x2C mapped:0x806CFF2C
 void mapObject_giveCoins_end(MapObject *obj) {
-    setState(obj->index, 0);
+    setState(obj->index, MAP_OBJECT_STATE_HIDE);
 }
 
 // .text:0x00090DE4 size:0xB4 mapped:0x806CFE78
@@ -370,7 +387,7 @@ void mapObject_updateHop(MapObject *obj, f32 limit) {
         if (v >= limit) {
             obj->hopPhase = 0.0f;
             v = 0.0f;
-            obj->isHopping = 0;
+            obj->isHopping = FALSE;
         }
         obj->pos.y = v;
     } else {
@@ -387,7 +404,7 @@ void mapObject_barrierBreak(MapObject *obj) {
 void mapObject_barrierBreak_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
     mapObject_setBarrierAnim(obj->index, 0);
-    obj->timerFrames = 0x1C;
+    obj->timerFrames = 28;
     obj->step = 1;
 }
 
@@ -397,15 +414,15 @@ void mapObject_barrierBreak_fade(MapObject *obj) {
         return;
     }
     obj->fadeStep = 0.06f;
-    obj->fadeStatus = 0;
-    mapObject_setDrawFn(obj->index, 3);
+    obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_OUT);
     obj->step = 2;
 }
 
 // .text:0x00090C14 size:0x38 mapped:0x806CFCA8
 void mapObject_barrierBreak_end(MapObject *obj) {
-    if (obj->fadeStatus == 1) {
-        setState(obj->index, 0);
+    if (obj->fadeStatus == MAP_OBJECT_FADE_FINISHED) {
+        setState(obj->index, MAP_OBJECT_STATE_HIDE);
     }
 }
 
@@ -423,7 +440,7 @@ void mapObject_markerAppear(MapObject *obj) {
 void mapObject_markerAppear_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
     mapObject_setMarkerAnim(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 0);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
 
@@ -436,7 +453,7 @@ void mapObject_markerAppear_wait(MapObject *obj) {
 void mapObject_markerAppear_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
     if (scanBoneAttachmentData(e->actor) == 0.0f) {
-        setState(obj->index, 2);
+        setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
 
@@ -449,9 +466,9 @@ void mapObject_fadeIn(MapObject *obj) {
 void mapObject_fadeIn_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 0);
     obj->fadeStep = 0.08f;
-    obj->fadeStatus = 0;
+    obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
     fn_2_8AC84(obj->index, 1);
-    mapObject_setDrawFn(obj->index, 4);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_IN);
     obj->step = 1;
 }
 
@@ -473,16 +490,16 @@ void mapObject_fadeOut(MapObject *obj) {
 // .text:0x00090888 size:0x74 mapped:0x806CF91C
 void mapObject_fadeOut_start(MapObject *obj) {
     obj->fadeStep = 0.8f;
-    mapObject_setDrawFn(obj->index, 5);
-    obj->fadeStatus = 0;
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_OUT_AND_WAIT);
+    obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
     obj->step = 1;
 }
 
 // .text:0x00090838 size:0x50 mapped:0x806CF8CC
 void mapObject_fadeOut_hide(MapObject *obj) {
-    if (obj->fadeStatus == 1) {
+    if (obj->fadeStatus == MAP_OBJECT_FADE_FINISHED) {
         fn_2_8AC84(obj->index, 0);
-        obj->fadeStatus = 2;
+        obj->fadeStatus = MAP_OBJECT_FADE_HIDDEN;
     }
     obj->step = 2;
 }
@@ -501,8 +518,8 @@ void mapObject_playAnimAndFadeOut(MapObject *obj) {
 void mapObject_playAnimAndFadeOut_start(MapObject *obj) {
     fn_2_8AC84(obj->index, 1);
     mapObject_setObject24Anim(obj->index, 2);
-    obj->timerFrames = 0x50;
-    obj->fadeStatus = 0;
+    obj->timerFrames = 80;
+    obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
     obj->step = 1;
 }
 
@@ -512,16 +529,16 @@ void mapObject_playAnimAndFadeOut_fade(MapObject *obj) {
         return;
     }
     obj->fadeStep = 0.02f;
-    mapObject_setDrawFn(obj->index, 5);
+    mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_OUT_AND_WAIT);
     obj->step = 2;
 }
 
 // .text:0x00090628 size:0x70 mapped:0x806CF6BC
 void mapObject_playAnimAndFadeOut_end(MapObject *obj) {
-    if (obj->fadeStatus == 1) {
+    if (obj->fadeStatus == MAP_OBJECT_FADE_FINISHED) {
         fn_2_8AC84(obj->index, 0);
-        obj->fadeStatus = 2;
-        setState(obj->index, 0);
+        obj->fadeStatus = MAP_OBJECT_FADE_HIDDEN;
+        setState(obj->index, MAP_OBJECT_STATE_HIDE);
     }
 }
 
@@ -546,7 +563,7 @@ void mapObjects_init(void) {
         o->_92 = i;
         i++;
         o->_94 = -1;
-        o->stopAnim = 0;
+        o->stopAnim = MAP_OBJECT_ANIM_KEEP;
         o->state = 0;
         o->step = 0;
         o->_AE = -1;
@@ -556,14 +573,14 @@ void mapObjects_init(void) {
         o->drawStep = 0;
         o->_B2 = 0xFF;
         o->_B4 = 0;
-    } while (i < 29);
+    } while (i < CHALLENGE_MAP_OBJECT_COUNT);
 }
 
 // .text:0x000904A8 size:0x90 mapped:0x806CF53C
 void mapObjects_reset(void) {
     MapObject *o;
     int i;
-    for (i = 0; i < 29; i++) {
+    for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
         o = &challengeState->objects[i];
         o->index = i;
         o->_7C = i;
@@ -573,7 +590,7 @@ void mapObjects_reset(void) {
         o->_AA = 0;
         o->_92 = i;
         o->_94 = -1;
-        o->stopAnim = 0;
+        o->stopAnim = MAP_OBJECT_ANIM_KEEP;
         o->state = 0;
         o->step = 0;
         o->_AE = -1;
@@ -589,7 +606,7 @@ void mapObjects_reset(void) {
 // .text:0x00090428 size:0x80 mapped:0x806CF4BC
 void mapObject_placeOnMap(int idx) {
     MapObject *o = &challengeState->objects[idx];
-    memcpy(o, &challengeMapObjectPlacements[idx], 0xC);
+    memcpy(&o->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
     o->speed = 0.0f;
     o->rotationY = challengeMapObjectPlacements[idx].unkC;
 }
@@ -597,7 +614,7 @@ void mapObject_placeOnMap(int idx) {
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
 void mapObject_placeCup(int idx) {
     MapObject *o = &challengeState->objects[idx];
-    memcpy(o, &lbl_2_data_369C[idx], 0xC);
+    memcpy(&o->pos, &lbl_2_data_369C[idx], sizeof(Vec));
     o->speed = 0.0f;
     o->rotationY = lbl_2_data_369C[idx].unkC;
 }
@@ -605,7 +622,7 @@ void mapObject_placeCup(int idx) {
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0
 void mapObject_placeAt(int idx, void *src, f32 f) {
     MapObject *o = &challengeState->objects[idx];
-    memcpy(o, src, 0xC);
+    memcpy(&o->pos, src, sizeof(Vec));
     o->rotationY = f;
     o->speed = 0.0f;
     o->rotationY = f;
@@ -613,7 +630,7 @@ void mapObject_placeAt(int idx, void *src, f32 f) {
 
 // .text:0x0009007C size:0x2C0 mapped:0x806CF110
 void mapObject_debugUpdate(void) {
-    int idx = *(s16 *) &menuWork[0x190000 + 0x72BE];
+    int idx = *(s16 *)&((u8 *)menuWork)[0x190000 + 0x72BE];
     mapObject_debugMoveWithStick(idx);
     mapObject_applySpeed(idx);
 }
@@ -624,21 +641,21 @@ void mapObject_debugMoveWithStick(int idx) {
     Vec pos;
     Vec diff;
 
-    memcpy(&pos, o, sizeof(Vec));
+    memcpy(&pos, &o->pos, sizeof(Vec));
     PSVECSubtract(&pos, &mapObjectDebugPrevPos, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
-    pos.x += g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].stickX / 768.0f;
-    pos.z += g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].stickY / 768.0f;
+    pos.x += g_PadInput[menuWork->activePort].stickX / 768.0f;
+    pos.z += g_PadInput[menuWork->activePort].stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
         mapObjectDebugHeading = atan2Safe(diff.z, diff.x);
     }
-    if (g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_L) {
+    if (g_PadInput[menuWork->activePort].rep & PAD_TRIGGER_L) {
         pos.y -= 0.05f;
-    } else if (g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_R) {
+    } else if (g_PadInput[menuWork->activePort].rep & PAD_TRIGGER_R) {
         pos.y += 0.05f;
     }
-    memcpy(&mapObjectDebugPrevPos, o, 0xC);
+    memcpy(&mapObjectDebugPrevPos, &o->pos, sizeof(Vec));
     o->pos.x = pos.x;
     o->pos.y = pos.y;
     o->pos.z = pos.z;
@@ -679,7 +696,7 @@ void mapObjects_updateModels(void) {
         if (ACTOR_ENTRIES != NULL) {
             entry = &ACTOR_ENTRIES[i];
             obj = &challengeState->objects[i];
-            memcpy(&entry->pos, obj, sizeof(Vec));
+            memcpy(&entry->pos, &obj->pos, sizeof(Vec));
             entry->rotation.y = obj->rotationY;
             entry->unk26 = obj->_AA;
         }
@@ -694,20 +711,9 @@ void mapObject_setGroundAnim(int idx) {
     if (mapObjectAnimsPtr == NULL) {
         return;
     }
-    anim = mapObjectAnimsPtr->byObject[0];
+    anim = mapObjectAnimsPtr->byObject[MAP_OBJECT_GROUND];
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = 0;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, 0);
 }
 
 // .text:0x0008FBF8 size:0x90 mapped:0x806CEC8C
@@ -719,18 +725,7 @@ void mapObject_setBarrierAnim(int idx, s16 sequence) {
     }
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
     anim = mapObjectAnimsPtr->byObject[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008FB68 size:0x90 mapped:0x806CEBFC
@@ -742,18 +737,7 @@ void mapObject_setAreaAnim(int idx, s16 sequence) {
     }
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
     anim = mapObjectAnimsPtr->byObject[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008FAE0 size:0x88 mapped:0x806CEB74
@@ -765,18 +749,7 @@ void mapObject_setMarkerAnim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->marker;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008FA58 size:0x88 mapped:0x806CEAEC
@@ -788,18 +761,7 @@ void mapObject_setObject22Anim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->object22;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F9D0 size:0x88 mapped:0x806CEA64
@@ -811,18 +773,7 @@ void mapObject_setObject24Anim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->object24;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F948 size:0x88 mapped:0x806CE9DC
@@ -834,18 +785,7 @@ void mapObject_setObject27Anim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->object27;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F8C0 size:0x88 mapped:0x806CE954
@@ -857,18 +797,7 @@ void mapObject_setWarpAAnim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->warpA;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F838 size:0x88 mapped:0x806CE8CC
@@ -880,18 +809,7 @@ void mapObject_setWarpBAnim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->warpB;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F7B0 size:0x88 mapped:0x806CE844
@@ -903,18 +821,7 @@ void mapObject_setCoinsAnim(int idx, s16 sequence) {
     }
     anim = mapObjectAnimsPtr->coins;
     e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    e->anim = anim;
-    e->seqNum = sequence;
-    e->frame = 0.0f;
-    e->animPending = 1;
-    e->framePending = (anim != NULL);
-    e->speedPending = (anim != NULL);
-    e->blendTime = 0.0f;
-    e->speed = 1.0f;
-    e->speedPending = 1;
-    e->frame = 0.0f;
-    e->framePending = 1;
-    e->boneParam = 3;
+    startAnim(e, anim, sequence);
 }
 
 // .text:0x0008F774 size:0x3C mapped:0x806CE808
@@ -925,17 +832,17 @@ void mapObject_getAnimTime(int idx) {
 
 // .text:0x0008F758 size:0x1C mapped:0x806CE7EC
 void mapObject_setAnimStop(int idx, u8 val) {
-    ((u8 *)challengeState)[idx * 0xBC + 0x2288] = val;
+    MAP->objects[idx].stopAnim = val;
 }
 
 // .text:0x0008F73C size:0x1C mapped:0x806CE7D0
 void fn_2_8F73C(int idx, u8 val) {
-    ((u8 *)challengeState)[idx * 0xBC + 0x2294] = val;
+    MAP->objects[idx]._B4 = val;
 }
 
 // .text:0x0008F720 size:0x1C mapped:0x806CE7B4
 int fn_2_8F720(int idx) {
-    return ((u8 *) challengeState)[idx * 0xBC + 0x2294];
+    return MAP->objects[idx]._B4;
 }
 
 static inline MenuActorEntry *getActorEntries(void) {
@@ -956,14 +863,14 @@ void mapObject_setDrawFn(s32 idx, s32 entryIdx) {
 void mapObject_drawOpaque(s32 idx) {
     GXColor c = inputParams[0].ambient;
     c.a = 0xFF;
-    adjustLightingParams(0, c);
+    adjustLightingParams(FALSE, c);
 }
 
 // .text:0x0008F640 size:0x48 mapped:0x806CE6D4
 void mapObject_drawBlended(s32 idx) {
     GXColor c = inputParams[0].ambient;
     c.a = 0xFF;
-    adjustLightingParams(1, c);
+    adjustLightingParams(TRUE, c);
 }
 
 // .text:0x0008F528 size:0x118 mapped:0x806CE5BC
@@ -977,14 +884,14 @@ void mapObject_drawFadeInFixed(s32 idx) {
         o->drawStep = 1;
     case 1:
         o->opacity += 0.02;
-        v = (int) (256.0f * o->opacity);
+        v = (int)(256.0f * o->opacity);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
         } else {
             color.a = 0xFF;
-            adjustLightingParams(0, color);
+            adjustLightingParams(FALSE, color);
             o->drawStep = 2;
         }
         break;
@@ -1004,25 +911,25 @@ void mapObject_drawFadeOut(s32 idx) {
         o->opacity = 1.0f;
         o->drawStep = 1;
         color.a = 0xFF;
-        adjustLightingParams(1, color);
+        adjustLightingParams(TRUE, color);
     case 1:
         o->drawStep = 2;
     case 2:
         o->opacity = o->opacity - o->fadeStep;
-        v = (int) (255.0f * o->opacity);
+        v = (int)(255.0f * o->opacity);
         if (v > 1) {
             color.a = v;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
         } else {
             color.a = 0;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
             o->drawStep = 3;
         }
         break;
     case 3:
         color.a = 0;
-        adjustLightingParams(1, color);
-        o->fadeStatus = 1;
+        adjustLightingParams(TRUE, color);
+        o->fadeStatus = MAP_OBJECT_FADE_FINISHED;
         o->opacity = 0.0f;
         break;
     }
@@ -1037,21 +944,21 @@ void mapObject_drawFadeIn(s32 idx) {
     case 0:
         fn_2_8AC84(o->index, 1);
         o->opacity = 0.0f;
-        v = (int) (256.0f * o->opacity);
+        v = (int)(256.0f * o->opacity);
         color.a = v;
-        adjustLightingParams(1, color);
+        adjustLightingParams(TRUE, color);
         o->drawStep = 1;
         break;
     case 1:
         o->opacity = o->opacity + o->fadeStep;
-        v = (int) (256.0f * o->opacity);
+        v = (int)(256.0f * o->opacity);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
         } else {
             color.a = 0xFF;
-            adjustLightingParams(0, color);
+            adjustLightingParams(FALSE, color);
             o->drawStep = 2;
         }
         break;
@@ -1071,30 +978,30 @@ void mapObject_drawFadeOutAndWait(s32 idx) {
         o->opacity = 1.0f;
         o->drawStep = 1;
         color.a = 0xFF;
-        adjustLightingParams(1, color);
+        adjustLightingParams(TRUE, color);
     case 1:
         o->opacity = o->opacity - o->fadeStep;
-        v = (int) (255.0f * o->opacity);
+        v = (int)(255.0f * o->opacity);
         if (v > 1) {
             color.a = v;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
         } else {
             color.a = 0;
-            adjustLightingParams(1, color);
+            adjustLightingParams(TRUE, color);
             o->drawStep = 2;
         }
         break;
     case 2:
         color.a = 0;
-        adjustLightingParams(1, color);
-        o->fadeStatus = 1;
+        adjustLightingParams(TRUE, color);
+        o->fadeStatus = MAP_OBJECT_FADE_FINISHED;
         o->opacity = 0.0f;
         o->drawStep = 3;
         break;
     case 3:
-        if (o->fadeStatus == 2) {
+        if (o->fadeStatus == MAP_OBJECT_FADE_HIDDEN) {
             color.a = 0xFF;
-            adjustLightingParams(0, color);
+            adjustLightingParams(FALSE, color);
             o->drawStep = 4;
         }
         break;
