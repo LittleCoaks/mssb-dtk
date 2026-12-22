@@ -290,32 +290,38 @@ u8 challengeStartingOpenAreas[6][9] = {
 
 /* The map starts out the same for every captain, except for nodes 40 and 41
  * when Bowser is the captain. */
-#define MAP_NODES(node40EventKind, node41_6) \
+#define NODE_CAPTAIN CHALLENGE_NODE_CAPTAIN
+#define NODE_EMPTY CHALLENGE_NODE_EMPTY
+#define NODE_TOY_FIELD CHALLENGE_NODE_TOY_FIELD
+#define NODE_SHOP CHALLENGE_NODE_SHOP
+#define NODE_WARP_7 CHALLENGE_NODE_WARP_7
+#define NODE_WARP_8 CHALLENGE_NODE_WARP_8
+#define MAP_NODES(node40Kind, node41IsBlocked) \
     { \
-        { 0, MARIO, 0, 0, MARIO, 0, NONE }, { 1, MARIO, 0, 2, NONE, 0, NONE }, { 2, MARIO, 0, 2, NONE, 0, NONE }, \
-        { 3, MARIO, 0, 2, NONE, 0, NONE }, { 4, MARIO, 0, 2, NONE, 0, NONE }, { 5, PEACH, 0, 2, NONE, 0, NONE }, \
-        { 6, PEACH, 0, 6, NONE, 0, NONE }, { 7, PEACH, 0, 2, NONE, 0, NONE }, { 8, PEACH, 0, 2, NONE, 0, NONE }, \
-        { 9, PEACH, 0, 2, NONE, 0, NONE }, { 10, PEACH, 0, 2, NONE, 0, NONE }, { 11, PEACH, 0, 0, PEACH, 0, NONE }, \
-        { 12, YOSHI, 0, 2, NONE, 0, NONE }, { 13, YOSHI, 0, 2, NONE, 0, NONE }, { 14, YOSHI, 0, 2, NONE, 0, NONE }, \
-        { 15, YOSHI, 0, 0, YOSHI, 0, NONE }, { 16, MARIO, 0, 2, NONE, 0, NONE }, { 17, MARIO, 0, 2, NONE, 0, NONE }, \
-        { 18, PEACH, 0, 2, NONE, 0, NONE }, { 19, PEACH, 0, 2, NONE, 0, NONE }, { 20, DK, 0, 2, NONE, 0, NONE }, \
-        { 21, DK, 0, 2, NONE, 0, NONE }, { 22, PEACH, 0, 2, NONE, 0, NONE }, { 23, PEACH, 0, 2, NONE, 0, NONE }, \
-        { 24, DK, 0, 2, NONE, 0, NONE }, { 25, DK, 0, 2, NONE, 0, NONE }, { 26, DK, 0, 0, DK, 0, NONE }, \
-        { 27, DK, 0, 2, NONE, 0, NONE }, { 28, DK, 0, 2, NONE, 0, NONE }, { 29, DK, 0, 2, NONE, 0, NONE }, \
-        { 30, WARIO, 0, 2, NONE, 0, NONE }, { 31, WARIO, 0, 2, NONE, 0, NONE }, { 32, WARIO, 0, 2, NONE, 0, NONE }, \
-        { 33, WARIO, 0, 2, NONE, 0, NONE }, { 34, WARIO, 0, 2, NONE, 0, NONE }, { 35, WARIO, 0, 2, NONE, 0, NONE }, \
-        { 36, WARIO, 0, 2, NONE, 0, NONE }, { 37, WARIO, 0, 0, WARIO, 0, NONE }, { 38, WARIO, 0, 2, NONE, 0, NONE }, \
-        { 39, WARIO, 0, 2, NONE, 0, NONE }, { 40, BOWSER, 0, node40EventKind, NONE, 0, NONE }, { 41, BOWSER, 0, 2, NONE, node41_6, NONE }, \
-        { 42, BOWSER, 0, 0, BOWSER, 0, NONE }, { 43, MARIO, 0, 2, NONE, 0, NONE }, { 44, YOSHI, 0, 2, NONE, 0, NONE }, \
-        { 45, DK, 0, 2, NONE, 0, NONE }, { 46, MARIO, 0, 2, NONE, 0, NONE }, { 47, DK, 0, 2, NONE, 0, NONE }, \
-        { 48, PEACH, 0, 7, NONE, 0, NONE }, { 49, PEACH, 0, 8, NONE, 0, NONE }, { 50, PEACH, 0, 4, NONE, 0, NONE } \
+        { 0, MARIO, 0, NODE_CAPTAIN, MARIO, 0, NONE }, { 1, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 2, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 3, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 4, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 5, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 6, PEACH, 0, NODE_SHOP, NONE, 0, NONE }, { 7, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 8, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 9, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 10, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 11, PEACH, 0, NODE_CAPTAIN, PEACH, 0, NONE }, \
+        { 12, YOSHI, 0, NODE_EMPTY, NONE, 0, NONE }, { 13, YOSHI, 0, NODE_EMPTY, NONE, 0, NONE }, { 14, YOSHI, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 15, YOSHI, 0, NODE_CAPTAIN, YOSHI, 0, NONE }, { 16, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 17, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 18, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 19, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 20, DK, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 21, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 22, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, { 23, PEACH, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 24, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 25, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 26, DK, 0, NODE_CAPTAIN, DK, 0, NONE }, \
+        { 27, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 28, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 29, DK, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 30, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 31, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 32, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 33, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 34, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 35, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 36, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 37, WARIO, 0, NODE_CAPTAIN, WARIO, 0, NONE }, { 38, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 39, WARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 40, BOWSER, 0, node40Kind, NONE, 0, NONE }, { 41, BOWSER, 0, NODE_EMPTY, NONE, node41IsBlocked, NONE }, \
+        { 42, BOWSER, 0, NODE_CAPTAIN, BOWSER, 0, NONE }, { 43, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 44, YOSHI, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 45, DK, 0, NODE_EMPTY, NONE, 0, NONE }, { 46, MARIO, 0, NODE_EMPTY, NONE, 0, NONE }, { 47, DK, 0, NODE_EMPTY, NONE, 0, NONE }, \
+        { 48, PEACH, 0, NODE_WARP_7, NONE, 0, NONE }, { 49, PEACH, 0, NODE_WARP_8, NONE, 0, NONE }, { 50, PEACH, 0, NODE_TOY_FIELD, NONE, 0, NONE } \
     }
 
 ChallengeMapNode challengeMapNodes[6][CHALLENGE_MAP_NODE_COUNT] = {
-    MAP_NODES(5, 1),
-    MAP_NODES(5, 1),
-    MAP_NODES(5, 1),
-    MAP_NODES(5, 1),
-    MAP_NODES(5, 1),
-    MAP_NODES(2, 0),
+    MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
+    MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
+    MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
+    MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
+    MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
+    MAP_NODES(CHALLENGE_NODE_EMPTY, FALSE),
 };

@@ -22,8 +22,6 @@
 #include "main/ui/File_0x800204cc.h"
 #include "menus/challenge/challenge_tables.h"
 
-#define ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
-
 // Task that draws one menu table. The small table's tasks use the second state.
 typedef struct MenuUITask {
     /* 0x00 */ u8 _00[0x14];
@@ -34,39 +32,6 @@ typedef struct MenuUITask {
     /* 0x1C */ u16 state;
     /* 0x1E */ u16 smallState;
 } MenuUITask;
-
-// Offsets from ChallengeWork + 0x190000 that the struct leaves unnamed.
-enum {
-    WORK_DEBUG_MAP_OBJECT = 0x72BE, // map object the debug menu turns
-    WORK_DEBUG_CURSOR = 0x76A0, // s32, debug menu row
-    WORK_DEBUG_SUB_CURSOR = 0x76A4, // s32, row of its submenu
-    WORK_PAUSE_CURSOR = 0x76D8,
-    WORK_WAIT_TIMER = 0x76F2, // frames left before the event starts loading
-    WORK_COINS_TARGET = 0x7734, // the coin counter counts up or down to this
-    WORK_COINS_SHOWN = 0x7736,
-    WORK_COINS_LAST_SHOWN = 0x773C,
-    WORK_DEBUG_COUNTING = 0x773E, // the counter started by the debug menu runs
-    WORK_RESULT_COINS_0 = 0x7766, // three lines and their total, 10000: line not shown
-    WORK_RESULT_COINS_1 = 0x7768,
-    WORK_RESULT_COINS_2 = 0x776A,
-    WORK_RESULT_COINS_TOTAL = 0x776C,
-    WORK_DEBUG_NODE_COUNT = 0x779A, // debug menu only, counts A presses
-    WORK_DEBUG_COINS_TO_ADD = 0x779C,
-    WORK_DEBUG_COINS_TO_TAKE = 0x779E,
-    WORK_PLAYER_ON_MAP = 0x782A, // u8 flags set when the map scene starts
-    WORK_BOWSERJR_ON_MAP = 0x782B,
-    WORK_7832 = 0x7832,
-    WORK_DEBUG_CAMERA_7845 = 0x7845,
-    WORK_DEBUG_CAMERA_MODE = 0x7846, // 0 preset, 1 moves the player, 2 moves a map object
-    WORK_DEBUG_CAMERA_FOLLOWS = 0x7847, // mode 1: the camera still updates
-    WORK_DEBUG_CAMERA_PRESET = 0x7849,
-    WORK_DEBUG_CAMERA_ON = 0x784A,
-    WORK_785C = 0x785C,
-};
-#define WORK_S8(off) (*(s8 *)&((u8 *)menuWork)[0x190000 + (off)])
-#define WORK_U8(off) (*(u8 *)&((u8 *)menuWork)[0x190000 + (off)])
-#define WORK_S16(off) (*(s16 *)&((u8 *)menuWork)[0x190000 + (off)])
-#define WORK_S32(off) (*(s32 *)&((u8 *)menuWork)[0x190000 + (off)])
 
 /* characters[idx].inGameMissionTracker, reached by byte offset (+0x9). */
 #define MISSION_TRACKER(idx) \
@@ -1448,14 +1413,16 @@ s16 messageAccentOpenFrames[6] = {
     25, 25, 54, 25, 25, 54,
 };
 
-u32 messageAccentCloseFrames[8] = {
-    0x1D001D, 0x3A001D, 0x1D003A, 0x14, 0x14, 0x14, 0x14, 0x14,
+s16 messageAccentCloseFrames[16] = {
+    29, 29, 58, 29, 29, 58,
+    0, 20, 0, 20, 0, 20, 0, 20, 0, 20,
 };
 
-u32 coinResultLineIcons[18] = {
-    1, 0x50009, 0xB0005, 1, 0x5000A, 0xB0005,
-    0x20004, 0xC000A, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
-    0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
+// [line][ChallengeResultKind]: frame of the label beside each coin amount; 12 is the empty label.
+s16 coinResultLineIcons[3][12] = {
+    { 0, 1, 5, 9, 11, 5, 0, 1, 5, 10, 11, 5 },
+    { 2, 4, 12, 10, 12, 12, 12, 12, 12, 12, 12, 12 },
+    { 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 },
 };
 
 UIRecordDescriptor challengeEndingUILayout[316] = {
@@ -2177,9 +2144,6 @@ extern void fn_2_467FC(void);
 extern void fn_2_42EB0(void);
 extern void fn_2_432EC(void);
 
-#define CHALLENGE_BYTE(offset) (((u8 *)challengeState)[offset])
-#define CHALLENGE_S8(offset) (((s8 *)challengeState)[offset])
-#define CHALLENGE_S16(offset) (*(s16 *)((u8 *)challengeState + (offset)))
 void fn_2_53F04(void *arg0);
 void fn_2_5400C(void);
 void fn_2_53CEC(void *arg0);
@@ -4269,7 +4233,7 @@ void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
     case MENU_ENTRY_SHOWING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xC8) {
             if (challengeState->castleOpenShown != 0) {
-                largeMenuTable->flags[MENU_FLAG_SHOW][48] = 1;
+                SHOW_GROUP(48) = 1;
             }
             entry->state = 4;
         }
@@ -7504,11 +7468,11 @@ void challengeBoard_setup(void) {
         fn_2_72054(0, 4);
     }
     mode = SCENE_MODE;
-    if (mode == 0) {
+    if (mode == CHALLENGE_SCENE_NEW) {
         fn_2_6ABFC(0, fn_2_4C3D8(challengeState->captain));
-    } else if (mode != 4) {
+    } else if (mode != CHALLENGE_SCENE_BOWSERJR) {
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-            (sel = challengeState->currentNode) == 0xB && mode == 3) {
+            (sel = challengeState->currentNode) == 0xB && mode == CHALLENGE_SCENE_MATCH) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
@@ -7555,6 +7519,7 @@ void challengeBoard_setup(void) {
         menuWork->_19782D[i] = 1;
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
             fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
+            // currentNode of the map actor, which the structs here do not cover
             *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = challengeMapOpponentNodes[i];
         }
         if (menuWork->_19782D[i] == 1) {
@@ -7652,7 +7617,6 @@ void fn_2_24724(void) {
     return;
 }
 
-#pragma dont_inline on
 // .text:0x000246E0 size:0x44 mapped:0x80663774
 void challengeBoard_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeBoard_uiTask, 2);
@@ -7675,7 +7639,6 @@ void challengeEndingOverlay_startUI(void) {
     smallMenuTable_addEntries(challengeEndingOverlayMenuEntries, 2);
 }
 
-#pragma dont_inline reset
 
 // .text:0x0002460C size:0x44 mapped:0x806636A0
 void challengeCredits_startUI(void) {
@@ -7702,11 +7665,11 @@ void challengeBoard_uiTask(void) {
         break;
     case 1:
         if ((s32)menuWork->_1978FB == 1) {
-            largeMenuTable->flags[MENU_FLAG_SHOW][64] = 1;
-            largeMenuTable->flags[MENU_FLAG_HIDE][64] = 0;
+            SHOW_GROUP(64) = 1;
+            HIDE_GROUP(64) = 0;
         } else {
-            largeMenuTable->flags[MENU_FLAG_HIDE][64] = 1;
-            largeMenuTable->flags[MENU_FLAG_SHOW][64] = 0;
+            HIDE_GROUP(64) = 1;
+            SHOW_GROUP(64) = 0;
         }
         break;
     }
@@ -7820,6 +7783,133 @@ void challengeMovie_uiTask(void) {
     }
 }
 
+// lbl_2_bss_1A823C->sceneState of challenge_boardMain. A WAIT_ state follows the task or script that
+// the state before it started. The jumps in the function run the next state in the same frame.
+enum {
+    BOARD_INIT = 0,
+    BOARD_LOAD = 1,
+    BOARD_WAIT_LOAD = 2,
+    BOARD_LOAD_STAR_MODEL = 3,
+    BOARD_WAIT_STAR_MODEL = 4,
+    BOARD_SETUP = 5,
+    BOARD_START_MUSIC = 7,
+    BOARD_FADE_IN = 11,
+    BOARD_WAIT_FADE_IN = 12,
+    BOARD_INTRO = 13,
+    BOARD_WAIT_INTRO = 14,
+    BOARD_INTRO_DONE = 15,
+    BOARD_SKIP_INTRO = 16,
+    BOARD_WAIT_SKIP_INTRO = 17,
+    BOARD_IDLE = 18,
+    BOARD_KEEP_WALKING = 19, // on from a walkThrough node
+    BOARD_WALKING = 20,
+    BOARD_MATCH_ASK = 21, // nothing here goes to it
+    BOARD_WAIT_MATCH_ASK = 22,
+    BOARD_MATCH = 23,
+    BOARD_WAIT_MATCH_ANSWER = 24,
+    BOARD_MATCH_SOUND = 25,
+    BOARD_MATCH_FADE_OUT = 26,
+    BOARD_GO_TO_MATCH = 27,
+    BOARD_WARP = 28,
+    BOARD_WAIT_WARP = 29,
+    BOARD_USE_SECRET_MAP = 30,
+    BOARD_WAIT_SECRET_MAP = 31,
+    BOARD_BOWSERJR_DELAY = 32,
+    BOARD_BOWSERJR = 33,
+    BOARD_WAIT_BOWSERJR = 34,
+    BOARD_BOWSERJR_SOUND = 35,
+    BOARD_BOWSERJR_FADE_OUT = 36,
+    BOARD_GO_TO_BOWSERJR = 37,
+    BOARD_MINIGAME_HOST = 38,
+    BOARD_WAIT_MINIGAME_ANSWER = 39,
+    BOARD_MINIGAME = 40,
+    BOARD_WAIT_MINIGAME = 41,
+    BOARD_MINIGAME_FADE_OUT = 42,
+    BOARD_MINIGAME_SOUND = 43,
+    BOARD_GO_TO_MINIGAME = 44,
+    BOARD_TOY_FIELD = 45,
+    BOARD_WAIT_TOY_FIELD_ANSWER = 46,
+    BOARD_SETUP_TOY_FIELD = 47,
+    BOARD_PLAY_TOY_FIELD_SOUND = 48,
+    BOARD_TOY_FIELD_SOUND = 49,
+    BOARD_TOY_FIELD_FADE_OUT = 50,
+    BOARD_GO_TO_TOY_FIELD = 51,
+    BOARD_MATCH_RESULT = 52,
+    BOARD_WAIT_MATCH_RESULT = 53,
+    BOARD_BOWSERJR_RESULT = 54,
+    BOARD_WAIT_BOWSERJR_RESULT = 55,
+    BOARD_MINIGAME_RESULT = 56,
+    BOARD_WAIT_MINIGAME_RESULT = 57,
+    BOARD_TOY_FIELD_RESULT = 58,
+    BOARD_WAIT_TOY_FIELD_RESULT = 59,
+    BOARD_LEAVE_AFTER_ENDING = 60,
+    BOARD_WAIT_ENDING_FADE_OUT = 61,
+    BOARD_UNLOAD_ENDING = 62,
+    BOARD_GO_TO_SAVE_AFTER_ENDING = 63,
+    BOARD_PAUSE_OPENING = 64,
+    BOARD_PAUSE = 65,
+    BOARD_PAUSE_PICKED = 66,
+    BOARD_PAUSE_CHOICE = 67,
+    BOARD_PAUSE_CLOSE = 68,
+    BOARD_PAUSE_CLOSING = 69,
+    BOARD_SAVE = 70,
+    BOARD_SAVE_ASK = 72, // only the unused state 71 goes to it
+    BOARD_WAIT_SAVE_ANSWER = 73,
+    BOARD_QUIT_NO_CARD = 74,
+    BOARD_QUIT_NO_CARD_CLOSING = 75,
+    BOARD_QUIT_NO_CARD_ASK = 76,
+    BOARD_WAIT_QUIT_NO_CARD_ANSWER = 77,
+    BOARD_QUIT = 78,
+    BOARD_QUIT_CLOSING = 79,
+    BOARD_QUIT_ASK_SAVE = 80,
+    BOARD_WAIT_QUIT_SAVE_ANSWER = 81,
+    BOARD_QUIT_ASK_NO_SAVE = 82,
+    BOARD_WAIT_QUIT_NO_SAVE_ANSWER = 83,
+    BOARD_GROWTH = 86,
+    BOARD_GROWTH_PAUSE_CLOSING = 87,
+    BOARD_GROWTH_START = 88,
+    BOARD_WAIT_GROWTH = 89,
+    BOARD_SCRIPT_18 = 90, // R trigger
+    BOARD_WAIT_SCRIPT_18 = 91,
+    BOARD_SCRIPT_45_46 = 92, // nothing here goes to it; stage picks the script
+    BOARD_WAIT_SCRIPT_45_46 = 93,
+    BOARD_SCRIPT_47 = 94, // after script 45, once eventTimer is set
+    BOARD_WAIT_SCRIPT_47 = 95,
+    BOARD_SHOP = 96,
+    BOARD_WAIT_SHOP_CHOICE = 97,
+    BOARD_SHOP_LIST = 99,
+    BOARD_WAIT_SHOP_LIST = 100,
+    BOARD_ENDING = 101,
+    BOARD_WAIT_ENDING_FADE_IN = 102,
+    BOARD_ENDING_TEAM = 103,
+    BOARD_WAIT_ENDING_TEAM = 104,
+    BOARD_ENDING_TEAM_DELAY = 105,
+    BOARD_ENDING_GROWTH = 106,
+    BOARD_WAIT_ENDING_GROWTH = 107,
+    BOARD_FIRST_CLEAR_NOTICE = 108,
+    BOARD_WAIT_FIRST_CLEAR_NOTICE = 109,
+    BOARD_HARDEST_CLEAR_NOTICE = 110,
+    BOARD_WAIT_HARDEST_CLEAR_NOTICE = 111,
+    BOARD_DIFFICULTY_UNLOCKED = 112,
+    BOARD_WAIT_DIFFICULTY_UNLOCKED = 113,
+    BOARD_CAPTAIN_UNLOCKED = 114,
+    BOARD_WAIT_CAPTAIN_UNLOCKED = 115,
+    BOARD_NEW_SUPERSTARS = 116,
+    BOARD_WAIT_NEW_SUPERSTARS = 117,
+    BOARD_ENDING_DONE = 118,
+    BOARD_SAVE_ENDING = 119,
+    BOARD_WAIT_SAVE_ENDING = 120,
+    BOARD_SAVE_ENDING_DELAY = 121,
+    BOARD_SAVE_FADE_OUT = 122,
+    BOARD_GO_TO_SAVE = 123,
+    BOARD_SAVE_AND_QUIT_FADE_OUT = 124,
+    BOARD_GO_TO_SAVE_AND_QUIT = 125,
+    BOARD_QUIT_FADE_OUT = 126,
+    BOARD_GO_TO_MAIN_MENU = 127,
+    BOARD_DEBUG_MENU = 130, // nothing here goes to it
+    BOARD_WAIT_DEBUG_MENU = 131,
+};
+
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
 #define SCENE_STATE (lbl_2_bss_1A823C->sceneState)
 // Starts a task and waits for it: childResult becomes 1 when the task ends.
@@ -7854,9 +7944,9 @@ void challenge_boardMain(void) {
 
     menuWork->_1978FB = 0;
     switch (SCENE_STATE) {
-    case 0:
+    case BOARD_INIT:
         if (challengeState->isEndingScene == 0) {
-            SCENE_STATE = 1;
+            SCENE_STATE = BOARD_LOAD;
             break;
         }
         menuMessage_init(TEXT_BANK_CHALLENGE);
@@ -7866,46 +7956,46 @@ void challenge_boardMain(void) {
         challengeEnding_startUI();
         challengeEndingOverlay_startUI();
         menuWork->_197864 = 1;
-        SCENE_STATE = 0x65;
+        SCENE_STATE = BOARD_ENDING;
         break;
-    case 1: {
+    case BOARD_LOAD: {
         ChallengeTask *child;
         menuWork->actorCount = 7;
         child = (ChallengeTask *)insertSceneTask(fn_2_1B314, 2);
         child->phase = 0;
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         item->childResult = 0;
-        SCENE_STATE = 2;
+        SCENE_STATE = BOARD_WAIT_LOAD;
         break;
     }
-    case 2:
+    case BOARD_WAIT_LOAD:
         if (item->childResult == 1) {
-            SCENE_STATE = 3;
+            SCENE_STATE = BOARD_LOAD_STAR_MODEL;
         }
         break;
-    case 3:
+    case BOARD_LOAD_STAR_MODEL:
         START_CHILD(challenge_loadTeamStarModelTask)
-        SCENE_STATE = 4;
+        SCENE_STATE = BOARD_WAIT_STAR_MODEL;
         break;
-    case 4:
+    case BOARD_WAIT_STAR_MODEL:
         if (item->childResult == 1) {
-            SCENE_STATE = 5;
+            SCENE_STATE = BOARD_SETUP;
         }
         break;
-    case 5:
+    case BOARD_SETUP:
         menuMessage_init(TEXT_BANK_CHALLENGE);
         largeMenuTable->closeRequested = 0;
         smallMenuTable->closeRequested = 0;
         menuTables_reset();
         challengeBoard_startUI();
         challengeBoard_setup();
-        SCENE_STATE = 7;
+        SCENE_STATE = BOARD_START_MUSIC;
         break;
-    case 7:
+    case BOARD_START_MUSIC:
         playStream(0xA);
-        SCENE_STATE = 0xB;
+        SCENE_STATE = BOARD_FADE_IN;
         break;
-    case 11:
+    case BOARD_FADE_IN:
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         switch (SCENE_MODE) {
         case CHALLENGE_SCENE_NEW:
@@ -7944,84 +8034,84 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         }
-        largeMenuTable->flags[MENU_FLAG_SHOW][1] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][13] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][15] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][16] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][17] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][44] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][45] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][46] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][21] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][25] = 1;
-        largeMenuTable->flags[MENU_FLAG_SHOW][64] = 1;
-        SCENE_STATE = 0xC;
+        SHOW_GROUP(1) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_PORTRAIT) = 1;
+        SHOW_GROUP(15) = 1;
+        SHOW_GROUP(16) = 1;
+        SHOW_GROUP(17) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_44) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_COINS) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 1;
+        SHOW_GROUP(21) = 1;
+        SHOW_GROUP(25) = 1;
+        SHOW_GROUP(64) = 1;
+        SCENE_STATE = BOARD_WAIT_FADE_IN;
         break;
-    case 12:
+    case BOARD_WAIT_FADE_IN:
         if (lbl_8037169C.done != 0) {
             switch (SCENE_MODE) {
             case CHALLENGE_SCENE_NEW:
                 if (challengeState->introShown == 0) {
                     challengeState->introShown = 1;
-                    SCENE_STATE = 0xD;
+                    SCENE_STATE = BOARD_INTRO;
                 } else {
-                    SCENE_STATE = 0x12;
+                    SCENE_STATE = BOARD_IDLE;
                 }
                 break;
             case 1:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             case 2:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             case CHALLENGE_SCENE_MATCH:
                 fn_2_4358C();
                 fn_2_42BE8();
                 fn_2_432EC();
-                SCENE_STATE = 0x34;
+                SCENE_STATE = BOARD_MATCH_RESULT;
                 break;
             case CHALLENGE_SCENE_BOWSERJR:
                 fn_2_4B1AC();
                 fn_2_4358C();
                 fn_2_42BE8();
                 fn_2_432EC();
-                SCENE_STATE = 0x36;
+                SCENE_STATE = BOARD_BOWSERJR_RESULT;
                 break;
             case CHALLENGE_SCENE_MINIGAME:
                 challenge_applyOpponentMinigameResult();
                 fn_2_4358C();
-                SCENE_STATE = 0x38;
+                SCENE_STATE = BOARD_MINIGAME_RESULT;
                 fn_2_42BE8();
                 fn_2_432EC();
                 break;
             case CHALLENGE_SCENE_TOY_FIELD:
                 challenge_applyToyFieldResult();
                 fn_2_4358C();
-                SCENE_STATE = 0x3A;
+                SCENE_STATE = BOARD_TOY_FIELD_RESULT;
                 fn_2_42BE8();
                 fn_2_432EC();
                 break;
             case 7:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             case 8:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             }
         }
         break;
-    case 13:
-        challengeScript_load(0x33);
+    case BOARD_INTRO:
+        challengeScript_load(51);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0xE;
+        SCENE_STATE = BOARD_WAIT_INTRO;
         break;
-    case 14:
+    case BOARD_WAIT_INTRO:
         if (item->childResult == 1) {
             if (menuWork->skipEvent == 1) {
                 menuWork->skipEvent = 0;
-                SCENE_STATE = 0x10;
+                SCENE_STATE = BOARD_SKIP_INTRO;
             } else {
-                SCENE_STATE = 0xF;
+                SCENE_STATE = BOARD_INTRO_DONE;
             }
         } else {
             if (PAD.trg & INPUT_BUTTON_START) {
@@ -8031,34 +8121,34 @@ void challenge_boardMain(void) {
             }
         }
         break;
-    case 15:
-        SCENE_STATE = 0x12;
+    case BOARD_INTRO_DONE:
+        SCENE_STATE = BOARD_IDLE;
         break;
-    case 16:
-        largeMenuTable->flags[MENU_FLAG_HIDE][14] = 1;
-        largeMenuTable->flags[MENU_FLAG_HIDE][61] = 1;
-        largeMenuTable->flags[MENU_FLAG_HIDE][62] = 1;
+    case BOARD_SKIP_INTRO:
+        HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
+        HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
+        HIDE_GROUP(MAP_GROUP_WINDOW_1_TEXT) = 1;
         START_CHILD(fn_2_38538)
-        SCENE_STATE = 0x11;
+        SCENE_STATE = BOARD_WAIT_SKIP_INTRO;
         break;
-    case 17:
+    case BOARD_WAIT_SKIP_INTRO:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 18:
-    state18: {
+    case BOARD_IDLE:
+    idle: {
         int input;
         int sel;
         challengeState->eventActive = 0;
         if ((s32)menuWork->secretMapBought == 1) {
             fn_2_1C490();
             menuWork->secretMapBought = 0;
-            SCENE_STATE = 0x1E;
+            SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
         if (fn_2_686B0(0) == 1) {
-            SCENE_STATE = 0x20;
+            SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
         input = challengeMap_getHeldDirection();
@@ -8071,7 +8161,7 @@ void challenge_boardMain(void) {
             challengeState->secretMapUsed == 1) {
             challengeState->targetNode = sel;
             fn_2_1C490();
-            SCENE_STATE = 0x1C;
+            SCENE_STATE = BOARD_WARP;
         } else if (sel != -1 && challengeState->mapNodes[sel].state != 1 && challengeState->mapNodes[sel].isBlocked == 0 &&
                    challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_7 && challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_8) {
             challengeState->targetNode = sel;
@@ -8080,7 +8170,7 @@ void challenge_boardMain(void) {
             menuWork->_19783D = 0;
             fn_2_72054(0, 2);
             fn_2_1C490();
-            SCENE_STATE = 0x14;
+            SCENE_STATE = BOARD_WALKING;
             break;
         } else {
             u16 held = PAD.hold;
@@ -8096,7 +8186,7 @@ void challenge_boardMain(void) {
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
                 challengeState->finalBowserMatch = 0;
                 challengeState->eventActive = 1;
-                SCENE_STATE = 0x17;
+                SCENE_STATE = BOARD_MATCH;
                 break;
             }
             if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
@@ -8104,7 +8194,7 @@ void challenge_boardMain(void) {
                 challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->stage >= 5) {
                 challengeState->finalBowserMatch = 1;
                 challengeState->eventActive = 1;
-                SCENE_STATE = 0x17;
+                SCENE_STATE = BOARD_MATCH;
                 break;
             }
             if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
@@ -8117,11 +8207,11 @@ void challenge_boardMain(void) {
                 CURRENT_NODE.captain != challengeState->captain) {
                 challengeState->finalBowserMatch = 0;
                 challengeState->eventActive = 1;
-                SCENE_STATE = 0x2D;
+                SCENE_STATE = BOARD_TOY_FIELD;
                 break;
             }
             if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
-                SCENE_STATE = 0x60;
+                SCENE_STATE = BOARD_SHOP;
                 challengeState->eventActive = 1;
                 break;
             }
@@ -8131,8 +8221,8 @@ void challenge_boardMain(void) {
             fn_2_68654(0, 1);
             fn_2_68638(0, level);
             challengeState->eventActive = 1;
-            SCENE_STATE = 0x26;
-            goto state38;
+            SCENE_STATE = BOARD_MINIGAME_HOST;
+            goto minigameHost;
         }
         {
             u16 pad = PAD.trg;
@@ -8141,30 +8231,30 @@ void challenge_boardMain(void) {
                 WORK_S16(WORK_PAUSE_CURSOR) = 0;
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
-                largeMenuTable->flags[MENU_FLAG_SHOW][22] = 1;
+                SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 challengeState->eventActive = 1;
-                SCENE_STATE = 0x40;
+                SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
                 challengeState->eventActive = 1;
-                SCENE_STATE = 0x5A;
+                SCENE_STATE = BOARD_SCRIPT_18;
             }
         }
         break;
     }
-    case 19:
-    state19:
+    case BOARD_KEEP_WALKING:
+    keepWalking:
         challengeState->previousNode = challengeState->currentNode;
         menuWork->_19783D = 0;
         fn_2_72054(0, 2);
-        SCENE_STATE = 0x14;
+        SCENE_STATE = BOARD_WALKING;
         break;
-    case 20:
+    case BOARD_WALKING:
         if (fn_2_686B0(0) == 1) {
             fn_2_6AF80(0, 0);
             fn_2_1C41C();
             WORK_S16(WORK_WAIT_TIMER) = 10;
-            SCENE_STATE = 0x20;
+            SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
         level = fn_2_684D0(0);
@@ -8174,512 +8264,512 @@ void challenge_boardMain(void) {
             challengeState->eventActive = 1;
             fn_2_6AF80(0, 0);
             fn_2_1C41C();
-            SCENE_STATE = 0x26;
-            goto state38;
+            SCENE_STATE = BOARD_MINIGAME_HOST;
+            goto minigameHost;
         }
         if (fn_2_6AFD4(0) == 1) {
             fn_2_6AF80(0, 0);
             if (CURRENT_NODE.walkThrough == 0) {
                 fn_2_1C41C();
-                SCENE_STATE = 0x12;
-                goto state18;
+                SCENE_STATE = BOARD_IDLE;
+                goto idle;
             }
             challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, challengeState->walkDirection);
-            SCENE_STATE = 0x13;
-            goto state19;
+            SCENE_STATE = BOARD_KEEP_WALKING;
+            goto keepWalking;
         }
         break;
-    case 28:
-        challengeScript_load(0x34);
+    case BOARD_WARP:
+        challengeScript_load(52);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x1D;
+        SCENE_STATE = BOARD_WAIT_WARP;
         break;
-    case 29:
+    case BOARD_WAIT_WARP:
         if (item->childResult == 1) {
             fn_2_1C41C();
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 30:
-        challengeScript_load(0x36);
+    case BOARD_USE_SECRET_MAP:
+        challengeScript_load(54);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x1F;
+        SCENE_STATE = BOARD_WAIT_SECRET_MAP;
         break;
-    case 31:
+    case BOARD_WAIT_SECRET_MAP:
         if (item->childResult == 1) {
             fn_2_1C41C();
             fn_2_42EB0();
             fn_2_432EC();
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 21:
-        challengeScript_load(0x13);
+    case BOARD_MATCH_ASK:
+        challengeScript_load(19);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x16;
+        SCENE_STATE = BOARD_WAIT_MATCH_ASK;
         break;
-    case 22: {
+    case BOARD_WAIT_MATCH_ASK: {
         s16 v = item->childResult;
         if (v != 0 && menuWork->choice == 0) {
-            SCENE_STATE = 0x17;
+            SCENE_STATE = BOARD_MATCH;
         } else if (v != 0 && menuWork->choice == 1) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 23:
+    case BOARD_MATCH:
         fn_2_4E1C0();
         challengeScript_load(2);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x18;
+        SCENE_STATE = BOARD_WAIT_MATCH_ANSWER;
         break;
-    case 24: {
+    case BOARD_WAIT_MATCH_ANSWER: {
         s16 v = item->childResult;
         if (v == 1 && menuWork->yesNoAnswer == 0) {
             FADE_TO_EVENT(challengeState->opponentCaptain, challengeState->matchPlainFade)
             menuWork->playingSound = playMenuSound(0xB);
-            SCENE_STATE = 0x19;
+            SCENE_STATE = BOARD_MATCH_SOUND;
         } else if (v == 1 && menuWork->yesNoAnswer == 1) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 25:
+    case BOARD_MATCH_SOUND:
         if (!(u8)isSoundPlaying(menuWork->playingSound)) {
-            SCENE_STATE = 0x1A;
+            SCENE_STATE = BOARD_MATCH_FADE_OUT;
         }
         break;
-    case 26:
+    case BOARD_MATCH_FADE_OUT:
         if (challengeState->matchPlainFade == 1) {
             if (lbl_8037169C.covered != 0) {
                 START_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x1B;
+                SCENE_STATE = BOARD_GO_TO_MATCH;
             }
         } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x1B;
+            SCENE_STATE = BOARD_GO_TO_MATCH;
         }
         break;
-    case 27:
+    case BOARD_GO_TO_MATCH:
         if (item->childResult == 1) {
             if (challengeState->matchPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 3;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MATCH;
                 g_MenuControl.sceneState = 0;
             } else {
                 fn_2_4D194();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
-                g_MenuControl.sceneMode = 3;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MATCH;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 32:
+    case BOARD_BOWSERJR_DELAY:
         if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
-            SCENE_STATE = 0x21;
+            SCENE_STATE = BOARD_BOWSERJR;
         }
         break;
-    case 33:
+    case BOARD_BOWSERJR:
         challengeState->_4430 = 0;
         fn_2_4DEE8();
         unknownSettingTeamValues();
         challengeScript_load(3);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x22;
+        SCENE_STATE = BOARD_WAIT_BOWSERJR;
         break;
-    case 34:
+    case BOARD_WAIT_BOWSERJR:
         if (item->childResult == 1) {
             menuWork->playingSound = playMenuSound(0xB);
-            SCENE_STATE = 0x23;
+            SCENE_STATE = BOARD_BOWSERJR_SOUND;
         }
         break;
-    case 35:
+    case BOARD_BOWSERJR_SOUND:
         if (!(u8)isSoundPlaying(menuWork->playingSound)) {
             FADE_TO_EVENT(challengeState->captain, challengeState->bowserJrPlainFade)
-            SCENE_STATE = 0x24;
+            SCENE_STATE = BOARD_BOWSERJR_FADE_OUT;
         }
         break;
-    case 36:
+    case BOARD_BOWSERJR_FADE_OUT:
         if (challengeState->bowserJrPlainFade == 1) {
             if (lbl_8037169C.covered != 0) {
                 START_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x25;
+                SCENE_STATE = BOARD_GO_TO_BOWSERJR;
             }
         } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x25;
+            SCENE_STATE = BOARD_GO_TO_BOWSERJR;
         }
         break;
-    case 37:
+    case BOARD_GO_TO_BOWSERJR:
         if (item->childResult == 1) {
             if (challengeState->bowserJrPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 4;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_BOWSERJR;
                 g_MenuControl.sceneState = 0;
             } else {
                 fn_2_4CEE0();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 4;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_BOWSERJR;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 38:
-    state38: {
+    case BOARD_MINIGAME_HOST:
+    minigameHost: {
         int k = fn_2_68690(0) - 2;
         switch (k) {
         case 0:
-            challengeScript_load(challengeState->minigameLinesLeft[k] + 0x14);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 20);
             break;
         case 1:
-            challengeScript_load(challengeState->minigameLinesLeft[k] + 0x18);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 24);
             break;
         case 2:
-            challengeScript_load(challengeState->minigameLinesLeft[k] + 0x1C);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 28);
             break;
         case 3:
-            challengeScript_load(challengeState->minigameLinesLeft[k] + 0x20);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 32);
             break;
         case 4:
-            challengeScript_load(challengeState->minigameLinesLeft[k] + 0x24);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 36);
             break;
         }
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x27;
+        SCENE_STATE = BOARD_WAIT_MINIGAME_ANSWER;
         break;
     }
-    case 39: {
+    case BOARD_WAIT_MINIGAME_ANSWER: {
         s16 v = item->childResult;
         if (v == 1 && menuWork->yesNoAnswer == 0) {
-            SCENE_STATE = 0x28;
+            SCENE_STATE = BOARD_MINIGAME;
         } else if (v == 1 && menuWork->yesNoAnswer == 1) {
             fn_2_68654(0, 0);
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 40:
+    case BOARD_MINIGAME:
         fn_2_4D67C();
         challengeScript_load(4);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x29;
+        SCENE_STATE = BOARD_WAIT_MINIGAME;
         break;
-    case 41:
+    case BOARD_WAIT_MINIGAME:
         if (item->childResult == 1) {
             menuWork->playingSound = playMenuSound(6);
-            SCENE_STATE = 0x2B;
+            SCENE_STATE = BOARD_MINIGAME_SOUND;
         }
         break;
-    case 43:
+    case BOARD_MINIGAME_SOUND:
         if (!(u8)isSoundPlaying(menuWork->playingSound)) {
             FADE_TO_EVENT(challengeState->captain, challengeState->minigamePlainFade)
-            SCENE_STATE = 0x2A;
+            SCENE_STATE = BOARD_MINIGAME_FADE_OUT;
         }
         break;
-    case 42:
+    case BOARD_MINIGAME_FADE_OUT:
         if (challengeState->minigamePlainFade == 1) {
             if (lbl_8037169C.covered != 0) {
                 START_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x2C;
+                SCENE_STATE = BOARD_GO_TO_MINIGAME;
             }
         } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x2C;
+            SCENE_STATE = BOARD_GO_TO_MINIGAME;
         }
         break;
-    case 44:
+    case BOARD_GO_TO_MINIGAME:
         if (item->childResult == 1) {
             fn_2_68654(0, 0);
             if (challengeState->minigamePlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 5;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MINIGAME;
                 g_MenuControl.sceneState = 0;
             } else {
                 fn_2_4C9C4();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 5;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MINIGAME;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 45:
-        challengeScript_load(challengeState->toyFieldLinesLeft + 0x28);
+    case BOARD_TOY_FIELD:
+        challengeScript_load(challengeState->toyFieldLinesLeft + 40);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x2E;
+        SCENE_STATE = BOARD_WAIT_TOY_FIELD_ANSWER;
         break;
-    case 46: {
+    case BOARD_WAIT_TOY_FIELD_ANSWER: {
         s16 v = item->childResult;
         if (v == 1 && menuWork->yesNoAnswer == 0) {
-            SCENE_STATE = 0x2F;
+            SCENE_STATE = BOARD_SETUP_TOY_FIELD;
         } else if (v == 1 && menuWork->yesNoAnswer == 1) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 47:
+    case BOARD_SETUP_TOY_FIELD:
         fn_2_4D378();
-        SCENE_STATE = 0x30;
+        SCENE_STATE = BOARD_PLAY_TOY_FIELD_SOUND;
         break;
-    case 48:
+    case BOARD_PLAY_TOY_FIELD_SOUND:
         menuWork->playingSound = playMenuSound(0xB);
-        SCENE_STATE = 0x31;
+        SCENE_STATE = BOARD_TOY_FIELD_SOUND;
         break;
-    case 49:
+    case BOARD_TOY_FIELD_SOUND:
         if (!(u8)isSoundPlaying(menuWork->playingSound)) {
             FADE_TO_EVENT(challengeState->captain, challengeState->toyFieldPlainFade)
-            SCENE_STATE = 0x32;
+            SCENE_STATE = BOARD_TOY_FIELD_FADE_OUT;
         }
         break;
-    case 50:
+    case BOARD_TOY_FIELD_FADE_OUT:
         if (challengeState->toyFieldPlainFade == 1) {
             if (lbl_8037169C.covered != 0) {
                 START_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x33;
+                SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
             }
         } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x33;
+            SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
         }
         break;
-    case 51:
+    case BOARD_GO_TO_TOY_FIELD:
         if (item->childResult == 1) {
             if (challengeState->toyFieldPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 6;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_TOY_FIELD;
                 g_MenuControl.sceneState = 0;
             } else {
                 fn_2_4C81C();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 6;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_TOY_FIELD;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 52:
-        if (menuWork->eventResult == 0) {
+    case BOARD_MATCH_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 challengeScript_load(6);
             } else {
                 challengeScript_load(5);
             }
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 1) {
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
             challengeScript_load(7);
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 2) {
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
             challengeScript_load(8);
             START_CHILD_ONLY(challengeScript_runTask)
         }
         item->childResult = 0;
-        SCENE_STATE = 0x35;
+        SCENE_STATE = BOARD_WAIT_MATCH_RESULT;
         break;
-    case 53:
+    case BOARD_WAIT_MATCH_RESULT:
         if (item->childResult == 1) {
-            if (menuWork->eventResult == 0) {
-                challengeState->captainLastResult[challengeState->opponentCaptain] = 0;
-            } else if (menuWork->eventResult == 1) {
-                challengeState->captainLastResult[challengeState->opponentCaptain] = 1;
+            if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_WIN;
+            } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_LOSS;
             } else {
-                challengeState->captainLastResult[challengeState->opponentCaptain] = 2;
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_DRAW;
             }
             if (challengeState->finalBowserMatch != 0) {
                 challengeState->finalBowserMatchPlayed = 1;
             }
             fn_2_45978();
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 54:
-        if (menuWork->eventResult == 0) {
+    case BOARD_BOWSERJR_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             challengeScript_load(9);
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 1) {
-            challengeScript_load(0xA);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(10);
             START_CHILD_ONLY(challengeScript_runTask)
         } else {
-            challengeScript_load(0xB);
+            challengeScript_load(11);
             START_CHILD_ONLY(challengeScript_runTask)
         }
         item->childResult = 0;
-        SCENE_STATE = 0x37;
+        SCENE_STATE = BOARD_WAIT_BOWSERJR_RESULT;
         break;
-    case 55:
+    case BOARD_WAIT_BOWSERJR_RESULT:
         if (item->childResult == 1) {
             if (challengeState->bowserJrMeetings < 3) {
                 challengeState->bowserJrMeetings++;
             }
-            if (menuWork->eventResult == 0) {
+            if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
                 if (challengeState->bowserJrWins < 3) {
                     challengeState->bowserJrWins++;
                 }
-                challengeState->bowserJrLastResult = 0;
-            } else if (menuWork->eventResult == 1) {
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_WIN;
+            } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
                 if (challengeState->bowserJrLosses < 3) {
                     challengeState->bowserJrLosses++;
                 }
-                challengeState->bowserJrLastResult = 1;
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_LOSS;
             } else {
                 if (challengeState->bowserJrDraws < 3) {
                     challengeState->bowserJrDraws++;
                 }
-                challengeState->bowserJrLastResult = 2;
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_DRAW;
             }
             fn_2_45978();
             if (CURRENT_NODE.walkThrough == 0) {
                 fn_2_1C41C();
-                SCENE_STATE = 0x12;
-                goto state18;
+                SCENE_STATE = BOARD_IDLE;
+                goto idle;
             }
             challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, challengeState->walkDirection);
-            SCENE_STATE = 0x13;
-            goto state19;
+            SCENE_STATE = BOARD_KEEP_WALKING;
+            goto keepWalking;
         }
         break;
-    case 56:
-        if (menuWork->eventResult == 0) {
-            challengeScript_load(0xC);
+    case BOARD_MINIGAME_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            challengeScript_load(12);
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 1) {
-            challengeScript_load(0xD);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(13);
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 2) {
-            challengeScript_load(0xE);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+            challengeScript_load(14);
             START_CHILD_ONLY(challengeScript_runTask)
         }
         item->childResult = 0;
-        SCENE_STATE = 0x39;
+        SCENE_STATE = BOARD_WAIT_MINIGAME_RESULT;
         break;
-    case 57:
+    case BOARD_WAIT_MINIGAME_RESULT:
         if (item->childResult == 1) {
             fn_2_45978();
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 58:
-        if (menuWork->eventResult == 0) {
-            challengeScript_load(0xF);
+    case BOARD_TOY_FIELD_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            challengeScript_load(15);
             START_CHILD_ONLY(challengeScript_runTask)
-        } else if (menuWork->eventResult == 1) {
-            challengeScript_load(0x10);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(16);
             START_CHILD_ONLY(challengeScript_runTask)
         } else {
-            challengeScript_load(0x11);
+            challengeScript_load(17);
             START_CHILD_ONLY(challengeScript_runTask)
         }
         item->childResult = 0;
-        SCENE_STATE = 0x3B;
+        SCENE_STATE = BOARD_WAIT_TOY_FIELD_RESULT;
         break;
-    case 59:
+    case BOARD_WAIT_TOY_FIELD_RESULT:
         if (item->childResult == 1) {
             fn_2_45978();
             fn_2_43404();
             fn_2_42708();
             fn_2_432EC();
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 60:
+    case BOARD_LEAVE_AFTER_ENDING:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-        SCENE_STATE = 0x3D;
+        SCENE_STATE = BOARD_WAIT_ENDING_FADE_OUT;
         break;
-    case 61:
+    case BOARD_WAIT_ENDING_FADE_OUT:
         if (lbl_8037169C.covered != 0) {
             GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
-            SCENE_STATE = 0x3E;
+            SCENE_STATE = BOARD_UNLOAD_ENDING;
         }
         break;
-    case 62:
+    case BOARD_UNLOAD_ENDING:
         START_CHILD(fn_2_40B90)
-        SCENE_STATE = 0x3F;
+        SCENE_STATE = BOARD_GO_TO_SAVE_AFTER_ENDING;
         break;
-    case 63:
+    case BOARD_GO_TO_SAVE_AFTER_ENDING:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 90:
-        challengeScript_load(0x12);
+    case BOARD_SCRIPT_18:
+        challengeScript_load(18);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5B;
+        SCENE_STATE = BOARD_WAIT_SCRIPT_18;
         break;
-    case 91:
+    case BOARD_WAIT_SCRIPT_18:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 92:
+    case BOARD_SCRIPT_45_46:
         if (challengeState->stage >= 4) {
-            challengeScript_load(0x2D);
+            challengeScript_load(45);
         } else {
-            challengeScript_load(0x2E);
+            challengeScript_load(46);
         }
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5D;
+        SCENE_STATE = BOARD_WAIT_SCRIPT_45_46;
         break;
-    case 93: {
+    case BOARD_WAIT_SCRIPT_45_46: {
         s16 v = item->childResult;
         if (v == 1 && challengeState->stage >= 4) {
             menuWork->eventTimer = lbl_2_data_2E6C[challengeState->difficulty];
-            SCENE_STATE = 0x5E;
+            SCENE_STATE = BOARD_SCRIPT_47;
         } else if (v == 1 && challengeState->stage < 4) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 94:
-        challengeScript_load(0x2F);
+    case BOARD_SCRIPT_47:
+        challengeScript_load(47);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5F;
+        SCENE_STATE = BOARD_WAIT_SCRIPT_47;
         break;
-    case 95:
+    case BOARD_WAIT_SCRIPT_47:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 96:
-        challengeScript_load(0x30);
+    case BOARD_SHOP:
+        challengeScript_load(48);
         START_CHILD(challengeScript_runTask)
         menuWork->windowSoundOff = 1;
         menuWork->playingSound = playMenuSound(0x10);
-        SCENE_STATE = 0x61;
+        SCENE_STATE = BOARD_WAIT_SHOP_CHOICE;
         break;
-    case 97: {
+    case BOARD_WAIT_SHOP_CHOICE: {
         s16 v = item->childResult;
         if (v == 1 && menuWork->choice == 0) {
-            SCENE_STATE = 0x63;
+            SCENE_STATE = BOARD_SHOP_LIST;
         } else if (v == 1 && menuWork->choice == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
     case 98:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 99:
-        challengeScript_load(0x31);
+    case BOARD_SHOP_LIST:
+        challengeScript_load(49);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x64;
+        SCENE_STATE = BOARD_WAIT_SHOP_LIST;
         break;
-    case 100:
+    case BOARD_WAIT_SHOP_LIST:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 101:
+    case BOARD_ENDING:
         fn_2_439D0();
         fn_2_430F4();
         fn_2_42FC8();
@@ -8689,130 +8779,130 @@ void challenge_boardMain(void) {
         challengeState->currentShopItem = -1;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->childResult = 1;
-        SCENE_STATE = 0x66;
+        SCENE_STATE = BOARD_WAIT_ENDING_FADE_IN;
         break;
-    case 102:
+    case BOARD_WAIT_ENDING_FADE_IN:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x67;
+            SCENE_STATE = BOARD_ENDING_TEAM;
         }
         break;
-    case 103:
+    case BOARD_ENDING_TEAM:
         START_CHILD(fn_2_3D878)
-        SCENE_STATE = 0x68;
+        SCENE_STATE = BOARD_WAIT_ENDING_TEAM;
         break;
-    case 104:
+    case BOARD_WAIT_ENDING_TEAM:
         if (item->childResult == 1) {
-            largeMenuTable->flags[MENU_FLAG_HIDE][6] = 1;
+            HIDE_GROUP(ENDING_GROUP_TEAM) = 1;
             smallMenuTable->flags[MENU_FLAG_HIDE][1] = 1;
             item->timer = 0x32;
-            SCENE_STATE = 0x69;
+            SCENE_STATE = BOARD_ENDING_TEAM_DELAY;
         }
         break;
-    case 105:
+    case BOARD_ENDING_TEAM_DELAY:
         if (item->timer-- == 0) {
-            SCENE_STATE = 0x6A;
+            SCENE_STATE = BOARD_ENDING_GROWTH;
         }
         break;
-    case 106:
-        menuWork->growthKind = 1;
+    case BOARD_ENDING_GROWTH:
+        menuWork->growthKind = CHALLENGE_GROWTH_STARS;
         START_CHILD(fn_2_399C0)
-        SCENE_STATE = 0x6B;
+        SCENE_STATE = BOARD_WAIT_ENDING_GROWTH;
         break;
-    case 107:
+    case BOARD_WAIT_ENDING_GROWTH:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x6C;
+            SCENE_STATE = BOARD_FIRST_CLEAR_NOTICE;
         }
         break;
-    case 108:
+    case BOARD_FIRST_CLEAR_NOTICE:
         if (superstarFlagsPtr[0xF5] == 0) {
             superstarFlagsPtr[0xF5] = 1;
             if (settings->_12 < 1) {
                 settings->_12 = 1;
             }
             START_CHILD(fn_2_3DDC4)
-            SCENE_STATE = 0x6D;
+            SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
         } else {
             item->childResult = 1;
-            SCENE_STATE = 0x6D;
+            SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
         }
         break;
-    case 109:
+    case BOARD_WAIT_FIRST_CLEAR_NOTICE:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x6E;
+            SCENE_STATE = BOARD_HARDEST_CLEAR_NOTICE;
         }
         break;
-    case 110:
+    case BOARD_HARDEST_CLEAR_NOTICE:
         if (superstarFlagsPtr[0xE7] == 0 && challengeState->difficulty == 3) {
             superstarFlagsPtr[0xF4] = 1;
             START_CHILD(fn_2_3DC60)
-            SCENE_STATE = 0x6F;
+            SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
         } else {
             item->childResult = 1;
-            SCENE_STATE = 0x6F;
+            SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
         }
         break;
-    case 111:
+    case BOARD_WAIT_HARDEST_CLEAR_NOTICE:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x70;
+            SCENE_STATE = BOARD_DIFFICULTY_UNLOCKED;
         }
         break;
-    case 112:
+    case BOARD_DIFFICULTY_UNLOCKED:
         fn_2_4C36C();
         START_CHILD(fn_2_38F48)
-        SCENE_STATE = 0x71;
+        SCENE_STATE = BOARD_WAIT_DIFFICULTY_UNLOCKED;
         break;
-    case 113:
+    case BOARD_WAIT_DIFFICULTY_UNLOCKED:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x72;
+            SCENE_STATE = BOARD_CAPTAIN_UNLOCKED;
         }
         break;
-    case 114:
+    case BOARD_CAPTAIN_UNLOCKED:
         START_CHILD(fn_2_3DAB8)
-        SCENE_STATE = 0x73;
+        SCENE_STATE = BOARD_WAIT_CAPTAIN_UNLOCKED;
         break;
-    case 115:
+    case BOARD_WAIT_CAPTAIN_UNLOCKED:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x74;
+            SCENE_STATE = BOARD_NEW_SUPERSTARS;
         }
         break;
-    case 116:
+    case BOARD_NEW_SUPERSTARS:
         START_CHILD(fn_2_3D5C4)
-        SCENE_STATE = 0x75;
+        SCENE_STATE = BOARD_WAIT_NEW_SUPERSTARS;
         break;
-    case 117:
+    case BOARD_WAIT_NEW_SUPERSTARS:
         if (item->childResult == 1) {
-            SCENE_STATE = 0x76;
+            SCENE_STATE = BOARD_ENDING_DONE;
         }
         break;
-    case 118:
-        SCENE_STATE = 0x77;
+    case BOARD_ENDING_DONE:
+        SCENE_STATE = BOARD_SAVE_ENDING;
         break;
-    case 119:
+    case BOARD_SAVE_ENDING:
         fn_2_42FC8();
         fn_2_432EC();
         fn_2_460F8();
         fn_2_44F64();
         setCurrentTaskState(0);
         fn_8003BF54(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
-        SCENE_STATE = 0x78;
+        SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
-    case 120:
+    case BOARD_WAIT_SAVE_ENDING:
         if (getCurrentTaskState()) {
             item->timer = 0x32;
-            SCENE_STATE = 0x79;
+            SCENE_STATE = BOARD_SAVE_ENDING_DELAY;
         }
         break;
-    case 121:
+    case BOARD_SAVE_ENDING_DELAY:
         if (item->timer-- == 0) {
-            SCENE_STATE = 0x3C;
+            SCENE_STATE = BOARD_LEAVE_AFTER_ENDING;
         }
         break;
-    case 64:
+    case BOARD_PAUSE_OPENING:
         if (UI_TIMER-- == 0) {
-            SCENE_STATE = 0x41;
+            SCENE_STATE = BOARD_PAUSE;
         }
         break;
-    case 65: {
+    case BOARD_PAUSE: {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
             WORK_S16(WORK_PAUSE_CURSOR) = (WORK_S16(WORK_PAUSE_CURSOR) + 3) % 4;
@@ -8830,229 +8920,229 @@ void challenge_boardMain(void) {
         {
             u16 pressed = PAD.trg;
             if (pressed & INPUT_BUTTON_A) {
-                SCENE_STATE = 0x42;
+                SCENE_STATE = BOARD_PAUSE_PICKED;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
-                SCENE_STATE = 0x44;
+                SCENE_STATE = BOARD_PAUSE_CLOSE;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
         }
         break;
     }
-    case 66:
-        SCENE_STATE = 0x43;
+    case BOARD_PAUSE_PICKED:
+        SCENE_STATE = BOARD_PAUSE_CHOICE;
         break;
-    case 67:
+    case BOARD_PAUSE_CHOICE:
         switch (WORK_S16(WORK_PAUSE_CURSOR)) {
         case 0:
-            SCENE_STATE = 0x44;
+            SCENE_STATE = BOARD_PAUSE_CLOSE;
             break;
         case 1:
-            SCENE_STATE = 0x56;
+            SCENE_STATE = BOARD_GROWTH;
             break;
         case 2:
-            SCENE_STATE = 0x46;
+            SCENE_STATE = BOARD_SAVE;
             break;
         case 3:
             if (card[0x47] == 1) {
-                SCENE_STATE = 0x4A;
+                SCENE_STATE = BOARD_QUIT_NO_CARD;
             } else {
-                SCENE_STATE = 0x4E;
+                SCENE_STATE = BOARD_QUIT;
             }
             break;
         }
         break;
-    case 68:
+    case BOARD_PAUSE_CLOSE:
         UI_TIMER = 0x10;
-        largeMenuTable->flags[MENU_FLAG_HIDE][22] = 1;
-        SCENE_STATE = 0x45;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_PAUSE_CLOSING;
         break;
-    case 69:
+    case BOARD_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 70:
+    case BOARD_SAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        SCENE_STATE = 0x7A;
+        SCENE_STATE = BOARD_SAVE_FADE_OUT;
         break;
     case 71:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x48;
+            SCENE_STATE = BOARD_SAVE_ASK;
         }
         break;
-    case 72:
+    case BOARD_SAVE_ASK:
         menuWork->yesNoStyle = 5;
         menuWork->yesNoKind = 0;
         menuWork->yesNoFirstAnswer = 0;
         START_CHILD(fn_2_39408)
-        SCENE_STATE = 0x49;
+        SCENE_STATE = BOARD_WAIT_SAVE_ANSWER;
         break;
-    case 73: {
+    case BOARD_WAIT_SAVE_ANSWER: {
         s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7A;
+            SCENE_STATE = BOARD_SAVE_FADE_OUT;
         } else if (v == 2 || v == 3) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 74:
+    case BOARD_QUIT_NO_CARD:
         UI_TIMER = 0x10;
-        largeMenuTable->flags[MENU_FLAG_HIDE][22] = 1;
-        SCENE_STATE = 0x4B;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_QUIT_NO_CARD_CLOSING;
         break;
-    case 75:
+    case BOARD_QUIT_NO_CARD_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x4C;
+            SCENE_STATE = BOARD_QUIT_NO_CARD_ASK;
         }
         break;
-    case 76:
+    case BOARD_QUIT_NO_CARD_ASK:
         menuWork->yesNoStyle = 6;
         menuWork->yesNoKind = yesNoPromptStyles[6];
         menuWork->yesNoFirstAnswer = 0;
         START_CHILD(fn_2_39408)
-        SCENE_STATE = 0x4D;
+        SCENE_STATE = BOARD_WAIT_QUIT_NO_CARD_ANSWER;
         break;
-    case 77: {
+    case BOARD_WAIT_QUIT_NO_CARD_ANSWER: {
         s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7E;
+            SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 78:
+    case BOARD_QUIT:
         UI_TIMER = 0x10;
-        largeMenuTable->flags[MENU_FLAG_HIDE][22] = 1;
-        SCENE_STATE = 0x4F;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_QUIT_CLOSING;
         break;
-    case 79:
+    case BOARD_QUIT_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x50;
+            SCENE_STATE = BOARD_QUIT_ASK_SAVE;
         }
         break;
-    case 80:
+    case BOARD_QUIT_ASK_SAVE:
         menuWork->yesNoStyle = 7;
         menuWork->yesNoKind = yesNoPromptStyles[7];
         menuWork->yesNoFirstAnswer = 0;
         START_CHILD(fn_2_39408)
-        SCENE_STATE = 0x51;
+        SCENE_STATE = BOARD_WAIT_QUIT_SAVE_ANSWER;
         break;
-    case 81: {
+    case BOARD_WAIT_QUIT_SAVE_ANSWER: {
         s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7C;
+            SCENE_STATE = BOARD_SAVE_AND_QUIT_FADE_OUT;
         } else if (v == 2) {
-            SCENE_STATE = 0x52;
+            SCENE_STATE = BOARD_QUIT_ASK_NO_SAVE;
         } else if (v == 3) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 82:
+    case BOARD_QUIT_ASK_NO_SAVE:
         menuWork->yesNoStyle = 8;
         menuWork->yesNoKind = yesNoPromptStyles[8];
         menuWork->yesNoFirstAnswer = 1;
         START_CHILD(fn_2_39408)
-        SCENE_STATE = 0x53;
+        SCENE_STATE = BOARD_WAIT_QUIT_NO_SAVE_ANSWER;
         break;
-    case 83: {
+    case BOARD_WAIT_QUIT_NO_SAVE_ANSWER: {
         s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-            SCENE_STATE = 0x7E;
+            SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 86:
+    case BOARD_GROWTH:
         UI_TIMER = 0x10;
-        largeMenuTable->flags[MENU_FLAG_HIDE][22] = 1;
-        SCENE_STATE = 0x57;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_GROWTH_PAUSE_CLOSING;
         break;
-    case 87:
+    case BOARD_GROWTH_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x58;
+            SCENE_STATE = BOARD_GROWTH_START;
         }
         break;
-    case 88:
+    case BOARD_GROWTH_START:
         START_CHILD(fn_2_3AF08)
-        SCENE_STATE = 0x59;
+        SCENE_STATE = BOARD_WAIT_GROWTH;
         break;
-    case 89:
+    case BOARD_WAIT_GROWTH:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 122:
+    case BOARD_SAVE_FADE_OUT:
         if (lbl_8037169C.covered != 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7B;
+            SCENE_STATE = BOARD_GO_TO_SAVE;
         }
         break;
-    case 123:
+    case BOARD_GO_TO_SAVE:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 124:
+    case BOARD_SAVE_AND_QUIT_FADE_OUT:
         if (lbl_8037169C.covered != 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7D;
+            SCENE_STATE = BOARD_GO_TO_SAVE_AND_QUIT;
         }
         break;
-    case 125:
+    case BOARD_GO_TO_SAVE_AND_QUIT:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 126:
+    case BOARD_QUIT_FADE_OUT:
         if (lbl_8037169C.covered != 0) {
             START_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7F;
+            SCENE_STATE = BOARD_GO_TO_MAIN_MENU;
         }
         break;
-    case 127:
+    case BOARD_GO_TO_MAIN_MENU:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 130:
+    case BOARD_DEBUG_MENU:
         START_CHILD(challengeDebugMenu_task)
-        SCENE_STATE = 0x83;
+        SCENE_STATE = BOARD_WAIT_DEBUG_MENU;
         break;
-    case 131:
+    case BOARD_WAIT_DEBUG_MENU:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
-            SCENE_STATE = 0x12;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     default:
@@ -9156,7 +9246,7 @@ void challenge_initNewGame(void) {
     fn_2_45978();
     fn_2_45810();
     for (i = 0; i < 9; i++) {
-        challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
+        challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
     }
     challengeState->lostOrDrew = 0;
     challengeState->playedWithoutKoopaGreen = 0;
@@ -9240,7 +9330,7 @@ void challenge_initNewGameKeepItems(void) {
     fn_2_46ADC();
     fn_2_45978();
     for (i = 0; i < 9; i++) {
-        challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
+        challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
     }
     challengeState->lostOrDrew = 0;
     challengeState->playedWithoutKoopaGreen = 0;
@@ -9297,7 +9387,6 @@ void challengeMap_clearActorShownFlags(void) {
     WORK_U8(WORK_7832) = 0;
 }
 
-#pragma dont_inline on
 // .text:0x000201E4 size:0x34 mapped:0x8065F278
 int challengeMap_getLinkedNode(s16 row, s16 col) {
     if (col < 0) {
@@ -9306,40 +9395,34 @@ int challengeMap_getLinkedNode(s16 row, s16 col) {
     return challengeMapNodeLinks[row][col];
 }
 
-#pragma dont_inline reset
 
 // .text:0x000200E4 size:0x100 mapped:0x8065F178
 BOOL challengeMap_rollRandomEncounter(void) {
-    u8 *entry;
-    s16 *base;
-    int level;
-    base = (s16 *)challengeState;
-    entry = (u8 *)base + base[0x16C0 / 2] * 10;
+    int meetings;
 
-    if (entry[0x40F6] == 1) {
+    if (challengeState->mapNodes[challengeState->targetNode].walkThrough == 1) {
         return FALSE;
     }
-    if (entry[0x40F0] == 5) {
+    if (challengeState->mapNodes[challengeState->targetNode].area == CHALLENGE_CAPTAIN_BOWSER) {
         return FALSE;
     }
-    level = ((u8 *)base)[0x442B];
-    if (level > 3) {
-        level = 3;
+    meetings = challengeState->bowserJrMeetings;
+    if (meetings > 3) {
+        meetings = 3;
     }
-    if (challengeRandomEncounterChances[challengeState->difficulty][level] >= rand() % 100 &&
+    if (challengeRandomEncounterChances[challengeState->difficulty][meetings] >= rand() % 100 &&
         challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
         if (challengeState->stage == 0) {
             return FALSE;
         }
-        if (((u8 *)challengeState)[0x442B] < 3) {
-            ((u8 *)challengeState)[0x442B]++;
+        if (challengeState->bowserJrMeetings < 3) {
+            challengeState->bowserJrMeetings++;
         }
         return TRUE;
     }
     return FALSE;
 }
 
-#pragma dont_inline on
 // .text:0x00020074 size:0x70 mapped:0x8065F108
 int challengeMap_getHeldDirection(void) {
     u16 value = PAD.hold;
@@ -9357,7 +9440,6 @@ int challengeMap_getHeldDirection(void) {
     }
     return dir;
 }
-#pragma dont_inline reset
 
 // .text:0x0001FFC4 size:0xB0 mapped:0x8065F058
 void debugMenu_moveCursor(s32 rowCount) {
@@ -9488,7 +9570,7 @@ void challengeDebugMenu_task(void) {
                             playMenuSound(0x37);
                             challengeState->coins = 999;
                         }
-                        largeMenuTable->flags[MENU_FLAG_STATE_30][45] = 1;
+                        largeMenuTable->flags[MENU_FLAG_STATE_30][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < 999) {
                             playMenuSound(0x37);
@@ -9497,7 +9579,7 @@ void challengeDebugMenu_task(void) {
                             playMenuSound(0x37);
                             challengeState->coins = 0;
                         }
-                        largeMenuTable->flags[MENU_FLAG_STATE_33][45] = 1;
+                        largeMenuTable->flags[MENU_FLAG_STATE_33][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
                         playMenuSound(0x37);
                         challengeState->coins = 0;
@@ -9549,6 +9631,7 @@ void challengeDebugMenu_task(void) {
             case 4:
                 if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
                     u16 held = PAD.rep;
+                    // BUG: LEFT edits and RIGHT tests the amount to add, not the amount to take.
                     if (held & INPUT_BUTTON_LEFT) {
                         if (WORK_S16(WORK_DEBUG_COINS_TO_ADD) > 0) {
                             WORK_S16(WORK_DEBUG_COINS_TO_ADD)--;
@@ -9708,11 +9791,11 @@ void challengeDebugMenu_task(void) {
                 if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
-                        for (j = 0; j < 6; j++) {
+                        for (j = 0; j < 6; j++) { // the sixth is toyFieldLinesLeft
                             challengeState->minigameLinesLeft[j] = 0;
                         }
                     } else if (pad & INPUT_BUTTON_RIGHT) {
-                        for (j = 0; j < 6; j++) {
+                        for (j = 0; j < 6; j++) { // the sixth is toyFieldLinesLeft
                             challengeState->minigameLinesLeft[j] = 3;
                         }
                     }
