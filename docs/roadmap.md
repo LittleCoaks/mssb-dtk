@@ -19,35 +19,51 @@ These hold throughout:
 
 | Phase | Work | Done when |
 |---|---|---|
-| 1 | [Version support](#1-version-support) | `US_DEMO` configures, splits and compiles from the shared source, and CI can check more than one version |
-| 2 | [Organization](#2-organization) | every file in `src/menus` is in a folder named for what it does |
-| 3 | [The other versions](#3-the-other-versions) | each version's sha1 check passes |
-| 4 | [Naming](#4-naming) and [cleanup](#5-cleanup), folder by folder | see each section |
+| 1 | [Version support](#1-version-support) | our source compiles for `GYQJ01`, and CI checks every version |
+| 2 | [Organization, round 1](#2-organization) | every file in `src/menus` is in a folder named for what it does |
+| 3 | A trial of [naming](#4-naming) and [cleanup](#5-cleanup) on `src/game/batting` | the folder is done, and we know how long one takes and which rules need changing |
+| 4 | [The other versions](#3-the-other-versions) | each version's sha1 check passes with our source linked |
+| 4 | Naming and cleanup for the rest, folder by folder | see each section |
+| 5 | Organization, round 2 | file names, merges and headers use what naming found |
 
-Phase 2 comes early and stays short, because moving files disturbs every other branch. Phases 3 and 4 can run at the same time.
+Round 1 of the organization comes early and stays short, because moving files disturbs every other branch, and the layout files of each new version list the source files by name. The two parts of phase 4 can run at the same time.
 
 ## 1. Version support
 
-One repository and one source tree build every version, as in the Wind Waker and Twilight Princess decomps. `configure.py --version <VERSION>` picks the version, and each has its own folder in `config/`. Where the code differs, the source uses `#if` on the version.
+One repository and one source tree build every version, as in the Wind Waker and Twilight Princess decomps. `configure.py --version <VERSION>` picks the version, and each has its own folder in `config/`. Where the code differs, the source uses `#if` on `VERSION`, with the names in `include/BuildSettings.h`. The versions are numbered in build date order, so `#if VERSION >= VERSION_US` works.
+
+| Version | Build date | Functions with the same code as `GYQE01` |
+|---|---|---|
+| `GYQJ01`, Japanese release | 2005-06-22 | 97.6% |
+| `GYQP01`, European release | 2005-09-23 | 92.1% |
+| `US_DEMO`, USA and Europe demo | 2005-06-07 | 87.9% |
+| `JP_DEMO`, Japanese demo | 2005-06-07 | 87.9% |
+
+The last column counts functions of `GYQE01` that appear in the same order with the same instructions, ignoring addresses, load and store offsets and other values that move when data does. It is an estimate.
 
 What exists:
 
-- `configure.py` accepts `US_DEMO` and `JP_DEMO`, and both have a config, symbol lists and checksums.
-- The demos are close to the USA release. Between 86% and 96% of each module's functions have the same size, in the same order.
+- All five versions split and rebuild, and pass their sha1 checks. Only `GYQE01` uses our source so far.
+- `MatchingFor(...)` in `configure.py` lists the versions a file matches in.
+- `decompress.py` finds the RELs of any version from the table in its DOL.
+- CI has a job for the other versions. It skips each one until its files are in the private build container ([github_actions.md](github_actions.md)).
 
 To do:
 
-- Fix the version define. `configure.py` passes `-DVERNUM={version_num}` without filling in the number (the string is missing its `f`). Settle on one define, and give it named values in a header.
-- Add a `MatchingFor(...)` helper to `configure.py`, so that each file lists the versions it matches.
-- Set up configs for the Japanese and European releases, with the game IDs and checksums from the discs.
-- Carry splits and symbol names from `GYQE01` to each version with a script that pairs functions by order, size and code. Most of the splits should not need hand work.
-- Add the versions to the CI matrix. A maintainer adds each version's `sys/main.dol` and `files/aaaa.dat` to the private build container ([github_actions.md](github_actions.md)).
+- Carry splits and symbol names from `GYQE01` to each version with a script that pairs functions by order and code. Most of the splits should not need hand work.
+- Compile the shared source for each version, including the headers that the build extracts from the DOL.
 - Decide whether the README badges count one version or show one set per version.
 
 ## 2. Organization
 
+**Round 1, now.** Every file gets a folder, and a file whose purpose is already clear gets a real name.
+
 - **Menus folders:** 56 files sit directly in `src/menus`. Sort them into folders by screen or feature, as `captain_select/` and `challenge/` already are.
-- **Placeholder file names:** 44 files have them, 41 of them in menus (`rep_0F10.c`, `text_33E70.c`). Name each for what it does ([naming.md](naming.md)).
+- **Placeholder file names:** 44 files have them, 41 of them in menus (`rep_0F10.c`, `text_33E70.c`). A file with weak evidence keeps its placeholder name inside its new folder.
+
+**Round 2, after naming.** Names for the functions and data show what is left.
+
+- **File names:** rename the remaining placeholders and correct names that turned out wrong ([naming.md](naming.md)).
 - **File boundaries:** the `text_XXXXX.c` files were cut by address, so some are parts of one original file. [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 - **Headers:** some headers collect unrelated declarations (`UnknownHomes_Static.h`, `UnknownHomes_Game.h`). Move each declaration to the header of the file that defines it.
 
@@ -55,13 +71,13 @@ Move files in one pull request per folder, with no other changes in it, and upda
 
 ## 3. The other versions
 
-Suggested order: `US_DEMO`, `JP_DEMO`, then the Japanese and European releases. The two demos come first because their symbol lists are already here, and they are nearly the same as each other. Nobody has compared the Japanese and European releases yet.
+Suggested order: `GYQJ01`, `GYQP01`, then the two demos. The Japanese release is by far the closest to `GYQE01`, so it tests the tools with the fewest real differences. The demos are nearly the same as each other.
 
 For each version, get the shared source to compile first, then work through the functions that differ.
 
 This also tests the USA source. A form that matches one version by luck will often fail on another. The first places to check are the guesses that [splits.md](splits.md) marks as tie-breaks, and the blocks that are sized to fill a gap.
 
-Version differences go behind `#if` in the shared file. `src/main/system/build_date.c` is one likely example: the demos have the same section, which probably holds their own dates.
+Version differences go behind `#if` in the shared file. `src/main/system/build_date.c` is one example: every version has its own date stamp.
 
 ## 4. Naming
 
@@ -97,6 +113,5 @@ Naming and cleanup need the same reading of the code, so do both for a folder at
 ## Open questions
 
 - Which versions count toward the badges and the 100% claim?
-- Should CI build every version on every pull request, or only the USA release, with the rest on `main`?
 - How much `#if` is acceptable in one file before the versions should have separate files?
 - How far should cleanup go when the only form that matches is an odd one?

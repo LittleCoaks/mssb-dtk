@@ -146,3 +146,56 @@ jobs:
         git add .
         git commit -q -m "Progress badges for ${{ github.sha }}"
         git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges
+
+  # The other game versions. Each splits and rebuilds, and must pass its own
+  # sha1 check. A version is skipped until its files are in the build
+  # container (docs/github_actions.md).
+  versions:
+    container:
+      image: ghcr.io/projectrio/mssb-dtk-build:main
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
+
+    permissions:
+      contents: read
+      packages: read
+
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [GYQJ01, GYQP01, US_DEMO, JP_DEMO]
+
+    steps:
+    - name: Look for the game files
+      id: files
+      run: |
+        if [ -f /orig/${{ matrix.version }}/sys/main.dol ] && [ -f /orig/${{ matrix.version }}/files/aaaa.dat ]; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::notice::${{ matrix.version }} is not in the build container yet, so it was not checked."
+        fi
+
+    - name: Checkout
+      if: steps.files.outputs.found == 'true'
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Git config
+      if: steps.files.outputs.found == 'true'
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    - name: Prepare
+      if: steps.files.outputs.found == 'true'
+      run: |
+        cp -a /orig .
+        python3 decompress.py ${{ matrix.version }}
+
+    - name: Build
+      if: steps.files.outputs.found == 'true'
+      run: |
+        python3 configure.py --version ${{ matrix.version }} \
+            --binutils /binutils --compilers /compilers
+        ninja

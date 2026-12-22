@@ -65,9 +65,16 @@ own copy of the game.
 
 Supported versions:
 
-- `GYQE01`: Rev 0 (USA). This is the main target and the default.
-- `US_DEMO` and `JP_DEMO`: demo discs. These have configs and can be selected
-  with `python configure.py --version <VERSION>`.
+| Version | Game | Build date | State |
+|---|---|---|---|
+| `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
+| `GYQJ01` | Japanese release | 2005-06-22 | splits and rebuilds; no source linked yet |
+| `GYQP01` | European release | 2005-09-23 | the same |
+| `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
+| `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
+
+Pick one with `python configure.py --version <VERSION>`. Its files go in
+`orig/<VERSION>`.
 
 Repository layout
 =================
@@ -134,7 +141,7 @@ Building
     - `files/aaaa.dat`
 - Decompress the RELs. The game stores `game.rel`, `menus.rel` and `debug.rel`
   compressed inside `aaaa.dat`. This writes them to `orig/GYQE01/files` and only
-  has to be done once:
+  has to be done once. It handles every version in `orig/`:
   ```
   python decompress.py
   ```
