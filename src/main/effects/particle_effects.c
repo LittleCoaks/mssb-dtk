@@ -11,6 +11,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/screen_capture.h"
 #include "main/model/character_lighting.h"
+#include "game/animation/firework_point.h"
 
 static ParticleGroup particleGroups[16];
 static ParticleNode particleNodes[0x1400];
@@ -431,28 +432,11 @@ void initParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, ParticleBurstParams
 void initAlignedParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, Vec* vel, ParticleBurstParams* params);
 BOOL updateAndDrawSkidMarks(u8* group);
 
-typedef union FireworkWord {
-    u16 raw;
-    struct {
-        u16 half : 15;
-        u16 low : 1;
-    } b;
-} FireworkWord;
-
-typedef union FireworkHeader {
-    u16 raw;
-    struct {
-        u16 hasZ : 1;
-        u16 count : 15;
-    } b;
+/* The first word of a shape: the color of its header record. */
+typedef struct FireworkHeader {
+    u16 hasZ : 1;
+    u16 count : 15;
 } FireworkHeader;
-
-typedef struct FireworkPoint {
-    FireworkWord color;
-    FireworkWord x;
-    FireworkWord y;
-    FireworkWord z;
-} FireworkPoint;
 
 typedef struct RibbonEmitter {
     /* 0x00 */ u8 _00[0x10];
@@ -3462,7 +3446,7 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
     if (nodesPerParticle < 1) {
         nodesPerParticle = 1;
     }
-    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->b.count * nodesPerParticle, TRUE, 4);
+    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, 4);
     if (g != NULL) {
         emitter = (RibbonEmitter*)g;
         PSVECSubtract(to, from, &dir);
@@ -3508,9 +3492,9 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
                 light->_25 = 1;
             }
             if (colors != NULL) {
-                *(u32*)light->color = colors[point->color.raw];
+                *(u32*)light->color = colors[point->color];
             } else {
-                *(u32*)light->color = NIBBLES_TO_BYTES(point->color.raw);
+                *(u32*)light->color = NIBBLES_TO_BYTES(point->color);
             }
             channel = light->color[0] + params->flashColorAdd;
             if (channel > 0xFF) {
@@ -3542,10 +3526,10 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
         emitter->colorScale = params->sparkColorScale;
         drag = -drag;
         while (node != NULL) {
-            side.x = ((f32)point->x.raw - (f32)(s32)((pattern->x.raw >> 1) & 0x7FFF)) / (f32)pattern->x.raw;
-            side.y = ((f32)point->y.raw - (f32)(s32)((pattern->y.raw >> 1) & 0x7FFF)) / (f32)pattern->y.raw;
-            if (((FireworkHeader*)pattern)->b.hasZ) {
-                side.z = ((f32)point->z.raw - (f32)(s32)((pattern->z.raw >> 1) & 0x7FFF)) / (f32)pattern->z.raw;
+            side.x = ((f32)point->x - (f32)(s32)((pattern->x >> 1) & 0x7FFF)) / (f32)pattern->x;
+            side.y = ((f32)point->y - (f32)(s32)((pattern->y >> 1) & 0x7FFF)) / (f32)pattern->y;
+            if (((FireworkHeader*)pattern)->hasZ) {
+                side.z = ((f32)point->z - (f32)(s32)((pattern->z >> 1) & 0x7FFF)) / (f32)pattern->z;
             } else {
                 side.z = 0.0f;
             }
@@ -3560,9 +3544,9 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
             node->accelY = gravity;
             node->size = (s16)(100.0f * size);
             if (colors != NULL) {
-                node->rgba = colors[point->color.raw];
+                node->rgba = colors[point->color];
             } else {
-                node->rgba = NIBBLES_TO_BYTES(point->color.raw);
+                node->rgba = NIBBLES_TO_BYTES(point->color);
             }
             node->color[3] = params->startAlpha;
             node->fadeStep = params->fadeStep;
