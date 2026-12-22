@@ -12561,7 +12561,7 @@ void startFielderJump(int fielderIndex) {
     fielder->jumpCountUp = 0;
 
     if (hasSuperJump != 0) {
-        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 6);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], FIELDING_ABILITY_SUPER_JUMP);
     }
 }
 
@@ -13436,7 +13436,7 @@ void checkForCatchBallAction(int fielderIndex) {
     if (!checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_MAGICAL_CATCH)) {
         return;
     }
-    starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 7);
+    starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], FIELDING_ABILITY_MAGICAL_CATCH);
     playSoundEffect(SFX_FIELDING_ABILITY);
 }
 
@@ -14343,10 +14343,10 @@ diveAtFrame:
     fielder->actionDirectionRadians = game_atan2(dx, dz);
 
     if (slidingCatchLevel != 0) {
-        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], 3);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], FIELDING_ABILITY_SLIDING_CATCH);
         playSoundEffect(SFX_FIELDING_ABILITY);
     } else if (hasTongueCatch) {
-        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], 8);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], FIELDING_ABILITY_TONGUE_CATCH);
         playSoundEffect(SFX_FIELDING_ABILITY);
     } else if (hasSuction) {
         fielder->suctionCatchInd = 1;
@@ -14977,7 +14977,7 @@ void updateVariablesPostCatch(int fielderIndex) {
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT && g_Ball.numberOfThrowsDuringPlay == 0) {
     if (fielder->catchAnimation == CATCH_ANIMATION_WALL_JUMP || fielder->catchAnimation == CATCH_ANIMATION_CLAMBER) {
         g_FieldingLogic.bigPlayPotential = 2;
-        g_HudEventQueue.hudPopupCode = 4;
+        g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
         g_FieldingLogic.bigPlayFielderIndex = fielderIndex;
         if (!g_d_GameSettings.exhibitionMatchInd &&
             scoutState.humanTeam == g_GameLogic.teamFielding &&
@@ -14987,7 +14987,7 @@ void updateVariablesPostCatch(int fielderIndex) {
     } else if (fielder->isJump) {
         if (g_Ball.ballPosition.y > fielder->hitbox[3] + fielderActionConstants[38]) {
             g_FieldingLogic.bigPlayPotential = 2;
-            g_HudEventQueue.hudPopupCode = 4;
+            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
             g_FieldingLogic.bigPlayFielderIndex = fielderIndex;
             if (!g_d_GameSettings.exhibitionMatchInd &&
                 scoutState.humanTeam == g_GameLogic.teamFielding &&
@@ -14998,7 +14998,7 @@ void updateVariablesPostCatch(int fielderIndex) {
     } else {
         if (g_FieldingLogic.bigPlayPotential == 1 && fielder->action != FIELDER_ACTION_NONE) {
             g_FieldingLogic.bigPlayPotential = 2;
-            g_HudEventQueue.hudPopupCode = 4;
+            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
             g_FieldingLogic.bigPlayFielderIndex = fielderIndex;
             if (!g_d_GameSettings.exhibitionMatchInd &&
                 scoutState.humanTeam == g_GameLogic.teamFielding &&
@@ -15169,7 +15169,7 @@ void calculateBobble(int fielderIndex) {
 
     if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                            FIELDING_ABILITY_SUPER_CATCH)) {
-        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 10);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], FIELDING_ABILITY_SUPER_CATCH);
         playSoundEffect(SFX_FIELDING_ABILITY);
         return;
     }

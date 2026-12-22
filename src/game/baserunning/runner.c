@@ -740,7 +740,7 @@ void running_checkForOuts(void) {
                 }
             }
 
-            if (g_FieldingLogic.bodyCheckResult != 0 && g_FieldingLogic.fielderTagType == FIELDER_TAG_BASE_ON_SLIDE && runner->tagUpStatus != TAG_UP_TYPE_MUST_RETURN) {
+            if (g_FieldingLogic.bodyCheckResult != BODY_CHECK_RESULT_NONE && g_FieldingLogic.fielderTagType == FIELDER_TAG_BASE_ON_SLIDE && runner->tagUpStatus != TAG_UP_TYPE_MUST_RETURN) {
                 if (runner->baseOfFailedBodyCheck >= 0) {
                     s16 fielder;
 
@@ -753,7 +753,7 @@ void running_checkForOuts(void) {
                         g_Ball.fielderWhoGotFirstOut = fielder;
                         if (fielder >= FIELDING_POSITION_LEFT_FIELD && runner->baseOfFailedBodyCheck == 0 && g_Ball.numberOfThrowsDuringPlay == 2 &&
                             g_Ball.timeSinceBallPickedUp < specialFielderActionConstants.bigPlayMaxHoldFrames) {
-                            g_HudEventQueue.hudPopupCode = 4;
+                            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
                             g_FieldingLogic.bigPlayFielderIndex = fielder;
                             if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                                 starMissionsQuantityBased(STAR_MISSION_EVENT_BIG_PLAY, g_Fielders[fielder].rosterLocation);
@@ -840,7 +840,7 @@ void running_beginFrame_checkForceOut(void) {
                         }
                     }
                     if ((s8)g_FieldingLogic.fielderActionBeingProcessed_prev > 0 && g_FieldingLogic.bigPlayPotential != 0) {
-                        g_HudEventQueue.hudPopupCode = 4;
+                        g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
                         g_FieldingLogic.bigPlayFielderIndex = g_Ball.fielderWithBallIndexStored2;
                         if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                             starMissionsQuantityBased(STAR_MISSION_EVENT_BIG_PLAY, g_Fielders[g_Ball.fielderWithBallIndexStored2].rosterLocation);
@@ -3883,7 +3883,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                     rumblePlayer(g_GameLogic.teamBatting, 2);
                 }
             }
-            starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], 12);
+            starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], FIELDING_ABILITY_BODY_CHECK);
             playCharacterSound(runner->charID, 10);
             playSoundEffect(0x19C);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,

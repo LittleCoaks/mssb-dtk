@@ -8,6 +8,7 @@
 #include "game/stats/result_stats.h"
 #include "game/challenge/star_missions.h"
 #include "game/math/saturating_increment.h"
+#include "game/match_setup/roster_init.h"
 #include "static/UnknownHomes_Static.h"
 
 
@@ -826,7 +827,7 @@ updatePositions:
             case FIELDING_POSITION_RIGHT_FIELD:
                 FIELDING_POSITIONS(i)[6] = 1;
                 break;
-            case 9:
+            case LINEUP_POSITION_DH:
                 FIELDING_POSITIONS(i)[7] = 1;
                 break;
         }

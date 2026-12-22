@@ -2,6 +2,7 @@
 #include "game/stats/stat_tracking.h"
 #include "game/stats/result_stats.h"
 #include "game/match_setup/match_flow.h"
+#include "game/match_setup/roster_init.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/baserunning/play_result_tracking.h"
@@ -210,7 +211,7 @@ void initializeStats(void) {
             entry->f = 1;
             entry->a = team;
             entry->lineupSlot = i + 1;
-            if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == 9) {
+            if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == LINEUP_POSITION_DH) {
                 found = 1;
             }
         }

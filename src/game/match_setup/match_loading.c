@@ -580,7 +580,7 @@ void clearHudPopupQueue(void) {
     }
     g_HudEventQueue.framesInCurrentEvent = 0;
     g_HudEventQueue.currentEvent = 0;
-    g_HudEventQueue.hudPopupCode = 0;
+    g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC

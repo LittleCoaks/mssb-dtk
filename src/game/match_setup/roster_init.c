@@ -46,7 +46,7 @@ void initRosterForMatch(void) {
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (lineUpInfoStruct[team][i][1] == 9) {
+            if (lineUpInfoStruct[team][i][1] == LINEUP_POSITION_DH) {
                 g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
             } else {
                 int pos = lineUpInfoStruct[team][i][1];

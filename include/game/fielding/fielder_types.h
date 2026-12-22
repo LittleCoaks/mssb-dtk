@@ -594,7 +594,7 @@ typedef enum _COVER_LOCATION {
     /* 13 */ COVER_LOCATION_NEAR_THIRD,          // extendedLocationCoordinates[5] (-20, 27)
     /* 14 */ COVER_LOCATION_CLEAR_BASEPATH,      // head for the mound until out of the base path (inBasePath == 0)
     /* 15 */ COVER_LOCATION_PITCHER_BACKUP,      // pitcher's spot off the mound picked from the hit angle
-    /*  8 */ COVER_LOCATION_HOLD_BALL = 8,        // not a spot: the holder keeps the ball (throwWaitingInd). Shares 8 with NEAR_HOME_1B_SIDE, which is never set. fielder_ai.c clears humanSelectedPlaceToThrow in the same frame.
+    /*  8 */ COVER_LOCATION_HOLD_BALL = 8,        // not a spot: the holder keeps the ball (throwWaitingInd). Shares 8 with NEAR_HOME_1B_SIDE, which is never set. fielderHasBall (fielder_ai.c) clears humanSelectedPlaceToThrow when it reads it.
 } COVER_LOCATION;
 
 /* InMemFielder.coverRole: what kind of location locationResponsibleForCovering holds. */

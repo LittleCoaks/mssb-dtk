@@ -492,7 +492,7 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
     g_Ball.framesUntilThrowReachesDest = frames;
     g_Ball.throwTimeEstimatesCompleteInd = 0;
     if (g_FieldingLogic.laserThrowInFlight != 0) {
-        starSparks_startForFieldingAbility(hugeAnimStruct.objects[g_Ball.fielderWBallIndex], 4);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[g_Ball.fielderWBallIndex], FIELDING_ABILITY_LASER);
     }
 }
 
@@ -650,7 +650,7 @@ void autoMovement10_HasBall(int fielderIndex) {
         fielder->hitKnockbackCountdown = 0;
         return;
     }
-    if (fielder->bodyCheckResult != 0) {
+    if (fielder->bodyCheckResult != BODY_CHECK_RESULT_NONE) {
         fielderBodyCheck_setStatus_Pos_Velo(fielderIndex);
     } else if (fielder->hitKnockbackCountdown != 0) {
         fielderKnockback(fielderIndex);
@@ -714,7 +714,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             if (g_FieldingLogic.locationThrownTo < 0) {
                 if (fielder->autoFielderInd != 0) {
                     fielderAIDecideWhatRunnerToTarget(fielderIndex);
-                } else if (g_FieldingLogic.bodyCheckResult == 0) {
+                } else if (g_FieldingLogic.bodyCheckResult == BODY_CHECK_RESULT_NONE) {
                     fielderHasBall();
                     if (g_FieldingLogic.ballHolderTargetBase >= 0) {
                         fielderChasingAI(fielderIndex);
@@ -3273,7 +3273,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;
         }
-        if (g_FieldingLogic.bodyCheckResult != 0) {
+        if (g_FieldingLogic.bodyCheckResult != BODY_CHECK_RESULT_NONE) {
             return;
         }
         if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
@@ -3434,7 +3434,7 @@ checkOverrideReasons:
         s16 covering = g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.locationThrownTo];
 
         if (covering >= 0 && (g_Fielders[covering].onFire != 0 || g_Fielders[covering].knockoutStatus != KNOCKOUT_STATUS_NONE ||
-                              g_Fielders[covering].bodyCheckResult != 0)) {
+                              g_Fielders[covering].bodyCheckResult != BODY_CHECK_RESULT_NONE)) {
             g_FieldingLogic.ballHolderTargetBase = g_FieldingLogic.locationThrownTo;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         }
