@@ -447,7 +447,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
                 g_TeamManagement.teamConfirmed[team] = 0;
                 g_TeamManagement.waitingForOtherTeam[team] = 0;
             } else {
-                for (i = 0; i < 2; i++) {
+                for (i = 0; i < TEAMS_PER_GAME; i++) {
                     g_TeamManagement.onFieldingAlignmentScreen2[i] = 0;
                     g_TeamManagement.teamManagement_cursorPos[i] = 0;
                 }
@@ -539,7 +539,7 @@ void initTeamManagementScreen(void) {
 
     Static_Stats_Tables.unk4720[0] = 0;
     Static_Stats_Tables.unk4720[1] = 0;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         g_TeamManagement.rosterView[i] =
             g_d_GameSettings._06 == 2 ? ROSTER_VIEW_DEFENSIVE_ALIGNMENT : ROSTER_VIEW_BATTING_ORDER;
     }
