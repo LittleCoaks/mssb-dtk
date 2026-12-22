@@ -55,7 +55,6 @@ extern s16 pitcherWindupFrames[];
 // Index into pitcherWindupFrames.
 #define WINDUP_FRAMES_REGULAR 0
 #define WINDUP_FRAMES_CHARGE 1
-#define SFX_STAR_EARNED 0x19D
 #define SFX_HIT_BY_PITCH 0x170
 #define WINDUP_FRAMES_CURVE 2
 extern s16 g_BatterAnimState[8];

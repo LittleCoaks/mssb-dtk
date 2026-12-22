@@ -218,7 +218,7 @@ void setDefaultInMemBatter(void) {
     g_Batter.framesBuntHeld = 0;
     g_Batter.isBunting = false;
     g_Batter.buntStatus = BUNT_STATUS_NONE;
-    g_Batter.missedBuntStatus = 0;
+    g_Batter.missedBuntStatus = MISSED_BUNT_STATUS_NONE;
     g_Batter.contactMadeInd = 0;
     g_Batter.hitByPitch = 0;
     g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_NONE;

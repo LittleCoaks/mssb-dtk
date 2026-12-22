@@ -1848,7 +1848,8 @@ void toyfield_hud_turns_diamondMap(void) {
 }
 
 // MiniMapScene.slots[] for the Toy Field diamond. A slot holds the base a runner is at (1 to 3, or
-// BASE_HOME_SCORING). TOY_MINIMAP_SLOT_REACHED is added once that runner has reached its target base.
+// BASE_HOME_SCORING). TOY_MINIMAP_SLOT_REACHED is added once that runner has reached its target base, so
+// slot % TOY_MINIMAP_SLOT_REACHED gives the base again.
 typedef enum _TOY_MINIMAP_SLOT {
     TOY_MINIMAP_SLOT_EMPTY = 9, // no runner was on this base at the start of the play
     TOY_MINIMAP_SLOT_REACHED = 10,
@@ -1956,15 +1957,15 @@ void drawDiamondMiniMap_ongoing(void) {
             phase = (scene->phase - 1) % 45;
             if (phase == 0) {
                 for (i = 0; i < 4; i++) {
-                    int state = scene->slots[i] % 10;
+                    int state = scene->slots[i] % TOY_MINIMAP_SLOT_REACHED;
 
                     if (state == BASE_HOME_SCORING) {
                         scene->slots[i] = TOY_MINIMAP_SLOT_REACHED + BASE_HOME_SCORING;
                     } else if (state < (&g_Minigame.toyField_runnerBase0)[i]) {
                         scene->slots[i]++;
-                        REC(scene, scene->slots[i] % 10 % 4 + 1)->flags |= UI_FLAG_VISIBLE;
-                    } else if (state > 0 && state < 4 && state == (&g_Minigame.toyField_runnerBase0)[i]) {
-                        REC(scene, state % 4 + 1)->flags |= UI_FLAG_VISIBLE;
+                        REC(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
+                    } else if (state > 0 && state < NUM_BASES && state == (&g_Minigame.toyField_runnerBase0)[i]) {
+                        REC(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
                         if (scene->slots[i] < TOY_MINIMAP_SLOT_REACHED) {
                             scene->slots[i] += TOY_MINIMAP_SLOT_REACHED;
                         }
@@ -1973,7 +1974,7 @@ void drawDiamondMiniMap_ongoing(void) {
             }
             for (i = 0; i < 4; i++) {
                 u16 slot = scene->slots[i];
-                bit = slot % 10 % 4 + 1;
+                bit = slot % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1;
 
                 if (slot <= (&g_Minigame.toyField_runnerBase0)[i]) {
                     if (bit == 1) {

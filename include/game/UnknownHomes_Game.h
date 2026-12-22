@@ -1515,6 +1515,7 @@ typedef enum _MINI_GAME_ID {
     MINI_GAME_ID_MARIO_GRAND_PRIX = 7
 } MINI_GAME_ID;
 
+// The barrel batter pitch values. The Bob-omb Derby roulette uses these values too.
 typedef enum _BARREL_BATTER_PITCH_NUM {
     BARREL_BATTER_PITCH_NUM_MUSHROOM,
     BARREL_BATTER_PITCH_NUM_FLOWER,

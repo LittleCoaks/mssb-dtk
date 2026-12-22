@@ -2176,7 +2176,7 @@ BOOL animationsForFielding(int fielderIdx) {
                     u8 bobble = fielder->bobble;
                     if ((bobble != 1 || fielder->catchAnimation != CATCH_ANIMATION_STANDARD) && slot->pendingCatchAnimation != CATCH_ANIMATION_RUNNING && slot->pendingCatchAnimation != CATCH_ANIMATION_THROW_TO_EMPTY_BASE &&
                         obj->animId != CHARACTER_ANIM_CLAMBER_CATCH) {
-                        if (bobble == 3 && slot->pendingCatchAnimation != CATCH_ANIMATION_DIVE) {
+                        if (bobble == BOBBLE_IN_AIR && slot->pendingCatchAnimation != CATCH_ANIMATION_DIVE) {
                             AnimateCharacter(idx, CHARACTER_ANIM_CATCH_BOBBLED, 0, 1, 1, 0, slot->throwingHandedness, 10);
                             setFielderRootMotion(fielderIdx, 1);
                         } else {

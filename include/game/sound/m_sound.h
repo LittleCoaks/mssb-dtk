@@ -70,6 +70,8 @@ u32 playSoundEffect(int soundNumber);
 // Played when any fielding ability activates (laser, quick throw, sliding,
 // tongue, suction, magical and super catches).
 #define SFX_FIELDING_ABILITY 0x1A8
+// Played when a star is earned or awarded (pitcher.c and stadium_star.c).
+#define SFX_STAR_EARNED 0x19D
 void sound_resetVolume(void);
 void fadeOutMusicOverFrames(long frames);
 void sound_fadeOutMusic(void);
