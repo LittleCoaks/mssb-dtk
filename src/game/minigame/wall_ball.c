@@ -85,13 +85,18 @@ void wallBallEmptyHook(void) {
 }
 
 // .text:0x00115C24 size:0x494
+// g_GameLogic.gameStatusStep in wallBallInitializeValues
+typedef enum _WALL_BALL_LOAD_STEP {
+    WALL_BALL_LOAD_STEP_SETUP = 0,
+} WALL_BALL_LOAD_STEP;
+
 void wallBallInitializeValues(void) {
     int fielderIndex;
     s32 i;
     int slot;
     u8 strength;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == WALL_BALL_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
@@ -283,28 +288,36 @@ void wallBallPostgame(void) {
 }
 
 // .text:0x00115738 size:0xF0
+// g_GameLogic.gameStatusStep in wallBallRoundIntro (the intro before the first pitch)
+typedef enum _WALL_BALL_INTRO_STEP {
+    WALL_BALL_INTRO_STEP_FADE_IN = 0,
+    WALL_BALL_INTRO_STEP_WAIT_SKIP = 1, // waits for the intro timer, or a press of START or A
+    WALL_BALL_INTRO_STEP_FADE_OUT = 2,
+    WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY = 3,
+} WALL_BALL_INTRO_STEP;
+
 void wallBallRoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case WALL_BALL_INTRO_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_WAIT_SKIP;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case WALL_BALL_INTRO_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case WALL_BALL_INTRO_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY:
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
