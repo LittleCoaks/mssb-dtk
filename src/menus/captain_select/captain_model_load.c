@@ -626,7 +626,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || cpuCode != 0 ||
                 menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
-                captainSelect_setModelAnim(task->index, 1);
+                captainSelect_setModelAnim(task->index, CAP_MODEL_ANIM_DESELECT);
             } else if (capSelectState.captainLocked[0] != 0) {
                 captainSelect_setModelAnim(task->index, task->index != 0);
             }

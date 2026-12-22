@@ -167,6 +167,12 @@ typedef enum _TWO_CHOICE_PROMPT_PROCESS {
 #define PROMPT_TIMER US_JP(menuCursors.mainMenuPrev, menuCursors.promptTimer)
 #define TWO_CHOICE_PROMPT_CLOSE_DELAY_FRAMES 180 /* frames the prompt stays open after a choice */
 
+// currentDrawingItem->state in twoChoicePrompt_updateTask
+enum {
+    TWO_CHOICE_PROMPT_TASK_OPEN,
+    TWO_CHOICE_PROMPT_TASK_WAIT,
+};
+
 // .text:0x00085310 size:0x1A0 mapped:0x806C43A4
 BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
     u16 repeat16 = repeat;
@@ -212,10 +218,10 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
 // .text:0x000851A8 size:0x168 mapped:0x806C423C
 void twoChoicePrompt_updateTask(void) {
     switch (currentDrawingItem->state) {
-    case 0:
+    case TWO_CHOICE_PROMPT_TASK_OPEN:
         updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_OPEN);
         currentDrawingItem->state = currentDrawingItem->state + 1;
-    case 1:
+    case TWO_CHOICE_PROMPT_TASK_WAIT:
         if (gameSetUpStep.stepFlags[0][0] == SET_UP_STEP_START) {
             gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_PLAYING;
             makeCursorUnmovable(0);
