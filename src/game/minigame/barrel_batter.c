@@ -1033,13 +1033,13 @@ int bB_AI_compareCandidates(const void *a, const void *b) {
         }
         return y->barrelsCleared - x->barrelsCleared;
     }
-    distX = __abs(2 - x->barrelIndex / BB_ROWS);
-    distY = __abs(2 - y->barrelIndex / BB_ROWS);
+    distX = __abs(BB_COLUMNS / 2 - x->barrelIndex / BB_ROWS);
+    distY = __abs(BB_COLUMNS / 2 - y->barrelIndex / BB_ROWS);
     if (distX != distY) {
         return distX - distY;
     }
-    distX = __abs(1 - x->barrelIndex % BB_ROWS);
-    distY = __abs(1 - y->barrelIndex % BB_ROWS);
+    distX = __abs(BB_ROWS / 2 - x->barrelIndex % BB_ROWS);
+    distY = __abs(BB_ROWS / 2 - y->barrelIndex % BB_ROWS);
     return distX - distY;
 }
 
