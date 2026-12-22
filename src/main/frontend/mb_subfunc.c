@@ -12,10 +12,6 @@
 #include "main/text/text.h"
 #include "main/file/assets.h"
 
-/* Byte view of a 9-wide CharacterStats table; the chemistry row starts at byte 0x3B of each entry. */
-typedef u8 CharacterStatsBytes[9][sizeof(CharacterStats)];
-#define CHEMISTRY_OFFSET 0x3B
-
 extern u8 lineUpInfoStruct[2][9][4];
 extern u8 streamVolumes[][2];
 extern u8 jukeboxWork[][0x50];
@@ -333,7 +329,7 @@ static inline void sortHighChemTeammates(int team, CharacterStats* roster) {
     s8 tmp;
 
     for (j = 0; j < 9; j++) {
-        chemRow = (u8*)&roster[j].chemistry;
+        chemRow = roster[j].chemistryByCharacter;
         for (i = 0; i < 9; i++) {
             if (chemRow[inMemRoster[team][i].stats.CharID] < 90 ||
                 chemRow[inMemRoster[team][i].stats.CharID] == 100) {
@@ -637,7 +633,7 @@ void draftRandomDemoTeam(u8 team) {
     found:
         cursorPositions.roster.rosterCharID[team][slot] = pick;
         cursorPositions.roster.chemWCaptain[team][slot] =
-            ((CharacterStatsBytes*)Static_Stats_Tables.characterStats)[pick / 9][pick % 9][CHEMISTRY_OFFSET + captain];
+            Static_Stats_Tables.characterStats[pick / 9][pick % 9].chemistryByCharacter[captain];
     }
     for (slot = 0; slot < 9; slot++) {
         lineUpInfoStruct[team][slot][0] = lineUpInfoStruct[team][slot][1] = lineUpInfoStruct[team][slot][2] = slot;
@@ -661,7 +657,7 @@ void sortCharactersByCaptainChemistry(u8 team) {
     col = captain % 9;
     row = captain / 9;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        chem[i] = ((u8*)&Static_Stats_Tables.characterStats[row][col])[i + CHEMISTRY_OFFSET];
+        chem[i] = Static_Stats_Tables.characterStats[row][col].chemistryByCharacter[i];
         ids[i] = i;
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -933,8 +929,8 @@ static inline void buildHighChemLists(int team, CharacterStats* player, int j) {
     int k;
 
     for (i = 0; i < 9; i++) {
-        if (((u8*)player)[inMemRoster[team][i].stats.CharID + CHEMISTRY_OFFSET] < 90 ||
-            ((u8*)player)[inMemRoster[team][i].stats.CharID + CHEMISTRY_OFFSET] == 100) {
+        if (player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] < 90 ||
+            player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] == 100) {
             list[i] = CHAR_ID_NONE;
         } else {
             list[i] = inMemRoster[team][i].stats.CharID;
