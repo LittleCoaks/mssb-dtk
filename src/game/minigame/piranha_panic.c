@@ -44,7 +44,7 @@ extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
-extern void spawnImpactFlare(Vec* pos);
+extern void spawnFlareBurstAtPos(Vec* pos);
 
 
 static u8 lbl_3_bss_B840[0x10];
@@ -520,7 +520,7 @@ void pP_UpdateThrownBall(int p) {
                     piranhaPanic_spawnBombExplosion((Vec*)&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
-                    spawnImpactFlare((Vec*)&hitPos);
+                    spawnFlareBurstAtPos((Vec*)&hitPos);
                 }
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
                     callSfx(0x309);

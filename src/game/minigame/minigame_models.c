@@ -172,7 +172,7 @@ static inline void pmSetupQuadCamera(int sub) {
 extern u8 g_System[0x30];
 #define PauseSimulation g_System[0x28]
 
-extern void spawnPitchingMachineFlash(VecXYZ* pos);
+extern void spawnFadingFlareAtPos(VecXYZ* pos);
 
 #define PM_COMMON_MODEL_COUNT 27
 #define PM_PIRANHA_MODEL 17
@@ -620,7 +620,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    spawnPitchingMachineFlash(&v);
+                    spawnFadingFlareAtPos(&v);
                     callSfx(0x2D6);
                 }
                 fx->pos.z += machineRecoil;

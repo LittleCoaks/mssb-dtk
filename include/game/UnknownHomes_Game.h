@@ -755,7 +755,7 @@ typedef struct _PracticeStruct {
     /*0x199*/ E(u8, PRACTICE_TYPE) practiceTypeCursor; // highlighted entry on the type-select screen
     /*0x19A*/ u8 subMenuCursor;
     /*0x19B*/ u8 _19B;
-    /*0x19C*/ u8 menuGraphicsLoaded; // practice_loadAllGraphics finished for the current practice menu screen
+    /*0x19C*/ u8 menuGraphicsLoaded; // loadLineupCharacters finished for the current practice menu screen
     /*0x19D*/ u8 subMenuGraphicsLoaded; // second load pass on the sub-menu screens finished
     /*0x19E*/ u8 pauseMenuLoading; // START was pressed; the menu opens after 60 frames
     /*0x19F*/ u8 pauseMenuActive;

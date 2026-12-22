@@ -2311,7 +2311,7 @@ static inline u8 stepHandPoseLoads(void) {
         } \
     } while (0)
 
-BOOL practice_loadAllGraphics(int team) {
+BOOL loadLineupCharacters(int team) {
     s32 i;
     int k;
 
@@ -3799,7 +3799,7 @@ void lineupModelLoadTask(void) {
         node->step = 1;
         break;
     case 1:
-        if (practice_loadAllGraphics(g_d_GameSettings.home_AwaySetting ^ 1) != FALSE) {
+        if (loadLineupCharacters(g_d_GameSettings.home_AwaySetting ^ 1) != FALSE) {
             node->step = 2;
         }
         break;

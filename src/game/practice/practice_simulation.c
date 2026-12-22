@@ -172,7 +172,7 @@ void loadPracticeScreen(void) {
         HUGE_ANIM_FLAG(0x2D77) = FALSE;
         HUGE_ANIM_FLAG(0x2D7B) = FALSE;
         HUGE_ANIM_FLAG(0x2D7C) = FALSE;
-        practice_loadAllGraphics(g_GameLogic.teamFielding);
+        loadLineupCharacters(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
         g_Practice.returnToPracticeMenuState = 1;
         g_Practice.loadedVoiceCharID1 = CHAR_ID_NONE;

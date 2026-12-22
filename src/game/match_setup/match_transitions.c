@@ -9,7 +9,7 @@
 #include "main/model/File_0x800bdd74.h"
 
 extern u8 practiceLineupCharIDs[0x1C];
-extern BOOL practice_loadAllGraphics(int team);
+extern BOOL loadLineupCharacters(int team);
 extern void releaseFielderObjects(void);
 extern void releaseRunnerObjects(void);
 extern void releaseAnimObject(int arg0);
@@ -44,7 +44,7 @@ BOOL loadFieldingTeamGraphics(void) {
             }
         }
     }
-    return practice_loadAllGraphics(g_GameLogic.teamFielding) ? TRUE : FALSE;
+    return loadLineupCharacters(g_GameLogic.teamFielding) ? TRUE : FALSE;
 }
 
 // .text:0x0006BA64 size:0x308

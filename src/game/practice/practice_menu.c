@@ -219,7 +219,7 @@ void practice_mainMenu_stateHandling(void) {
     }
 
     if (g_Practice.menuGraphicsLoaded == 0) {
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding)) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding)) {
             g_Practice.menuGraphicsLoaded = TRUE;
         }
     }
@@ -352,11 +352,11 @@ void practice_subMenu_stateHandling(void) {
     }
 
     if (g_Practice.menuGraphicsLoaded == 0) {
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding)) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding)) {
             g_Practice.menuGraphicsLoaded = TRUE;
         }
     } else if (g_Practice.subMenuGraphicsLoaded == 0) {
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding)) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding)) {
             g_Practice.subMenuGraphicsLoaded = TRUE;
         }
     }

@@ -30,7 +30,7 @@ Function-scoped macro views are re-applied around each function. Keep new defini
 - screenTextArray+0x780..0x797 is now unk780 (file of four offsets), unk784[4], unk794; TextBank+0 is `u16 count`.
 - HA_SLOTS.flags is s8 now (every read was already cast to s8; stores write -1). releaseFielderObjects and releaseAnimObject matched.
 - The byte at `*HA(0x307A)` is compared with 0, 3 and 5 (a mode value); no enum exists.
-- hugeAnimStruct.loadState takes the values 1-6 in loadSingleCharacter, loadPoolCharacter and practice_loadAllGraphics; no enum exists.
+- hugeAnimStruct.loadState takes the values 1-6 in loadSingleCharacter, loadPoolCharacter and loadLineupCharacters; no enum exists.
 - ballModelFileSets: symbols.txt size 0x54, but initBallModels reads 25 entries. One table or two is not provable.
 - Literals left: 13 object slots, 54 characters, 19 files per character, handPoseBlocks sentinels.
 - Reference: nlopez99/mssb-decomp 407dbcb, src/static/model.c (drawScene3D is fn_8001E784 there).
