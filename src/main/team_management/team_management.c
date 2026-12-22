@@ -771,7 +771,9 @@ void pauseMenuSelection(void) {
 
     case TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2: {
         if (g_TeamManagement.loadMatchRelInd != 0) {
+#if VERSION >= VERSION_US
             Static_Stats_Tables._48AD = 1;
+#endif
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             g_TeamManagement.waitingForOtherTeam[1] = 0;

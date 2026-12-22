@@ -4,7 +4,11 @@
 #include "mssbTypes.h"
 
 typedef struct MenuCursors {
+#if VERSION >= VERSION_US
     /* 0x00 */ s32 _00[4];
+#else
+    /* 0x00 */ s32 _00[5];
+#endif
     /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
     /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
     /* 0x28 */ s32 _28[7];

@@ -2323,7 +2323,9 @@ void cssLoadingScreenRelated(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
     }
+#if VERSION >= VERSION_US
     Static_Stats_Tables._48AD = 0;
+#endif
     gameSetUpStep.screen = 2;
     memset(ports, 0xFF, sizeof(ports));
     if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
@@ -2845,7 +2847,9 @@ void cssChangeScreens(void) {
     if (cssWork.returnToCaptainSelect == 0) {
         if (g_TeamManagement.loadMatchRelInd != 0) {
             clearModelState();
+#if VERSION >= VERSION_US
             Static_Stats_Tables._48AD = 1;
+#endif
             gameSetUpStep.screen = 0;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
@@ -2895,7 +2899,9 @@ void cssChangeScreens(void) {
     setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     Static_Stats_Tables._4744[0x11] = 3;
     Static_Stats_Tables.sceneAlive = 0;
+#if VERSION >= VERSION_US
     Static_Stats_Tables._48AD = 1;
+#endif
 }
 
 // .text:0x00006138 size:0x68 mapped:0x806451CC

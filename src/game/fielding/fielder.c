@@ -874,7 +874,9 @@ void fielderResetAndStoreValuesEachFrame(void) {
     for (i = 0; i < 9; i++) {
         InMemFielder* fielder = &g_Fielders[i];
         fielder->wallActionFacingAngleInd = 0;
+#if VERSION >= VERSION_US
         fielder->closingInOnCatchingFlyBall_stored = fielder->closingInOnCatchingFlyBall;
+#endif
         fielder->closingInOnCatchingFlyBall = 0;
         fielder->_020B_stored = fielder->_020B;
         fielder->_020B = 0;
@@ -13961,11 +13963,14 @@ void evaluateFlyBallCatch(int fielderIndex) {
         if (fielder->distToWhereFlyBallWillBeAtHalfFielderHeight < 5.0f) {
             if (fielder->always0 == 0 && g_Ball.framesUntilBallHitsGround < 45) {
                 if (g_Ball.framesUntilBallHitsGround > 30) {
+#if VERSION >= VERSION_US
                     if (fielder->closingInOnCatchingFlyBall_stored != 0) {
                         if (fielder->distToWhereFlyBallWillBeAtHalfFielderHeight < 4.0f) {
                             fielder->closingInOnCatchingFlyBall = 1;
                         }
-                    } else if (fielder->distToWhereFlyBallWillBeAtHalfFielderHeight < 3.0f) {
+                    } else
+#endif
+                    if (fielder->distToWhereFlyBallWillBeAtHalfFielderHeight < 3.0f) {
                         fielder->closingInOnCatchingFlyBall = 1;
                     }
                 }
