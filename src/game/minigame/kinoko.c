@@ -31,6 +31,8 @@
 #define RIBBON_COLORS 6
 #define RIBBON_FRAMES_PER_COLOR_STEP 5
 #define RIBBON_HALF_WIDTH 0.15f
+#define RIBBON_ALPHA_STEP 8 // alpha lost per point down the history
+#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E // 15 {volume, reverb} pairs per stadium
 #define PULSE_TEX_DIM 4
 
 typedef struct _RibbonPoint {
@@ -149,13 +151,13 @@ void gardenSFXRelated(u8 alt) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             vol = toyFieldHazardSoundMix[mode * 2];
         } else {
-            vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
+            vol = stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + mode * 2];
         }
         voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
-            ctrlValue = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2 + 1];
+            ctrlValue = stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + mode * 2 + 1];
         }
         sndFXCtrl(voice, SND_MIDICTRL_REVERB, ctrlValue);
     }
@@ -198,7 +200,7 @@ void kinoko_initRibbonHistory(void) {
     RIBBON_STATE.ribbons[5].points[0].colorTo = 0;
     kinoko_setRibbonHead(&RIBBON_STATE.ribbons[5].points[0], RIBBON_BONE_FOOT_R, 0);
     for (i = 1; i < RIBBON_POINTS; i++) {
-        alpha = (RIBBON_POINTS - 1 - i) * 8;
+        alpha = (RIBBON_POINTS - 1 - i) * RIBBON_ALPHA_STEP;
         memcpy(&RIBBON_STATE.ribbons[0].points[i], &RIBBON_STATE.ribbons[0].points[i - 1], sizeof(RibbonPoint));
         RIBBON_STATE.ribbons[0].points[i].color[3] = alpha;
         memcpy(&RIBBON_STATE.ribbons[1].points[i], &RIBBON_STATE.ribbons[1].points[i - 1], sizeof(RibbonPoint));
@@ -275,7 +277,7 @@ void kinoko_updateRibbons(void) {
         RIBBON_STATE.frame++;
         dst = &RIBBON_STATE.history[RIBBON_POINTS - 1];
         for (i = RIBBON_POINTS - 1; i != 0; i--, dst--) {
-            alpha = (RIBBON_POINTS - 1 - i) * 8;
+            alpha = (RIBBON_POINTS - 1 - i) * RIBBON_ALPHA_STEP;
             src = &RIBBON_STATE.history[i - 1];
             memcpy(&dst[0], &src[0], sizeof(RibbonPoint));
             dst[0].color[3] = alpha;
