@@ -18,6 +18,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/ui/File_0x80034cec.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "main/frontend/game_set_up_step.h"
@@ -362,18 +363,12 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
 #define STAT_RECORD(scene, base, position, channel) \
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 4].object)
 
 #define STAR_RECORD(scene, base, position, channel) \
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 5].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
 
 static inline BOOL cursorLockStateIs(u8 state) {
     return (gameSetUpStep.stepFlags[1][0] == state) ? TRUE : FALSE;

@@ -5,10 +5,9 @@
 #include "main/text/text.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x800363d8.h"
+#include "menus/character_select/scene_anim.h"
 
 extern u8 captainStarIconFrames[];
-
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 
 static inline void animateChallengeCaptainStars(MenuScene *scene, E(u8, CAPTAIN_STAR_TYPE) currentStar,
                                                 E(u8, CAPTAIN_STAR_TYPE) previousStar) {

@@ -9,10 +9,10 @@
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
-BOOL maybeCheckAndResetGrapicsElement(MenuScene *scene, int handle, int frame);
 void updateCharacterSelectProcessCode(int port, u8 process);
 void captainSelect_setModelVisible(s32 port, s32 flag);
 void css_moveToNextEmptySlot(u8 channel);
@@ -20,37 +20,9 @@ extern CapSelectState capSelectState;
 extern MenuCursors menuCursors;
 extern u8 captainStarIconFrames[];
 
-#define SCENE_OBJECT(scene, n) (graphicsRelatedArray[(scene)->firstHandle + (n)].object)
-#define SCENE_RECORD(scene, n) ((UIRecord *)SCENE_OBJECT(scene, n))
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
 static inline UIRecord *rosterRecord(MenuScene *scene, s32 channel, s32 position, s32 offset) {
     return (UIRecord *)graphicsRelatedArray[offset + scene->firstHandle + position + channel * PLAYERS_PER_TEAM].object;
-}
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
-
-static inline BOOL isStepClear(u8 step) {
-    return step == SET_UP_STEP_START ? TRUE : FALSE;
-}
-
-static inline BOOL isStepActive(u8 step) {
-    return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
-}
-
-static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
-    s32 i;
-    u8 count = Static_Stats_Tables.startingChemStars[channel];
-    s32 ready = 0;
-    s32 expected = 0;
-
-    for (i = 0; i < count; i++) {
-        expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
-    }
-    return ready == expected;
 }
 
 static inline void setCaptainStarIcons(MenuScene *scene, s32 channel) {
@@ -300,7 +272,7 @@ void css_endSelectCharacterAnim(MenuScene *scene, s32 channel) {
             }
         }
         ready = isAnimationDone(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 10);
-        if (resetChemistryStars(scene, channel) && ready == TRUE) {
+        if (chemistryStarsDone(scene, channel) && ready == TRUE) {
             makeCursorMovable(channel);
             css_moveToNextEmptySlot((u8)channel);
         }
@@ -400,7 +372,7 @@ void css_endRemoveCharacterAnim(MenuScene *scene, s32 channel) {
             expected++;
             ready += maybeCheckAndResetGrapicsElement(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20) != 0;
         }
-        if (resetChemistryStars(scene, channel) && ready == expected) {
+        if (chemistryStarsDone(scene, channel) && ready == expected) {
             if (selected == previous) {
                 rosterRecord(scene, channel, selected, 0x34)->flags &= ~UI_FLAG_VISIBLE;
             }

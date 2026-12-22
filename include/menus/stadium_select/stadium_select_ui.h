@@ -2,6 +2,7 @@
 #define __MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_
 
 #include "mssbTypes.h"
+#include "main/ui/File_0x80034e20.h"
 
 /* The stadium select scene node: a MenuScene with its own counter. */
 typedef struct StadiumScene {
@@ -17,12 +18,12 @@ void css_startScreenTasks(void);
 void challengeDifficulty_updateScene(void);
 void challengeDifficulty_initScene(void);
 void stadiumSelect_startUiTasks(void);
-void stadiumSelect_updateLeaveAnim(StadiumScene *scene);
-void stadiumSelect_updateReturnAnim(StadiumScene *scene);
-void stadiumSelect_updateConfirmAnim(StadiumScene *scene);
-void stadiumSelect_updateCursorMoveAnim(StadiumScene *scene, s32 arg);
-void stadiumSelect_updateExitAnim(StadiumScene *scene);
-void stadiumSelect_updateEnterAnim(StadiumScene *scene);
+void stadiumSelect_updateLeaveAnim(MenuScene *scene);
+void stadiumSelect_updateReturnAnim(MenuScene *scene);
+void stadiumSelect_updateConfirmAnim(MenuScene *scene);
+void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 arg);
+void stadiumSelect_updateExitAnim(MenuScene *scene);
+void stadiumSelect_updateEnterAnim(MenuScene *scene);
 void stadiumSelect_updateScene(void);
 void stadiumSelect_initSceneTask(void);
 void stadiumSelect_startScene(void);

@@ -4,6 +4,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x800363d8.h"
@@ -130,12 +131,6 @@ typedef struct {
     CssSlot slots[8];
 } CssSlotTable;
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
 
 // .text:0x0007265C size:0x1B8
 void css_startMenuHeader(void) {

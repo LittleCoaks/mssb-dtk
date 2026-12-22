@@ -11,41 +11,13 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-#define ROSTER_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
-
-static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
-    s32 i;
-    u8 count = Static_Stats_Tables.startingChemStars[channel];
-    s32 ready = 0;
-    s32 expected = 0;
-
-    for (i = 0; i < count; i++) {
-        expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
-    }
-    return ready == expected;
-}
-
-static inline BOOL isStepClear(u8 step) {
-    return step == SET_UP_STEP_START ? TRUE : FALSE;
-}
-
-static inline BOOL isStepActive(u8 step) {
-    return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
-}
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0
 void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
@@ -270,7 +242,7 @@ void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
             expected += 2;
             ready += isAnimationDone(scene, channel + 0x85, 10);
         }
-        if (resetChemistryStars(scene, channel) && ready == expected) {
+        if (chemistryStarsDone(scene, channel) && ready == expected) {
             makeCursorMovable(channel);
             if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_READY);
@@ -537,7 +509,7 @@ void css_endRandomFillAnim(MenuScene *scene, s32 channel) {
             total++;
             ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 20);
         }
-        if (resetChemistryStars(scene, channel) && ready == total) {
+        if (chemistryStarsDone(scene, channel) && ready == total) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (*(s8 *)&cursorPositions.roster.rosterSpotFilledInd[channel][i] == 0) {
                     cursorPositions.roster.rosterSpotFilledInd[channel][i] = 1;
@@ -641,7 +613,7 @@ void css_updateClearRosterAnim(MenuScene *scene, s32 channel) {
                 ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 0);
             }
         }
-        if ((gameSetUpStep.screen != 2 || resetChemistryStars(scene, channel)) && ready == expected) {
+        if ((gameSetUpStep.screen != 2 || chemistryStarsDone(scene, channel)) && ready == expected) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
             if (cssWork.randomFillAfterClear[channel]) {

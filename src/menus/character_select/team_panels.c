@@ -15,6 +15,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 
 extern GameSetUpStep gameSetUpStep;
@@ -31,34 +32,6 @@ void updateCharacterSelectProcessCode(int port, u8 process);
 #define REMOVE_TEAM_PANELS (Static_Stats_Tables._48AF[2])
 #define REMOVE_TEAM_PANELS_AT_ONCE (Static_Stats_Tables._48AF[3])
 
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-#define ROSTER_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
-
-static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
-    s32 i;
-    u8 count = Static_Stats_Tables.startingChemStars[channel];
-    s32 ready = 0;
-    s32 expected = 0;
-
-    for (i = 0; i < count; i++) {
-        expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
-    }
-    return ready == expected;
-}
-
-static inline BOOL isStepClear(u8 step) {
-    return step == SET_UP_STEP_START ? TRUE : FALSE;
-}
-
-static inline BOOL isStepActive(u8 step) {
-    return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
-}
 
 static inline u16 firstHandle(MenuScene *scene) {
     return scene->firstHandle;
@@ -162,7 +135,7 @@ static inline void finishCharacterPick(MenuScene *scene, s32 channel) {
             }
         }
         done = isAnimationDone(scene, 0x34 + current + channel * PLAYERS_PER_TEAM, 10);
-        if (resetChemistryStars(scene, channel) && done == TRUE) {
+        if (chemistryStarsDone(scene, channel) && done == TRUE) {
             makeCursorMovable(channel);
             css_moveToNextEmptySlot(channel);
         }
@@ -315,7 +288,7 @@ static inline void finishRandomRoster(MenuScene *scene, s32 channel) {
             total++;
             ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 20);
         }
-        if (resetChemistryStars(scene, channel) && ready == total) {
+        if (chemistryStarsDone(scene, channel) && ready == total) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (*(s8 *)&cursorPositions.roster.rosterSpotFilledInd[channel][i] == 0) {
                     cursorPositions.roster.rosterSpotFilledInd[channel][i] = 1;

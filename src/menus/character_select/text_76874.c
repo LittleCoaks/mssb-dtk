@@ -14,6 +14,7 @@
 #include "menus/system/menu_boot.h"
 #include "musyx/musyx.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
@@ -26,18 +27,6 @@ extern int menuCursors[0x16];
 extern u8 challengeCaptainCharIDArray[];
 extern u8 lbl_800EFBA4[];
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-#define ROSTER_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
-
-static inline BOOL stepIsClear(u8 step) {
-    return step == SET_UP_STEP_START ? TRUE : FALSE;
-}
 
 // .text:0x00078AC0 size:0x4B8 mapped:0x806B7B54
 void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
@@ -55,7 +44,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
             }
         }
     }
-    if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         CHANNEL_RECORD(scene, channel, 0xA)->frame = 15 << 16;
         CHANNEL_RECORD(scene, channel, 0xA)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 0x1E)->playMode = UI_PLAY_BACKWARD;
@@ -129,7 +118,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 previousSlot = i;
             }
         }
-        if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
             if (previous != FIELDING_POSITION_NONE) {
                 ROSTER_RECORD(scene, 0x46, previous, channel)->frame = 0;
                 ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_FORWARD;
@@ -171,7 +160,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 currentSlot = i;
             }
         }
-        if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
             if (previous != FIELDING_POSITION_NONE) {
                 if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
                     ROSTER_RECORD(scene, 0x58, previous, channel)->frame = cursorPositions.roster.rosterCharID[channel][previousSlot]
@@ -241,7 +230,7 @@ void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
             previousSlot = i;
         }
     }
-    if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         if (previous != cssWork.lineupCursor[channel]) {
             ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -276,7 +265,7 @@ void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x00078034 size:0x28 mapped:0x806B70C8
 void css_startStepWithoutAnim(int unused, int channel) {
-    if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
 }

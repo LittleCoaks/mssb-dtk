@@ -17,6 +17,7 @@
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "menus/system/yd_step.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
@@ -73,11 +74,6 @@ UIRecordDescriptor captainSelectOverlayLayout[13] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
 
 static inline BOOL selectionFlagIs(int index, u8 value) {
     return (lbl_803CBBC4[index] == value) ? TRUE : FALSE;
