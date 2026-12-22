@@ -74,6 +74,20 @@ typedef enum ChallengeFinalCutscenePhase {
     FINAL_CUTSCENE_FINISH = 14,
 } ChallengeFinalCutscenePhase;
 
+typedef enum ChallengeAsBowserCutscenePhase {
+    ASBOWSER_CUTSCENE_START = 0,
+    ASBOWSER_CUTSCENE_FADE_OUT = 1,
+    ASBOWSER_CUTSCENE_HOLD_TARGET = 2,
+    ASBOWSER_CUTSCENE_SHOW_RECORD = 3,
+    ASBOWSER_CUTSCENE_WAIT_RECORD = 4,
+    ASBOWSER_CUTSCENE_PAUSE = 5,
+    ASBOWSER_CUTSCENE_PAUSE_WAIT = 6,
+    ASBOWSER_CUTSCENE_FADE_IN = 7,
+    ASBOWSER_CUTSCENE_CAMERA_PLAYER = 12,
+    ASBOWSER_CUTSCENE_HOLD_PLAYER = 13,
+    ASBOWSER_CUTSCENE_FINISH = 14,
+} ChallengeAsBowserCutscenePhase;
+
 static inline void openNodeOfAreas(s32 index, u8 first, u8 second) {
     if ((MAP_NODES[index].area == first && MAP_NODES[index].state == 1) ||
         (MAP_NODES[index].area == second && MAP_NODES[index].state == 1)) {
@@ -694,6 +708,7 @@ void mapEvent_playerBeatsHostAnim(void) {
         if (task->timer-- == 0) {
             task->timer = 360;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
+            // opponentCaptain is a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST) on the minigame path.
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
             task->phase = ANIM_PHASE_WAIT;
         }
@@ -729,6 +744,7 @@ void mapEvent_playerTiesHostAnim(void) {
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
+            // opponentCaptain is a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST) on the minigame path.
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_TIE);
             task->phase = ANIM_PHASE_WAIT;
         }
@@ -761,6 +777,7 @@ void mapEvent_hostBeatsPlayerAnim(void) {
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
+            // opponentCaptain is a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST) on the minigame path.
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_WIN);
             task->phase = ANIM_PHASE_WAIT;
         }
@@ -899,71 +916,73 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case FINAL_CUTSCENE_START:
+    case ASBOWSER_CUTSCENE_START:
         challenge_hideMapHud();
         task->timer = 30;
         if (challengeState->stage >= 5 && challengeState->finalMatchOpenShown == 0 &&
             challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
             challengeState->finalMatchOpenShown = 1;
-            task->phase = FINAL_CUTSCENE_FADE_OUT;
+            task->phase = ASBOWSER_CUTSCENE_FADE_OUT;
         } else {
-            task->phase = FINAL_CUTSCENE_FINISH;
+            task->phase = ASBOWSER_CUTSCENE_FINISH;
         }
         break;
-    case FINAL_CUTSCENE_FADE_OUT:
+    case ASBOWSER_CUTSCENE_FADE_OUT:
         if ((u8)fadeOutStream(120, 0) == FALSE) {
             challengeState->screenMode = 4;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
-            task->phase = FINAL_CUTSCENE_HOLD_TARGET;
+            task->phase = ASBOWSER_CUTSCENE_HOLD_TARGET;
         }
         break;
-    case FINAL_CUTSCENE_HOLD_TARGET:
+    case ASBOWSER_CUTSCENE_HOLD_TARGET:
         if (task->timer-- == 0) {
-            task->phase = FINAL_CUTSCENE_SHOW_RECORD;
+            task->phase = ASBOWSER_CUTSCENE_SHOW_RECORD;
         }
         break;
-    case FINAL_CUTSCENE_SHOW_RECORD:
+    case ASBOWSER_CUTSCENE_SHOW_RECORD:
         largeMenuTable->flags[MENU_REQUEST_SHOW][US_JP(47, 46)] = TRUE;
         task->timer = 200;
-        task->phase = FINAL_CUTSCENE_WAIT_RECORD;
+        task->phase = ASBOWSER_CUTSCENE_WAIT_RECORD;
         break;
-    case FINAL_CUTSCENE_WAIT_RECORD:
+    case ASBOWSER_CUTSCENE_WAIT_RECORD:
         if (task->timer-- == 0) {
-            task->phase = FINAL_CUTSCENE_PAUSE;
+            task->phase = ASBOWSER_CUTSCENE_PAUSE;
         }
         break;
-    case FINAL_CUTSCENE_PAUSE:
+    case ASBOWSER_CUTSCENE_PAUSE:
         task->timer = 188;
-        task->phase = FINAL_CUTSCENE_PAUSE_WAIT;
+        task->phase = ASBOWSER_CUTSCENE_PAUSE_WAIT;
         break;
-    case FINAL_CUTSCENE_PAUSE_WAIT:
+    case ASBOWSER_CUTSCENE_PAUSE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 7;
+            task->phase = ASBOWSER_CUTSCENE_FADE_IN;
         }
         break;
-    case 7:
+    case ASBOWSER_CUTSCENE_FADE_IN:
         if ((u8)fadeInStream(120, 127) == FALSE) {
-            task->phase = FINAL_CUTSCENE_CAMERA_PLAYER;
+            task->phase = ASBOWSER_CUTSCENE_CAMERA_PLAYER;
         }
         break;
+    /* 8 to 11: this function never sets these phases, and nothing here
+     * leaves them. The task waits until skipEvent ends it. */
     case 8:
     case 9:
     case 10:
     case 11:
         break;
-    case FINAL_CUTSCENE_CAMERA_PLAYER:
+    case ASBOWSER_CUTSCENE_CAMERA_PLAYER:
         setMapSceneCamera(MAP_ACTOR_PLAYER);
         task->timer = 60;
-        task->phase = FINAL_CUTSCENE_HOLD_PLAYER;
+        task->phase = ASBOWSER_CUTSCENE_HOLD_PLAYER;
         break;
-    case FINAL_CUTSCENE_HOLD_PLAYER:
+    case ASBOWSER_CUTSCENE_HOLD_PLAYER:
         if (task->timer-- == 0) {
             challengeState->screenMode = 0;
-            task->phase = FINAL_CUTSCENE_FINISH;
+            task->phase = ASBOWSER_CUTSCENE_FINISH;
         }
         break;
-    case FINAL_CUTSCENE_FINISH:
+    case ASBOWSER_CUTSCENE_FINISH:
         challenge_showMapHud();
         finishTask(task);
         break;

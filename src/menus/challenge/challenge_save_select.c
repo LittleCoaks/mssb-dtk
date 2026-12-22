@@ -838,7 +838,7 @@ void saveSelect_loadSavedTeam(void) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         cursorPositions.roster.rosterCharID[0][i] = g_Challenge.savedLineup[i].charID;
         charID = cursorPositions.roster.rosterCharID[0][i];
-        src = &Static_Stats_Tables.characterStats[charID / PLAYERS_PER_TEAM][charID % PLAYERS_PER_TEAM];
+        src = &Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW];
         dst = &inMemRoster[0][i];
         copyCharacterStats(dst, src);
         lineUpInfoStruct[0][i]._1 = i;

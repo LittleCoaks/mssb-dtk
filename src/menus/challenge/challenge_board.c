@@ -4828,7 +4828,7 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
-        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16;
+        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
