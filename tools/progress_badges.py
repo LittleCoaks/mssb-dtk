@@ -35,6 +35,27 @@ def placeholder_count(report: Dict[str, Any]) -> int:
     return sum(1 for u in report.get("units", []) if is_placeholder(u))
 
 
+def data_percent(report: Dict[str, Any]) -> float:
+    """Share of data bytes that match in the linked game.
+
+    objdiff compares objects before linking, so its matched_data misses a
+    section when our object also holds an unused constant, table or extab
+    entry that mwld strips. A complete unit is linked from our object, and the
+    build's sha1 check proves the result is identical, so all its data counts.
+    Other units count what objdiff matched.
+    """
+    matched = total = 0
+    for unit in report.get("units", []):
+        measures = unit.get("measures", {})
+        unit_total = int(measures.get("total_data", 0) or 0)
+        total += unit_total
+        if unit.get("metadata", {}).get("complete"):
+            matched += unit_total
+        else:
+            matched += int(measures.get("matched_data", 0) or 0)
+    return 100.0 * matched / total if total else 0.0
+
+
 def percent(measures: Dict[str, Any], key: str) -> float:
     return float(measures.get(key, 0) or 0)
 
@@ -63,7 +84,7 @@ def write_badge(
         "schemaVersion": 1,
         "label": label,
         "message": message,
-        "color": color(value),
+        "color": color(round(value, 2)),  # as displayed: objdiff's average can come out at 99.99998
     }
     with open(out_dir / f"{name}.json", "w", encoding="utf-8") as f:
         json.dump(badge, f)
@@ -106,7 +127,7 @@ def main() -> None:
     # Average match of all code, weighted by size, with partial credit for
     # functions that are close but not exact.
     write_badge(args.out_dir, "fuzzy", "Fuzzy match", percent(measures, "fuzzy_match_percent"))
-    write_badge(args.out_dir, "data", "Data", percent(measures, "matched_data_percent"))
+    write_badge(args.out_dir, "data", "Data", data_percent(report))
     write_badge(args.out_dir, "linked", "Linked", percent(measures, "complete_code_percent"))
     # Placeholder units left to fold into their owning files; 0 is done.
     left = placeholder_count(report)
