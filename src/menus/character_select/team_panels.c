@@ -43,7 +43,7 @@ void css_initTeamPanelsTask(void) {
 
     TEAM_PANELS_SCENE = scene;
     addGraphicsElementToScene((DrawingSceneStruct *)scene, cssTeamPanelLayout);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
@@ -114,7 +114,7 @@ static inline void showLineupCursor(MenuScene *scene, s32 channel) {
 }
 
 static inline void endUnreadyAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready;
         s32 expected = 2;
         E(s8, FIELDING_POSITION) captainPosition;
@@ -135,7 +135,7 @@ static inline void endUnreadyAnim(MenuScene *scene, s32 channel) {
         }
         if (ready == expected) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -143,7 +143,7 @@ static inline void endUnreadyAnim(MenuScene *scene, s32 channel) {
 static inline void startCursorToDoneAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
-    if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_START) {
+    if (gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_START) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             ROSTER_RECORD(scene, 0x46, i, channel)->playMode = UI_PLAY_BACKWARD;
         }
@@ -153,7 +153,7 @@ static inline void startCursorToDoneAnim(MenuScene *scene, s32 channel) {
 }
 
 static inline void endRandomFillAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = 0;
         s32 expected = 0;
         s32 i;
@@ -169,13 +169,13 @@ static inline void endRandomFillAnim(MenuScene *scene, s32 channel) {
                 }
             }
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void endCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = 0;
         s32 expected = 0;
         s8 current = cssWork.lineupCursor[channel];
@@ -194,13 +194,13 @@ static inline void endCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
         }
         if (ready == expected) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void endRosterCompleteAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = 0;
         s32 expected = 0;
         s32 previous = cssWork.lineupCursorPrev[channel];
@@ -221,13 +221,13 @@ static inline void endRosterCompleteAnim(MenuScene *scene, s32 channel) {
         }
         if (ready == expected) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void endLeaveAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = isAnimationDone(scene, channel, 40);
 
         ready += isAnimationDone(scene, channel + 2, 40);
@@ -238,7 +238,7 @@ static inline void endLeaveAnim(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0xC)->flags &= ~UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0x12)->flags &= ~UI_FLAG_VISIBLE;
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -246,7 +246,7 @@ static inline void endLeaveAnim(MenuScene *scene, s32 channel) {
 #if VERSION <= VERSION_JP
 // css_endExitAnim again. It is in text_78F78.c, but the Japanese release inlines it here, so these files were one.
 static inline void finishExit(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = isAnimationDone(scene, channel, 0);
 
         ready += isAnimationDone(scene, channel + 2, 0);
@@ -258,7 +258,7 @@ static inline void finishExit(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
             CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -273,7 +273,7 @@ void css_updateTeamPanels(void) {
         removeCurrentDrawingItem();
     }
     if (gameSetUpStep.screen == 1) {
-        for (channel = 0; channel < 2; channel++) {
+        for (channel = 0; channel < TEAMS_PER_GAME; channel++) {
             switch (gameSetUpStep.currentCharacterSelectProcess[channel]) {
             case CHAR_SELECT_PROCESS_CAP_LOAD:
                 captainSelect_startLoadAnim(scene, channel);
@@ -310,7 +310,7 @@ void css_updateTeamPanels(void) {
             }
         }
     } else if (gameSetUpStep.screen == 2) {
-        for (channel = 0; channel < 2; channel++) {
+        for (channel = 0; channel < TEAMS_PER_GAME; channel++) {
             switch (gameSetUpStep.currentCharacterSelectProcess[channel]) {
             case CHAR_SELECT_PROCESS_CSS_LOAD:
                 css_updateLoadAnim(scene, channel);
@@ -406,7 +406,7 @@ void css_updateTeamPanels(void) {
 }
 
 void captainSelect_startLoadAnim(MenuScene *scene, s32 channel) {
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         SCENE_RECORD(scene, channel)->elementIndex = 71;
         CHANNEL_RECORD(scene, channel, 2)->elementIndex = 71;
         CHANNEL_RECORD(scene, channel, 4)->elementIndex = 80;
@@ -449,9 +449,9 @@ void captainSelect_startLoadAnim(MenuScene *scene, s32 channel) {
                 SCENE_RECORD(scene, 0x19)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
                 CHANNEL_RECORD(scene, channel, 0x1A)->flags |= UI_FLAG_VISIBLE;
                 CHANNEL_RECORD(scene, channel, 0x1A)->playMode = UI_PLAY_FORWARD;
-                if (gameSetUpStep.currentCharacterSelectProcess[0] == CHAR_SELECT_PROCESS_CAP_CANCEL && gameSetUpStep.stepFlags[2][0] == SET_UP_STEP_PLAYING) {
+                if (gameSetUpStep.currentCharacterSelectProcess[0] == CHAR_SELECT_PROCESS_CAP_CANCEL && gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
                     makeCursorMovable(0);
-                    gameSetUpStep.stepFlags[2][0] = SET_UP_STEP_DONE;
+                    gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][0] = SET_UP_STEP_DONE;
                 }
             }
             captainSelect_animateCaptainIcons(scene, channel);
@@ -474,12 +474,12 @@ void captainSelect_startLoadAnim(MenuScene *scene, s32 channel) {
         }
         CHANNEL_RECORD(scene, channel, 0xAC)->flags &= ~UI_FLAG_VISIBLE;
         makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
 }
 
 void captainSelect_endLoadAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready;
         s32 expected = 0;
 
@@ -495,7 +495,7 @@ void captainSelect_endLoadAnim(MenuScene *scene, s32 channel) {
         }
         if (ready == expected) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -509,7 +509,7 @@ static inline UIRecord *channelRecord(MenuScene *scene, s32 channel, s32 offset)
 }
 
 void captainSelect_startExitAnim(MenuScene *scene, s32 channel) {
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         if (gameSetUpStep.preventCursorMovement[channel] != 0) {
             makeCursorMovable(channel);
             gameSetUpStep.currentCharacterSelectProcess[channel] = CHAR_SELECT_PROCESS_CAP_EXIT;
@@ -528,19 +528,19 @@ void captainSelect_startExitAnim(MenuScene *scene, s32 channel) {
         channelRecord(scene, channel, 0xAC)->playMode = UI_PLAY_BACKWARD;
         SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
         makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
 }
 
 void captainSelect_endExitAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = isAnimationDone(scene, (int)channel, 0);
 
         ready += isAnimationDone(scene, channel + 2, 0);
         ready += isAnimationDone(scene, channel + 0x89, 10);
         if (ready == 3) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -557,7 +557,7 @@ static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *curs
 /* Kept out of line: its caller would otherwise inline it. */
 #pragma dont_inline on
 void captainSelect_startCursorMoveAnim(MenuScene *scene, s32 channel) {
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         int *cursors = (int *)&menuCursors;
 
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -567,19 +567,19 @@ void captainSelect_startCursorMoveAnim(MenuScene *scene, s32 channel) {
         }
         css_showCharacterStats(scene, channel);
         makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
 }
 #pragma dont_inline reset
 
 void captainSelect_endCursorMoveAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepActive(gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = isAnimationDone(scene, channel + 0x89, 5);
 
         ready += isAnimationDone(scene, channel + 0x8B, 10);
         if (ready == 2) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
