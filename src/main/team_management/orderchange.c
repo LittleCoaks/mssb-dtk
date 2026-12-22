@@ -11,6 +11,9 @@
 #include "menus/system/yd_step.h"
 #include "main/frontend/process_code_update.h"
 
+/* The top of a stat bar in the team management stat views. */
+#define STAT_BAR_MAX 10
+
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
@@ -77,20 +80,20 @@ void transferStatsToInMemRoster(u8 team) {
         inMemRoster[team][slot].stats.curveControl += superstarStatBonus.curveControl;
 
         inMemRoster[team][slot].stats.BattingStatBar += 2;
-        if (inMemRoster[team][slot].stats.BattingStatBar > 10) {
-            inMemRoster[team][slot].stats.BattingStatBar = 10;
+        if (inMemRoster[team][slot].stats.BattingStatBar > STAT_BAR_MAX) {
+            inMemRoster[team][slot].stats.BattingStatBar = STAT_BAR_MAX;
         }
         inMemRoster[team][slot].stats.PitchingStatBar += 2;
-        if (inMemRoster[team][slot].stats.PitchingStatBar > 10) {
-            inMemRoster[team][slot].stats.PitchingStatBar = 10;
+        if (inMemRoster[team][slot].stats.PitchingStatBar > STAT_BAR_MAX) {
+            inMemRoster[team][slot].stats.PitchingStatBar = STAT_BAR_MAX;
         }
         inMemRoster[team][slot].stats.RunningStatBar += 2;
-        if (inMemRoster[team][slot].stats.RunningStatBar > 10) {
-            inMemRoster[team][slot].stats.RunningStatBar = 10;
+        if (inMemRoster[team][slot].stats.RunningStatBar > STAT_BAR_MAX) {
+            inMemRoster[team][slot].stats.RunningStatBar = STAT_BAR_MAX;
         }
         inMemRoster[team][slot].stats.FieldingStatBar += 2;
-        if (inMemRoster[team][slot].stats.FieldingStatBar > 10) {
-            inMemRoster[team][slot].stats.FieldingStatBar = 10;
+        if (inMemRoster[team][slot].stats.FieldingStatBar > STAT_BAR_MAX) {
+            inMemRoster[team][slot].stats.FieldingStatBar = STAT_BAR_MAX;
         }
     } else {
         charID = inMemRoster[team][slot].stats.CharID;
