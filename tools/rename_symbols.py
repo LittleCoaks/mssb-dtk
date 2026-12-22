@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Apply a list of whole-word renames to src/, include/, docs/ and every config/*/symbols.txt at once.
+"""Apply a list of whole-word renames to src/, include/, docs/ and GYQE01's symbols.txt files at once.
 
     python tools/rename_symbols.py names.txt [--dry]
 
 Each line is `old new`, with an optional `# note`. For a struct field, `ctx:REGEX old new` renames only
 where REGEX (fixed width) comes right before the old name, for example `ctx:g_Batter\\. _95 swingIndex`.
+The other versions' symbols.txt files are left alone: a placeholder holds an address, so the same
+placeholder is a different symbol there.
+
 A field's declaration has no such prefix: change it by hand. Renames nothing if a new name is already in use.
 """
 import re, sys
@@ -33,7 +36,7 @@ def main():
         sys.exit(__doc__)
     names = load(args[0])
     files = [p for r in ("src", "include") for p in (ROOT / r).rglob("*") if p.suffix in (".c", ".h", ".inc")]
-    files += list((ROOT / "docs").rglob("*.md")) + list((ROOT / "config").rglob("symbols.txt"))
+    files += list((ROOT / "docs").rglob("*.md")) + list((ROOT / "config" / "GYQE01").rglob("symbols.txt"))
     text = {p: p.read_bytes().decode("utf-8", "surrogateescape") for p in files}
     everything = set(re.findall(r"\w+", "\n".join(text.values())))
     new = [n for _, _, n, ctx in names if not ctx]
