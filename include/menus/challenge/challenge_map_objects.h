@@ -117,12 +117,6 @@ typedef struct {
     /* 0x4C */ int unk4C;
 } Unk3401BC;
 
-typedef struct {
-    /* 0x00 */ u8 data[0x0C];
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ u8 _pad0[4];
-} UnkRec14; // size 0x14
-
 void fn_2_8F0F4(int idx);
 void fn_2_8F27C(int idx);
 void fn_2_8F3D4(int idx);

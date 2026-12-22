@@ -25,6 +25,7 @@
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -34,7 +35,6 @@ typedef struct TextFadeRecord {
 
 extern u8 *challengeState;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern s16 lbl_2_data_2E80[][3];
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
 extern u8 *lbl_2_bss_1A823C;
@@ -59,7 +59,6 @@ extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
 extern menuControlStruct *menuControlVariables;
 extern u8 *smallMenuTable;
-extern s32 lbl_2_data_35A0[];
 extern s16 lbl_2_data_296B8[];
 
 s16 fn_2_53BC8(void *arg0);
@@ -4106,7 +4105,7 @@ void fn_2_5A224(void) {
         menuWork->selectedCharacter = 0;
         menuWork->cursorColumn = 1;
         menuWork->cursorRow = 0;
-        menuCamera_setPreset(lbl_2_data_35A0[menuWork->selectedCharacter] + 2);
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
@@ -4215,7 +4214,7 @@ void fn_2_5A224(void) {
     case 16:
         WAH(0x162600) = 0x14;
         WA(0x162654) = 1;
-        menuCamera_setPreset(lbl_2_data_35A0[menuWork->selectedCharacter] + 2);
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
         WCH(0x32) = 17;
         break;
     case 17:

@@ -31,11 +31,13 @@ extern struct {
     u8 _0000[0xCF5F];
     u8 loadMatchRelInd;
 } g_TeamManagement;
-extern CapSelectState capSelectState;
-extern u8 lbl_2_bss_100B4;
+CapSelectState capSelectState;
+CaptainLoadFlags lbl_2_bss_100B4;
+/* After the two commons above, so that its copies come first in the symbol
+ * table (reverse definition order) and lbl_2_bss_100B4 keeps its own size. */
+#include "menus/character_select/css_globals.h"
 static u8 lbl_2_bss_AE4[0x73C];
 static u16 lbl_2_bss_AE0;
-extern int menuCursors[0x16];
 extern menuControlStruct* menuControlVariables;
 extern u8 challengeCaptainCharIDArray[12];
 extern u8 captainIDOrderedOnCapSS[12];
@@ -159,7 +161,7 @@ void captainSelectScreen_manager(void) {
             if (capSelectState.modelAnimSettled[0] == 0) {
                 break;
             }
-            lbl_2_bss_100B4 = TRUE;
+            lbl_2_bss_100B4.leaving = TRUE;
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -167,7 +169,7 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = 5;
         break;
     case 5:
-        if (CAP_SELECT_MODEL_LOADING != 0) {
+        if (lbl_2_bss_100B4.loading != 0) {
             break;
         }
         if (g_TeamManagement.loadMatchRelInd != 0) {
@@ -264,7 +266,7 @@ void captainSelectScreen_manager(void) {
         }
         break;
     case 8:
-        if (CAP_SELECT_MODEL_LOADING != 0) {
+        if (lbl_2_bss_100B4.loading != 0) {
             break;
         }
         capSelectState.modelAnimSettled[0] = 1;
@@ -325,7 +327,7 @@ void captainSelectScreen_manager(void) {
             capSelectState.modelAnimSettled[1] = 1;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_DONE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_DONE);
-            lbl_2_bss_100B4 = TRUE;
+            lbl_2_bss_100B4.leaving = TRUE;
             lbl_803CBD24[4] = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
@@ -347,8 +349,8 @@ void captainSelectScreen_manager(void) {
 
 void fn_2_12CD8(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
-        menuCursors[4] = 0;
-        menuCursors[5] = 1;
+        menuCursors.captain[0] = 0;
+        menuCursors.captain[1] = 1;
     }
     Static_Stats_Tables._48AD = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -366,7 +368,7 @@ void fn_2_12CD8(void) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
-        fn_8004D460(0, menuCursors[4]);
+        fn_8004D460(0, menuCursors.captain[0]);
     }
     Static_Stats_Tables._4700[1] = 1;
 }
@@ -402,16 +404,16 @@ void fn_2_12B60(void) {
     s32 previous[2];
     s32 slot;
 
-    previous[0] = menuCursors[4];
-    previous[1] = menuCursors[5];
+    previous[0] = menuCursors.captain[0];
+    previous[1] = menuCursors.captain[1];
     captainSelect_handleInputs(0);
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         captainSelect_handleInputs(1);
     }
     for (slot = 0; slot < 2; slot++) {
-        while (loadNewCaptainModelOnCapSelectScreen(menuCursors[4 + slot], previous[slot], slot, 1) == 0 &&
+        while (loadNewCaptainModelOnCapSelectScreen(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
                capSelectState.captainLocked[slot] != 0) {
-            previous[slot] = menuCursors[4 + slot];
+            previous[slot] = menuCursors.captain[slot];
         }
     }
 }
@@ -427,7 +429,7 @@ void fn_2_12A70(void) {
     }
     if (capSelectState.captainLocked[0] != 0 && capSelectState.captainLocked[1] != 0) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            lbl_2_bss_100B4 = TRUE;
+            lbl_2_bss_100B4.leaving = TRUE;
         }
         menuControlVariables->currentState = 4;
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
@@ -504,8 +506,8 @@ void captainSelectDefaultProcess(void) {
         }
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
-        menuCursors[4] = 0;
-        menuCursors[5] = 1;
+        menuCursors.captain[0] = 0;
+        menuCursors.captain[1] = 1;
         captainSelect_setShowModelOnLoad(0, 1);
         captainSelect_setShowModelOnLoad(1, 0);
         setCaptainControllerFlags();
@@ -522,14 +524,14 @@ void captainSelectDefaultProcess(void) {
         for (slot = 0; slot < 2; slot++) {
             for (cursor = 0; cursor < 12; cursor++) {
                 if (Static_Stats_Tables.captainSelectedID[slot] == mapCaptainCursorPositionToCharID[cursor]) {
-                    menuCursors[4 + slot] = cursor;
+                    menuCursors.captain[slot] = cursor;
                     break;
                 }
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 s32 previous = CHAR_ID_NONE;
-                while (loadNewCaptainModelOnCapSelectScreen(menuCursors[4 + slot], previous, slot, 1) == 0) {
-                    previous = menuCursors[4 + slot];
+                while (loadNewCaptainModelOnCapSelectScreen(menuCursors.captain[slot], previous, slot, 1) == 0) {
+                    previous = menuCursors.captain[slot];
                 }
             }
         }
@@ -550,7 +552,7 @@ void captainSelectDefaultProcess(void) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_RETURN);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_RETURN);
     }
-    lbl_2_bss_100B4 = FALSE;
+    lbl_2_bss_100B4.leaving = FALSE;
     Static_Stats_Tables.sceneAlive = 0xFF;
 }
 
@@ -558,7 +560,7 @@ void challengeCaptainRelated(void) {
     s32 captain;
     s32 i;
     u8* choices = &challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6];
-    s32 selected = choices[menuCursors[4]];
+    s32 selected = choices[menuCursors.captain[0]];
 
     for (i = 0; i < 6; i++) {
         if (captainIDOrderedOnCapSS[i] == selected) {

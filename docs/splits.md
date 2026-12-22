@@ -3204,16 +3204,16 @@ bytes from the report total.
 
 | Source | Range | Evidence |
 |---|---|---|
-| `menus/camera_presets.c` | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
+| `menus/camera_presets.c` (now part of `menus/challenge/challenge_tables.c`) | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
 | `menus/main_menu.c` | `.bss 0x20–0x3A0` | The screen advances a state byte. The existing allocation covers 0x380 bytes. |
 | `menus/text_744C8.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
-| `menus/character_select/grid_state.c` | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
-| `menus/captain_select/captain_state.c` | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
+| `menus/character_select/grid_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
+| `menus/captain_select/captain_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
 | `debug/viewer_state.c` (removed 2026-12-20: these are `sound_test.c`'s commons, see the third pass below) | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
 
 This updates the earlier instruction to leave 0xB644–0x1034C generated.
-Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
-extents do not establish the original common groups.
+The generated ranges 0xB644–0xF410 and 0x100B4–0x100B8 were folded on
+2026-12-21 (fifth pass below).
 
 ## 2026-12-20 — MetroTRK file traps
 
@@ -3371,7 +3371,8 @@ the same link slot, the rule picks the owner and the binary does not.
 | `.data 0x12298-0x122A8` | `text_37F04.c` | tie-break: it shows `TEXT_BANK_CHALLENGE` text, the bank this descriptor loads, and `text_3A8FC` never does |
 | `.data 0x122A8-0x122B8` | `text_3A8FC.c` | only reader; a TU's file data come before its jump tables |
 
-Left in menus:
+Left in menus (all folded in the fifth pass below, which corrects the
+`0x2310` and `0xBE4` readings):
 
 - `.bss 0x758-0xAE0`. `stadium_select` is the only reader of the flag at
   `0x758`, and the `0x384` bytes after it go with it by the rule. Another
@@ -3502,6 +3503,73 @@ the referenced addresses of two other builds, and no disc is needed to read
 them. Where the units before a gap changed size, the gap's size in the demos
 shows whether it is alignment or an object.
 
+### Fifth pass: menus
+
+The last four generated menus ranges are folded, so menus.rel has no
+data-only gap left. The common area `0xB644-0x1034C` is built as commons, and
+`menus/character_select/grid_state.c`, `menus/captain_select/captain_state.c`
+and `menus/camera_presets.c` are gone. "Demos" below are the symbol lists in
+`config/US_DEMO` and `config/JP_DEMO`, which agree with each other in every
+case here.
+
+| Range | Owner | Evidence |
+|---|---|---|
+| common `.bss 0xB644-0xD958` | `menu_boot.c` | `lbl_2_bss_B644` is a `u32` that takes `0x2314 = 4 + 0x1188 + 0x1188`: its own size plus the unreferenced `0x1188` bytes as inflation, then those bytes themselves |
+| common `.bss 0xD958-0xD988` | `menu_music.c` | `0x1C = 8 + 0x10 + 4`; only reader of all three |
+| common `.bss 0xD988-0xDCE8` | `main_menu.c` | unreferenced `0x360`. It cannot be `menu_music.c`'s, whose inflation counts only its three. `main_menu.c` is the only unit in the slot with any uninitialised data. The binary doesn't pick, so this is a tie-break |
+| common `.bss 0xDCE8-0xF468` | `character_select/character_select.c` | `0xBE4 = 0x48 + 0xB40 + 4 + 0x58`; only reader of the first two |
+| common `.bss 0xF468-0x100B4` | `stadium_select/stadium_select.c` | `cssWork` takes `0xC4C = 0x68 + 0xBE4`; first reader linked after `character_select.c` |
+| common `.bss 0x100B4-0x1010C` | `captain_select/teamselect.c` | first and main reader of `lbl_2_bss_100B4` and `capSelectState` in the slot (tie-break) |
+| common `.bss 0x1010C-0x101AC` | `captain_select/captain_select.c` | only reader of `lbl_2_bss_10164`, main reader of `lbl_2_bss_1010C` |
+| common `.bss 0x101AC-0x1033C` | `captain_select/captain_model_load.c` | only reader |
+| common `.bss 0x1033C-0x1034C` | `options/options_screen.c` | main reader; `options_ui.c` links much later |
+| `.data 0x2E40-0x4B8C` | `challenge/challenge_tables.c`, a data-only file | see below |
+
+**The unreferenced `0x1188` bytes.** The fourth pass looked for `0x2310` bytes
+of tentative definitions that are defined elsewhere. Half of that is enough,
+because an object's other commons are placed after the inflated first one, so
+unreferenced commons count twice. `0x1188` is exact only if none of
+`menu_boot.c`'s commons is also defined for real in another file. What the
+block holds is unknown. No header group was found that adds up to it, and
+the demos have the same `0x2314`.
+
+**The team-select globals.** `character_select/css_globals.h` defines
+`menuCursors`, `lbl_2_bss_F40C`, `lbl_2_bss_E8CC` and `lbl_2_bss_DCE8` without
+`extern`. `character_select.c`'s copy links, and `stadium_select.c`'s copy
+gives `cssWork` its `0xC4C`. The demos confirm it. There the group is `0xBE8`
+(`menuCursors`' slot is `0x5C`) and `cssWork` takes `0xC44 = 0x5C + 0xBE8`.
+`teamselect.c` also includes the header, after its own two commons.
+`captain_select.c` has a tentative `cssWork`. Both need an object's first
+common to be one that an earlier object placed, because `lbl_2_bss_100B4` and
+`lbl_2_bss_1010C` are not inflated. The 4 bytes at `0xF40C` have no reader.
+They could also be the end of `lbl_2_bss_E8CC`.
+
+**The Challenge tables.** The three ranges `0x2E40-0x38E0`, the camera presets
+and `0x3BF8-0x4B8C` are one object:
+
+- In the demos `menuCameraPresets` starts at `0x392C` and the table after the
+  camera data at `0x3C44`. Both are 4 mod 8, and an object's `.data` starts
+  8-aligned, so neither can be a boundary.
+- In retail the last table ends at `0x4B8C` (six captains times 51 map nodes
+  times 10 bytes). The 4 bytes up to `challenge_screen.c`'s data at `0x4B90`
+  are alignment padding, so the tables are not the head of that file.
+- The start is weaker. `challenge_file_select.c`'s data ends at an 8-aligned
+  address in all three builds, so the tables could link as its tail. It reads
+  none of them, and neither does any other unit in the slot, so they stay in
+  a file of their own.
+
+`challenge/challenge_tables.h` has the types. They come from how the readers
+index each table, and all 15 readers match with that one header. The map
+positions have three decimals up to node 50 and two after it, which puts the
+end of that table at 51 entries. The unreferenced tables have the types their
+values suggest.
+
+**A lead for the DOL.** `team_management.c`'s extra `0xBE4` is not the
+team-select group. In the demos it is `0xBDC` while the group is `0xBE8`. It
+does equal `lineUpInfoStruct` + `inMemRoster` + `cardCheck` in all three
+builds: `0x48 + 0xB40 + 0x5C` in retail and `0x48 + 0xB40 + 0x54` in the
+demos, where `cardCheck` is `0x54`.
+
 ### What is left, and why
 
 Commons still generated:
@@ -3537,9 +3605,7 @@ Generated objects with no provable owner:
   it shows that.
 - `.bss 0x80366158`, `0x80367318`: inside the old common block that still
   links as ordinary `.bss`.
-- menus `.bss 0x758-0xAE0` (`stadium_select.c`'s, left for its matcher),
-  `0xB644-0xF410` and `0x100B4` (the common area), `.data 0x2E40` and
-  `0x3BF8` (shared tables, left on 2026-12-13). See the fourth pass above.
+- game, debug and menus: nothing. See the fifth passes above.
 
 ## 2026-12-20 GYQE01 section and relocation checks
 

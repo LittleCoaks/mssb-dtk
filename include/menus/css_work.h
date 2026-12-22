@@ -3,29 +3,28 @@
 
 #include "mssbTypes.h"
 
-typedef struct CharacterGridCursors {
-    u8 _00[0x20];
-    s32 grid[2];
-    u8 _28[0x4C - 0x28];
-    s32 _4C;
-    u8 _50[0x58 - 0x50];
-} CharacterGridCursors;
+typedef struct MenuCursors {
+    /* 0x00 */ s32 _00[4];
+    /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
+    /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
+    /* 0x28 */ s32 _28[7];
+    /* 0x44 */ s32 stadium;        // stadium select
+    /* 0x48 */ s32 _48;
+    /* 0x4C */ s32 cpuDifficulty;  // character select, 0-3
+    /* 0x50 */ s32 _50[2];
+} MenuCursors; // size: 0x58
 
 /* The two team-select work areas in the menus REL bss:
- * - cssWork (CssWork, 0xC4C bytes, only 0x00-0x66 used): character-select
+ * - cssWork (CssWork, 0x68 bytes): character-select
  *   work area, shared with captain select (Z menu) and stadium select
  *   (0x57/0x58). Per-team fields are indexed by team.
  * - capSelectState (CapSelectState, 0x54 bytes, memset as one block):
  *   captain-select state, reused by character select for its 4 preview
  *   models. Per-slot fields are indexed by model slot (port on captain
  *   select).
- * Each file declares its own extern. Most declare the struct types below.
- * character_select/character_select.c still declares both as u8 arrays, because the struct form
- * changes the codegen of several of its functions; it uses the byte-offset
- * #defines and accessor macros below (menu_camera.h style), and the
- * CSS_WORK_VIEW / CAP_SELECT_STATE_VIEW casts in functions where the typed
- * view compiles the same. Fields not named here are unknown or low
- * confidence. */
+ * stadium_select/stadium_select.c defines cssWork and
+ * captain_select/teamselect.c capSelectState; other files declare an extern.
+ * Fields not named here are unknown or low confidence. */
 
 /* cssWork byte offsets. */
 #define CSS_WORK_LINEUP_CURSOR                0x00 /* s32[2]: E(s32, FIELDING_POSITION) 0-8, CSS_LINEUP_CURSOR_DONE, CSS_LINEUP_CURSOR_RANDOM */
@@ -141,8 +140,7 @@ typedef struct CssWork {
     };
     /* 0x63 */ u8 enterLineupEditAfterMove[2];
     /* 0x65 */ u8 readyAfterLineupEdit[2];
-    /* 0x67 */ u8 _67[0xC4C - 0x67];    // never referenced
-} CssWork; // size: 0xC4C
+} CssWork; // size: 0x68
 
 typedef struct CapSelectState {
     /* 0x00 */ s8 loadQueueHead;
@@ -185,9 +183,9 @@ typedef struct CapSelectState {
 #define CSS_WORK_VIEW         (*(CssWork *)cssWork)
 #define CAP_SELECT_STATE_VIEW (*(CapSelectState *)capSelectState)
 
-/* lbl_2_bss_100B4 (2 bytes, declared u8): byte 0 is set before every
- * captain/character-select exit (the model-load tasks remove themselves once
- * it is set); byte 1 is set while a captain model loads (captainSelectLoad_transferModel). */
-#define CAP_SELECT_MODEL_LOADING (((u8 *)&lbl_2_bss_100B4)[1])
+typedef struct CaptainLoadFlags {
+    /* 0x0 */ u8 leaving; // set before every captain/character-select exit; the model-load tasks then remove themselves
+    /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
+} CaptainLoadFlags;       // size: 0x2
 
 #endif // !__MENUS_CSS_WORK_H_

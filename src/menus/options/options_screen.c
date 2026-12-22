@@ -50,7 +50,7 @@ char lbl_2_data_2A5C[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
-extern OptionsState optionsWork;
+OptionsState optionsWork;
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 cardCheck[0x5C];

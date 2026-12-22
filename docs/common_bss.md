@@ -117,6 +117,14 @@ builds of the real units).
   a duplicate common goes to the first object in link order. This explains
   menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
   group, which `character_select` placed earlier.
+- Unreferenced commons count twice in the gap after an object's first
+  common: once in the inflated slot, and once as the objects themselves. If
+  the first common really takes `R` bytes and nothing after it is
+  referenced, the gap to the next object is `R + 2 * P`. menus
+  `lbl_2_bss_B644` is `4 + 2 * 0x1188 = 0x2314`.
+- The demo builds' symbol lists (`config/US_DEMO`, `config/JP_DEMO`) test an
+  inflation formula without a disc: where a type changed size between
+  builds, the right formula holds in all of them.
 - A common's alignment is its `st_value` in the object: 4 for arrays and
   structs (a `u8` array too), 2 for `u16`, 1 for `u8`, 8 for `double`.
   mwld places commons at that alignment.
