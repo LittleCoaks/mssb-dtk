@@ -1967,7 +1967,7 @@ was `auto_00_00000000_text`. It becomes `menus/system/menu_rel.c` (`NonMatching`
 stub), with `.rodata 0x0-0x10` and `.data 0x0-0xC8`; `menu_boot.c`'s `.data`
 now starts at `0xC8`.
 
-- **`.data`.** `lbl_2_data_0` (0xC0) is read only by `_prolog`, and
+- **`.data`.** `menuRelUIPassSizes` (0xC0) is read only by `_prolog`, and
   `lbl_2_data_C0` only by `_prolog` and `fn_2_3C`. The next object,
   `rosterFileDescriptorMenus` (`0xC8`), is read only by `fn_2_554`
   (`menu_boot.c`), and is followed by `menu_boot`'s two jump tables
@@ -2300,7 +2300,7 @@ nothing ties it to `graphics/texture_header`), with its extab/extabindex lines a
 
 `dictionary.c` now covers `.text 0x54BB0-0x579B4` and `.data 0x208A0-0x20BEC`.
 The 17 functions of the former `text_5597C.c` are `fn_2_54BB0`'s row-widget
-callbacks: it installs them in its row tables and calls `fn_2_5597C`. Their
+callbacks: it installs them in its row tables and calls `dictionary_getSelectedCategory`. Their
 five jump tables start at `.data 0x208F4`, 4 mod 8, straight after
 `fn_2_54BB0`'s `0x54`-byte table. As a separate unit, MWCC aligned that
 `.data` to 8, and menus.rel came out 8 bytes long when it was flipped. In one
@@ -2328,7 +2328,7 @@ Result: **three code units and one code-less table**, paired in order.
 Evidence, in the order it carries weight:
 
 - **`0x194BC-0x19F2C` is one TU.** `fn_2_197AC` and `optionsScreen` contain, expanded inline, the bodies of
-  `fn_2_194E8`, `fn_2_19520`, `fn_2_19554` and `fn_2_19778`; none of those four, nor `fn_2_194BC` or the empty
+  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `fn_2_194BC` or the empty
   `fn_2_195D8`, is called or referenced by name anywhere in the REL. They are the out-of-line copies of inlined
   helpers (the "inlined and also kept standalone" case in `matching_notes.md`), and a helper can only be inlined
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
@@ -2336,7 +2336,7 @@ Evidence, in the order it carries weight:
   the last object before the next debug-menu table.
 - **`clearModelState` and `afterMatchScreen` are different TUs from the options screen.** The 0x2C4-byte
   debug-menu text table at `.data 0x2B78` follows the jump table directly, and `afterMatchScreen` reads
-  `lbl_2_data_2E3C`, the first object after that table (a zero `GXColor`, the `GXSetCopyClear` colour). So the
+  `afterMatchClearColor`, the first object after that table (a zero `GXColor`, the `GXSetCopyClear` colour). So the
   options jump table ends one TU's `.data` and `afterMatchScreen` starts the next one's. `.data 0x2E40` onward
   is read by units far later in the REL (`0x4C9E0`, `0x6826C`), so the new unit takes `0x2B78-0x2E40` only; the
   rest stays unowned.
@@ -2344,7 +2344,7 @@ Evidence, in the order it carries weight:
   units (`main_menu.c`, `teamselect.c`, `character_select/character_select.c`, always as a plain `bl`), uses no `.data` and shares no
   inlined helper with either neighbour. Merging it into `after_match.c` would leave two code-less tables
   instead of one; there is no evidence either way beyond that count.
-- **`afterMatchScreen`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `lbl_8037169C`,
+- **`afterMatchScreen`, `fn_2_1A2AC`, `challenge_applyResultAndCheckCleared`** share `changeScene(3, 6)`, `lbl_8037169C`,
   `lbl_2_bss_1A82xx` (the challenge screen's working blocks) and the file-select state; kept together.
 
 ### Settled later the same day: the options screen is its own TU
@@ -2362,20 +2362,20 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   8-aligned, and MWCC gives every object's `.data` 8-byte alignment (checked on our objects). Where the end of
   the previous TU is not 8-aligned, there is a pad (`0x1E24`, `0x19E4`). Code never reads the table's
   own contents. Its address appears only as the pooled base for the statics after it (`main_menu` at
-  `lbl_2_data_180 + 0x2C4..`, `captain_select` at `lbl_2_data_19E8 + 0x418..`). So it is most likely a static from a
+  `mainMenuDebugMenuText + 0x2C4..`, `captain_select` at `lbl_2_data_19E8 + 0x418..`). So it is most likely a static from a
   header that each of these TUs includes, emitted whether or not it is used.
 - So `.data 0x2798-0x2B78` is one TU: table, its own option labels, then its jump table. Its code is the options
   screen, and `captain_model_load.c`'s `.data` ends at `0x2798`. That settles the question with high confidence.
   The jump-table placement alone (4-aligned `0x2B5C`, directly after another unit's statics) was misleading:
   the "statics" before it were the options TU's own.
 - The other three kinds of evidence asked for agree, but none of them would decide it alone. *Inlining:* nothing
-  is inlined across `0x194BC`. The options code inlines only its own helpers (`fn_2_194E8`/`19520`/`19554`/`19778`).
+  is inlined across `0x194BC`. The options code inlines only its own helpers (`options_saveSettings`/`19520`/`19554`/`19778`).
   captain_model_load's uncalled `fn_2_16CE0`/`fn_2_18650`/`fn_2_16870` are inlined into its own functions, and its uncalled
   `fn_2_19224`/`fn_2_1937C` read its float pool, while the options code uses no `.rodata` at all. *Pooled bases:* neither side reads the other's `.data` or `.bss` (`lbl_2_bss_1033C` against
   `lbl_2_bss_100B8`/`1224`/`1228`/`122C`), and neither uses pooled offsets into the other. *Call graph:* no call
   crosses the boundary in either direction.
-- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`lbl_2_data_2798`,
-  `lbl_2_data_2A5C`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `lbl_2_data_20F8` (0x324) was
+- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`optionsScreenDebugMenuText`,
+  `optionsScreenLabels`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `lbl_2_data_20F8` (0x324) was
   also two objects: the two team model positions (`f32[2][3]`), then an unreferenced 0x30C-byte table of u16/u8
   indices and f32 scales (`lbl_2_data_2110`, kept as raw words). Both `.data` sections are 100%.
 
@@ -2877,10 +2877,10 @@ like the rest of that copy, but this was not tested.
 
 | Unit | Range | Evidence |
 |---|---|---|
-| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `lbl_2_bss_B2A5` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
+| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
 | (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
 | `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
-| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`lbl_2_bss_20`) have the same `0x380` shape. |
+| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
 | `challenge/challenge_map_objects.c` | `.bss 0xB640-0xB644` | One f32. |
 
 With these flags MWCC orders `.bss` by reverse declaration order, referenced or
@@ -2888,7 +2888,7 @@ not: an unreferenced global declared last is emitted first.
 
 ### `0xB644` to the end (`0x340DDC`) is common `.bss`
 
-`lbl_2_bss_B644` is read only by `menu_boot` (early in link order) but sits
+`menuRelBootStartTick` is read only by `menu_boot` (early in link order) but sits
 after `challenge/challenge_map_objects`'s `.bss` (late), so it cannot be regular `.bss`. From there on
 the readers rise in link order again (`menu_boot`, `menu_music`, `character_select/character_select`,
 the captain units, `options_screen`, `challenge/challenge_screen`, ..., `challenge/challenge_save_select_ui`,
@@ -2898,7 +2898,7 @@ GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
 - `lbl_2_bss_DCE8` is `LineUpInfo[2][9]` (team stride `0x24`), `0x48` bytes,
   but takes `0xBE4` = `0x48` + `lbl_2_bss_E8CC` (`0xB44`) + `menuCursors`
   (`0x58`). One object, `character_select/character_select`'s.
-- `lbl_2_bss_1034C` takes `0x197E88` = `0x510` + `lbl_2_bss_1A81D4` (`0x5C`) +
+- `teamStarTexture` takes `0x197E88` = `0x510` + `menuCamera` (`0x5C`) +
   the eight words `0x1A8230-0x1A824C` + `lbl_2_bss_1A8250`. The code memsets
   `lbl_2_bss_1A8250` with `0x1978FC`, so it ends at `0x33FB4C`, where the next
   reader's object starts. So there is one 1.6 MB buffer, not two.
@@ -2906,7 +2906,7 @@ GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
   `lbl_2_bss_DCE8` group again. This fits if its object also has those three
   as tentative definitions from a header, which count toward the inflated size
   but were already placed.
-- `lbl_2_bss_B644` is one `u32` (`OSGetTick`) but takes `0x2314`; its group is
+- `menuRelBootStartTick` is one `u32` (`OSGetTick`) but takes `0x2314`; its group is
   not known.
 
 See the 2026-12-19 entry for the separate definition of `menuWorkBuffer`.
@@ -3071,7 +3071,7 @@ The Challenge, Records and Dictionary screens share the allocation.
 | --- | --- |
 | `challenge_initWork` at `.text+0x1C0D4`, `recordsScreen` and `dictionaryScreen` | All three clear `0x1978FC` bytes. The next symbol starts at `0x1A8250 + 0x1978FC = 0x33FB4C`. |
 | `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
-| `fn_2_1A4C8` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
+| `menuWork_reset` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
 | The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
 | `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `fn_800AED24()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |
 | `challengeModeScreen` and `challenge_boardMain` | Both increment the word at `+0x1976C0`. |
@@ -3080,7 +3080,7 @@ The 2026-12-17 common BSS analysis still applies. The data-only unit gives
 the shared buffer one definition in the existing ordinary `.bss` layout.
 It does not establish which original source file supplied a tentative
 definition. Keep the generated ranges `0xB644–0x1A8250` and
-`0x33FB4C–0x340DDC`. Do not treat the inflated size of `lbl_2_bss_1034C`
+`0x33FB4C–0x340DDC`. Do not treat the inflated size of `teamStarTexture`
 as a second buffer. A future conversion to common symbols must account
 for the entire tail together.
 
@@ -3302,7 +3302,7 @@ Lessons from this pass:
   file a common, which moves the file's other `.bss`. Make globals read
   only in that file `static` (screen_capture's `UITexture`, shadow_blob's
   `g_ShadowBlobTable`, mb_subfunc's `lbl_802E4CE8`, rep_7920's u16 pair,
-  title_screen's `lbl_2_bss_B2C0`). In the DOL, globals of 8 bytes or less
+  title_screen's `titlePrompt`). In the DOL, globals of 8 bytes or less
   stay in `.sbss`. The RELs have no small data, so there every
   non-static global turns common.
 - Commons in one object come out of mwld in first-use order for the DOL
@@ -3326,7 +3326,7 @@ give the evidence per fold.
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
 | game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |
-| menus `lbl_2_bss_33FB4C` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `saveSelectState` is read here) |
+| menus `saveSelectMessageBox` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `saveSelectState` is read here) |
 | menus `lbl_2_bss_33FBF8` | `challenge/challenge_save_select_ui.c` | `0x4A4 = 0x400 + 0xA4` (`lbl_2_bss_34009C`); no reader, so the 0x400 size is inferred |
 | debug `0x472B0-0x472B4` | `bat_sim.c` (ordinary `.bss`) | `gBatSimCamera` is a `DbgCam`, `0xDC` bytes |
 | debug `gStadiumView`, `gViewer2D` | `stadium_viewer/stadium_viewer.c`, `viewer_2d.c` | lone commons; main and only reader |
@@ -3403,7 +3403,7 @@ docs/common_bss.md:
   `menuMusicSequenceIds` and `menuMusicGroupData` are `menu_music.c`'s only
   commons, defined in the order GroupData, SequenceIds, CurrentSong. This
   is proven.
-- `lbl_2_bss_B644` (read only by `menu_boot`) is a `u32` that takes
+- `menuRelBootStartTick` (read only by `menu_boot`) is a `u32` that takes
   `0x2314`. It is the first common, and the next one (`0xD958`) starts
   `menu_music`'s group. So the `0x2310` extra can only be tentative
   definitions in its object of globals that are defined for real
@@ -3413,7 +3413,7 @@ docs/common_bss.md:
   read only by its own unit (the one exception, `saveSelectState`, is read
   by `challenge_save_select` and `menu_tables`, likely one TU). That fits a REL built
   with `-common on` throughout: globals went to common and ordinary `.bss`
-  holds only statics. On that reading `lbl_2_bss_B644` cannot be the
+  holds only statics. On that reading `menuRelBootStartTick` cannot be the
   ordinary `.bss` of a late unit, and the `0x2310` are tentative
   definitions of initialised globals.
 - `0xD988-0xDCE8` (`0x360`, unreferenced) belongs to an object linked
@@ -3440,7 +3440,7 @@ docs/common_bss.md:
 
 So the conversion waits for `character_select.c` and `stadium_select.c`
 (being matched by others in round 6) and for an explanation of
-`lbl_2_bss_B644`'s `0x2310`.
+`menuRelBootStartTick`'s `0x2310`.
 
 ### Fifth pass: game and debug
 
@@ -3521,7 +3521,7 @@ case here.
 
 | Range | Owner | Evidence |
 |---|---|---|
-| common `.bss 0xB644-0xD958` | `menu_boot.c` | `lbl_2_bss_B644` is a `u32` that takes `0x2314 = 4 + 0x1188 + 0x1188`: its own size plus the unreferenced `0x1188` bytes as inflation, then those bytes themselves |
+| common `.bss 0xB644-0xD958` | `menu_boot.c` | `menuRelBootStartTick` is a `u32` that takes `0x2314 = 4 + 0x1188 + 0x1188`: its own size plus the unreferenced `0x1188` bytes as inflation, then those bytes themselves |
 | common `.bss 0xD958-0xD988` | `menu_music.c` | `0x1C = 8 + 0x10 + 4`; only reader of all three |
 | common `.bss 0xD988-0xDCE8` | `main_menu.c` | unreferenced `0x360`. It cannot be `menu_music.c`'s, whose inflation counts only its three. `main_menu.c` is the only unit in the slot with any uninitialised data. The binary doesn't pick, so this is a tie-break |
 | common `.bss 0xDCE8-0xF468` | `character_select/character_select.c` | `0xBE4 = 0x48 + 0xB40 + 4 + 0x58`; only reader of the first two |

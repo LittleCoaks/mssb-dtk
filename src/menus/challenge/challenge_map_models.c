@@ -194,7 +194,7 @@ void menuCamera_setSpringPreset(s32 a);
 void actorRelated(void *a, u32 b, u32 c);
 void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
-extern u8 lbl_2_bss_1A81D4[];
+extern u8 menuCamera[];
 u8 *getCameraByMode(s32 idx);
 void fn_2_190DC(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
@@ -1039,7 +1039,7 @@ void mapModels_clearObjects(void) {
         ACTOR_ENTRIES[i].rotation.y = 0.0f;
         ACTOR_ENTRIES[i].rotation.z = 0.0f;
         ACTOR_ENTRIES[i].unk26 = 0;
-        ACTOR_ENTRIES[i].unk0 = NULL;
+        ACTOR_ENTRIES[i].beforeDraw = NULL;
         hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = FALSE;
     }
 }
@@ -1129,7 +1129,7 @@ void mapModels_setObjectsDrawn(f32 x) {
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
 void mapModels_drawObjects(void) {
     mapModels_updateObjects();
-    PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(getCameraByMode(0) + 0x40));
+    PSMTXCopy((MtxPtr)menuCamera, (MtxPtr)(getCameraByMode(0) + 0x40));
     fn_2_190DC(hugeAnimStructPtr->actorTables[2], getCameraByMode(0) + 0x40);
 }
 

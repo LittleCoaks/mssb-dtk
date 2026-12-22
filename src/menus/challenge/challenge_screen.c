@@ -27,7 +27,7 @@
 
 
 extern LargeMenuTable *largeMenuTable;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern ChallengeState *challengeState;
 extern ChallengeWork *menuWork;
 
@@ -36,13 +36,13 @@ extern u8 lbl_803C6CF8[];
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
 };
-TeamStarTexture *challengeTeamStarModel = &lbl_2_bss_1034C;
+TeamStarTexture *challengeTeamStarModel = &teamStarTexture;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
 extern SmallMenuTable *smallMenuTable;
-extern u8 *lbl_2_bss_1A8238;
+extern u8 *challengeActorSlotsPtr;
 extern u8 *superstarFlagsPtr;
 extern u8 *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
@@ -79,7 +79,7 @@ void mapModels_drawObjects(void);
 void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
-#define SCENE_STATE (((MenuControl *)lbl_2_bss_1A823C)->sceneState)
+#define SCENE_STATE (((MenuControl *)menuControlPtr)->sceneState)
 
 #define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
@@ -431,7 +431,7 @@ void challenge_assertStateValid(void) {
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode != CHALLENGE_SCENE_MINIGAME) {
+    if (((MenuControl *)menuControlPtr)->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
     if (p->_4420[0] >= 5) {
@@ -473,7 +473,7 @@ void challenge_initWork(void) {
     Static_MSSB_Data *stats = &Static_Stats_Tables;
     s32 i;
 
-    lbl_2_bss_1A823C[0x34] = 1;
+    menuControlPtr[0x34] = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
         menuWork->_197756[i] = -1;
@@ -515,7 +515,7 @@ void challenge_unloadScreenFiles(void) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] = NULL;
     }
-    lbl_2_bss_1A823C[0x34] = 0;
+    menuControlPtr[0x34] = 0;
 }
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
@@ -526,13 +526,13 @@ void challenge_unloadEndingFiles(void) {
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
     freeMenuFont();
-    lbl_2_bss_1A823C[0x34] = 0;
+    menuControlPtr[0x34] = 0;
 }
 
 static inline BOOL shouldChangeChallengeScene(void) {
     BOOL change = FALSE;
 
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode == CHALLENGE_SCENE_MATCH) {
+    if (((MenuControl *)menuControlPtr)->sceneMode == CHALLENGE_SCENE_MATCH) {
         challenge_applyCaptainMatchResult();
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -559,9 +559,9 @@ void challengeModeScreen(void) {
     stats = &Static_Stats_Tables;
     menuWork = (ChallengeWork *)&menuWorkBuffer;
     challengeState = &g_Challenge;
-    lbl_2_bss_1A8238 = (u8 *)&g_Challenge + 0x1610;
+    challengeActorSlotsPtr = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;
-    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    menuControlPtr = (u8 *)&g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
     hugeAnimStructPtr = HUGE_ANIM_BYTES;
@@ -670,7 +670,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 18:
-        switch (((MenuControl *)lbl_2_bss_1A823C)->sceneMode) {
+        switch (((MenuControl *)menuControlPtr)->sceneMode) {
         case 0:
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
@@ -933,7 +933,7 @@ void challenge_loadTeamStarModelTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        challengeTeamStarModel = &lbl_2_bss_1034C;
+        challengeTeamStarModel = &teamStarTexture;
         challengeTeamStarModel->file = ARAMTransfer(teamStarModelFileDescriptorMenus, 0, 0, 0);
         DRAW_STATE(node) = 1;
         break;

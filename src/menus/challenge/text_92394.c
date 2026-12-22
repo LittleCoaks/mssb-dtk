@@ -28,7 +28,7 @@ static inline void setOpaqueDrawFn(s32 idx) {
     MenuActorEntry *entries = getActorEntries();
     if (entries != NULL) {
         obj->drawStep = 0;
-        entries[idx].unk0 = mapObjectDrawFns[MAP_OBJECT_DRAW_OPAQUE];
+        entries[idx].beforeDraw = mapObjectDrawFns[MAP_OBJECT_DRAW_OPAQUE];
     }
 }
 

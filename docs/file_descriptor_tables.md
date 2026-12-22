@@ -91,7 +91,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `challengeMapModelsFileDescriptor` | `lbl_2_data_2FE48` | code, medium | single descriptor |
 | `recordsScreenTextFileDescriptor` | split from `lbl_2_data_20C00` | code, medium | single descriptor |
 | `cupModelsFileDescriptorChallengeMap` | split from `lbl_2_data_2FE58` | code, medium | single descriptor |
-| `MenuCommonTexFiles_mainMenu` | split from `lbl_2_data_180` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
+| `MenuCommonTexFiles_mainMenu` | split from `mainMenuDebugMenuText` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
 | `MenuCommonTexFiles_text0323C` | split from `lbl_2_data_720` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
 | `MenuCommonTexFiles_captainSelect` | split from `lbl_2_data_19E8` | content, medium | same 16 slots as menuCommonTexFiles_* |
 | `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). mapModels_loadRecordsCharacterTask loads one for the records screen through `recordsCharacterToCharID_menus`. |
@@ -142,5 +142,5 @@ Symbols that hold descriptors but were left alone, and why:
 - `lbl_1_data_F968` (debug): The facts check out: fn_1_1CBE4 indexes it by (u8)item+0x14 << 4 and calls ARAMTransfer, and the dossier shows 24 development test-model packs. The symbol is 0x1A0 bytes, though, and its last 0x20 bytes are function pointers. The data asm shows fn_1_26AF8 relocations inside it, not the fn_1_1ADA4 / 
 - `lbl_1_data_108F0` (debug): No rename. The symbol is a mixed object and needs a split first.
 - `lbl_1_data_A940` (debug): No rename. It is a mixed struct with an unresolved first record.
-- `lbl_2_data_2E9A4` (menus, rep_0DE0.c): a single mushroom-cup model descriptor, unreferenced. The cup scene that rep_0DE0 draws is not identified yet, so the name would need a placeholder-file suffix. Proposal: `cupModelsFileDescriptor<Scene>` once rep_0DE0 is named.
+- `mushroomCupFileDescriptor` (menus, rep_0DE0.c): a single mushroom-cup model descriptor, unreferenced. The cup scene that rep_0DE0 draws is not identified yet, so the name would need a placeholder-file suffix. Proposal: `cupModelsFileDescriptor<Scene>` once rep_0DE0 is named.
 - The 16-slot `MenuCommonTexFiles_*` copies, the split `MenuCommonTexFiles_mainMenu` / `_text0323C` / `_titleScreen` pieces and the `TeamLogoFiles_*` pieces are one table in the original source, most likely a header compiled into each menus.rel file. The split follows the symbol boundaries dtk found, not the source.

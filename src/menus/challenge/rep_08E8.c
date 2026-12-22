@@ -43,7 +43,7 @@ typedef struct {
 
 extern ChallengeState *challengeState;
 extern ChallengeWork *menuWork;
-extern u8 lbl_2_bss_1A81D4[];
+extern u8 menuCamera[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern u8 lbl_2_data_13228[];
@@ -59,7 +59,7 @@ extern Vec lbl_2_data_132EC;
 extern Vec lbl_2_data_132F8;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_12EB4[];
-extern MenuControl *lbl_2_bss_1A823C;
+extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 memoryUsedOrStorage[];
 s32 fn_80016710(s32 character, s32 item);
@@ -246,7 +246,7 @@ void challenge_applyCaptainMatchResult(void) {
 
 // .text:0x0004A6E8 size:0x434 mapped:0x8068977C
 void challenge_setCoinResultLines(void) {
-    s32 kind = lbl_2_bss_1A823C->sceneMode;
+    s32 kind = menuControlPtr->sceneMode;
 
     if (kind == CHALLENGE_SCENE_MATCH) {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -1032,20 +1032,20 @@ void updateMenuSceneCamera(void) {
                 mapActor_debugUpdatePlayer();
             } else {
                 mapActor_debugUpdatePlayer();
-                menuCamera_update(lbl_2_bss_1A81D4);
+                menuCamera_update(menuCamera);
             }
         } else if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 2) {
             mapObject_debugUpdate();
         } else {
-            menuCamera_update(lbl_2_bss_1A81D4);
+            menuCamera_update(menuCamera);
         }
     } else {
-        menuCamera_update(lbl_2_bss_1A81D4);
+        menuCamera_update(menuCamera);
     }
-    memcpy((u8 *)getCameraByMode(0) + 0x70, lbl_2_bss_1A81D4 + 0x4C, 12);
-    memcpy((u8 *)getCameraByMode(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
-    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
-    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(getCameraByMode(0)->view));
+    memcpy((u8 *)getCameraByMode(0) + 0x70, menuCamera + 0x4C, 12);
+    memcpy((u8 *)getCameraByMode(0) + 0x7C, menuCamera + 0x40, 12);
+    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(menuCamera + 0x3C);
+    PSMTXCopy((f32 (*)[4])menuCamera, (f32 (*)[4])(getCameraByMode(0)->view));
     graphics_relatedToVsScreen();
 }
 

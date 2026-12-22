@@ -74,8 +74,8 @@ extern s32 challenge_isCharRecruited(u8 arg0);
 
 void largeMenuTable_addEntries(void *arg0, int count);
 void smallMenuTable_addEntries(void *arg0, int count);
-s16 fn_2_53BC8(void *arg0);
-s16 fn_2_53AA4(void *arg0);
+s16 largeMenuTable_getRequestedState(void *arg0);
+s16 smallMenuTable_getRequestedState(void *arg0);
 
 UIRecordDescriptor challengeBoardUILayout[667] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
@@ -2144,14 +2144,14 @@ extern void challenge_resetRecruits(void);
 extern void challenge_showSecretMapMissions(void);
 extern void challenge_showMissionsByStarCount(void);
 
-void fn_2_53F04(void *arg0);
-void fn_2_5400C(void);
-void fn_2_53CEC(void *arg0);
+void smallMenuTable_updateEntries(void *arg0);
+void smallMenuTable_clearFlags(void);
+void smallMenuTable_hideEntries(void *arg0);
 
 void addSceneElements(void *arg0, void *arg1);
-void fn_2_53F88(void *arg0);
-void fn_2_54120(void);
-void fn_2_53DF8(void *arg0);
+void largeMenuTable_updateEntries(void *arg0);
+void largeMenuTable_clearFlags(void);
+void largeMenuTable_hideEntries(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
 void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
@@ -2219,7 +2219,7 @@ int mapActor_getTouchedActor(int arg0);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void challenge_addCoins(s32 delta);
 void mapActor_debugPlaceBowserJrAtPlayer(void);
-void fn_2_68308(void);
+void challengeMap_resetSecondActorSlot(void);
 void mapActor_debugPlaceBowserJrAtNode5(void);
 void challenge_spawnParticleBurst(s32 unused, Vec *pos);
 void challenge_markCaptainAreaBeaten(s32 idx);
@@ -2227,10 +2227,10 @@ void mapEvent_countCoinsUp(void);
 void mapEvent_countCoinsDown(void);
 void challengeDebug_editScoutFlagsTask(void);
 void challengeDebug_editStarMissionsTask(void);
-#define SCENE_MODE (lbl_2_bss_1A823C->sceneMode)
+#define SCENE_MODE (menuControlPtr->sceneMode)
 #define PAD (g_PadInput[menuWork->activePort])
 
-extern MenuControl *lbl_2_bss_1A823C;
+extern MenuControl *menuControlPtr;
 void mapActors_reset(void);
 void fn_2_71F60(void);
 void fn_2_72054(s32 index, s32 state);
@@ -2259,7 +2259,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
     s16 which = packed >> 4;
     s16 result;
     s16 digit;
-    result = fn_2_53BC8(entry);
+    result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2385,7 +2385,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00033720 size:0x1B4 mapped:0x806727B4
 void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2425,7 +2425,7 @@ void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00033614 size:0x10C mapped:0x806726A8
 void yesNoPrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2451,7 +2451,7 @@ void yesNoPrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000331C8 size:0x44C mapped:0x8067225C
 void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
 
     if (state != -1) {
         entry->state = state;
@@ -2537,7 +2537,7 @@ void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032F08 size:0x2C0 mapped:0x80671F9C
 void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2605,7 +2605,7 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032D54 size:0x1B4 mapped:0x80671DE8
 void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2645,7 +2645,7 @@ void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032C64 size:0xF0 mapped:0x80671CF8
 void bowserUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2670,7 +2670,7 @@ void bowserUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032A78 size:0x1EC mapped:0x80671B0C
 void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2712,7 +2712,7 @@ void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000328C4 size:0x1B4 mapped:0x80671958
 void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2752,7 +2752,7 @@ void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000327D4 size:0xF0 mapped:0x80671868
 void bowserCastleUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2777,7 +2777,7 @@ void bowserCastleUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry
 
 // .text:0x000325E8 size:0x1EC mapped:0x8067167C
 void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2819,7 +2819,7 @@ void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032434 size:0x1B4 mapped:0x806714C8
 void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2859,7 +2859,7 @@ void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000322E4 size:0x150 mapped:0x80671378
 void characterUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2892,7 +2892,7 @@ void characterUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000320D8 size:0x20C mapped:0x8067116C
 void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2932,7 +2932,7 @@ void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031F50 size:0x188 mapped:0x80670FE4
 void characterUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -2967,7 +2967,7 @@ void characterUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031D94 size:0x1BC mapped:0x80670E28
 void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3003,7 +3003,7 @@ void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry
 
 // .text:0x00031BE0 size:0x1B4 mapped:0x80670C74
 void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3043,7 +3043,7 @@ void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031A90 size:0x150 mapped:0x80670B24
 void newSuperstarPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3076,7 +3076,7 @@ void newSuperstarPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031880 size:0x210 mapped:0x80670914
 void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3121,7 +3121,7 @@ void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000316F8 size:0x188 mapped:0x8067078C
 void newSuperstarPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3156,7 +3156,7 @@ void newSuperstarPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031538 size:0x1C0 mapped:0x806705CC
 void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3192,7 +3192,7 @@ void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031384 size:0x1B4 mapped:0x80670418
 void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3232,7 +3232,7 @@ void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031250 size:0x134 mapped:0x806702E4
 void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3269,7 +3269,7 @@ void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0003109C size:0x1B4 mapped:0x80670130
 void challengeShop_updateElement89(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3309,7 +3309,7 @@ void challengeShop_updateElement89(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00030EF8 size:0x1A4 mapped:0x8066FF8C
 void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3351,7 +3351,7 @@ void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00030D80 size:0x178 mapped:0x8066FE14
 void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3392,7 +3392,7 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
 
 // .text:0x00030C4C size:0x134 mapped:0x8066FCE0
 void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3429,7 +3429,7 @@ void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00030894 size:0x3B8 mapped:0x8066F928
 void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3498,7 +3498,7 @@ void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000306D8 size:0x1BC mapped:0x8066F76C
 void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
     s32 index;
 
     if (state != -1) {
@@ -3537,7 +3537,7 @@ void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0003039C size:0x33C mapped:0x8066F430
 void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3584,7 +3584,7 @@ void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000300BC size:0x2E0 mapped:0x8066F150
 void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3648,7 +3648,7 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FE50 size:0x26C mapped:0x8066EEE4
 void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3697,7 +3697,7 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FD00 size:0x150 mapped:0x8066ED94
 void challengeShop_updateElement99(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3735,7 +3735,7 @@ void challengeShop_updateElement99(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FBCC size:0x134 mapped:0x8066EC60
 void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3772,7 +3772,7 @@ void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FA7C size:0x150 mapped:0x8066EB10
 void challengeHud_updateElement15(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3810,7 +3810,7 @@ void challengeHud_updateElement15(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002F8A4 size:0x1D8 mapped:0x8066E938
 void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3850,7 +3850,7 @@ void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002F710 size:0x194 mapped:0x8066E7A4
 void challengeHud_updateLineupPanel(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -3892,7 +3892,7 @@ void challengeHud_updateLineupPanel(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002F544 size:0x1CC mapped:0x8066E5D8
 void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
 
     if (result != -1) {
         entry->state = result;
@@ -3942,7 +3942,7 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
 // .text:0x0002EFCC size:0x578 mapped:0x8066E060
 void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     int digit;
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4024,7 +4024,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002EBE4 size:0x3E8 mapped:0x8066DC78
 void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4117,7 +4117,7 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E7D0 size:0x414 mapped:0x8066D864
 void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4214,7 +4214,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E5C8 size:0x208 mapped:0x8066D65C
 void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4256,7 +4256,7 @@ void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E44C size:0x17C mapped:0x8066D4E0
 void fn_2_2E44C(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4285,7 +4285,7 @@ void fn_2_2E44C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E298 size:0x1B4 mapped:0x8066D32C
 void challengeHud_updateElement18(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4325,7 +4325,7 @@ void challengeHud_updateElement18(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E17C size:0x11C mapped:0x8066D210
 void fn_2_2E17C(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4352,7 +4352,7 @@ void fn_2_2E17C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002DFC8 size:0x1B4 mapped:0x8066D05C
 void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4392,7 +4392,7 @@ void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002DE78 size:0x150 mapped:0x8066CF0C
 void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4425,7 +4425,7 @@ void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002DCA8 size:0x1D0 mapped:0x8066CD3C
 void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4464,7 +4464,7 @@ void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002DAA8 size:0x200 mapped:0x8066CB3C
 void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4509,7 +4509,7 @@ void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002D8C4 size:0x1E4 mapped:0x8066C958
 void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4553,7 +4553,7 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002D640 size:0x284 mapped:0x8066C6D4
 void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4599,7 +4599,7 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002D508 size:0x138 mapped:0x8066C59C
 void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4627,7 +4627,7 @@ void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002D0D4 size:0x434 mapped:0x8066C168
 void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4709,7 +4709,7 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002CF58 size:0x17C mapped:0x8066BFEC
 void growthHeader_updateElement62(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4747,7 +4747,7 @@ void growthHeader_updateElement62(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002CDA4 size:0x1B4 mapped:0x8066BE38
 void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4787,7 +4787,7 @@ void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002CBCC size:0x1D8 mapped:0x8066BC60
 void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4826,7 +4826,7 @@ void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002CA30 size:0x19C mapped:0x8066BAC4
 void itemHistory_updateOwnedMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4862,7 +4862,7 @@ void itemHistory_updateOwnedMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C860 size:0x1D0 mapped:0x8066B8F4
 void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4904,7 +4904,7 @@ void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C698 size:0x1C8 mapped:0x8066B72C
 void itemHistory_updateOwnedIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4943,7 +4943,7 @@ void itemHistory_updateOwnedIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C4E4 size:0x1B4 mapped:0x8066B578
 void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -4983,7 +4983,7 @@ void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C378 size:0x16C mapped:0x8066B40C
 void starMissionPage_updateElement72(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5017,7 +5017,7 @@ void starMissionPage_updateElement72(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C1A8 size:0x1D0 mapped:0x8066B23C
 void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5053,7 +5053,7 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002BF20 size:0x288 mapped:0x8066AFB4
 void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5111,7 +5111,7 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
 
 // .text:0x0002BDA4 size:0x17C mapped:0x8066AE38
 void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5144,7 +5144,7 @@ void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002BB34 size:0x270 mapped:0x8066ABC8
 void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5195,7 +5195,7 @@ void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B884 size:0x2B0 mapped:0x8066A918
 void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5249,7 +5249,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B654 size:0x230 mapped:0x8066A6E8
 void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5294,7 +5294,7 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B43C size:0x218 mapped:0x8066A4D0
 void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5341,7 +5341,7 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B250 size:0x1EC mapped:0x8066A2E4
 void starMissionPage_updateElement87(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5380,7 +5380,7 @@ void starMissionPage_updateElement87(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B064 size:0x1EC mapped:0x8066A0F8
 void starMissionPage_updateElement79(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5419,7 +5419,7 @@ void starMissionPage_updateElement79(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002AEDC size:0x188 mapped:0x80669F70
 void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5456,7 +5456,7 @@ void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) 
 
 // .text:0x0002AD30 size:0x1AC mapped:0x80669DC4
 void starMissionPage_updateElement89(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5492,7 +5492,7 @@ void starMissionPage_updateElement89(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002AA8C size:0x2A4 mapped:0x80669B20
 void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5549,7 +5549,7 @@ void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002A77C size:0x310 mapped:0x80669810
 void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
     E(u8, CHAR_ID) charID;
     s32 rankRow;
     int missionCount;
@@ -5612,7 +5612,7 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002A338 size:0x444 mapped:0x806693CC
 void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
     s16 textId;
     ChallengeTrackingStruct *character;
     E(s16, STAR_MISSION_FLAG) flags;
@@ -5702,7 +5702,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002A21C size:0x11C mapped:0x806692B0
 void fn_2_2A21C(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5729,7 +5729,7 @@ void fn_2_2A21C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002A068 size:0x1B4 mapped:0x806690FC
 void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5769,7 +5769,7 @@ void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00029F18 size:0x150 mapped:0x80668FAC
 void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5825,7 +5825,7 @@ void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00029884 size:0x694 mapped:0x80668918
 void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5890,7 +5890,7 @@ void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002926C size:0x618 mapped:0x80668300
 void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -5951,7 +5951,7 @@ void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028EA0 size:0x3CC mapped:0x80667F34
 void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6028,7 +6028,7 @@ void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028D24 size:0x17C mapped:0x80667DB8
 void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6062,7 +6062,7 @@ void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028948 size:0x3DC mapped:0x806679DC
 void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6131,7 +6131,7 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028794 size:0x1B4 mapped:0x80667828
 void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6171,7 +6171,7 @@ void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000284B0 size:0x2E4 mapped:0x80667544
 void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6240,7 +6240,7 @@ void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002835C size:0x154 mapped:0x806673F0
 void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6269,7 +6269,7 @@ void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028224 size:0x138 mapped:0x806672B8
 void matchResultHeader_updateElement61(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6297,7 +6297,7 @@ void matchResultHeader_updateElement61(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028090 size:0x194 mapped:0x80667124
 void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6330,7 +6330,7 @@ void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027EDC size:0x1B4 mapped:0x80666F70
 void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6370,7 +6370,7 @@ void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027D8C size:0x150 mapped:0x80666E20
 void itemUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6403,7 +6403,7 @@ void itemUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027B7C size:0x210 mapped:0x80666C10
 void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6448,7 +6448,7 @@ void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000279F4 size:0x188 mapped:0x80666A88
 void itemUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6483,7 +6483,7 @@ void itemUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027824 size:0x1D0 mapped:0x806668B8
 void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6522,7 +6522,7 @@ void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027660 size:0x1C4 mapped:0x806666F4
 void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6561,7 +6561,7 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002749C size:0x1C4 mapped:0x80666530
 void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6600,7 +6600,7 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000272E8 size:0x1B4 mapped:0x8066637C
 void challengeHud_updateIdlePrompt(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6647,7 +6647,7 @@ void fn_2_272BC(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
 void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6696,7 +6696,7 @@ void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026F80 size:0x138 mapped:0x80666014
 void teamPicture_updateElement4(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6720,7 +6720,7 @@ void teamPicture_updateElement4(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026C70 size:0x310 mapped:0x80665D04
 void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6787,7 +6787,7 @@ void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026AF4 size:0x17C mapped:0x80665B88
 void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
 
     if (state != -1) {
         entry->state = state;
@@ -6819,7 +6819,7 @@ void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026864 size:0x290 mapped:0x806658F8
 void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6876,7 +6876,7 @@ void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026774 size:0xF0 mapped:0x80665808
 void teamPicture_updateElement2(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6901,7 +6901,7 @@ void teamPicture_updateElement2(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026684 size:0xF0 mapped:0x80665718
 void teamPicture_updateElement9(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -6926,7 +6926,7 @@ void teamPicture_updateElement9(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000262D0 size:0x3B4 mapped:0x80665364
 void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53BC8(entry);
+    s16 state = largeMenuTable_getRequestedState(entry);
     s32 flag;
 
     if (state != -1) {
@@ -7002,7 +7002,7 @@ void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026170 size:0x160 mapped:0x80665204
 void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7034,7 +7034,7 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026010 size:0x160 mapped:0x806650A4
 void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7066,7 +7066,7 @@ void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
 void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7098,7 +7098,7 @@ void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025D98 size:0x118 mapped:0x80664E2C
 void teamPicture_updateElement1(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7131,7 +7131,7 @@ void fn_2_25D6C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025A48 size:0x324 mapped:0x80664ADC
 void challengeEndingOverlay_updateElement(TextScene *scene, MenuEntry *entry) {
-    s16 state = fn_2_53AA4(entry);
+    s16 state = smallMenuTable_getRequestedState(entry);
 
     if (state != -1) {
         entry->state = state;
@@ -7191,7 +7191,7 @@ void fn_2_25A1C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002587C size:0x1A0 mapped:0x80664910
 void challengeCredits_updateElement(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7234,7 +7234,7 @@ void fn_2_25850(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002577C size:0xD4 mapped:0x80664810
 void fn_2_2577C(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7261,7 +7261,7 @@ void fn_2_2577C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025524 size:0x258 mapped:0x806645B8
 void challengeMovie_updateRow(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7305,7 +7305,7 @@ void challengeMovie_updateRow(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000253B0 size:0x174 mapped:0x80664444
 void fn_2_253B0(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7337,7 +7337,7 @@ void fn_2_253B0(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025200 size:0x1B0 mapped:0x80664294
 void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7374,7 +7374,7 @@ void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00025050 size:0x1B0 mapped:0x806640E4
 void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7411,7 +7411,7 @@ void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
 void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
-    s16 result = fn_2_53BC8(entry);
+    s16 result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
         entry->state = result;
     }
@@ -7673,11 +7673,11 @@ void challengeBoard_uiTask(void) {
         }
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -7698,11 +7698,11 @@ void challengeEnding_uiTask(void) {
         item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -7723,10 +7723,10 @@ void challengeEndingOverlay_uiTask(void) {
         item->_1A = 0;
         break;
     }
-    fn_2_53F04(item);
-    fn_2_5400C();
+    smallMenuTable_updateEntries(item);
+    smallMenuTable_clearFlags();
     if (smallMenuTable->closeRequested != 0) {
-        fn_2_53CEC(item);
+        smallMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item->smallState = 0;
@@ -7746,11 +7746,11 @@ void challengeCredits_uiTask(void) {
         item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item->state = 0;
@@ -7770,11 +7770,11 @@ void challengeMovie_uiTask(void) {
         item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -7783,7 +7783,7 @@ void challengeMovie_uiTask(void) {
     }
 }
 
-// lbl_2_bss_1A823C->sceneState of challenge_boardMain. A WAIT_ state follows the task or script that
+// menuControlPtr->sceneState of challenge_boardMain. A WAIT_ state follows the task or script that
 // the state before it started. The jumps in the function run the next state in the same frame.
 enum {
     BOARD_INIT = 0,
@@ -7911,7 +7911,7 @@ enum {
 };
 
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
-#define SCENE_STATE (lbl_2_bss_1A823C->sceneState)
+#define SCENE_STATE (menuControlPtr->sceneState)
 // Starts a task and waits for it: childResult becomes 1 when the task ends.
 #define START_CHILD(func)                                                        \
     {                                                                            \
@@ -9741,7 +9741,7 @@ void challengeDebugMenu_task(void) {
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         mapActor_debugPlaceBowserJrAtPlayer();
                     } else if (pad & INPUT_BUTTON_X) {
-                        fn_2_68308();
+                        challengeMap_resetSecondActorSlot();
                     } else if (pad & INPUT_BUTTON_Y) {
                         mapActor_debugPlaceBowserJrAtNode5();
                     }

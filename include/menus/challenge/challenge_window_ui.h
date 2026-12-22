@@ -22,7 +22,7 @@ typedef struct TextHandleRec {
     /* 0x10 */ s16 unk10;      // index into messageAccentOpenFrames / C904
 } TextHandleRec;
 
-// MenuEntry.state values the update callbacks share. fn_2_53BC8 returns the states that the
+// MenuEntry.state values the update callbacks share. largeMenuTable_getRequestedState returns the states that the
 // menu table's flag rows ask for.
 typedef enum MenuEntryState {
     MENU_ENTRY_INIT = 0,

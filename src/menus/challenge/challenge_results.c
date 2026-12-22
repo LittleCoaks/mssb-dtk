@@ -11,7 +11,7 @@
 #include "header_rep_data.h"
 
 extern ChallengeWork *menuWork;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
@@ -347,7 +347,7 @@ void challenge_readEventResult(void) {
     } else {
         result = 2;
     }
-    kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
+    kind = *(s16 *)(menuControlPtr + 0x30);
     if (kind == CHALLENGE_SCENE_MATCH) {
         if (settings->_13 != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;

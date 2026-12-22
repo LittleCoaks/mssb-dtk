@@ -443,7 +443,7 @@ other two are still address-window cuts, unconfirmed as real TUs:
 | unit | .text | fns (named) | bytes | what the names say |
 |---|---|---|---|---|
 | `menu_utils.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
-| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenuRelated`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenuRelated`, states 0-10) |
+| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenu_update`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenu_update`, states 0-10) |
 | `character_select/character_select.c` | `0x323C`-`0x112F4` | 67 (21) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
 | `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `fn_2_11EA8` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
 
@@ -478,7 +478,7 @@ would leave no trace there.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `yd_step.c` | `rep_0200` | 7 (3) | 344 | Scene-dispatch state machine for the whole menu REL. `currentScreenFunctionChooser` steps the active screen by indexing the 18-entry `pCurrentScreenControlFunction` table (`.data:0x138`) with the current screen ID; `changeScreenVariables` performs a transition by shifting the current screen/state into the previous screen/state slots and resetting the state. Also holds the small step stubs the table points at, including `removedStep`, the panic stub wired into the two table slots whose screens were cut. | high |
-| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenuRelated` is an 11-state sub-dispatcher it delegates to. Also holds `loadDemoMatch` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
+| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenu_update` is an 11-state sub-dispatcher it delegates to. Also holds `loadDemoMatch` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
 | `dictionary.c` | `rep_0A58` + `text_5597C` + tail of `text_53408` | 21 (0) | 12,288 | Dictionary screen, slot 7. `fn_2_54BB0` implements 11 kana tabs over 231 entries. It schedules `fn_2_549B4`. Three functions now precede the dispatcher and 17 row callbacks follow it. See the naming note below. | high (external verification) |
 
 `yd_step.c` is the one file in the tree whose name is not an inference at all: the
@@ -511,7 +511,7 @@ neither `dictionary.c` nor its 17 row-widget callbacks reference any of
 the shared scratch-memory neighbourhood is real but unexplained (REL `.bss` is
 commonly time-shared between screens that are never simultaneously active).
 See `challenge/challenge_map_objects.c`'s own checkpoint for the full test. `menuControlVariables->currentState` value 9 in
-`src/menus/main_menu/main_menu.c` (`mainMenuRelated`) is the only place anywhere in the
+`src/menus/main_menu/main_menu.c` (`mainMenu_update`) is the only place anywhere in the
 menu REL that transitions into this screen, and no code path anywhere in the
 decompiled USA build reaches that state -- so the screen is compiled in,
 correctly wired to the dispatch table, and unreachable in retail, consistent
@@ -521,7 +521,7 @@ than the underlying screen code being stripped) for the USA release.
 `main_menu.c` sits at `med`, not `high`: 4 of its 15 functions are named and they
 agree on one theme (corroborated by the call graph -- `mainMenuScreen` is
 screen-table slot 5 in `yd_step.c`'s dispatch table, and its case bodies are
-verbatim copies of `mainMenuRelated`'s and `cursorSndFx`'s own bodies, confirming
+verbatim copies of `mainMenu_update`'s and `cursorSndFx`'s own bodies, confirming
 the relationship), but it is still one piece of a three-way address-window cut
 (see `src/menus — the menu REL` above) rather than a filename-confirmed or
 fully-named TU, so it stays unfoldered at top level like `yd_step.c` rather than
@@ -538,9 +538,9 @@ category sibling in this REL.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `fn_2_194E8`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
+| `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `options_saveSettings`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
 | `model_state_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
-| `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
+| `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `challenge_applyResultAndCheckCleared` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
 ### captain_select/ — 4 files, 58 fns (18 named)
 

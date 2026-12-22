@@ -855,7 +855,7 @@ void mapObject_setDrawFn(s32 idx, s32 entryIdx) {
     MenuActorEntry *arr = getActorEntries();
     if (arr != NULL) {
         obj->drawStep = 0;
-        arr[idx].unk0 = mapObjectDrawFns[entryIdx];
+        arr[idx].beforeDraw = mapObjectDrawFns[entryIdx];
     }
 }
 

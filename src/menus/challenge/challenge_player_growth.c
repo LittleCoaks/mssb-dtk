@@ -23,7 +23,7 @@ s16 starMenuLastCells[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 lbl_800EFBA4[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 
-extern s16 lbl_2_data_296B8[];
+extern s16 recordsGridToRecordsCharacter[];
 extern s16 lbl_2_data_29700[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[];
 extern SceneChangeState lbl_8037169C;
@@ -101,7 +101,7 @@ static inline void updateRecordGridCursor(void) {
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    menuWork->gridSelected = lbl_2_data_296B8[menuWork->gridColumn + menuWork->gridRow * 6];
+    menuWork->gridSelected = recordsGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
 }
 
 // .text:0x0003BC24 size:0x164 mapped:0x8067ACB8

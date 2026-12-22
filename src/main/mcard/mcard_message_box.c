@@ -204,7 +204,7 @@ void fn_8004A5B8(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg & INPUT_BUTTON_A;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         cardCheck.unk44 = 0;
@@ -271,7 +271,7 @@ void fn_8004A7D0(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         cardCheck.unk44 = 0;
@@ -337,7 +337,7 @@ void fn_8004A9E0(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         task->timer = 15;

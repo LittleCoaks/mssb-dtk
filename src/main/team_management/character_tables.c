@@ -138,7 +138,7 @@ InningSettings inningSetting = {
 };
 
 MenuControl g_MenuControl = {
-    0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+    0, 0, 0, 0, 0, { 0, 0 }, { 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 1, 1 },
 };
 
 __declspec(section ".rodata") const char lbl_800E63A0[] = "snd/my_snd_h/mario_01_h.adp";

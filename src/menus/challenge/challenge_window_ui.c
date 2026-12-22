@@ -4,7 +4,7 @@
 #include "main/ui/File_0x80034e20.h"
 #include "menus/challenge/challenge_work.h"
 
-s16 fn_2_53BC8(void *arg0);
+s16 largeMenuTable_getRequestedState(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
@@ -49,7 +49,7 @@ void fn_2_37430(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0003735C size:0xD4 mapped:0x806763F0
 void fn_2_3735C(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -72,7 +72,7 @@ void fn_2_3735C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000372AC size:0xB0 mapped:0x80676340
 void fn_2_372AC(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -91,7 +91,7 @@ void fn_2_372AC(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000370F8 size:0x1B4 mapped:0x8067618C
 void fn_2_370F8(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -127,7 +127,7 @@ void fn_2_370F8(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036F44 size:0x1B4 mapped:0x80675FD8
 void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -163,7 +163,7 @@ void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036D04 size:0x240 mapped:0x80675D98
 void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -205,7 +205,7 @@ void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036B30 size:0x1D4 mapped:0x80675BC4
 void menuMessage_updateNextPageArrow(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -237,7 +237,7 @@ void menuMessage_updateNextPageArrow(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0003697C size:0x1B4 mapped:0x80675A10
 void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -273,7 +273,7 @@ void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036750 size:0x22C mapped:0x806757E4
 void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -320,7 +320,7 @@ void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036590 size:0x1C0 mapped:0x80675624
 void menuMessage_updateChoiceCursor(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -350,7 +350,7 @@ void menuMessage_updateChoiceCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000363C8 size:0x1C8 mapped:0x8067545C
 void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -380,7 +380,7 @@ void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036204 size:0x1C4 mapped:0x80675298
 void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -414,7 +414,7 @@ void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00036074 size:0x190 mapped:0x80675108
 void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }
@@ -445,7 +445,7 @@ void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00035EC0 size:0x1B4 mapped:0x80674F54
 void challenge_updatePausePanel(TextScene *scene, MenuEntry *entry) {
-    s16 requested = fn_2_53BC8(entry);
+    s16 requested = largeMenuTable_getRequestedState(entry);
     if (requested != -1) {
         entry->state = requested;
     }

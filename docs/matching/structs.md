@@ -154,11 +154,11 @@ fn_3_FCF24 read some fields through a cached `ctx = CTX` and others through the 
 seen: game/game/camera/camera_script
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
-A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
+A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for records_loadSelectedGrandPrixRecord lowered its score and was dropped.
 seen: menus/challenge/challenge_map_events, menus/challenge/challenge_screen, menus/challenge/challenge_save_select
 
 ### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
-`*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. fn_2_5853C went from 88.2 to 99.66.
+`*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. records_loadSelectedGrandPrixRecord went from 88.2 to 99.66.
 seen: menus/records/text_579B4
 
 ### Object fields through void * are CSE'd into a saved register → use a typed struct pointer

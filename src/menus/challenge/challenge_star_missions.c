@@ -12,7 +12,7 @@
 
 extern ChallengeState *challengeState;
 extern ChallengeWork *menuWork;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern u8 challengeCaptainCharIDs[];
 
 extern u8 CharacterHandFiles[];
@@ -479,7 +479,7 @@ void challenge_checkEventResultMissions(void) {
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
                     }
-                    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == CHALLENGE_SCENE_MATCH) {
+                    if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_MATCH) {
                         switch (type) {
                         case STAR_MISSION_TYPE_BEAT_CAPTAIN:
                             if (menuWork->eventResult == CHALLENGE_RESULT_WIN && challengeState->opponentCaptain == target &&
@@ -509,7 +509,7 @@ void challenge_checkEventResultMissions(void) {
                             }
                             break;
                         }
-                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == CHALLENGE_SCENE_MINIGAME) {
+                    } else if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_MINIGAME) {
                         player = settings->_36;
                         if (type == STAR_MISSION_TYPE_WIN_ALL_MINIGAMES && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
@@ -521,7 +521,7 @@ void challenge_checkEventResultMissions(void) {
                                     STAR_MISSION_TRACKING_COMPLETED_SAVED;
                             }
                         }
-                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
+                    } else if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
                         if (type == STAR_MISSION_TYPE_BEAT_BOWSERJR && menuWork->eventResult == CHALLENGE_RESULT_WIN &&
                             challengeState->difficulty >= minLevel &&
                             challenge_isCharRecruited(CHAR_ID_BOWSERJR) == FALSE) {

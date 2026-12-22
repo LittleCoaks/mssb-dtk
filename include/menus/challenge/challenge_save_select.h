@@ -79,7 +79,7 @@ typedef enum SaveSelectExit {
     SAVE_SELECT_EXIT_CONTINUE = 1
 } SaveSelectExit;
 
-// lbl_2_bss_33FBCC, the save select's work area.
+// saveSelectWork, the save select's work area.
 typedef struct SaveSelectWork {
     /*0x00*/ u16 loadState; // the loader in menu_tables.c
     /*0x02*/ E(u16, FileMenuState) fileMenuState;
