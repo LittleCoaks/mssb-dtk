@@ -33,8 +33,6 @@ extern void processStreamCommandQueue(void);
 #define SFX_CROWD_BUILD_UP 0x155
 #define SFX_CROWD_CHEER 0x156
 #define SFX_BALL_IN_AIR 0x17F
-// Bytes per stadium in stadiumHazardSoundMix: 15 volume and reverb pairs.
-#define STADIUM_HAZARD_SOUND_SLOTS 0x1E
 
 // Composite listener/emitter object used by the stadium 3D sound code:
 // a listener, an array of emitters, an active-flag byte per emitter, and
@@ -446,12 +444,12 @@ static inline void playStadiumHazardSound(int sfx, int slot) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
-                                         : stadiumHazardSoundMix[stadiumID * STADIUM_HAZARD_SOUND_SLOTS + slot],
+                                         : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + slot],
                                      SOUND_PAN_CENTER, 0);
     sndFXCtrl(voice, SND_MIDICTRL_REVERB,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[slot + 1]
-                  : stadiumHazardSoundMix[stadiumID * STADIUM_HAZARD_SOUND_SLOTS + slot + 1]);
+                  : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + slot + 1]);
 }
 
 // The reverb bytes for a character's sound codes live 0x180 bytes after

@@ -32,6 +32,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/system_state.h"
+#include "game/stadium/stadium_framework.h"
 
 extern u8 menuFxVolumes[];
 extern UIRecordDescriptor minigameHudEventBannerRecords[];
@@ -206,8 +207,6 @@ extern void calcGrandPrixPoints(s16* out, u8* in);
 extern s16 sumGrandPrixPoints(s16* out);
 extern u8 getGrandPrixRank(s16 score);
 
-// Bytes of stadiumHazardSoundMix per stadium: 15 {volume, reverb} pairs.
-#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
 
 static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;

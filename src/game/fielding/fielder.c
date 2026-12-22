@@ -15135,12 +15135,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x16,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                                ? toyFieldHazardSoundMix[0x2c]
-                                               : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2c],
+                                               : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x2c],
                                            0x3f, 0);
         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                       ? toyFieldHazardSoundMix[0x2d]
-                      : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2d]);
+                      : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x2d]);
     }
 }
 

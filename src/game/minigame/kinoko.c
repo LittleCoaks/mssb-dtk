@@ -17,6 +17,7 @@
 #include "main/system/scene_task_list.h"
 #include "game/stadium/sta_c5.h"
 #include "main/system/system_state.h"
+#include "game/stadium/stadium_framework.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -32,7 +33,6 @@
 #define RIBBON_FRAMES_PER_COLOR_STEP 5
 #define RIBBON_HALF_WIDTH 0.15f
 #define RIBBON_ALPHA_STEP 8 // alpha lost per point down the history
-#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E // 15 {volume, reverb} pairs per stadium
 #define PULSE_TEX_DIM 4
 
 typedef struct _RibbonPoint {

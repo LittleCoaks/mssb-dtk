@@ -189,12 +189,12 @@ void fielderDust_spawn(Vec* pos, u8 source) {
         voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                  ? toyFieldHazardSoundMix[sfx * 2]
-                                 : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
+                                 : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2],
                              0x3F, 0);
         sndFXCtrl(voice, 0x5B,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                       ? toyFieldHazardSoundMix[sfx * 2 + 1]
-                      : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2 + 1]);
+                      : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2 + 1]);
     }
 }
 

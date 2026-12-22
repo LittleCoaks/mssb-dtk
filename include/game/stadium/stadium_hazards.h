@@ -143,13 +143,13 @@ static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2];
     } else {
-        level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2];
+        level = stadiumHazardSoundMix[stadium * HAZARD_SOUND_MIX_PER_STADIUM + sound * 2];
     }
     voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + sound, level, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {
-        level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2 + 1];
+        level = stadiumHazardSoundMix[stadium * HAZARD_SOUND_MIX_PER_STADIUM + sound * 2 + 1];
     }
     sndFXCtrl(voice, 91, level);
     return voice;
