@@ -6,7 +6,7 @@
 #define SAVE_CHALLENGE_SLOTS 3
 #define SAVE_CHALLENGE_DIFFICULTIES 4 // rows of the flagsRequired table, and the difficulty values a valid slot can hold
 #define SAVE_MAX_COINS 1000           // the save check rejects coins above this
-/* blockMask bits of the card tasks and mode of applyLoadedSaveData. Bit 2 selects one Challenge slot. */
+/* blockMask bits of the card tasks and mode of applyLoadedSaveData. Bit 2 is the Challenge slot block. */
 #define SAVE_BLOCK_CHALLENGE 2
 #define SAVE_BLOCK_ALL 7
 #define SAVE_ICON_BYTES 0x2380   // the save file icon data

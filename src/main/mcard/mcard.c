@@ -966,7 +966,7 @@ void mcardLoadTask(void) {
             break;
         case MCARD_TASK_OK:
             callback = mcardCallback;
-            if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != 0x11) {
+            if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
                 mcardState.status = result;
             } else {
                 task->step = LOAD_UNMOUNT;
@@ -1149,7 +1149,7 @@ void mcardSaveTask(void) {
         break;
     case SAVE_START:
         callback = mcardCallback;
-        if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != 0x11) {
+        if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
             mcardState.status = result;
             task->step = SAVE_FINISH;
         } else {

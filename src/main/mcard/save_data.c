@@ -40,7 +40,7 @@ u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
             slot->header.crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
         }
     }
-    return 0x11;
+    return MCARD_STATUS_READY;
 }
 
 // Memory card read callback: checks the CRC of each block selected in `arg`
@@ -74,9 +74,9 @@ u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg) {
         }
     }
     if (cardCheck.badBlocks != 0) {
-        return 0xB;
+        return MCARD_STATUS_BAD_DATA;
     }
-    return 0x11;
+    return MCARD_STATUS_READY;
 }
 
 // Copies the loaded save image into the live globals. `mode` bits 0 and 2 load
