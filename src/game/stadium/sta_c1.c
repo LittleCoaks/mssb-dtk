@@ -155,6 +155,10 @@ typedef struct _CastleLightningPos {
 } CastleLightningPos;
 
 #define CASTLE_PLACEMENT_COUNT 10
+// The placement tables hold one more entry than they use. The clearing loops that end a table write
+// CASTLE_OBJ_END through the last of them, so the extra slot is the end marker and is never read.
+#define CASTLE_PLACEMENT_SLOTS (CASTLE_PLACEMENT_COUNT + 1)
+#define CASTLE_HIT_MARKER_COUNT 8
 #define CASTLE_FLAME_COUNT 6
 #define CASTLE_LIGHTNING_BOLT_COUNT 2
 
@@ -186,7 +190,7 @@ typedef struct _CastleLightningPos {
 
 static f32 thwompFallSpeeds[3] = { 1.0f, 3.0f, 5.0f };
 
-static CastlePlacement thwompPlacements[11] = {
+static CastlePlacement thwompPlacements[CASTLE_PLACEMENT_SLOTS] = {
     { { -51.592f, -18.0f, 68.051f }, 306.0f, CASTLE_OBJ_THWOMP, 1, 1, 2 },
     { { -43.569f, -18.0f, 76.869f }, 314.0f, CASTLE_OBJ_THWOMP, 1, 1, 2 },
     { { -33.845f, -18.0f, 84.008f }, 330.0f, CASTLE_OBJ_THWOMP, 1, 1, 2 },
@@ -202,7 +206,7 @@ static CastlePlacement thwompPlacements[11] = {
 
 static f32 castleFireballSpeeds[3] = { 0.06f, 0.07f, 0.08f };
 
-static CastleFireSpawner castleFireballSpawners[11] = {
+static CastleFireSpawner castleFireballSpawners[CASTLE_PLACEMENT_SLOTS] = {
     { { -48.0f, 5.5f, 25.0f }, 0.0f, CASTLE_OBJ_FIREBALL, 1, 1, 3, 295, 1 },
     { { -43.0f, 5.5f, 56.0f }, 0.0f, CASTLE_OBJ_FIREBALL, 1, 1, 3, 315, 90 },
     { { -10.0f, 5.5f, 77.0f }, 0.0f, CASTLE_OBJ_FIREBALL, 1, 2, 3, 180, 90 },
@@ -216,7 +220,7 @@ static CastleFireSpawner castleFireballSpawners[11] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0, 0 },
 };
 
-static CastlePlacement castleStarPadPlacements[11] = {
+static CastlePlacement castleStarPadPlacements[CASTLE_PLACEMENT_SLOTS] = {
     { { -12.891f, -5.93f, 87.961f }, 348.0f, CASTLE_OBJ_WALL_STAR_PAD, 1, 1, 6 },
     { { 12.891f, -5.93f, 87.961f }, 12.0f, CASTLE_OBJ_WALL_STAR_PAD, 1, 1, 6 },
     { { -23.0f, -0.02f, 72.0f }, 0.0f, CASTLE_OBJ_GROUND_STAR_PAD, 1, 2, 6 },
@@ -269,8 +273,8 @@ static u32 castleTextures[5];
 static MorphEffect castleFireballMorph;
 static MorphEffect castleLavaMorph;
 static MenuScene* castleHitMarkerScene;
-static u8 castleHitMarkerStates[8];
-static Vec castleHitMarkerPositions[8];
+static u8 castleHitMarkerStates[CASTLE_HIT_MARKER_COUNT];
+static Vec castleHitMarkerPositions[CASTLE_HIT_MARKER_COUNT];
 static u8 castleHitMarkersStopRequested;
 static u8 lbl_3_bss_9DE6;
 static u8 castleThwompCount;
@@ -434,7 +438,7 @@ void loadBowserCastle(void** files) {
                 done = TRUE;
             }
             if (done) {
-                for (k = j; k < 11; k++) {
+                for (k = j; k < CASTLE_PLACEMENT_SLOTS; k++) {
                     thwompPlacements[k].type = CASTLE_OBJ_END;
                 }
                 break;
@@ -478,7 +482,7 @@ void loadBowserCastle(void** files) {
                 done = TRUE;
             }
             if (done) {
-                for (k = j; k < 11; k++) {
+                for (k = j; k < CASTLE_PLACEMENT_SLOTS; k++) {
                     castleFireballSpawners[k].type = CASTLE_OBJ_END;
                 }
                 break;
@@ -529,7 +533,7 @@ void loadBowserCastle(void** files) {
                 done = TRUE;
             }
             if (done) {
-                for (k = j; k < 11; k++) {
+                for (k = j; k < CASTLE_PLACEMENT_SLOTS; k++) {
                     castleStarPadPlacements[k].type = CASTLE_OBJ_END;
                 }
                 break;
@@ -1574,7 +1578,7 @@ void castleHitMarker_update(void) {
     MenuScene* item = (MenuScene*)currentDrawingItem;
     int i;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < CASTLE_HIT_MARKER_COUNT; i++) {
         switch (castleHitMarkerStates[i]) {
         case HIT_MARKER_QUEUED:
             castleHitMarker_setScreenPos(&castleHitMarkerPositions[i], i);
