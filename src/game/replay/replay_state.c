@@ -41,7 +41,7 @@ void initializeReplayVariables(void) {
 }
 
 // .text:0x0007D458 size:0x328 mapped:0x806BC4EC
-void ReplayRelatedCopying_storeDataBeforePlay(void) {
+void replay_update(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     g_Stats_s* stats = &g_Stats;
 
@@ -52,7 +52,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         if (stats->playFrameCounter + 1 >= stats->_0028 && stats->_003A != 0) {
             stats->_003A = 2;
             stats->replayPending = 0xFF;
-            CopyMoreStructs(0);
+            replay_start(0);
             stats->replayPending = 3;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             return;
@@ -84,9 +84,9 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         }
         useReplayInputs();
         if (stats->replayInd == 0) {
-            if (stats->replayReason == 2 || stats->replayReason == 0xD) {
+            if (stats->replayReason == REPLAY_REASON_HOME_RUN || stats->replayReason == REPLAY_REASON_LONG_HOME_RUN) {
                 SetGameStatus(0x13);
-            } else if (stats->replayReason == 4 || (stats->replayReason == 1 && stats->replayArg == 4)) {
+            } else if (stats->replayReason == REPLAY_REASON_RBI_HIT_BATTER_SAFE || (stats->replayReason == REPLAY_REASON_OTHER && stats->replayArg == REPLAY_REASON_RBI_HIT_BATTER_SAFE)) {
                 SetGameStatus(0x15);
             }
         }
@@ -94,7 +94,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         recordReplayInputs();
         fn_3_7C190();
     } else if (stats->replayPending == 2) {
-        CopyMoreStructs(0);
+        replay_start(0);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         stats->replayPending = 3;
         camera_requestReplay();
@@ -105,7 +105,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
     if (g_pCamera->scripts[0].replayQueuedInd != 0) {
         camera_setReplayQueued(0);
         camera_requestReplay();
-        if (stats->replayReason != 0xC && stats->replayReason != 1) {
+        if (stats->replayReason != REPLAY_REASON_12 && stats->replayReason != REPLAY_REASON_OTHER) {
             camera_updateRequestedReplay();
         }
     }
@@ -176,7 +176,7 @@ void initializeReplayState(void) {
     g_Stats.atBatPitchThrown = 1;
     g_Stats.replayPending = 0;
     g_Stats._003B = 0;
-    g_Stats.replayReason = 0;
+    g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;
     g_Stats._003E = 1;
     g_Stats._003A = 0;

@@ -351,7 +351,7 @@ rescan:
         }
     }
 
-    if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC) {
+    if (g_Stats.replayInd != 0 && g_Stats.replayReason != REPLAY_REASON_12) {
         camera_checkReplayEvents();
     }
     if (g_Stats.atBatPitchThrown != 0) {
@@ -1412,7 +1412,7 @@ void camera_updateForGameStatus(void) {
     } else if (lbl_3_common_bss_1323C[0x25C] != 0) {
         camScript_update();
         resetCameraScene();
-    } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC && g_Stats.replayReason != 1) {
+    } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != REPLAY_REASON_12 && g_Stats.replayReason != REPLAY_REASON_OTHER) {
         camera_updateReplay();
         resetCameraScene();
     } else {
@@ -1437,7 +1437,7 @@ void gameplay_Camera(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
         g_GameLogic.sceneID = SCENE_ID_AT_BAT;
-        if (g_Stats.replayInd != 0 && (g_Stats.replayReason == 0xC || g_Stats.replayReason == 1) &&
+        if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
             g_Stats._003E != 0) {
             g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
         }
@@ -1453,7 +1453,7 @@ void gameplay_Camera(void) {
             threshold = framesToSwitchCam[star];
             if (frames < threshold) {
                 g_GameLogic.sceneID = SCENE_ID_AT_BAT;
-                if (g_Stats.replayInd != 0 && (g_Stats.replayReason == 0xC || g_Stats.replayReason == 1) &&
+                if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
                     g_Stats._003E != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
@@ -1462,7 +1462,7 @@ void gameplay_Camera(void) {
                 }
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;
-                if (g_Stats.replayInd != 0 && (g_Stats.replayReason == 0xC || g_Stats.replayReason == 1) &&
+                if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
                     g_Stats._003E != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_LIVE_BALL;
                 }

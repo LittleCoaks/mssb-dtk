@@ -5,7 +5,7 @@
 
 #include "mssbTypes.h"
 
-// One sampled step of the camera spline (0x40 bytes). v[0..2] position, v[3..4] extra channels, v[15] cumulative distance.
+// One sampled step of the camera spline (0x40 bytes). v[0..2] position, v[3..4] yaw and pitch, v[15] cumulative distance.
 typedef struct CamSample {
     f32 v[16];
 } CamSample;
@@ -57,8 +57,8 @@ typedef struct CamMotionHdr {
 typedef struct CamSplineKey {
     /* 0x00 */ f32 _00;
     /* 0x04 */ f32 pos[3];
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
+    /* 0x10 */ f32 yaw;
+    /* 0x14 */ f32 pitch;
     /* 0x18 */ f32 _18;
     /* 0x1C */ u32 frame;
 } CamSplineKey;

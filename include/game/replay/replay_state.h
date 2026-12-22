@@ -24,7 +24,7 @@ void lastPlayStats(void);
 void initializeReplayState(void);
 void recordReplayInputs_init(void);
 void recordReplayInputs(void);
-void ReplayRelatedCopying_storeDataBeforePlay(void);
+void replay_update(void);
 void initializeReplayVariables(void);
 
 #endif // !__GAME_REPLAY_REPLAY_STATE_H_

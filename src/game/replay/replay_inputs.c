@@ -56,11 +56,11 @@ static u32 lbl_3_bss_1748[6];
 #define COPY_AT(off) ((void*)((u8*)g_ReplayCopies + (off)))
 
 // .text:0x0007C9D8 size:0x4B8 mapped:0x806BBA6C
-void CopyMoreStructs(int arg) {
+void replay_start(int arg) {
     int i;
 
     if (arg == 0) {
-        structCopying();
+        replay_saveLiveState();
     }
     memcpy(&g_GameLogic, STATS_AT(0x44), sizeof(g_GameLogic));
     memcpy(&g_BallsStrikesOuts, STATS_AT(0x19C), sizeof(g_BallsStrikesOuts));
@@ -96,7 +96,7 @@ void CopyMoreStructs(int arg) {
 }
 
 // .text:0x0007C7AC size:0x22C mapped:0x806BB840
-void structCopying(void) {
+void replay_saveLiveState(void) {
     memcpy(COPY_AT(0), &g_GameLogic, sizeof(g_GameLogic));
     memcpy(COPY_AT(0x158), &g_BallsStrikesOuts, sizeof(g_BallsStrikesOuts));
     memcpy(COPY_AT(0x17C), &g_Scores, sizeof(g_Scores));
@@ -118,7 +118,7 @@ void structCopying(void) {
     memcpy(COPY_AT(0x40A8), g_RunnerAnimSlots, 0x80);
 }
 
-// Must stay a real call: CopyMoreStructs would otherwise inline it.
+// Must stay a real call: replay_start would otherwise inline it.
 #pragma dont_inline on
 // .text:0x0007C4E4 size:0x2C8 mapped:0x806BB578
 void useReplayInputs(void) {
@@ -128,7 +128,7 @@ void useReplayInputs(void) {
         replaceGameStructs_postReplay(1);
         return;
     }
-    if (g_Stats.playFrameCounter + 7 == g_Stats._0028 && g_Stats.replayReason != 2 && g_Stats.replayReason != 0xD) {
+    if (g_Stats.playFrameCounter + 7 == g_Stats._0028 && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     for (i = 0; i < 2; i++) {
@@ -176,7 +176,7 @@ void replaceGameStructs_postReplay(int arg) {
     memcpy(g_UnkThrowing_31ACC, COPY_AT(0x3DA0), 0x14);
     memcpy(g_UnkAnimation_31EAC, COPY_AT(0x3DB4), 0x2F4);
     memcpy(g_RunnerAnimSlots, COPY_AT(0x40A8), 0x80);
-    if (g_Stats.replayReason != 2 && stats->replayReason != 0xD) {
+    if (g_Stats.replayReason != REPLAY_REASON_HOME_RUN && stats->replayReason != REPLAY_REASON_LONG_HOME_RUN) {
         camScript_stop();
         if (arg != 0) {
             camScript_releaseFov();
@@ -215,7 +215,7 @@ void fn_3_7C190(void) {
 
 // .text:0x0007BC20 size:0x570 mapped:0x806BACB4
 void determineIfReplayShouldPlay(void) {
-    s32 reason = 0;
+    s32 reason = REPLAY_REASON_NONE;
     int arg = 0;
     InMemBallType* ball = &g_Ball;
     inMemBallsStrikesOuts* strikes = &g_BallsStrikesOuts;
@@ -227,48 +227,48 @@ void determineIfReplayShouldPlay(void) {
         return;
     }
     if (ball->deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-        reason = 2;
+        reason = REPLAY_REASON_HOME_RUN;
         if (storedInningInfo.goAheadRunOccurrences != 0) {
-            reason = 9;
+            reason = REPLAY_REASON_GO_AHEAD_HOME_RUN;
         }
         if (g_Ball.homeRunClassification == 1) {
-            reason = 0xD;
+            reason = REPLAY_REASON_LONG_HOME_RUN;
         }
     } else if (g_Scores._C2 != 0) {
         result = storedInningInfo.abResultTemporary;
         if (result >= DETAILED_RESULT_RBI_TRIPLE && result <= DETAILED_RESULT_RBI_HIT_BASE_PENDING) {
-            reason = 3;
-            if (reason == 3) {
+            reason = REPLAY_REASON_RBI_HIT;
+            if (reason == REPLAY_REASON_RBI_HIT) {
                 InMemRunnerType* runner = &g_Runners[0];
                 if (strikes->outs != 3 && runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
                     runner->runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY) {
-                    reason = 4;
+                    reason = REPLAY_REASON_RBI_HIT_BATTER_SAFE;
                 }
             }
             if (ball->fielderWithBallIndexStored2 != 6 && ball->fielderWithBallIndexStored2 != 7 &&
                 ball->fielderWithBallIndexStored2 != 8) {
                 arg = reason;
-                reason = 1;
+                reason = REPLAY_REASON_OTHER;
             }
-            if (g_pCamera->scripts[0].deadBallReason == 3) {
+            if (g_pCamera->scripts[0].deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
                 arg = reason;
-                reason = 1;
+                reason = REPLAY_REASON_OTHER;
             }
         }
         if (result == DETAILED_RESULT_SAC_FLY) {
             if (g_Scores._A6 <= 1) {
-                reason = 5;
+                reason = REPLAY_REASON_SAC_FLY;
             } else if (g_Scores._A6 <= 1 && g_Scores._pad_AC >= 3) {
-                reason = 5;
+                reason = REPLAY_REASON_SAC_FLY;
             }
             if (storedInningInfo.goAheadRunOccurrences != 0) {
-                reason = 0xB;
+                reason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
             }
         }
         result = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total -
                  g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
         if (result > 4 || result < -4) {
-            reason = 0;
+            reason = REPLAY_REASON_NONE;
         }
     } else {
         inMemCamera* cam = g_pCamera;
@@ -279,10 +279,10 @@ void determineIfReplayShouldPlay(void) {
                 if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = 7;
+                    reason = REPLAY_REASON_BIG_CATCH;
                 } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = 8;
+                    reason = REPLAY_REASON_BIG_FORCE_OUT;
                 }
             } else {
                 count = 0;
@@ -299,10 +299,10 @@ void determineIfReplayShouldPlay(void) {
                     if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = 7;
+                    reason = REPLAY_REASON_BIG_CATCH;
                 } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = 8;
+                    reason = REPLAY_REASON_BIG_FORCE_OUT;
                 }
                 }
                 count2 = 0;
@@ -316,10 +316,10 @@ void determineIfReplayShouldPlay(void) {
                     if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = 7;
+                    reason = REPLAY_REASON_BIG_CATCH;
                 } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = 8;
+                    reason = REPLAY_REASON_BIG_FORCE_OUT;
                 }
                 }
             }
@@ -327,7 +327,7 @@ void determineIfReplayShouldPlay(void) {
         result = storedInningInfo.abResultTemporary;
         if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->scripts[0].outsBeforePlay == 2) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
-                reason = 6;
+                reason = REPLAY_REASON_STRIKEOUT;
             } else {
                 count = 0;
                 if (g_Runners[1].rosterID != -1) {
@@ -340,7 +340,7 @@ void determineIfReplayShouldPlay(void) {
                     count++;
                 }
                 if (g_Scores._A6 <= 4 && count == 3) {
-                    reason = 6;
+                    reason = REPLAY_REASON_STRIKEOUT;
                 }
                 count2 = 0;
                 if (g_Runners[2].rosterID != -1) {
@@ -350,48 +350,48 @@ void determineIfReplayShouldPlay(void) {
                     count2++;
                 }
                 if (g_Scores._A6 <= count2 && count2 > 0) {
-                    reason = 6;
+                    reason = REPLAY_REASON_STRIKEOUT;
                 }
             }
         }
     }
 
-    if (reason == 0) {
+    if (reason == REPLAY_REASON_NONE) {
         return;
     }
     switch (reason) {
-    case 2:
-    case 9:
-        g_Stats.replayReason = 2;
+    case REPLAY_REASON_HOME_RUN:
+    case REPLAY_REASON_GO_AHEAD_HOME_RUN:
+        g_Stats.replayReason = REPLAY_REASON_HOME_RUN;
         break;
-    case 13:
-        g_Stats.replayReason = 0xD;
+    case REPLAY_REASON_LONG_HOME_RUN:
+        g_Stats.replayReason = REPLAY_REASON_LONG_HOME_RUN;
         break;
-    case 3:
-    case 10:
-        g_Stats.replayReason = 3;
+    case REPLAY_REASON_RBI_HIT:
+    case REPLAY_REASON_10:
+        g_Stats.replayReason = REPLAY_REASON_RBI_HIT;
         break;
-    case 4:
-        g_Stats.replayReason = 4;
+    case REPLAY_REASON_RBI_HIT_BATTER_SAFE:
+        g_Stats.replayReason = REPLAY_REASON_RBI_HIT_BATTER_SAFE;
         break;
-    case 5:
-        g_Stats.replayReason = 5;
+    case REPLAY_REASON_SAC_FLY:
+        g_Stats.replayReason = REPLAY_REASON_SAC_FLY;
         break;
-    case 6:
-        g_Stats.replayReason = 6;
+    case REPLAY_REASON_STRIKEOUT:
+        g_Stats.replayReason = REPLAY_REASON_STRIKEOUT;
         break;
-    case 7:
-        g_Stats.replayReason = 7;
+    case REPLAY_REASON_BIG_CATCH:
+        g_Stats.replayReason = REPLAY_REASON_BIG_CATCH;
         break;
-    case 8:
-        g_Stats.replayReason = 1;
+    case REPLAY_REASON_BIG_FORCE_OUT:
+        g_Stats.replayReason = REPLAY_REASON_OTHER;
         g_Stats.replayArg = 0;
         break;
-    case 11:
-        g_Stats.replayReason = 0xB;
+    case REPLAY_REASON_GO_AHEAD_SAC_FLY:
+        g_Stats.replayReason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
         break;
     default:
-        g_Stats.replayReason = 1;
+        g_Stats.replayReason = REPLAY_REASON_OTHER;
         g_Stats.replayArg = arg;
         break;
     }

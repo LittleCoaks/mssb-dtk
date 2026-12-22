@@ -203,7 +203,7 @@ void simulate1FrameOfTheGame(void) {
     UpdateControllerInputs();
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        ReplayRelatedCopying_storeDataBeforePlay();
+        replay_update();
     }
     unsure_updateAnimations();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
