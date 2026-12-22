@@ -898,14 +898,14 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     if (rec->onPath) {
                         if ((rec - 1)->onPath && idx != 0) {
                             if ((rec + 1)->onPath) {
-                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec, rec + 1, rec + 2, 1, t);
+                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec, rec + 1, rec + 2, BEZIER_SEGMENT_MIDDLE, t);
                             } else {
-                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec - 1, rec, rec + 1, 2, t);
+                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec - 1, rec, rec + 1, BEZIER_SEGMENT_LAST, t);
                             }
                         } else if (idx == 0) {
-                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 1, rec + 2, 0, t);
+                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 1, rec + 2, BEZIER_SEGMENT_FIRST, t);
                         } else {
-                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 2, rec + 2, 0, t);
+                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 2, rec + 2, BEZIER_SEGMENT_FIRST, t);
                         }
                     }
 
