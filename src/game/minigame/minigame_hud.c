@@ -876,9 +876,10 @@ static inline u32 hudRecordFrame(MinigameHudScene* scene, u32 i) {
     return HUD_RECORD(scene, i)->frame >> 16;
 }
 
-// Pitch roulette slot 5, the sixth of seven slots. Slot 6 is last (the king).
-// Landing here picks a random pitch type.
-#define BOD_ROULETTE_RANDOM_SLOT 5
+// Pitch type 5 in bOD_bB_pitchRouletteTypes means one pitch type is picked at random (the roulette slot is 5, the sixth of seven).
+#define BOD_ROULETTE_RANDOM_PITCH_TYPE 5
+// The random pick is one of the five barrel batter pitch types (BARREL_BATTER_PITCH_NUM_*).
+#define BOD_RANDOM_PITCH_TYPE_COUNT 5
 // Number of slots on the pitch roulette. The slot index wraps after the last one.
 #define BOD_ROULETTE_SLOT_COUNT 7
 
@@ -1818,6 +1819,10 @@ void minigameHudDifficultyInit(void) {
 }
 
 // .text:0x00129FF8 size:0x2C0
+// MINIGAME_DIFFICULTY has four values: three multiplayer challenge levels, then solo non-challenge.
+#define MINIGAME_HUD_DIFFICULTY_COUNT 4
+#define MINIGAME_HUD_CHALLENGE_LEVEL_COUNT 3
+
 void minigameHudDifficultyUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int i;
@@ -1835,7 +1840,7 @@ void minigameHudDifficultyUpdate(void) {
             scene->state++;
         }
     } else if (scene->state == MINIGAME_SELECT_BOX_STATE_SELECT) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_HUD_DIFFICULTY_COUNT; i++) {
             if (i == (s8)g_Minigame.selectedDifficulty) {
                 if (g_Minigame.charSelectState >= MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM || g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_6) {
                     if ((HUD_RECORD_AT(scene, 2, i)->frame >> 16) <= 0x37) {
@@ -1904,7 +1909,7 @@ void minigameHudChallengeDifficultyUpdate(void) {
             scene->state++;
         }
     } else if (scene->state == MINIGAME_SELECT_BOX_STATE_SELECT) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < MINIGAME_HUD_CHALLENGE_LEVEL_COUNT; i++) {
             if (i == (s8)g_Minigame.selectedDifficulty) {
                 if (g_Minigame.charSelectState >= MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM || g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_6) {
                     if ((HUD_RECORD_AT(scene, 2, i)->frame >> 16) <= 0x5A) {
@@ -4144,9 +4149,9 @@ void minigameHudBodPitchRoulette(void) {
         if ((HUD_RECORD(scene, 6)->frame >> 16) == 0 && (HUD_RECORD(scene, 1)->frame >> 16) == 0) {
             mg->bOD_pitchTypeReadyInd = 1;
             mg->bODPitchType = bOD_bB_pitchRouletteTypes[scene->_1E];
-            if (mg->bODPitchType == BOD_ROULETTE_RANDOM_SLOT) {
+            if (mg->bODPitchType == BOD_ROULETTE_RANDOM_PITCH_TYPE) {
                 do {
-                    mg->bODPitchType = RandomInt_Sim(5);
+                    mg->bODPitchType = RandomInt_Sim(BOD_RANDOM_PITCH_TYPE_COUNT);
                 } while (scene->_22 != 0 && mg->bODPitchType == BARREL_BATTER_PITCH_NUM_KING);
                 mg->bOD_randomPitchInd = 1;
             } else {
@@ -4556,6 +4561,11 @@ void minigameHudWallBallBowserPenalty(void) {
 }
 
 // .text:0x0011FDB0 size:0x4BC mapped:0x8075EE44
+// Barrel charge meter: 10 segments, lit up to the charge level. The level tiers are 0 to 3 (low), 4 to 6 (mid) and 7 up (high).
+#define BB_CHARGE_METER_SEGMENTS 10
+#define BB_CHARGE_METER_TIER_LOW_MAX 3
+#define BB_CHARGE_METER_TIER_MID_MAX 6
+
 void minigameHudBarrelBatterChargeMeter(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 i;
@@ -4580,17 +4590,17 @@ void minigameHudBarrelBatterChargeMeter(void) {
                 j++;
             } while (j <= 4);
             i++;
-        } while (i < 10);
+        } while (i < BB_CHARGE_METER_SEGMENTS);
         scene->state = MINIGAME_HUD_STATE_UPDATE;
         break;
     case MINIGAME_HUD_STATE_UPDATE:
         hrPitch = g_Minigame.bB_bombBarrelID_bOD_hrPitch;
         if (hrPitch >= 0 && hrPitch < 15) {
-            limit = 10;
+            limit = BB_CHARGE_METER_SEGMENTS;
         } else {
             limit = g_Minigame.barrelBatterChargeMeter;
-            if (limit > 10) {
-                limit = 10;
+            if (limit > BB_CHARGE_METER_SEGMENTS) {
+                limit = BB_CHARGE_METER_SEGMENTS;
             }
         }
         if (scene->_1E < limit) {
@@ -4598,32 +4608,32 @@ void minigameHudBarrelBatterChargeMeter(void) {
         } else {
             scene->_1E = limit;
         }
-        if (scene->_1E <= 3) {
+        if (scene->_1E <= BB_CHARGE_METER_TIER_LOW_MAX) {
             i = 0;
             do {
                 HUD_RECORD_AT(scene, 3, i)->elementIndex = US_JP(0x122, 0x124);
                 i++;
-            } while (i < 10);
+            } while (i < BB_CHARGE_METER_SEGMENTS);
             HUD_RECORD(scene, 13)->elementIndex = US_JP(0x126, 0x128);
-        } else if (scene->_1E <= 6) {
+        } else if (scene->_1E <= BB_CHARGE_METER_TIER_MID_MAX) {
             i = 0;
             do {
                 HUD_RECORD_AT(scene, 3, i)->elementIndex = US_JP(0x123, 0x125);
                 i++;
-            } while (i < 10);
+            } while (i < BB_CHARGE_METER_SEGMENTS);
             HUD_RECORD(scene, 13)->elementIndex = US_JP(0x127, 0x129);
         } else {
             i = 0;
             do {
                 HUD_RECORD_AT(scene, 3, i)->elementIndex = US_JP(0x124, 0x126);
                 i++;
-            } while (i < 10);
+            } while (i < BB_CHARGE_METER_SEGMENTS);
             HUD_RECORD(scene, 13)->elementIndex = US_JP(0x128, 0x12A);
         }
         for (i = 0; i < scene->_1E; i++) {
             HUD_RECORD_AT(scene, 3, i)->rgba = (HUD_RECORD_AT(scene, 3, i)->rgba & 0xFFFFFF00) | 0xFF;
         }
-        for (; i < 10; i++) {
+        for (; i < BB_CHARGE_METER_SEGMENTS; i++) {
             HUD_RECORD_AT(scene, 3, i)->rgba &= 0xFFFFFF00;
         }
         break;
