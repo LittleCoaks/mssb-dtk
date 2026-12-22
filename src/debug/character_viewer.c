@@ -167,6 +167,13 @@ static u8 gStopCharacterTask;
 static u8 gSequenceColumn;
 static u8 gSequenceRow;
 static s16 gTrackedBodyStartFrame;
+/* gTrackedBodyPageState. The states from TRACKED_BODY_PLAYING on count frames of the body's play. */
+enum TRACKED_BODY_STATE {
+    TRACKED_BODY_SETUP,
+    TRACKED_BODY_CHOOSE_FRAME,
+    TRACKED_BODY_PLAYING,
+};
+
 static u32 gTrackedBodyPageState;
 static u8 gap_30AC[4];
 static s32 gFirePresetIndex;
@@ -1523,7 +1530,7 @@ static f32 gBouncingSpeed = 1.0f;
 static u32 gBouncingSpawnFrames = 0x3C;
 static f32 gBouncingSize = 0.08f;
 static Vec gBouncingPos = {0.0f, 0.0f, 10.0f};
-static s16 gBouncingPitch = 0x200;
+static s16 gBouncingPitch = ANGLE4K(45);
 static s16 gBouncingYaw = 0xBF8;
 static Vec gBouncingDir = {0.0f, -1.0f, 0.0f};
 
@@ -2098,7 +2105,8 @@ static FireworkPoint gFireworkPoints13[743] = {
     {5, 0x6BB6, 0x3091, 0x6C3D}, {5, 0x6CF6, 0x3F87, 0x6D80}, {5, 0x6BB6, 0x4E7E, 0x6C3D},
 };
 
-static FireworkPoint *gFireworkShapes[14] = {
+#define FIREWORK_SHAPE_COUNT 14
+static FireworkPoint *gFireworkShapes[FIREWORK_SHAPE_COUNT] = {
     gFireworkPoints0, gFireworkPoints1, gFireworkPoints2, gFireworkPoints3,
     gFireworkPoints4, gFireworkPoints5, gFireworkPoints6, gFireworkPoints7,
     gFireworkPoints8, gFireworkPoints9, gFireworkPoints10, gFireworkPoints11,
@@ -2106,7 +2114,7 @@ static FireworkPoint *gFireworkShapes[14] = {
 };
 
 /* Speed of each shape. The game keeps the same numbers scaled by 10000 / 3. */
-static s32 gFireworkSpeedScales[14] = {
+static s32 gFireworkSpeedScales[FIREWORK_SHAPE_COUNT] = {
     42, 21, 33, 42, 30, 33, 36, 39, 39, 39, 36, 42, 39, 54,
 };
 
@@ -2115,7 +2123,7 @@ static u32 lbl_1_data_EFE0[3] = {
 };
 
 /* A shape's own colours, or NULL for a part of gFireworkColors. */
-static u32 *gFireworkShapeColors[14] = {NULL};
+static u32 *gFireworkShapeColors[FIREWORK_SHAPE_COUNT] = {NULL};
 
 static u32 gFireworkColors[24] = {
     0xFF4040FF, 0x40FF40FF, 0x4040FFFF, 0xFFFF40FF, 0xFF40FFFF, 0x40FFFFFF,
@@ -2206,7 +2214,8 @@ static s32 gSmokePreset[20] = {
     0x3C3C3C00, 0x0, 0x124F8, 0x0,
 };
 
-static s32 *gFirePresets[3] = {gFirePreset, gSubFirePreset, gSmokePreset};
+#define FIRE_PRESET_COUNT 3
+static s32 *gFirePresets[FIRE_PRESET_COUNT] = {gFirePreset, gSubFirePreset, gSmokePreset};
 
 static MotionSetList gMotionSetList;
 
@@ -4402,17 +4411,15 @@ void charView_setPlaySpeed(ActorObjectEntry *entry, f32 v) {
     }
 }
 
-#define BATTER_OBJECT 9 // pool objects 0-8 are the fielders, 10-12 the runners
-
 // .text:0x000107B8 size:0x2EC
 void charView_applyMotionTask(void) {
     hugeAnimStruct.poolObjects[gCharViewSlot].isBatter = gMotionSelection[gCharViewSlot].category == MOTION_CATEGORY_BATTER;
     switch (gMotionSelection[gCharViewSlot].category) {
     case MOTION_CATEGORY_BATTER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = ACTOR_SLOT_BATTER;
         break;
     case MOTION_CATEGORY_RUNNER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT + 1;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = ACTOR_SLOT_FIRST_RUNNER;
         break;
     case MOTION_CATEGORY_FIELDER:
         hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = FIELDING_POSITION_FIRST_BASE;
@@ -4424,7 +4431,7 @@ void charView_applyMotionTask(void) {
         hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = FIELDING_POSITION_CATCHER;
         break;
     default:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = ACTOR_SLOT_BATTER;
         break;
     }
     hugeAnimStruct.poolObjects[gCharViewSlot].animId = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
@@ -4512,6 +4519,19 @@ void charView_loadStarModel(void) {
     }
 }
 
+/* Rows of the effect menu. Each row opens the page of its effect, the one after
+ * CHAR_VIEW_PAGE_EFFECT_MENU in CHAR_VIEW_PAGE order. */
+enum EFFECT_MENU_ROW {
+    EFFECT_MENU_ROW_BOUNCING_PARTICLES,
+    EFFECT_MENU_ROW_FIREWORK,
+    EFFECT_MENU_ROW_BURST_EFFECT,
+    EFFECT_MENU_ROW_MOVING_EFFECT,
+    EFFECT_MENU_ROW_FLARE_EFFECT,
+    EFFECT_MENU_ROW_FIRE_EFFECT,
+    EFFECT_MENU_ROW_ROTATING_PARTICLES,
+    EFFECT_MENU_ROW_COUNT,
+};
+
 // .text:0x00010458 size:0x108
 void charView_effectMenuPage(void) {
     if (gStarTexture == 0) {
@@ -4525,11 +4545,11 @@ void charView_effectMenuPage(void) {
             if (gCharViewCursor != 0) {
                 gCharViewCursor--;
             } else {
-                gCharViewCursor = 6;
+                gCharViewCursor = EFFECT_MENU_ROW_COUNT - 1;
             }
         } else if (b & INPUT_BUTTON_DOWN) {
             gCharViewCursor++;
-            if (gCharViewCursor == 7) {
+            if (gCharViewCursor == EFFECT_MENU_ROW_COUNT) {
                 gCharViewCursor = 0;
             }
         } else if (!(b & INPUT_BUTTON_LEFT) && !(b & INPUT_BUTTON_RIGHT)) {
@@ -4624,8 +4644,8 @@ void charView_bouncingParticlesPage(void) {
             break;
         case BOUNCING_ROW_PITCH:
             gBouncingPitch += step;
-            if (gBouncingPitch > 0x200) {
-                gBouncingPitch = 0x200;
+            if (gBouncingPitch > ANGLE4K(45)) {
+                gBouncingPitch = ANGLE4K(45);
             }
             break;
         case BOUNCING_ROW_YAW:
@@ -4691,7 +4711,7 @@ void charView_fireworkPage(void) {
         switch (gCharViewCursor) {
         case FIREWORK_ROW_SHAPE:
             if (--gFireworkShapeIndex < 0) {
-                gFireworkShapeIndex = 13;
+                gFireworkShapeIndex = FIREWORK_SHAPE_COUNT - 1;
             }
             break;
         case FIREWORK_ROW_POS_Y:
@@ -4733,7 +4753,7 @@ void charView_fireworkPage(void) {
         }
         switch (gCharViewCursor) {
         case FIREWORK_ROW_SHAPE:
-            if (++gFireworkShapeIndex >= 14) {
+            if (++gFireworkShapeIndex >= FIREWORK_SHAPE_COUNT) {
                 gFireworkShapeIndex = 0;
             }
             break;
@@ -5124,7 +5144,7 @@ void charView_fireEffectTask(void) {
 void charView_fireEffectPage(void) {
     charView_editEffectParam(gFirePresets[gFirePresetIndex], gFireParamMap.map, 16);
     if (g_PadInput[0].rep & INPUT_BUTTON_START) {
-        gFirePresetIndex = (gFirePresetIndex + 1) % 3;
+        gFirePresetIndex = (gFirePresetIndex + 1) % FIRE_PRESET_COUNT;
     } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
         if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             u32 v = gStarTexture;
@@ -5228,14 +5248,14 @@ void charView_attachHands(s32 idx, s32 kind, s32 flag) {
 // .text:0x0000EA20 size:0x2D8
 void charView_trackedBodyPage(void) {
     switch (gTrackedBodyPageState) {
-    case 0: {
+    case TRACKED_BODY_SETUP: {
         s32 anim;
         s32 frame;
         s32 i;
         gMotionPaused = 1;
         gMotionStep = 0.0f;
         dbgSetFrame(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], 0.0f);
-        gTrackedBodyPageState = 1;
+        gTrackedBodyPageState = TRACKED_BODY_CHOOSE_FRAME;
         gMotionLength = 0;
         anim = gMotionSelection[gCharViewSlot].category;
         frame = gMotionSelection[gCharViewSlot].motion;
@@ -5247,9 +5267,9 @@ void charView_trackedBodyPage(void) {
         }
         break;
     }
-    case 1:
+    case TRACKED_BODY_CHOOSE_FRAME:
         if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-            gTrackedBodyPageState = 0;
+            gTrackedBodyPageState = TRACKED_BODY_SETUP;
             gCharViewPage = CHAR_VIEW_PAGE_MAIN;
         } else if (g_PadInput[0].rep & INPUT_BUTTON_LEFT) {
             gTrackedBodyStartFrame--;
@@ -5266,23 +5286,23 @@ void charView_trackedBodyPage(void) {
             trackedBodyStop();
             hugeAnimStruct._3084 = gCharViewSlot;
             hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
-            gTrackedBodyPageState = 2;
+            gTrackedBodyPageState = TRACKED_BODY_PLAYING;
         }
         break;
     default:
-        if (gTrackedBodyPageState - 2 == gTrackedBodyStartFrame * 2) {
+        if (gTrackedBodyPageState - TRACKED_BODY_PLAYING == gTrackedBodyStartFrame * 2) {
             hugeAnimStruct._3083 = 1;
         }
         gTrackedBodyPageState++;
         if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-            gTrackedBodyPageState = 0;
+            gTrackedBodyPageState = TRACKED_BODY_SETUP;
             hugeAnimStruct._3083 = 0;
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             dbgSetFrame(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], 0.0f);
             trackedBodyStop();
             hugeAnimStruct._3084 = gCharViewSlot;
             hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
-            gTrackedBodyPageState = 2;
+            gTrackedBodyPageState = TRACKED_BODY_PLAYING;
         }
         break;
     }
@@ -5487,19 +5507,25 @@ void charView_sequencePage(void) {
     }
 }
 
+/* States of charView_loadSequenceMotion. */
+enum SEQUENCE_LOAD_STATE {
+    SEQUENCE_LOAD_START_MOTION,
+    SEQUENCE_LOAD_WAIT_MOTION,
+};
+
 // .text:0x0000DF14 size:0x184
 void charView_loadSequenceMotion(void) {
     CharViewTask *s = (CharViewTask *)currentDrawingItem;
     s32 row = s->phase;
     switch (s->state) {
-    case 0:
+    case SEQUENCE_LOAD_START_MOTION:
         gMotionSelection[gCharViewSlot].category = gMotionSequence[row].category;
         gMotionSelection[gCharViewSlot].motion = gMotionSequence[row].motion;
         insertSceneTask(charView_applyMotionTask, 0xFF);
         gMotionChangeState = MOTION_CHANGE_STARTED;
         currentDrawingItem->state++;
         break;
-    case 1:
+    case SEQUENCE_LOAD_WAIT_MOTION:
         if (gMotionChangeState == MOTION_CHANGE_NONE) {
             s32 k = HAND_TRACK_COUNT;
             while (k-- != 0) {
@@ -5672,9 +5698,9 @@ f32 charView_getMotionFrame(s32 idx) {
 const char *charView_getMotionEffectModeName(void) {
     s32 i = gMotionEffectMode;
     switch (i) {
-    case 0:
-    case 1:
-    case 2:
+    case MOTION_EFFECT_OFF:
+    case MOTION_EFFECT_ON:
+    case MOTION_EFFECT_NEXT_LOOP:
         return gMotionEffectModeNames[(u8)i];
     default:
         return NULL;
