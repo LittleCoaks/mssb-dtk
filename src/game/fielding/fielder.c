@@ -516,8 +516,8 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
         }
 
         if (useBunt) {
-            *outX = fielderStartingCoords_bunt[fielderIndex - 2].x;
-            *outZ = fielderStartingCoords_bunt[fielderIndex - 2].z;
+            *outX = fielderStartingCoords_bunt[fielderIndex - FIELDING_POSITION_FIRST_BASE].x;
+            *outZ = fielderStartingCoords_bunt[fielderIndex - FIELDING_POSITION_FIRST_BASE].z;
             return;
         }
 
@@ -530,8 +530,8 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
         return;
     }
 
-    *outX = fielderStartingCoords_outfield[fielderIndex - 6].x;
-    *outZ = fielderStartingCoords_outfield[fielderIndex - 6].z;
+    *outX = fielderStartingCoords_outfield[fielderIndex - FIELDING_POSITION_LEFT_FIELD].x;
+    *outZ = fielderStartingCoords_outfield[fielderIndex - FIELDING_POSITION_LEFT_FIELD].z;
 }
 
 // .text:0x00058E50 size:0x108 mapped:0x80697EE4
@@ -543,7 +543,7 @@ void initializeMiniGameCharacters(void) {
 
     g_GameLogic.rosterLoc_skippingCap = 0;
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             charId = g_Minigame.playerSlots.participantSlot[i];
             if (charId < 0) {
                 continue;
@@ -616,7 +616,7 @@ void setDefaultInMemFielder(void) {
         fielder->fielderIsInitialOutfielderSelectedInd = FALSE;
         fielder->cutoffWaitingToInterceptThrownBall = 0;
         fielder->isJump = FALSE;
-        fielder->clamberStatus = 0;
+        fielder->clamberStatus = CLAMBER_STATUS_NONE;
         fielder->wallSplatStatus = WALL_SPLAT_STATUS_NONE;
         fielder->wallActionCurrentHeight = 0.0f;
         fielder->minigameChaseTarget = MINIGAME_CHASE_TARGET_NONE;
@@ -675,7 +675,7 @@ void setDefaultInMemFielder(void) {
             g_Fielders[FIELDING_POSITION_FIRST_BASE].autoFielderInd = TRUE;
         }
 
-        for (i = 1; i < 4; i++) {
+        for (i = 1; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.participantSlot[i] >= 0 &&
                 g_Minigame.playerSlots.aiControlledInd[g_Minigame.playerSlots.participantSlot[i]]) {
                 g_Fielders[i + 2].AI_Ind = TRUE;
@@ -685,7 +685,7 @@ void setDefaultInMemFielder(void) {
     }
 
     {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_BASES; i++) {
             g_FieldingLogic.fielderAssignedLocationIndex[i] = FIELDING_POSITION_NONE;
             g_FieldingLogic.baseCoveredInd[i] = FALSE;
         }
@@ -761,7 +761,7 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.FrameCycleCounter_20 = 0;
         g_FieldingLogic.cutoffReassignCooldown = 0;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             g_FieldingLogic.fielderDashByPort[i].framesSinceLastDashInput = -1;
             g_FieldingLogic.fielderDashByPort[i].sprintLengthInFrames = -1;
             g_FieldingLogic.fielderDashByPort[i].chargeLevel = 0;
