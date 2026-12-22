@@ -329,7 +329,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             }
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.scoutFlagHelpOpen != 0 &&
-            superstarUnlocked[0xE4] == 0) {
+            superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED] == 0) {
             g_TeamManagement.scoutFlagHelpOpen = 0;
             g_TeamManagement.scoutFlagHelpCloseRequested = 1;
             updateCharacterSelectProcessCode(0, 0x46);
@@ -812,7 +812,7 @@ void updateTeamManagementProcess(void) {
         if (gameSetUpStep.preventCursorMovement[1] != 0) {
             break;
         }
-        memset(Static_Stats_Tables.charIsStarred, 0, 0x12);
+        memset(Static_Stats_Tables.charIsStarred, 0, TEAMS_PER_GAME * PLAYERS_PER_TEAM);
         g_TeamManagement.teamConfirmed[1] = 0;
         g_TeamManagement.teamConfirmed[0] = 0;
         g_TeamManagement.removeSceneRequested = 1;
