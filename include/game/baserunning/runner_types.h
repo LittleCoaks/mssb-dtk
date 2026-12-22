@@ -44,6 +44,28 @@ typedef enum _OVERRUN_STAGE {
     /* 3 */ OVERRUN_STAGE_RETURN,   // moving back onto the base
 } OVERRUN_STAGE;
 
+// InMemRunnerType.baseRoundingState: how the runner is handling the base it is at (runner.c).
+typedef enum _BASE_ROUNDING_STATE {
+    /* 0 */ BASE_ROUNDING_STATE_NONE,
+    /* 1 */ BASE_ROUNDING_STATE_OVERRUN_1B,  // overrunning first base (set in the overrun 1B check, with overrun1BStage)
+    /* 2 */ BASE_ROUNDING_STATE_ROUND_BASE,  // rounding the base wide: offsetFromNormalRunningPathInd is set with it (also set in chain chomp sprint)
+} BASE_ROUNDING_STATE;
+
+// InMemRunnerType.batterStayInBattersBoxReason: why the batter stays in the box (running_updateBatterHoldAndVelocity).
+typedef enum _BATTER_STAY_REASON {
+    /* 0 */ BATTER_STAY_REASON_NONE,
+    /* 1 */ BATTER_STAY_REASON_NOT_IN_PLAY, // no ball in play yet, a pickoff or steal, or the barrel batter minigame
+    /* 2 */ BATTER_STAY_REASON_WAIT_TO_RUN, // the ball is hit but the batter has not started to run (delayBeforeStartingToRun, or a home run before 90 frames)
+    /* 3 */ BATTER_STAY_REASON_FOUL,        // foul ball: acceleration is held at 0
+} BATTER_STAY_REASON;
+
+// InMemRunnerType.turnaroundCode: the runner is waiting for its velocity to turn before it can change direction (running_calcSpeedVariables).
+typedef enum _TURNAROUND_CODE {
+    /* 0 */ TURNAROUND_CODE_NONE,
+    /* 1 */ TURNAROUND_CODE_WAIT_TO_STOP,    // the next direction is stopped; the runner is still moving
+    /* 2 */ TURNAROUND_CODE_WAIT_TO_REVERSE, // the next direction is forwards or backwards; velocity has not turned yet
+} TURNAROUND_CODE;
+
 // InMemRunnerType.taggedState: how this runner is being tagged this frame.
 typedef enum _RUNNER_TAGGED_STATE {
     /* 0 */ RUNNER_TAGGED_NONE,
@@ -198,7 +220,7 @@ typedef struct _InMemRunnerType {
     /*0x126*/ u8 nextBase;
     /*0x127*/ u8 baseRunningTowards;
     /*0x128*/ E(u8, TAG_UP_TYPE) tagUpStatus;
-    /*0x129*/ u8 batterStayInBattersBoxReason;
+    /*0x129*/ E(u8, BATTER_STAY_REASON) batterStayInBattersBoxReason;
     /*0x12A*/ u8 unused_batterRunnerInd;
     /*0x12B*/ u8 unused_AIBaseHoldFlag; // written by runnerAI_updateUnusedBaseHoldFlag, never read
     /*0x12C*/ E(u8, OUT_TYPE) outType;
@@ -219,7 +241,7 @@ typedef struct _InMemRunnerType {
     /*0x13B*/ u8 actionInForwardDirectionInd;
     /*0x13C*/ E(u8, RUNNER_ACTION_STAGE) actionStage;
     /*0x13D*/ u8 forceOutType_unsed;
-    /*0x13E*/ u8 baseRoundingState;
+    /*0x13E*/ E(u8, BASE_ROUNDING_STATE) baseRoundingState;
     /*0x13F*/ u8 overrun1BDoneChecking;
     /*0x140*/ E(u8, OVERRUN_STAGE) overrun1BStage;
     /*0x141*/ u8 overrun1BInd;
@@ -228,7 +250,7 @@ typedef struct _InMemRunnerType {
     /*0x144*/ u8 roundingInitiaializedInd;
     /*0x145*/ u8 runningToDugoutInd;
     /*0x146*/ E(u8, RUNNING_TO_DUGOUT_STAGE) runningToDugoutStage;
-    /*0x147*/ u8 turnaroundCode;
+    /*0x147*/ E(u8, TURNAROUND_CODE) turnaroundCode;
     /*0x148*/ u8 turningAroundInd; // maybe
     /*0x149*/ u8 mashPressedThisFrame; // new A/B/X/Y press this frame; cleared every frame
     /*0x14A*/ u8 mashHoldFramesLeft;   // counts down from mashHoldFrames after a press
