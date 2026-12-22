@@ -137,19 +137,19 @@ void ccs_loadGame(void) {
         g_Minigame.rosterID = -1;
         if (!g_Minigame.multiPlayerInd) {
             u8 strength;
-            g_Minigame.minigameFramesRemaining = ccs_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * 60;
+            g_Minigame.minigameFramesRemaining = ccs_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * MINIGAME_FRAMES_PER_SECOND;
             strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             for (i = 0; i < CCS_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] = strength;
             }
         } else {
             if (g_Minigame.grandPrixInd) {
-                u8 strength = minigameAIStrengthTable[7][0];
+                u8 strength = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 for (i = 0; i < CCS_PLAYER_COUNT; i++) {
                     g_Minigame.playerSlots.aiStrength[i] = strength;
                 }
             }
-            g_Minigame.minigameFramesRemaining = ccs_timeLimitSeconds[4] * 60;
+            g_Minigame.minigameFramesRemaining = ccs_timeLimitSeconds[MINIGAME_TABLE_ROW_MULTIPLAYER] * MINIGAME_FRAMES_PER_SECOND;
         }
         running_setDefaultRunners();
         runnerIdx = 0;

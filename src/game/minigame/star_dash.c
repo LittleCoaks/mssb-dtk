@@ -224,19 +224,19 @@ void sD_LoadGame(void) {
         g_Minigame.rosterID = -1;
         sound_crowd_EffectsStruct.coinSoundCooldown = 0;
         if (!g_Minigame.multiPlayerInd) {
-            g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * 60;
+            g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * MINIGAME_FRAMES_PER_SECOND;
             strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] = strength;
             }
         } else {
             if (g_Minigame.grandPrixInd) {
-                strength = minigameAIStrengthTable[7][0];
+                strength = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     g_Minigame.playerSlots.aiStrength[i] = strength;
                 }
             }
-            g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[4] * 60;
+            g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[MINIGAME_TABLE_ROW_MULTIPLAYER] * MINIGAME_FRAMES_PER_SECOND;
         }
         setDefaultInMemFielder();
         for (i = 0, n = 0; i < MINIGAME_PLAYER_COUNT; i++) {

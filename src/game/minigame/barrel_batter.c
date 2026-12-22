@@ -179,7 +179,7 @@ void bB_LoadGame(void) {
         } else {
             if (g_Minigame.grandPrixInd != 0) {
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 }
             }
             g_Scores.inningLimit = bB_turnConsts[BB_TURN_CONST_MULTIPLAYER_ROUNDS];

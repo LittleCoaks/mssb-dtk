@@ -128,7 +128,7 @@ void wallBallInitializeValues(void) {
                     g_Minigame.playerSlots.aiStrength[i] = strength;
                 }
             }
-            g_Scores.inningLimit = wallBall_inningLimits[4];
+            g_Scores.inningLimit = wallBall_inningLimits[MINIGAME_TABLE_ROW_MULTIPLAYER];
         }
 
         for (i = 0, slot = 0; i < MINIGAME_PLAYER_COUNT; i++) {

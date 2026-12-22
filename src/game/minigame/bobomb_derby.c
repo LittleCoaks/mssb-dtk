@@ -63,7 +63,8 @@ extern SimulationControl g_SimulationControl;
 #define BOD_FIREWORK_RUMBLE_COUNT 10
 #define BOD_HISTORY_COUNT 10 // length of bODHistory[player]
 // Solo pitch selection changes every block of this many pitches: the speed step rises once per block
-// in non-challenge mode, and challenge mode uses its first pitch-selection row for the first block.
+// in non-challenge mode. Challenge mode changes its selection once, at pitch BOD_PITCHES_PER_BLOCK, and uses
+// the first row before that.
 #define BOD_PITCHES_PER_BLOCK 5
 // Solo non-challenge: a home run can keep the batter in only before this pitch count.
 #define BOD_HR_EXTENSION_PITCH_LIMIT 20
@@ -219,7 +220,7 @@ void bOD_LoadGame(void) {
         } else {
             if (g_Minigame.grandPrixInd) {
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 }
             }
             g_Scores.inningLimit = bOD_multiInningsAndPitches[g_Minigame.miniGameNumberOfParticipants * 2 - 4];

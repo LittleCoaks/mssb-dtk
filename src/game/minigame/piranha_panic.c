@@ -33,9 +33,6 @@
 #include "main/system/system_state.h"
 
 
-// Game runs at 60 frames per second.
-#define MINIGAME_FRAMES_PER_SECOND 60
-
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
 
@@ -140,13 +137,13 @@ void pP_LoadGame(void) {
             g_Minigame.playerSlots.aiStrength[3] = value;
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                u8 value = minigameAIStrengthTable[7][0];
+                u8 value = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 g_Minigame.playerSlots.aiStrength[0] = value;
                 g_Minigame.playerSlots.aiStrength[1] = value;
                 g_Minigame.playerSlots.aiStrength[2] = value;
                 g_Minigame.playerSlots.aiStrength[3] = value;
             }
-            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[4] * MINIGAME_FRAMES_PER_SECOND;
+            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[MINIGAME_TABLE_ROW_MULTIPLAYER] * MINIGAME_FRAMES_PER_SECOND;
         }
         pPRelated();
         setDefaultInMemFielder();
@@ -219,7 +216,7 @@ void pP_LoadGame(void) {
         if (g_Minigame.multiPlayerInd == 0) {
             g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][0], pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][1]) * MINIGAME_FRAMES_PER_SECOND;
         } else {
-            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[4][0], pP_bigPiranhaTimes[4][1]) * MINIGAME_FRAMES_PER_SECOND;
+            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][0], pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][1]) * MINIGAME_FRAMES_PER_SECOND;
         }
         resetParticleSystem();
         updateAndDrawParticles();
@@ -907,8 +904,8 @@ void pP_ScheduleBigPiranha(void) {
         low = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3] * MINIGAME_FRAMES_PER_SECOND;
         high = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * MINIGAME_FRAMES_PER_SECOND;
     } else {
-        low = pP_bigPiranhaTimes[4][g_Minigame.pP_bigPiranhasSpawned * 3] * MINIGAME_FRAMES_PER_SECOND;
-        high = pP_bigPiranhaTimes[4][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * MINIGAME_FRAMES_PER_SECOND;
+        low = pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][g_Minigame.pP_bigPiranhasSpawned * 3] * MINIGAME_FRAMES_PER_SECOND;
+        high = pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * MINIGAME_FRAMES_PER_SECOND;
     }
     if (g_Minigame.minigameElapsedFrames < low || g_Minigame.minigameElapsedFrames > high) {
         g_Minigame.pP_bigPiranhaPendingState = 0;
