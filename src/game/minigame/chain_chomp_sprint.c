@@ -31,6 +31,11 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
 
+// One chomp cycle is 120 frames. The AI looks at frame 48 (stop press) and frame 96 (stop roll) of a cycle.
+#define CCS_CYCLE_FRAMES 120
+#define CCS_CYCLE_STOP_PRESS_FRAME 48
+#define CCS_CYCLE_STOP_ROLL_FRAME 96
+
 typedef struct {
     f32 dist;
     u8 direction;
@@ -434,7 +439,7 @@ void ccs_updateChompWait(void) {
                 break;
             }
         } while (ccs_chompJumpRollWeights[row][g_Minigame.ccs.chompWaitFrames] >= 0);
-        g_Minigame.ccs.chompWaitFrames *= 120;
+        g_Minigame.ccs.chompWaitFrames *= CCS_CYCLE_FRAMES;
         g_Minigame.ccs.chompWaitFrames -= 48;
         chainChomp_spawnTrailEffect(g_Minigame.ccs.chompWaitFrames);
     } else {
@@ -1277,8 +1282,8 @@ typedef enum _CCS_AI_STATE {
     CCS_AI_STATE_TAP_BACKWARD_AGAIN = 6, // press X again
     CCS_AI_STATE_STOP_PRESS = 7, // press the button that reverses the runner
     CCS_AI_STATE_STOP_WAIT = 8,
-    CCS_AI_STATE_STOP_CYCLE = 9, // at the end of a lap, roll whether to stop on a later lap
-    CCS_AI_STATE_DODGE_START = 10, // the chomp is airborne: decide when to dodge
+    CCS_AI_STATE_STOP_CYCLE = 9, // from frame 96 of a cycle, roll whether to stop on a later cycle
+    CCS_AI_STATE_DODGE_START = 10, // the chomp is jumping, or close to it while it waits: decide when to dodge
     CCS_AI_STATE_DODGE_DELAY = 11,
     CCS_AI_STATE_DODGE_PRESS = 12,
     CCS_AI_STATE_REARM = 13, // the chomp is back on the ground: roll the next evade and stop plan
@@ -1354,7 +1359,7 @@ void ccsAI_update(void) {
         }
         switch (ai->state) {
         case CCS_AI_STATE_CHOOSE:
-            if (g_Minigame.ccs.chompStateTimer / 120 == ai->stopCycle - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
+            if (g_Minigame.ccs.chompStateTimer / CCS_CYCLE_FRAMES == ai->stopCycle - 1 && g_Minigame.ccs.chompStateTimer % CCS_CYCLE_FRAMES >= CCS_CYCLE_STOP_PRESS_FRAME) {
                 ai->state = CCS_AI_STATE_STOP_PRESS;
                 break;
             }
@@ -1459,10 +1464,10 @@ void ccsAI_update(void) {
             }
             break;
         case CCS_AI_STATE_STOP_CYCLE:
-            if (g_Minigame.ccs.chompStateTimer % 120 >= 96) {
+            if (g_Minigame.ccs.chompStateTimer % CCS_CYCLE_FRAMES >= CCS_CYCLE_STOP_ROLL_FRAME) {
                 if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
-                    int lap = g_Minigame.ccs.chompStateTimer / 120 + 2;
-                    int lastLap = g_Minigame.ccs.chompWaitFrames / 120 + 1;
+                    int lap = g_Minigame.ccs.chompStateTimer / CCS_CYCLE_FRAMES + 2;
+                    int lastLap = g_Minigame.ccs.chompWaitFrames / CCS_CYCLE_FRAMES + 1;
                     if (lap < lastLap) {
                         ai->stopCycle = RandomInt_Game_Range(lap, lastLap);
                     } else {
@@ -1511,10 +1516,10 @@ void ccsAI_update(void) {
                     ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
                 }
                 if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
-                    if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
-                        ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
+                    if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / CCS_CYCLE_FRAMES + 1) {
+                        ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / CCS_CYCLE_FRAMES + 1);
                     } else {
-                        ai->stopCycle = g_Minigame.ccs.chompWaitFrames / 120 + 1;
+                        ai->stopCycle = g_Minigame.ccs.chompWaitFrames / CCS_CYCLE_FRAMES + 1;
                     }
                 } else {
                     ai->stopCycle = 0x7F;

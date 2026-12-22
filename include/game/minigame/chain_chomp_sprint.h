@@ -47,7 +47,7 @@ typedef enum _CCS_CHOMP_STATE {
     CCS_CHOMP_STATE_JUMP = 1, // launched, in the air or landing
     CCS_CHOMP_STATE_PICK_TARGETS = 2, // the hop before the chase
     CCS_CHOMP_STATE_CHASE = 3,
-    CCS_CHOMP_STATE_RETURN = 4, // after a chase ends without a bite
+    CCS_CHOMP_STATE_RETURN = 4, // entered after the last bite of a chase
 } CCS_CHOMP_STATE;
 
 // ChainChompSprintAI.targetKind. Value 1 is not used by the Chain Chomp code.
