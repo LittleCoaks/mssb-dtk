@@ -4269,7 +4269,7 @@ BOOL camScript_runCommands(void) {
             // lastRunnerScored is a g_Runners slot. Slot 1 gives the runner from first; every other slot,
             // slot 3 (from third) included, gives the runner from second. So CAM_TARGET_RUNNER_FROM_THIRD
             // is never used here.
-            if (CTX->lastRunnerScored == 1) {
+            if (CTX->lastRunnerScored == RUNNER_SLOT_FROM_FIRST) {
                 CTX->targetId = CAM_TARGET_RUNNER_FROM_FIRST;
             } else {
                 CTX->targetId = CAM_TARGET_RUNNER_FROM_SECOND;
@@ -4294,7 +4294,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 4;
             break;
         case CAM_CMD_GOTO_IF_SCORER_FROM_THIRD:
-            if (CTX->lastRunnerScored == 3) {
+            if (CTX->lastRunnerScored == RUNNER_SLOT_FROM_THIRD) {
                 ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;

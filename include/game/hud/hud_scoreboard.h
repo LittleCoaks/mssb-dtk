@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+// Frame of a team's port icon when the team is CPU-controlled. The port icon frames come before it.
+#define TEAM_PORT_ICON_CPU_FRAME_OFFSET 4
+
 typedef struct PauseOptionLayout {
     /* 0x00 */ u16 panelElement;
     /* 0x02 */ u16 labelElement;

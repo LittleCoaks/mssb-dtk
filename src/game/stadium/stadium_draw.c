@@ -359,6 +359,14 @@ static StadiumViewCallback viewProjectionTasks[4][2] = {
 
 void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 
+// Codes with STADIUM_ATLAS_SKIP_FLAG set in a menu text string: a move, not a glyph.
+typedef enum _STADIUM_TEXT_CODE {
+    STADIUM_TEXT_CODE_END = 0,
+    STADIUM_TEXT_CODE_NEWLINE = 1, // back to the start column, one cell down
+    STADIUM_TEXT_CODE_HALF_CELL = 2, // advance half a cell
+    STADIUM_TEXT_CODE_CELL = 3 // advance one cell
+} STADIUM_TEXT_CODE;
+
 #define STADIUM_ATLAS_SKIP_FLAG 0x4000
 #define STADIUM_ATLAS_PAGED_FLAG 0x8000
 #define STADIUM_ATLAS_COLUMNS 46
@@ -1078,15 +1086,15 @@ void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground
         code = *text++;
         if (code & STADIUM_ATLAS_SKIP_FLAG) {
             switch (code & 0x3FFF) {
-            case 0:
+            case STADIUM_TEXT_CODE_END:
                 return;
-            case 2:
+            case STADIUM_TEXT_CODE_HALF_CELL:
                 x += STADIUM_ATLAS_HALF_CELL_SIZE;
                 break;
-            case 3:
+            case STADIUM_TEXT_CODE_CELL:
                 x += STADIUM_ATLAS_CELL_SIZE;
                 break;
-            case 1:
+            case STADIUM_TEXT_CODE_NEWLINE:
                 x = initialX;
                 y += STADIUM_ATLAS_CELL_SIZE;
                 break;

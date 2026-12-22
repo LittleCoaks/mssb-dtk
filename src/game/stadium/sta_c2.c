@@ -4,6 +4,7 @@
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/minigame/chain_chomp_sprint.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/gx.h"
@@ -3483,20 +3484,20 @@ void ccsChompModel_setEyeTexture(PalaceChompObj* obj) {
 }
 
 // .text:0x000CB8A8 size:0x1F4 mapped:0x8070A93C
-// Here state is a copy of g_Minigame.ccs.chompState, whose values differ from PalaceChompState.
+// Here state is a copy of g_Minigame.ccs.chompState, a CCS_CHOMP_STATE.
 void ccsChompModel_setAnimForState(PalaceChompObj* obj) {
     switch (obj->state) {
-    case 0:
+    case CCS_CHOMP_STATE_WAIT:
         selectMorphTrack(obj->effect, 0, 2);
         ccsChompModel_resetZzz();
         break;
-    case 3:
+    case CCS_CHOMP_STATE_CHASE:
         selectMorphTrack(obj->effect, 0, 4);
         break;
-    case 1:
+    case CCS_CHOMP_STATE_JUMP:
         selectMorphTrack(obj->effect, 0, 3);
         break;
-    case 2:
+    case CCS_CHOMP_STATE_PICK_TARGETS:
     default:
         selectMorphTrack(obj->effect, 0, 1);
         break;

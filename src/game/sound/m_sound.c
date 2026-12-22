@@ -1504,10 +1504,10 @@ void handleGameSound(void) {
                            g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER) {
                     if (g_GameLogic.PauseSimulationFrameCount == 5) {
                         playCharacterSound(g_Pitcher.charID, 6);
-                    } else if (g_Pitcher.ChargePitchType == 3) {
+                    } else if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
                         playSoundEffect(0x188);
                         playCharacterSound(g_Pitcher.charID, 6);
-                    } else if (g_Pitcher.ChargePitchType != 0) {
+                    } else if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
                         if (g_Pitcher.starPitchType == 0) {
                             playCharacterSound(g_Pitcher.charID, 5);
                         }
