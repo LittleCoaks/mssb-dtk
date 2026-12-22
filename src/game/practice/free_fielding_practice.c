@@ -104,7 +104,7 @@ void freeFieldingPracticeLoadCharacters(void) {
             practice_loadCharacter(1, i, practiceLineupCharIDs[i], -1);
         }
         i++;
-    } while (i < 9);
+    } while (i < PLAYERS_PER_TEAM);
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         slots = g_Minigame.selectSlots;

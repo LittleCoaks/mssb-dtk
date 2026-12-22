@@ -1564,7 +1564,7 @@ CamWalkTarget camWalkTargets[5] = {
     {{-5.2f, 0.0f, 33.7f}, 0.04f, 11},
     {{-13.3f, 0.0f, 14.0f}, 0.04f, 12},
 };
-f32 characterWalkSpeeds[54] = {
+f32 characterWalkSpeeds[NUM_CHOOSABLE_CHARACTERS] = {
     0.06f, 0.06f, 0.08f, 0.06f, 0.04f, 0.06f, 0.05f, 0.04f, 0.05f, 0.04f,
     0.06f, 0.09f, 0.04f, 0.06f, 0.06f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
     0.04f, 0.06f, 0.06f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
@@ -1572,7 +1572,7 @@ f32 characterWalkSpeeds[54] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 characterWalkStopFrames[54] = {
+f32 characterWalkStopFrames[NUM_CHOOSABLE_CHARACTERS] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,

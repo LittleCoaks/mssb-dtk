@@ -99,7 +99,7 @@ extern u8 bodyCheckAnimFrames[][4];
 extern u8 throwWindupReleaseFrames[][5];
 extern u8 wallJumpAnimLeadFrames[];
 extern f32 fielderCollisionRadius_ByWeight[];
-extern s16 characterHeightsCm[54];
+extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
