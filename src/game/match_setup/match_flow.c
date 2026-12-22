@@ -53,7 +53,9 @@
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
-extern void* g_pCutsceneState[];
+#include "game/animation/animation_init.h"
+
+extern AnimScreenState* g_pCutsceneState;
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern void initializeSomethingDuringTransition(void);
@@ -381,7 +383,7 @@ void exhibitionGameTransitionCalculations(void) {
         }
         break;
     case 10:
-        ((u8*)g_pCutsceneState[0])[0x25C] = 1;
+        g_pCutsceneState->active = 1;
         camScript_stop();
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         break;

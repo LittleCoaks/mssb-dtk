@@ -9,6 +9,8 @@
 #include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
 
+extern AnimScreenState* g_pCutsceneState;
+
 /* The drawing-script node in currentDrawingItem, with the fields this file uses. */
 typedef struct RunnerDrawingNode {
     /*0x00*/ u8 _00[0x0C];
@@ -20,12 +22,11 @@ typedef struct RunnerDrawingNode {
     /*0x22*/ s16 _22;
 } RunnerDrawingNode;
 
-extern AnimScreenState *g_pCutsceneState;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 // .text:0x00021C7C size:0x14
 void cutscene_setActorDisplayState(int slot, int value) {
-    g_pCutsceneState->_261[slot] = value;
+    g_pCutsceneState->displayState[slot] = value;
 }
 
 // .text:0x00021BDC size:0xA0
@@ -70,16 +71,16 @@ void homeRunTrot_shakeCameraOnFootsteps(void) {
         }
         break;
     case 2:
-        if ((obj->_279 & 2) || (obj->_279 & 1)) {
+        if ((obj->footLanded & 2) || (obj->footLanded & 1)) {
             camera_startShake();
         }
-        if (g_pCutsceneState->_27E == 0) {
+        if (g_pCutsceneState->footstepShakeActive == 0) {
             node->_22 = 3;
         }
         break;
     case 3:
         camera_stopShake();
-        g_pCutsceneState->_27E = 0;
+        g_pCutsceneState->footstepShakeActive = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->currentDrawingItem->_10 = 1;
         removeCurrentDrawingItem();
         node->_22 = 0;
@@ -97,7 +98,7 @@ void assignFielderRosterSlotsSkippingCaptain(void) {
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
-        if (game->Team_CaptainRosterLoc[settings->humanTeamNumber] == ANIM_OBJ(i)->_257) {
+        if (game->Team_CaptainRosterLoc[settings->humanTeamNumber] == ANIM_OBJ(i)->rosterLoc) {
             fielder->rosterLocSkippingCap = 0;
         } else {
             fielder->rosterLocSkippingCap = ++count;

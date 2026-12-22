@@ -7,6 +7,9 @@
 
 #include "game/math/game_math.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_init.h"
+
+extern AnimScreenState* g_pCutsceneState;
 
 typedef struct {
     u8 _00[0x28];
@@ -16,23 +19,10 @@ typedef struct {
     u8 _43[0x11];
 } FielderAnimSlot;
 
-typedef struct {
-    u8 _00[0x34];
-    VecXYZ position;
-    f32 zeroA;
-    f32 orientation;
-    f32 zeroB;
-    u8 _4C[0x25D - 0x4C];
-    u8 displayState;
-    u8 _25E[0x275 - 0x25E];
-    u8 terrain;
-} FielderAnimObject;
-
 extern FielderAnimSlot g_UnkAnimation_31EAC[9];
-#define ANIM_OBJ(i) ((FielderAnimObject*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
 extern u8 animRelated[0x124];
-extern u8* g_pCutsceneState;
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 
@@ -41,7 +31,7 @@ extern const f32 lbl_3_rodata_1034;
 void animateDefence(void) {
     E(u8, GAME_STATUS) status = g_GameLogic.gameStatus;
     int i;
-    FielderAnimObject* model;
+    AnimObject* model;
     InMemFielder* fielder;
     FielderAnimSlot* anim;
     f32 orientation;
@@ -89,23 +79,23 @@ void animateDefence(void) {
         }
         model->displayState = 1;
         if (anim->_42 == FALSE) {
-            model->position.x = fielder->pos.x;
-            model->position.y = -fielder->pos.y - fielder->actionYOffset;
-            model->position.z = fielder->pos.z;
+            model->pos.x = fielder->pos.x;
+            model->pos.y = -fielder->pos.y - fielder->actionYOffset;
+            model->pos.z = fielder->pos.z;
         }
         orientation = computeAdjustedFielderOrientation(i);
         if (fielder->_020A != FALSE) {
             orientation = anim->orientation;
         }
-        model->orientation = orientation;
-        model->zeroA = lbl_3_rodata_1034;
-        model->zeroB = lbl_3_rodata_1034;
+        model->rotation.y = orientation;
+        model->rotation.x = lbl_3_rodata_1034;
+        model->rotation.z = lbl_3_rodata_1034;
         anim->orientation = orientation;
         if (fielder->_0263 != FALSE) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {
-            model->displayState = g_pCutsceneState[i + 0x261];
+            model->displayState = g_pCutsceneState->displayState[i];
         } else if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
@@ -197,7 +187,7 @@ void hideAllFielderModels(void) {
     int i;
 
     for (i = 0; i < 9; i++) {
-        FielderAnimObject* model = ANIM_OBJ(i);
+        AnimObject* model = ANIM_OBJ(i);
         if (model != 0) {
             model->displayState = 0;
         }

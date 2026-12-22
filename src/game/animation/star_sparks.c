@@ -44,19 +44,9 @@ static u8 starSparkBodyParts[0x18] = {
 extern void* lbl_803CBD0C;
 extern void fn_80026998(StarSparkParams* params);
 
-// The animated character a drawing item follows.
-typedef struct _MagiAnimObj {
-    /*0x00*/ u8 _00[0x44];
-    /*0x44*/ f32 rot;
-    /*0x48*/ u8 _48[0x62 - 0x48];
-    /*0x62*/ s16 animId;
-    /*0x64*/ u8 _64[0x254 - 0x64];
-    /*0x254*/ s8 charIdx;
-} MagiAnimObj;
-
 typedef struct _MagiDrawItem {
     /*0x00*/ u8 _00[0x14];
-    /*0x14*/ MagiAnimObj* obj;
+    /*0x14*/ AnimObject* obj;
     /*0x18*/ s16 frame;
     /*0x1A*/ u8 _1A;
     /*0x1B*/ E(u8, BOOL) started;
@@ -83,16 +73,9 @@ static struct {
     u8 _pad[0x1F];
 } starSparkSpawnCounter;
 
-typedef struct _FieldingAnimObj {
-    /*0x00*/ u8 _00[0x62];
-    /*0x62*/ s16 animId;
-    /*0x64*/ u8 _64[0x254 - 0x64];
-    /*0x254*/ s8 charIdx;
-} FieldingAnimObj;
-
 typedef struct _FieldingDrawItem {
     /*0x00*/ u8 _00[0x14];
-    /*0x14*/ FieldingAnimObj* obj;
+    /*0x14*/ AnimObject* obj;
     /*0x18*/ s16 frame;
     /*0x1A*/ s8 kind;
     /*0x1B*/ E(u8, BOOL) started;
@@ -102,7 +85,7 @@ typedef struct _FieldingDrawItem {
 static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     StarSparkParams spark;
     s8 node;
-    FieldingAnimObj *obj;
+    AnimObject *obj;
     Vec offset;
 
     node = (s8)starSparkBodyParts[(u32)rand() % 23];
@@ -110,9 +93,9 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
     spark.texture = lbl_803CBD0C;
-    if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
+    if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
-        getAnimationCollisionOffset(obj->charIdx, 4, &offset);
+        getAnimationCollisionOffset(obj->objIndex, 4, &offset);
     }
     memcpy(&spark.pos, &offset, sizeof(offset));
     spark.color[0] = (u8)(rand() % 256);
@@ -254,7 +237,7 @@ void starSparks_updateSuperCatch(void) {
                 p.scaleEnd = p.scaleStart;
                 angle = 0.0f;
                 angle += 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
-                angle -= 57.29578f * item->obj->rot;
+                angle -= 57.29578f * item->obj->rotation.y;
                 angle = 0.017453292f * angle;
                 v.x = -sinf_kludge(angle);
                 v.y = 1.0f;
@@ -270,7 +253,7 @@ void starSparks_updateSuperCatch(void) {
                 p.unk20 = 0.0f;
                 p.unk24 = 1.0f;
                 p.unk2C = -0.0044f;
-                getAnimationCollisionOffset(item->obj->charIdx, (s8)starSparkBodyParts[rand() % (sizeof(starSparkBodyParts) - 1)], &offset);
+                getAnimationCollisionOffset(item->obj->objIndex, (s8)starSparkBodyParts[rand() % (sizeof(starSparkBodyParts) - 1)], &offset);
                 memcpy(&p.pos, &offset, sizeof(Vec));
                 memset(&offset, 0, sizeof(Vec));
                 p.color[0] = rand() % 256;
@@ -303,9 +286,9 @@ void starSparks_updateTongueCatch(void) {
                 Vec offset = { 0.0f, 0.0f, 0.0f };
                 Vec vel;
                 Vec tmp;
-                getAnimationCollisionOffset(item->obj->charIdx, 0x2F, &offset);
-                vel.x = -1.0f * -sinf_kludge(-item->obj->rot);
-                vel.z = -1.0f * cosf_kludge(-item->obj->rot);
+                getAnimationCollisionOffset(item->obj->objIndex, 0x2F, &offset);
+                vel.x = -1.0f * -sinf_kludge(-item->obj->rotation.y);
+                vel.z = -1.0f * cosf_kludge(-item->obj->rotation.y);
                 vel.y = -g_Ball.AtBat_Contact_BallPos.y - offset.y;
                 vel.x = 5.0f * vel.x * ((f32)item->frame / 10.0f);
                 vel.z = 5.0f * vel.z * ((f32)item->frame / 10.0f);
@@ -353,7 +336,7 @@ void starSparks_spawnBodyCheckRing(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        getAnimationCollisionOffset(item->obj->charIdx, 4, &offset);
+        getAnimationCollisionOffset(item->obj->objIndex, 4, &offset);
         PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
@@ -443,16 +426,16 @@ void starSparks_updateMagicalCatch(void) {
 }
 
 // .text:0x00166C30 size:0x110 mapped:0x807A5CC4
-void starSparks_spawnAtBone(MagiAnimObj* obj, s8 node) {
+void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
     StarSparkParams p;
     Vec offset;
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
     p.texture = lbl_803CBD0C;
-    if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
+    if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
-        getAnimationCollisionOffset(obj->charIdx, 4, &offset);
+        getAnimationCollisionOffset(obj->objIndex, 4, &offset);
     }
     memcpy(&p.pos, &offset, sizeof(Vec));
     p.color[0] = rand() % 256;

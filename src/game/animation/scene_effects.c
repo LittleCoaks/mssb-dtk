@@ -25,6 +25,7 @@
 #include "Dolphin/mtxext.h"
 #include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 #include "game/animation/scene_fx.h"
 #include "main/file/assets.h"
 
@@ -81,25 +82,6 @@ typedef struct _SceneParticle {
     /*0x048*/ s16 _48;
     /*0x04A*/ s16 _4A;
 } SceneParticle; // size: 0x4C
-typedef struct _SceneActor {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ VecXYZ pos;
-    /*0x040*/ u8 _040[0x4];
-    /*0x044*/ f32 yaw;
-    /*0x048*/ u8 _048[0x162 - 0x48];
-    /*0x162*/ u16 partBones[0x78];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253[0x7];
-    /*0x25A*/ u8 _25A;
-    /*0x25B*/ u8 _25B[0x2];
-    /*0x25D*/ u8 _25D;
-    /*0x25E*/ u8 _25E[0x17];
-    /*0x275*/ u8 _275;
-    /*0x276*/ u8 _276;
-    /*0x277*/ u8 _277[0x2];
-    /*0x279*/ u8 _279;
-    /*0x27A*/ u8 _27A[0x2];
-} SceneActor; // size: 0x27C
 typedef struct _SceneNode {
     /*0x000*/ u8 _000[0x14];
     /*0x014*/ u16 idxA;
@@ -126,13 +108,8 @@ static s16 batterSwingTrailFrame;
 static s16 batterSwingTrailPointCount;
 static u8 lbl_3_bss_9950;
 typedef void (*SceneAnimHook)(int);
-typedef struct _ScenePoolObj {
-    /*0x000*/ u8 _000[0x5C];
-    /*0x05C*/ u32 _5C;
-    /*0x060*/ u8 _060[0x21C];
-} ScenePoolObj; // size: 0x27C
-#define ANIM_OBJ(i) ((SceneActor*)hugeAnimStruct.objects[i])
-#define ANIM_POOL(i) ((ScenePoolObj*)hugeAnimStruct.pool[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
+#define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 typedef struct _SceneFireSlot {
     /*0x00*/ s32 word0;
     /*0x04*/ s32 _04[2];
@@ -1203,7 +1180,7 @@ extern void fn_800B27DC(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
-extern SceneAnimModel* getAnimObjectActor(SceneActor* actor);
+extern SceneAnimModel* getAnimObjectActor(AnimObject* actor);
 extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
 void sceneFx_clearPaused(void);
@@ -1244,7 +1221,7 @@ int batterSwingTrail_draw(void) {
     Vec tmp;
     SceneBone* bone;
     SceneAnimModel* model;
-    SceneActor* actor;
+    AnimObject* actor;
     int i;
     int m;
     int color;
@@ -1539,7 +1516,7 @@ void sceneFx_initEffectFile(void) {
     u32 out[6];
     u8* hud;
     int i;
-    SceneActor* actor;
+    AnimObject* actor;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         processStadiumFileObjects(effectFileObjectTypes, 6, (u8*)g_SceneEffects.hudModel, out);
@@ -1774,7 +1751,7 @@ void pauseStateOnStadiums(void) {
 void footprints_init(void) {
     u8* hud;
     int i;
-    SceneActor* actor;
+    AnimObject* actor;
 
     resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
     setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
@@ -1810,7 +1787,7 @@ void contactWord_update(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     Vec pos;
     SceneAnimModel* pitcherModel;
-    SceneActor* actor;
+    AnimObject* actor;
     u8 alpha;
     int i;
 
@@ -2589,7 +2566,7 @@ void drawSun(void) {
 
 // .text:0x000BC888 size:0x198 mapped:0x806FB91C
 void footprints_update(void) {
-    SceneActor* actor;
+    AnimObject* actor;
     s32 i;
     s32 flags;
     Mtx rot;
@@ -2599,28 +2576,28 @@ void footprints_update(void) {
     for (i = 0; i < 13; i++) {
         if (ANIM_OBJ(i) != NULL) {
             actor = ANIM_OBJ(i);
-            if (actor->_25D == 0) {
-                actor->_279 = 0;
+            if (actor->displayState == 0) {
+                actor->footLanded = 0;
             } else {
-                PSMTXRotRad(rot, 'Y', actor->yaw);
+                PSMTXRotRad(rot, 'Y', actor->rotation.y);
                 vel.x = footprintDirX;
                 vel.y = 0.0f;
                 vel.z = footprintDirZ;
                 PSMTXMultVec(rot, &vel, &vel);
-                flags = actor->_276 & 0x14;
-                if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
+                flags = actor->footFlags & (FOOT_FLAG_22_ON_GROUND | FOOT_FLAG_22_WAS_ON_GROUND);
+                if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    queueShadowBlob(i, &pos, &vel, !actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, !actor->fieldingArm);
                 }
-                actor->_279 = (flags == 4);
-                flags = actor->_276 & 0xA;
-                if (flags == 8 && (actor->_275 & 0x7F) == 6) {
+                actor->footLanded = (flags == FOOT_FLAG_22_ON_GROUND);
+                flags = actor->footFlags & (FOOT_FLAG_1E_ON_GROUND | FOOT_FLAG_1E_WAS_ON_GROUND);
+                if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    queueShadowBlob(i, &pos, &vel, actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, actor->fieldingArm);
                 }
-                actor->_279 |= (flags == 2) << 1;
+                actor->footLanded |= (flags == FOOT_FLAG_1E_ON_GROUND) << 1;
             }
         }
     }
@@ -2654,7 +2631,7 @@ void launchFirework(int a, int b, int index, int c) {
 
 // .text:0x000BC2DC size:0x3FC mapped:0x806FB370
 void updateFootFlags(void) {
-    SceneActor* actor;
+    AnimObject* actor;
     int i;
     Vec pos;
     FielderDash* dash;
@@ -2662,39 +2639,39 @@ void updateFootFlags(void) {
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            actor->_276 >>= 1;
-            actor->_276 = (actor->_276 & 0x1F) << 3;
+            actor->footFlags >>= 1;
+            actor->footFlags = (actor->footFlags & 0x1F) << 3;
             getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
-            actor->_276 |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
+            actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
             getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
-            actor->_276 |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
+            actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
         }
     }
     if (g_d_GameSettings.minigamesEnabled != 0) {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < 4; i++) {
             if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != 0 && i == dash[i].dashingFielderIndex) {
-                ANIM_OBJ(i)->_276 |= 1;
+                ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     } else {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < 9; i++) {
             if (ANIM_OBJ(i) != NULL && dash->sprintingState != 0 && i == dash->dashingFielderIndex) {
-                ANIM_OBJ(i)->_276 |= 1;
+                ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     }
     for (i = 0; i < 4; i++) {
         actor = ANIM_OBJ(9 + i);
         if (actor != NULL && g_Runners[i].mashPercent >= 0.75f) {
-            actor->_276 |= 1;
+            actor->footFlags |= FOOT_FLAG_DASHING;
         }
     }
 }
 
 // .text:0x000BC274 size:0x68 mapped:0x806FB308
-BOOL isFootOnGround(SceneActor* actor, VecXYZ* a, VecXYZ* b) {
+BOOL isFootOnGround(AnimObject* actor, VecXYZ* a, VecXYZ* b) {
     return (a->y - b->y) < (f32)footGroundedHeights[actor->charId] / 100000.0f;
 }
 

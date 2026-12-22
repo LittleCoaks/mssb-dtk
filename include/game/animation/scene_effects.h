@@ -9,7 +9,7 @@ struct _SceneQuad;
 
 typedef struct _SceneQuad SceneQuad;
 typedef struct _SceneParticle SceneParticle;
-typedef struct _SceneActor SceneActor;
+#include "game/animation/anim_object.h"
 typedef struct _HudNode HudNode;
 typedef struct _HudObj HudObj;
 typedef struct _HudKey HudKey;
@@ -30,7 +30,7 @@ void screenParticles_startFromScript(void);
 void updateSceneEffects(void);
 void contactWord_removeSceneElement(void);
 void contactWord_queueStarSwingOverlay(void);
-BOOL isFootOnGround(SceneActor* actor, VecXYZ* a, VecXYZ* b);
+BOOL isFootOnGround(AnimObject* actor, VecXYZ* a, VecXYZ* b);
 void updateFootFlags(void);
 void launchFirework(int a, int b, int index, int c);
 void footprints_setSizeForCharacter(int arg, int index);

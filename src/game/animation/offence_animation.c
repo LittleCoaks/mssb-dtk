@@ -5,27 +5,13 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_init.h"
 
-typedef struct OffenceAnimObject {
-    u8 _000[0x34];
-    VecXYZ position;
-    f32 zeroA;
-    f32 orientation;
-    f32 zeroB;
-    u8 _04C[0x252 - 0x04C];
-    E(s8, CHAR_ID) charId;
-    u8 _253[0x25D - 0x253];
-    u8 displayState;
-    u8 _25E[0x275 - 0x25E];
-    u8 terrain;
-    u8 _276[0x278 - 0x276];
-    u8 firstRunner;
-} OffenceAnimObject;
+extern AnimScreenState* g_pCutsceneState;
 
-#define ANIM_OBJ(i) ((OffenceAnimObject*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
 extern u8 runnerHiddenAtBat[8];
-extern u8* g_pCutsceneState;
 extern void resetAnimationRelatedPointers(void);
 extern void AnimBlr(void);
 extern void minigameUpdateResultsScene(void);
@@ -36,7 +22,7 @@ extern void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {
-    OffenceAnimObject* runnerObj;
+    AnimObject* runnerObj;
     int i;
     E(s8, CHAR_ID) charId;
 
@@ -94,15 +80,15 @@ void animateOffence(void) {
             runnerObj->displayState = FALSE;
         } else {
             runnerObj->displayState = TRUE;
-            runnerObj->position.x = g_Runners[i].position.x;
-            runnerObj->position.y = g_Runners[i].position.y;
-            runnerObj->position.z = g_Runners[i].position.z;
-            runnerObj->zeroA = 0.0f;
-            runnerObj->orientation = g_Runners[i].runningAngle;
-            runnerObj->zeroB = 0.0f;
+            runnerObj->pos.x = g_Runners[i].position.x;
+            runnerObj->pos.y = g_Runners[i].position.y;
+            runnerObj->pos.z = g_Runners[i].position.z;
+            runnerObj->rotation.x = 0.0f;
+            runnerObj->rotation.y = g_Runners[i].runningAngle;
+            runnerObj->rotation.z = 0.0f;
         }
         if (g_Stats.replayInd != FALSE) {
-            runnerObj->displayState = g_pCutsceneState[i + 0x261];
+            runnerObj->displayState = g_pCutsceneState->displayState[i];
         } else if (runnerHiddenAtBat[i] != FALSE && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
                    g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING &&
                    (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||

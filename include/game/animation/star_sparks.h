@@ -3,14 +3,13 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
-
-struct _MagiAnimObj;
+#include "game/animation/anim_object.h"
 
 void starSparks_spawnAtPos(Vec* pos);
 void starSparks_updateMagikoopaBall(void);
 void starSparks_startMagikoopaBall(void);
 void starSparks_spawnAtBall(void);
-void starSparks_spawnAtBone(struct _MagiAnimObj* obj, s8 node);
+void starSparks_spawnAtBone(AnimObject* obj, s8 node);
 void starSparks_updateMagicalCatch(void);
 void starSparks_updateBallDash(void);
 void starSparks_updateSuperJump(void);

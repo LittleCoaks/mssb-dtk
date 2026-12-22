@@ -4,13 +4,13 @@
 #include "mssbTypes.h"
 
 struct _ActorTransformEntry;
-struct _ActorTransformActor;
+#include "game/animation/anim_object.h"
 
 void actorFx_drawLoop(struct _ActorTransformEntry* entry);
 void actorFx_updateLoop(void);
-void actorFx_onAnimEventLoop(struct _ActorTransformActor* actor, f32 value, s16 arg);
+void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg);
 void actorFx_drawOneShot(struct _ActorTransformEntry* entry);
-void actorFx_onAnimEventOneShot(struct _ActorTransformActor* actor, f32 value);
+void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value);
 void actorFx_updateOneShot(void);
 void displayChem_antiChemGraphics(int fielder, BOOL anti);
 void actorFx_resetFrameFlags(void);

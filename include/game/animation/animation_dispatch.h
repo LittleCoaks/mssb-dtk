@@ -2,8 +2,7 @@
 #define __GAME_ANIMATION_ANIMATION_DISPATCH_H_
 
 #include "mssbTypes.h"
-
-typedef struct AnimObject AnimObject;
+#include "game/animation/anim_object.h"
 
 void resetAnimTracks(void);
 void updateFielderState(int fielderIdx, int reset);

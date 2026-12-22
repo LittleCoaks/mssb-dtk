@@ -25,6 +25,8 @@
 #include "stl/stdlib.h"
 #include "HugeAnimStruct.h"
 
+extern AnimScreenState* g_pCutsceneState;
+
 #define VS_SITUATION_COUNT 33
 #define VS_SCREEN_ENTRY_COUNT 13
 #define CHARACTER_COUNT 55
@@ -54,7 +56,7 @@ extern s16 celebrationVoiceFrames[][4];
 // records once chosen.
 typedef struct VsSituation {
     /*0x00*/ s32 inningPhase;
-    /*0x04*/ s32 _04;
+    /*0x04*/ s32 unused_04;
     /*0x08*/ s32 outs;
     /*0x0C*/ s32 runnerOnFirst;
     /*0x10*/ s32 runnerOnSecond;
@@ -62,13 +64,13 @@ typedef struct VsSituation {
     /*0x18*/ s32 leadRequirement;
     /*0x1C*/ s32 scoreOrder;
     /*0x20*/ s32 captainMatchup;
-    /*0x24*/ s32 _24;
-    /*0x28*/ s32 _28;
-    /*0x2C*/ s32 _2C;
-    /*0x30*/ s32 _30;
-    /*0x34*/ s32 _34;
-    /*0x38*/ s32 _38;
-    /*0x3C*/ s32 _3C;
+    /*0x24*/ s32 oncePerGame;
+    /*0x28*/ s32 oncePerInning;
+    /*0x2C*/ s32 unused_2C;
+    /*0x30*/ s32 priority;
+    /*0x34*/ s32 usedThisGame;
+    /*0x38*/ s32 usedThisInning;
+    /*0x3C*/ s32 captainsUsed;
 } VsSituation; // size: 0x40
 
 AnimSetupEntry animSetupScriptEntries[18] = {
@@ -284,52 +286,7 @@ s32 doubleCameraMotionIDs[CHARACTER_COUNT] = {
     118, 118, 118, 118, 118, 118, 118,
 };
 
-typedef struct VsScreenEntry {
-    /*0x00*/ VecXYZ pos;
-    /*0x0C*/ f32 angle;
-    /*0x10*/ f32 targetAngle;
-    /*0x14*/ f32 offset;
-    /*0x18*/ f32 _18;
-    /*0x1C*/ f32 radius;
-    /*0x20*/ u8 _20[8];
-    /*0x28*/ u8 done;
-    /*0x29*/ u8 active;
-    /*0x2A*/ u8 _2A[2];
-} VsScreenEntry; // size: 0x2C
-
-typedef struct VsScreenState {
-    /*0x000*/ VsScreenEntry entries[VS_SCREEN_ENTRY_COUNT];
-    /*0x23C*/ s16 frame;
-    /*0x23E*/ s16 endFrame;
-    /*0x240*/ s16 _240[VS_SCREEN_ENTRY_COUNT];
-    /*0x25A*/ s16 _25A;
-    /*0x25C*/ u8 _25C;
-    /*0x25D*/ u8 _25D;
-    /*0x25E*/ u8 _25E;
-    /*0x25F*/ u8 _25F;
-    /*0x260*/ s8 situation;
-    /*0x261*/ u8 _261[VS_SCREEN_ENTRY_COUNT];
-    /*0x26E*/ u8 _26E[VS_SCREEN_ENTRY_COUNT];
-    /*0x27B*/ s8 _27B;
-    /*0x27C*/ s8 _27C;
-    /*0x27D*/ u8 _27D;
-    /*0x27E*/ u8 _27E;
-    /*0x27F*/ s8 _27F;
-    /*0x280*/ s8 _280;
-} VsScreenState;
-
-extern VsScreenState *g_pCutsceneState;
-
-typedef struct VsAnimObject {
-    /*0x00*/ u8 _00[0x62];
-    /*0x62*/ s16 _62;
-    /*0x64*/ s16 _64;
-    /*0x66*/ s16 _66;
-    /*0x68*/ s16 _68;
-    /*0x6A*/ s16 _6A;
-} VsAnimObject;
-
-#define ANIM_OBJ(i) ((VsAnimObject*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 typedef struct VsFadeItem {
     /*0x00*/ u8 _00[0x1E];
@@ -401,25 +358,25 @@ static inline void vsScreenBegin(int mode) {
     s32 i;
 
     for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-        g_pCutsceneState->_240[i] = -1;
-        memset(&g_pCutsceneState->entries[i], 0, sizeof(VsScreenEntry));
-        g_pCutsceneState->_261[i] = 0;
+        g_pCutsceneState->setupIndex[i] = -1;
+        memset(&g_pCutsceneState->actors[i], 0, sizeof(CutsceneActor));
+        g_pCutsceneState->displayState[i] = 0;
     }
     resetAndRunAnimations(0);
-    g_pCutsceneState->_25C = 1;
+    g_pCutsceneState->active = 1;
     g_pCutsceneState->frame = 0;
-    g_pCutsceneState->_27C = 0;
-    g_pCutsceneState->_25D = mode;
+    g_pCutsceneState->skipped = 0;
+    g_pCutsceneState->mode = mode;
     g_pCutsceneState->_25F = 1;
     g_pCutsceneState->_27D = 0;
-    g_pCutsceneState->_27E = 0;
-    g_pCutsceneState->_25A = 0;
-    g_pCutsceneState->_280 = 1;
+    g_pCutsceneState->footstepShakeActive = 0;
+    g_pCutsceneState->commandFrames = 0;
+    g_pCutsceneState->canSkip = 1;
 }
 
 // .text:0x00024708 size:0x2E0 mapped:0x8066379C
 void cutscene_moveActorsToTargets(void) {
-    VsAnimObject *obj;
+    AnimObject *obj;
     InMemRunnerType *runner;
     s32 i;
 
@@ -431,47 +388,47 @@ void cutscene_moveActorsToTargets(void) {
         if (obj == NULL) {
             continue;
         }
-        if (g_pCutsceneState->entries[i].active != 1) {
+        if (g_pCutsceneState->actors[i].active != 1) {
             continue;
         }
-        if (g_pCutsceneState->_27F == 3 && g_pCutsceneState->entries[i].radius > (f32)obj->_68) {
+        if (g_pCutsceneState->moveMode == 3 && g_pCutsceneState->actors[i].startFramesLeft > (f32)obj->framesLeft) {
         } else if (i <= 8) {
-            dist = PSVECDistance((Vec *)&g_Fielders[i], (Vec *)&g_pCutsceneState->entries[i]);
+            dist = PSVECDistance((Vec *)&g_Fielders[i], (Vec *)&g_pCutsceneState->actors[i]);
         } else if (i <= 12) {
             Mtx m;
             Vec v;
             f32 diff;
 
             runner = &g_Runners[i - 9];
-            g_pCutsceneState->entries[i].targetAngle =
-                ATAN2F(-(g_pCutsceneState->entries[i].pos.x - runner->position.x),
-                       -(g_pCutsceneState->entries[i].pos.z - runner->position.z));
-            PSMTXRotRad(m, 'Y', g_pCutsceneState->entries[i].angle);
+            g_pCutsceneState->actors[i].targetAngle =
+                ATAN2F(-(g_pCutsceneState->actors[i].pos.x - runner->position.x),
+                       -(g_pCutsceneState->actors[i].pos.z - runner->position.z));
+            PSMTXRotRad(m, 'Y', g_pCutsceneState->actors[i].angle);
             v.x = 0.0f;
             v.y = 0.0f;
-            v.z = g_pCutsceneState->entries[i].offset;
+            v.z = g_pCutsceneState->actors[i].walkSpeed;
             PSMTXMultVec(m, &v, &v);
             runner->position.x = runner->position.x - v.x;
             runner->position.z = runner->position.z - v.z;
-            diff = radianAngleReduction(g_pCutsceneState->entries[i].angle - g_pCutsceneState->entries[i].targetAngle);
+            diff = radianAngleReduction(g_pCutsceneState->actors[i].angle - g_pCutsceneState->actors[i].targetAngle);
             if ((diff < 0.02 && diff > 0.0f) || (diff > -0.02 && diff < 0.0f)) {
             } else if (diff < 0.0f) {
-                g_pCutsceneState->entries[i].angle += 0.017453292f;
+                g_pCutsceneState->actors[i].angle += 0.017453292f;
             } else {
-                g_pCutsceneState->entries[i].angle -= 0.017453292f;
+                g_pCutsceneState->actors[i].angle -= 0.017453292f;
             }
-            runner->runningAngle = g_pCutsceneState->entries[i].angle;
-            dist = PSVECDistance((Vec *)runner, (Vec *)&g_pCutsceneState->entries[i]);
+            runner->runningAngle = g_pCutsceneState->actors[i].angle;
+            dist = PSVECDistance((Vec *)runner, (Vec *)&g_pCutsceneState->actors[i]);
         }
 
-        if (g_pCutsceneState->_27F == 3) {
-            if (obj->_68 == 0) {
-                g_pCutsceneState->entries[i].done = 1;
-                g_pCutsceneState->entries[i].active = 0;
+        if (g_pCutsceneState->moveMode == 3) {
+            if (obj->framesLeft == 0) {
+                g_pCutsceneState->actors[i].done = 1;
+                g_pCutsceneState->actors[i].active = 0;
             }
         } else if (dist < 3.0f) {
-            g_pCutsceneState->entries[i].done = 1;
-            g_pCutsceneState->entries[i].active = 0;
+            g_pCutsceneState->actors[i].done = 1;
+            g_pCutsceneState->actors[i].active = 0;
         }
     }
 }
@@ -482,9 +439,9 @@ void vsScreen_finish(void) {
 
     setScissorMode(1);
     for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-        g_pCutsceneState->_261[i] = 0;
+        g_pCutsceneState->displayState[i] = 0;
     }
-    g_pCutsceneState->_25C = 0;
+    g_pCutsceneState->active = 0;
 }
 
 // .text:0x00024598 size:0x98 mapped:0x8066362C
@@ -535,7 +492,7 @@ void postReplayBatterCelebration(void) {
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 8 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
-                g_pCutsceneState->_27C = 1;
+                g_pCutsceneState->skipped = 1;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
@@ -564,8 +521,8 @@ void postReplayBatterCelebration(void) {
         break;
     }
 
-    if (ANIM_OBJ(9)->_62 == 0x3A) {
-        if (ANIM_OBJ(9)->_6A == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]) {
+    if (ANIM_OBJ(9)->animId == 0x3A) {
+        if (ANIM_OBJ(9)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -596,7 +553,7 @@ void homeRunEnd(void) {
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
-                g_pCutsceneState->_27C = 1;
+                g_pCutsceneState->skipped = 1;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
@@ -625,8 +582,8 @@ void homeRunEnd(void) {
         break;
     }
 
-    if (ANIM_OBJ(9)->_62 == 0x3C) {
-        if (ANIM_OBJ(9)->_6A == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0]) {
+    if (ANIM_OBJ(9)->animId == 0x3C) {
+        if (ANIM_OBJ(9)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0]) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -656,7 +613,7 @@ void homeRunTrot(void) {
         VsFadeItem *item;
 
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_pCutsceneState->_27E = 1;
+        g_pCutsceneState->footstepShakeActive = 1;
         item = (VsFadeItem *)insertSceneTask(homeRunTrot_shakeCameraOnFootsteps, 4);
         cur->state = 0;
         item->_22 = 0;
@@ -670,7 +627,7 @@ void homeRunTrot(void) {
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x1F && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > 0x3C && animRelated[0xB1] == 0) {
-                g_pCutsceneState->_27C = 1;
+                g_pCutsceneState->skipped = 1;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x1F;
             }
         }
@@ -691,7 +648,7 @@ void homeRunTrot(void) {
     case 4:
         break;
     case 5:
-        g_pCutsceneState->_27E = 0;
+        g_pCutsceneState->footstepShakeActive = 0;
         vsScreen_finish();
         camScript_stop();
         fn_3_FBD58();
@@ -702,7 +659,7 @@ void homeRunTrot(void) {
             fn_8001D074(i, 1);
         }
         transitionToReplay();
-        if (g_pCutsceneState->_27C != 0) {
+        if (g_pCutsceneState->skipped != 0) {
             SetGameStatus(g_GameLogic.gameStatus_prev);
             *((u8 *)&g_Stats + 0x39) = 2;
         } else {
@@ -722,7 +679,7 @@ void starChanceVsScreenProcess(void) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
-                g_pCutsceneState->_25C = 0;
+                g_pCutsceneState->active = 0;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
                 fn_3_FBD58();
                 SetGameStatus(GAME_STATUS_DEFAULT);
@@ -869,7 +826,7 @@ void championshipScreen(void) {
         }
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x5B &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
-            if (g_pCutsceneState->_280 == 1 && g_GameLogic.framesInGameStatus_copy > 0x3C) {
+            if (g_pCutsceneState->canSkip == 1 && g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x5C;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 0x5A);
                 sound_crowd_EffectsStruct._2A = 1;
@@ -982,11 +939,11 @@ void resetVsSituations(void) {
     s32 i;
 
     for (i = 0; i < VS_SITUATION_COUNT; i++) {
-        vsSituations[i]._34 = 0;
-        vsSituations[i]._38 = 0;
-        vsSituations[i]._3C = 0;
+        vsSituations[i].usedThisGame = 0;
+        vsSituations[i].usedThisInning = 0;
+        vsSituations[i].captainsUsed = 0;
     }
-    g_pCutsceneState->_27B = 0;
+    g_pCutsceneState->lastSituationPriority = 0;
 }
 
 // .text:0x00022944 size:0x4 mapped:0x806619D8
@@ -999,10 +956,10 @@ void resetSomethingRelatedToVersus(void) {
     s32 i;
 
     for (i = 0; i < VS_SITUATION_COUNT; i++) {
-        vsSituations[i]._38 = 0;
-        vsSituations[i]._3C = 0;
+        vsSituations[i].usedThisInning = 0;
+        vsSituations[i].captainsUsed = 0;
     }
-    g_pCutsceneState->_27B = 0;
+    g_pCutsceneState->lastSituationPriority = 0;
 }
 
 // .text:0x0002281C size:0x34 mapped:0x806618B0
@@ -1010,7 +967,7 @@ BOOL isActorAnimFinished(int index) {
     if (ANIM_OBJ(index) == NULL) {
         return TRUE;
     }
-    return ANIM_OBJ(index)->_68 == 0;
+    return ANIM_OBJ(index)->framesLeft == 0;
 }
 
 // .text:0x0002273C size:0xE0 mapped:0x806617D0
@@ -1022,7 +979,7 @@ BOOL isCaptainFielderAnimFinished(void) {
             if (ANIM_OBJ(i) == NULL) {
                 return TRUE;
             }
-            if (ANIM_OBJ(i)->_68 == 0) {
+            if (ANIM_OBJ(i)->framesLeft == 0) {
                 return TRUE;
             }
         }
@@ -1039,7 +996,7 @@ BOOL chooseVsScreenSituation(void) {
     BOOL ok;
     int i;
     int result;
-    VsScreenState* state;
+    AnimScreenState* state;
     s8 idx;
 
     if (settings->exhibitionMatchInd == 0) {
@@ -1148,15 +1105,15 @@ BOOL chooseVsScreenSituation(void) {
                 ok = FALSE;
             }
         }
-        if (vsSituations[i]._24 != -1 && vsSituations[i]._24 != 0 && vsSituations[i]._34 != 0) {
+        if (vsSituations[i].oncePerGame != -1 && vsSituations[i].oncePerGame != 0 && vsSituations[i].usedThisGame != 0) {
             ok = FALSE;
         }
-        if (vsSituations[i]._28 != -1 && vsSituations[i]._28 != 0) {
-            if (vsSituations[i]._38 != 0) {
+        if (vsSituations[i].oncePerInning != -1 && vsSituations[i].oncePerInning != 0) {
+            if (vsSituations[i].usedThisInning != 0) {
                 if (vsSituations[i].captainMatchup == 1 && vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 1) {
                     if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
                         g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
-                        if (vsSituations[i]._3C != 0) {
+                        if (vsSituations[i].captainsUsed != 0) {
                             ok = FALSE;
                         }
                     } else {
@@ -1165,7 +1122,7 @@ BOOL chooseVsScreenSituation(void) {
                 } else {
                     ok = FALSE;
                 }
-            } else if (g_pCutsceneState->_27B >= vsSituations[i]._30) {
+            } else if (g_pCutsceneState->lastSituationPriority >= vsSituations[i].priority) {
                 ok = FALSE;
             }
         }
@@ -1180,22 +1137,22 @@ BOOL chooseVsScreenSituation(void) {
             state->situation = -1;
             return FALSE;
         }
-        if (vsSituations[idx]._24 == 1) {
-            vsSituations[idx]._34 = 1;
+        if (vsSituations[idx].oncePerGame == 1) {
+            vsSituations[idx].usedThisGame = 1;
         }
-        if (vsSituations[state->situation]._28 == 1) {
-            vsSituations[state->situation]._38 = 1;
+        if (vsSituations[state->situation].oncePerInning == 1) {
+            vsSituations[state->situation].usedThisInning = 1;
             if (vsSituations[state->situation].captainMatchup == 1 &&
                 vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 1) {
                 if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
-                    vsSituations[state->situation]._3C = 1;
+                    vsSituations[state->situation].captainsUsed = 1;
                 }
                 animRelated[0xAE] = 1;
                 animRelated[0xAF] = g_Pitcher.rosterID;
             }
         }
-        state->_27B = vsSituations[state->situation]._30;
+        state->lastSituationPriority = vsSituations[state->situation].priority;
         return TRUE;
     }
     return FALSE;

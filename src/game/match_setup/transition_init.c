@@ -5,33 +5,13 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_init.h"
+
+extern AnimScreenState* g_pCutsceneState;
 
 #define TRANSITION_OBJECT_COUNT 13
 
-typedef struct TransitionObject {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ f32 x;
-    /*0x038*/ f32 y;
-    /*0x03C*/ f32 z;
-    /*0x040*/ f32 _40;
-    /*0x044*/ f32 _44;
-    /*0x048*/ f32 _48;
-    /*0x04C*/ u8 _04C[0x25D - 0x4C];
-    /*0x25D*/ u8 _25D;
-} TransitionObject;
-
-typedef struct TransitionScreenState {
-    /*0x000*/ u8 _000[0x240];
-    /*0x240*/ s16 _240[TRANSITION_OBJECT_COUNT];
-    /*0x25A*/ u8 _25A[2];
-    /*0x25C*/ u8 _25C;
-    /*0x25D*/ u8 _25D[4];
-    /*0x261*/ u8 _261[TRANSITION_OBJECT_COUNT];
-    /*0x26E*/ u8 _26E[TRANSITION_OBJECT_COUNT];
-} TransitionScreenState;
-
-#define ANIM_OBJ(i) ((TransitionObject*)hugeAnimStruct.objects[i])
-extern TransitionScreenState* g_pCutsceneState;
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
 extern f32 charSelectFielderPositions[3];
 
@@ -69,7 +49,7 @@ void graphicsFunction_nonMiniGame(void) {
         g_Practice.practiceType_1 == 6) {
         practice_showOnlySelectedCharacter();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
-        if (g_pCutsceneState->_25C != 0) {
+        if (g_pCutsceneState->active != 0) {
             syncAnimObjectsToFieldersAndRunners();
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
@@ -137,25 +117,25 @@ void setDefaultPlayTrackingVariables2(void) {
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094
 void practice_showOnlySelectedCharacter(void) {
     int i;
-    TransitionObject* obj;
+    AnimObject* obj;
 
     hugeAnimStruct._2D68 = -1;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
-            ANIM_OBJ(i)->_25D = 0;
+            ANIM_OBJ(i)->displayState = 0;
         }
     }
     if (g_Practice.practiceState != PRACTICE_STATE_6 && g_Practice.practiceState > PRACTICE_STATE_1) {
         obj = ANIM_OBJ(9);
         if (obj != NULL && g_Minigame.charLoadPending[0] == 0 && (s8)g_Minigame.selectSlots[0].loadedCharID >= 0 && (s8)g_Minigame.selectSlots[0].charReadyInd != 0 &&
             (s8)g_Minigame.selectSlotState[0] >= 0) {
-            obj->_25D = 1;
-            obj->x = charSelectFielderPositions[0];
-            obj->y = -charSelectFielderPositions[1];
-            obj->z = charSelectFielderPositions[2];
-            obj->_40 = 0.0f;
-            obj->_44 = 0.0f;
-            obj->_48 = 0.0f;
+            obj->displayState = 1;
+            obj->pos.x = charSelectFielderPositions[0];
+            obj->pos.y = -charSelectFielderPositions[1];
+            obj->pos.z = charSelectFielderPositions[2];
+            obj->rotation.x = 0.0f;
+            obj->rotation.y = 0.0f;
+            obj->rotation.z = 0.0f;
         }
     }
 }
@@ -163,7 +143,7 @@ void practice_showOnlySelectedCharacter(void) {
 // .text:0x0006BEA4 size:0x15C mapped:0x806AAF38
 void syncAnimObjectsToFieldersAndRunners(void) {
     int i;
-    TransitionObject* obj;
+    AnimObject* obj;
     InMemRunnerType* runner;
 
     clearAnimationRelatedPointers();
@@ -171,33 +151,33 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     hideAllRunnerModels();
     g_UnkSound_32718._07 = 0;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
-        if (g_pCutsceneState->_240[i] < 0) {
+        if (g_pCutsceneState->setupIndex[i] < 0) {
             continue;
         }
         obj = ANIM_OBJ(i);
         if (obj == NULL) {
             continue;
         }
-        obj->_25D = g_pCutsceneState->_261[i];
+        obj->displayState = g_pCutsceneState->displayState[i];
         if (i <= 8) {
-            g_pCutsceneState->_26E[i] = 0;
+            g_pCutsceneState->isPosed[i] = 0;
             if (g_Fielders[i].rosterLocation != -1) {
-                obj->x = g_Fielders[i].pos.x;
-                obj->y = g_Fielders[i].pos.y;
-                obj->z = g_Fielders[i].pos.z;
-                obj->_44 = g_Fielders[i].desiredMovementDirection;
+                obj->pos.x = g_Fielders[i].pos.x;
+                obj->pos.y = g_Fielders[i].pos.y;
+                obj->pos.z = g_Fielders[i].pos.z;
+                obj->rotation.y = g_Fielders[i].desiredMovementDirection;
             }
         } else if (i <= 12) {
             runner = &g_Runners[i - 9];
-            g_pCutsceneState->_26E[i] = 0;
+            g_pCutsceneState->isPosed[i] = 0;
             if (runner->rosterID != -1) {
-                obj->x = runner->position.x;
-                obj->y = runner->position.y;
-                obj->z = runner->position.z;
-                obj->_44 = runner->runningAngle;
+                obj->pos.x = runner->position.x;
+                obj->pos.y = runner->position.y;
+                obj->pos.z = runner->position.z;
+                obj->rotation.y = runner->runningAngle;
             }
         }
-        obj->_40 = 0.0f;
-        obj->_48 = 0.0f;
+        obj->rotation.x = 0.0f;
+        obj->rotation.z = 0.0f;
     }
 }

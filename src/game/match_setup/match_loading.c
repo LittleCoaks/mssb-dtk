@@ -13,17 +13,10 @@
 #include "game/stadium/stadium_draw.h"
 #include "main/frontend/mb_subfunc.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 #include "main/file/assets.h"
 
-typedef struct {
-    /* 0x000 */ u8 _000[0xC];
-    /* 0x00C */ void* _00C;
-    /* 0x010 */ u8 _010[0x242];
-    /* 0x252 */ s8 charID;
-    /* 0x253 */ u8 _253[0x29];
-} HugeAnimPlayer; // size: 0x27C
-
-#define ANIM_PLAYER(i) ((HugeAnimPlayer*)hugeAnimStruct.pool[i])
+#define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
 extern struct {
     u8 _00[4];
@@ -496,8 +489,8 @@ void loadToyFieldCharacterFiles(void) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < 4; i++) {
-            HugeAnimPlayer* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
+            AnimObject* player = ANIM_PLAYER(i);
+            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (u32)player->secondaryModelData, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
         }
     }
 }

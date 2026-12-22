@@ -13,6 +13,7 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 
 // One effect slot of the shared effects block (g_SceneEffects), 0x5C bytes each.
 typedef struct _ActorFxSlot {
@@ -77,13 +78,6 @@ typedef struct _ActorTransformActorList {
     /*0x18*/ ActorTransformChild** children;
 } ActorTransformActorList;
 
-typedef struct _ActorTransformActor {
-    /*0x000*/ u8 _000[0x252];
-    /*0x252*/ s8 charId;
-    /*0x253*/ u8 _253;
-    /*0x254*/ s8 animIndex;
-} ActorTransformActor;
-
 typedef struct _ActorTransformModel {
     /*0x00*/ ActorTransformActorList* root;
     /*0x04*/ void* animBank;
@@ -129,7 +123,7 @@ static u16 chemistryFxBodyPart = 9;
 static u16 actorFxOneShotBodyPart = 9;
 static u16 actorFxLoopBodyPart = 9;
 
-#define ANIM_OBJ(i) ((ActorTransformActor*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
@@ -188,7 +182,7 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
 void actorFx_updateOneShot(void) {
     ActorTransformNode* node = (ActorTransformNode*)currentDrawingItem;
     ActorTransformEntry* entry;
-    ActorTransformActor* actor;
+    AnimObject* actor;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();
@@ -218,16 +212,16 @@ void actorFx_updateOneShot(void) {
 }
 
 // .text:0x00168CD8 size:0x124 mapped:0x807A7D6C
-void actorFx_onAnimEventOneShot(ActorTransformActor* actor, f32 value) {
+void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
     ActorTransformNode* node;
-    int animIndex = actor->animIndex;
+    int objIndex = actor->objIndex;
 
     if (value == actorFxParams[14] / 100000.0f && actor != NULL) {
         node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
-        node->slot = animIndex;
+        node->slot = objIndex;
         node->frame = 0;
         node->scale = actorFxParams[15] / 100000.0f;
-        getAnimRelatedCoordinates(animIndex, actorFxOneShotBodyPart, &node->pos);
+        getAnimRelatedCoordinates(objIndex, actorFxOneShotBodyPart, &node->pos);
         node->offsetIndex = 2;
         node->modelIndex = 4;
         node->slotA = 7;
@@ -276,16 +270,16 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
-void actorFx_onAnimEventLoop(ActorTransformActor* actor, f32 value, s16 arg) {
+void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg) {
     ActorTransformNode* node;
-    int animIndex = actor->animIndex;
+    int objIndex = actor->objIndex;
 
     if (value == actorFxParams[16] / 100000.0f) {
-        if ((sActorFxLoopFlags[animIndex] & 1) == 0) {
-            sActorFxLoopFlags[animIndex] |= 1;
+        if ((sActorFxLoopFlags[objIndex] & 1) == 0) {
+            sActorFxLoopFlags[objIndex] |= 1;
             if (actor != NULL) {
                 node = (ActorTransformNode*)insertSceneTask(actorFx_updateLoop, (u16)(currentDrawingItem->priority + 1));
-                node->slot = animIndex;
+                node->slot = objIndex;
                 node->frame = 0;
                 node->scale = actorFxParams[17] / 100000.0f;
                 node->arg = arg;
@@ -296,14 +290,14 @@ void actorFx_onAnimEventLoop(ActorTransformActor* actor, f32 value, s16 arg) {
             }
         }
     }
-    sActorFxLoopFlags[animIndex] |= 2;
+    sActorFxLoopFlags[objIndex] |= 2;
 }
 
 // .text:0x00168704 size:0x228 mapped:0x807A7798
 void actorFx_updateLoop(void) {
     ActorTransformNode* node = (ActorTransformNode*)currentDrawingItem;
     ActorTransformEntry* entry;
-    ActorTransformActor* actor;
+    AnimObject* actor;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();

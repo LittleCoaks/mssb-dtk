@@ -9,6 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/animation/animation_dispatch.h"
+#include "game/animation/animation_init.h"
 #include "game/animation/scene_effects.h"
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
@@ -54,8 +55,8 @@ extern u8 lbl_80366158[0x30];
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
-u8 cutsceneStateStorage[0x284];
-void* g_pCutsceneState[1];
+AnimScreenState cutsceneStateStorage;
+AnimScreenState* g_pCutsceneState;
 
 extern void unkPauseSimulationCheck(void);
 extern void soundBank_unloadMinigamePlayers(void);
@@ -260,7 +261,7 @@ void gameInitRelated(void) {
     g_GameLogic.playOverFadeOutStarted = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
-    g_pCutsceneState[0] = cutsceneStateStorage;
+    g_pCutsceneState = &cutsceneStateStorage;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_NONE;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN;
