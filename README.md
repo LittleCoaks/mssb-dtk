@@ -1,7 +1,7 @@
 Mario Superstar Baseball
 ========================
 
-[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Linked Progress] ![Fuzzy Progress] ![Data Progress] ![Unplaced Data]
+[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Linked Progress] ![Fuzzy Progress] ![Data Progress]
 
 ![Game Code Progress] ![Menus Code Progress] ![Debug Code Progress] ![DOL Code Progress]
 
@@ -13,7 +13,6 @@ Mario Superstar Baseball
 [Linked Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Flinked.json
 [Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
 [Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fdata.json
-[Unplaced Data]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Funplaced.json
 [Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
 [Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
 [Debug Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_debug.json
@@ -33,8 +32,7 @@ What the measures count:
   ahead of Code bytes because small functions tend to be matched first.
 - **Files**: source files that match completely and are marked `Matching` in
   `configure.py`, out of all source files. A file with one function left
-  counts as 0. Placeholder units are left out (see Unplaced data), so the
-  total is smaller than the one `ninja progress` prints.
+  counts as 0.
 - **Linked**: bytes of code in those completely matched files, out of all code
   bytes. These files are built from C source and linked into the game in
   place of the original's code.
@@ -45,10 +43,6 @@ What the measures count:
   All data in a linked file counts, because the sha1 check proves it is
   identical. objdiff shows slightly less: it compares files before linking,
   and some hold unused constants or tables that the linker drops.
-- **Unplaced data**: units decomp-toolkit makes for data that no source file
-  owns yet: gaps in `splits.txt` (`auto_*`) and common `.bss` runs with no
-  known owner (`common_bss_*`). The original game had no such files. Each one
-  goes away when its data is moved into the file that owns it; the goal is 0.
 
 The chart and badges update on every push to `main`. The history behind the
 chart is `history.json` on the [`badges`](https://github.com/ProjectRio/mssb-dtk/tree/badges)
