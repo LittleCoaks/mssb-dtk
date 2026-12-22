@@ -3254,7 +3254,7 @@ void running_updateBaseArrival(int runnerIdx) {
                 }
                 if (runner->baseStandingOn == g_Ball.baseBallAndFielderAreOn && baseOnStored == -1) {
                     g_FieldingLogic.baseFielderIsOn = -1;
-                    if (g_FieldingLogic.bodyCheckResult == 1) {
+                    if (g_FieldingLogic.bodyCheckResult == BODY_CHECK_RESULT_FIELDER_WON) {
                         if (g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK ||
                             (!(runner->steal_forcedBaseToGoToOnWalk > runner->currentBase) &&
                              (runner->forcedToAdvanceInd == FALSE || runner->currentBase != runner->startingBase_baseAchieved))) {
@@ -3870,7 +3870,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
             u8 weight = runner->weight;
             u8 probability = bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight];
 
-            g_Fielders[fielderIdx].bodyCheckResult = 1;
+            g_Fielders[fielderIdx].bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
             g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;
             if (RandomInt_Game(100) < probability) {
                 runner->actionCode = RUNNER_ACTION_BODY_CHECK_WON;

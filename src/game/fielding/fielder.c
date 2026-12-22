@@ -2522,7 +2522,7 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
         return FIELDER_SPECIAL_MOVE_ACTION;
     }
 
-    if (fielder->clamberStatus != 0) {
+    if (fielder->clamberStatus != CLAMBER_STATUS_NONE) {
         clamber_setPosAndVelo(fielderIndex);
         return FIELDER_SPECIAL_MOVE_ACTION;
     }
@@ -7165,7 +7165,7 @@ void aITeamFieldingFirstFrameAfterHit(void) {
     if (g_Scores.inningLimit <= g_Scores.Inning && g_Scores.halfInning != 0 &&
         g_Scores.scores[0].total == g_Scores.scores[1].total &&
         g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 && g_BallsStrikesOuts.storedOuts <= 1 &&
-        (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT(3)) != 0 &&
+        (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT(RUNNER_SLOT_FROM_THIRD)) != 0 &&
         foul_checkIfFoul(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         !foul_isBallWithin3mFair(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 60.0f) {

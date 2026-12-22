@@ -662,7 +662,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             runningCatch_updatePositionAndVelocity(fielderIndex);
             goto humanInput;
         }
-        if (fielder->catchAnimKind == 2 && fielder->animatingActionInd != 0) {
+        if (fielder->catchAnimKind == CATCH_ANIM_KIND_DIVE && fielder->animatingActionInd != 0) {
             goto humanInput;
         }
         if (fielder->wallJumpStatus != WALL_JUMP_STATUS_NONE) {
@@ -932,13 +932,13 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
     f32 compX;
     f32 compZ;
 
-    if (status == 0) {
+    if (status == BODY_CHECK_STATUS_NONE) {
         fielder->bodyCheckStatus = BODY_CHECK_STATUS_PENDING;
         g_FieldingLogic.bodyCheckStageCountdown = runner->actionFrames_countDown - 1;
-    } else if (status == 1) {
+    } else if (status == BODY_CHECK_STATUS_PENDING) {
         g_FieldingLogic.bodyCheckStageCountdown--;
         if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
-            if (fielder->bodyCheckResult == 1) {
+            if (fielder->bodyCheckResult == BODY_CHECK_RESULT_FIELDER_WON) {
                 fielder->bodyCheckStatus = BODY_CHECK_STATUS_FIELDER_WON;
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckStatus2Frames;
             } else {
@@ -980,7 +980,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                 }
             }
             fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
-            fielder->bodyCheckResult = 0;
+            fielder->bodyCheckResult = BODY_CHECK_RESULT_NONE;
         }
     }
 }
