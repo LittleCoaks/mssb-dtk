@@ -28,6 +28,8 @@
 #define SCENE_STATE_END 1
 /* Game, minigame and practice versions of each stadium. */
 #define STADIUM_VARIANT_COUNT 3
+/* The three colour lights of the viewer. */
+#define STADIUM_LIGHT_COUNT 3
 
 typedef struct StadiumFog {
     /*0x0*/ GXColor color; // a holds the GXFogType
@@ -262,7 +264,7 @@ static StadiumViewParams gStadiumFogParams[15] = {
         {0x37F403C5, 0x00000000, 0x08800000},
     },
 };
-static void *gStadiumViewLights[3] = {NULL, NULL, NULL};
+static void *gStadiumViewLights[STADIUM_LIGHT_COUNT] = {NULL, NULL, NULL};
 static s32 gEnvMapSize = 0x40;
 static GXColor gStadiumViewClearColor = {0xFF, 0x80, 0x80, 0x00};
 static u8 gPerfOverlayEnabled = 1;
@@ -582,7 +584,7 @@ void stadiumView_readPerfMetrics(void) {
 // .text:0x000077EC size:0x5C
 void stadiumView_drawStadium(StadiumDrawNode *node) {
     GXSetCullMode(gStadiumCullMode);
-    stadiumView_drawActors(node, 3, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
+    stadiumView_drawActors(node, STADIUM_LIGHT_COUNT, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
 }
 
 // The corners of the object's box: unk54..unk68 are min x, max x, min y, max y, min z, max z.
@@ -1370,7 +1372,7 @@ void fn_1_5540(void) {
 // .text:0x000054E0 size:0x60
 void stadiumView_transformLights(MtxPtr view) {
     s32 i;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {
         LITXForm(gStadiumViewLights[i], view);
     }
 }
