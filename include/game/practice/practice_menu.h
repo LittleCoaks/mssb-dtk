@@ -25,4 +25,12 @@ void unused_practiceMenu_updateMusic(void);
 void practiceMenu_setScreen(int screen);
 void practiceMenu(void);
 
+// g_Practice.returnToPracticeMenuState while the menu music comes back after a return to the menu.
+typedef enum _RETURN_TO_MENU_MUSIC_STATE {
+    RETURN_TO_MENU_MUSIC_STATE_FADE_START = 1, // set the stadium reverb and start the crowd music fade
+    RETURN_TO_MENU_MUSIC_STATE_FADING = 2,     // one frame later; the fade is running
+    RETURN_TO_MENU_MUSIC_STATE_START_MENU_MUSIC = 3, // the default case: start the menu music and clear the state
+} RETURN_TO_MENU_MUSIC_STATE;
+
+
 #endif

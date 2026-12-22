@@ -682,14 +682,6 @@ void adjustBallSoundEffectBasedOnHeight(void) {
     }
 }
 
-// sound_crowd_EffectsStruct.crowdReactionStage. The stage only goes up, except that stopCrowdReactionSounds resets it.
-typedef enum _CROWD_REACTION_STAGE {
-    CROWD_REACTION_QUIET = 0,
-    CROWD_REACTION_BUILD_UP = 1,
-    CROWD_REACTION_CHEER = 2,        // also set when a runner is out during play
-    CROWD_REACTION_HOME_RUN_OR_FOUL = 9, // a home run, or a foul ball that stays foul
-} CROWD_REACTION_STAGE;
-
 // .text:0x0008FC0C size:0x74 mapped:0x806CECA0
 void stopCrowdReactionSounds(void) {
     sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_QUIET;

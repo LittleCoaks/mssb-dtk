@@ -1089,7 +1089,7 @@ static inline void enterTutorialState(int state) {
 }
 
 static inline void practice_returnToMenu(void) {
-    g_Practice.returnToPracticeMenuState = 1;
+    g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_FADE_START;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
     g_Practice.totalFrames = 0;
     g_Practice.framesInCurrTransitionState = 0;

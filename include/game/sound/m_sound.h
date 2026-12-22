@@ -75,4 +75,13 @@ BOOL sound_playCrowdSequence(int index);
 void sound_playSequence(int index);
 void sound_relocateSoundTables(void);
 
+// sound_crowd_EffectsStruct.crowdReactionStage. The stage only goes up, except that stopCrowdReactionSounds resets it.
+typedef enum _CROWD_REACTION_STAGE {
+    CROWD_REACTION_QUIET = 0,
+    CROWD_REACTION_BUILD_UP = 1,
+    CROWD_REACTION_CHEER = 2,        // also set when a runner is out during play
+    CROWD_REACTION_HOME_RUN_OR_FOUL = 9, // a home run, or a foul ball that stays foul
+} CROWD_REACTION_STAGE;
+
+
 #endif // !__GAME_SOUND_M_SOUND_H_

@@ -6,7 +6,7 @@
 // g_AiLogic.batterAILeftRightInput and batterAIUpDownInput: the stick direction the CPU batter picks.
 // The stick values in mssbTypes.h do not match these, so use these names for the AI fields.
 typedef enum _AI_SIDEWAYS_INPUT {
-    AI_SIDEWAYS_INPUT_TOWARDS = 0, // towards the pitcher's side of the plate, like pressing towards
+    AI_SIDEWAYS_INPUT_TOWARDS = 0, // the sideways input 'towards'; batter.c turns it into STICK_SIDEWAYS_INPUT_TOWARDS
     AI_SIDEWAYS_INPUT_NEUTRAL = 1, // no sideways change
     AI_SIDEWAYS_INPUT_AWAY = 2,
 } AI_SIDEWAYS_INPUT;

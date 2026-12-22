@@ -340,13 +340,6 @@ void updateBallHittableZoneStatus(void) {
     }
 }
 
-// g_Practice.scriptedSwingMode, set by the practice script: the swing the script forces.
-typedef enum _SCRIPTED_SWING_MODE {
-    SCRIPTED_SWING_MODE_TAP = 1,     // a plain swing on the swing frame
-    SCRIPTED_SWING_MODE_CHARGED = 2, // hold the button until the swing frame, then release
-    SCRIPTED_SWING_MODE_STAR = 3,    // a star swing on the swing frame
-} SCRIPTED_SWING_MODE;
-
 // .text:0x00013D94 size:0x528 mapped:0x80652e28
 void batterHumanControlled(void) {
     InputStruct* inputs;

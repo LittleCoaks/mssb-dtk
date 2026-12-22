@@ -39,13 +39,6 @@ extern int getCursorCharacter(int team);
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
 
-// g_Practice.returnToPracticeMenuState while the menu music comes back after a return to the menu.
-typedef enum _RETURN_TO_MENU_MUSIC_STATE {
-    RETURN_TO_MENU_MUSIC_STATE_FADE_START = 1, // set the stadium reverb and start the crowd music fade
-    RETURN_TO_MENU_MUSIC_STATE_FADING = 2,     // one frame later; the fade is running
-    RETURN_TO_MENU_MUSIC_STATE_START_MENU_MUSIC = 3, // the default case: start the menu music and clear the state
-} RETURN_TO_MENU_MUSIC_STATE;
-
 // .text:0x000B5D78 size:0x104
 void practiceMenu(void) {
     if (g_Practice.returnToPracticeMenuState != 0) {

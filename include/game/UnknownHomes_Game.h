@@ -845,7 +845,7 @@ typedef struct _PracticeStruct {
     /*0x1A9*/ u8 _1A9;
     /*0x1AA*/ u8 skipHandoverFadeInd; // give control at once, without the wait and fade
     /*0x1AB*/ u8 baserunningActiveRunners[4]; // g_Runners[0..3] enabled in baserunning practice
-    /*0x1AF*/ u8 returnToPracticeMenuState;
+    /*0x1AF*/ E(u8, RETURN_TO_MENU_MUSIC_STATE) returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
     /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
@@ -853,7 +853,7 @@ typedef struct _PracticeStruct {
     /*0x1C3*/ u8 skipPracticeFrameInd; // the script is paused or waiting for A
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
-    /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
+    /*0x1C6*/ E(u8, SCRIPTED_SWING_MODE) scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
     /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
     /*0x1C9*/ u8 attemptJudgedInd; // this play already counted toward goalProgress
@@ -1968,7 +1968,7 @@ extern struct SoundCrowdEffects {
     /* 0x20 */ s16 currentTrack;
     /* 0x22 */ s16 prevTrack;
     /* 0x24 */ s16 musicFadeFrames;
-    /* 0x26 */ u8 crowdReactionStage;
+    /* 0x26 */ E(u8, CROWD_REACTION_STAGE) crowdReactionStage;
     /* 0x27 */ u8 musicStopDelay;
     /* 0x28 */ u8 musicStoppingInd;
     /* 0x29 */ u8 _29;
@@ -1990,7 +1990,7 @@ extern InputStruct g_Controls[];
 typedef struct {
     /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
-    /* 0x7 */ u8 currentEvent;
+    /* 0x7 */ E(u8, HUD_BANNER) currentEvent;
     /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2 or 3 hit contact, 4 big play
 } HudEventQueue;
 
@@ -2079,7 +2079,7 @@ typedef struct {
     /* 0x5E */ u8 batterAIPitchGuessed;
     /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
     /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
-    /* 0x61 */ u8 batterAILeftRightInput;
+    /* 0x61 */ E(u8, AI_SIDEWAYS_INPUT) batterAILeftRightInput;
     /* 0x62 */ u8 batterAIUpDownInput;
     /* 0x63 */ u8 frameToStartSwing;
     /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
@@ -2165,7 +2165,7 @@ typedef struct {
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
     /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
-    /* 0x0039 */ u8 replayPending;
+    /* 0x0039 */ E(u8, REPLAY_PENDING_STATE) replayPending;
     /* 0x003A */ u8 always0_loopReplayInd; // nonzero would restart the replay when it ends
     /* 0x003B */ u8 unused_playEndHandledInd;
     /* 0x003C */ u8 replayReason;
@@ -2394,7 +2394,7 @@ typedef struct _GameScoresControlsStruct {
     /*0x0A8*/ u8 stealSuccesses[TEAMS_PER_GAME];
     /*0x0AA*/ u8 inningLimit;
     /*0x0AB*/ u8 maxNumberOfExtraInnings;
-    u8 inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
+    E(u8, INNING_PHASE) inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
     /*0x0AD*/ u8 halfInning;
     /*0x0AE*/ u8 lastLeadChangeInning;
     /*0x0AF*/ s8 startingPitcher[TEAMS_PER_GAME];

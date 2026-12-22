@@ -212,7 +212,7 @@ BOOL baserunningPracticeUpdateCompletion(void) {
     if (g_Practice.goalReachedInd == 0) {
         return FALSE;
     }
-    if (g_HudEventQueue.currentEvent != 0) {
+    if (g_HudEventQueue.currentEvent != HUD_BANNER_NONE) {
         return FALSE;
     }
     g_Practice.frames_sincePracticeCompleted++;
