@@ -269,7 +269,7 @@ void bOD_PrepareNextBatter(void) {
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
         g_GameLogic.pre_PostMiniGameInd = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
-        g_Minigame.pointsTargetReachedInd = 0;
+        g_Minigame.batterTurnOverInd = 0;
         g_Minigame.bOD_HRStreak = 0;
         resetBallValuesBetweenBatters();
         resetPitcherValuesBetweenBatters(0);
@@ -299,7 +299,7 @@ void bOD_PrepareNextPitch(void) {
     bOD_ResetPlayState();
 
     g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
-    g_Minigame.bODRelated2 = 0;
+    g_Minigame._1AC8 = 0;
     g_Minigame.bOD_hrFireworksLaunchedInd = 0;
     g_Minigame.bODControllerInputAllowedInd = TRUE;
     g_Minigame.bOD_KingBombInd = FALSE;
@@ -449,7 +449,7 @@ void bOD_AtBatOutcome(void) {
         if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
             if (g_Minigame.miniGameTurnCounter >= g_Minigame.bODRoundStartingNumPitches) {
                 g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
-                g_Minigame.pointsTargetReachedInd = 1;
+                g_Minigame.batterTurnOverInd = 1;
             }
             g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
             bobOmbDerbyPitching();
@@ -461,7 +461,7 @@ void bOD_AtBatOutcome(void) {
         }
         g_GameLogic.CountdownUntilFade--;
 
-        if (g_Minigame.pointsTargetReachedInd != 0 &&
+        if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
@@ -586,7 +586,7 @@ void bOD_LiveBallOutcome(void) {
             if (g_Minigame.multiPlayerInd == 0 &&
                 g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
                 g_Minigame.miniGameCurrentPoints[g_Minigame.rosterID] >= g_Minigame.pointsReqToWin_challenge) {
-                g_Minigame.pointsTargetReachedInd = 1;
+                g_Minigame.batterTurnOverInd = 1;
                 g_Minigame.winLossResult = 1;
                 g_Minigame.challenge_minigame_haven_tWonYetIndicator = 0;
                 minigameQueueHudEvent(MINIGAME_HUD_EVENT_GOAL_REACHED, bOD_frameConsts[9]);
@@ -596,10 +596,10 @@ void bOD_LiveBallOutcome(void) {
                     g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
                     g_Minigame.miniGameTurnCounter < 0x14) {
                     if (g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] < g_Minigame.miniGameTurnCounter) {
-                        g_Minigame.pointsTargetReachedInd = 1;
+                        g_Minigame.batterTurnOverInd = 1;
                     }
                 } else {
-                    g_Minigame.pointsTargetReachedInd = 1;
+                    g_Minigame.batterTurnOverInd = 1;
                 }
             }
         }
@@ -607,7 +607,7 @@ void bOD_LiveBallOutcome(void) {
         if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.hudEventBannerActiveInd == 0) {
             g_GameLogic.CountdownUntilFade--;
 
-            if (g_Minigame.pointsTargetReachedInd != 0 &&
+            if (g_Minigame.batterTurnOverInd != 0 &&
                 (g_Minigame.multiPlayerInd == 0 ||
                  (g_Minigame.multiPlayerInd != 0 &&
                   g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
@@ -634,7 +634,7 @@ void bOD_FinishPitch(void) {
     g_GameLogic.hudLoadingRelated = TRUE;
     fn_8003A540(0);
 
-    if (g_Minigame.pointsTargetReachedInd == 1) {
+    if (g_Minigame.batterTurnOverInd == 1) {
         SetGameStatus(GAME_STATUS_TRANSITION);
     } else {
         SetGameStatus(GAME_STATUS_DEFAULT);

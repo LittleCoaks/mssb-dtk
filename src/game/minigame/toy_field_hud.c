@@ -552,10 +552,10 @@ void toyFieldHud_ballResultBannerInit(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
     int element;
 
-    if (g_Minigame.toyFieldBallStateResult2 == 0xB) {
+    if (g_Minigame.toyField_turnResult == 0xB) {
         scene->func = toyFieldHud_slotMachine;
     } else {
-        element = toyFieldBallResultBannerElements[g_Minigame.toyFieldBallStateResult2];
+        element = toyFieldBallResultBannerElements[g_Minigame.toyField_turnResult];
         if (element < 0) {
             removeCurrentDrawingItem();
         } else {

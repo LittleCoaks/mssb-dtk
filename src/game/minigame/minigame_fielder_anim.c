@@ -157,7 +157,7 @@ void graphicsFunction_minigames(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         toyfield_drawHud();
     } else {
-        minigameGraphics();
+        minigameHudSpawnScenes();
     }
 }
 

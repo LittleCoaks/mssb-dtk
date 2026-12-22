@@ -841,7 +841,7 @@ void fn_3_E7424(void) {
         lbl_3_data_19640 = -1;
     }
     prevResult = lastResult;
-    lastResult = g_Minigame.toyFieldBallStateResult;
+    lastResult = g_Minigame.toyField_ballResult;
     resultFrames += !PauseSimulation;
     if (prevResult != lastResult) {
         resultFrames = 0;
@@ -910,8 +910,8 @@ void fn_3_E6D90(StadiumObject* object) {
                     toyPlaySound(0x14, 0x28);
                 }
                 obj->showMarker = TRUE;
-                if (g_Minigame.toyFieldBallStateResult != 0 &&
-                    g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] &&
+                if (g_Minigame.toyField_ballResult != 0 &&
+                    g_Minigame.toyField_ballResult == lbl_3_data_1972C[obj->state] &&
                     obj->state >= TOY_STATE_HOME) {
                     if (!lbl_3_data_196B4[obj->prop]) {
                         toyPlaySound(0x17, 0x2E);
@@ -950,8 +950,8 @@ void fn_3_E6A48(StadiumObject* object) {
         fn_3_E5FEC(obj);
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
-        g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != 0 &&
+        g_Minigame.toyField_ballResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
         obj->state >= TOY_STATE_HOME) {
         lbl_3_data_196B4[obj->prop] = 1;
     }

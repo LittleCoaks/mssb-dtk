@@ -346,7 +346,7 @@ VecXYZ barrelBaseCoordinates[15] = {
 f32 bB_barrelConsts[6] = { 2e+01f, -1.0f, 2.1f, 4.5f, 0.2f, 0.1f };
 s16 bB_dropConsts[4] = { 3, 5, 10, 0 };
 s16 bB_challengePointsRequired[4] = { 1000, 1500, 2000, 0 };
-u8 cost_15_bB_pitchesPerRound_solo[12] = {
+u8 bB_turnConsts[12] = {
     15, 15, 15, 15, 5, 3, 3, 0,
     63, 0, 0, 0,
 };

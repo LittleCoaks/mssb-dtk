@@ -25,8 +25,8 @@ typedef struct MinigameHudScene {
 void mm_DrawResultCode(void);
 void mm_EncodeResultCode(u8* out, u8* raw, u8 seed, u8 key);
 u16 mm_Crc16(u8* data, u32 len);
-void minigameHud_startResults(void);
-void minigameHud_updateResults(void);
+void minigameHudStartGrandPrixRoulette(void);
+void minigameHudGrandPrixRoulette(void);
 void minigameHud_startPointsTally(void);
 void minigameHudPiranhaPanicScoreboard(void);
 void minigameHudStarDashScoreboard(void);
@@ -51,7 +51,7 @@ void minigameHudBodKingBombBonus(void);
 void minigameHudBodStreak(void);
 void minigameHudPlayerMarkers(void);
 void minigameHudTimer(void);
-void minigameStateLogic(void);
+void minigameHudRoundCounter(void);
 void minigameHudPitchesRemaining(void);
 void minigameHudTargetPoints(void);
 u32 minigameHudShouldRemove(void);
@@ -91,6 +91,6 @@ void minigameHudSpawnBarrelBatter(void);
 void minigameHudSpawnWallBall(void);
 void minigameHudSpawnBobombDerby(void);
 void minigameHudMenuGraphics(void);
-void minigameGraphics(void);
+void minigameHudSpawnScenes(void);
 
 #endif // !__GAME_MINIGAME_MINIGAME_HUD_H_

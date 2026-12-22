@@ -174,7 +174,7 @@ void bB_LoadGame(void) {
                     g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
                 }
             }
-            g_Scores.inningLimit = cost_15_bB_pitchesPerRound_solo[5];
+            g_Scores.inningLimit = bB_turnConsts[5];
         }
 
         bB_resetBarrels();
@@ -218,11 +218,11 @@ void bB_startTurn(void) {
         g_Minigame.rosterID = ((s8 *)g_Minigame.minigameControlStruct[0].aIStrength)[g_Minigame.turnNumberWithinRound + 4];
         g_GameLogic.pre_PostMiniGameInd = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
-        g_Minigame.pointsTargetReachedInd = 0;
+        g_Minigame.batterTurnOverInd = 0;
         if (g_Minigame.multiPlayerInd == 0) {
-            g_Minigame.bB_pitchesRemainingInTurn = cost_15_bB_pitchesPerRound_solo[g_Minigame.soloMinigameDifficulty];
+            g_Minigame.bB_pitchesRemainingInTurn = bB_turnConsts[g_Minigame.soloMinigameDifficulty];
         } else {
-            g_Minigame.bB_pitchesRemainingInTurn = cost_15_bB_pitchesPerRound_solo[4];
+            g_Minigame.bB_pitchesRemainingInTurn = bB_turnConsts[4];
         }
         resetBallValuesBetweenBatters();
         resetPitcherValuesBetweenBatters(0);
@@ -406,7 +406,7 @@ void barrelBatterUpdateTurnOver(void) {
         if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
             if (g_Minigame.bB_pitchesRemainingInTurn == 0) {
                 g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
-                g_Minigame.pointsTargetReachedInd = 2;
+                g_Minigame.batterTurnOverInd = 2;
             }
             g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw = 0;
             g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
@@ -417,14 +417,14 @@ void barrelBatterUpdateTurnOver(void) {
             g_GameLogic.CountdownUntilFade = bOD_bB_frameConsts[0];
         }
         g_GameLogic.CountdownUntilFade--;
-        if (g_Minigame.pointsTargetReachedInd != 0) {
+        if (g_Minigame.batterTurnOverInd != 0) {
             if (g_GameLogic.CountdownUntilFade <= 0) {
                 bB_endTurnTransition();
             }
         } else if (g_GameLogic.CountdownUntilFade <= 0) {
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
-        if (g_Minigame.pointsTargetReachedInd != 0 &&
+        if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
@@ -458,18 +458,18 @@ void barrelBatterLiveBallSubFun(void) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             if (g_Minigame.multiPlayerInd == 0 && g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
                 g_Minigame.miniGameCurrentPoints[g_Minigame.rosterID] >= g_Minigame.pointsReqToWin_challenge) {
-                g_Minigame.pointsTargetReachedInd = 2;
+                g_Minigame.batterTurnOverInd = 2;
                 g_Minigame.winLossResult = 1;
                 g_Minigame.challenge_minigame_haven_tWonYetIndicator = 0;
                 minigameQueueHudEvent(MINIGAME_HUD_EVENT_GOAL_REACHED, bOD_bB_frameConsts[10]);
             }
 
             if (g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw != 0) {
-                g_Minigame.bB_pitchesRemainingInTurn += cost_15_bB_pitchesPerRound_solo[g_Minigame.multiPlayerInd + 6];
+                g_Minigame.bB_pitchesRemainingInTurn += bB_turnConsts[g_Minigame.multiPlayerInd + 6];
             }
 
             if (g_Minigame.bB_pitchesRemainingInTurn == 0) {
-                g_Minigame.pointsTargetReachedInd = 2;
+                g_Minigame.batterTurnOverInd = 2;
             }
         }
     }
@@ -484,12 +484,12 @@ void barrelBatterLiveBallSubFun(void) {
 
     g_GameLogic.CountdownUntilFade--;
     if (g_GameLogic.CountdownUntilFade <= 0) {
-        if (bB_noBarrelsBeingReplaced()) {
+        if (bB_noBarrelsBouncing()) {
             bB_refillBarrelsAfterTurn();
         }
     }
 
-    if (g_Minigame.pointsTargetReachedInd != 0 &&
+    if (g_Minigame.batterTurnOverInd != 0 &&
         (g_Minigame.multiPlayerInd == 0 ||
          (g_Minigame.multiPlayerInd != 0 &&
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
@@ -505,7 +505,7 @@ void bB_refillBarrelsAfterTurn(void) {
     bB_collapseBlownUpBarrels();
 
     bB_chooseBombBarrel_dropNewBarrels();
-    if (g_Minigame.pointsTargetReachedInd != 0) {
+    if (g_Minigame.batterTurnOverInd != 0) {
         SetGameStatus(GAME_STATUS_TRANSITION);
     } else {
         SetGameStatus(GAME_STATUS_DEFAULT);
@@ -518,7 +518,7 @@ void bB_resetBarrels(void) {
     for (i = 0; i < 15; i++) {
         g_Minigame.barrels[i].barrelState = BB_BARREL_STATE_DROPPING;
         g_Minigame.barrels[i].animationCounter = 0;
-        g_Minigame.barrels[i].replacingBarrelInd = FALSE;
+        g_Minigame.barrels[i].bouncingInd = FALSE;
         g_Minigame.barrels[i].desiredPos.x = barrelBaseCoordinates[i].x;
         g_Minigame.barrels[i].desiredPos.y = barrelBaseCoordinates[i].y;
         g_Minigame.barrels[i].desiredPos.z = barrelBaseCoordinates[i].z;
@@ -566,8 +566,8 @@ void bB_updateBarrels(void) {
         if (barrel->barrelState == BB_BARREL_STATE_READY_TO_BLOW_UP) {
             bB_blowUpBarrelWhenReady(i);
         }
-        if (barrel->replacingBarrelInd != 0) {
-            bB_likelyReplaceBlownUpBarrels(i);
+        if (barrel->bouncingInd != 0) {
+            bB_updateBarrelBounce(i);
         }
     }
 }
@@ -735,45 +735,45 @@ void bB_blowUpBarrelWhenReady(int barrelIndex) {
     if (barrel->animationCounter >= barrel->delayUntilBlownUp) {
         barrel->barrelState = BB_BARREL_STATE_BLOWN_UP;
         barrel->animationCounter = 0;
-        bB_propagateBlowUpInRow(barrelIndex);
+        bB_bounceBarrelAbove(barrelIndex);
         rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
     }
 }
 
 // .text:0x0012EFA4 size:0x2E8 mapped:0x8076E038
-void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
+void bB_updateBarrelBounce(int barrelIndex) {
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
 
-    barrel->currentPos.y += barrel->velo_bounceUpOnBlowUp;
-    if (barrel->velo_bounceUpOnBlowUp > 0.0f && barrelIndex % 3 == 1) {
+    barrel->currentPos.y += barrel->bounceVelocityY;
+    if (barrel->bounceVelocityY > 0.0f && barrelIndex % 3 == 1) {
         BB_barrelStruct *next = &g_Minigame.barrels[barrelIndex + 1];
 
-        if (next->barrelState != BB_BARREL_STATE_BLOWN_UP && next->replacingBarrelInd == FALSE) {
-            bB_propagateBlowUpInRow(barrelIndex);
+        if (next->barrelState != BB_BARREL_STATE_BLOWN_UP && next->bouncingInd == FALSE) {
+            bB_bounceBarrelAbove(barrelIndex);
         }
         if (next->currentPos.y - barrel->currentPos.y < bB_barrelConsts[3]) {
-            barrel->velo_bounceUpOnBlowUp -= bB_barrelConsts[5];
+            barrel->bounceVelocityY -= bB_barrelConsts[5];
         }
     }
 
-    barrel->velo_bounceUpOnBlowUp -= bB_barrelConsts[5];
-    if (barrel->velo_bounceUpOnBlowUp > 0.0f && barrelIndex % 3 == 2 &&
+    barrel->bounceVelocityY -= bB_barrelConsts[5];
+    if (barrel->bounceVelocityY > 0.0f && barrelIndex % 3 == 2 &&
         barrel->currentPos.y - bB_getBarrel(barrelIndex - 1)->currentPos.y < bB_barrelConsts[3]) {
-        barrel->velo_bounceUpOnBlowUp += bB_barrelConsts[5];
+        barrel->bounceVelocityY += bB_barrelConsts[5];
     }
 
-    if (barrel->currentPos.y < barrel->_28) {
-        barrel->currentPos.y = barrel->_28;
-        barrel->velo_bounceUpOnBlowUp = 0.0f;
-        barrel->replacingBarrelInd = FALSE;
+    if (barrel->currentPos.y < barrel->bounceFloorY) {
+        barrel->currentPos.y = barrel->bounceFloorY;
+        barrel->bounceVelocityY = 0.0f;
+        barrel->bouncingInd = FALSE;
         if (barrel->barrelState != BB_BARREL_STATE_BLOWN_UP) {
             Vec pos;
             pos.x = barrel->currentPos.x;
             pos.y = barrel->currentPos.y;
             pos.z = barrel->currentPos.z;
             pos.z -= 1.0f;
-            pos.y = -barrel->_28;
-            if (0.0f == barrel->_28) {
+            pos.y = -barrel->bounceFloorY;
+            if (0.0f == barrel->bounceFloorY) {
                 fn_8004C108(&pos, TRUE);
                 callSfx(0x2e4);
             } else {
@@ -785,7 +785,7 @@ void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
 }
 
 // .text:0x0012EE68 size:0x13C mapped:0x8076DEFC
-void bB_propagateBlowUpInRow(int barrelIndex) {
+void bB_bounceBarrelAbove(int barrelIndex) {
     int posInRow = barrelIndex % 3;
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
     BB_barrelStruct *nextBarrel;
@@ -805,27 +805,27 @@ void bB_propagateBlowUpInRow(int barrelIndex) {
         }
     }
 
-    nextBarrel->replacingBarrelInd = TRUE;
-    nextBarrel->velo_bounceUpOnBlowUp = bB_barrelConsts[4];
+    nextBarrel->bouncingInd = TRUE;
+    nextBarrel->bounceVelocityY = bB_barrelConsts[4];
 
     if ((barrelIndex + 1) % 3 == 1) {
-        nextBarrel->_28 = barrelBaseCoordinates[barrelIndex].y;
+        nextBarrel->bounceFloorY = barrelBaseCoordinates[barrelIndex].y;
     } else {
         u8 neighbourSettled = FALSE;
         neighbourSettled |= g_Minigame.barrels[barrelIndex - 1].barrelState == BB_BARREL_STATE_NEUTRAL;
         neighbourSettled |= g_Minigame.barrels[barrelIndex].barrelState == BB_BARREL_STATE_NEUTRAL;
-        nextBarrel->_28 = barrelBaseCoordinates[neighbourSettled].y;
+        nextBarrel->bounceFloorY = barrelBaseCoordinates[neighbourSettled].y;
     }
 }
 
 // .text:0x0012ED80 size:0xE8 mapped:0x8076DE14
-E(u8, BOOL) bB_noBarrelsBeingReplaced(void) {
+E(u8, BOOL) bB_noBarrelsBouncing(void) {
     int i;
     for (i = 1; i < 15; i += 3) {
-        if (g_Minigame.barrels[i].replacingBarrelInd) {
+        if (g_Minigame.barrels[i].bouncingInd) {
             return FALSE;
         }
-        if (g_Minigame.barrels[i + 1].replacingBarrelInd) {
+        if (g_Minigame.barrels[i + 1].bouncingInd) {
             return FALSE;
         }
     }

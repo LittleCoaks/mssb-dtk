@@ -71,7 +71,7 @@ extern VecXYZ barrelBaseCoordinates[15];
 extern f32 bB_barrelConsts[6];
 extern s16 bB_dropConsts[4];
 extern s16 bB_challengePointsRequired[4];
-extern u8 cost_15_bB_pitchesPerRound_solo[12];
+extern u8 bB_turnConsts[12];
 extern s16 bOD_bB_frameConsts[12];
 extern s8 bBAI_swingFrameOffsetByRow[8];
 extern u8 bBAI_canPreferFewestBarrels[4];

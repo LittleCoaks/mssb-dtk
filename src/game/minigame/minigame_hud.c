@@ -315,7 +315,7 @@ UIRecordDescriptor minigameHudPitchesRemainingRecords[5] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor minigameStateLogicRecords[4] = {
+UIRecordDescriptor minigameHudRoundCounterRecords[4] = {
     { 0, 0x13E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x13F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x13D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
@@ -672,7 +672,7 @@ UIRecordDescriptor piranhaPanicScoreboardRecords[38] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor minigameResultsRecords[23] = {
+UIRecordDescriptor minigameHudGrandPrixRouletteRecords[23] = {
     { 0, 0x126, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 22, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x12E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 21, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0xC3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
@@ -741,7 +741,7 @@ static inline u32 hudRecordFinished(UIRecord* rec) {
 }
 
 // .text:0x0012D1F4 size:0x960
-void minigameGraphics(void) {
+void minigameHudSpawnScenes(void) {
     u8 status = g_GameLogic.gameStatus;
     DrawingSceneStruct* node;
 
@@ -757,7 +757,7 @@ void minigameGraphics(void) {
             insertSceneTask(minigameHudBannerInit, 2);
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-            node = insertSceneTask(minigameHud_updateResults, 2);
+            node = insertSceneTask(minigameHudGrandPrixRoulette, 2);
             *(DrawingSceneStruct**)&g_Minigame.resultsScene = node;
         }
     } else {
@@ -951,7 +951,7 @@ void minigameHudSpawnBobombDerby(void) {
         memset(&g_Minigame.bOD_pitchTypeReadyInd, 0, 0xE);
         insertSceneTask(minigameHudBodPitchRoulette, 2);
         if (g_Minigame.multiPlayerInd != 0) {
-            insertSceneTask(minigameStateLogic, 2);
+            insertSceneTask(minigameHudRoundCounter, 2);
         }
         insertSceneTask(minigameHudPitchesRemaining, 2);
         insertSceneTask(minigameHudBodHomeRunPoints, 2);
@@ -976,7 +976,7 @@ void minigameHudSpawnWallBall(void) {
             && g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             insertSceneTask(minigameHudWallBallTurnsRemaining, 2);
         } else {
-            insertSceneTask(minigameStateLogic, 2);
+            insertSceneTask(minigameHudRoundCounter, 2);
             insertSceneTask(minigameHudPlayerMarkers, 2);
         }
         insertSceneTask(minigameHudTargetPoints, 2);
@@ -999,7 +999,7 @@ void minigameHudSpawnBarrelBatter(void) {
         insertSceneTask(minigameHudBarrelBatterPoints, 2);
         insertSceneTask(minigameHudBarrelBatterChargeMeter, 2);
         if (g_Minigame.multiPlayerInd != 0) {
-            insertSceneTask(minigameStateLogic, 2);
+            insertSceneTask(minigameHudRoundCounter, 2);
         }
         insertSceneTask(minigameHudPitchesRemaining, 2);
         insertSceneTask(minigameHudTargetPoints, 2);
@@ -3230,7 +3230,7 @@ void minigameHudPitchesRemaining(void) {
 }
 
 // .text:0x001243A4 size:0x394 mapped:0x80763438
-void minigameStateLogic(void) {
+void minigameHudRoundCounter(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 inning;
     u32 limit;
@@ -3242,7 +3242,7 @@ void minigameStateLogic(void) {
     }
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameStateLogicRecords);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudRoundCounterRecords);
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_BOBOMB_DERBY:
             HUD_RECORD(scene, 0)->frame = 0;
@@ -4625,7 +4625,7 @@ void minigameHudBarrelBatterBombBarrel(void) {
         HUD_RECORD(scene, 1)->frame = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             if (g_Minigame.barrelBatter_scoreCalculatedInd != 0 && g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw != 0) {
-                n = cost_15_bB_pitchesPerRound_solo[6];
+                n = bB_turnConsts[6];
                 if (n > 9) {
                     n = 9;
                 }
@@ -4962,7 +4962,7 @@ void minigameHud_startPointsTally(void) {
     }
 }
 
-void minigameHud_updateResults(void) {
+void minigameHudGrandPrixRoulette(void) {
     MinigameHudScene* task = (MinigameHudScene*)currentDrawingItem;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 i;
@@ -4983,7 +4983,7 @@ void minigameHud_updateResults(void) {
     }
     switch (task->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)task, minigameResultsRecords);
+        addGraphicsElementToScene((DrawingSceneStruct*)task, minigameHudGrandPrixRouletteRecords);
         if (g_Minigame.grandPrixRound >= 1) {
             scene->_1E = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound - 1] - 1;
         }
@@ -5058,9 +5058,9 @@ void minigameHud_updateResults(void) {
     } while (++i < 6);
 }
 
-void minigameHud_startResults(void) {
+void minigameHudStartGrandPrixRoulette(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(minigameHud_updateResults, 2);
+        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(minigameHudGrandPrixRoulette, 2);
     }
 }
 

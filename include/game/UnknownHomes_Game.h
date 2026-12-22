@@ -1262,13 +1262,13 @@ typedef struct _BB_barrelStruct {
     /*0x000*/ VecXYZ currentPos;
     /*0x00C*/ VecXYZ desiredPos;
     /*0x018*/ VecXYZ posAtStartOfTurn;
-    /*0x024*/ f32 velo_bounceUpOnBlowUp;
-    /*0x028*/ f32 _28;
+    /*0x024*/ f32 bounceVelocityY;
+    /*0x028*/ f32 bounceFloorY; // where the bounce ends
     /*0x02C*/ s16 animationCounter;
     /*0x02E*/ s16 delayUntilBlownUp;
     /*0x030*/ E(u8, BB_BARREL_STATE) barrelState;
     /*0x031*/ E(u8, BB_BARREL_COLOUR) barrelColour;
-    /*0x032*/ u8 replacingBarrelInd;
+    /*0x032*/ E(u8, BOOL) bouncingInd;
     /*0x033*/ u8 pad;
 } BB_barrelStruct; // size: 0x34
 
@@ -1543,7 +1543,7 @@ typedef struct _MiniGameStruct {
     /*0x190F*/ u8 toyField_turnsThisRound;
     /*0x1910*/ u8 toyField_outsRemaining;
     /*0x1911*/ u8 _1911; // set on the first turn of a round, never read
-    /*0x1912*/ u8 pointsTargetReachedInd;
+    /*0x1912*/ u8 batterTurnOverInd; // the next pitch goes to the next batter, or the game ends
     /*0x1913*/ u8 _1913;
     /*0x1914*/ u8 toyField_runnerOnHome;
     /*0x1915*/ u8 toyField_runnerOnFirst;
@@ -1554,7 +1554,7 @@ typedef struct _MiniGameStruct {
     /*0x191D*/ s8 toyField_runnerBase1;
     /*0x191E*/ s8 toyField_runnerBase2;
     /*0x191F*/ s8 toyField_runnerBase3;
-    /*0x1920*/ E(u8, TOY_FIELD_RESULT) toyFieldBallStateResult2;
+    /*0x1920*/ E(u8, TOY_FIELD_RESULT) toyField_turnResult; // the result points are given for: ballResult, or a walk, strikeout or full set of panels
     /*0x1921*/ u8 toyField_runsScored;
     /*0x1922*/ u8 activeFielderSlot;
     /*0x1923*/ u8 minigameRelatedIndex;
@@ -1604,7 +1604,7 @@ typedef struct _MiniGameStruct {
     /*0x19C6*/ u8 toyField_turnPlayer;
     /*0x19C7*/ u8 toyField_newBatterInd; // the batter's actor has to be loaded
     /*0x19C8*/ u8 toyField_bouncePanelResult;
-    /*0x19C9*/ E(u8, TOY_FIELD_RESULT) toyFieldBallStateResult;
+    /*0x19C9*/ E(u8, TOY_FIELD_RESULT) toyField_ballResult; // what the batted ball did
     /*0x19CA*/ u8 toyField_next_CoinsX2_TurnNumber;
     /*0x19CB*/ u8 toyField_pointMultiplier;
     /*0x19CC*/ u8 toyfield_waitFor_CoinsX2_AnimationToEnd;
@@ -1690,7 +1690,7 @@ typedef struct _MiniGameStruct {
     /*0x1A8E*/ s16 bOD_HitPowerOfEachChar[4];
     /*0x1A96*/ u8 bOD_celebrationAnimTimers[10];
     /*0x1AA0*/ u8 bODHistory[4][10];
-    /*0x1AC8*/ u8 bODRelated2;
+    /*0x1AC8*/ u8 _1AC8; // only ever set to 0
     /*0x1AC9*/ u8 barrelBatter_BODPitchSelectionType;
     /*0x1ACA*/ u8 minigamePitchSpeedAdjustment;
     /*0x1ACB*/ u8 bOD_HRStreak;
