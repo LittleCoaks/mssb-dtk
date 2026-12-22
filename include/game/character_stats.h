@@ -27,6 +27,20 @@ typedef enum _FIELDING_ABILITIES {
     FIELDING_ABILITIES_UNASSIGNED2 = 0x8000,
 } FIELDING_ABILITIES;
 
+// Batter.trajectoryPushPull: the horizontal hit bias. Pull hitters get more power toward their pull side.
+typedef enum _TRAJ_PUSH_PULL {
+    TRAJ_PUSH_PULL_NEUTRAL,
+    TRAJ_PUSH_PULL_PULL,
+    TRAJ_PUSH_PULL_PUSH,
+} TRAJ_PUSH_PULL;
+
+// Batter.trajectoryHighLow: the vertical hit bias. High hitters weight the upper trajectory zones, low hitters the lower ones.
+typedef enum _TRAJ_HIGH_LOW {
+    TRAJ_HIGH_LOW_LEVEL,
+    TRAJ_HIGH_LOW_HIGH,
+    TRAJ_HIGH_LOW_LOW,
+} TRAJ_HIGH_LOW;
+
 // 0x3B bytes in the game: the u32 at 0x20 sits on an aligned offset but
 // nothing pads the tail, so the ChemistryTable that follows it in
 // CharacterStats starts at 0x3B. Packed so C agrees (natural alignment would

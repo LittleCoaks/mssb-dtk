@@ -2,6 +2,7 @@
 #define __UNKNOWN_HOMES_GAME_H_
 
 #include "mssbTypes.h"
+#include "game/character_stats.h"   // TRAJ_PUSH_PULL, TRAJ_HIGH_LOW
 #include "Dolphin/pad.h"
 
 /* Translation units that never call dolsqrtf2() can predefine SQRT2_LINKAGE
@@ -139,8 +140,8 @@ typedef struct _InMemBatterType {
     /*0x80*/ u8 hitPower_capped[2];
     /*0x82*/ u8 contactSize_capped[2];
     /*0x84*/ u8 buntingContactSize;
-    /*0x85*/ u8 trajectoryPushPull;
-    /*0x86*/ u8 trajectoryHighLow;
+    /*0x85*/ E(u8, TRAJ_PUSH_PULL) trajectoryPushPull;
+    /*0x86*/ E(u8, TRAJ_HIGH_LOW) trajectoryHighLow;
     /*0x87*/ u8 captainStarHitPitch;
     /*0x88*/ E(u8, REGULAR_STAR_SWING) noncaptainStarSwing;
     /*0x89*/ E(u8, CHARACTER_CLASS) characterClass;
