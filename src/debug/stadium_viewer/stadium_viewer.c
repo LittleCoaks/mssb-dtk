@@ -275,7 +275,7 @@ static DrawCallbackNode gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, sta
 static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 gHiddenActorsReset = HIDDEN_ACTORS_RESET_SHOW_ALL;
-static s32 gStadiumCount = 7;
+static s32 gStadiumCount = NUM_STADIUMS;
 static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * 3 * 4] = {
     ASSET_STADIUM_MARIO_STADIUM,
     ASSET_STADIUM_MARIO_STADIUM_MINIGAME,
