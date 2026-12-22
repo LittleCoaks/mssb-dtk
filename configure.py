@@ -62,6 +62,13 @@ parser.add_argument(
     help="base build directory (default: build)",
 )
 parser.add_argument(
+    "--build-file",
+    metavar="FILE",
+    type=Path,
+    default=Path("build.ninja"),
+    help="ninja file to write (default: build.ninja)",
+)
+parser.add_argument(
     "--binutils",
     metavar="BINARY",
     type=Path,
@@ -146,6 +153,7 @@ version_num = VERSIONS.index(config.version)
 
 # Apply arguments
 config.build_dir = args.build_dir
+config.build_file = args.build_file
 config.dtk_path = args.dtk
 config.objdiff_path = args.objdiff
 config.binutils_path = args.binutils

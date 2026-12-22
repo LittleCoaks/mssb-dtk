@@ -18,6 +18,9 @@ orig/*/*
 *.MAP
 TestingFiles/*
 
+# Game files that MSSB Editor extracts
+/assets*/
+
 # Build files
 build/
 .ninja_*

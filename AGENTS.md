@@ -21,7 +21,7 @@ python configure.py
 ninja all_source progress build/GYQE01/report.json && ninja
 ```
 
-You need your own copy of the game in `orig/GYQE01` (see [README.md](README.md)). The build ends with a sha1 check, which must print `4 files OK`. Use `python3` where `python` isn't available.
+You need your own copy of the game in `orig/GYQE01` (see [docs/getting_started.md](docs/getting_started.md)). The build ends with a sha1 check, which must print `4 files OK`. Use `python3` where `python` isn't available.
 
 ## Rules for every change
 

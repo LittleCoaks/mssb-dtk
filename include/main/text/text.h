@@ -15,7 +15,7 @@
 #define TEXT_BANK_RECORDS 2        // text/records.dat: the Records book (dictionary.c) and Records screen
 // Bank 3: no code in the decomp loads it.
 #define TEXT_BANK_CHALLENGE 4      // text/challenge_dialogue.dat: Challenge mode dialogue (challenge_loadDialogueTextTask)
-#define TEXT_BANK_PRACTICE 5       // text/practice.dat (practice_simulation.c)
+#define TEXT_BANK_PRACTICE 5       // text/practice.dat (guided_practice.c)
 #define TEXT_BANK_MATCH 6          // text/match.dat, loaded by match_loading.c
 #define TEXT_BANK_MENUS_SHIFTED 7  // set by initTextRendering: TEXT_BANK_MENUS one string on
 #define TEXT_BANK_FONT 8           // the fonts' texture pages, one per TEXT_STYLE_x

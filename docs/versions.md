@@ -1,6 +1,14 @@
 # Versions
 
-One source tree builds every version. `python configure.py --version GYQJ01` picks one; the default is `GYQE01`. Each version has its own folder in `config/` and its own output in `build/`.
+One source tree builds every version. `python configure.py --version GYQJ01` picks one; the default is `GYQE01`. Each version has its own folder in `config/` and its own output in `build/`, and its original files go in `orig/<VERSION>` ([getting_started.md](getting_started.md#extract-the-game)).
+
+| Version | Game | Build date | State |
+|---|---|---|---|
+| `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
+| `GYQJ01` | Japanese release | 2005-06-22 | fully linked from source |
+| `GYQP01` | European release | 2005-09-23 | splits and rebuilds; no source linked yet |
+| `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
+| `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
 
 `GYQE01` and `GYQJ01` are fully linked from source. `GYQP01` is linked except for one file, `pitcher.c`. All three pass their sha1 checks. The demos only split and rebuild so far.
 
