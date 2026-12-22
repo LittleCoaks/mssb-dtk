@@ -10,13 +10,13 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "game/ball/ball_visuals.h"
+#include "game/hud/match_hud_state.h"
 
 ScoutState scoutState;
 
 
 #define ACTOR_ENTRIES ((BallModel*)hugeAnimStruct.actorEntries)
 
-extern u8 animRelated[0x124];
 
 #define SCOUT_FLAG_MAX(t, difficulty_, captain_) ((t)->scoutFlagPointer->flagsRequired[difficulty_][captain_])
 
@@ -213,9 +213,9 @@ chosen:
         }
         cs->scoutTargetTrackerIdx = idx;
         cs->scoutMissionPending = 1;
-        animRelated[0xB3] = 1;
+        animRelated[MATCH_HUD_SCOUT_MISSION] = 1;
         g_GameLogic.IsStarChance = 0;
-        animRelated[0xAC] = 0;
+        animRelated[MATCH_HUD_STAR_CHANCE] = 0;
         resetScoutChanceTier();
         return TRUE;
     }

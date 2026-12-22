@@ -46,6 +46,7 @@
 #include "main/model/File_0x80014e50.h"
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchMain
 #include "header_rep_data.h"
 #include "game/stadium/stadium_draw.h"
@@ -54,7 +55,6 @@
 extern u8 lbl_80366158[0x30];
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
-extern u8 animRelated[0x124];
 AnimScreenState cutsceneStateStorage;
 AnimScreenState* g_pCutsceneState;
 
@@ -132,7 +132,7 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.actorTables[3] = NULL;
     hugeAnimStruct._307C = 0;
     hugeAnimStruct._307D = 0;
-    animRelated[0xA4] = 0;
+    animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
     g_d_GameSettings._55 = 0;
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
@@ -354,7 +354,7 @@ void exitToMenuControl(void) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
         pauseAnimations();
-        animRelated[0x96] = 1;
+        animRelated[MATCH_HUD_REMOVE_ALL] = 1;
         if (g_d_GameSettings.minigamesEnabled) {
             soundBank_unloadMinigamePlayers();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {

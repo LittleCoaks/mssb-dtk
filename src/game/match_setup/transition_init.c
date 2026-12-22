@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/transition_init.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_transitionInit
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -12,7 +13,6 @@ extern AnimScreenState* g_pCutsceneState;
 #define TRANSITION_OBJECT_COUNT 13
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 animRelated[0x124];
 extern f32 charSelectFielderPositions[3];
 
 extern void clearAnimationRelatedPointers(void);
@@ -30,7 +30,7 @@ extern void animatePracticeScene(void);
 extern void animateMatchScene(void);
 extern void fn_3_6916C(void);
 extern void resetPlayAnimationStates(void);
-extern void initAnimStruct(void);
+extern void initMatchHud(void);
 extern void fn_3_B93C8(int arg);
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C
@@ -80,12 +80,12 @@ void graphicsFunction_nonMiniGame(void) {
 
 // .text:0x0006C150 size:0x88 mapped:0x806AB1E4
 void initMatchAnimationState(void) {
-    *(s16*)&animRelated[0x9E] = -1;
-    *(s16*)&animRelated[0xA0] = -1;
-    *(s16*)&animRelated[0xA2] = -1;
+    *(s16*)&animRelated[MATCH_HUD_LOAD_BATTER_CHAR] = -1;
+    *(s16*)&animRelated[MATCH_HUD_LOAD_NEXT_BATTER_CHAR] = -1;
+    *(s16*)&animRelated[MATCH_HUD_LOAD_NEXT_BATTER_CHAR_2] = -1;
     fn_3_6916C();
     resetPlayAnimationStates();
-    initAnimStruct();
+    initMatchHud();
     if (g_d_GameSettings.minigamesEnabled) {
         hugeAnimStruct._307E = 0;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
@@ -102,16 +102,16 @@ void clearInningEndingKind(void) {
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
 void clearVsMatchupFlag(void) {
     fn_3_B93C8(1);
-    animRelated[0xAE] = 0;
+    animRelated[MATCH_HUD_VS_MATCHUP] = 0;
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
 void resetPlayAnimFlags(void) {
     *(s16*)&animRelated[0x90] = -1;
     *(s16*)&animRelated[0x92] = 0;
-    animRelated[0xA9] = 0;
-    animRelated[0xD3] = 0;
-    animRelated[0xB5] = 0;
+    animRelated[MATCH_HUD_REPEATED_BANNERS] = 0;
+    animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] = 0;
+    animRelated[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
 }
 
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094

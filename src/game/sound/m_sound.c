@@ -1,5 +1,6 @@
 #include "game/sound/m_sound.h"
 #include "game/challenge/scout_state.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_mSound
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
@@ -72,7 +73,6 @@ typedef struct SoundEffectMix {
     u8 reverb;
 } SoundEffectMix;
 
-extern u8 animRelated[0x124];
 extern AnimScreenState cutsceneStateStorage;
 bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
@@ -1264,7 +1264,7 @@ common:
                 goto pick;
             }
         } else if (sound_crowd_EffectsStruct._32 == 2) {
-            if (animRelated[0xB3] != 0) {
+            if (animRelated[MATCH_HUD_SCOUT_MISSION] != 0) {
                 sound_crowd_EffectsStruct._32 = 2;
                 track = 0x12;
                 goto pick;

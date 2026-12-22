@@ -2,6 +2,7 @@
 #include "game/match_setup/versus_screens.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_versus_screens
 #include "header_rep_data.h"
 
@@ -48,7 +49,6 @@ extern BOOL decideScoutFlagMission(void);
 
 extern s8 lbl_803C6CF8[0x708];
 extern u8 lbl_8037169C[0x1C];
-extern u8 animRelated[0x124];
 extern s16 celebrationVoiceFrames[][4];
 
 AnimSetupEntry animSetupScriptEntries[18] = {
@@ -604,13 +604,13 @@ void homeRunTrot(void) {
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x1F && settings->GameModeSelected != GAME_TYPE_DEMO &&
-                g_GameLogic.framesInGameStatus_copy > 0x3C && animRelated[0xB1] == 0) {
+                g_GameLogic.framesInGameStatus_copy > 0x3C && animRelated[MATCH_HUD_REPLAY_REQUESTED] == 0) {
                 g_pCutsceneState->skipped = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x1F;
             }
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 0x1F) {
-            animRelated[0xB1] = 1;
+            animRelated[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
             g_GameLogic._125 = 5;
@@ -770,7 +770,7 @@ void championshipScreen(void) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
             minigameWinnerStars_stop();
-            animRelated[0x9A] = 0;
+            animRelated[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic._125 = 1;
         }
         break;
@@ -1126,8 +1126,8 @@ BOOL chooseVsScreenSituation(void) {
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
                     vsSituations[state->situation].captainsUsed = 1;
                 }
-                animRelated[0xAE] = 1;
-                animRelated[0xAF] = g_Pitcher.rosterID;
+                animRelated[MATCH_HUD_VS_MATCHUP] = 1;
+                animRelated[MATCH_HUD_VS_MATCHUP_PITCHER] = g_Pitcher.rosterID;
             }
         }
         state->lastSituationPriority = vsSituations[state->situation].priority;

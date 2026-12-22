@@ -16,6 +16,7 @@
 #include "main/frontend/File_0x8004cc18.h"
 #include "main/ui/File_0x80035838.h"
 #include "game/batting/batter.h"
+#include "game/hud/match_hud_state.h"
 #include "musyx/musyx.h"
 #include "main/ui/File_0x800204cc.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_pauseMenu
@@ -35,7 +36,6 @@ extern struct {
 // user of the block, between m_sound.c's commons and g_Practice's.
 PauseControl pauseControl;
 
-extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[2][9][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
@@ -66,7 +66,7 @@ void pauseMenu_resumeAfterLineupChange(void);
 void positionSwap(void);
 void controlOptionsMenu(void);
 void positionSwapScreenInputs(void);
-BOOL championshipScreenGraphics(void);
+BOOL loadFieldingTeamGraphics(void);
 void pauseMenu_updateBattingTeamMenu(void);
 
 // Applies each human team's auto-run and auto-fielding options to the game logic.
@@ -135,7 +135,7 @@ void match_checkForPause(void) {
     if (hugeAnimStruct.loadSlots[2].state != FALSE) {
         return;
     }
-    if (g_d_GameSettings.exhibitionMatchInd == FALSE && animRelated[0xB3] != FALSE) {
+    if (g_d_GameSettings.exhibitionMatchInd == FALSE && animRelated[MATCH_HUD_SCOUT_MISSION] != FALSE) {
         return;
     }
     if (g_Pitcher.pitchTotalTimeCounter > 0) {
@@ -288,7 +288,7 @@ void pauseMenu_loadChangedPitcherAndCatcher(void) {
             pauseControl.pendingPitcher = -1;
         } else if (pauseControl.loadingPitcher < 0) {
             pauseControl.loadingPitcher = pauseControl.pendingPitcher;
-            animRelated[0x9C] = 0;
+            animRelated[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
                 lineUpInfoStruct[pauseControl.port][pauseControl.pendingPitcher][0];
             loadPitcherActor();
@@ -846,12 +846,12 @@ void pauseMenu_resumeAfterLineupChange(void) {
     if (pauseControl.state == 0) {
         fn_80035B50(0x13);
         pauseMenu_applyFieldingPositions();
-        animRelated[0x9B] = 0;
+        animRelated[MATCH_HUD_FIELDERS_LOAD_STEP] = 0;
         pauseControl.state = pauseControl.state + 1;
     } else if (pauseControl.state == 1) {
         if (pauseControl.lineupChanged == FALSE) {
             pauseControl.state = pauseControl.state + 1;
-        } else if (championshipScreenGraphics() != FALSE) {
+        } else if (loadFieldingTeamGraphics() != FALSE) {
             pauseControl.state = pauseControl.state + 1;
         }
     } else if (pauseControl.state == 2) {
@@ -1255,7 +1255,7 @@ void howToPlayScreen(void) {
         pauseControl.stateFrames = 0;
         break;
     case 5:
-        if (pauseControl.stateFrames > 0x14 && animRelated[0xC3] == FALSE) {
+        if (pauseControl.stateFrames > 0x14 && animRelated[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
             pauseControl.state = 6;
         }
         break;
@@ -1275,7 +1275,7 @@ void howToPlayScreen(void) {
 }
 
 void howToPlay_handleInput(void) {
-    if (animRelated[0xC3] == FALSE) {
+    if (animRelated[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
         if (pauseControl.input[PAUSE_INPUT_NEW] & INPUT_BUTTON_B) {
             pauseControl.state = 5;
             pauseMenu_playSound(0x1B9, 2);

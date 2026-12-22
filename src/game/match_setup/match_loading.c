@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_loading.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchLoading
 #include "header_rep_data.h"
 #include "game/match_setup/loading_state.h"
@@ -24,7 +25,6 @@ extern struct {
     u8 _05[7];
 } g_UnkSimulation_31AC0;
 
-extern u8 animRelated[0x124];
 extern u8 lbl_8037169C[0x1C];
 extern s8 lbl_803C6CF8[0x708];
 extern u8 g_SceneEffects[0x480];
@@ -151,10 +151,10 @@ void loadMatchFiles(void) {
         g_UnkSimulation_31AC0.step++;
         // fallthrough
     case 1:
-        animRelated[0xA4] = 0;
+        animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
         if (fn_80020218()) {
             if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
-                animRelated[0xA4] = 1;
+                animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
                 g_UnkSimulation_31AC0.step++;
             }
         } else {
@@ -539,10 +539,10 @@ void QueueTextToDisplay(int arg0) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && arg0 == 5) {
-        if (animRelated[0xD3] != 0) {
+        if (animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] != 0) {
             return;
         }
-        animRelated[0xD3] = 1;
+        animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] = 1;
     }
     if (g_GameLogic.playOver != 0) {
         return;

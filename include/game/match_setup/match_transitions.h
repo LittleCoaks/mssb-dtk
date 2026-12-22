@@ -8,6 +8,6 @@ BOOL loadMVPCharacter(void);
 void animateShadows_nonBall(void);
 void releaseRunnerActors(void);
 BOOL loadRunnerActors(void);
-BOOL championshipScreenGraphics(void);
+BOOL loadFieldingTeamGraphics(void);
 
 #endif // !__GAME_MATCH_SETUP_MATCH_TRANSITIONS_H_

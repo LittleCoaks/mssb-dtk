@@ -1,13 +1,13 @@
 #include "game/hud/outs_indicator.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x8003649c.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80034cec.h"
-extern u8 animRelated[0x124];
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"
 
@@ -67,8 +67,8 @@ void outsIndicator_init(void) {
 void outsIndicator_update(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        animRelated[0x97] = 0;
+    if (animRelated[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        animRelated[MATCH_HUD_LIVE_BALL_SHOWN] = 0;
         removeGraphicsElementFromScene(cur);
         removeCurrentDrawingItem();
     } else {
