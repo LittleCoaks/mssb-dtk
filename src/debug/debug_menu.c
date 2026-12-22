@@ -280,7 +280,7 @@ void debugMenu_update(void) {
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
     if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
-        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, 0, 0);
+        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
 }
@@ -591,7 +591,7 @@ void debugMenu_preloadCharacterFiles(void) {
         break;
     case PRELOAD_WAIT_BUTTON:
         if (g_PadInput[0].rep & INPUT_BUTTON_A) {
-            scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, 0, 0);
+            scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         }
         break;
@@ -628,7 +628,7 @@ void debugMenu_preloadCharacterFiles(void) {
             if (g_PadInput[0].hold & INPUT_BUTTON_B) {
                 currentDrawingItem->state++;
             } else {
-                scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, 0, 0);
+                scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, DISK_LOAD_DECOMPRESS, 0);
             }
         }
         break;

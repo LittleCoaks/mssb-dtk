@@ -2410,7 +2410,7 @@ void charView_loadCharacter(void) {
     case LOAD_MODEL:
         i = gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT;
         hugeAnimStruct.poolObjects[gCharViewSlot].modelData =
-            ARAMTransfer(&CharacterMotionFiles_debug[gMotionFileSetOffset + i + gMotionSelection[gCharViewSlot].reducedModel], 0, 0, 0);
+            ARAMTransfer(&CharacterMotionFiles_debug[gMotionFileSetOffset + i + gMotionSelection[gCharViewSlot].reducedModel], 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state++;
         break;
     case LOAD_WAIT_MODEL:
@@ -2421,7 +2421,7 @@ void charView_loadCharacter(void) {
     case LOAD_BATTER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_BATTER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_BATTER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_BATTER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER] = NULL;
@@ -2437,7 +2437,7 @@ void charView_loadCharacter(void) {
     case LOAD_RUNNER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_RUNNER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_RUNNER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_RUNNER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER] = NULL;
@@ -2453,7 +2453,7 @@ void charView_loadCharacter(void) {
     case LOAD_FIELDER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_FIELDER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_FIELDER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_FIELDER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER] = NULL;
@@ -2469,7 +2469,7 @@ void charView_loadCharacter(void) {
     case LOAD_PITCHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_PITCHER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_PITCHER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_PITCHER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER] = NULL;
@@ -2485,7 +2485,7 @@ void charView_loadCharacter(void) {
     case LOAD_CATCHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_CATCHER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_CATCHER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_CATCHER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER] = NULL;
@@ -2501,7 +2501,7 @@ void charView_loadCharacter(void) {
     case LOAD_DIR:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_DIR] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_DIR], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_DIR], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = NULL;
@@ -2517,7 +2517,7 @@ void charView_loadCharacter(void) {
     case LOAD_OTHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_OTHER], 0, 0, 0);
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_OTHER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER] = NULL;
@@ -2539,7 +2539,7 @@ void charView_loadCharacter(void) {
             hugeAnimStruct.poolObjects[gCharViewSlot].handPose = &gHandPoseState[gCharViewSlot];
             switch (gCharViewScene.characters[gCharViewSlot]) {
             case CHAR_ID_MARIO:
-                hugeAnimStruct.poolObjects[gCharViewSlot].handPose->loaded = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
+                hugeAnimStruct.poolObjects[gCharViewSlot].handPose->loaded = ARAMTransfer(HandPoseEventSetFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
                 currentDrawingItem->state++;
                 break;
             default:
@@ -2557,7 +2557,7 @@ void charView_loadCharacter(void) {
     case LOAD_HAND_FILES: {
         s16 v = gCharViewCharacterIds[gCharViewScene.characters[gCharViewSlot]];
         if (v >= 0) {
-            gHandFiles[gCharViewSlot] = ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
+            gHandFiles[gCharViewSlot] = ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             currentDrawingItem->state = LOAD_NEXT_SLOT;
@@ -2570,7 +2570,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_BALL:
-        hugeAnimStruct.actLayout = ARAMTransfer(DebugBallFiles, 0, 0, 0);
+        hugeAnimStruct.actLayout = ARAMTransfer(DebugBallFiles, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state++;
         break;
     case LOAD_WAIT_BALL:
@@ -2588,7 +2588,7 @@ void charView_loadCharacter(void) {
         break;
     }
     case LOAD_ATTACH_MODELS:
-        gAttachModelData = ARAMTransfer(gAttachModelFile, 0, 0, 0);
+        gAttachModelData = ARAMTransfer(gAttachModelFile, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state = LOAD_WAIT_ATTACH_MODELS;
         break;
     case LOAD_WAIT_ATTACH_MODELS:
@@ -4478,14 +4478,14 @@ void charView_startStarLoad(void) {
 void charView_loadStarModel(void) {
     switch (currentDrawingItem->state) {
     case 0:
-        gStarFile = ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
+        gStarFile = ARAMTransfer(teamStarModelFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state = 1;
         break;
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             gStarTexture = (u32)gStarFile + *gStarFile;
             convertTextureHeader((void *)gStarTexture);
-            gGroundTexture = ARAMTransfer(gGroundTextureFile, 0, 1, 0);
+            gGroundTexture = ARAMTransfer(gGroundTextureFile, 0, DISK_LOAD_RAW, 0);
             currentDrawingItem->state = 2;
         }
         break;

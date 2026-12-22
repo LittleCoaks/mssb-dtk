@@ -147,7 +147,7 @@ void particleEdit_loadTexture(void) {
     switch (item->state) {
     case 0:
         item->state++;
-        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, 0, 0);
+        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         // fallthrough
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {

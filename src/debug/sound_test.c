@@ -1256,7 +1256,7 @@ void sndTestAudioLoaderTask(void) {
     switch (task->state) {
     case AUDIO_LOAD_READ:
         audioFileDescriptors.files[task->fileIndex] =
-            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, 1, 0);
+            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, DISK_LOAD_RAW, 0);
         task->state = AUDIO_LOAD_WAIT;
         break;
     case AUDIO_LOAD_WAIT:
