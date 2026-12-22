@@ -266,7 +266,7 @@ static inline void mixAudio(s16* out) {
     s16* dst;
     u32 offset;
 
-    if (movie != NULL && ((flags = movie->flags) & 1) && !(flags & MOVIE_BUFFERING) && (movie->mode & MOVIE_MODE_AUDIO)) {
+    if (movie != NULL && ((flags = movie->flags) & MOVIE_PLAYING) && !(flags & MOVIE_BUFFERING) && (movie->mode & MOVIE_MODE_AUDIO)) {
         src = movie->audioRead;
         if (src >= movie->audioWrite || (src + size <= movie->audioWrite && !(flags & MOVIE_PAUSED))) {
             dst = out;
