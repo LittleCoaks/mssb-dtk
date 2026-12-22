@@ -39,19 +39,26 @@ extern int getCursorCharacter(int team);
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
 
+// g_Practice.returnToPracticeMenuState while the menu music comes back after a return to the menu.
+typedef enum _RETURN_TO_MENU_MUSIC_STATE {
+    RETURN_TO_MENU_MUSIC_STATE_FADE_START = 1, // set the stadium reverb and start the crowd music fade
+    RETURN_TO_MENU_MUSIC_STATE_FADING = 2,     // one frame later; the fade is running
+    RETURN_TO_MENU_MUSIC_STATE_START_MENU_MUSIC = 3, // the default case: start the menu music and clear the state
+} RETURN_TO_MENU_MUSIC_STATE;
+
 // .text:0x000B5D78 size:0x104
 void practiceMenu(void) {
     if (g_Practice.returnToPracticeMenuState != 0) {
         switch (g_Practice.returnToPracticeMenuState) {
-        case 1:
+        case RETURN_TO_MENU_MUSIC_STATE_FADE_START:
             setStadiumSoundReverb(-1);
-            g_Practice.returnToPracticeMenuState = 2;
+            g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_FADING;
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = 1;
             /* fallthrough */
-        case 2:
-            g_Practice.returnToPracticeMenuState = 3;
+        case RETURN_TO_MENU_MUSIC_STATE_FADING:
+            g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_START_MENU_MUSIC;
             break;
         default:
             insertSceneTask(startMenuMusic, 1);
@@ -90,15 +97,15 @@ void practiceMenu_setScreen(int screen) {
 // .text:0x000B5CB4 size:0x98
 void unused_practiceMenu_updateMusic(void) {
     switch (g_Practice.returnToPracticeMenuState) {
-    case 1:
+    case RETURN_TO_MENU_MUSIC_STATE_FADE_START:
         setStadiumSoundReverb(-1);
-        g_Practice.returnToPracticeMenuState = 2;
+        g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_FADING;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         sound_crowd_EffectsStruct.musicFadeState = 1;
         sound_crowd_EffectsStruct.musicFadeFrames = 1;
         /* fallthrough */
-    case 2:
-        g_Practice.returnToPracticeMenuState = 3;
+    case RETURN_TO_MENU_MUSIC_STATE_FADING:
+        g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_START_MENU_MUSIC;
         break;
     default:
         insertSceneTask(startMenuMusic, 1);

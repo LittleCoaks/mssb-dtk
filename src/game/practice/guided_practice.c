@@ -65,11 +65,28 @@ typedef enum _PRACTICE_COMPLETION_ACTION {
     PRACTICE_COMPLETION_ACTION_QUIT = 3,
 } PRACTICE_COMPLETION_ACTION;
 
-// Cursor rows of the pause menu. Rows 2 to 4 differ by option set, so they stay numbers.
+// Cursor rows of the pause menu. Rows 2 to 4 mean different things in each option set, so each set has its own enum.
 typedef enum _PRACTICE_PAUSE_OPTION {
     PRACTICE_PAUSE_OPTION_RESUME = 0,
     PRACTICE_PAUSE_OPTION_HELP = 1,
 } PRACTICE_PAUSE_OPTION;
+
+typedef enum _PRACTICE_PAUSE_FREEPLAY_OPTION {
+    PRACTICE_PAUSE_FREEPLAY_LESSON_MENU = 2,
+    PRACTICE_PAUSE_FREEPLAY_PRACTICE_MENU = 3,
+    PRACTICE_PAUSE_FREEPLAY_QUIT = 4,
+} PRACTICE_PAUSE_FREEPLAY_OPTION;
+
+typedef enum _PRACTICE_PAUSE_LAST_LEVEL_OPTION {
+    PRACTICE_PAUSE_LAST_LEVEL_PRACTICE_MENU = 2,
+    PRACTICE_PAUSE_LAST_LEVEL_QUIT = 3,
+} PRACTICE_PAUSE_LAST_LEVEL_OPTION;
+
+typedef enum _PRACTICE_PAUSE_NEXT_LEVEL_OPTION {
+    PRACTICE_PAUSE_NEXT_LEVEL_NEXT_LEVEL = 2,
+    PRACTICE_PAUSE_NEXT_LEVEL_PRACTICE_MENU = 3,
+    PRACTICE_PAUSE_NEXT_LEVEL_QUIT = 4,
+} PRACTICE_PAUSE_NEXT_LEVEL_OPTION;
 
 // Values of instructionComplete_readyToAdvance while an instruction waits for the A button.
 typedef enum _INSTRUCTION_WAIT {
@@ -1428,13 +1445,13 @@ void practicePauseMenuControl(void) {
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
-            case 2:
+            case PRACTICE_PAUSE_FREEPLAY_LESSON_MENU:
                 pauseControl.state = PRACTICE_PAUSE_STATE_LESSON_MENU_FADE;
                 break;
-            case 3:
+            case PRACTICE_PAUSE_FREEPLAY_PRACTICE_MENU:
                 pauseControl.state = PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE;
                 break;
-            case 4:
+            case PRACTICE_PAUSE_FREEPLAY_QUIT:
                 exitMenu_resetFrame();
                 pauseControl.stateFrames = 0;
                 pauseControl.state = PRACTICE_PAUSE_STATE_QUIT_PROMPT;
@@ -1449,10 +1466,10 @@ void practicePauseMenuControl(void) {
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
-            case 2:
+            case PRACTICE_PAUSE_LAST_LEVEL_PRACTICE_MENU:
                 pauseControl.state = PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE;
                 break;
-            case 3:
+            case PRACTICE_PAUSE_LAST_LEVEL_QUIT:
                 exitMenu_resetFrame();
                 pauseControl.stateFrames = 0;
                 pauseControl.state = PRACTICE_PAUSE_STATE_QUIT_PROMPT;
@@ -1467,13 +1484,13 @@ void practicePauseMenuControl(void) {
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
-            case 2:
+            case PRACTICE_PAUSE_NEXT_LEVEL_NEXT_LEVEL:
                 pauseControl.state = PRACTICE_PAUSE_STATE_NEXT_LEVEL_FADE;
                 break;
-            case 3:
+            case PRACTICE_PAUSE_NEXT_LEVEL_PRACTICE_MENU:
                 pauseControl.state = PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE;
                 break;
-            case 4:
+            case PRACTICE_PAUSE_NEXT_LEVEL_QUIT:
                 exitMenu_resetFrame();
                 pauseControl.stateFrames = 0;
                 pauseControl.state = PRACTICE_PAUSE_STATE_QUIT_PROMPT;
