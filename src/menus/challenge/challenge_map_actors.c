@@ -7,10 +7,11 @@
 #include "stl/math.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "C3/light/light.h"
-#include "HugeAnimStruct.h"
 #include "main/model/stadium_lights.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_map_models.h"
+#define HUGE_ANIM_OBJECT_T MapModel
+#include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_map_objects.h"
 #include "menus/challenge/text_92394.h"
 #include "menus/challenge/challenge_tables.h"
@@ -146,15 +147,16 @@ static inline f32 headingTo(Vec *from, Vec *to) {
     return atan2(-(to->x - from->x), -(to->z - from->z));
 }
 
+// Plays a footstep on the two cue frames of the player's walk.
 static inline void playFootsteps(MapActor *actor) {
-    u8 kind = MAP->captain;
-    s32 base = lbl_2_data_2E80[kind][0] * 2;
-    s32 a = base - lbl_2_data_2E80[kind][2] * 2;
-    s32 b = base - lbl_2_data_2E80[kind][1] * 2;
-    if (actor->index == 0) {
-        u8 *hp = hugeAnimStruct.pool[0];
-        if (hp != NULL && (*(s16 *)(hp + 0x68) == a || *(s16 *)(hp + 0x68) == b)) {
-            if (kind == 5) {
+    u8 captain = MAP->captain;
+    s32 length = lbl_2_data_2E80[captain][0] * 2;
+    s32 cueA = length - lbl_2_data_2E80[captain][2] * 2;
+    s32 cueB = length - lbl_2_data_2E80[captain][1] * 2;
+    if (actor->index == MAP_ACTOR_PLAYER) {
+        MapModel *model = &hugeAnimStruct.poolObjects[0];
+        if (model != NULL && (model->frame == cueA || model->frame == cueB)) {
+            if (captain == CHALLENGE_CAPTAIN_BOWSER) {
                 playMenuSound(1);
             } else {
                 playMenuSound(0);
@@ -312,18 +314,18 @@ void mapActor_walkToNode_start(MapActor *actor) {
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         s32 nearby = mapActor_isTouching(idx, i);
         if (nearby && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
-                actor->result = MAP_ACTOR_RESULT_MET;
-                actor->touchedActor = (u8)i;
-                setState(idx, MAP_ACTOR_STATE_STAND);
-                return;
-            }
+            actor->result = MAP_ACTOR_RESULT_MET;
+            actor->touchedActor = (u8)i;
+            setState(idx, MAP_ACTOR_STATE_STAND);
+            return;
+        }
         if (nearby && IS_HOST(i)) {
-                actor->moveMode = MAP_ACTOR_MOVE_STOP;
-                actor->result = MAP_ACTOR_RESULT_ARRIVED;
-                actor->currentNode = mapActor_getNearestNode(0);
-                setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
-                return;
-            }
+            actor->moveMode = MAP_ACTOR_MOVE_STOP;
+            actor->result = MAP_ACTOR_RESULT_ARRIVED;
+            actor->currentNode = mapActor_getNearestNode(0);
+            setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
+            return;
+        }
         actor->touchedActor = -1;
         actor->step = 1;
     }
@@ -775,10 +777,10 @@ void mapActor_patrol_pickNode(MapActor *actor) {
             return;
         }
         if (IS_HOST(idx)) {
-            ChallengeMapView **menu = (ChallengeMapView **)&challengeState;
+            ChallengeMapView **map = (ChallengeMapView **)&challengeState;
 
-            if (((*menu)->actors[idx].currentNode == chosen && (*menu)->actors[idx].targetNode == chosen) ||
-                ((*menu)->actors[idx].currentNode == challengeMapOpponentNodes[idx - 2] && (*menu)->actors[idx].targetNode == challengeMapOpponentNodes[idx - 2])) {
+            if (((*map)->actors[idx].currentNode == chosen && (*map)->actors[idx].targetNode == chosen) ||
+                ((*map)->actors[idx].currentNode == challengeMapOpponentNodes[idx - 2] && (*map)->actors[idx].targetNode == challengeMapOpponentNodes[idx - 2])) {
                 if (actor->targetDistance <= 0.01f) {
                     actor->timerFrames = 120;
                     mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
@@ -1060,28 +1062,28 @@ void mapActor_appearByPlayer(MapActor *actor) {
 // .text:0x0006C988 size:0x1F0 mapped:0x806ABA1C
 void mapActor_appearByPlayer_start(MapActor *actor) {
     s32 idx = actor->index;
-    f32 tmp[3];
-    f32 v[3];
+    Vec tmp;
+    Vec v;
     Mtx mtx;
     f32 r;
-    ChallengeMapView *menu;
+    ChallengeMapView *map;
     mapActor_setVisible(idx, 1);
-    menu = MAP;
-    PSVECSubtract(&challengeMapNodePositions[menu->actors[0].targetNode],
-                  &challengeMapNodePositions[menu->actors[0].previousNode],
-                  (Vec *)tmp);
-    PSVECScale((Vec *)tmp, 0.5f, (Vec *)tmp);
-    PSMTXRotRad(mtx, 'Y', menu->actors[0].heading);
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = -1.2000000476837158f;
-    PSMTXMultVec(mtx, (Vec *)v, (Vec *)v);
-    PSVECAdd((Vec *)tmp, (Vec *)v, (Vec *)tmp);
+    map = MAP;
+    PSVECSubtract(&challengeMapNodePositions[map->actors[MAP_ACTOR_PLAYER].targetNode],
+                  &challengeMapNodePositions[map->actors[MAP_ACTOR_PLAYER].previousNode],
+                  &tmp);
+    PSVECScale(&tmp, 0.5f, &tmp);
+    PSMTXRotRad(mtx, 'Y', map->actors[MAP_ACTOR_PLAYER].heading);
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = -1.2f;
+    PSMTXMultVec(mtx, &v, &v);
+    PSVECAdd(&tmp, &v, &tmp);
     memcpy(&actor->pos, &challengeMapNodePositions[MAP->actors[MAP_ACTOR_PLAYER].previousNode], sizeof(Vec));
-    PSVECAdd(&actor->pos, (Vec *)tmp, &actor->pos);
+    PSVECAdd(&actor->pos, &tmp, &actor->pos);
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_STAND);
-    r = (f32)atan2(-(menu->actors[0].pos.x - actor->pos.x),
-                   -(menu->actors[0].pos.z - actor->pos.z));
+    r = (f32)atan2(-(map->actors[MAP_ACTOR_PLAYER].pos.x - actor->pos.x),
+                   -(map->actors[MAP_ACTOR_PLAYER].pos.z - actor->pos.z));
     actor->heading = r;
     fn_2_46C88(actor->index, 0);
     actor->step = 1;
@@ -1330,12 +1332,12 @@ void mapActor_jumpIntoWarp_start(MapActor *actor) {
     actor->isJumping = TRUE;
     actor->jumpPhase = 0.0f;
     actor->pos.y = 0.0f;
-    if (ACTORS[idx].targetNode == 0x30) {
-        memcpy(&tmp, &challengeMapObjectPlacements[25].pos, sizeof(Vec));
+    if (ACTORS[idx].targetNode == 48) {
+        memcpy(&tmp, &challengeMapObjectPlacements[MAP_OBJECT_WARP_A].pos, sizeof(Vec));
         PSVECScale(&tmp, 0.5f, &tmp);
         memcpy(&actor->nodePos, &tmp, sizeof(Vec));
     } else {
-        memcpy(&tmp, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
+        memcpy(&tmp, &challengeMapObjectPlacements[MAP_OBJECT_WARP_B].pos, sizeof(Vec));
         PSVECScale(&tmp, 0.5f, &tmp);
         memcpy(&actor->nodePos, &tmp, sizeof(Vec));
     }
@@ -1378,7 +1380,7 @@ void mapActor_jumpOutOfWarp_start(MapActor *actor) {
     actor->isJumping = TRUE;
     actor->jumpPhase = 0.0f;
     actor->pos.y = 0.0f;
-    if (ACTORS[idx].targetNode == 0x30) {
+    if (ACTORS[idx].targetNode == 48) {
         memcpy(&actor->nodePos, &challengeMapNodePositions[50], sizeof(Vec));
     } else {
         memcpy(&actor->nodePos, &challengeMapNodePositions[18], sizeof(Vec));
@@ -1432,8 +1434,8 @@ BOOL mapActor_hasLanded(s32 idx) {
 }
 
 // .text:0x0006AF80 size:0x1C mapped:0x806AA014
-void mapActor_setResult(s32 idx, u8 val) {
-    MAP->actors[idx].result = val;
+void mapActor_setResult(s32 idx, u8 result) {
+    MAP->actors[idx].result = result;
 }
 
 // .text:0x0006AE08 size:0x178 mapped:0x806A9E9C
@@ -1510,14 +1512,14 @@ void mapActors_emptyStub(void) {
 }
 
 // .text:0x0006ABFC size:0xF4 mapped:0x806A9C90
-void mapActor_placeAtNode(s32 idx, s32 which) {
+void mapActor_placeAtNode(s32 idx, s32 node) {
     MapActor *actor = ACTOR(idx);
     if (idx < 2) {
-        memcpy(&actor->pos, &challengeMapNodePositions[which], sizeof(Vec));
+        memcpy(&actor->pos, &challengeMapNodePositions[node], sizeof(Vec));
     } else if (IS_HOST(idx)) {
-        memcpy(&actor->pos, &challengeMapNodePositions[which], sizeof(Vec));
+        memcpy(&actor->pos, &challengeMapNodePositions[node], sizeof(Vec));
     } else {
-        memcpy(&actor->pos, &lbl_2_data_3150[idx - 7], sizeof(Vec));
+        memcpy(&actor->pos, &lbl_2_data_3150[idx - MAP_ACTOR_CAMERA_TARGET_FIRST], sizeof(Vec));
     }
     actor->target.x = 0.0f;
     actor->target.y = 0.0f;
@@ -1611,25 +1613,25 @@ void mapActor_debugMovePlayerWithStick(void) {
 
 // .text:0x0006A628 size:0xE0 mapped:0x806A96BC
 void mapActor_applyPlayerSpeed(void) {
-    ChallengeMapView *menu = MAP;
+    ChallengeMapView *map = MAP;
     Mtx mtx;
-    f32 vec[3];
-    if (!(menu->actors[0].speed <= 0.0f)) {
-        PSMTXRotRad(mtx, 'Y', menu->actors[0].heading);
-        vec[0] = 0.0f;
-        vec[1] = 0.0f;
-        vec[2] = -menu->actors[0].speed;
-        PSMTXMultVec(mtx, (Vec *)vec, (Vec *)vec);
-        menu->actors[0].velocity.x = vec[0];
-        menu->actors[0].velocity.z = vec[2];
-        menu->actors[0].pos.x += menu->actors[0].velocity.x;
-        menu->actors[0].pos.z += menu->actors[0].velocity.z;
+    Vec vec;
+    if (!(map->actors[MAP_ACTOR_PLAYER].speed <= 0.0f)) {
+        PSMTXRotRad(mtx, 'Y', map->actors[MAP_ACTOR_PLAYER].heading);
+        vec.x = 0.0f;
+        vec.y = 0.0f;
+        vec.z = -map->actors[MAP_ACTOR_PLAYER].speed;
+        PSMTXMultVec(mtx, &vec, &vec);
+        map->actors[MAP_ACTOR_PLAYER].velocity.x = vec.x;
+        map->actors[MAP_ACTOR_PLAYER].velocity.z = vec.z;
+        map->actors[MAP_ACTOR_PLAYER].pos.x += map->actors[MAP_ACTOR_PLAYER].velocity.x;
+        map->actors[MAP_ACTOR_PLAYER].pos.z += map->actors[MAP_ACTOR_PLAYER].velocity.z;
     }
-    menu->actors[0].target.x = menu->actors[0].pos.x;
-    menu->actors[0].target.z = menu->actors[0].pos.z;
-    if (menu->actors[0].speed == 0.0f) {
-        menu->actors[0].direction.x = 0.0f;
-        menu->actors[0].direction.z = 0.0f;
+    map->actors[MAP_ACTOR_PLAYER].target.x = map->actors[MAP_ACTOR_PLAYER].pos.x;
+    map->actors[MAP_ACTOR_PLAYER].target.z = map->actors[MAP_ACTOR_PLAYER].pos.z;
+    if (map->actors[MAP_ACTOR_PLAYER].speed == 0.0f) {
+        map->actors[MAP_ACTOR_PLAYER].direction.x = 0.0f;
+        map->actors[MAP_ACTOR_PLAYER].direction.z = 0.0f;
     }
 }
 
@@ -1855,13 +1857,13 @@ void mapActor_turnToTarget(s32 idx) {
 }
 
 // .text:0x000698EC size:0xE8 mapped:0x806A8980
-void mapActor_updateJump(s32 idx, f32 angle) {
+void mapActor_updateJump(s32 idx, f32 groundY) {
     MapActor *actor = ACTOR(idx);
     if (actor->isJumping != 0) {
         f32 s = (f32)sin(actor->jumpPhase);
         f32 out = 1.6f * -s;
         actor->jumpPhase += 0.07f;
-        if (actor->pos.y > angle) {
+        if (actor->pos.y > groundY) {
             actor->jumpPhase = 0.0f;
             out = 0.0f;
             actor->isJumping = FALSE;
@@ -2031,40 +2033,40 @@ f32 mapActor_distanceFromPath(s32 idx, f32 x, f32 z) {
 
 // menuWork->_197756 holds the animation each actor is playing.
 // .text:0x00068FBC size:0xB4 mapped:0x806A8050
-void mapActor_setAnim(s32 idx, s32 val) {
+void mapActor_setAnim(s32 idx, s32 anim) {
     MapActor *actor = ACTOR(idx);
-    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
-    if (menuWork->_197756[actor->index] != val) {
+    ChallengeMapAnim *ent = &lbl_2_data_3C84[anim];
+    if (menuWork->_197756[actor->index] != anim) {
         mapModels_startActorAnim(actor->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
-        menuWork->_197756[actor->index] = val;
+        menuWork->_197756[actor->index] = anim;
     }
 }
 
 // .text:0x00068F24 size:0x98 mapped:0x806A7FB8
-void mapActor_restartAnim(s32 idx, s32 val) {
+void mapActor_restartAnim(s32 idx, s32 anim) {
     MapActor *actor = ACTOR(idx);
-    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
+    ChallengeMapAnim *ent = &lbl_2_data_3C84[anim];
     mapModels_startActorAnim(actor->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
-    menuWork->_197756[actor->index] = val;
+    menuWork->_197756[actor->index] = anim;
 }
 
 // .text:0x00068F08 size:0x1C mapped:0x806A7F9C
-void mapActor_setVisible(s32 idx, u8 val) {
-    MAP->actors[idx].isVisible = val;
+void mapActor_setVisible(s32 idx, u8 visible) {
+    MAP->actors[idx].isVisible = visible;
 }
 
 // .text:0x00068E68 size:0xA0 mapped:0x806A7EFC
 void mapActors_updateModels(void) {
     MapActor *actor;
-    u8 *dst;
+    MapModel *model;
     s32 i;
     for (i = 0; i < menuWork->actorCount; i++) {
-        dst = hugeAnimStruct.pool[i];
+        model = &hugeAnimStruct.poolObjects[i];
         actor = ACTOR(i);
-        memcpy(dst + 0x34, &actor->pos, sizeof(Vec));
-        *(f32 *)(dst + 0x44) = actor->heading;
-        dst[0x25D] = actor->isVisible;
-        dst[0x277] = actor->alpha;
+        memcpy(&model->pos, &actor->pos, sizeof(Vec));
+        model->rotation.y = actor->heading;
+        model->isVisible = actor->isVisible;
+        model->alpha = actor->alpha;
     }
 }
 
@@ -2074,9 +2076,9 @@ void mapActor_getWorldPos(s32 idx, void *dst) {
         memcpy(dst, &ACTOR(idx)->pos, sizeof(Vec));
         PSVECScale(dst, 2.0f, dst);
     } else {
-        *(f32 *)((u8 *)dst + 0x8) = 0.0f;
-        *(f32 *)((u8 *)dst + 0x4) = 0.0f;
-        *(f32 *)((u8 *)dst + 0x0) = 0.0f;
+        ((Vec *)dst)->z = 0.0f;
+        ((Vec *)dst)->y = 0.0f;
+        ((Vec *)dst)->x = 0.0f;
     }
 }
 
@@ -2086,8 +2088,8 @@ void mapActor_getPos(s32 idx, void *dst) {
 }
 
 // .text:0x00068D90 size:0x1C mapped:0x806A7E24
-void mapActor_setAlpha(s32 idx, u8 val) {
-    MAP->actors[idx].alpha = val;
+void mapActor_setAlpha(s32 idx, u8 alpha) {
+    MAP->actors[idx].alpha = alpha;
 }
 
 // .text:0x00068C80 size:0x110 mapped:0x806A7D14
@@ -2131,9 +2133,9 @@ u8 mapActor_isNear(s32 idx, s32 otherIdx) {
 }
 
 // .text:0x00068A88 size:0xCC mapped:0x806A7B1C
-BOOL mapActor_isTouchingObject(s32 idx, s32 which) {
+BOOL mapActor_isTouchingObject(s32 idx, s32 object) {
     MapActor *actor = ACTOR(idx);
-    Vec *rec = &MAP->objects[which].pos;
+    Vec *rec = &MAP->objects[object].pos;
     Vec tmp;
     f32 dist;
     f32 lhs;
@@ -2158,7 +2160,7 @@ s16 mapActor_getNearestNode(s32 idx) {
     s32 i;
     s32 bestIdx = 0;
     memcpy(&a, &ACTOR(idx)->pos, sizeof(Vec));
-    for (i = 0; i < 0x33; i++) {
+    for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         f32 dist;
         memcpy(&b, &challengeMapNodePositions[i], sizeof(Vec));
         dist = PSVECDistance(&a, &b);
@@ -2179,27 +2181,27 @@ f32 mapActor_angleToActor(s32 idxA, s32 idxB) {
 }
 
 // .text:0x000688A4 size:0x9C mapped:0x806A7938
-f32 mapActor_angleToNode(s32 idx, s32 which) {
-    f32 tmp[3];
+f32 mapActor_angleToNode(s32 idx, s32 node) {
+    Vec tmp;
     MapActor *a = ACTOR(idx);
-    memcpy(tmp, &challengeMapNodePositions[which], sizeof(Vec));
+    memcpy(&tmp, &challengeMapNodePositions[node], sizeof(Vec));
     return wrapAngleRad(a->heading) -
-           (f32)atan2(-(tmp[0] - a->pos.x),
-                      -(tmp[2] - a->pos.z));
+           (f32)atan2(-(tmp.x - a->pos.x),
+                      -(tmp.z - a->pos.z));
 }
 
 // .text:0x000687A4 size:0x100 mapped:0x806A7838
-u8 mapActor_isActorTowardNode(s32 idxA, s32 idxB, s32 which) {
+u8 mapActor_isActorTowardNode(s32 idxA, s32 idxB, s32 node) {
     MapActor *a = ACTOR(idxA);
     MapActor *b = ACTOR(idxB);
-    f32 tmp[3];
+    Vec tmp;
     f32 angleB;
     f32 angleTmp;
     angleB = (f32)atan2(-(b->pos.x - a->pos.x),
                         -(b->pos.z - a->pos.z));
-    memcpy(tmp, &challengeMapNodePositions[which], sizeof(Vec));
-    angleTmp = (f32)atan2(-(tmp[0] - a->pos.x),
-                          -(tmp[2] - a->pos.z));
+    memcpy(&tmp, &challengeMapNodePositions[node], sizeof(Vec));
+    angleTmp = (f32)atan2(-(tmp.x - a->pos.x),
+                          -(tmp.z - a->pos.z));
     angleB -= angleTmp;
     if (angleB < DEGREES(70.0f) && angleB > -DEGREES(70.0f)) {
         return TRUE;
@@ -2221,8 +2223,8 @@ BOOL mapActor_isFacingActor(s32 idxA, s32 idxB) {
 }
 
 // .text:0x000686D0 size:0x1C mapped:0x806A7764
-void mapActor_setPatrolStep(s32 idx, u8 val) {
-    MAP->actors[idx].patrolStep = val;
+void mapActor_setPatrolStep(s32 idx, u8 step) {
+    MAP->actors[idx].patrolStep = step;
 }
 
 // .text:0x000686B0 size:0x20 mapped:0x806A7744
@@ -2241,13 +2243,13 @@ s32 mapActor_isTalking(s32 idx) {
 }
 
 // .text:0x00068654 size:0x1C mapped:0x806A76E8
-void mapActor_setTalking(s32 idx, u8 val) {
-    MAP->actors[idx].isTalking = val;
+void mapActor_setTalking(s32 idx, u8 talking) {
+    MAP->actors[idx].isTalking = talking;
 }
 
 // .text:0x00068638 size:0x1C mapped:0x806A76CC
-void mapActor_setTalkPartner(s32 idx, u8 val) {
-    MAP->actors[idx].talkPartner = val;
+void mapActor_setTalkPartner(s32 idx, u8 partner) {
+    MAP->actors[idx].talkPartner = partner;
 }
 
 // .text:0x000684D0 size:0x168 mapped:0x806A7564
@@ -2267,10 +2269,10 @@ s32 mapActor_findNearbyHost(s32 idx) {
 
 // .text:0x000683EC size:0xE4 mapped:0x806A7480
 void mapActor_debugPlaceBowserJrAtPlayer(void) {
-    ChallengeMapView *menu = MAP;
-    menu->actors[1].pos.x = menu->actors[0].pos.x;
-    menu->actors[1].pos.y = menu->actors[0].pos.y;
-    menu->actors[1].pos.z = menu->actors[0].pos.z;
+    ChallengeMapView *map = MAP;
+    map->actors[1].pos.x = map->actors[MAP_ACTOR_PLAYER].pos.x;
+    map->actors[1].pos.y = map->actors[MAP_ACTOR_PLAYER].pos.y;
+    map->actors[1].pos.z = map->actors[MAP_ACTOR_PLAYER].pos.z;
     mapActor_placeAtNode(MAP_ACTOR_BOWSER_JR, MAP->actors[MAP_ACTOR_PLAYER].currentNode);
     MAP->actors[MAP_ACTOR_BOWSER_JR].currentNode = MAP->actors[MAP_ACTOR_PLAYER].currentNode;
     setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_WANDER);
