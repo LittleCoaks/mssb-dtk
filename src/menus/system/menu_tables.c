@@ -34,8 +34,8 @@ static u8 dictionaryDebugDrawEnabled[0x358];
 // definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
 // two are one object's; challenge_save_select.c reads them but cannot be the owner,
 // since -common on would also make its lbl_2_bss_9E08 (read here) common.
-u8 challengeSaveSelectState[0x24];
-u8 challengeSaveSelectMessageBox[0x5C]; // a MessageBoxOwner
+u8 saveSelectWork[0x24];
+u8 saveSelectMessageBox[0x5C]; // a MessageBoxOwner
 
 void fn_2_52690(void);
 void fn_80035B50(int arg0);
@@ -447,15 +447,15 @@ void dictionary_debugMenuTask(void) {
 
 // .text:0x00053408 size:0x1A8 mapped:0x8069249C
 void challengeSaveSelectScreen(void) {
-    switch (*(u16 *)challengeSaveSelectState) {
+    switch (*(u16 *)saveSelectWork) {
     case 0:
         if (diskReadRelated(challengeMapTexturesFileDescriptor, 8) != 0) {
-            challengeSaveSelectState[0xD] = 0;
+            saveSelectWork[0xD] = 0;
             if (menuControlVariables->previousScreen == 0x10) {
-                *(u16 *)challengeSaveSelectState = 1;
+                *(u16 *)saveSelectWork = 1;
                 Static_Stats_Tables._4744[0x4756 - 0x4744] = 1;
             } else {
-                *(u16 *)challengeSaveSelectState = 2;
+                *(u16 *)saveSelectWork = 2;
             }
             if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
@@ -464,7 +464,7 @@ void challengeSaveSelectScreen(void) {
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-                *(u16 *)challengeSaveSelectState = 0;
+                *(u16 *)saveSelectWork = 0;
                 menuCursors[0x14] = 0;
                 *(s16 *)lbl_2_bss_9E08 = 0;
                 cardCheck[0x52] = 0;
@@ -473,13 +473,13 @@ void challengeSaveSelectScreen(void) {
         break;
     case 1:
         if (diskReadRelated(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
-            *(u16 *)challengeSaveSelectState = 2;
+            *(u16 *)saveSelectWork = 2;
         }
         break;
     case 2:
         insertSceneTask(fn_2_52690, 0x2000);
         Static_Stats_Tables._472B = g_d_GameSettings._06;
-        *(u16 *)challengeSaveSelectState = (*(u16 *)challengeSaveSelectState) + 1;
+        *(u16 *)saveSelectWork = (*(u16 *)saveSelectWork) + 1;
         break;
     case 3:
         break;

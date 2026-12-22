@@ -51,8 +51,8 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
 };
 
 s16 lbl_2_bss_9E08;
-extern u8 challengeSaveSelectState[];
-extern u8 challengeSaveSelectMessageBox[];
+extern u8 saveSelectWork[];
+extern u8 saveSelectMessageBox[];
 extern u8 menuCursors[];
 extern MenuControl *menuControlVariables;
 extern u8 menuNumber[];
@@ -91,9 +91,9 @@ extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
-#define B33(off) (challengeSaveSelectState[off])
-#define B33_S8(off) (((s8 *)challengeSaveSelectState)[off])
-#define B33_U16(off) (*(u16 *)(challengeSaveSelectState + (off)))
+#define B33(off) (saveSelectWork[off])
+#define B33_S8(off) (((s8 *)saveSelectWork)[off])
+#define B33_U16(off) (*(u16 *)(saveSelectWork + (off)))
 
 static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
     memcpy(dst, src, 0x1E);
@@ -541,7 +541,7 @@ void fn_2_52260(void) {
         } else if (mode == 1 || B33_S8(0xF) != -1) {
             if (B33_S8(0xF) != -1) {
                 if (lbl_80354768[idx + 0xCF5E] != 0) {
-                    fn_8004A34C((MessageBoxOwner*)challengeSaveSelectMessageBox, 0, 0x29, 0, 0);
+                    fn_8004A34C((MessageBoxOwner*)saveSelectMessageBox, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
                 } else {
@@ -551,7 +551,7 @@ void fn_2_52260(void) {
                     lbl_2_bss_9E08 = 9;
                 }
             } else {
-                fn_8004A34C((MessageBoxOwner*)challengeSaveSelectMessageBox, 0, 0x1B, 0, 0);
+                fn_8004A34C((MessageBoxOwner*)saveSelectMessageBox, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_2_bss_9E08 = 7;
             }
@@ -697,7 +697,7 @@ void fn_2_51C58(void) {
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         B33_U16(2) = 3;
     } else if (buf[2] & PAD_BUTTON_UP) {
-        *(s32 *)(challengeSaveSelectState + 0x1C) = state;
+        *(s32 *)(saveSelectWork + 0x1C) = state;
         do {
             if (--state < 0) {
                 state = 5;
@@ -706,7 +706,7 @@ void fn_2_51C58(void) {
         B33(0x22) = 0x53;
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (buf[2] & PAD_BUTTON_DOWN) {
-        *(s32 *)(challengeSaveSelectState + 0x1C) = state;
+        *(s32 *)(saveSelectWork + 0x1C) = state;
         do {
             if (++state == 6) {
                 state = 0;
@@ -722,9 +722,9 @@ void fn_2_51A1C(void) {
     switch (B33_U16(0x12)) {
     case 0:
         if (B33(0x14) == 0) {
-            fn_8004A34C((MessageBoxOwner*)challengeSaveSelectMessageBox, 0, 0x2E, 0, 0);
+            fn_8004A34C((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2E, 0, 0);
         } else {
-            fn_8004A34C((MessageBoxOwner*)challengeSaveSelectMessageBox, 0, 0x2F, 0, 0);
+            fn_8004A34C((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2F, 0, 0);
         }
         B33_U16(0x12) = 1;
         break;
