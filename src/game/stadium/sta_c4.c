@@ -850,7 +850,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
         obj->hasCollision = 0;
         if (inningSetting.starSkillsSetting) {
             CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
-            stadiumStarAwarded(pos.x, pos.y, pos.z);
+            stadiumStar_award(pos.x, pos.y, pos.z);
         }
         stadiumObjectCollision.objects[firstDebrisObj + GARDEN_DEBRIS_COUNT + idx].isVisible = 0;
     } else {

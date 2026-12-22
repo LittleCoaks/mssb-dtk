@@ -80,7 +80,7 @@ The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours 
 seen: main/main/frontend/set_menu_number, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
 
 ### Callee-saved register count or set differs by one → no lever yet
-Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
+Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `ccs_loadPalaceObjects` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
 seen: debug/debug/test_scenes, game/game/stadium/sta_c2, main/main/team_management/z_menu
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both

@@ -493,7 +493,7 @@ void loadBowserCastle(void** files) {
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->callback = (StadiumObjectCallback)thwomp_slamControl;
-            o->func = (StadiumBallHitCallback)thwomp_bounceOffSoundAndVisualFx;
+            o->func = (StadiumBallHitCallback)thwomp_ballHit;
             o->isVisible = thwompPlacements[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
@@ -557,8 +557,8 @@ void loadBowserCastle(void** files) {
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = (StadiumObjectEffect*)&castleFireballMorph;
-            o->preDraw = preDrawCastleFireballParticles;
-            o->postDraw = postDrawCastleFireballParticles;
+            o->preDraw = castleFireball_preDraw;
+            o->postDraw = castleFireball_postDraw;
             o->animActive = 1;
             o->animIndex = 4;
             o->drawPass = 1;
@@ -635,7 +635,7 @@ void loadBowserCastle(void** files) {
 
     stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        initBowserCastleCollisionBoxes();
+        bowserCastle_buildBoundingBoxes();
     }
     setCameraShakeCallback(thwomp_screenShake);
     for (i = 0; i < CASTLE_FLAME_COUNT; i++) {
@@ -649,7 +649,7 @@ void loadBowserCastle(void** files) {
 }
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
-void initBowserCastleCollisionBoxes(void) {
+void bowserCastle_buildBoundingBoxes(void) {
     s32 idx;
     s32 count;
     s32 size;
@@ -666,8 +666,8 @@ void initBowserCastleCollisionBoxes(void) {
 
     idx = 0;
     count = 0;
-    processThwompBoundingBoxes(&idx, &count);
-    processCastleStarPadBoundingBoxes(&idx, &count);
+    bowserCastle_buildThwompBoundingBoxes(&idx, &count);
+    bowserCastle_buildStarPadBoundingBoxes(&idx, &count);
     stadiumObjectCollision.boundingBoxCount = idx;
 }
 
@@ -683,7 +683,7 @@ TriangleGroup* bowserCastle_getHazardTriangles(int offset, Mtx m) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-void processThwompBoundingBoxes(s32* idx, s32* count) {
+void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
     CastleObjControl ctrl;
     StadiumObject* obj;
@@ -885,7 +885,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 }
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
-void thwomp_bounceOffSoundAndVisualFx(void) {
+void thwomp_ballHit(void) {
     int stadiumID;
     u8 vol;
     u8 val;
@@ -920,7 +920,7 @@ void thwomp_setFaceTexture(StadiumObject* obj) {
 }
 
 // .text:0x000C71CC size:0x278 mapped:0x80706260
-void processCastleFireballBoundingBoxes(s32* idx, s32* count) {
+void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
     CastleObjControl ctrl;
     StadiumObject* obj;
@@ -1183,7 +1183,7 @@ void castleFireball_explode(s32 objIndex) {
 
 // .text:0x000C56E8 size:0x294 mapped:0x8070477C
 // Draws the trail particles that are behind the fireball. The ones in front are drawn after its model.
-void preDrawCastleFireballParticles(StadiumObject* obj) {
+void castleFireball_preDraw(StadiumObject* obj) {
     camera_803c639c_s* cam;
     Vec anchorView;
     HazardParticleGroup* handle;
@@ -1211,7 +1211,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
 }
 
 // .text:0x000C54D0 size:0x218 mapped:0x80704564
-void postDrawCastleFireballParticles(StadiumObject* obj) {
+void castleFireball_postDraw(StadiumObject* obj) {
     HazardParticleGroup* handle =
         (HazardParticleGroup*)findParticleGroup(0, ((CastleObj*)obj)->index + PARTICLES_FIREBALL_TRAIL);
     HazardParticle* p;
@@ -1501,7 +1501,7 @@ void castleFireball_initExplosion(HazardParticleGroup* handle, StadiumObject* ob
 }
 
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
-void processCastleStarPadBoundingBoxes(s32* idx, s32* count) {
+void bowserCastle_buildStarPadBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
     StadiumObject* obj;
     s32 off;
@@ -1545,11 +1545,11 @@ void castleStarPad_ballHit(int offset) {
     CTRLGetTranslation((Control*)obj, &trans.x, &trans.y, &trans.z);
     if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED) {
         if (((CastleObj*)obj)->type == CASTLE_OBJ_GROUND_STAR_PAD && inningSetting.starSkillsSetting != 0) {
-            stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
+            stadiumStar_award(trans.x, trans.y - 5.0f, trans.z);
             ((CastleObj*)obj)->type = CASTLE_OBJ_USED_STAR_PAD;
             awarded = TRUE;
         } else if (((CastleObj*)obj)->type == CASTLE_OBJ_WALL_STAR_PAD && inningSetting.starSkillsSetting != 0) {
-            stadiumStarAwarded(trans.x, trans.y, trans.z - 5.0f);
+            stadiumStar_award(trans.x, trans.y, trans.z - 5.0f);
             ((CastleObj*)obj)->type = CASTLE_OBJ_USED_STAR_PAD;
             awarded = TRUE;
         }

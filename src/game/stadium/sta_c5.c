@@ -2317,7 +2317,7 @@ void dkKlaptrapOnHitByBall(int idx) {
         dkKlaptrapStopAnimation((DKJungleObject*)obj);
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && inningSetting.starSkillsSetting != 0) {
             CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
-            stadiumStarAwarded(pos.x, pos.y - 5.0f, pos.z);
+            stadiumStar_award(pos.x, pos.y - 5.0f, pos.z);
             obj->awarded = TRUE;
         }
         dkPlayHazardSfx(9);

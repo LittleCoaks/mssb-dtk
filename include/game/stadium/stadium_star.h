@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void stadiumStarAnimation(void);
+void stadiumStar_update(void);
 void stadiumStar_stop(void);
-void stadiumStarAwarded(f32 x, f32 y, f32 z);
+void stadiumStar_award(f32 x, f32 y, f32 z);
 
 #endif // !__GAME_STADIUM_STADIUM_STAR_H_

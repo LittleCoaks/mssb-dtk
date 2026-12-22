@@ -18,7 +18,7 @@
 #define SFX_STAR_AWARDED 0x19D
 
 // .text:0x000CB7E8 size:0xC0 mapped:0x8070A87C
-void stadiumStarAwarded(f32 x, f32 y, f32 z) {
+void stadiumStar_award(f32 x, f32 y, f32 z) {
     g_SceneEffects.starMarker.pos.x = x;
     g_SceneEffects.starMarker.pos.y = y;
     g_SceneEffects.starMarker.pos.z = z;
@@ -28,7 +28,7 @@ void stadiumStarAwarded(f32 x, f32 y, f32 z) {
     STADIUM_STAR_FRAMES_LEFT(g_SceneEffects.starMarker) = STADIUM_STAR_FRAMES;
     g_SceneEffects.starMarker.active = TRUE;
     g_SceneEffects.flags |= SCENE_FX_STADIUM_STAR;
-    insertSceneTask(stadiumStarAnimation, (u16)(currentDrawingItem->priority + 1));
+    insertSceneTask(stadiumStar_update, (u16)(currentDrawingItem->priority + 1));
     playSoundEffect(SFX_STAR_AWARDED);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < STADIUM_STAR_MAX_STARS) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
@@ -43,7 +43,7 @@ void stadiumStar_stop(void) {
 }
 
 // .text:0x000CB738 size:0x9C mapped:0x8070A7CC
-void stadiumStarAnimation(void) {
+void stadiumStar_update(void) {
     SceneFx* fx = &g_SceneEffects;
 
     if (g_d_GameSettings._55 != 0 || fx->paused || STADIUM_STAR_FRAMES_LEFT(fx->starMarker)-- == 0) {

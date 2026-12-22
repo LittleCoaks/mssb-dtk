@@ -299,7 +299,7 @@ void loadWarioPalace(void** files) {
     tornadoVoice = -1;
     activeStadiumEmitterID = -1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        palaceMinigameObjectLoading(files, ids);
+        ccs_loadPalaceObjects(files, ids);
         return;
     }
 
@@ -478,7 +478,7 @@ void loadWarioPalace(void** files) {
         }
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstChompActor + i];
         o->triangles = files[ids[13]];
-        o->callback = palaceChainChompControl;
+        o->callback = chomp_update;
         o->func = (StadiumBallHitCallback)chomp_ballHit;
         o->hasCollision = 1;
         o->fadeByDepth = TRUE;
@@ -784,13 +784,13 @@ void loadWarioPalace(void** files) {
     }
 
     stadiumObjectCollision.hazardBoxes = NULL;
-    initWarioPalaceCollisionBoxes();
+    palace_buildBoundingBoxes();
     palaceFlame_spawnAll();
     setStadiumCleanupFunc(palaceHitMarker_stop);
 }
 
 // .text:0x000D6514 size:0x2B8 mapped:0x807155A8
-void initWarioPalaceCollisionBoxes(void) {
+void palace_buildBoundingBoxes(void) {
     s32 idx;
     int size;
 
@@ -805,13 +805,13 @@ void initWarioPalaceCollisionBoxes(void) {
     }
     memset(stadiumObjectCollision.hazardBoxes, 0, size);
     idx = 0;
-    processPalaceChompBoundingBoxes(&idx);
-    processPalaceSandStarBoundingBoxes(&idx);
+    palace_buildChompBoundingBoxes(&idx);
+    palace_buildSandStarBoundingBoxes(&idx);
     stadiumObjectCollision.boundingBoxCount = idx;
 }
 
 // .text:0x000D62F0 size:0x224 mapped:0x80715384
-void processPalaceChompBoundingBoxes(s32* idx) {
+void palace_buildChompBoundingBoxes(s32* idx) {
     PalaceObjControl ctrl;
     Mtx m;
     int off;
@@ -849,7 +849,7 @@ void processPalaceChompBoundingBoxes(s32* idx) {
 
 // .text:0x000D60C0 size:0x230 mapped:0x80715154
 // Not called.
-void processPalaceTornadoBoundingBoxes(s32* idx) {
+void palace_buildNadoBoundingBoxes(s32* idx) {
     PalaceObjControl ctrl;
     Mtx m;
     int off;
@@ -896,7 +896,7 @@ void processPalaceTornadoBoundingBoxes(s32* idx) {
 
 // .text:0x000D5E80 size:0x240 mapped:0x80714F14
 // Not called. The hazard it is for is gone apart from its placement table.
-void processPalaceUnusedHazardBoundingBoxes(s32* idx) {
+void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
     PalaceObjControl ctrl;
     Mtx m;
     int off;
@@ -945,7 +945,7 @@ void processPalaceUnusedHazardBoundingBoxes(s32* idx) {
 }
 
 // .text:0x000D5C8C size:0x1F4 mapped:0x80714D20
-void processPalaceSandStarBoundingBoxes(s32* idx) {
+void palace_buildSandStarBoundingBoxes(s32* idx) {
     Mtx m;
     Mtx scale;
     PalaceObjControl ctrl;
@@ -990,7 +990,7 @@ void processPalaceSandStarBoundingBoxes(s32* idx) {
 
 // .text:0x000D5B6C size:0x120 mapped:0x80714C00
 // Not called.
-void processPalaceSingleBoundingBox(s32* idx) {
+void palace_buildSingleBoundingBox(s32* idx) {
     PalaceObjControl ctrl;
     Mtx m;
     int off;
@@ -1316,7 +1316,7 @@ void chainChomp_layOutChain(PalaceChompObj* obj) {
 }
 
 // .text:0x000D3F54 size:0x82C mapped:0x80712FE8
-void palaceChainChompControl(StadiumObject* o) {
+void chomp_update(StadiumObject* o) {
     PalaceChompObj* obj = (PalaceChompObj*)o;
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
         if (!obj->resetThisInning) {
@@ -1339,22 +1339,22 @@ void palaceChainChompControl(StadiumObject* o) {
             }
             switch (obj->state) {
             case PALACE_CHOMP_ASLEEP:
-                chompState0_asleep(obj);
+                chomp_updateAsleep(obj);
                 break;
             case PALACE_CHOMP_AWAKE:
-                chompState1_awake(obj);
+                chomp_updateAwake(obj);
                 break;
             case PALACE_CHOMP_WAKING:
-                chompState2_waking(obj);
+                chomp_updateWaking(obj);
                 break;
             case PALACE_CHOMP_STALKING:
-                chompState3_longDistanceAttack_Stalk(obj);
+                chomp_updateStalking(obj);
                 break;
             case PALACE_CHOMP_ATTACKING:
-                chomp_attack(obj);
+                chomp_updateAttacking(obj);
                 break;
             case PALACE_CHOMP_HOPPING_HOME:
-                chompState5_hopHome(obj);
+                chomp_updateHoppingHome(obj);
                 break;
             }
         }
@@ -1363,7 +1363,7 @@ void palaceChainChompControl(StadiumObject* o) {
 
 // .text:0x000D3CDC size:0x278 mapped:0x80712D70
 // Wakes with a chance of 4 in 10 when a fielder comes close, once per play.
-void chompState0_asleep(PalaceChompObj* obj) {
+void chomp_updateAsleep(PalaceChompObj* obj) {
     Vec d;
     u8 right[4] = {2, 3, 7, 8};
     u8 left[4] = {4, 5, 6, 7};
@@ -1406,7 +1406,7 @@ void chompState0_asleep(PalaceChompObj* obj) {
 }
 
 // .text:0x000D3880 size:0x45C mapped:0x80712914
-void chompState1_awake(PalaceChompObj* obj) {
+void chomp_updateAwake(PalaceChompObj* obj) {
     Vec diff;
     Vec dir;
     Vec pos;
@@ -1474,7 +1474,7 @@ void chompState1_awake(PalaceChompObj* obj) {
 }
 
 // .text:0x000D36B0 size:0x1D0 mapped:0x80712744
-void chompState2_waking(PalaceChompObj* obj) {
+void chomp_updateWaking(PalaceChompObj* obj) {
     obj->pos.y = obj->pos.y + obj->velo.y;
     obj->velo.y = obj->velo.y - 0.04f;
     if (obj->pos.y < 0.0f) {
@@ -1493,7 +1493,7 @@ void chompState2_waking(PalaceChompObj* obj) {
 }
 
 // .text:0x000D30D0 size:0x5E0 mapped:0x80712164
-void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
+void chomp_updateStalking(PalaceChompObj* obj) {
     Vec axisX = {1.0f, 0.0f, 0.0f};
     Vec ballFlat;
     Vec chompFlat;
@@ -1574,7 +1574,7 @@ void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
 }
 
 // .text:0x000D2A0C size:0x6C4 mapped:0x80711AA0
-void chomp_attack(PalaceChompObj* obj) {
+void chomp_updateAttacking(PalaceChompObj* obj) {
     Vec chompPos;
     Vec d;
     Vec knockDir;
@@ -1664,7 +1664,7 @@ void chomp_attack(PalaceChompObj* obj) {
 }
 
 // .text:0x000D278C size:0x280 mapped:0x80711820
-void chompState5_hopHome(PalaceChompObj* obj) {
+void chomp_updateHoppingHome(PalaceChompObj* obj) {
     Vec d;
     Vec snd;
 
@@ -2677,7 +2677,7 @@ void palaceSandStar_ballHit(int idx) {
     if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_FIELDED && obj->awarded != 1) {
         if (inningSetting.starSkillsSetting != 0) {
             CTRLGetTranslation((Control*)obj, &trans.x, &trans.y, &trans.z);
-            stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
+            stadiumStar_award(trans.x, trans.y - 5.0f, trans.z);
             obj->awarded = TRUE;
         }
         if (obj->particles != NULL) {
@@ -3092,7 +3092,7 @@ void palaceHitMarker_stop(void) {
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
 // Loads the objects for Chain Chomp Sprint, which plays in this stadium: one chomp and the trees.
-void palaceMinigameObjectLoading(void** files, u32* ids) {
+void ccs_loadPalaceObjects(void** files, u32* ids) {
     StadiumObject* o;
     StadiumObject* entry;
     StadiumObject* obj;

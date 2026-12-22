@@ -217,14 +217,14 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 | `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FD8` ends where `pitcher_fire_effect.c` begins. | high |
 | `sta_c1.c` | `rep_1FD8` | 49 (14) | 31,256 | Bowser Castle — thwomps, fireballs, star pads, screen shake. Filename inferred from the `sta_c<STADIUM_ID>` pattern. | high (name: inferred) |
 | `sta_c2.c` | `sta_c2` | 88 (23) | 53,608 | Wario Palace — chain chomp state machine, sand/star hazards, haze texture. | high |
-| `sta_c3.c` | `rep_2998` | 32 (15) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`drawParkPlantShadows`). | high (name: inferred) |
+| `sta_c3.c` | `rep_2998` | 32 (15) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`parkPlant_drawShadows`). | high (name: inferred) |
 | `sta_c4.c` | `sta_c4` | 27 (2) | 14,612 | Peach Garden (`loadPeachGarden`). | med |
 | `sta_c5.c` | `sta_c5` | 72 (28) | 42,004 | DK Jungle — Klaptrap AI (roam/chase/launched), barrel cannon, barrel physics. | high |
 | `sta_c6.c` | `sta_c6` | 32 (4) | 14,496 | Toy Field (`loadToyField`, object collisions). | med |
 | `stadium_draw.c` | `rep_1C0` | 14 (3) | 9,564 | Stadium and stadium-object drawing, inning score display. | med |
 | `stadium_framework.c` | `rep_1D58` | 39 (23) | 8,800 | Shared framework: object/hazard loading, bounding boxes, collision triangles, lighting. Used by all stadiums. | high |
 | `stadium_scoreboard_digits.c` | `rep_4138` | 9 (2) | 2,964 | In-stadium scoreboard digits: world-space quads for score, inning and ball/strike/out (`scoreboardDigits_update`); only Mario Stadium (`sta_c0`) calls it. | med |
-| `stadium_star.c` | `rep_23E8` | 3 (2) | 368 | The stadium star: `stadiumStarAwarded` (called by every hazard stadium — Wario Palace, Peach Garden, DK Jungle, Bowser Castle, Yoshi Park) spawns the star at the hit position, plays the star sound and gives the batting team a star (max 5); `stadiumStarAnimation` drifts and spins it for 80 frames. No filename string in the binary, so the name is descriptive. | high |
+| `stadium_star.c` | `rep_23E8` | 3 (2) | 368 | The stadium star: `stadiumStar_award` (called by every hazard stadium — Wario Palace, Peach Garden, DK Jungle, Bowser Castle, Yoshi Park) spawns the star at the hit position, plays the star sound and gives the batting team a star (max 5); `stadiumStar_update` drifts and spins it for 80 frames. No filename string in the binary, so the name is descriptive. | high |
 
 ## minigame/ — 15 files, 648 fns (601 named)
 
