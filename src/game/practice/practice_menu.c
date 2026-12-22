@@ -163,19 +163,19 @@ void practice_mainMenu_stateHandling(void) {
         }
         switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_PITCHING:
-            practiceMenu_setScreen(1);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_PITCHING);
             break;
         case PRACTICE_TYPE_BATTING:
-            practiceMenu_setScreen(2);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_BATTING);
             break;
         case PRACTICE_TYPE_FIELDING:
-            practiceMenu_setScreen(3);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FIELDING);
             break;
         case PRACTICE_TYPE_BASERUNNING:
-            practiceMenu_setScreen(4);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_BASERUNNING);
             break;
         case PRACTICE_TYPE_FREEPLAY:
-            practiceMenu_setScreen(5);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FREEPLAY);
             break;
         }
         break;
@@ -210,7 +210,7 @@ void practice_mainMenu_stateHandling(void) {
         } else if (lbl_8037169C[0x13] != 0) {
             stopMenuMusic();
             fn_8004CC18();
-            switchSecondaryGameMode(0x11);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_RETURN_TO_MENU);
             hugeAnimStruct._307A = FALSE;
         }
         break;
@@ -313,19 +313,19 @@ void practice_subMenu_stateHandling(void) {
         }
         switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_PITCHING:
-            switchSecondaryGameMode(0xB);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_PITCHING);
             break;
         case PRACTICE_TYPE_BATTING:
-            switchSecondaryGameMode(0xC);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BATTING);
             break;
         case PRACTICE_TYPE_FIELDING:
-            switchSecondaryGameMode(0xD);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_FIELDING);
             break;
         case PRACTICE_TYPE_BASERUNNING:
-            switchSecondaryGameMode(0xE);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BASERUNNING);
             break;
         case PRACTICE_TYPE_FREEPLAY:
-            practiceMenu_setScreen(6);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
             break;
         }
         if (g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
@@ -344,7 +344,7 @@ void practice_subMenu_stateHandling(void) {
         break;
     case PRACTICE_STATE_7:
         if (g_Practice.framesSincePracticeMenuDefaultTransition >= 15) {
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         }
         break;
     default:
@@ -464,14 +464,14 @@ void practiceMenu_characterSelectStateHandling(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        if (g_Practice.practiceLevel == 4) {
-            switchSecondaryGameMode(0xC);
-        } else if (g_Practice.practiceLevel == 5) {
-            switchSecondaryGameMode(0xB);
-        } else if (g_Practice.practiceLevel == 6) {
-            switchSecondaryGameMode(0xF);
+        if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BATTING);
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_PITCHING);
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING);
         } else {
-            switchSecondaryGameMode(0x10);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_FREE_FIELDING);
         }
         stopMenuMusic();
         setTutorialState(TUTORIAL_STATE_LOADING);
@@ -482,7 +482,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         break;
     case PRACTICE_STATE_6:
         if (g_GameLogic.framesInGameStatus_copy >= 15) {
-            practiceMenu_setScreen(5);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FREEPLAY);
         }
         break;
     }

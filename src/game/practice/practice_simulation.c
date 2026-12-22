@@ -181,7 +181,7 @@ void loadPracticeScreen(void) {
         g_Practice.showMenuIntro = TRUE;
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
         switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_MENU);
-        practiceMenu_setScreen(0);
+        practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         practiceResetForMenu();
         break;
     }

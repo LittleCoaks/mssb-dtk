@@ -424,7 +424,7 @@ void waitingForPitch(void) {
             return;
         }
     } else {
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
             practice_startPitchAfter90Frames();
             return;
         }
@@ -589,14 +589,14 @@ void pitchingWindUpFunction(void) {
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         playSoundEffect(0x1B5);
                     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-                               (g_Practice.practiceLevel == 5 ||
+                               (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                                 (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                         playSoundEffect(0x1B5);
                     }
                 } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                     playSoundEffect(0x1B4);
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-                           (g_Practice.practiceLevel == 5 ||
+                           (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                             (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                     playSoundEffect(0x1B4);
                 }
@@ -915,7 +915,7 @@ void pitchBeingReleased(void) {
     int character;
     VecXYZ ballCoords;
     if (g_Pitcher.starPitchInd != 0) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.practiceLevel == 7) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_FIELDING) {
             if (g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.regularStarCost) {
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding] -= starPowerCosts.regularStarCost;
@@ -951,7 +951,7 @@ void pitchBeingReleased(void) {
     }
     character = 0;
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER ||
-        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4)) {
+        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING)) {
         ballCoords.x = bOD_bB_pitchBallPos[0];
         ballCoords.y = bOD_bB_pitchBallPos[1];
         ballCoords.z = bOD_bB_pitchBallPos[2];

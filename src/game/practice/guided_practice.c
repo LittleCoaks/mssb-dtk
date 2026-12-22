@@ -647,7 +647,7 @@ void practice_updateCompletionMenu(void) {
             g_Practice.pauseMenuActive = 0;
             hugeAnimStruct._307D = 0;
             hugeAnimStruct._307E = 0;
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
             g_Practice.returnToPracticeMenuState = 1;
             g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
             g_Practice.totalFrames = 0;
@@ -697,7 +697,7 @@ void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
 
-    if (g_Practice.practiceLevel == 3) {
+    if (g_Practice.practiceLevel == PRACTICE_LEVEL_LAST_GUIDED) {
         menu = 1;
     }
 
@@ -840,9 +840,9 @@ void practice_updatePauseMenu(void) {
         hugeAnimStruct._307D = 0;
         hugeAnimStruct._307E = 0;
         if (pauseControl.state == 9) {
-            practiceMenu_setScreen(6);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
         } else {
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         }
         g_Practice.returnToPracticeMenuState = 1;
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;

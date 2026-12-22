@@ -46,13 +46,13 @@ void transitionToPlayerControl(void) {
         g_GameLogic.autoRunningInd[0] = 1;
         break;
     case PRACTICE_TYPE_FREEPLAY:
-        if (g_Practice.practiceLevel == 4) {
+        if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
             g_Practice.aIEnabled = 1;
             g_Practice.practiceBatterHandedness = 0;
             g_Practice.aIEnabled = 1;
             g_GameLogic.pitcherAIInd[1] = 1;
             g_GameLogic.pitcherAIInd[0] = 1;
-        } else if (g_Practice.practiceLevel == 5) {
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING) {
             g_Practice.aIEnabled = 0;
             g_Practice.practiceBatterHandedness = 1;
         }

@@ -1094,7 +1094,7 @@ void fielderAIChooseThrowSpeed(void) {
         g_FieldingLogic.throwSpeedType = 10;
         return;
     }
-    if (dist > 45.0f || (g_Ball.ballZoneAwayFromHome >= 3 && dist > 35.0f)) {
+    if (dist > 45.0f || (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && dist > 35.0f)) {
         g_FieldingLogic.birdoFarThrowInd_forAnimation = 1;
     }
     if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_HOME &&
@@ -1511,7 +1511,7 @@ void fielderHasBall(void) {
     if (g_FieldingLogic.playOverInd != 0) {
         return;
     }
-    if (g_Ball.deadBallReason != 0) {
+    if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         return;
     }
     if (g_FieldingLogic.always0_012b != 0) {
@@ -2200,7 +2200,7 @@ void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
     runner = &g_Runners[runnerIdx];
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
     if (runnerIdx == 3 && runner->baseStandingOn == 3 && g_RunningLogic.runnersOnFieldMask == 0x1000 &&
-        g_Ball.ballZoneAwayFromHome >= 4 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
+        g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_DEEP && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_HOME].x,
                                                     base_MoundCoordinates[COVER_LOCATION_HOME].z);
         frames = fielder->throwWindupEstimate + frames;
@@ -2404,7 +2404,7 @@ void fielderAI_runOrThrowToBase(int base) {
         if (isPitcherCutoffPossible()) {
             g_FieldingLogic.ballHolderTargetBase = -1;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_MOUND_CUTOFF;
-        } else if (g_Ball.ballZoneAwayFromHome >= 3 && g_FieldingLogic.cutoffFielderIndex >= 0 &&
+        } else if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && g_FieldingLogic.cutoffFielderIndex >= 0 &&
                    g_FieldingLogic.cutoffFielderIndex != g_Ball.fielderWBallIndex) {
             g_FieldingLogic.ballHolderTargetBase = -1;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
@@ -2612,7 +2612,7 @@ BOOL isBallNearOrBeyondSecondBase(void) {
 
 // .text:0x000A3768 size:0x54 mapped:0x806E27FC
 BOOL isBallOnLeftSideOfInfield(void) {
-    if (g_Ball.ballAngleFromHome >= 0x380 && g_Ball.ballAngleFromHome < 0x640 && g_Ball.ballZoneAwayFromHome <= 1 &&
+    if (g_Ball.ballAngleFromHome >= 0x380 && g_Ball.ballAngleFromHome < 0x640 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT &&
         g_Ball.ballPosition.z > 35.0f + g_Ball.ballPosition.x) {
         return 1;
     }
@@ -2872,7 +2872,7 @@ BOOL fielderAITarget_runnerOnSecond(void) {
     BOOL inRange;
 
     if (pct > 0.2f && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] < 3 &&
-        g_Ball.ballZoneAwayFromHome <= 1 && pct <= 0.25f &&
+        g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && pct <= 0.25f &&
         !(pct >= 0.25f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) && (hexBaserunnerTracker & 1) != 0 &&
         g_Ball.ballAngleFromHome > 0x1C0 && g_Ball.ballAngleFromHome < 0x300 && pct <= 0.3f &&
         fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[0]] <= 3 &&
@@ -3137,7 +3137,7 @@ BOOL fielderAI_playOnRunnerFromThird(void) {
     int base;
     int i;
 
-    if (g_Ball.ballZoneAwayFromHome >= 3) {
+    if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID) {
         return 0;
     }
     base = originalBaseOfRunnerInThisBaseline[3];
@@ -3234,7 +3234,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
 
     if (g_FieldingLogic.throwWaitingInd != 0) {
         if (g_RunningLogic.nOffensivePlayersOnField == 0) {
-            if (g_Ball.ballZoneAwayFromHome >= 2) {
+            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                 g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
             } else {
                 return;
@@ -3249,7 +3249,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
 
         if (g_Ball.numberOfThrowsDuringPlay <= 1 && g_Ball.timeSinceBallPickedUp < limit &&
             g_Ball.numberOfThrowsDuringPlay <= 1 &&
-            (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_STEAL || fielderIndex != 1 || g_Ball.framesSinceHit >= 200)) {
+            (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_STEAL || fielderIndex != FIELDING_POSITION_CATCHER || g_Ball.framesSinceHit >= 200)) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;
@@ -3257,7 +3257,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
         if (g_FieldingLogic.bodyCheckResult != 0) {
             return;
         }
-        if (g_BallsStrikesOuts.outs >= 3 || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != 0) {
+        if (g_BallsStrikesOuts.outs >= 3 || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;
@@ -3289,7 +3289,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
     fielderAICheckTimeForLeadRunnerAt2B();
     focusRunner = fielderAIGetFocusRunner();
 
-    if ((g_Ball.ballZoneAwayFromHome == 4 || (g_Ball.ballZoneAwayFromHome == 3 && fielderIndex >= 6)) &&
+    if ((g_Ball.ballZoneAwayFromHome == BALL_ZONE_OF_DEEP || (g_Ball.ballZoneAwayFromHome == BALL_ZONE_OF_MID && fielderIndex >= FIELDING_POSITION_LEFT_FIELD)) &&
         g_FieldingLogic.cutoffFielderIndex >= 0 && g_FieldingLogic.cutoffFielderIndex != fielderIndex) {
         if (canThrowOutRunnerWhoNeedsToTagUp() == 0 && fielderAIOutfieldPlayAttemptInd() == 0) {
             if (!fielderAI_throwHomeOnRunnerNearThird()) {
@@ -3374,8 +3374,8 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if (hexBaserunnerTracker == 0x101 && fielderAITarget_runnerOnSecond()) {
                 break;
             }
-            if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= 1) {
-                if (g_Ball.ballZoneWhenCaught <= 1) {
+            if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
+                if (g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT) {
                     if (fielderDesperationLevel[0] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
                         break;
                     }
@@ -3391,7 +3391,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerFromThird()) {
                 break;
             }
-            if (g_Ball.ballZoneAwayFromHome >= 2 && fielderAIWeirdSituation() != 0) {
+            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW && fielderAIWeirdSituation() != 0) {
                 break;
             }
             if (focusRunner >= 0) {
@@ -3421,7 +3421,7 @@ checkOverrideReasons:
         }
     }
     if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= 1 &&
-        (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.ballZoneWhenCaught <= 1 &&
+        (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
         g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[0] <= 2) {
         if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             (g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
@@ -3457,7 +3457,7 @@ checkOverrideReasons:
     if (fielder->animatingActionInd == 0) {
         if (g_FieldingLogic.ballHolderTargetBase >= 0) {
             if (g_Ball.numberOfThrowsDuringPlay == 1 && g_Ball.timeSinceBallPickedUp < 45 &&
-                g_FieldingLogic.fielderActionBeingProcessed != 0) {
+                g_FieldingLogic.fielderActionBeingProcessed != FIELDER_ACTION_NONE) {
                 g_FieldingLogic.ballHolderTargetBase = -1;
             } else {
                 fielderAIChaseRunner();

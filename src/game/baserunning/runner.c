@@ -614,8 +614,8 @@ void running_recordOut(int runnerIdx) {
         runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
         if (g_GameLogic.freeFieldingPracticeInd == FALSE) {
             g_BallsStrikesOuts.outs++;
-        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == 1) ||
-                   g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6) {
+        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) ||
+                   g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_FIELDING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
             g_BallsStrikesOuts.outs++;
         }
 
@@ -1473,7 +1473,7 @@ int runnerAI_gradeHitDropChance(void) {
         for (; i < 6; i++) {
             u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
 
-            if (code == 1 || code == 10 || code == 11) {
+            if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
                 if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
                     if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
@@ -1500,7 +1500,7 @@ int runnerAI_gradeHitDropChance(void) {
     for (; i < 9; i++) {
         u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
@@ -1585,7 +1585,7 @@ int runnerAI_getFastestFielderToBall(int* outFielder) {
     for (i = 0; i < 9; i++) {
         u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             int frame = 1;
             int time;
 

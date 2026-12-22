@@ -60,7 +60,7 @@ void runScored(void) {
     if (fieldingScore > battingScore && g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
         storedInningInfo.goAheadRunOccurrences = g_Scores.Inning;
         StatsScreenScores.walkOffBatter = g_Batter.rosterID;
-        if (g_Ball.deadBallReason == 1) {
+        if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
             StatsScreenScores.walkOffRunner = g_Batter.rosterID;
             StatsScreenScores.walkOffHomeRunBatter = g_Batter.rosterID;
         } else {

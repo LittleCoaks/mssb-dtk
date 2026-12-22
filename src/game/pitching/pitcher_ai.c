@@ -42,7 +42,7 @@ void pitcherAINewBatter(void) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceLevel == 4) {
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
         }
     }

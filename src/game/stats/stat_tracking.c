@@ -566,7 +566,7 @@ void postPitchStatUpdating(int liveBallInd) {
                 SATURATING_INCREMENT_U16(PitcherStats_P1_P2[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase].runsAllowed);
                 if (g_Runners[i].runnerDidntReachOnError != 0) {
                     if (g_FieldingLogic.processErrorCode == 9) {
-                        if (i == 3 && g_FieldingLogic.errorTypeCd == 1 && g_Ball.landingSpotZoneAwayFromHome == 4) {
+                        if (i == 3 && g_FieldingLogic.errorTypeCd == 1 && g_Ball.landingSpotZoneAwayFromHome == BALL_ZONE_OF_DEEP) {
                             SATURATING_INCREMENT_U16(PitcherStats_P1_P2[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase].earnedRunsAllowed);
                         }
                     } else {
@@ -734,7 +734,7 @@ void midPlay_trackStats(void) {
     } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < 3) {
         if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.processErrorCode == 1) {
-                if (g_Ball.landingSpotZoneAwayFromHome >= 2) {
+                if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                     storedInningInfo.playResultCode = PLAY_RESULT_CODE_OUTFIELD_CATCH_FOR_OUT;
                 }
             }
@@ -826,8 +826,8 @@ void setInitialTotalBasesOnHit(void) {
                     g_Runners[0].runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     base = 1;
                 }
-                if (g_Ball.fielderWithBallIndexStored2 >= 0 && g_Ball.fielderWithBallIndexStored2 <= 5 &&
-                    g_Ball.ballZoneWhenCaught <= 1 && base == 1) {
+                if (g_Ball.fielderWithBallIndexStored2 >= 0 && g_Ball.fielderWithBallIndexStored2 <= FIELDING_POSITION_SHORTSTOP &&
+                    g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT && base == 1) {
                     for (i = 1; i < 4; i++) {
                         if (g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
                             base = 0;

@@ -215,7 +215,7 @@ void freeFieldingPracticeRunFrame(void) {
         fn_3_5CD24();
         break;
     }
-    if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {
+    if (g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_FIELDING && g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
         g_BallsStrikesOuts.outs = 0;
     }
 }

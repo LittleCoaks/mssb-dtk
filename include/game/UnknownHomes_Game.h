@@ -640,6 +640,33 @@ typedef enum _PRACTICE_TYPE {
     PRACTICE_TYPE_FREEPLAY
 } PRACTICE_TYPE;
 
+// practiceLevel: 0 to 3 are the guided levels of the selected practice type, and 4 to 7 are the free play modes.
+typedef enum _PRACTICE_LEVEL {
+    PRACTICE_LEVEL_LAST_GUIDED = 3,
+    PRACTICE_LEVEL_FREE_BATTING = 4,
+    PRACTICE_LEVEL_FREE_PITCHING = 5,
+    PRACTICE_LEVEL_FREE_BAT_AND_RUNNING = 6,
+    PRACTICE_LEVEL_FREE_FIELDING = 7
+} PRACTICE_LEVEL;
+
+// Guided levels of fielding practice, named by what counts toward the goal.
+typedef enum _FIELDING_PRACTICE_LEVEL {
+    FIELDING_PRACTICE_LEVEL_THROW,
+    FIELDING_PRACTICE_LEVEL_GET_OUT,
+    FIELDING_PRACTICE_LEVEL_SPRINT,
+    FIELDING_PRACTICE_LEVEL_DIVE
+} FIELDING_PRACTICE_LEVEL;
+
+typedef enum _PRACTICE_MENU_SCREEN {
+    PRACTICE_MENU_SCREEN_TYPE_SELECT,
+    PRACTICE_MENU_SCREEN_PITCHING,
+    PRACTICE_MENU_SCREEN_BATTING,
+    PRACTICE_MENU_SCREEN_FIELDING,
+    PRACTICE_MENU_SCREEN_BASERUNNING,
+    PRACTICE_MENU_SCREEN_FREEPLAY,
+    PRACTICE_MENU_SCREEN_CHARACTER_SELECT
+} PRACTICE_MENU_SCREEN;
+
 typedef enum _PRACTICE_STATE {
     PRACTICE_STATE_0,
     PRACTICE_STATE_1,
@@ -713,11 +740,11 @@ typedef struct _PracticeStruct {
     /*0x18A*/ s16 unused_playCounts[4]; // unsure
     /*0x192*/ u8 playerPortByte; // byte copy of playerPort (controller port)
     /*0x193*/ E(u8, PRACTICE_TYPE) selectedPracticeType;
-    /*0x194*/ u8 practiceLevel; // 0..3 guided level within selectedPracticeType; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
+    /*0x194*/ u8 practiceLevel; // PRACTICE_LEVEL, or the guided level of selectedPracticeType
     /*0x195*/ E(u8, PRACTICE_STATE) practiceState;
     /*0x196*/ E(u8, TUTORIAL_STATE) tutorialState;
     /*0x197*/ u8 _197;
-    /*0x198*/ E(u8, PRACTICE_TYPE) practiceMenuScreen; // 0..6, not a PRACTICE_TYPE: 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
+    /*0x198*/ E(u8, PRACTICE_MENU_SCREEN) practiceMenuScreen;
     /*0x199*/ E(u8, PRACTICE_TYPE) practiceTypeCursor; // highlighted entry on the type-select screen
     /*0x19A*/ u8 subMenuCursor;
     /*0x19B*/ u8 _19B;

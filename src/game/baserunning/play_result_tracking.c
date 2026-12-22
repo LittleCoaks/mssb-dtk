@@ -141,7 +141,7 @@ void checkSacFlyPlayResult(void) {
     }
     if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.processErrorCode == FIELDING_ERROR_PENDING_DROPPED_FLY) {
-            if (g_Ball.landingSpotZoneAwayFromHome >= 2) {
+            if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                 storedInningInfo.playResultCode = PLAY_RESULT_CODE_OUTFIELD_CATCH_FOR_OUT;
             }
         }
@@ -165,7 +165,7 @@ void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
     if (storedInningInfo.runnersTargetedWhileBatterForceable != RUNNERS_TARGETED_UNINITIALIZED) {
         return;
     }
-    if (g_Ball.fielderWBallIndex > 5) {
+    if (g_Ball.fielderWBallIndex > FIELDING_POSITION_SHORTSTOP) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
     } else if (g_Runners[0].runnerStatus != RUNNER_STATUS_ON_FIELD || g_Runners[0].currentBase != 0) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
@@ -654,37 +654,37 @@ void postPlayTrackStats(void) {
             } else {
                 storedInningInfo.consecutiveHBP = 0;
                 storedInningInfo.consecutiveWalksOrHBP = 0;
-                if (g_Ball.fielderWithBallIndexStored2 == -1) {
+                if (g_Ball.fielderWithBallIndexStored2 == FIELDING_POSITION_NONE) {
                     if (g_Ball.fielderWithBallIndexStored >= 0) {
                         g_Ball.fielderWithBallIndexStored2 = g_Ball.fielderWithBallIndexStored;
                     } else if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                         if (g_Ball.ballAngleFromHome < 0x340) {
-                            g_Ball.fielderWithBallIndexStored = 8;
-                            g_Ball.fielderWithBallIndexStored2 = 8;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_RIGHT_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_RIGHT_FIELD;
                         } else if (g_Ball.ballAngleFromHome < 0x4C0) {
-                            g_Ball.fielderWithBallIndexStored = 7;
-                            g_Ball.fielderWithBallIndexStored2 = 7;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_CENTER_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_CENTER_FIELD;
                         } else {
-                            g_Ball.fielderWithBallIndexStored = 6;
-                            g_Ball.fielderWithBallIndexStored2 = 6;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_LEFT_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_LEFT_FIELD;
                         }
                     } else {
                         if (g_Ball.ballPosition.z < 8.0f) {
-                            g_Ball.fielderWithBallIndexStored = 1;
-                            g_Ball.fielderWithBallIndexStored2 = 1;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_CATCHER;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_CATCHER;
                         }
                         if (g_Ball.ballAngleFromHome < 0x300) {
-                            g_Ball.fielderWithBallIndexStored = 2;
-                            g_Ball.fielderWithBallIndexStored2 = 2;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_FIRST_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_FIRST_BASE;
                         } else if (g_Ball.ballAngleFromHome < 0x400) {
-                            g_Ball.fielderWithBallIndexStored = 3;
-                            g_Ball.fielderWithBallIndexStored2 = 3;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_SECOND_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_SECOND_BASE;
                         } else if (g_Ball.ballAngleFromHome < 0x500) {
-                            g_Ball.fielderWithBallIndexStored = 5;
-                            g_Ball.fielderWithBallIndexStored2 = 5;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_SHORTSTOP;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_SHORTSTOP;
                         } else {
-                            g_Ball.fielderWithBallIndexStored = 4;
-                            g_Ball.fielderWithBallIndexStored2 = 4;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_THIRD_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_THIRD_BASE;
                         }
                     }
                 }
