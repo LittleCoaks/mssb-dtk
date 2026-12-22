@@ -723,7 +723,7 @@ E(u8, BOOL) tryPlantCatchAndBeginSpitAim(YoshiPlantObj* plant) {
 
 // .text:0x000E3044 size:0x240 mapped:0x807220D8
 void nadoRelated(YoshiPlantObj* plant) {
-    f32 speed = plant->actor->animSpeed;
+    f32 speed = plant->actor->speed;
     f32 ang;
     f32 x;
     f32 z;
@@ -750,7 +750,7 @@ void nadoRelated(YoshiPlantObj* plant) {
 
 // .text:0x000E2F4C size:0xF8 mapped:0x80721FE0
 void yoshiParkPlantRelated(YoshiPlantObj* plant) {
-    f32 speed = plant->actor->animSpeed;
+    f32 speed = plant->actor->speed;
     f32 ang;
     f32 x;
 
@@ -819,9 +819,9 @@ E(u8, BOOL) fn_3_E29B4(YoshiPlantObj* plant) {
         }
         speed = animSpeeds[rng(3)];
         actor = plant->actor;
-        actor->animSpeed = speed;
-        actor->applySpeed = 1;
-        ACTSetSpeed(plant->actor->actor, plant->actor->animSpeed);
+        actor->speed = speed;
+        actor->speedPending = 1;
+        ACTSetSpeed(plant->actor->actor, plant->actor->speed);
         return TRUE;
     }
     return FALSE;
@@ -848,7 +848,7 @@ void advancePlantInteractionPhase(YoshiPlantObj* plant) {
     if (plant->animBank == 0) {
         return;
     }
-    if (!(act->applyFlags & 1) && !scanBoneAttachmentData(act->actor)) {
+    if (!(act->boneParam & 1) && !scanBoneAttachmentData(act->actor)) {
         switch (plant->curAnim) {
         case 1:
             if (plant->state == PLANT_SHRINK || plant->state == PLANT_IDLE) {
@@ -887,10 +887,10 @@ void parkPlant_setAnim(YoshiPlantObj* plant, u32 anim) {
     plant->animBank = plantAnimationPointers[anim];
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != 0 && anim != 2 && anim != 3) {
-        plant->actor->applyFlags = 2;
-        updateBoneParam(plant->actor->actor, (u8)(plant->actor->applyFlags & 1));
+        plant->actor->boneParam = 2;
+        updateBoneParam(plant->actor->actor, (u8)(plant->actor->boneParam & 1));
     }
-    plant->animFrame = plant->actor->animFrame;
+    plant->animFrame = plant->actor->frame;
     plant->curAnim = anim;
 }
 
@@ -1006,13 +1006,13 @@ void fn_3_E1FA8(StadiumObject* obj) {
     ACTActor* act = ((YoshiPlantObj*)obj)->actor;
     void* actor = act->actor;
 
-    if (act->animFrame + act->animSpeed > 900.0f) {
-        act->animFrame = 180.0f;
-        act->applyFrame = 1;
-        setActorAnimFrame(actor, act->animFrame);
+    if (act->frame + act->speed > 900.0f) {
+        act->frame = 180.0f;
+        act->framePending = 1;
+        setActorAnimFrame(actor, act->frame);
     }
     AnimateActorBones(actor);
-    act->animFrame += act->animSpeed;
+    act->frame += act->speed;
 }
 
 // .text:0x000E1DB8 size:0x1F0 mapped:0x80720E4C

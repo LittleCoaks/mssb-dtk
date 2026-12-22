@@ -567,7 +567,7 @@ void loadWarioPalace(void** files) {
         o->func = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
-        ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->animSpeed;
+        ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->speed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
         PSMTXRotRad(m, 'Y', 0.017453292f * rot);
@@ -2078,9 +2078,9 @@ void fn_3_D1848(PalaceSpinObj* obj) {
             obj->isVisible = 0;
             obj->timer = obj->index % 3 * 30;
             obj->frame = 0.0f;
-            actor->animFrame = obj->frame;
-            actor->applyFrame = TRUE;
-            setActorAnimFrame(actor->actor, actor->animFrame);
+            actor->frame = obj->frame;
+            actor->framePending = TRUE;
+            setActorAnimFrame(actor->actor, actor->frame);
         }
     } else if (obj->timer != 0) {
         if (obj->isVisible) {
@@ -3216,7 +3216,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         o->func = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
-        ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->animSpeed;
+        ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->speed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
@@ -3415,9 +3415,9 @@ void fn_3_CC1D4(void) {
         actor = (ACTActor*)obj->model;
         ((PalaceSlotObject*)obj)->animPhase = i % 3 * 30;
         obj->pos.x = 0.0f;
-        actor->animFrame = obj->pos.x;
-        actor->applyFrame = TRUE;
-        setActorAnimFrame(actor->actor, actor->animFrame);
+        actor->frame = obj->pos.x;
+        actor->framePending = TRUE;
+        setActorAnimFrame(actor->actor, actor->frame);
     }
 }
 

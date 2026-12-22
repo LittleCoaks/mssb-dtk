@@ -173,10 +173,6 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 extern UIRecordDescriptor peachGardenRecords[];
-extern u8 crowdFrameSequence[];
-extern u8 crowdAltFrameSequence[];
-extern u8 crowdFrameTiles[];
-extern u8 crowdAltFrameTiles[];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
@@ -302,13 +298,13 @@ static int emitterID;
 static u8 lbl_3_bss_B570;
 
 static inline void gardenActSetFrame(ACTActor* act, f32 frame) {
-    act->animFrame = frame;
-    act->applyFrame = 1;
+    act->frame = frame;
+    act->framePending = 1;
 }
 
 static inline void gardenActSetSpeed(ACTActor* act, f32 speed) {
-    act->animSpeed = speed;
-    act->applySpeed = 1;
+    act->speed = speed;
+    act->speedPending = 1;
 }
 
 static inline BOOL gardenGfxFinished(UIRecord* obj) {
@@ -825,15 +821,15 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
                 d->func = NULL;
                 d->hasCollision = 0;
                 d->isVisible = 1;
-                ((ACTActor*)d->model)->applyFlags = 2;
+                ((ACTActor*)d->model)->boneParam = 2;
                 gardenActSetFrame((ACTActor*)d->model, 0.0f);
                 gardenActSetSpeed((ACTActor*)d->model, 1.0f);
-                ((ACTActor*)d->model)->_68 = 0;
+                ((ACTActor*)d->model)->unk68 = 0;
                 act = (ACTActor*)d->model;
-                ACTSetAnimation(act->actor, act->animBank, NULL, act->sequenceNum, 0.0f, act->animTime);
-                setActorAnimFrame(act->actor, act->animFrame);
-                ACTSetSpeed(act->actor, act->animSpeed);
-                updateBoneParam(act->actor, act->applyFlags & 1);
+                ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
+                setActorAnimFrame(act->actor, act->frame);
+                ACTSetSpeed(act->actor, act->speed);
+                updateBoneParam(act->actor, act->boneParam & 1);
                 ((GardenBlockObj*)d)->debrisFrame = 0.0f;
                 ((Control*)d)->type = 0;
                 CTRLSetTranslation((Control*)d, blocks[idx].x, blocks[idx].y, blocks[idx].z);
@@ -878,7 +874,7 @@ void peachGarden_updateDebris(GardenBlockObj* obj) {
     ACTActor* act = obj->actor;
     int i;
 
-    if (obj->debrisFrame >= ((ANIMBank*)act->animBank)->animSequences->trackArray[act->sequenceNum].animTime) {
+    if (obj->debrisFrame >= ((ANIMBank*)act->anim)->animSequences->trackArray[act->seqNum].animTime) {
         o->isVisible = 0;
         o->model = NULL;
         o->triangles = NULL;

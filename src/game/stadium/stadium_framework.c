@@ -11,11 +11,12 @@
 #include "Dolphin/rand.h"
 #include "game/sound/m_sound.h"
 #include "main/file/dvdsys.h"
+#include "main/file/dvd_cancel.h"
 #include "main/system/scene_task_list.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x8001e460.h"
-#include "main/model/character_lighting.h"
+#include "main/model/stadium_lights.h"
 #include "main/effects/particle_effects.h"
 #include "C3/light/light.h"
 #include "main/model/File_0x800bd478.h"
@@ -257,7 +258,6 @@ u8 indirectTevStages[0x10] = {0};
 
 f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
-extern s8 lbl_803C6CF8[0x716];
 extern struct {
     u8 _00[0x28];
     u8 _28;
@@ -268,11 +268,6 @@ typedef struct _StadiumLightInput {
 } StadiumLightInput;
 
 #define STADIUM_ACTOR_TABLE hugeAnimStruct.actorTables[3]
-typedef struct _StadiumLightParams {
-    u8 lights[4][10];
-    GXColor ambient;
-} StadiumLightParams;
-extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
 
 static void (*stadiumCleanupFunc[4])(void);
@@ -298,7 +293,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
     setCrowdTextureSwapFunc(0);
     if (stadiumData != NULL) {
         for (i = 0; i < 4; i++) {
-            characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &input);
+            characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &input);
             LITAlloc(&light);
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
@@ -330,20 +325,20 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
             out[j] = k;
         }
         switch (types[j]) {
-        case 1:
+        case STADIUM_FILE_TEXTURES:
             tex = base + ((u32*)base)[k++];
             convertTextureHeader(tex);
             break;
-        case 2:
-        case 3:
-        case 4:
-        case 5: {
+        case STADIUM_FILE_MODEL:
+        case STADIUM_FILE_MODEL_SKIN:
+        case STADIUM_FILE_MODEL_ANIM:
+        case STADIUM_FILE_MODEL_ANIM_SKIN: {
             u8* layout = base + ((u32*)base)[k++];
             u8* geo = base + ((u32*)base)[k++];
-            if ((u8)(types[j] - 2) > 1) {
+            if ((u8)(types[j] - STADIUM_FILE_MODEL) > 1) {
                 ANIMGet((ANIMBank *)(base + ((u32*)base)[k++]));
             }
-            if (types[j] == 3 || types[j] == 5) {
+            if (types[j] == STADIUM_FILE_MODEL_SKIN || types[j] == STADIUM_FILE_MODEL_ANIM_SKIN) {
                 skn = base + ((u32*)base)[k++];
             }
             LoadActorLayout(layout);
@@ -353,7 +348,7 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
             haveActLayoutPointToGeoHeader(layout, geo);
             break;
         }
-        case 6: {
+        case STADIUM_FILE_COLLISION: {
             u8* hdr = base + ((u32*)base)[k++];
             int n = *(u16*)hdr;
             u32* entry = (u32*)(hdr + 4);
@@ -362,11 +357,11 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
             }
             break;
         }
-        case 7:
+        case STADIUM_FILE_ANIM:
             ANIMGet((ANIMBank *)(base + ((u32*)base)[k++]));
             break;
-        case 8:
-        case 9:
+        case STADIUM_FILE_MORPH:
+        case STADIUM_FILE_MORPH_TRACKS:
         default:
             k++;
             break;
@@ -380,7 +375,7 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 BOOL loadStadiumObjects(int stadiumId) {
-    if (lbl_803C6CF8[0x715] == 1) {
+    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         switch (stadiumId) {
         case STADIUM_ID_MARIO_STADIUM:
             hugeAnimStruct.stadiumObjectLoading = ARAMTransfer(StadiumPropFiles[STADIUM_ID_MARIO_STADIUM], 0, 0, 0);
@@ -415,7 +410,7 @@ BOOL loadStadiumObjects(int stadiumId) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void waitForStadiumProps(void) {
-    if (lbl_803C6CF8[0x715] == 1) {
+    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         stadiumObjectCollision.objectsLoaded = 0;
         setupStadium(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();
@@ -446,32 +441,32 @@ void actorSetAnimBank(ACTActor* act, u32 animBankId) {
     if (act == NULL || animBankId == 0) {
         return;
     }
-    act->animBank = (void*)animBankId;
-    act->sequenceNum = 0;
-    act->animFrame = 0.0f;
-    act->applyAnimation = TRUE;
-    act->applyFrame = animBankId != 0;
-    act->applySpeed = animBankId != 0;
-    act->animTime = 0.0f;
-    act->applyFlags = 3;
-    act->animFrame = 0.0f;
-    act->applyFrame = TRUE;
-    act->animSpeed = 1.0f;
-    act->applySpeed = TRUE;
-    act->_68 = 0;
-    act->applyAnimation = TRUE;
-    if (act->applyAnimation) {
-        ACTSetAnimation(act->actor, act->animBank, NULL, act->sequenceNum, 0.0f, act->animTime);
+    act->anim = (void*)animBankId;
+    act->seqNum = 0;
+    act->frame = 0.0f;
+    act->animPending = TRUE;
+    act->framePending = animBankId != 0;
+    act->speedPending = animBankId != 0;
+    act->blendTime = 0.0f;
+    act->boneParam = 3;
+    act->frame = 0.0f;
+    act->framePending = TRUE;
+    act->speed = 1.0f;
+    act->speedPending = TRUE;
+    act->unk68 = 0;
+    act->animPending = TRUE;
+    if (act->animPending) {
+        ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
         setAllBoneEventFlags(act->actor, TRUE);
     }
-    if (act->applyFrame) {
-        setActorAnimFrame(act->actor, act->animFrame);
+    if (act->framePending) {
+        setActorAnimFrame(act->actor, act->frame);
     }
-    if (act->applySpeed) {
-        ACTSetSpeed(act->actor, act->animSpeed);
+    if (act->speedPending) {
+        ACTSetSpeed(act->actor, act->speed);
     }
-    if (act->applyFlags & 1) {
-        updateBoneParam(act->actor, act->applyFlags & 1);
+    if (act->boneParam & 1) {
+        updateBoneParam(act->actor, act->boneParam & 1);
     }
 }
 
@@ -724,8 +719,8 @@ void prepareStadiumObjectDraw(Mtx view) {
                 setVectors(origin);
             }
             if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
-                fn_80024DB0(obj->effect->state);
-                fn_80024FA4(obj->model, obj->effect->handle, obj->effect->state, -1);
+                fn_80024DB0((u8*)&obj->effect->ctl);
+                fn_80024FA4(obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
             }
         }
     }
@@ -1001,9 +996,9 @@ void drawStadiumObjectShadows(void) {
     Mtx local;
     Mtx world;
     u32 i;
-    StadiumModelNode* root;
-    StadiumModelNode* child;
-    StadiumModel* model;
+    Actor* actor;
+    sBone* bone;
+    ActorObjectEntry* model;
     MtxPtr view;
     StadiumObject* obj;
     ShadowState* shadow;
@@ -1018,27 +1013,27 @@ void drawStadiumObjectShadows(void) {
         if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0) {
             shadowedObject = (s32)obj;
             shadow = ShouldDrawShadows();
-            model = obj->model;
+            model = (ActorObjectEntry*)obj->model;
             view = shadow->camera->viewMtx;
             CTRLBuildMatrix((Control*)shadowedObject, local);
             if (local[1][3] > 0.0f && g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
                 continue;
             }
             PSMTXConcat(view, local, world);
-            root = model->root;
-            child = root->firstChild;
-            if (root->dispObj != NULL) {
-                if (root->skinData != NULL) {
-                    fn_8003A8A0(root->dispObj, world, 1);
+            actor = model->actor;
+            bone = (sBone*)actor->drawPriorityList.Head;
+            if (actor->skinObject != NULL) {
+                if (actor->skHeader != NULL) {
+                    fn_8003A8A0(actor->skinObject, world, 1);
                 } else {
-                    DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
+                    DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                                    NULL);
                 }
             }
-            for (; child != NULL; child = child->nextSibling) {
-                if (child->dispObj != NULL) {
-                    DOSetWorldMatrix(child->dispObj, child->worldMtx);
-                    fn_8003A8A0(child->dispObj, world, 0);
+            for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
+                if (bone->dispObj != NULL) {
+                    DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
+                    fn_8003A8A0(bone->dispObj, world, 0);
                 }
             }
         }
@@ -1060,28 +1055,28 @@ s32 getShadowedObject(void) {
 void drawShadowedObjectModel(StadiumModel* model, Mtx m) {
     Mtx world;
     Mtx local;
-    StadiumModelNode* root;
-    StadiumModelNode* child;
+    Actor* actor;
+    sBone* bone;
 
     CTRLBuildMatrix((Control*)shadowedObject, local);
     if (local[1][3] > 0.0f && g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
         return;
     }
     PSMTXConcat(m, local, world);
-    root = model->root;
-    child = root->firstChild;
-    if (root->dispObj != NULL) {
-        if (root->skinData != NULL) {
-            fn_8003A8A0(root->dispObj, world, 1);
+    actor = ((ActorObjectEntry*)model)->actor;
+    bone = (sBone*)actor->drawPriorityList.Head;
+    if (actor->skinObject != NULL) {
+        if (actor->skHeader != NULL) {
+            fn_8003A8A0(actor->skinObject, world, 1);
         } else {
-            DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
+            DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                            NULL);
         }
     }
-    for (; child != NULL; child = child->nextSibling) {
-        if (child->dispObj != NULL) {
-            DOSetWorldMatrix(child->dispObj, child->worldMtx);
-            fn_8003A8A0(child->dispObj, world, 0);
+    for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
+        if (bone->dispObj != NULL) {
+            DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
+            fn_8003A8A0(bone->dispObj, world, 0);
         }
     }
 }

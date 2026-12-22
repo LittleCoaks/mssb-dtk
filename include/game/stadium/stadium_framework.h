@@ -9,6 +9,8 @@
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control.h"
 #include "C3/actor.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_util.h"
 
 typedef struct _StadiumModelNode {
     /*0x00*/ u8 _00[0x14];
@@ -52,11 +54,22 @@ typedef struct _StadiumModel {
     /*0x66*/ u16 _66;
 } StadiumModel;
 
-typedef struct _StadiumObjectEffect {
-    /*0x00*/ u8 _00[0x0C];
-    /*0x0C*/ u8 state[0x20];
-    /*0x2C*/ void* handle;
-} StadiumObjectEffect;
+typedef ActorObjectEntry ACTActor;
+typedef ActRelatedEffect StadiumObjectEffect;
+
+// What processStadiumFileObjects does with each entry of a stadium's prop file.
+typedef enum _STADIUM_FILE_TYPE {
+    STADIUM_FILE_OTHER = 0,
+    STADIUM_FILE_TEXTURES = 1,
+    STADIUM_FILE_MODEL = 2, // layout and geometry
+    STADIUM_FILE_MODEL_SKIN = 3,
+    STADIUM_FILE_MODEL_ANIM = 4,
+    STADIUM_FILE_MODEL_ANIM_SKIN = 5,
+    STADIUM_FILE_COLLISION = 6,
+    STADIUM_FILE_ANIM = 7,
+    STADIUM_FILE_MORPH = 8,        // for adjustInternalPointers and ACTActorRelated
+    STADIUM_FILE_MORPH_TRACKS = 9, // the header of an ActRelatedEffect
+} STADIUM_FILE_TYPE;
 
 typedef struct _StadiumDrawOrder {
     /*0x00*/ f32 depth;
@@ -180,24 +193,6 @@ typedef struct _StadiumObjectCollision {
     /*0x6E*/ u8 _6E[2];
 } StadiumObjectCollision; // size: 0x70
 
-typedef struct _ACTActor {
-    /*0x00*/ void* actor;
-    /*0x04*/ void* animBank;
-    /*0x08*/ u8 _08[6];
-    /*0x0E*/ u16 sequenceNum;
-    /*0x10*/ u8 _10[0x44];
-    /*0x54*/ f32 animSpeed;
-    /*0x58*/ u8 applyAnimation;
-    /*0x59*/ u8 applyFrame;
-    /*0x5A*/ u8 applySpeed;
-    /*0x5B*/ u8 applyFlags;
-    /*0x5C*/ f32 animFrame;
-    /*0x60*/ f32 animTime;
-    /*0x64*/ u8 _64[4];
-    /*0x68*/ s32 _68;
-    /*0x6C*/ u8 _6C[4];
-} ACTActor;
-
 typedef struct _StadiumAnimObjectList {
     /*0x00*/ u8 _00[6];
     /*0x06*/ u16 objectCount;
@@ -211,6 +206,10 @@ typedef struct _StadiumAnimData {
 
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
+extern u8 crowdFrameSequence[];
+extern u8 crowdAltFrameSequence[];
+extern u8 crowdFrameTiles[];
+extern u8 crowdAltFrameTiles[];
 extern StadiumCrowdSeat gardenCrowdSeats[32];
 extern StadiumCrowdSeat gardenCrowdAltSeats[16];
 extern void (*stadiumLoadFuncs[7])(void**);
