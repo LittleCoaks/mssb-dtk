@@ -5,6 +5,7 @@
 #include "main/system/memory_stack.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/camera/camera.h"
+#include "game/camera/cutscene_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/animation/animation_init.h"
@@ -46,40 +47,12 @@ typedef struct CamActor {
     /* 0x257 */ s8 rosterLoc;
 } CamActor;
 
-// Where one animation slot is walking to (0x2C bytes). versus_screens.c moves it and sets doneInd.
-typedef struct CamWalkState {
-    /* 0x00 */ VecXYZ pos;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ f32 speed;
-    /* 0x18 */ f32 dist;
-    /* 0x1C */ f32 stopFrames;
-    /* 0x20 */ f32 walkFrames;
-    /* 0x24 */ u8 _24[4];
-    /* 0x28 */ u8 doneInd;
-    /* 0x29 */ u8 activeInd;
-    /* 0x2A */ u8 _2A[2];
-} CamWalkState; // size 0x2C
-
 // A place CAM_CMD_WALK_TO sends a slot to (0x14 bytes).
 typedef struct CamWalkTarget {
     /* 0x00 */ VecXYZ pos;
     /* 0x0C */ f32 speed;
     /* 0x10 */ u8 slot;
 } CamWalkTarget; // size 0x14
-
-// The fields this file uses of the block versus_screens.c calls VsScreenState and animation_init.h AnimScreenState.
-typedef struct CamAux {
-    /* 0x000 */ CamWalkState walks[13];
-    /* 0x23C */ s16 frame;
-    /* 0x23E */ s16 endFrame;
-    /* 0x240 */ u8 _240[0x25A - 0x240];
-    /* 0x25A */ s16 championshipPoseFrame;
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 setupScript;
-    /* 0x25E */ u8 _25E[0x27F - 0x25E];
-    /* 0x27F */ u8 walkMode; // 0 none, 1 fixed speed, 2 the character's speed, 3 timed to the animation
-    /* 0x280 */ u8 championshipSkipInd;
-} CamAux;
 
 // currentDrawingItem as the script scene and loadFielderModelsTask use it.
 typedef struct CamTaskNode {
@@ -92,7 +65,6 @@ typedef struct CamTaskNode {
     /* 0x22 */ s16 state;
 } CamTaskNode;
 
-extern CamAux* lbl_3_common_bss_1323C;
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
 extern u8 lbl_80366158[0x30];
@@ -4152,7 +4124,7 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_END:
             if (g_Stats.replayInd != 0) {
                 g_Stats.replayPending = 5;
-            } else if (lbl_3_common_bss_1323C->setupScript == 2) {
+            } else if (lbl_3_common_bss_1323C->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
                 int v = lbl_3_common_bss_1323C->endFrame - 0x5C;
                 if (lbl_3_common_bss_1323C->frame < v) {
                     lbl_3_common_bss_1323C->frame = v;
@@ -4467,13 +4439,13 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_WALK_TO: {
             CamWalkTarget* entry;
             u8 idx;
-            lbl_3_common_bss_1323C->walkMode = 1;
+            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_TARGET_SPEED;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
             lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
             lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
             lbl_3_common_bss_1323C->walks[idx].speed = entry->speed;
-            memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
+            memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -4481,14 +4453,14 @@ BOOL camScript_runCommands(void) {
             CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
-            lbl_3_common_bss_1323C->walkMode = 2;
+            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_CHARACTER_SPEED;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
             actor = ANIM_OBJ(idx);
             lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
             lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
             lbl_3_common_bss_1323C->walks[idx].speed = characterWalkSpeeds[actor->charId];
-            memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
+            memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -4497,16 +4469,16 @@ BOOL camScript_runCommands(void) {
             CamActor* actor;
             u8 idx;
             f32 frames;
-            lbl_3_common_bss_1323C->walkMode = 3;
+            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_DURING_ANIM;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
             actor = ANIM_OBJ(idx);
             if (actor != NULL) {
                 lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
                 lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
-                memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
+                memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
                 lbl_3_common_bss_1323C->walks[idx].dist =
-                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->walks[idx], (Vec*)&actor->pos));
+                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->walks[idx].pos, (Vec*)&actor->pos));
                 frames = actor->animFramesLeft / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
@@ -4724,7 +4696,7 @@ BOOL camScript_runCommands(void) {
             if (lbl_3_common_bss_1323C->walks[idx].doneInd != 1) {
                 break;
             }
-            lbl_3_common_bss_1323C->walkMode = 0;
+            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_NONE;
             ctx->cmd += 2;
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
@@ -4898,7 +4870,7 @@ BOOL camScript_runCommands(void) {
             }
             break;
         case CAM_CMD_SET_CHAMPIONSHIP_SKIP:
-            lbl_3_common_bss_1323C->championshipSkipInd = ctx->cmd[1];
+            lbl_3_common_bss_1323C->skipAllowedInd = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_STADIUM_LIGHTS:

@@ -5,6 +5,7 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
+#include "game/camera/cutscene_state.h"
 #include "game/math/game_math.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/rand.h"
@@ -91,7 +92,6 @@ static struct {
 } cameraShake;
 static u32 lbl_3_bss_40; // never used
 extern u8 g_UnkSimulation_31AC0[];
-extern u8* lbl_3_common_bss_1323C;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
@@ -1440,7 +1440,7 @@ void camera_updateForGameStatus(void) {
     } else if (status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY || status == GAME_STATUS_PAUSED ||
                status == GAME_STATUS_0xC) {
         resetCameraScene();
-    } else if (lbl_3_common_bss_1323C[0x25C] != 0) {
+    } else if (lbl_3_common_bss_1323C->activeInd != 0) {
         camScript_update();
         resetCameraScene();
     } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != REPLAY_REASON_12 && g_Stats.replayReason != REPLAY_REASON_OTHER) {
