@@ -73,7 +73,7 @@ typedef struct {
     /*0x00f2*/ s16 fieldersWhoCanCatchBall_bitIndicators;
     /*0x00f4*/ s16 rundownRunner;
     /*0x00f6*/ s16 bodyCheckStageCountdown;
-    /*0x00f8*/ u8 fielderAutoMovementCode[9];
+    /*0x00f8*/ E(u8, FIELDER_MOVEMENT_CODE) fielderAutoMovementCode[9];
     /*0x0101*/ u8 baseCoveredInd[4]; // by COVER_LOCATION_HOME..THIRD
     /*0x0105*/ u8 playerAtMoundCutoffLocation;
     /*0x0106*/ u8 throwSpeedType;
@@ -90,8 +90,8 @@ typedef struct {
     /*0x0111*/ E(u8, FIELDER_TAG_TYPE) fielderTagType;
     /*0x0112*/ u8 tagResult_1out_2safe;
     /*0x0113*/ u8 processErrorCode;
-    /*0x0114*/ u8 fielderActionBeingProcessed;
-    /*0x0115*/ s8 fielderActionBeingProcessed_prev;
+    /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
+    /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
     /*0x0116*/ u8 bodyCheckResult;
     /*0x0117*/ u8 pitcher_inPitchingState;
     /*0x0118*/ u8 catcherNotFocusedOnRunnerScoring;
@@ -410,7 +410,7 @@ typedef struct _InMemFielder {
     /*0x256*/ u8 closingInOnCatchingFlyBall;
     /*0x257*/ u8 closingInOnCatchingFlyBall_stored;
     /*0x258*/ u8 bobble;
-    /*0x259*/ u8 action;
+    /*0x259*/ E(u8, FIELDER_ACTION) action;
     /*0x25A*/ u8 catchAnimKind;
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
@@ -528,6 +528,34 @@ typedef enum _FIELDER_ZONE {
 } FIELDER_ZONE;
 
 /* Index into autoMovementFunctions[] (fielder.c); comments name the dispatched function. */
+// The special catch in progress or just made. 1 is never set.
+typedef enum _FIELDER_ACTION {
+    FIELDER_ACTION_NONE = 0,
+    FIELDER_ACTION_DIVE = 2,
+    FIELDER_ACTION_WALL_JUMP = 3
+} FIELDER_ACTION;
+
+// What a fielder is doing, set from the code in autoMovementFunctions. Several functions share a code.
+typedef enum _FIELDER_MOVEMENT_CODE {
+    FIELDER_MOVEMENT_CODE_KEEP = -1, // the function leaves the current code alone
+    FIELDER_MOVEMENT_CODE_NONE = 0,  // standing still, or waiting for a new role
+    FIELDER_MOVEMENT_CODE_GO_TO_BALL = 1,
+    FIELDER_MOVEMENT_CODE_COVER_BASE = 2,
+    FIELDER_MOVEMENT_CODE_CUTOFF = 3,
+    FIELDER_MOVEMENT_CODE_BACK_UP = 4,
+    FIELDER_MOVEMENT_CODE_OUTFIELDER_NO_CATCH_PRESET_1 = 5,
+    FIELDER_MOVEMENT_CODE_OUTFIELDER_NO_CATCH = 6,
+    FIELDER_MOVEMENT_CODE_HAS_BALL = 7,
+    FIELDER_MOVEMENT_CODE_STOPPED = 8,
+    FIELDER_MOVEMENT_CODE_INFIELD_SUPPORT = 9,
+    FIELDER_MOVEMENT_CODE_SELECTED = 10, // the fielders a human controls or is about to control
+    FIELDER_MOVEMENT_CODE_TRACK_BALL = 11,
+    FIELDER_MOVEMENT_CODE_RUN_OFF_FIELD = 12,
+    FIELDER_MOVEMENT_CODE_STILL_ON_FOUL = 13,
+    FIELDER_MOVEMENT_CODE_PITCHER_LINE_DRIVE = 14,
+    FIELDER_MOVEMENT_CODE_INTERCEPT_THROW = 15
+} FIELDER_MOVEMENT_CODE;
+
 typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /*  0 */ AUTO_MOVEMENT_STAY_STILL = 0, // autoMovement0_stayStill_exceptForSpecialActions
     /*  1 */ AUTO_MOVEMENT_COVER_BASE, // autoMovement1_coverBase

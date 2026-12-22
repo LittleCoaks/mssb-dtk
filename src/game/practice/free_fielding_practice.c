@@ -19,7 +19,7 @@
 
 extern u8 g_MatchHudState[0x124];
 
-extern void releaseAnimObject(int arg0);
+extern void releaseAnimObject(int index);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
@@ -215,7 +215,7 @@ void freeFieldingPracticeRunFrame(void) {
         loadRunnersThenStartPlay();
         break;
     }
-    if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {
+    if (g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_FIELDING && g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
         g_BallsStrikesOuts.outs = 0;
     }
 }

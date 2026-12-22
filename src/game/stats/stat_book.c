@@ -187,6 +187,7 @@ void mvpScoreboard_init(void) {
 
 // .text:0x0015F088 size:0x198 mapped:0x8079E11C
 void mvpScoreboard_update(void) {
+    // Kept gotos: a return at each place copies the removal calls.
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
     if (g_GameLogic.gameStatusStep == 10) {
@@ -262,6 +263,7 @@ void statBook_init(void) {
 
 // .text:0x0015DB44 size:0x12E8 mapped:0x8079CBD8
 void statBook_update(void) {
+    // Kept gotos: a return at each place copies the removal calls.
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
     s32 i;
     BOOL transitionDone;

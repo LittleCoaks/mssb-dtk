@@ -108,7 +108,7 @@ static PerfectPitchEntryTable perfectPitchTrailEntries = {
     { 3, 0 },
 };
 
-extern void addDrawCallback(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 slot, void* node);
 extern void applyActorControl(void* arg);
 
 // .text:0x000CB344 size:0x68

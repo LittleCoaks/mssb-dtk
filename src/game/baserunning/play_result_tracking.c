@@ -141,7 +141,7 @@ void checkSacFlyPlayResult(void) {
     }
     if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.processErrorCode == FIELDING_ERROR_PENDING_DROPPED_FLY) {
-            if (g_Ball.landingSpotZoneAwayFromHome >= 2) {
+            if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                 storedInningInfo.playResultCode = PLAY_RESULT_CODE_OUTFIELD_CATCH_FOR_OUT;
             }
         }
@@ -165,7 +165,7 @@ void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
     if (storedInningInfo.runnersTargetedWhileBatterForceable != RUNNERS_TARGETED_UNINITIALIZED) {
         return;
     }
-    if (g_Ball.fielderWBallIndex > 5) {
+    if (g_Ball.fielderWBallIndex > FIELDING_POSITION_SHORTSTOP) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
     } else if (g_Runners[0].runnerStatus != RUNNER_STATUS_ON_FIELD || g_Runners[0].currentBase != 0) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
@@ -236,8 +236,8 @@ void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
     BOOL batterSafeUnforced = FALSE;
     int i;
     u8 status;
-    u8 status2;
-    u8 status3;
+    u8 runner2Status;
+    u8 runner3Status;
 
     if (storedInningInfo.baserunnerTrackingState == BASERUNNER_TRACKING_NOT_STARTED && g_Ball.ballState == BALL_STATE_HELD) {
         storedInningInfo.baserunnerTrackingState = BASERUNNER_TRACKING_COMPLETE;
@@ -306,14 +306,14 @@ void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
         }
     } else if (targeted >= 100) {
         if ((status = g_Runners[1].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
-            (status2 = g_Runners[2].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
-            (status3 = g_Runners[3].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY) {
+            (runner2Status = g_Runners[2].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
+            (runner3Status = g_Runners[3].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
         } else if (g_Runners[1].baseStandingOn >= 0 && status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 23;
-        } else if (g_Runners[2].baseStandingOn >= 0 && status2 != RUNNER_STATUS_OUT_DURING_PLAY) {
+        } else if (g_Runners[2].baseStandingOn >= 0 && runner2Status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 13;
-        } else if (g_Runners[3].baseStandingOn >= 0 && status3 != RUNNER_STATUS_OUT_DURING_PLAY) {
+        } else if (g_Runners[3].baseStandingOn >= 0 && runner3Status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 12;
         }
     } else if (targeted >= 10) {
@@ -359,7 +359,7 @@ void monitorForErrors(void) {
             g_FieldingLogic.runnerTargetedOnThrowDuringSteal >= 0) {
             target = g_FieldingLogic.runnerTargetedOnThrowDuringSteal;
             if (target <= 3) {
-                if (g_Ball.looseThrowState == 1) {
+                if (g_Ball.looseThrowState == LOOSE_THROW_STATE_PASSED_TARGET) {
                     g_FieldingLogic.runnerTargetedOnThrowDuringSteal += 4;
                 }
             } else if (target <= 7) {
@@ -386,7 +386,7 @@ void monitorForErrors(void) {
                 g_FieldingLogic.pickoffTargetStatus = PICKOFF_TARGET_STATUS_NONE;
                 return;
             }
-            if (g_Ball.looseThrowState != 1) {
+            if (g_Ball.looseThrowState != LOOSE_THROW_STATE_PASSED_TARGET) {
                 return;
             }
             g_FieldingLogic.runnerTargetedOnThrowDuringSteal += 4;
@@ -610,6 +610,7 @@ void postPlayTrackStats(void) {
                 }
             }
             storedInningInfo.rbisWaitingToBeAddedToScore = 0;
+            // The at-bat goes on, so skip recording its result.
             goto updatePositions;
         }
     }
@@ -653,37 +654,37 @@ void postPlayTrackStats(void) {
             } else {
                 storedInningInfo.consecutiveHBP = 0;
                 storedInningInfo.consecutiveWalksOrHBP = 0;
-                if (g_Ball.fielderWithBallIndexStored2 == -1) {
+                if (g_Ball.fielderWithBallIndexStored2 == FIELDING_POSITION_NONE) {
                     if (g_Ball.fielderWithBallIndexStored >= 0) {
                         g_Ball.fielderWithBallIndexStored2 = g_Ball.fielderWithBallIndexStored;
                     } else if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                         if (g_Ball.ballAngleFromHome < 0x340) {
-                            g_Ball.fielderWithBallIndexStored = 8;
-                            g_Ball.fielderWithBallIndexStored2 = 8;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_RIGHT_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_RIGHT_FIELD;
                         } else if (g_Ball.ballAngleFromHome < 0x4C0) {
-                            g_Ball.fielderWithBallIndexStored = 7;
-                            g_Ball.fielderWithBallIndexStored2 = 7;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_CENTER_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_CENTER_FIELD;
                         } else {
-                            g_Ball.fielderWithBallIndexStored = 6;
-                            g_Ball.fielderWithBallIndexStored2 = 6;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_LEFT_FIELD;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_LEFT_FIELD;
                         }
                     } else {
                         if (g_Ball.ballPosition.z < 8.0f) {
-                            g_Ball.fielderWithBallIndexStored = 1;
-                            g_Ball.fielderWithBallIndexStored2 = 1;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_CATCHER;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_CATCHER;
                         }
                         if (g_Ball.ballAngleFromHome < 0x300) {
-                            g_Ball.fielderWithBallIndexStored = 2;
-                            g_Ball.fielderWithBallIndexStored2 = 2;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_FIRST_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_FIRST_BASE;
                         } else if (g_Ball.ballAngleFromHome < 0x400) {
-                            g_Ball.fielderWithBallIndexStored = 3;
-                            g_Ball.fielderWithBallIndexStored2 = 3;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_SECOND_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_SECOND_BASE;
                         } else if (g_Ball.ballAngleFromHome < 0x500) {
-                            g_Ball.fielderWithBallIndexStored = 5;
-                            g_Ball.fielderWithBallIndexStored2 = 5;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_SHORTSTOP;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_SHORTSTOP;
                         } else {
-                            g_Ball.fielderWithBallIndexStored = 4;
-                            g_Ball.fielderWithBallIndexStored2 = 4;
+                            g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_THIRD_BASE;
+                            g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_THIRD_BASE;
                         }
                     }
                 }

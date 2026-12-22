@@ -41,9 +41,9 @@ typedef struct {
 // .text:0x0001DD68 size:0x150 mapped:0x8065CDFC
 void updateHighUrgencySituationTracker(void) {
     u8 inning;
-    int a;
+    int battingScore;
     int runners;
-    int b;
+    int fieldingScore;
     g_AiLogic.unused_highUrgencySituationTracker = 1;
     runners = 0;
     if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) {
@@ -61,12 +61,12 @@ void updateHighUrgencySituationTracker(void) {
         }
     }
     if (inning >= 3 && runners != 0) {
-        a = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
-        b = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
-        if (a < b && a + runners >= b) {
+        battingScore = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+        fieldingScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
+        if (battingScore < fieldingScore && battingScore + runners >= fieldingScore) {
             g_AiLogic.unused_highUrgencySituationTracker = 3;
             return;
-        } else if (a == b) {
+        } else if (battingScore == fieldingScore) {
             g_AiLogic.unused_highUrgencySituationTracker = 2;
             return;
         }
@@ -105,6 +105,7 @@ void pitcherRelief_updateLineup(void) {
 
 // .text:0x0001D86C size:0x2F0 mapped:0x8065C900
 BOOL pitcherRelief_pickReliever(void) {
+    // Kept gotos: a break needs a second test of i after the loop.
     RelieverCandidate cand[9];
     int nCand;
     int team = g_GameLogic.teamFielding;

@@ -31,7 +31,7 @@
 #include "main/model/File_0x8001d0d0.h"
 
 extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 slot, void* node);
 
 extern u8 g_System[0x30];
 extern u8 g_MatchHudState[0x124];
@@ -507,7 +507,7 @@ void ballVisuals_updateLandingMarker(void) {
 
     if (g_FieldingLogic.fielderAtLandingSpotInd) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-            (g_Practice.selectedPracticeType == 1 || g_Practice.practiceLevel == 4)) {
+            (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING)) {
             index = 2;
         } else {
             index = 3;
@@ -558,7 +558,7 @@ void battingGuide_update(void) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
             return;
         }
-        if (g_Practice.practiceLevel != 4 && g_Practice.selectedPracticeType != 1) {
+        if (g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_BATTING && g_Practice.selectedPracticeType != PRACTICE_TYPE_BATTING) {
             return;
         }
     } else if (!g_Batter.easyBatting) {
@@ -828,7 +828,7 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     u8 alpha = color & 0xFF;
     u8 firstAlpha;
     s32 fade;
-    f32 tmp;
+    f32 oldNormalX;
 
     colors[0] = color;
     PSMTXCopy(getDrawCamera(0)->view, m);
@@ -904,9 +904,9 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     for (i = 0; i < 2; i++) {
         if (direction != NULL) {
             PSVECScale(direction, width, &normals[0]);
-            tmp = normals[0].x;
+            oldNormalX = normals[0].x;
             normals[0].x = -normals[0].y;
-            normals[0].y = tmp;
+            normals[0].y = oldNormalX;
         } else {
             PSVECSubtract(&positions[i], &positions[i + 2], &normals[0]);
             if (PSVECMag(&normals[0])) {

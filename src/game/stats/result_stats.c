@@ -530,6 +530,7 @@ void winningPitcher(void) {
 
 // .text:0x000759BC size:0x7B8 mapped:0x806B4A50
 void MVPCalculation(void) {
+    // Kept gotos: as an inline with returns this is too large for the compiler to inline.
     int winner = -1;
     int slot = -1;
     int mvpTeam;

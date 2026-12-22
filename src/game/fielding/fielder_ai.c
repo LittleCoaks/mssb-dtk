@@ -127,9 +127,9 @@ void makeThrowVariables(int fielderIndex) {
                 f32 sqx;
                 f32 dist;
                 int angle;
-                int adj;
-                int rng2;
-                int ang;
+                int angleOffset;
+                int turnLeftInd;
+                int offsetAngle;
 
                 xDist = targetX - g_Ball.ballPosition.x;
                 zDist = targetZ - g_Ball.ballPosition.z;
@@ -137,13 +137,13 @@ void makeThrowVariables(int fielderIndex) {
                 sqx = xDist * xDist;
                 dist = dolsqrtf2(sqx + zDist * zDist);
                 angle = calculateAngleFromCoordinates(xDist, zDist);
-                adj = RandomInt_Game_Range(specialFielderActionConstants.antiChemistryThrowAngleMin, specialFielderActionConstants.antiChemistryThrowAngleMax);
-                rng2 = RandomInt_Game(2);
-                ang = angle - adj;
-                if (rng2 != 0) {
-                    ang = angle + adj;
+                angleOffset = RandomInt_Game_Range(specialFielderActionConstants.antiChemistryThrowAngleMin, specialFielderActionConstants.antiChemistryThrowAngleMax);
+                turnLeftInd = RandomInt_Game(2);
+                offsetAngle = angle - angleOffset;
+                if (turnLeftInd != 0) {
+                    offsetAngle = angle + angleOffset;
                 }
-                getComponentsFromSAng(ang, &xDist, &zDist);
+                getComponentsFromSAng(offsetAngle, &xDist, &zDist);
                 xDist = xDist * dist;
                 zDist = zDist * dist;
                 targetX = g_Ball.ballPosition.x + xDist;
@@ -621,6 +621,7 @@ void fielderAI_checkRundownToss(int fielderIdx) {
 
 // .text:0x000A9D20 size:0xD1C mapped:0x806E8DB4
 void autoMovement10_HasBall(int fielderIndex) {
+    // Kept gotos: the buffered-throw check is shared by three cases that the original tests in this order.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     BOOL tagOutRelated = FALSE;
     int i;
@@ -1071,7 +1072,7 @@ void fielderAIChooseThrowSpeed(void) {
     f32 dz;
     f32 sqx;
     f32 sqz;
-    f32 dist2;
+    f32 runnerDist;
 
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
     dx = fielder->pos.x - g_Ball.throwDestination.x;
@@ -1093,7 +1094,7 @@ void fielderAIChooseThrowSpeed(void) {
         g_FieldingLogic.throwSpeedType = 10;
         return;
     }
-    if (dist > 45.0f || (g_Ball.ballZoneAwayFromHome >= 3 && dist > 35.0f)) {
+    if (dist > 45.0f || (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && dist > 35.0f)) {
         g_FieldingLogic.birdoFarThrowInd_forAnimation = 1;
     }
     if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_HOME &&
@@ -1103,8 +1104,8 @@ void fielderAIChooseThrowSpeed(void) {
             dz = 2.0f * fielder->zMovementDir + fielder->pos.z - g_Ball.throwDestination.z;
             sqx = dx * dx;
             sqz = dz * dz;
-            dist2 = dolsqrtf2(sqx + sqz);
-            if (dist2 < 7.0f) {
+            runnerDist = dolsqrtf2(sqx + sqz);
+            if (runnerDist < 7.0f) {
                 g_FieldingLogic.throwSpeedType = 8;
                 return;
             }
@@ -1203,6 +1204,7 @@ void setThrowSpeedType2(f32 dist) {
 
 // .text:0x000A8478 size:0x150 mapped:0x806E750C
 BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
+    // Kept goto: returning from inside the test moves the block in the object.
     int throwLoc = g_FieldingLogic.locationThrownTo;
     int prevBase;
 
@@ -1434,6 +1436,72 @@ void checkForBufferedThrow(void) {
 }
 
 // .text:0x000A76B4 size:0x5D4 mapped:0x806E6748
+static inline void readBallHolderInput(int fielderIndex, InputStruct* controls) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
+        if (!(controls->buttonInput & INPUT_BUTTON_A)) {
+            g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
+        }
+        if (g_FieldingLogic.smashThrow_framesDirectionHeld != 0) {
+            if (g_FieldingLogic.smashThrow_framesDirectionHeld < 0xfe) {
+                g_FieldingLogic.smashThrow_framesDirectionHeld++;
+            } else {
+                g_FieldingLogic.smashThrow_framesDirectionHeld = 0xff;
+            }
+        }
+        if ((controls->buttonInput & INPUT_BUTTON_A) &&
+            g_FieldingLogic.smashThrow_framesDirectionHeld <= specialFielderActionConstants.smashThrowHoldFrames) {
+            if (controls->newButtonInput & INPUT_BUTTON_A) {
+                if (controls->buttonInput & INPUT_TRIGGER_L) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
+                } else if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
+                } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_HOME;
+                } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_THIRD;
+                } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_SECOND;
+                } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
+                } else {
+                    g_FieldingLogic.smashThrow_framesDirectionHeld = 1;
+                }
+            } else if (g_FieldingLogic.smashThrow_framesDirectionHeld >= specialFielderActionConstants.smashThrowHoldFrames) {
+                g_FieldingLogic.throwWaitingInd = 1;
+            }
+            if (g_FieldingLogic.throwWaitingInd != 0) {
+                g_FieldingLogic.smash0_normalThrow1 = 1;
+            } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= bufferedThrowSmashMaxFrames &&
+                       !g_d_GameSettings.minigamesEnabled && g_FieldingLogic.locationThrownTo >= 0 &&
+                       g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
+                g_FieldingLogic.smash0_normalThrow1 = 0;
+                g_FieldingLogic.smashThrowInd = 1;
+            } else {
+                g_FieldingLogic.smash0_normalThrow1 = 1;
+            }
+            return;
+        }
+    }
+    if (g_FieldingLogic.always1_moveBallHolderWithStickInd == 0) {
+        if (controls->newButtonInput & INPUT_BUTTON_B) {
+            if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                g_FieldingLogic.ballHolderTargetBase = 1;
+            } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
+                g_FieldingLogic.ballHolderTargetBase = 0;
+            } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
+                g_FieldingLogic.ballHolderTargetBase = 3;
+            } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
+                g_FieldingLogic.ballHolderTargetBase = 2;
+            } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                g_FieldingLogic.ballHolderTargetBase = 1;
+            }
+        }
+    } else {
+        updateHumanFielderMovementAngle(fielderIndex);
+        moveFielder_CheckForAndSetJump(fielderIndex);
+    }
+}
+
 void fielderHasBall(void) {
     InputStruct* controls = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamFielding]];
     int fielderIndex = g_Ball.fielderWBallIndex;
@@ -1443,7 +1511,7 @@ void fielderHasBall(void) {
     if (g_FieldingLogic.playOverInd != 0) {
         return;
     }
-    if (g_Ball.deadBallReason != 0) {
+    if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         return;
     }
     if (g_FieldingLogic.always0_012b != 0) {
@@ -1470,71 +1538,8 @@ void fielderHasBall(void) {
             fielderIndex = g_Minigame.minigameRelatedIndex;
             controls = &g_Controls[g_Minigame.playerSlots.characterIndex[g_Minigame.activeFielderSlot]];
         }
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            if (!(controls->buttonInput & INPUT_BUTTON_A)) {
-                g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
-            }
-            if (g_FieldingLogic.smashThrow_framesDirectionHeld != 0) {
-                if (g_FieldingLogic.smashThrow_framesDirectionHeld < 0xfe) {
-                    g_FieldingLogic.smashThrow_framesDirectionHeld++;
-                } else {
-                    g_FieldingLogic.smashThrow_framesDirectionHeld = 0xff;
-                }
-            }
-            if ((controls->buttonInput & INPUT_BUTTON_A) &&
-                g_FieldingLogic.smashThrow_framesDirectionHeld <= specialFielderActionConstants.smashThrowHoldFrames) {
-                if (controls->newButtonInput & INPUT_BUTTON_A) {
-                    if (controls->buttonInput & INPUT_TRIGGER_L) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
-                    } else if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
-                    } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_HOME;
-                    } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_THIRD;
-                    } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_SECOND;
-                    } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
-                    } else {
-                        g_FieldingLogic.smashThrow_framesDirectionHeld = 1;
-                    }
-                } else if (g_FieldingLogic.smashThrow_framesDirectionHeld >= specialFielderActionConstants.smashThrowHoldFrames) {
-                    g_FieldingLogic.throwWaitingInd = 1;
-                }
-                if (g_FieldingLogic.throwWaitingInd != 0) {
-                    g_FieldingLogic.smash0_normalThrow1 = 1;
-                } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= bufferedThrowSmashMaxFrames &&
-                           !g_d_GameSettings.minigamesEnabled && g_FieldingLogic.locationThrownTo >= 0 &&
-                           g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
-                    g_FieldingLogic.smash0_normalThrow1 = 0;
-                    g_FieldingLogic.smashThrowInd = 1;
-                } else {
-                    g_FieldingLogic.smash0_normalThrow1 = 1;
-                }
-                goto afterInput;
-            }
-        }
-        if (g_FieldingLogic.always1_moveBallHolderWithStickInd == 0) {
-            if (controls->newButtonInput & INPUT_BUTTON_B) {
-                if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 1;
-                } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
-                    g_FieldingLogic.ballHolderTargetBase = 0;
-                } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 3;
-                } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
-                    g_FieldingLogic.ballHolderTargetBase = 2;
-                } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 1;
-                }
-            }
-        } else {
-            updateHumanFielderMovementAngle(fielderIndex);
-            moveFielder_CheckForAndSetJump(fielderIndex);
-        }
+        readBallHolderInput(fielderIndex, controls);
     }
-afterInput:
     if (g_FieldingLogic.throwWaitingInd != 0) {
         g_FieldingLogic.ballHolderTargetBase = -1;
         g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
@@ -1581,6 +1586,7 @@ afterInput:
 
 // .text:0x000A7040 size:0x674 mapped:0x806E60D4
 void fielder_tryStartTag(int fielderIndex) {
+    // Kept gotos: as an inline that returns a BOOL this is too large for the compiler to inline.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InMemRunnerType* runner;
     int base = -1;
@@ -2194,7 +2200,7 @@ void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
     runner = &g_Runners[runnerIdx];
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
     if (runnerIdx == 3 && runner->baseStandingOn == 3 && g_RunningLogic.runnersOnFieldMask == 0x1000 &&
-        g_Ball.ballZoneAwayFromHome >= 4 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
+        g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_DEEP && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_HOME].x,
                                                     base_MoundCoordinates[COVER_LOCATION_HOME].z);
         frames = fielder->throwWindupEstimate + frames;
@@ -2398,7 +2404,7 @@ void fielderAI_runOrThrowToBase(int base) {
         if (isPitcherCutoffPossible()) {
             g_FieldingLogic.ballHolderTargetBase = -1;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_MOUND_CUTOFF;
-        } else if (g_Ball.ballZoneAwayFromHome >= 3 && g_FieldingLogic.cutoffFielderIndex >= 0 &&
+        } else if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && g_FieldingLogic.cutoffFielderIndex >= 0 &&
                    g_FieldingLogic.cutoffFielderIndex != g_Ball.fielderWBallIndex) {
             g_FieldingLogic.ballHolderTargetBase = -1;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
@@ -2606,7 +2612,7 @@ BOOL isBallNearOrBeyondSecondBase(void) {
 
 // .text:0x000A3768 size:0x54 mapped:0x806E27FC
 BOOL isBallOnLeftSideOfInfield(void) {
-    if (g_Ball.ballAngleFromHome >= 0x380 && g_Ball.ballAngleFromHome < 0x640 && g_Ball.ballZoneAwayFromHome <= 1 &&
+    if (g_Ball.ballAngleFromHome >= 0x380 && g_Ball.ballAngleFromHome < 0x640 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT &&
         g_Ball.ballPosition.z > 35.0f + g_Ball.ballPosition.x) {
         return 1;
     }
@@ -2866,7 +2872,7 @@ BOOL fielderAITarget_runnerOnSecond(void) {
     BOOL inRange;
 
     if (pct > 0.2f && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] < 3 &&
-        g_Ball.ballZoneAwayFromHome <= 1 && pct <= 0.25f &&
+        g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && pct <= 0.25f &&
         !(pct >= 0.25f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) && (hexBaserunnerTracker & 1) != 0 &&
         g_Ball.ballAngleFromHome > 0x1C0 && g_Ball.ballAngleFromHome < 0x300 && pct <= 0.3f &&
         fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[0]] <= 3 &&
@@ -3131,7 +3137,7 @@ BOOL fielderAI_playOnRunnerPastThird(void) {
     int base;
     int i;
 
-    if (g_Ball.ballZoneAwayFromHome >= 3) {
+    if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID) {
         return 0;
     }
     base = originalBaseOfRunnerInThisBaseline[3];
@@ -3220,6 +3226,7 @@ int fielderAIGetFocusRunner(void) {
 
 // .text:0x000A009C size:0x1C68 mapped:0x806DF130
 void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
+    // Kept goto: it leaves two nested loops, and a flag adds a test.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     BOOL highSkillLowDesperation = FALSE;
     int focusRunner;
@@ -3227,7 +3234,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
 
     if (g_FieldingLogic.throwWaitingInd != 0) {
         if (g_RunningLogic.nOffensivePlayersOnField == 0) {
-            if (g_Ball.ballZoneAwayFromHome >= 2) {
+            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
                 g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
             } else {
                 return;
@@ -3242,7 +3249,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
 
         if (g_Ball.numberOfThrowsDuringPlay <= 1 && g_Ball.timeSinceBallPickedUp < limit &&
             g_Ball.numberOfThrowsDuringPlay <= 1 &&
-            (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_STEAL || fielderIndex != 1 || g_Ball.framesSinceHit >= 200)) {
+            (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_STEAL || fielderIndex != FIELDING_POSITION_CATCHER || g_Ball.framesSinceHit >= 200)) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;
@@ -3250,7 +3257,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
         if (g_FieldingLogic.bodyCheckResult != 0) {
             return;
         }
-        if (g_BallsStrikesOuts.outs >= 3 || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != 0) {
+        if (g_BallsStrikesOuts.outs >= 3 || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;
@@ -3282,7 +3289,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
     fielderAICheckTimeForLeadRunnerAt2B();
     focusRunner = fielderAIGetFocusRunner();
 
-    if ((g_Ball.ballZoneAwayFromHome == 4 || (g_Ball.ballZoneAwayFromHome == 3 && fielderIndex >= 6)) &&
+    if ((g_Ball.ballZoneAwayFromHome == BALL_ZONE_OF_DEEP || (g_Ball.ballZoneAwayFromHome == BALL_ZONE_OF_MID && fielderIndex >= FIELDING_POSITION_LEFT_FIELD)) &&
         g_FieldingLogic.cutoffFielderIndex >= 0 && g_FieldingLogic.cutoffFielderIndex != fielderIndex) {
         if (canThrowOutRunnerWhoNeedsToTagUp() == 0 && fielderAIOutfieldPlayAttemptInd() == 0) {
             if (!fielderAI_throwHomeOnRunnerNearThird()) {
@@ -3304,23 +3311,23 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                 }
                 if ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[0] <= 6) {
                     if (fielderDesperationLevel[0] >= 4) {
-                        int n = 1;
+                        int runnerIndex = 1;
                         InMemRunnerType* runner = &g_Runners[1];
                         s32* base = &originalBaseOfRunnerInThisBaseline[1];
 
                         do {
                             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD &&
                                 (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
-                                n == runner->currentBase &&
+                                runnerIndex == runner->currentBase &&
                                 fielder->distanceToBases[runner->nextBase] < 3.0f &&
                                 fielderDesperationLevel[*base] <= 3 && runner->distanceFromBall < 5.0f &&
                                 fielderAIMakePlay(*base) != 0) {
                                 goto checkOverrideReasons;
                             }
-                            n++;
+                            runnerIndex++;
                             runner++;
                             base++;
-                        } while (n <= 3);
+                        } while (runnerIndex <= 3);
                     }
                     if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[0] <= 0) {
                         highSkillLowDesperation = TRUE;
@@ -3367,8 +3374,8 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if (hexBaserunnerTracker == 0x101 && fielderAITarget_runnerOnSecond()) {
                 break;
             }
-            if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= 1) {
-                if (g_Ball.ballZoneWhenCaught <= 1) {
+            if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
+                if (g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT) {
                     if (fielderDesperationLevel[0] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
                         break;
                     }
@@ -3384,7 +3391,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerPastThird()) {
                 break;
             }
-            if (g_Ball.ballZoneAwayFromHome >= 2 && fielderAI_throwAheadOfRunners() != 0) {
+            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW && fielderAI_throwAheadOfRunners() != 0) {
                 break;
             }
             if (focusRunner >= 0) {
@@ -3414,7 +3421,7 @@ checkOverrideReasons:
         }
     }
     if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= 1 &&
-        (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.ballZoneWhenCaught <= 1 &&
+        (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
         g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[0] <= 2) {
         if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             (g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
@@ -3450,7 +3457,7 @@ checkOverrideReasons:
     if (fielder->animatingActionInd == 0) {
         if (g_FieldingLogic.ballHolderTargetBase >= 0) {
             if (g_Ball.numberOfThrowsDuringPlay == 1 && g_Ball.timeSinceBallPickedUp < 45 &&
-                g_FieldingLogic.fielderActionBeingProcessed != 0) {
+                g_FieldingLogic.fielderActionBeingProcessed != FIELDER_ACTION_NONE) {
                 g_FieldingLogic.ballHolderTargetBase = -1;
             } else {
                 fielderAIChaseRunner();

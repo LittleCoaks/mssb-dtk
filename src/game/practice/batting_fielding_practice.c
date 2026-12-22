@@ -32,7 +32,7 @@ PracticeStruct g_Practice;
 extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
-extern void releaseAnimObject(int arg0);
+extern void releaseAnimObject(int index);
 
 void fieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
@@ -284,7 +284,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             return;
         }
     } else if (g_Practice.fieldingPlayStatus != 2) {
-        if (g_Practice.practiceLevel == 0) {
+        if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
             if (g_Ball.numThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[1];
                 if (g_Practice.fieldingPlayStatus == 0) {
@@ -292,7 +292,7 @@ void fieldingPracticeCheckPlayEnd(void) {
                     g_Practice.goalProgress++;
                 }
             }
-        } else if (g_Practice.practiceLevel == 1) {
+        } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
             if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == 1) {
                 playEndFrame = fieldingPractice_frameThresholds[2];
                 if (g_Practice.fieldingPlayStatus == 0) {
@@ -308,7 +308,7 @@ void fieldingPracticeCheckPlayEnd(void) {
                     }
                 }
             }
-        } else if (g_Practice.practiceLevel == 2) {
+        } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_SPRINT) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[3];
                 if (g_Practice.fieldingPlayStatus == 0) {
@@ -320,11 +320,11 @@ void fieldingPracticeCheckPlayEnd(void) {
             } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[4]) {
                 g_Practice.fieldingPlayStatus = 2;
             }
-        } else if (g_Practice.practiceLevel == 3) {
+        } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_DIVE) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[5];
                 if (g_Practice.fieldingPlayStatus == 0) {
-                    if (g_FieldingLogic.fielderActionBeingProcessed == 2) {
+                    if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = 1;
@@ -398,22 +398,22 @@ void fieldingPractice_setHitVariables(void) {
     if (g_Practice.frames_sincePlayStart < fieldingPractice_frameThresholds[0]) {
         return;
     }
-    if (g_Practice.practiceLevel == 0) {
+    if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
         idx = RandomInt_Sim(10);
         g_Ball.Hit_HorizontalPower = hitVarsForFieldingPractice[idx][0];
         g_Ball.Hit_VerticalAngle = hitVarsForFieldingPractice[idx][1];
         g_Ball.Hit_HorizontalAngle = hitVarsForFieldingPractice[idx][2];
-    } else if (g_Practice.practiceLevel == 1) {
+    } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
         idx = RandomInt_Sim(10);
         g_Ball.Hit_HorizontalPower = hitVarsForFieldingPractice_level1[idx][0];
         g_Ball.Hit_VerticalAngle = hitVarsForFieldingPractice_level1[idx][1];
         g_Ball.Hit_HorizontalAngle = hitVarsForFieldingPractice_level1[idx][2];
-    } else if (g_Practice.practiceLevel == 2) {
+    } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_SPRINT) {
         idx = RandomInt_Sim(10);
         g_Ball.Hit_HorizontalPower = hitVarsForFieldingPractice_level2[idx][0];
         g_Ball.Hit_VerticalAngle = hitVarsForFieldingPractice_level2[idx][1];
         g_Ball.Hit_HorizontalAngle = hitVarsForFieldingPractice_level2[idx][2];
-    } else if (g_Practice.practiceLevel == 3) {
+    } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_DIVE) {
         idx = RandomInt_Sim(10);
         g_Ball.Hit_HorizontalPower = hitVarsForFieldingPractice_level3[idx][0];
         g_Ball.Hit_VerticalAngle = hitVarsForFieldingPractice_level3[idx][1];
@@ -608,7 +608,7 @@ void battingPracticePrepareNextPlay(void) {
 
 void battingPracticeBeginPlay(void) {
     practiceNewBatter();
-    if (g_Practice.practiceLevel == 4) {
+    if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
         g_Pitcher.windupCountdownUntilBallReleased = practicePitchDelayFrames[1];
     }
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;

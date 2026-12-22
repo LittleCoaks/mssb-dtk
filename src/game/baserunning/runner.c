@@ -38,7 +38,7 @@ extern struct {
 extern VecXZ baseCoordsForRunning[];
 extern VecXZ baseRoundingPathPoints[][13];
 extern u32 minigame_getCcsAIControlledInd(int port);
-extern void QueueTextToDisplay(int code, int arg1);
+extern void QueueTextToDisplay(int popupCode, int unused);
 
 // Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
@@ -614,8 +614,8 @@ void running_recordOut(int runnerIdx) {
         runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
         if (g_GameLogic.freeFieldingPracticeInd == FALSE) {
             g_BallsStrikesOuts.outs++;
-        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == 1) ||
-                   g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6) {
+        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) ||
+                   g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_FIELDING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
             g_BallsStrikesOuts.outs++;
         }
 
@@ -864,6 +864,7 @@ void running_beginFrame_checkForceOut(void) {
 
 // .text:0x00087E80 size:0x3A8 mapped:0x806C6F14
 void running_updateRunnerAngles(void) {
+    // Kept goto: the walking-angle code is shared by the normal game and Chain Chomp Sprint.
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -1470,9 +1471,9 @@ int runnerAI_gradeHitDropChance(void) {
         int nearFielder = -1;
 
         for (; i < 6; i++) {
-            u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+            u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-            if (code == 1 || code == 10 || code == 11) {
+            if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
                 if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
                     if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
@@ -1497,9 +1498,9 @@ int runnerAI_gradeHitDropChance(void) {
     }
 
     for (; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
@@ -1582,9 +1583,9 @@ int runnerAI_getFastestFielderToBall(int* outFielder) {
     int best = 9999;
 
     for (i = 0; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             int frame = 1;
             int time;
 
@@ -2727,6 +2728,7 @@ void running_calcFramesToClosestBases(int runnerIdx, s16* framesToPreviousBase, 
 
 // .text:0x00082670 size:0x910 mapped:0x806C1704
 void running_calcSpeedVariables(int runnerIdx) {
+    // Kept goto: a lead-off step skips the acceleration and the baseline update, which are separate blocks.
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     int turnaroundCode = runner->turnaroundCode;
 
@@ -3913,6 +3915,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
 
 // .text:0x0007F2D8 size:0x1BC mapped:0x806BE36C
 BOOL running_overrun1BIndicator(void) {
+    // Kept goto: setting the overrun fields where the test is moves the block in the object.
     InMemRunnerType* runner = &g_Runners[0];
 
     if (runner->actionCode == RUNNER_ACTION_NONE && runner->overrun1BDoneChecking == 0) {

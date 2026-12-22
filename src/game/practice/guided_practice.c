@@ -22,9 +22,9 @@ extern u8 sceneTransition[0x1C];
 extern u8 g_System[0x30];
 extern u8 menuFxVolumes[0x10];
 extern void releaseRunnerObjects(void);
-extern void QueueTextToDisplay(int code, int arg1);
-extern void releaseAnimObject(int arg0);
-extern void freeUIContainer(int arg0);
+extern void QueueTextToDisplay(int popupCode, int unused);
+extern void releaseAnimObject(int index);
+extern void freeUIContainer(int id);
 extern u8 g_MatchHudState[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];
@@ -647,7 +647,7 @@ void practice_updateCompletionMenu(void) {
             g_Practice.pauseMenuActive = 0;
             hugeAnimStruct._307D = 0;
             hugeAnimStruct._307E = 0;
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
             g_Practice.returnToPracticeMenuState = 1;
             g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
             g_Practice.totalFrames = 0;
@@ -697,7 +697,7 @@ void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
 
-    if (g_Practice.practiceLevel == 3) {
+    if (g_Practice.practiceLevel == PRACTICE_LEVEL_LAST_GUIDED) {
         menu = 1;
     }
 
@@ -840,9 +840,9 @@ void practice_updatePauseMenu(void) {
         hugeAnimStruct._307D = 0;
         hugeAnimStruct._307E = 0;
         if (pauseControl.state == 9) {
-            practiceMenu_setScreen(6);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
         } else {
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         }
         g_Practice.returnToPracticeMenuState = 1;
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
@@ -1095,7 +1095,7 @@ void practice_resetInstructionState(void) {
     g_Practice.cpu_inputDuration[1] = 0;
     g_Practice.frames_sincePracticeCompleted = 0;
     g_Practice.pitcherAIInd = FALSE;
-    g_Practice.batterAIInd = BATTING_HAND_RIGHT;
+    g_Practice.batterAIInd = FALSE;
     g_GameLogic.pitcherAIInd[0] = g_GameLogic.pitcherAIInd[1] = FALSE;
     g_GameLogic.batterAIInd[0] = g_GameLogic.batterAIInd[1] = FALSE;
     g_GameLogic.teamAIInd[0] = g_GameLogic.teamAIInd[1] = FALSE;
@@ -1146,6 +1146,7 @@ void practice_giveAndDemonstrateInstructions(void) {
 }
 
 int setUpPlayerTryingSkill(void) {
+    // Kept goto: a break in case 3 makes every other case set its own return value.
     u16 framesInTransition;
 
     if (g_Practice.transitioningIndicator == 0) {

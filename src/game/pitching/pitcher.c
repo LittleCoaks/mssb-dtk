@@ -79,7 +79,7 @@ extern int runnerStealing_TransitionToLiveViewIndicator(void);
 extern f32 pitchTypeStatMultipliers[13];
 extern s16 pitcherStaminaChangesAndPenalties[];
 extern VecXZ fieldingStartingCoords_regular[9];
-extern void QueueTextToDisplay(int code, int arg1);
+extern void QueueTextToDisplay(int popupCode, int unused);
 
 static u32 pad_05_00001728_bss;
 
@@ -424,7 +424,7 @@ void waitingForPitch(void) {
             return;
         }
     } else {
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
             practice_startPitchAfter90Frames();
             return;
         }
@@ -589,14 +589,14 @@ void pitchingWindUpFunction(void) {
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         playSoundEffect(0x1B5);
                     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-                               (g_Practice.practiceLevel == 5 ||
+                               (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                                 (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                         playSoundEffect(0x1B5);
                     }
                 } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                     playSoundEffect(0x1B4);
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-                           (g_Practice.practiceLevel == 5 ||
+                           (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                             (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                     playSoundEffect(0x1B4);
                 }
@@ -915,7 +915,7 @@ void pitchBeingReleased(void) {
     int character;
     VecXYZ ballCoords;
     if (g_Pitcher.starPitchInd != 0) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.practiceLevel == 7) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_FIELDING) {
             if (g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.regularStarCost) {
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding] -= starPowerCosts.regularStarCost;
@@ -951,7 +951,7 @@ void pitchBeingReleased(void) {
     }
     character = 0;
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER ||
-        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4)) {
+        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING)) {
         ballCoords.x = bOD_bB_pitchBallPos[0];
         ballCoords.y = bOD_bB_pitchBallPos[1];
         ballCoords.z = bOD_bB_pitchBallPos[2];
@@ -1490,7 +1490,7 @@ void bulletPitch_updateLoop(void) {
     f32 sinA;
     f32 cosA;
     f32 angle;
-    f32 k;
+    f32 loopRadius;
     g_Pitcher.bulletPitchFrameCounter++;
     if (g_Pitcher.bulletPitchFrameCounter >= g_Pitcher.bulletPitchLoopFrames) {
         g_Pitcher.bulletPitchStageCode = 2;
@@ -1499,9 +1499,9 @@ void bulletPitch_updateLoop(void) {
         angle *= 6.2831855f;
         angle += 3.1415927f;
         getComponentsFromRad(angle, &sinA, &cosA);
-        k = 0.01f * (f32)bulletBallConstants[g_Pitcher.starPitchType * 5 - 0x1F];
-        g_Pitcher.starPitchPositionAdjustment.y = sinA * k + k;
-        g_Pitcher.starPitchPositionAdjustment.z = cosA * k;
+        loopRadius = 0.01f * (f32)bulletBallConstants[g_Pitcher.starPitchType * 5 - 0x1F];
+        g_Pitcher.starPitchPositionAdjustment.y = sinA * loopRadius + loopRadius;
+        g_Pitcher.starPitchPositionAdjustment.z = cosA * loopRadius;
         g_Pitcher.starPitchPositionAdjustment.x = 0.0f;
         g_Pitcher.bulletPitchLoopAngleRadians = angle;
     }

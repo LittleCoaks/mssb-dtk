@@ -94,7 +94,7 @@ extern struct {
 extern ChargeAnimActor* getDrawingActorObject(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void setParticleGroupAlpha(u8 effectId, f32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 slot, void* node);
 extern void applyActorControl(void* arg);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);

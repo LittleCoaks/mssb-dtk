@@ -305,7 +305,7 @@ s16 bodyCheckStatus2Frames[1] = {
     30,
 };
 
-f32 jumpArray[2][4] = {
+f32 fielderJumpConsts[2][4] = {
     { 0.300000012f, 0.0199999996f, 0.75f, 6.0f },
     { 0.400000006f, 0.0199999996f, 0.75f, 12.0f },
 };
