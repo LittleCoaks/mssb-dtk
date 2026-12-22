@@ -2524,22 +2524,24 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_DIR:
-        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_DIR] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = ARAMTransfer(
-                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_DIR], 0, DISK_LOAD_DECOMPRESS, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_EVENT] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_EVENT] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_EVENT], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_EVENT] = NULL;
             currentDrawingItem->state = LOAD_OTHER;
         }
         break;
     case LOAD_WAIT_DIR:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_EVENT]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_OTHER:
+        /* MOTION_CATEGORY_OTHER (6) is one past CharacterModel.banks, which has 6 entries. The original
+         * writes banks[6] here, at +0x28, and gMotionCategoryBaseIds[6] is 0. Kept as it is. */
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
             hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_OTHER], 0, DISK_LOAD_DECOMPRESS, 0);
@@ -3699,7 +3701,7 @@ void charView_setupModel(void) {
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
     s0->speed = 0.5f;
-    s0->drawMode = 1;
+    s0->drawMode = DRAW_MODE_NORMAL;
     s0->charId = gCharViewScene.characters[0];
     s0->active = TRUE;
     s0->alpha = 0xFF;
@@ -5220,7 +5222,7 @@ void charView_attachHands(s32 idx, s32 kind, s32 flag) {
         switch (kind) {
         case MOTION_CATEGORY_BATTER:
         case MOTION_CATEGORY_RUNNER:
-        case MOTION_CATEGORY_DIR:
+        case MOTION_CATEGORY_EVENT:
         case MOTION_CATEGORY_OTHER:
             a = 1;
             b = 2;
@@ -5907,7 +5909,7 @@ void charView_extraHandTask(void) {
     switch (kind) {
     case MOTION_CATEGORY_BATTER:
     case MOTION_CATEGORY_RUNNER:
-    case MOTION_CATEGORY_DIR:
+    case MOTION_CATEGORY_EVENT:
     case MOTION_CATEGORY_OTHER:
         flag = 1;
         break;

@@ -29,6 +29,7 @@
 
 #define HUGE_ANIM_OBJECT_COUNT 13
 // Slots among those objects: 0 to 8 are the fielders, by FIELDING_POSITION.
+#define ACTOR_SLOT_PITCHER      0 // the pitcher is fielder slot 0: loadCharacterAnimation puts the pitching bank in objectPtrs[0]
 #define ACTOR_SLOT_BATTER       9 // the batter's slot; the fielders are below it
 #define HUGE_ANIM_FIELDER_COUNT 9 // slots 0 to 8, one per fielder
 #define ACTOR_SLOT_OFFENCE_FIRST ACTOR_SLOT_BATTER // the four batting-side slots, 9 to 12
@@ -41,6 +42,19 @@
 #define HUGE_ANIM_RUNNER_COUNT 4 // runner index 0 is the batter (slot ACTOR_SLOT_BATTER), 1 to 3 are the runners
 #define HUGE_ANIM_LOAD_SLOT_COUNT 3
 #define HUGE_ANIM_MODEL_SOURCE_COUNT 60
+
+/* hugeAnimStruct.loadState: where the load of one character is. CHAR_LOAD_DONE
+ * is never set in model.c; the tests against it are kept. Other files reset it to 0 (CHAR_LOAD_IDLE). */
+enum CHAR_LOAD_STATE {
+    CHAR_LOAD_IDLE,
+    CHAR_LOAD_MODEL_PENDING, // requestCharacterModel has queued the model task
+    CHAR_LOAD_MODEL_READY,   // the model task finished, or requestCharacterModel reused a loaded model (it
+                             // returns TRUE then); the next load call claims the slot
+    CHAR_LOAD_ANIM_BANK,
+    CHAR_LOAD_HAND_POSE,     // loadSlotEffect runs in this state and binds the hand pose effect
+    CHAR_LOAD_HAND_ITEMS,
+    CHAR_LOAD_DONE,
+};
 
 /* One of the three load requests at +0x2D3C: [0] secondary model, [1] batting
  * bank, [2] batter model. `index` is -1 when nothing is requested. */
@@ -125,7 +139,7 @@ typedef struct HugeAnimStruct {
         u8 flags[0x2D90 - 0x2D6A];
         struct {
             /*0x2D6A*/ s8 slotOwner[HUGE_ANIM_OBJECT_COUNT];
-            /*0x2D77*/ u8 loadState;
+            /*0x2D77*/ E(u8, CHAR_LOAD_STATE) loadState;
             /*0x2D78*/ u8 _2D78;
             /*0x2D79*/ u8 currentSlot;
             /*0x2D7A*/ u8 _2D7A[0x2D89 - 0x2D7A];

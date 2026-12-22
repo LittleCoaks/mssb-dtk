@@ -491,7 +491,10 @@ static inline s32 updateSpriteBlend(void) {
     return 0;
 }
 
-/* SpriteRenderState.alphaMode: the alpha test is either the normal GREATER test or off. */
+/* SpriteRenderState.alphaMode: the alpha test is either the normal GREATER test or off.
+ * SPRITE_ALPHA_TEST_ON (0): GDSetAlphaCompare(GX_GREATER, ...) and the render state's own z mode.
+ * SPRITE_ALPHA_TEST_OFF (2): GDSetAlphaCompare(GX_ALWAYS, ...) and Z_MODE_TEST_OFF. Any value but ON counts as off,
+ * so the value 2 is kept as it is. */
 enum {
     SPRITE_ALPHA_TEST_ON = 0,
     SPRITE_ALPHA_TEST_OFF = 2,

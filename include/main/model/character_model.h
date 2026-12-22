@@ -156,4 +156,12 @@ typedef struct ActorFadeTask {
     /* 0x1C */ E(s8, CHAR_ID) charId; // the task ends when obj has another character
 } ActorFadeTask;
 
+/* The mode argument of initMatchModelMemory: the roster of a match, or the practice set-up. */
+enum MODEL_MEMORY_MODE {
+    MODEL_MEMORY_MATCH = 0,    /* the roster of the match */
+    MODEL_MEMORY_PRACTICE = 2, /* practice: the batter and fielders of the practice set-up */
+};
+
+void initMatchModelMemory(int mode);
+
 #endif // !__MODEL_CHARACTER_MODEL_H_
