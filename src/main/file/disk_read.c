@@ -210,34 +210,32 @@ u32 ReadBits(u32 bits)
 
 /*================================================================================*/
 
-#define LS(type, off) (*(type*)((u8*)&g_DiskLoader + (off)))
-
 s32 setDiskReadTimeout(u8 enable, s32 count)
 {
     s32 prev;
 
     g_DiskLoader.timeoutOn = enable;
-    prev = LS(s32, 0x6D0);
+    prev = g_DiskLoader.timeoutReset;
     if (enable)
     {
-        LS(s32, 0x6D0) = count;
+        g_DiskLoader.timeoutReset = count;
     }
     return prev;
 }
 
 void aramWriteChunkCallback(u32 request)
 {
-    if (LS(s32, 0x6F0) == 0)
+    if (g_DiskLoader.remaining == 0)
     {
-        LS(u8, 0x714) = 3;
+        g_DiskLoader.loadStatus.flags[0] = 3;
     }
     else
     {
-        OSSignalSemaphore((OSSemaphore*)((u8*)&g_DiskLoader + 0x630));
+        OSSignalSemaphore(&g_DiskLoader.aramSem);
     }
 }
 
 void resumeDiskReadThread(u32 request)
 {
-    OSResumeThread(&g_DiskLoader.thread2);
+    OSResumeThread(&g_DiskLoader.chunkThread);
 }

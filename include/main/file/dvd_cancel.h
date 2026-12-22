@@ -15,7 +15,7 @@ typedef void (*DriveStatusHandler)(void);
  * separate objects. Only the fields in use are named. */
 typedef struct {
     /* 0x000 */ OSThread readThread;
-    /* 0x318 */ OSThread thread2;
+    /* 0x318 */ OSThread chunkThread;
     /* 0x630 */ OSSemaphore aramSem;
     /* 0x63C */ ARQRequest aramReq[4];
     /* 0x6BC */ u8* aramBufEnd;

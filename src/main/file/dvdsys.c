@@ -19,12 +19,9 @@ enum {
     DVD_BUFFER_SIZE = 0x20000
 };
 
-/* Raw LoadState field at a byte offset, for fields the header does not name yet. */
-#define LS(type, off) (*(type*)((u8*)&g_DiskLoader + (off)))
-
 static DVDFileInfo loaderFileInfo;
 static u8 readThreadStack[0x1000];
-static u8 thread2Stack[0x1000];
+static u8 chunkThreadStack[0x1000];
 
 // Common .bss owned by this TU (0x803C6CF8). It is the only common between
 // disk_read.c's and graphic.c's, and debug_font.c (the other unit there)
@@ -128,10 +125,10 @@ void manageFileReadingProcess(void) {
                     DVDCancel(&g_DiskLoader.fileInfo->cBlock);
                     OSCancelThread(&gDataDecompressorValues.t);
                     StartThreadForReadingFromDisk();
-                    OSCancelThread(&g_DiskLoader.thread2);
-                    OSCreateThread(&g_DiskLoader.thread2, diskChunkThread, NULL, thread2Stack + 0x1000,
+                    OSCancelThread(&g_DiskLoader.chunkThread);
+                    OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL, chunkThreadStack + 0x1000,
                                    0x1000, 8, OS_THREAD_ATTR_DETACH);
-                    OSResumeThread(&g_DiskLoader.thread2);
+                    OSResumeThread(&g_DiskLoader.chunkThread);
                     g_DiskLoader.loadStatus.flags[0] = DVD_READ_RETRY;
                     OSReport("\nDecode Error Retry : EntryNo%d %x Err:%d\n", g_DiskLoader.entryNum, g_DiskLoader.instr->diskLocation,
                              gDataDecompressorValues.error);
@@ -397,9 +394,9 @@ void initializeDVDSystem(void) {
     OSCreateThread(&g_DiskLoader.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
                    readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&g_DiskLoader.readThread);
-    OSCreateThread(&g_DiskLoader.thread2, diskChunkThread, NULL,
-                   thread2Stack + sizeof(thread2Stack), sizeof(thread2Stack), 8, OS_THREAD_ATTR_DETACH);
-    OSResumeThread(&g_DiskLoader.thread2);
+    OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL,
+                   chunkThreadStack + sizeof(chunkThreadStack), sizeof(chunkThreadStack), 8, OS_THREAD_ATTR_DETACH);
+    OSResumeThread(&g_DiskLoader.chunkThread);
     g_DiskLoader.timeoutOn = 0;
 }
 
@@ -411,19 +408,19 @@ void* diskChunkThread(void* param) {
         s32 chunk;
         u32 idx;
 
-        OSSuspendThread(&g_DiskLoader.thread2);
-        len = LS(s32, 0x6F4);
-        LS(s32, 0x6F0) = LS(s32, 0x6F0) - len;
-        dst = LS(u8*, 0x708);
-        LS(u8*, 0x708) = dst + len;
-        offset = LS(s32, 0x6EC) - LS(s32, 0x6F0);
+        OSSuspendThread(&g_DiskLoader.chunkThread);
+        len = g_DiskLoader.chunk;
+        g_DiskLoader.remaining = g_DiskLoader.remaining - len;
+        dst = g_DiskLoader.readPtr;
+        g_DiskLoader.readPtr = dst + len;
+        offset = g_DiskLoader.readSize - g_DiskLoader.remaining;
 
         switch (g_DiskLoader.loadType) {
         case 0:
         case 3:
             gDataDecompressorValues.segmentCount++;
-            if (LS(void*, 0x708) == gDataDecompressorValues.DataReadTop) {
-                LS(void*, 0x708) = LS(void*, 0x6F8);
+            if (g_DiskLoader.readPtr == gDataDecompressorValues.DataReadTop) {
+                g_DiskLoader.readPtr = g_DiskLoader.bufStart;
             }
             if (OSIsThreadSuspended(&gDataDecompressorValues.t) == TRUE) {
                 OSResumeThread(&gDataDecompressorValues.t);
@@ -431,18 +428,18 @@ void* diskChunkThread(void* param) {
             break;
         case 2:
             DCFlushRange(dst, (len + 0x1F) & ~0x1F);
-            idx = LS(u8, 0x6C8);
+            idx = g_DiskLoader.aramReqIndex;
             ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
-                           ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)dst, LS(u32, 0x6C0), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, aramWriteChunkCallback);
-            if (LS(void*, 0x708) == LS(void*, 0x6BC)) {
-                LS(void*, 0x708) = LS(void*, 0x6F8);
+                           ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)dst, g_DiskLoader.aramAddr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, aramWriteChunkCallback);
+            if (g_DiskLoader.readPtr == g_DiskLoader.aramBufEnd) {
+                g_DiskLoader.readPtr = g_DiskLoader.bufStart;
             }
-            LS(u8, 0x6C8) = (LS(u8, 0x6C8) + 1) % 4;
-            LS(u32, 0x6C0) = LS(u32, 0x6C0) + ((LS(u32, 0x6F4) + 0x1F) & ~0x1F);
+            g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % 4;
+            g_DiskLoader.aramAddr = g_DiskLoader.aramAddr + ((g_DiskLoader.chunk + 0x1F) & ~0x1F);
             break;
         }
 
-        if (LS(s32, 0x6F0) == 0) {
+        if (g_DiskLoader.remaining == 0) {
             if (g_DiskLoader.loadType == 1 || g_DiskLoader.loadType == 4) {
                 g_DiskLoader.loadStatus.word = 1;
             }
@@ -450,30 +447,30 @@ void* diskChunkThread(void* param) {
             continue;
         }
 
-        chunk = LS(s32, 0x6F0) >= 0x8000 ? 0x8000 : LS(s32, 0x6F0);
+        chunk = g_DiskLoader.remaining >= 0x8000 ? 0x8000 : g_DiskLoader.remaining;
 
         switch (g_DiskLoader.loadType) {
         case 0:
             OSWaitSemaphore(&gDataDecompressorValues.s[0]);
             /* fallthrough */
         case 1:
-            LS(s32, 0x6F4) = chunk;
-            DVDReadAsyncPrio(g_DiskLoader.fileInfo, LS(void*, 0x708), chunk, LS(s32, 0x6E4) + offset, diskReadCallback, 2);
+            g_DiskLoader.chunk = chunk;
+            DVDReadAsyncPrio(g_DiskLoader.fileInfo, g_DiskLoader.readPtr, chunk, g_DiskLoader.diskOffset + offset, diskReadCallback, 2);
             break;
         case 2:
-            OSWaitSemaphore((OSSemaphore*)((u8*)&g_DiskLoader + 0x630));
-            LS(s32, 0x6F4) = chunk;
-            DVDReadAsyncPrio(g_DiskLoader.fileInfo, LS(void*, 0x708), chunk, LS(s32, 0x6E4) + offset, diskReadCallback, 2);
+            OSWaitSemaphore(&g_DiskLoader.aramSem);
+            g_DiskLoader.chunk = chunk;
+            DVDReadAsyncPrio(g_DiskLoader.fileInfo, g_DiskLoader.readPtr, chunk, g_DiskLoader.diskOffset + offset, diskReadCallback, 2);
             break;
         case 3:
             OSWaitSemaphore(&gDataDecompressorValues.s[0]);
-            LS(s32, 0x6F4) = chunk;
-            DCInvalidateRange(LS(void*, 0x708), chunk);
-            idx = LS(u8, 0x6C8);
+            g_DiskLoader.chunk = chunk;
+            DCInvalidateRange(g_DiskLoader.readPtr, chunk);
+            idx = g_DiskLoader.aramReqIndex;
             ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
-                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, LS(u32, 0x6C0), LS(u32, 0x708), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, resumeDiskReadThread);
-            LS(u8, 0x6C8) = (LS(u8, 0x6C8) + 1) % 4;
-            LS(u32, 0x6C0) = LS(u32, 0x6C0) + ((LS(u32, 0x6F4) + 0x1F) & ~0x1F);
+                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, resumeDiskReadThread);
+            g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % 4;
+            g_DiskLoader.aramAddr = g_DiskLoader.aramAddr + ((g_DiskLoader.chunk + 0x1F) & ~0x1F);
             break;
         }
     }
@@ -481,10 +478,10 @@ void* diskChunkThread(void* param) {
 
 void diskReadCallback(s32 result, DVDFileInfo* fileInfo) {
     if (result == DVD_RESULT_CANCELED) {
-        LS(s32, 0x6F0) = 0;
-        LS(s32, 0x6F4) = 0;
+        g_DiskLoader.remaining = 0;
+        g_DiskLoader.chunk = 0;
     } else if (result != DVD_RESULT_FATAL_ERROR) {
-        OSResumeThread(&g_DiskLoader.thread2);
+        OSResumeThread(&g_DiskLoader.chunkThread);
     }
 }
 
