@@ -3438,14 +3438,14 @@ void charView_selectCharacter(void) {
         memset(&hugeAnimStruct, 0, 0x3154);
         gLoadHandPoses = 0;
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     }
 }
 
 // .text:0x00014928 size:0x44
 void charView_exit(void) {
     setMemoryStackLo((void *)g_System.heapLoAfterRel);
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
 }
 
 // .text:0x000148CC size:0x5C
@@ -5538,7 +5538,7 @@ void charView_loadSequenceMotion(void) {
                     memset(&gSequenceHandTracks[row][k], 0, sizeof(MorphTrackState));
                 }
             }
-            currentDrawingItem->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;

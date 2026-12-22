@@ -24,9 +24,7 @@
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
 
-/* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
-#define SCENE_STATE_END 1
-/* Game, minigame and practice versions of each stadium. */
+/* Three entries per stadium in the stadium file table: the game, minigame and practice versions. */
 #define STADIUM_VARIANT_COUNT 3
 /* The three colour lights of the viewer. */
 #define STADIUM_LIGHT_COUNT 3
@@ -915,7 +913,7 @@ void stadiumView_selectStadium(void) {
                     break;
                 case INPUT_BUTTON_START:
                     DOSetTevStageCallback(NULL);
-                    item->parent->state = SCENE_STATE_END;
+                    item->parent->state = SCENE_STATE_DONE;
                     break;
             }
             break;

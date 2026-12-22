@@ -212,7 +212,7 @@ void particleEdit_update(void) {
 // .text:0x00027E50 size:0x48
 void particleEdit_exit(void) {
     setMemoryStackLo((void *)g_System.heapLoAfterRel);
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 
@@ -281,7 +281,7 @@ void particleEdit_topMenu(void) {
         item->cursor = 0;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }

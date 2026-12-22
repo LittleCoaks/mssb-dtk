@@ -354,7 +354,7 @@ void viewer2D_texViewerControls(void) {
         removeGraphicsElementFromScene(gPageScene);
         unregisterTransientUIContainers();
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        item->parent->state = 1;
+        item->parent->state = SCENE_STATE_DONE;
         break;
     case INPUT_BUTTON_Y:
         lbl_1_data_FBC = TRUE;
@@ -650,7 +650,7 @@ void viewer2D_menu(void) {
         } else if (buttons & INPUT_BUTTON_B) {
             gViewer2D.screen = VIEWER_2D_SCREEN_SETUP;
             unregisterUIContainer(6);
-            item->parent->state = 1;
+            item->parent->state = SCENE_STATE_DONE;
         }
         break;
     }
@@ -683,7 +683,7 @@ void viewer2D_menuControls(void) {
     } else if (buttons & INPUT_BUTTON_B) {
         gViewer2D.screen = VIEWER_2D_SCREEN_SETUP;
         unregisterUIContainer(6);
-        item->parent->state = 1;
+        item->parent->state = SCENE_STATE_DONE;
     }
 }
 

@@ -45,8 +45,6 @@
 #include "debug/character_viewer.h"
 
 
-/* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
-#define SCENE_STATE_END 1
 #define TEST_MENU_ENTRY_COUNT 4
 /* The chain test has this many actor links; their table and the loops over it use the same count. */
 #define CHAIN_ACTOR_COUNT 20
@@ -675,7 +673,7 @@ void spriteView_selectFile(void) {
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = ropeTest_init;
@@ -874,7 +872,7 @@ void spriteView_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(item->sprite);
-        item->sprite->state = SCENE_STATE_END;
+        item->sprite->state = SCENE_STATE_DONE;
         currentDrawingItem->func = spriteView_selectFile;
         unregisterTransientUIContainers();
     }
@@ -1231,7 +1229,7 @@ void ropeTest_update(void) {
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
 
-            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
     }
@@ -1490,7 +1488,7 @@ void testMenu_select(void) {
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         item->func = gTestMenuEntries[item->cursor];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->parent->state = SCENE_STATE_END;
+        item->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }
@@ -2732,7 +2730,7 @@ void chainTest_loadTask(void) {
         if (item->state != 0) {
             chainTest_setupModel(item);
 
-            item->parent->state = 1;
+            item->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;
@@ -2946,7 +2944,7 @@ void texTest_update(void) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
-        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 
@@ -3927,7 +3925,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3938,7 +3936,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3960,7 +3958,7 @@ void tileAnim_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         return;
     }

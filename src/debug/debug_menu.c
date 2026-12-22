@@ -571,7 +571,7 @@ void debugMenu_startCharacterPreload(void) {
 
 // .text:0x00000568 size:0x24
 void debugMenu_waitCharacterPreload(void) {
-    if (currentDrawingItem->state == 1) {
+    if (currentDrawingItem->state == SCENE_STATE_DONE) {
         currentDrawingItem->func = debugMenu_update;
     }
 }
