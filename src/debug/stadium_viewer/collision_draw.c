@@ -55,6 +55,11 @@ DrawCallbackNode gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView
 #define FBITS(f) (*(u32 *)&(f))
 #define FLOAT_SIGN_MASK 0x80000000
 #define DL_BUFFER_SIZE 0x80000
+/* DlPrim.type: 0 is a triangle list, any other value is a strip. */
+#define DL_PRIM_TRIANGLES 0
+/* Per-box flags in collisionView_raycast: a box the ray misses is RAY_BOX_MISS. */
+#define RAY_BOX_CANDIDATE 0
+#define RAY_BOX_MISS 1
 
 static Vec gBoxCorners[8] ATTRIBUTE_ALIGN(32);
 
@@ -133,7 +138,7 @@ void collisionView_raycastPrims(PickState *st, DlPrim *prim) {
         }
         type = ((DlPrim *)v)->type;
         v = ((DlPrim *)v)->verts;
-        if (type == 0) {
+        if (type == DL_PRIM_TRIANGLES) {
             do {
                 f32 hitT;
                 BOOL in;
@@ -213,7 +218,7 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     f32 dist;
 
     box = gStadiumView.collision->boxes;
-    memset(flags, 1, gStadiumView.boxCount);
+    memset(flags, RAY_BOX_MISS, gStadiumView.boxCount);
     allOut = TRUE;
     flag = flags;
     i = gStadiumView.boxCount;
@@ -225,7 +230,7 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
         if (!(((FBITS(d[0].x) & FBITS(d[2].x)) | (FBITS(d[1].x) & FBITS(d[3].x))) & FLOAT_SIGN_MASK) &&
             !(((FBITS(d[0].y) & FBITS(d[2].y)) | (FBITS(d[1].y) & FBITS(d[3].y))) & FLOAT_SIGN_MASK) &&
             !(((FBITS(d[0].z) & FBITS(d[2].z)) | (FBITS(d[1].z) & FBITS(d[3].z))) & FLOAT_SIGN_MASK)) {
-            *flag = 0;
+            *flag = RAY_BOX_CANDIDATE;
             allOut = FALSE;
         }
         box++;
@@ -243,7 +248,7 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     st.dist = dist;
     st.hit = 0;
     do {
-        if (*flag++ == 0) {
+        if (*flag++ == RAY_BOX_CANDIDATE) {
             collisionView_raycastPrims(&st, *item);
         }
         item++;
@@ -293,7 +298,7 @@ void collisionView_drawPrims(DlPrim *prim) {
 
     do {
         n = p->count;
-        if (p->type == 0) {
+        if (p->type == DL_PRIM_TRIANGLES) {
             v2 = p->verts;
             i = n * 3;
             dlWriteU8(GX_TRIANGLES);
