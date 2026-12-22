@@ -73,7 +73,7 @@ BOOL challenge_applyResultAndCheckCleared(void) {
 
     if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MATCH) { // a match, not a minigame or toy field
         challenge_applyCaptainMatchResult();
-        if (menuWork->eventResult == 0) { // won
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 if (challenge_isBowserCampaignComplete() != 0) {
                     cleared = TRUE;

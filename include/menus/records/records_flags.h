@@ -3,7 +3,8 @@
 
 #include "mssbTypes.h"
 
-// Trophies, one per cup. recordsTrophyWon holds whether each was won.
+// Trophies on the Records trophy page. records_refreshTrophies fills one per Challenge difficulty
+// (UnlockFlags.challengeCleared[captain][difficulty]).
 #define RECORDS_TROPHY_COUNT 4
 
 extern u8 recordsTrophyWon[RECORDS_TROPHY_COUNT];
