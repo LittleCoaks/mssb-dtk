@@ -15,17 +15,18 @@
 #include "game/match_setup/pause_menu.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/star_sparks.h"
+#include "game/fielding/fielder_ai.h"
+#include "game/batting/batter_ai.h"
+#include "game/match_setup/roster_init.h"
+#include "game/match_setup/match_flow.h"
 
 extern f32 overrunBaseDistance;
 extern u8 bodyCheckProbabiliities[][5];
-extern void fieldingRelatedAnimations(void* anim, int state);
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 chemThresholds[4];
-extern int calculateChemistry(int teamBatting, int charIdA, int charIdB);
-extern int estimatedThrowFramesFromBallHolder(f32 x, f32 z);
 extern s16 runnerAIThrowFramesAdjust[];
 extern VecXZ base_MoundCoordinates[5];
-extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 extern VecXZ overrun1BPathPoints[];
 extern f32 roundingStrengthPerFrame;
 extern f32 dugoutRunSpeed;
@@ -35,12 +36,8 @@ extern struct {
 } dugoutCoordinates[7];
 extern VecXZ baseCoordsForRunning[];
 extern VecXZ baseRoundingPathPoints[][13];
-extern s16 perfectStealWindowFrames[4];
-extern void initializeInMemRunner(int rosterID, int runnerIdx);
 extern u32 minigame_getCcsAIControlledInd(int port);
 extern void QueueTextToDisplay(int code, int arg1);
-extern void endOfGameCheck(int arg);
-extern void processScoreChanges(int arg);
 
 // Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
 // between replay_state.c and m_sound.c, and mwld inflates the first common to

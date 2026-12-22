@@ -19,6 +19,10 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_battingFieldingPractice
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
+#include "game/math/game_math.h"
+#include "game/practice/practice_menu.h"
+#include "game/practice/player_control_transition.h"
+#include "game/match_setup/match_transitions.h"
 
 // Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
 // after pause_menu.c and the main reader there.
@@ -29,29 +33,8 @@ extern u8 highLevelSimulationFlag[4];
 extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
 extern s16 practiceFrameConsts[];
-extern int RandomInt_Sim(int max);
-extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
-extern void transitionToPlayerControl(void);
 
-extern void setTutorialState(int state);
-extern int setUpPlayerTryingSkill(void);
-extern void practiceStartGuidedMessage(int arg0, int arg1);
-extern void updatePracticeTransitionState(int state);
 extern void fn_80011BE4(int arg0);
-extern void practice_finishLoading(void);
-extern void practice_resetInstructionState(void);
-extern int loadRunnerActors(void);
-extern BOOL loadPitcherActor(void);
-extern int loadBatterActor(void);
-extern BOOL practice_loadCharacterVoices(void);
-extern void practice_updateCompletionMenu(void);
-extern int loadGuidedPractice(void);
-extern void practice_giveAndDemonstrateInstructions(void);
-extern int practice_checkForPause(void);
-extern void ballPhysics(void);
-extern void fielderMainFunction(void);
-extern void fieldingPracticeCheckPlayEnd(void);
-extern void practiceResetPauseMenuState(void);
 
 void fieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {

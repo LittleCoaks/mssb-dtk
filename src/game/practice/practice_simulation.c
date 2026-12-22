@@ -19,6 +19,18 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "game/practice/pitching_practice.h"
+#include "main/model/File_0x8001594c.h"
+#include "game/animation/defence_animation.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/fielding/fielder.h"
+#include "main/graphics/File_0x80052f98.h"
+#include "game/stadium/stadium_draw.h"
+#include "game/practice/baserunning_practice.h"
+#include "game/practice/free_fielding_practice.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/file/dvdsys.h"
+#include "game/match_setup/match_main.h"
 
 typedef struct PracticeProgressView {
     /* 0x0000 */ u8 _00[0xCF4E];
@@ -29,28 +41,11 @@ extern u8 lbl_803C6CF8[];
 extern u8 PracticeScreenFiles[];
 extern u8 lbl_80366158[];
 extern u8 animRelated[];
-extern void pitchingPracticeControl(void);
-extern BOOL practice_loadAllGraphics(int arg);
 extern u8 characterStaticIndexes[];
 extern u8 constantList[];
 extern u8 lineUpInfoStruct[2][9][4];
-extern void fn_3_6AEC0(void);
-extern void soundBank_unloadCharacter(int character);
-extern BOOL soundBank_loadTwoCharactersStep(int first, int second);
-extern void resetInMemFielders(void);
-extern void possiblyTransitionBlackScreen(void);
-extern void drawStadium(void);
 extern void fn_80011BE4(int character);
-extern void adjustBallSoundEffectBasedOnHeight(void);
-extern void practice_updatePauseMenu(void);
-extern void baseRunningPracticeControl(void);
-extern void freeFieldingPracticeControl(void);
-extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
 extern void relocateTextBank(void* arg);
-extern void setTextSkipPorts(int a, int b, int c, int d);
-extern BOOL soundBank_loadCharacterStep(int arg);
-extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
-extern void SetGameStatus(int status);
 
 #define ANIM_HALF(offset) (*(s16*)&animRelated[(offset)])
 #define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]

@@ -27,6 +27,13 @@
 #include "main/model/File_0x8001c920.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/pitching/pitcher_stamina.h"
+#include "game/match_setup/match_flow.h"
+#include "game/match_setup/match_main.h"
+#include "game/practice/free_fielding_practice.h"
+#include "game/replay/replay_state.h"
+#include "game/challenge/star_missions.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file
  * reads it through a signed-byte lvalue; a plain (s8) cast of the u8 field
@@ -55,12 +62,8 @@ extern BallBounceConstants ballBounceConstants[7];
 extern s16 lbl_3_data_5F7C[];
 extern u8 bulletBallConstants[];
 extern u8 hitByPitchHitboxes[];
-extern f32 lbl_3_data_4474[4];
-extern u32 AI_getPort(u8 idx);
-extern int aIPickoff(void);
 extern s16 pitchConstantsArray[][7];
 extern f32 curveControlFrames_CursedBallMult[2];
-extern void trackLastPitchInfo(void);
 extern f32 lbl_3_data_5EB0[2];
 extern f32 eggConstants[8];
 extern f32 bOD_bB_maxMovement[4];
@@ -69,17 +72,11 @@ extern f32 strikeZone[6];
 extern f32 pitchSpeedScaler[12];
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
-extern void transitionToLiveBallWithoutContact(int arg);
 extern s16 lbl_3_data_8080[];
 extern s16 lbl_3_common_bss_32220[8];
 extern int runnerStealing_TransitionToLiveViewIndicator(void);
-extern void SetGameStatus(int status);
-extern void practice_startPitchAfter90Frames(void);
-extern void lastPlayStats(void);
-extern void scoutFlag_checkMissionSuccess(void);
 extern f32 lbl_3_data_5F08[13];
 extern s16 lbl_3_data_5EDC[];
-extern int getAdjustedPitcherStamina(int team, int rosterID, int flag);
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int code, int arg1);
 
@@ -87,7 +84,6 @@ static u32 pad_05_00001728_bss;
 
 static const f32 maxPitchCharge = 1.0f;
 
-extern f32 lbl_3_data_5EB8[3];
 extern f32 lbl_3_data_5EC4[3];
 extern f32 lbl_3_data_5ED0[3];
 

@@ -21,11 +21,11 @@
 #include "game/practice/player_control_transition.h"
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
+#include "main/model/File_0x8001594c.h"
 
 extern u8 animRelated[0x124];
 extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
-extern BOOL practice_loadAllGraphics(int teamFielding);
 
 // .text:0x000B6F6C size:0x110
 void baserunningPracticePrepareNextPlay(void) {

@@ -13,6 +13,7 @@
 #include "game/pitching/pitcher_stamina.h"
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_transitions.h"
 
 extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
@@ -20,15 +21,6 @@ extern u8 baserunningPractice_activeRunners[16];
 extern void *practice_instructions_baserunningPtrs[4];
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
-extern void practice_updateCompletionMenu(void);
-extern int loadGuidedPractice(void);
-extern void practice_giveAndDemonstrateInstructions(void);
-extern void updatePracticeTransitionState(int state);
-extern int loadRunnerActors(void);
-extern BOOL practice_loadCharacterVoices(void);
-extern void practice_finishLoading(void);
-extern void setTutorialState(int state);
-extern void initializeSomethingDuringTransition2(void);
 
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {

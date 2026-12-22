@@ -11,19 +11,15 @@
 #include "game/fielding/fielder.h"
 #include "main/model/File_0x80014d4c.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/practice/practice_menu.h"
+#include "main/model/File_0x8001594c.h"
 
 extern u8 animRelated[0x124];
 extern u8 constantList[0x1C];
 extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
-extern void matchTransitionFunction2(void);
-extern void practice_finishLoading(void);
-extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
-extern BOOL practice_loadAllGraphics(int team);
-extern BOOL practice_loadCharacterVoices(void);
-extern void setTutorialState(int state);
-extern void updatePracticeTransitionState(int state);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {

@@ -29,12 +29,12 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/frontend/menu_header.h"
+#include "game/practice/guided_practice.h"
 
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
 extern u8 menuHeaderScreens[0x5D0];
 extern u8 constantList[0x1C];
-extern u8 guidedPracticeThresholds[][4];
 extern s16 practiceGoalHud_entries[4][4][4][2];
 extern s16 practiceGuidedMessage_textIds[16][2][3];
 extern UIRecordDescriptor practiceGoalHud_uiRecords[];
@@ -58,13 +58,6 @@ extern void fn_8004D0F0(void);
 extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
 extern void initMenuHeaderScene(void);
-extern void matchTransitionFunction2(void);
-extern void practice_finishLoading(void);
-extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
-extern BOOL practice_loadAllGraphics(int team);
-extern BOOL practice_loadCharacterVoices(void);
-extern void setTutorialState(int state);
-extern void updatePracticeTransitionState(int state);
 
 /* A drawing-script node created by one of the practice HUD scenes; its
  * records are graphicsRelatedArray[firstHandle + n]. Each scene's func keeps

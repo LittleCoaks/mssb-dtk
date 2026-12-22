@@ -17,6 +17,15 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "main/model/File_0x8001594c.h"
+#include "main/frontend/File_0x80050fe8.h"
+#include "main/frontend/File_0x80050138.h"
+#include "main/frontend/File_0x80050760.h"
+#include "game/minigame/minigame_framework.h"
+#include "main/sound/File_0x800628d4.h"
+#include "main/sound/File_0x80062a50.h"
+#include "game/match_setup/match_end.h"
+#include "main/frontend/File_0x8004cc18.h"
 
 extern u8 lbl_800EFBA4[];
 extern u8 lbl_8037169C[];
@@ -32,21 +41,12 @@ extern struct {
     u8 direction;
 } animRelated;
 extern u8 practiceMenu_baserunningPreviewChars[];
-extern BOOL practice_loadAllGraphics(int arg);
-extern void css_initValues(int a, int b, int c, int d, int e, int f);
-extern void cssLoadingRelated_1(int a, int b, int c, int d, int e, int f);
-extern int charGrid_moveCursor(int team, int buttons, int newButtons, int other, int extra);
 extern u8 charSelectStruct[];
-extern void minigameCharLoadQueueUpdate(void);
 extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
-extern void playPlayerSelectedSound(int charID);
 extern int getCursorCharacter(int team);
-extern void stopMenuMusic(void);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
 extern int endGame_memoryCardSaveStep(int arg0);
-extern int exitMenu_main(int buttons);
-extern void fn_8004CC18(void);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)

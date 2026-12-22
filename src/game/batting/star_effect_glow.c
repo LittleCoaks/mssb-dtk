@@ -10,6 +10,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "main/ui/File_0x80034e20.h"
+#include "menus/records/rep_0DE0.h"
 
 // An additive-blended glow quad drawn at the captain star-effect position
 // (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and
@@ -36,7 +37,6 @@ typedef struct {
 } StarGlowSize;
 
 void starEffectGlow_draw(StarGlowEntry* entry);
-extern u8 drawBufferIndex;
 
 extern void getParticleRotationMtx(Mtx);
 extern void addDrawCallback(s32, void*);

@@ -18,12 +18,13 @@
 #include "game/sound/m_sound.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/stadium_draw.h"
+#include "game/ball/ball_fielder_collision.h"
+#include "game/batting/star_swing_peach_daisy.h"
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
 extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
-extern void processBallFielderCollision(u8 fielderIndex);
 extern u8 animRelated[0x124];
 extern f32 lbl_3_data_610C[6];
 extern f32 lbl_3_data_6124[3];
@@ -44,7 +45,6 @@ extern VecXZ fieldingStartingCoords_regular[9];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 lbl_3_data_5CDC[11];
 extern f32 fielderHitboxesForGarlicKnockout[5];
-extern void makeSoundOfBallBouncing(void);
 typedef struct {
     f32 y1stBounceSpeedKept;
     f32 yOtherBouncesSpeedKept;
@@ -63,8 +63,6 @@ extern struct {
     f32 _04;
     f32 _08;
 } bOD_ballConsts;
-extern int daisyStarSwing_getReappearFrame(void);
-extern void daisyStarSwing_end(void);
 
 // .text:0x0001014C size:0x17C
 void ballPhysics(void) {

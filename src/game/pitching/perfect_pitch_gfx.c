@@ -17,6 +17,7 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "menus/records/rep_0DE0.h"
 
 // The perfect-pitch trail model: a stadium model whose root actor is driven
 // by ACTSetAnimation.
@@ -90,7 +91,6 @@ typedef struct _PerfectPitchSharedBlock {
 
 extern PerfectPitchSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;

@@ -13,18 +13,18 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "game/practice/practice_menu.h"
+#include "game/batting/star_hit_sprites.h"
+#include "main/effects/particle_effects.h"
+#include "game/practice/player_control_transition.h"
 
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
-extern void practiceMenu_setScreen(int arg0);
 extern void fn_80011A60(void);
 extern void QueueTextToDisplay(int code, int arg1);
-extern void stopAllEffects(void);
 extern void fn_80011BE4(int arg0);
 extern void fn_80035B50(int arg0);
-extern void minigamesSetSomePointers(void);
-extern void transitionToPlayerControl(void);
 extern u8 animRelated[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];

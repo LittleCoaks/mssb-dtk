@@ -4,12 +4,11 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/baserunning/play_result_tracking.h"
+#include "game/stats/run_scoring.h"
+#include "game/challenge/star_missions.h"
 
 extern s8 lineUpInfoStruct[2][9][4];
 extern s16 lbl_3_data_5EDC[];
-extern int getAdjustedPitcherStamina(int team, int rosterID, int amount);
-extern void runScored(void);
-extern void challenge_postPitchStarMissionTracking(void);
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
 void stats_requestReplay(void) {

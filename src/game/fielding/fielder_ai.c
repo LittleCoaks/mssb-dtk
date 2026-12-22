@@ -18,10 +18,13 @@
 #include "game/sound/m_sound.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/star_sparks.h"
+#include "game/match_setup/roster_init.h"
+#include "game/ball/ball_physics.h"
+#include "game/baserunning/play_result_tracking.h"
 
 extern u8 lbl_3_data_4710[2];
 extern f32 lbl_3_data_4760[3];
-extern void fieldingRelatedAnimations(void* anim, int state);
 extern u8 lbl_3_data_1C38[2];
 extern s16 lbl_3_data_1C40;
 extern u8 lbl_3_data_475C;
@@ -41,12 +44,7 @@ extern const u8 throwWindUpFrames[];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
 extern u8 lbl_3_data_4908[2];
-extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
 extern s16 chemThresholds[4];
-extern u8 getThrowSpeedBasedOnArmStrengthStat(u8 arm);
-extern void liveBallHitPhysics(int arg);
-extern void pickoff_infieldThrow_related(int fielderIndex);
-extern void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void);
 
 static s32 fielderDesperationLevel[42];
 static s32 framesRunnerIsOutOfReach[4];

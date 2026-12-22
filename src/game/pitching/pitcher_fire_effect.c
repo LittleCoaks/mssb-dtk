@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
 #include "HugeAnimStruct.h"
+#include "main/graphics/texture_header.h"
 
 // One 0x50-byte particle emitter slot.
 typedef struct _FireEmitterSlot {
@@ -209,7 +210,6 @@ extern void fn_8002F5F4(Vec* start, Vec* dir, FireEmitterHeader* header);
 extern void fn_80030D88(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
 extern void fn_80030470(Vec* start, Vec* dir, Vec* end, FireEmitterSlot* slot, int arg);
 extern void fn_8002955C(Vec* pos, int arg, void* emitter);
-extern void convertTextureHeader(void* tex);
 
 // .text:0x000CB6EC size:0x4C
 void pitcherFire_spawnBurst(f32 x, f32 y, f32 z) {

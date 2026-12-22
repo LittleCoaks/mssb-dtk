@@ -18,6 +18,11 @@
 #include "game/sound/m_sound.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "game/ball/ball_physics.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/star_dash.h"
+#include "game/match_setup/roster_init.h"
+#include "game/fielding/fielder_ai.h"
 
 void fielderControl_classifyControlStickDirection(void);
 
@@ -27,7 +32,6 @@ extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
 extern VecXZ presetFielderLocations[11];
 extern VecXZ extendedLocationCoordinates[6];
-extern void checkForBufferedThrow(void);
 extern VecXZ toyFieldFielderStartCoords[3];
 extern const u8 _0x18aArray[8];
 extern f32 fielderActionConstants[43];
@@ -49,18 +53,9 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 
-extern f32 ballDistCalculator(f32 x, f32 z);
-extern u32 minigame_getAIDrivenInputInd(s8 player);
-extern int sD_IsBlockedByThwomp(int fielderIndex);
-extern void foulBall(void);
-extern void setFielderValues(int characterID, int fielderIndex);
-extern void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex);
-extern void fielderKnockback(int fielderIndex);
-extern void minigame_transferPoints(int toTeam, int fromTeam);
 extern void QueueTextToDisplay(int code, int arg1);
 
 extern s16 chemThresholds[4];
-extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
 extern f32 lbl_3_data_48C4;
 extern s16 bobbleAngleRanges[2][12];
 extern f32 lbl_3_data_5CDC[11];
@@ -262,7 +257,6 @@ AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT] = {
     { -1, autoMovement28_minigameDashRelated3 },
 };
 
-extern void knockBallLoose(int fielderIndex, int flag);
 
 /* Per character, in cm; roster_init.c copies them (x0.01, size-scaled) into InMemFielder.hitbox[].
  * Names are Ghidra's HitboxConsts, kept where the hitbox[] slot they feed agrees. */
@@ -281,7 +275,6 @@ extern const FielderHitboxConstsEntry FielderHitboxConsts[55];
 
 extern void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, int arg5, f32 arg1, f32 arg2, f32 arg3);
 
-extern int futureFrameForClosestBall(f32 playerX, f32 playerZ, f32* outPos, int maxFrame, int step);
 extern s16 slidingCatchArray[6];
 extern f32 slidingCatchMultipliers[6];
 
@@ -289,9 +282,7 @@ extern s16 lbl_3_data_1C3C[2];
 
 extern const u8 throwWindUpFrames[];
 
-extern void checkForBufferedThrow(void);
 
-extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 
 extern f32 lbl_3_data_4B98;
 extern s16 initialSprintCharge_10[6];

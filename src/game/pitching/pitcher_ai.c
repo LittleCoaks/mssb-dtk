@@ -5,10 +5,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
+#include "game/batting/batter_ai.h"
 #include "header_rep_data.h"
 
 extern u8 aIMoundLocationProbabilities[4][6];
-extern f32 lbl_3_data_4474[4];
 extern u8 aiPitchWeakCurveProbabilities[4];
 extern u8 pitchAIDelayPitchStartProbabilities[4][4];
 extern f32 aIPitchCurveEndingXConstants[7];

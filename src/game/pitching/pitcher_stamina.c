@@ -21,7 +21,6 @@ extern struct {
 } pauseControl;
 
 extern s16 lbl_3_data_5EDC[];
-extern int getAdjustedPitcherStamina(int team, int rosterID, int flag);
 
 typedef struct {
     int rosterID;

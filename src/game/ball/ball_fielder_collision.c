@@ -18,6 +18,7 @@
 #include "stl/math.h"
 #include "stl/string.h"
 #include "HugeAnimStruct.h"
+#include "main/effects/dust.h"
 
 
 typedef struct _FielderAnimObject {
@@ -82,7 +83,6 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern void* lbl_803CBD0C;
 extern DustParticle* fn_80031F34(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678

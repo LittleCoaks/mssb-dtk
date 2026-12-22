@@ -7,7 +7,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 
-extern void starMissionsWholeGame(void);
 extern u8 lbl_80354768[];
 extern u8 abResultList[2][100];
 
