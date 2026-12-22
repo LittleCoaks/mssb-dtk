@@ -159,8 +159,8 @@ typedef enum _BUNT_STATUS {
     /* 0x3 */ BUNT_STATUS_STRIKE,
     /* 0x4 */ BUNT_STATUS_LATE,
     /* 0x5 */ BUNT_STATUS_RETREATING,
-    /* 0x6 */ BUNT_STATUS_6,
-    /* 0x7 */ BUNT_STATUS_7,
+    /* 0x6 */ BUNT_STATUS_UNUSED_6, // tested for, never set
+    /* 0x7 */ BUNT_STATUS_PULLED_BACK, // let go of the bunt early enough to take the pitch
 } BUNT_STATUS;
 
 // g_Batter.predictedHitOutcome: set at contact from the ball's projected landing spot.

@@ -482,7 +482,7 @@ void scoutFlag_checkMissionSuccess(void) {
     case SCOUT_MISSION_SQUEEZE_BUNT:
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0) {
             if (runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                if (g_Ball.maybeBuntInd != 0) {
+                if (g_Ball.buntInd != 0) {
                     flag = 1;
                 }
             }

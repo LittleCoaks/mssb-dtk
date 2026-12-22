@@ -524,7 +524,7 @@ void pP_UpdateThrownBall(int p) {
                 fielder->zMovementDir = dir.z;
                 fielder->currentVelocity = pP_ballPhysicsConsts[15];
                 g_Minigame.hudPulseInd[victim] = TRUE;
-                setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[victim], 2);
+                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[victim], 2);
                 if (g_Minigame._1CB1[victim] < 0xFFFE) {
                     g_Minigame._1CB1[victim]++;
                 } else {
@@ -1226,7 +1226,7 @@ void pP_UpdateProjectile(int idx) {
             fielder->zMovementDir = dir.z;
             fielder->currentVelocity = pP_ballPhysicsConsts[15];
             g_Minigame.hudPulseInd[i] = TRUE;
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[i], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[i], 2);
             if (g_Minigame._1CB1[i] < 0xFFFE) {
                 g_Minigame._1CB1[i]++;
             } else {

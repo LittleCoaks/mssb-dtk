@@ -1616,7 +1616,7 @@ void handleGameSound(void) {
                 playSoundEffect(0x1AF);
             } else if (g_Batter.charID == CHAR_ID_PETEY) {
                 playSoundEffect(0x1B0);
-            } else if (g_Batter.displayContactSprite != 0) {
+            } else if (g_Batter.deadCenterContactInd != 0) {
                 playSoundEffect(0x184);
                 playSoundEffect(0x185);
             } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {

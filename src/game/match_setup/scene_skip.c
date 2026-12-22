@@ -66,7 +66,7 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
 }
 
 // .text:0x0006C854 size:0xE4 mapped:0x806AB8E8
-void setCharacterAnimations(int player, int anim) {
+void rumblePlayer(int player, int strength) {
     int i;
     if (lbl_80366158[0x1F] != 0 && g_Stats.replayInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
@@ -81,6 +81,6 @@ void setCharacterAnimations(int player, int anim) {
         } else {
             player = g_GameLogic.teams[player];
         }
-        startRumble(player, lbl_3_data_60E4[anim * 2], lbl_3_data_60E4[anim * 2 + 1]);
+        startRumble(player, lbl_3_data_60E4[strength * 2], lbl_3_data_60E4[strength * 2 + 1]);
     }
 }

@@ -79,7 +79,7 @@ void runnerResultCd_bunt(void) {
     int i;
     InMemRunnerType* runner;
 
-    if (g_Ball.maybebuntOn2Strikes) {
+    if (g_Ball.foulBuntStrikeoutInd) {
         storedInningInfo.playResultCode = PLAY_RESULT_CODE_FOUL_BUNT_TWO_STRIKES;
         return;
     }
@@ -533,7 +533,7 @@ void postPlayTrackStats(void) {
     if (g_Stats.replayInd != 0) {
         return;
     }
-    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && !g_Ball.maybebuntOn2Strikes) {
+    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && !g_Ball.foulBuntStrikeoutInd) {
         return;
     }
 

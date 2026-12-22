@@ -1701,7 +1701,7 @@ void sD_UpdateStuns(void) {
                 sD_DropCoins(p);
                 callSfx(0x2E7);
                 playCharacterSound(fielder->CharID, 10);
-                setCharacterAnimations(g_Minigame.playerSlots.characterIndex[p], 2);
+                rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
             } else if (g_Minigame.starDashStunType[p] == 2) {
                 SD.stunFrames[p]++;
                 len = VEC_LENGTH_XZ(&g_Minigame.starDashCollisionPushDelta[p]);
@@ -1944,7 +1944,7 @@ void sD_FireBarBurnPlayers(void) {
                     g_Minigame.starDashStunType[p] = 3;
                     SD.stunFrames[p] = 0;
                     maybeCastleFireballBurn(g_Minigame.playerSlots.fielderIndex[p], 2);
-                    setCharacterAnimations(g_Minigame.playerSlots.characterIndex[p], 2);
+                    rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
                     break;
                 }
             }

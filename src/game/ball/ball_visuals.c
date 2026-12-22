@@ -192,7 +192,7 @@ void spawnContactWordSprite(void) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = 0;
-        } else if (g_Batter.displayContactSprite != 0) {
+        } else if (g_Batter.deadCenterContactInd != 0) {
             type = 3;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
             type = 2;

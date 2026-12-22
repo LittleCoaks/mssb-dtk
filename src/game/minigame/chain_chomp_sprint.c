@@ -488,7 +488,7 @@ void ccs_updateChompJump(void) {
         callSfx(0x2DF);
         ccs_startCameraShake(0);
         for (i = 0; i < 4; i++) {
-            setCharacterAnimations(i, 1);
+            rumblePlayer(i, 1);
         }
     } else if (g_Minigame.ccs.chompPos.y > 0.0f) {
         g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts.gravity;
@@ -620,7 +620,7 @@ hit:
     }
     g_Minigame.miniGameCurrentPoints[g_Minigame.ccs.chasedPlayer] /= 2;
     g_Minigame.ccs_biteHudPending[g_Minigame.ccs.chasedPlayer] = TRUE;
-    setCharacterAnimations(g_Minigame.ccs.chasedPlayer, 2);
+    rumblePlayer(g_Minigame.ccs.chasedPlayer, 2);
     if (--g_Minigame.ccs.targetCount == 0) {
         g_Minigame.ccs.chompState = 4;
         g_Minigame.ccs.chompStateTimer = 0;

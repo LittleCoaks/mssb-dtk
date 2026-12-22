@@ -89,7 +89,7 @@ typedef struct _InMemBatterType {
     /*0x08*/ VecXYZ batPosition; // with x offset
     artificial_padding(0x08, 0x24, VecXYZ);
     /*0x24*/ VecXYZ hitContactPos;
-    /*0x30*/ f32 rightNiceThreshold[4];
+    /*0x30*/ f32 contactTypeThresholds[4]; // contactQualityAbsolute bounds between the HIT_CONTACT_TYPEs, set at contact
     /*0x40*/ f32 contactQualityAbsolute;
     /*0x44*/ f32 contactQuality;
     /*0x48*/ f32 predictedPitchXWhenBallReachesBatter;
@@ -107,7 +107,7 @@ typedef struct _InMemBatterType {
     /*0x70*/ s16 frameFullyCharged;
     /*0x72*/ s16 frameChargeDownBegins;
     /*0x74*/ s16 chargeFrames;
-    /*0x76*/ s16 _76;
+    /*0x76*/ s16 _76; // set to 0 and never read
     /*0x78*/ u8 aiControlledInd;
     /*0x79*/ u8 aiLevel;
     /*0x7A*/ u8 easyBatting;
@@ -135,8 +135,8 @@ typedef struct _InMemBatterType {
     /*0x94*/ E(u8, PREDICTED_HIT_OUTCOME) predictedHitOutcome;
     /*0x95*/ u8 _95; // always0_cutHitPowerInHalf
     /*0x96*/ u8 _96;
-    /*0x97*/ u8 displayContactSprite; // displays nice/perfect on screen
-    /*0x98*/ u8 _98;
+    /*0x97*/ u8 deadCenterContactInd; // perfect contact inside the narrower ContactPerfectThresholds band; picks its own contact word and sound
+    /*0x98*/ u8 _98; // set to 0 and never read
     /*0x99*/ E(u8, DID_SWING_TYPE) missSwingOrBunt;
     /*0x9A*/ u8 noSwingAnimationInd;
     /*0x9B*/ u8 Stored_Frame_SwingContact_SinceMiss;
@@ -158,7 +158,7 @@ typedef struct _InMemBatterType {
     /*0xAB*/ u8 runnersOnBase;
     /*0xAC*/ E(s8, HIT_TYPE) hitType;
     /*0xAD*/ E(u8, BALL_HITTABLE) isBallInHittableZone;
-    /*0xAE*/ u8 swingMissThatWasHittable;
+    /*0xAE*/ u8 swungInHittableZoneInd; // the ball could be hit when the swing started, whether or not it was
     /*0xAF*/ E(u8, REGULAR_STAR_SWING) nonCaptainStarSwingActivated;
 } InMemBatterType; // size: 0xb0
 
@@ -298,11 +298,11 @@ typedef struct _InMemBallType {
     /*0x1BCC*/ u8 hitWallInd;
     /*0x1BCD*/ u8 homeRunClassification;
     /*0x1BCE*/ u8 lineDriveThroughPitcherInd;
-    /*0x1BCF*/ u8 maybeBuntInd;
+    /*0x1BCF*/ u8 buntInd;
     /*0x1BD0*/ u8 groundRuleDoubleInd; // unsure
     /*0x1BD1*/ E(u8, DEAD_BALL_REASON) deadBallReason;
     /*0x1BD2*/ u8 deadBallRBIsAddedInd;
-    /*0x1BD3*/ u8 maybebuntOn2Strikes;
+    /*0x1BD3*/ u8 foulBuntStrikeoutInd; // bunted foul for the third strike
     /*0x1BD4*/ u8 ballOnMoundInd;
     /*0x1BD5*/ u8 throwHasLastedEstimatedNOfFrames;
     /*0x1BD6*/ u8 framesOnGroundUntilPickedUp;
@@ -2458,7 +2458,7 @@ typedef struct _StoredInningInfo {
     /* 0x00 */ s16 abResultFinal;
     /* 0x02 */ s16 abResultTemporary;
     /* 0x04 */ s16 situation; // sac fly / area of the field the ball went to
-    /* 0x06 */ s16 _06[5];
+    /* 0x06 */ s16 abResultFinalHistory[5]; // [0] = previous batter
     /* 0x10 */ PlayCatchRecord catches[5];
     /* 0x1F */ s8 fielderWithBallIndex;
     /* 0x20 */ s16 runnersTargetedWhileBatterForceable;

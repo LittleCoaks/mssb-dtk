@@ -268,7 +268,7 @@ void batterAIControlled(void) {
     if (g_Batter.swingInd == 0 && g_Batter.buntStatus != BUNT_STATUS_STRIKE) {
         batterAIMoveBatter();
     }
-    if (g_Batter.swingInd == 0 && g_Batter.buntStatus != BUNT_STATUS_STRIKE && g_Batter.buntStatus != BUNT_STATUS_6) {
+    if (g_Batter.swingInd == 0 && g_Batter.buntStatus != BUNT_STATUS_STRIKE && g_Batter.buntStatus != BUNT_STATUS_UNUSED_6) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING) {
             if (batterAI_buntForPractice() != 0) {
                 bunt = 1;

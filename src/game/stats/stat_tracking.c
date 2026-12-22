@@ -756,7 +756,7 @@ void midPlay_trackStats(void) {
         }
     }
 
-    if (g_Ball.maybeBuntInd != 0) {
+    if (g_Ball.buntInd != 0) {
         runnerResultCd_bunt();
     } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < 3) {
         if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {

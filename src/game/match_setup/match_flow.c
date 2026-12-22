@@ -356,7 +356,7 @@ void exhibitionGameTransitionCalculations(void) {
         }
         break;
     case 7:
-        if (someAnimationIndFunction() != 0) {
+        if (loadBatterActor() != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 8;
         }
@@ -469,7 +469,7 @@ void matchTransitionPrepareNextAB(void) {
         highLevelSimulationFlag[2] = 0;
         g_GameLogic._125++;
     case 2:
-        if (someAnimationIndFunction() == 0) {
+        if (loadBatterActor() == 0) {
             break;
         }
         g_GameLogic.framesInGameStatus_copy = 0;
@@ -851,7 +851,7 @@ void checkIfPlayOver(void) {
         determineIfReplayShouldPlay();
         showReplay = 1;
         g_GameLogic.playOver = 1;
-        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_Ball.maybebuntOn2Strikes == 0) {
+        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
             g_GameLogic.playOver = 0;
             showReplay = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE &&
@@ -871,7 +871,7 @@ void checkIfPlayOver(void) {
         g_FieldingLogic.playOverInd = 1;
         g_FieldingLogic.framesSincePlayEnded = 1;
         if (g_GameLogic.IsStarChance == 1) {
-            if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL || g_Ball.maybebuntOn2Strikes != 0) {
+            if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL || g_Ball.foulBuntStrikeoutInd != 0) {
                 int team;
 
                 if (g_BallsStrikesOuts.outs > g_BallsStrikesOuts.storedOuts) {
@@ -964,7 +964,7 @@ void playOverTransitionStuff(void) {
             }
         }
         didTransition = 1;
-    } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_Ball.maybebuntOn2Strikes == 0) {
+    } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
         running_resetRunnersAfterFoulBall();
         SetGameStatus(GAME_STATUS_DEFAULT);
         didTransition = 1;

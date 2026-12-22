@@ -97,7 +97,7 @@ static inline int randomIntSim(int max) {
 }
 
 // .text:0x0009EA1C size:0xC8 mapped:0x806DDAB0
-BOOL fn_3_9EA1C(int team) {
+BOOL teamHasDesignatedHitter(int team) {
     int i;
 
     for (i = 1; i < 10; i++) {
@@ -244,10 +244,10 @@ void initializeInningTrackers(void) {
 void setDefaultPlayTrackingVariables1(void) {
     int i;
 
-    for (i = (int)ARRAY_COUNT(storedInningInfo._06) - 1; i > 0; i--) {
-        storedInningInfo._06[i] = storedInningInfo._06[i - 1];
+    for (i = (int)ARRAY_COUNT(storedInningInfo.abResultFinalHistory) - 1; i > 0; i--) {
+        storedInningInfo.abResultFinalHistory[i] = storedInningInfo.abResultFinalHistory[i - 1];
     }
-    storedInningInfo._06[0] = storedInningInfo.abResultFinal;
+    storedInningInfo.abResultFinalHistory[0] = storedInningInfo.abResultFinal;
     storedInningInfo.abResultTemporary = 0;
     storedInningInfo.abResultFinal = 0;
     storedInningInfo.situation = 0;
@@ -329,7 +329,7 @@ void setAtBatResult(void) {
                 }
                 storedInningInfo.fielderWithBallIndex = fielder;
             }
-            if (g_Ball.maybeBuntInd != 0) {
+            if (g_Ball.buntInd != 0) {
                 atBatBuntResult();
             } else if (!noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance()) {
                 if (fielderTracked) {
@@ -382,7 +382,7 @@ void setHomeRunAtBatResult(void) {
 
 // .text:0x0009D550 size:0x44 mapped:0x806DC5E4
 void setFoulAtBatResult(void) {
-    if (g_Ball.maybeBuntInd != 0 && g_BallsStrikesOuts.strikes >= 3) {
+    if (g_Ball.buntInd != 0 && g_BallsStrikesOuts.strikes >= 3) {
         storedInningInfo.abResultFinal = 0x27;
     } else {
         storedInningInfo.abResultFinal = 0x2C;

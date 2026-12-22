@@ -259,7 +259,7 @@ void bB_startTurn(void) {
         g_GameLogic._125++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
-        if (someAnimationIndFunction() != 0) {
+        if (loadBatterActor() != 0) {
             us80893314[1] = 1;
             g_GameLogic._125++;
         }
@@ -762,7 +762,7 @@ void bB_blowUpBarrelWhenReady(int barrelIndex) {
         barrel->barrelState = BB_BARREL_STATE_BLOWN_UP;
         barrel->animationCounter = 0;
         bB_propagateBlowUpInRow(barrelIndex);
-        setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
+        rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
     }
 }
 

@@ -1055,9 +1055,9 @@ void pitchBeingReleased(void) {
     if (g_Pitcher.AIInd == 0 && (g_Pitcher.ChargePitchType == 3 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0 ||
                                  g_Pitcher.starPitchType != 0)) {
         if (g_d_GameSettings.minigamesEnabled) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {
-            setCharacterAnimations(g_GameLogic.teamFielding, 2);
+            rumblePlayer(g_GameLogic.teamFielding, 2);
         }
     }
 }
@@ -1756,9 +1756,9 @@ void handleHitByPitch(void) {
     playSoundEffect(0x170);
     if (g_Batter.aiControlledInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 2);
         } else {
-            setCharacterAnimations(g_GameLogic.teamBatting, 2);
+            rumblePlayer(g_GameLogic.teamBatting, 2);
         }
     }
     postPitchStatUpdating(0);

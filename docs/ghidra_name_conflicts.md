@@ -58,8 +58,8 @@ are true same-offset disagreements rather than layout drift.
 | `InMemBallType` | 0x1B88 | `unused_always_neg1` | `unused_always_-1` |
 | `InMemBallType` | 0x1B94 | `throwingFielder` | `throwingFielder?MaybeCutoffRelated` |
 | `InMemBallType` | 0x1B9E | `Hit_HorizontalPower` | `Hit_HorizontalPower/bODBasePoints` |
-| `InMemBallType` | 0x1BCF | `maybeBuntInd` | `isBuntedBall` |
-| `InMemBallType` | 0x1BD3 | `maybebuntOn2Strikes` | `isFoulBuntWith2Strikes` |
+| `InMemBallType` | 0x1BCF | `buntInd` | `isBuntedBall` |
+| `InMemBallType` | 0x1BD3 | `foulBuntStrikeoutInd` | `isFoulBuntWith2Strikes` |
 
 ## Symbols (183: 130 functions, 53 data)
 
@@ -152,7 +152,6 @@ are true same-offset disagreements rather than layout drift.
 | `0x8064f1e0` | function | `ballPhysics` | `ballPhysicsMainFunction` |
 | `0x8064f98c` | function | `calculateBuntVerticalAngle_unused` | `(unused?)CalculateBallHorizontalAngle` |
 | `0x80652830` | function | `batterPreSwing_unused` | `unusedBatterPreSwing` |
-| `0x8065341c` | function | `someAnimationIndFunction` | `loadBatterActor` |
 | `0x80656b84` | function | `camera_matchLiveBall_regular_replay` | `camera_matchLiveBall_regular/replay` |
 | `0x80659ed8` | function | `camera_zoomInDuringFielderAction_slide_clamber_wallJump` | `camera_zoomInDuringFielderAction(slide/clamber/wallJump)` |
 | `0x80664cd4` | function | `mag_BirdoSlidingCatchSetCoordinates` | `mag/BirdoSlidingCatchSetCoordinates` |

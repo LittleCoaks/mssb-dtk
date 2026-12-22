@@ -18,7 +18,7 @@ extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
 extern s16 bB_launchAngles[2][3];
-extern s16 lbl_3_data_54F8[2][2];
+extern s16 hitTrajOverrideVertAngleRanges[2][2];
 extern trajZones bODTrajProbabilities[5];
 extern trajZones ToyFieldBattingVerticalAngleRanges[3][2][2][5];
 extern trajZones BattingVerticalAngleRangeProbabilities[3][2][2][5];
