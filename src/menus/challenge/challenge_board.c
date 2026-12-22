@@ -70,10 +70,6 @@ extern int countCharacterStarMissions(int charIdx);
 extern s32 playMenuSound(s32 arg0);
 extern s32 challenge_isCharRecruited(u8 arg0);
 
-void largeMenuTable_addEntries(void *arg0, int count);
-void smallMenuTable_addEntries(void *arg0, int count);
-s16 largeMenuTable_getRequestedState(void *arg0);
-s16 smallMenuTable_getRequestedState(void *arg0);
 
 UIRecordDescriptor challengeBoardUILayout[667] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
@@ -746,43 +742,43 @@ UIRecordDescriptor challengeBoardUILayout[667] = {
 };
 
 MenuEntryDef challengeBoardMenuEntries[659] = {
-    { (MenuEntryUpdate)fn_2_37430, 0, 0, 0, 0, 0, 0 },
-    { (MenuEntryUpdate)fn_2_372AC, 1, 0, 1, 1, 0, 0 },
-    { (MenuEntryUpdate)fn_2_3735C, 2, 0, 0, 2, 0, 0 },
-    { (MenuEntryUpdate)fn_2_370F8, 3, 0, 2, 3, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateWindow, 4, 0, 2, 4, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 5, 0, 5, 5, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 6, 0, 6, 6, 1, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 7, 0, 7, 7, 2, 0 },
-    { (MenuEntryUpdate)menuMessage_updateNextPageArrow, 8, 0, 3, 8, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateWindow, 9, 1, 8, 9, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 10, 1, 10, 10, 3, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 11, 1, 11, 11, 4, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccent, 12, 1, 12, 12, 5, 0 },
-    { (MenuEntryUpdate)menuMessage_updateNextPageArrow, 13, 1, 9, 13, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updatePortraitFrame, 14, 0, 4, 14, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updatePortrait, 15, 0, 4, 15, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updatePortraitFrame, 16, 1, 13, 16, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updatePortrait, 17, 1, 13, 17, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateChoiceCursor, 18, 0, 14, 19, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccentKind3, 19, 0, 7, 20, 0, 0 },
-    { (MenuEntryUpdate)menuMessage_updateAccentKind3, 20, 1, 12, 21, 0, 0 },
-    { (MenuEntryUpdate)challenge_updateNewStarsNotice, 21, 0, 54, 22, 0, 0 },
-    { (MenuEntryUpdate)challenge_updatePausePanel, 26, 0, 22, 27, 0, 0 },
-    { (MenuEntryUpdate)challengePauseMenu_updateElement190, 27, 0, 22, 28, 0, 0 },
-    { (MenuEntryUpdate)challengePauseMenu_updateOption, 28, 0, 22, 29, 0, 0 },
-    { (MenuEntryUpdate)challengePauseMenu_updateOption, 29, 1, 22, 30, 1, 0 },
-    { (MenuEntryUpdate)challengePauseMenu_updateOption, 30, 2, 22, 31, 25, 0 },
-    { (MenuEntryUpdate)challengePauseMenu_updateOption, 31, 3, 22, 32, 3, 0 },
-    { (MenuEntryUpdate)challengeSavePrompt_updateRoot, 32, 0, 23, 33, 0, 0 },
-    { (MenuEntryUpdate)challengeSavePrompt_updateBacking, 33, 0, 23, 34, 0, 0 },
-    { (MenuEntryUpdate)challengeSavePrompt_updateCursor, 34, 0, 23, 35, 0, 0 },
-    { (MenuEntryUpdate)challengeSavePrompt_updateText, 35, 0, 23, 36, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateRoot, 36, 0, 24, 37, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateElement196, 37, 0, 24, 38, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateText, 38, 0, 24, 39, 3, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateElement204, 39, 0, 24, 40, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateDifficultyIcon, 40, 0, 24, 41, 0, 0 },
+    { fn_2_37430, 0, 0, 0, 0, 0, 0 },
+    { fn_2_372AC, 1, 0, 1, 1, 0, 0 },
+    { fn_2_3735C, 2, 0, 0, 2, 0, 0 },
+    { fn_2_370F8, 3, 0, 2, 3, 0, 0 },
+    { menuMessage_updateWindow, 4, 0, 2, 4, 0, 0 },
+    { menuMessage_updateAccent, 5, 0, 5, 5, 0, 0 },
+    { menuMessage_updateAccent, 6, 0, 6, 6, 1, 0 },
+    { menuMessage_updateAccent, 7, 0, 7, 7, 2, 0 },
+    { menuMessage_updateNextPageArrow, 8, 0, 3, 8, 0, 0 },
+    { menuMessage_updateWindow, 9, 1, 8, 9, 0, 0 },
+    { menuMessage_updateAccent, 10, 1, 10, 10, 3, 0 },
+    { menuMessage_updateAccent, 11, 1, 11, 11, 4, 0 },
+    { menuMessage_updateAccent, 12, 1, 12, 12, 5, 0 },
+    { menuMessage_updateNextPageArrow, 13, 1, 9, 13, 0, 0 },
+    { menuMessage_updatePortraitFrame, 14, 0, 4, 14, 0, 0 },
+    { menuMessage_updatePortrait, 15, 0, 4, 15, 0, 0 },
+    { menuMessage_updatePortraitFrame, 16, 1, 13, 16, 0, 0 },
+    { menuMessage_updatePortrait, 17, 1, 13, 17, 0, 0 },
+    { menuMessage_updateChoiceCursor, 18, 0, 14, 19, 0, 0 },
+    { menuMessage_updateAccentKind3, 19, 0, 7, 20, 0, 0 },
+    { menuMessage_updateAccentKind3, 20, 1, 12, 21, 0, 0 },
+    { challenge_updateNewStarsNotice, 21, 0, 54, 22, 0, 0 },
+    { challenge_updatePausePanel, 26, 0, 22, 27, 0, 0 },
+    { challengePauseMenu_updateElement190, 27, 0, 22, 28, 0, 0 },
+    { challengePauseMenu_updateOption, 28, 0, 22, 29, 0, 0 },
+    { challengePauseMenu_updateOption, 29, 1, 22, 30, 1, 0 },
+    { challengePauseMenu_updateOption, 30, 2, 22, 31, 25, 0 },
+    { challengePauseMenu_updateOption, 31, 3, 22, 32, 3, 0 },
+    { challengeSavePrompt_updateRoot, 32, 0, 23, 33, 0, 0 },
+    { challengeSavePrompt_updateBacking, 33, 0, 23, 34, 0, 0 },
+    { challengeSavePrompt_updateCursor, 34, 0, 23, 35, 0, 0 },
+    { challengeSavePrompt_updateText, 35, 0, 23, 36, 0, 0 },
+    { difficultyUnlockPopup_updateRoot, 36, 0, 24, 37, 0, 0 },
+    { difficultyUnlockPopup_updateElement196, 37, 0, 24, 38, 0, 0 },
+    { difficultyUnlockPopup_updateText, 38, 0, 24, 39, 3, 0 },
+    { difficultyUnlockPopup_updateElement204, 39, 0, 24, 40, 0, 0 },
+    { difficultyUnlockPopup_updateDifficultyIcon, 40, 0, 24, 41, 0, 0 },
     { yesNoPrompt_updateRoot, 41, 0, 36, 42, 0, 0 },
     { yesNoPrompt_updateBacking, 42, 0, 36, 43, 0, 0 },
     { yesNoPrompt_updateCursor, 43, 0, 36, 44, 0, 0 },
@@ -1371,16 +1367,16 @@ MenuEntryDef challengeBoardMenuEntries[659] = {
     { itemUnlockPopup_updateText, 626, 0, 60, 627, 3, 0 },
     { itemUnlockPopup_updateElement204, 627, 0, 60, 628, 0, 0 },
     { itemUnlockPopup_updateCharacterIcon, 628, 0, 60, 629, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateRoot, 629, 0, 31, 630, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement32, 630, 0, 31, 631, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement40, 631, 0, 31, 632, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement36, 632, 0, 31, 633, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement36, 633, 1, 31, 634, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement37, 634, 0, 31, 635, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateElement38, 635, 0, 31, 636, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateLineIcon, 636, 0, 31, 639, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateLineIcon, 637, 1, 31, 638, 0, 0 },
-    { (MenuEntryUpdate)coinResult_updateLineIcon, 638, 2, 31, 637, 0, 0 },
+    { coinResult_updateRoot, 629, 0, 31, 630, 0, 0 },
+    { coinResult_updateElement32, 630, 0, 31, 631, 0, 0 },
+    { coinResult_updateElement40, 631, 0, 31, 632, 0, 0 },
+    { coinResult_updateElement36, 632, 0, 31, 633, 0, 0 },
+    { coinResult_updateElement36, 633, 1, 31, 634, 0, 0 },
+    { coinResult_updateElement37, 634, 0, 31, 635, 0, 0 },
+    { coinResult_updateElement38, 635, 0, 31, 636, 0, 0 },
+    { coinResult_updateLineIcon, 636, 0, 31, 639, 0, 0 },
+    { coinResult_updateLineIcon, 637, 1, 31, 638, 0, 0 },
+    { coinResult_updateLineIcon, 638, 2, 31, 637, 0, 0 },
     { coinResult_updateDigit, 639, 3, 32, 656, 0, 0 },
     { coinResult_updateDigit, 640, 2, 32, 655, 1, 0 },
     { coinResult_updateDigit, 641, 1, 32, 654, 2, 0 },
@@ -1399,7 +1395,7 @@ MenuEntryDef challengeBoardMenuEntries[659] = {
     { coinResult_updateDigit, 654, 0, 35, 641, 63, 0 },
     { challengeMessage_updateText1, 655, 0, 61, 657, 0, 0 },
     { challengeMessage_updateText2, 656, 0, 62, 658, 5, 0 },
-    { (MenuEntryUpdate)menuMessage_updateChoiceText, 657, 0, 63, 660, 0, 0 },
+    { menuMessage_updateChoiceText, 657, 0, 63, 660, 0, 0 },
     { challengeHud_updateIdlePrompt, 658, 0, 64, 661, 0, 0 },
     { yesNoPrompt_updateRoot, 659, 0, 37, 662, 0, 0 },
     { yesNoPrompt_updateBacking, 660, 0, 37, 663, 0, 0 },
@@ -1762,11 +1758,11 @@ MenuEntryDef challengeEndingMenuEntries[314] = {
     { newSuperstarPopup_updateText, 16, 0, 4, 17, 3, 0 },
     { newSuperstarPopup_updateElement204, 17, 0, 4, 18, 0, 0 },
     { newSuperstarPopup_updateCharacterIcon, 18, 0, 4, 19, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateRoot, 19, 0, 5, 20, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateElement196, 20, 0, 5, 21, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateText, 21, 0, 5, 22, 3, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateElement204, 22, 0, 5, 23, 0, 0 },
-    { (MenuEntryUpdate)difficultyUnlockPopup_updateDifficultyIcon, 23, 0, 5, 24, 0, 0 },
+    { difficultyUnlockPopup_updateRoot, 19, 0, 5, 20, 0, 0 },
+    { difficultyUnlockPopup_updateElement196, 20, 0, 5, 21, 0, 0 },
+    { difficultyUnlockPopup_updateText, 21, 0, 5, 22, 3, 0 },
+    { difficultyUnlockPopup_updateElement204, 22, 0, 5, 23, 0, 0 },
+    { difficultyUnlockPopup_updateDifficultyIcon, 23, 0, 5, 24, 0, 0 },
     { teamPicture_updateElement6, 24, 0, 6, 25, 0, 0 },
     { teamPicture_updateElement5, 25, 0, 6, 26, 0, 0 },
     { teamPicture_updateGroupRoot, 26, 0, 6, 27, 0, 0 },
@@ -2140,14 +2136,8 @@ extern void challenge_resetRecruits(void);
 extern void challenge_showSecretMapMissions(void);
 extern void challenge_showMissionsByStarCount(void);
 
-void smallMenuTable_updateEntries(void *arg0);
-void smallMenuTable_clearFlags(void);
-void smallMenuTable_hideEntries(void *arg0);
 
 void addSceneElements(void *arg0, void *arg1);
-void largeMenuTable_updateEntries(void *arg0);
-void largeMenuTable_clearFlags(void);
-void largeMenuTable_hideEntries(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
 void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
@@ -2243,11 +2233,11 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
         entry->state = result;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         switch (which) {
@@ -2340,90 +2330,84 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
             }
             }
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00033720 size:0x1B4 mapped:0x806727B4
 void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00033614 size:0x10C mapped:0x806726A8
 void yesNoPrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
@@ -2436,11 +2420,11 @@ void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         if (menuWork->yesNoAnswer == 0) {
             ENTRY_RECORD(scene, entry)->frame = 0;
@@ -2449,26 +2433,26 @@ void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->frame = 15 << 16;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if (menuWork->yesNoAnswer == 0) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
                 ENTRY_RECORD(scene, entry)->frame = 5 << 16;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-                entry->state = MENU_ENTRY_SHOWN;
+                entry->state = ENTRY_STATE_SHOWN;
                 break;
             }
         } else {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 0xA) {
                 ENTRY_RECORD(scene, entry)->frame = 10 << 16;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-                entry->state = MENU_ENTRY_SHOWN;
+                entry->state = ENTRY_STATE_SHOWN;
                 break;
             }
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         if (menuWork->yesNoAnswer == 0) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
                 ENTRY_RECORD(scene, entry)->frame = 5 << 16;
@@ -2485,30 +2469,30 @@ void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         if (menuWork->yesNoAnswer == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         } else {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         }
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (menuWork->yesNoAnswer == 0) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-                entry->state = MENU_ENTRY_HIDDEN;
+                entry->state = ENTRY_STATE_HIDDEN;
                 break;
             }
         } else {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-                entry->state = MENU_ENTRY_HIDDEN;
+                entry->state = ENTRY_STATE_HIDDEN;
                 break;
             }
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -2516,21 +2500,18 @@ void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032F08 size:0x2C0 mapped:0x80671F9C
 void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xFF;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, 0x2E0, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         switch (menuWork->yesNoStyle) {
         case 0:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E0);
@@ -2562,17 +2543,17 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -2584,102 +2565,93 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032D54 size:0x1B4 mapped:0x80671DE8
 void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00032C64 size:0xF0 mapped:0x80671CF8
 void bowserUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00032A78 size:0x1EC mapped:0x80671B0C
 void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x30a, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x30a);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -2691,102 +2663,93 @@ void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000328C4 size:0x1B4 mapped:0x80671958
 void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000327D4 size:0xF0 mapped:0x80671868
 void bowserCastleUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x000325E8 size:0x1EC mapped:0x8067167C
 void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x30b, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x30b);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -2798,108 +2761,99 @@ void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00032434 size:0x1B4 mapped:0x806714C8
 void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000322E4 size:0x150 mapped:0x80671378
 void characterUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000320D8 size:0x20C mapped:0x8067116C
 void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xFF;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -2911,184 +2865,169 @@ void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00031F50 size:0x188 mapped:0x80670FE4
 void characterUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031D94 size:0x1BC mapped:0x80670E28
 void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031BE0 size:0x1B4 mapped:0x80670C74
 void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031A90 size:0x150 mapped:0x80670B24
 void newSuperstarPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031880 size:0x210 mapped:0x80670914
 void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x316, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newSuperstarSelected;
         s8 charID = menuWork->newSuperstars[row];
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, charID + 0x316);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -3100,229 +3039,211 @@ void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000316F8 size:0x188 mapped:0x8067078C
 void newSuperstarPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031538 size:0x1C0 mapped:0x806705CC
 void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 0x83, menuWork->newSuperstars[menuWork->newSuperstarSelected]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031384 size:0x1B4 mapped:0x80670418
 void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031250 size:0x134 mapped:0x806702E4
 void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xe;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0003109C size:0x1B4 mapped:0x80670130
 void challengeShop_updateElement89(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00030EF8 size:0x1A4 mapped:0x8066FF8C
 void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 8:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 0x11:
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -3330,22 +3251,19 @@ void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00030D80 size:0x178 mapped:0x8066FE14
 void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 0x11: {
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_REFRESH: {
         s16 idx = menuWork->shopSelected;
         s8 flag = menuWork->shopSlots[entry->row + idx];
         int frame = 0x14;
@@ -3354,14 +3272,14 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         }
         ENTRY_RECORD(scene, entry)->frame = frame << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -3371,59 +3289,53 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
 
 // .text:0x00030C4C size:0x134 mapped:0x8066FCE0
 void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xe;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00030894 size:0x3B8 mapped:0x8066F928
 void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 idx = menuWork->shopScroll;
         s16 row = entry->row;
         if (challengeState->itemOwned[row + idx] == 1) {
@@ -3439,11 +3351,11 @@ void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 8:
-    case 0x11: {
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH: {
         s16 idx = menuWork->shopScroll;
         s16 row = entry->row;
         if (challengeState->itemOwned[row + idx] == 1) {
@@ -3459,15 +3371,15 @@ void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -3484,76 +3396,73 @@ void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         index = entry->row + menuWork->shopScroll;
         load_Icon(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
-    case 0x11:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH:
         index = entry->row + menuWork->shopScroll;
         load_Icon(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 14;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0003039C size:0x33C mapped:0x8066F430
 void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 value = challengeShopItemPrices[entry->row + menuWork->shopScroll][challengeState->difficulty];
         load_Icon(scene, entry->handle, 1, 0x66, value / 100 % 10);
         load_Icon(scene, entry->handle, 2, 0x66, value / 10 % 10);
         load_Icon(scene, entry->handle, 3, 0x66, value % 10);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 8:
-    case 0x11: {
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH: {
         s16 value = challengeShopItemPrices[entry->row + menuWork->shopScroll][challengeState->difficulty];
         load_Icon(scene, entry->handle, 1, 0x66, value / 100 % 10);
         load_Icon(scene, entry->handle, 2, 0x66, value / 10 % 10);
         load_Icon(scene, entry->handle, 3, 0x66, value % 10);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -3563,21 +3472,18 @@ void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000300BC size:0x2E0 mapped:0x8066F150
 void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->shopCursorRow == entry->row) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -3585,9 +3491,9 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x11: {
+    case ENTRY_STATE_REFRESH: {
         UIRecord *obj;
         if (menuWork->shopCursorRow == entry->row) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -3612,12 +3518,12 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -3627,21 +3533,18 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FE50 size:0x26C mapped:0x8066EEE4
 void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->shopCursorRow == entry->row) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3649,9 +3552,9 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->shopCursorRow == entry->row) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3660,13 +3563,13 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -3676,152 +3579,140 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002FD00 size:0x150 mapped:0x8066ED94
 void challengeShop_updateElement99(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0xe;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002FBCC size:0x134 mapped:0x8066EC60
 void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x19;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002FA7C size:0x150 mapped:0x8066EB10
 void challengeHud_updateElement15(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x19;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002F8A4 size:0x1D8 mapped:0x8066E938
 void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 6, challengeState->difficulty);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -3829,41 +3720,38 @@ void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002F710 size:0x194 mapped:0x8066E7A4
 void challengeHud_updateLineupPanel(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x11:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -3877,15 +3765,15 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
         entry->state = result;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         E(s16, CHAR_ID) nonCaptains[PLAYERS_PER_TEAM];
         s32 count = 0;
         ChallengeState *challenge = challengeState;
@@ -3901,19 +3789,19 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->frame = (u32)nonCaptains[entry->row] << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x19;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -3921,25 +3809,22 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
 // .text:0x0002EFCC size:0x578 mapped:0x8066E060
 void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     int digit;
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 19:
     case 22:
-    case 31:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_PAGE_LEFT_OUT:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -3947,55 +3832,55 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->coins;
         SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
         load_Icon(scene, entry->handle, 1, 0xD, digit);
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x15) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             load_Icon(scene, entry->handle, 1, 0xD, digit);
             entry->state = 0x12;
         } else {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case 0x12:
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x14:
+    case ENTRY_STATE_DECREASE:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             load_Icon(scene, entry->handle, 1, 0xD, digit);
             entry->state = 0x15;
         } else {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case 0x15:
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x1E:
-    case 0x21:
+    case ENTRY_STATE_PAGE_LEFT:
+    case ENTRY_STATE_PAGE_RIGHT:
         SET_DIGIT(digit, challengeState->coins, entry->row);
         load_Icon(scene, entry->handle, 1, 0xD, digit);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -4003,61 +3888,58 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002EBE4 size:0x3E8 mapped:0x8066DC78
 void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
     case 10:
     case 23:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s8 icon = challengeState->currentShopItem;
         if (icon == -1) {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
             break;
         }
         load_Icon(scene, entry->handle, 4, 0x64, icon);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case MENU_ENTRY_SHOWING: {
+    case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0xA) {
             obj->frame = 0xA0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 8:
+    case ENTRY_STATE_RELOAD:
         load_Icon(scene, entry->handle, 4, 0x64, challengeState->currentShopItem);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0xB0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 9;
+        entry->state = ENTRY_STATE_RELOADING;
         break;
-    case 9: {
+    case ENTRY_STATE_RELOADING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x15) {
             obj->frame = 0xA0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 0x14:
+    case ENTRY_STATE_DECREASE:
         ENTRY_RECORD(scene, entry)->frame = 0x160000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = 0x15;
@@ -4074,21 +3956,21 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
     }
     case 0x16:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -4096,62 +3978,59 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E7D0 size:0x414 mapped:0x8066D864
 void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
     case 10:
     case 23:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         if (challengeState->currentShopItem == -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_SHOWING;
+            entry->state = ENTRY_STATE_SHOWING;
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWING: {
+    case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0xE) {
             obj->frame = 0xE0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 8:
+    case ENTRY_STATE_RELOAD:
         if (challengeState->previousShopItem == -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0xF0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 9;
+            entry->state = ENTRY_STATE_RELOADING;
         } else {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 9: {
+    case ENTRY_STATE_RELOADING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x19) {
             obj->frame = 0x190000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 0x14:
+    case ENTRY_STATE_DECREASE:
         entry->timer = 0x1E;
         entry->state = 0x15;
         break;
@@ -4169,23 +4048,23 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         if ((obj->frame >> 16) >= 0xE) {
             obj->frame = 0xE0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -4193,23 +4072,20 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E5C8 size:0x208 mapped:0x8066D65C
 void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xC8) {
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(48) = 1;
@@ -4221,42 +4097,39 @@ void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
         if ((obj->frame >> 16) >= 0x104) {
             obj->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002E44C size:0x17C mapped:0x8066D4E0
 void fn_2_2E44C(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->pos.x = 320.0f;
         ENTRY_RECORD(scene, entry)->pos.y = 0.0f;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -4264,160 +4137,145 @@ void fn_2_2E44C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002E298 size:0x1B4 mapped:0x8066D32C
 void challengeHud_updateElement18(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002E17C size:0x11C mapped:0x8066D210
 void fn_2_2E17C(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DFC8 size:0x1B4 mapped:0x8066D05C
 void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DE78 size:0x150 mapped:0x8066CF0C
 void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DCA8 size:0x1D0 mapped:0x8066CD3C
 void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 0x43, entry->index);
         if (challenge_isCharRecruited(recordsCharacterToCharID[entry->index]) == 1) {
             ENTRY_RECORD(scene, entry)->frame = 0;
@@ -4425,38 +4283,35 @@ void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->frame = 0x10000;
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DAA8 size:0x200 mapped:0x8066CB3C
 void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
@@ -4469,39 +4324,36 @@ void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D8C4 size:0x1E4 mapped:0x8066C958
 void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
@@ -4513,39 +4365,36 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D640 size:0x284 mapped:0x8066C6D4
 void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4553,9 +4402,9 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4564,11 +4413,11 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -4578,108 +4427,102 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002D508 size:0x138 mapped:0x8066C59C
 void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D0D4 size:0x434 mapped:0x8066C168
 void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDING:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDING:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x1E:
+    case ENTRY_STATE_PAGE_LEFT:
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = 0x1F;
+        entry->state = ENTRY_STATE_PAGE_LEFT_OUT;
         break;
-    case 0x1F:
+    case ENTRY_STATE_PAGE_LEFT_OUT:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
             load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
             ENTRY_RECORD(scene, entry)->frame = 0xA0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-            entry->state = 0x20;
+            entry->state = ENTRY_STATE_PAGE_LEFT_IN;
         }
         break;
-    case 0x20: {
+    case ENTRY_STATE_PAGE_LEFT_IN: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) <= 5) {
             obj->frame = 0x50000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_IDLE;
+            entry->state = ENTRY_STATE_IDLE;
         }
         break;
     }
-    case 0x21:
+    case ENTRY_STATE_PAGE_RIGHT:
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x22;
+        entry->state = ENTRY_STATE_PAGE_RIGHT_OUT;
         break;
-    case 0x22:
+    case ENTRY_STATE_PAGE_RIGHT_OUT:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
             load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 0x23;
+            entry->state = ENTRY_STATE_PAGE_RIGHT_IN;
         }
         break;
-    case 0x23: {
+    case ENTRY_STATE_PAGE_RIGHT_IN: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 5) {
             obj->frame = 0x50000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_IDLE;
+            entry->state = ENTRY_STATE_IDLE;
         }
         break;
     }
-    case 8:
+    case ENTRY_STATE_RELOAD:
         load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
@@ -4688,98 +4531,89 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002CF58 size:0x17C mapped:0x8066BFEC
 void growthHeader_updateElement62(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
-    case 0x1E:
-    case 0x21:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_PAGE_LEFT:
+    case ENTRY_STATE_PAGE_RIGHT:
         entry->timer = 1;
         entry->state = entry->state + 1;
         break;
-    case 9:
-    case 0x1F:
-    case 0x22:
+    case ENTRY_STATE_RELOADING:
+    case ENTRY_STATE_PAGE_LEFT_OUT:
+    case ENTRY_STATE_PAGE_RIGHT_OUT:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CDA4 size:0x1B4 mapped:0x8066BE38
 void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CBCC size:0x1D8 mapped:0x8066BC60
 void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
             ENTRY_RECORD(scene, entry)->elementIndex = 0x68;
         } else {
@@ -4787,51 +4621,48 @@ void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x1E;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CA30 size:0x19C mapped:0x8066BAC4
 void itemHistory_updateOwnedMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x1E;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -4841,21 +4672,18 @@ void itemHistory_updateOwnedMark(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002C860 size:0x1D0 mapped:0x8066B8F4
 void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 v = entry->row;
         s8 flag = challengeState->itemOwned[v];
         if (flag == 1) {
@@ -4864,39 +4692,36 @@ void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x1e;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C698 size:0x1C8 mapped:0x8066B72C
 void itemHistory_updateOwnedIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
             load_Icon(scene, entry->handle, 1, 0x6C, entry->row);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4904,151 +4729,139 @@ void itemHistory_updateOwnedIcon(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x1E;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C4E4 size:0x1B4 mapped:0x8066B578
 void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C378 size:0x16C mapped:0x8066B40C
 void starMissionPage_updateElement72(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C1A8 size:0x1D0 mapped:0x8066B23C
 void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
         ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002BF20 size:0x288 mapped:0x8066AFB4
 void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 8: {
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
@@ -5073,14 +4886,14 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -5090,30 +4903,27 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
 
 // .text:0x0002BDA4 size:0x17C mapped:0x8066AE38
 void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = menuWork->starMenuSize << 16;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -5123,21 +4933,18 @@ void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002BB34 size:0x270 mapped:0x8066ABC8
 void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
@@ -5151,22 +4958,22 @@ void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -5174,23 +4981,20 @@ void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B884 size:0x2B0 mapped:0x8066A918
 void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 8: {
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
         s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
@@ -5211,14 +5015,14 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -5228,20 +5032,17 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B654 size:0x230 mapped:0x8066A6E8
 void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
@@ -5254,42 +5055,39 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002B43C size:0x218 mapped:0x8066A4D0
 void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 8: {
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
         s16 row = entry->row;
         if (starMissionRequirementsTable[menuWork->gridCharacter][row].type != STAR_MISSION_TYPE_NONE) {
             if (menuWork->starIndex == row) {
@@ -5303,14 +5101,14 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -5320,194 +5118,179 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002B250 size:0x1EC mapped:0x8066A2E4
 void starMissionPage_updateElement87(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002B064 size:0x1EC mapped:0x8066A0F8
 void starMissionPage_updateElement79(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AEDC size:0x188 mapped:0x80669F70
 void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 val = menuWork->gridCharacter;
         ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AD30 size:0x1AC mapped:0x80669DC4
 void starMissionPage_updateElement89(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
         ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->gridCharacter << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AA8C size:0x2A4 mapped:0x80669B20
 void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_MENUS, 8, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridCharacter] + 8);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         entry->alpha = entry->alpha + (0xFF - entry->alpha) / 4;
         entry->alpha = entry->alpha + 1;
         if (entry->alpha > 0xFF) {
             entry->alpha = 0xFF;
         }
         if (entry->alpha >= 0xFF) {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         entry->alpha = entry->alpha + (-entry->alpha) / 4;
         entry->alpha = entry->alpha - 1;
         if (entry->alpha < 0) {
@@ -5515,7 +5298,7 @@ void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
         }
         if (entry->alpha <= 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
@@ -5538,39 +5321,39 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, entry->index, TEXT_BANK_MENUS, starRankTextIDs[0], 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         charID = recordsCharacterToCharID[menuWork->gridCharacter];
         rankRow = challenge_getVariantClass(charID);
         missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[menuWork->gridCharacter]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         entry->alpha += (0xFF - entry->alpha) / 4;
         entry->alpha++;
         if (entry->alpha > 0xFF) {
             entry->alpha = 0xFF;
         }
         if (entry->alpha >= 0xFF) {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         entry->alpha += -entry->alpha / 4;
         entry->alpha--;
         if (entry->alpha < 0) {
@@ -5578,7 +5361,7 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
         }
         if (entry->alpha <= 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     case 1:
@@ -5602,14 +5385,14 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, entry->index, TEXT_BANK_MENUS, starMissionDisplayRules[0][0].textID, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
-    case 8:
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD:
         textId = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].textID;
         character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridCharacter]];
         flags = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].flags;
@@ -5644,26 +5427,26 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         entry->alpha += (0xFF - entry->alpha) / 4;
         entry->alpha++;
         if (entry->alpha > 0xFF) {
             entry->alpha = 0xFF;
         }
         if (entry->alpha >= 0xFF) {
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 9;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         entry->alpha += -entry->alpha / 4;
         entry->alpha--;
         if (entry->alpha < 0) {
@@ -5671,7 +5454,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         }
         if (entry->alpha <= 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
@@ -5681,100 +5464,91 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002A21C size:0x11C mapped:0x806692B0
 void fn_2_2A21C(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002A068 size:0x1B4 mapped:0x806690FC
 void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00029F18 size:0x150 mapped:0x80668FAC
 void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -5804,44 +5578,41 @@ void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00029884 size:0x694 mapped:0x80668918
 void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         if (menuWork->growthPage == 0) {
             RECRUIT_ICON(recruitedChar)
         } else {
             RECRUIT_ICON(starEarned)
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
         RECRUIT_ICON(starEarned)
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case 9:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_RELOADING:
     case 10:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -5869,16 +5640,13 @@ void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002926C size:0x618 mapped:0x80668300
 void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->growthPage == 0) {
             ENTRY_RECORD(scene, entry)->elementIndex = 0x2C;
@@ -5899,52 +5667,49 @@ void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->elementIndex = 0x2F;
             RECRUIT_BADGE_B(int charID = RECRUIT_CHAR_ID; int flag; int a; int b;)
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->elementIndex = 0x2F;
         RECRUIT_BADGE_B(int flag; int charID = RECRUIT_CHAR_ID; int a; int b;)
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
-    case 9:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_RELOADING:
     case 10:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028EA0 size:0x3CC mapped:0x80667F34
 void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->growthPage == 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -5968,9 +5733,9 @@ void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
         ENTRY_RECORD(scene, entry)->frame = 0;
         {
             int flag;
@@ -5988,50 +5753,47 @@ void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028D24 size:0x17C mapped:0x80667DB8
 void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -6041,21 +5803,18 @@ void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028948 size:0x3DC mapped:0x806679DC
 void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         if (menuWork->growthPage == 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -6069,9 +5828,9 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
         if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -6079,9 +5838,9 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         if (menuWork->growthPage == 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -6095,11 +5854,11 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             }
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 0x28;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -6110,72 +5869,66 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00028794 size:0x1B4 mapped:0x80667828
 void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000284B0 size:0x2E4 mapped:0x80667544
 void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 8:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x11: {
+    case ENTRY_STATE_REFRESH: {
         UIRecord *obj;
         if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         } else {
             obj = ENTRY_RECORD(scene, entry);
             if ((obj->frame >> 16) >= 0xA) {
@@ -6193,25 +5946,25 @@ void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
             if ((obj->frame >> 16) == 0) {
                 obj->frame = 0;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-                entry->state = MENU_ENTRY_SHOWN;
+                entry->state = ENTRY_STATE_SHOWN;
             }
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->frame = 0xA0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -6219,79 +5972,70 @@ void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002835C size:0x154 mapped:0x806673F0
 void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028224 size:0x138 mapped:0x806672B8
 void matchResultHeader_updateElement61(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028090 size:0x194 mapped:0x80667124
 void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
-    case 8:
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD:
         if (menuWork->growthPage == 0) {
             load_Icon(scene, entry->handle, 1, 0x41, 7);
         } else {
@@ -6299,9 +6043,9 @@ void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
         }
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -6309,113 +6053,104 @@ void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00027EDC size:0x1B4 mapped:0x80666F70
 void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027D8C size:0x150 mapped:0x80666E20
 void itemUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027B7C size:0x210 mapped:0x80666C10
 void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x35c, 0);
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
         s8 item = menuWork->newStarItems[row];
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, item + 0x35c);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 1;
@@ -6427,86 +6162,77 @@ void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000279F4 size:0x188 mapped:0x80666A88
 void itemUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027824 size:0x1D0 mapped:0x806668B8
 void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
         s8 item = menuWork->newStarItems[row];
         load_Icon(scene, entry->handle, 1, 0x83, challengeShopItemCharacters[item]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         entry->timer = 3;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027660 size:0x1C4 mapped:0x806666F4
 void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
@@ -6514,22 +6240,22 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x1c7, 0);
         practiceTextRelated(entry->textChannel, 1, 0);
         menuWork->textHandles[0] = entry->textChannel;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->windowTextIDs[0]);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
     {
@@ -6540,12 +6266,9 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002749C size:0x1C4 mapped:0x80666530
 void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
@@ -6553,22 +6276,22 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x1c7, 0);
         practiceTextRelated(entry->textChannel, 1, 0);
         menuWork->textHandles[1] = entry->textChannel;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->windowTextIDs[1]);
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
     {
@@ -6579,40 +6302,37 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000272E8 size:0x1B4 mapped:0x8066637C
 void challengeHud_updateIdlePrompt(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) == 0) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -6626,48 +6346,45 @@ void fn_2_272BC(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
 void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
-    case 8:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING: {
+    case ENTRY_STATE_SHOWING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0xDC) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->frame = 0x14A0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING: {
+    case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x140) {
             obj->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -6675,51 +6392,45 @@ void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026F80 size:0x138 mapped:0x80666014
 void teamPicture_updateElement4(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
 }
 
 // .text:0x00026C70 size:0x310 mapped:0x80665D04
 void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
-    case 8:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING: {
+    case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0xDC) {
             menuWork->playingSound = playMenuSound(0xD);
@@ -6728,11 +6439,11 @@ void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
         if ((obj->frame >> 16) >= 0x12C) {
             obj->frame = 0x12C0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x12C0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = 0x12;
@@ -6743,22 +6454,22 @@ void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
         if ((obj->frame >> 16) >= 0x15E) {
             obj->frame = 0x15E0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->frame = 0x15E0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x140) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -6772,25 +6483,25 @@ void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0;
         entry->timer = 0xDC;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
     case 1:
         break;
     }
@@ -6798,40 +6509,37 @@ void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026864 size:0x290 mapped:0x806658F8
 void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         ENTRY_RECORD(scene, entry)->frame = 0;
         entry->timer = 0xFA;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWN: {
+    case ENTRY_STATE_SHOWN: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x78) {
             obj->frame = 0x320000;
         }
         break;
     }
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x780000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = 0x12;
@@ -6847,7 +6555,7 @@ void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
     case 0x13:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -6855,50 +6563,44 @@ void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00026774 size:0xF0 mapped:0x80665808
 void teamPicture_updateElement2(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00026684 size:0xF0 mapped:0x80665718
 void teamPicture_updateElement9(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
@@ -6912,17 +6614,17 @@ void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         ENTRY_RECORD(scene, entry)->frame = 0;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         flag = 0;
         if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
@@ -6950,7 +6652,7 @@ void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->frame = 65 << 16;
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         flag = 0;
         if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
@@ -6958,43 +6660,40 @@ void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
         if (flag != 0) {
             ENTRY_RECORD(scene, entry)->frame = 160 << 16;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_HIDING;
+            entry->state = ENTRY_STATE_HIDING;
             break;
         }
         ENTRY_RECORD(scene, entry)->frame = 160 << 16;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xB4) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00026170 size:0x160 mapped:0x80665204
 void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingRecruits[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -7002,31 +6701,28 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00026010 size:0x160 mapped:0x806650A4
 void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingListC[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -7034,31 +6730,28 @@ void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
 void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW: {
+    case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingListB[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -7066,37 +6759,34 @@ void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00025D98 size:0x118 mapped:0x80664E2C
 void teamPicture_updateElement1(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
@@ -7116,19 +6806,19 @@ void challengeEndingOverlay_updateElement(TextScene *scene, MenuEntry *entry) {
         entry->state = state;
     }
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->elementIndex = challengeEndingOverlayElements[challengeState->difficulty][challengeState->captain];
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         ENTRY_RECORD(scene, entry)->frame = 0;
         entry->timer = 0x1E;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -7139,24 +6829,24 @@ void challengeEndingOverlay_updateElement(TextScene *scene, MenuEntry *entry) {
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
             ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain] << 16;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA1) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = MENU_ENTRY_HIDDEN;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -7170,36 +6860,33 @@ void fn_2_25A1C(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002587C size:0x1A0 mapped:0x80664910
 void challengeCredits_updateElement(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         ENTRY_RECORD(scene, entry)->frame = 0;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
-        entry->state = MENU_ENTRY_HIDING;
+    case ENTRY_STATE_HIDE:
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDDEN;
+        entry->state = ENTRY_STATE_HIDDEN;
         break;
-    case MENU_ENTRY_HIDDEN:
+    case ENTRY_STATE_HIDDEN:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -7213,210 +6900,192 @@ void fn_2_25850(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0002577C size:0xD4 mapped:0x80664810
 void fn_2_2577C(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         return;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025524 size:0x258 mapped:0x806645B8
 void challengeMovie_updateRow(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
         if (menuWork->groupAnim == entry->row) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = MENU_ENTRY_SHOWING;
+            entry->state = ENTRY_STATE_SHOWING;
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
         (menuWork->groupAnimFrame)++;
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= (u32)challengeMovieRowEndFrames[entry->row]) {
             menuWork->groupAnimDone = TRUE;
-            entry->state = MENU_ENTRY_SHOWN;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000253B0 size:0x174 mapped:0x80664444
 void fn_2_253B0(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025200 size:0x1B0 mapped:0x80664294
 void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x399, 0);
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
         screenTextArray.blocks[entry->textChannel].justify = 1;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00025050 size:0x1B0 mapped:0x806640E4
 void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
             (u16)(entry->index), TEXT_BANK_CHALLENGE, 0x399, 0);
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
         screenTextArray.blocks[entry->textChannel].justify = 1;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_SHOWING;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case MENU_ENTRY_SHOWING:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_SHOWN:
-        entry->state = MENU_ENTRY_SHOWN;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
 void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != -1) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
-    case MENU_ENTRY_INIT:
+    case ENTRY_STATE_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        entry->state = MENU_ENTRY_IDLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case MENU_ENTRY_SHOWING:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case MENU_ENTRY_SHOW:
+    case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = MENU_ENTRY_SHOWN;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case MENU_ENTRY_HIDE:
+    case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-        entry->state = MENU_ENTRY_HIDING;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case MENU_ENTRY_HIDING:
+    case ENTRY_STATE_HIDING:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case MENU_ENTRY_SHOWN:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }

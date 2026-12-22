@@ -49,10 +49,15 @@ enum {
     ENTRY_STATE_IDLE = 0x26
 };
 
-struct TextScene;
+// Scene node of a menu's UI records: entry->handle counts from firstHandle.
+typedef struct TextScene {
+    /* 0x00 */ u8 unk0[0x14];
+    /* 0x14 */ u16 firstHandle;
+} TextScene;
+
 struct MenuEntry;
 
-typedef void (*MenuEntryUpdate)(struct TextScene *scene, struct MenuEntry *entry);
+typedef void (*MenuEntryUpdate)(TextScene *scene, struct MenuEntry *entry);
 
 typedef struct MenuEntry {
     /* 0x00 */ MenuEntryUpdate update;

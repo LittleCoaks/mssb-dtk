@@ -293,11 +293,11 @@ enum {
 };
 
 static inline void hideRecord(TextScene *scene, MenuEntry *entry) {
-    MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
 }
 
 static inline void showRecord(TextScene *scene, MenuEntry *entry) {
-    MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+    ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
 }
 
 static inline void updatePlayedRecord(TextScene *scene, MenuEntry *entry) {
@@ -309,16 +309,16 @@ static inline void updatePlayedRecord(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -331,11 +331,11 @@ static inline void updatePlayedRecord(TextScene *scene, MenuEntry *entry) {
 }
 
 static inline void setRecordFrame(TextScene *scene, MenuEntry *entry, u32 value) {
-    MENU_ENTRY_RECORD(scene, entry)->frame = value;
+    ENTRY_RECORD(scene, entry)->frame = value;
 }
 
 static inline void setRecordPlayMode(TextScene *scene, MenuEntry *entry, u8 value) {
-    MENU_ENTRY_RECORD(scene, entry)->playMode = value;
+    ENTRY_RECORD(scene, entry)->playMode = value;
 }
 
 static inline void showIfSinglePage(TextScene *scene, MenuEntry *entry, BOOL invert) {
@@ -396,7 +396,7 @@ static inline void loadPageIcon(TextScene *scene, MenuEntry *entry) {
 
 // The whole frame number of a 16.16 frame.
 static inline u32 recordFrameNumber(TextScene *scene, MenuEntry *entry) {
-    return MENU_ENTRY_RECORD(scene, entry)->frame >> 16;
+    return ENTRY_RECORD(scene, entry)->frame >> 16;
 }
 
 // An entry that is only shown and hidden; it stays up for 0x28 frames after the hide request.
@@ -940,7 +940,7 @@ static inline void updateRestartedRecord(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -971,7 +971,7 @@ static inline void updatePlayedPieceRecord(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -1039,7 +1039,7 @@ static inline void updateRankingPiece(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -1160,8 +1160,8 @@ void records_updateMvpProfilePanel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWN:
-        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x78) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0xD0000;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x78) {
+            ENTRY_RECORD(scene, entry)->frame = 0xD0000;
         }
         break;
     case ENTRY_STATE_HIDE:
@@ -1170,7 +1170,7 @@ void records_updateMvpProfilePanel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -1229,7 +1229,7 @@ void records_updateMvpProfileText(TextScene *scene, MenuEntry *entry) {
     case 1:
         break;
     }
-    MENU_ENTRY_RECORD(scene, entry)->rgba = entry->alpha | (MENU_ENTRY_RECORD(scene, entry)->rgba & 0xFFFFFF00);
+    ENTRY_RECORD(scene, entry)->rgba = entry->alpha | (ENTRY_RECORD(scene, entry)->rgba & 0xFFFFFF00);
 }
 
 // .text:0x00065258 size:0x17C mapped:0x806A42EC
@@ -1278,7 +1278,7 @@ void records_updateMinigameTab(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -1467,7 +1467,7 @@ void records_updateRankingPlace(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
             setRecordPlayMode(scene, entry, UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -1566,10 +1566,10 @@ void records_updateRankingScoreDigit(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->frame = 0;
         showRecord(scene, entry);
         drawRankingDigit(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_REFRESH:
@@ -1578,12 +1578,12 @@ void records_updateRankingScoreDigit(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1613,9 +1613,9 @@ void records_updateRankingHitPower(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_REFRESH:
         if (menuWork->listCursorRow == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->frame = 0;
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             hundreds = (selectedRankingCount(entry) / 100) % 10;
             value = selectedRankingCount(entry);
             load_Icon(scene, entry->handle, 3, 6, value % 10);
@@ -1627,12 +1627,12 @@ void records_updateRankingHitPower(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1661,9 +1661,9 @@ static inline void updateGrandPrixTabRecord(TextScene *scene, MenuEntry *entry) 
             entry->state = ENTRY_STATE_SHOWN;
         } else {
             if (menuWork->listCursorRow == 6) {
-                MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+                ENTRY_RECORD(scene, entry)->frame = 0;
                 showRecord(scene, entry);
-                MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
                 hideRecord(scene, entry);
             }
@@ -1671,12 +1671,12 @@ static inline void updateGrandPrixTabRecord(TextScene *scene, MenuEntry *entry) 
         }
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1715,7 +1715,7 @@ void records_updateRankingGrade(TextScene *scene, MenuEntry *entry) {
             entry->state = ENTRY_STATE_SHOWN;
         } else {
             if (menuWork->listCursorRow == 6) {
-                MENU_ENTRY_RECORD(scene, entry)->frame = fn_8006C100(selectedScore(entry)) << 16;
+                ENTRY_RECORD(scene, entry)->frame = fn_8006C100(selectedScore(entry)) << 16;
                 showRecord(scene, entry);
             } else {
                 hideRecord(scene, entry);
@@ -1750,26 +1750,26 @@ void records_updateMinigameLockedNotice(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_REFRESH:
         if (menuWork->listCursorRow == 5 && settings->_12 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->frame = 0;
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else if (menuWork->listCursorRow == 6 && settings->_12 <= 1) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->frame = 0;
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
             hideRecord(scene, entry);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 10 << 16;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1797,16 +1797,16 @@ void records_updateTrophyPanel(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+        ENTRY_RECORD(scene, entry)->playMode = 1;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 4;
+        ENTRY_RECORD(scene, entry)->playMode = 4;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 0;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = 0;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1832,16 +1832,16 @@ void records_updateTrophyLabel(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 0x5F, entry->row);
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+        ENTRY_RECORD(scene, entry)->playMode = 1;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 4;
+        ENTRY_RECORD(scene, entry)->playMode = 4;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 0;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = 0;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1867,7 +1867,7 @@ void records_updateTrophyWon(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         if (recordsTrophyWon[entry->row] == 1) {
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+            ENTRY_RECORD(scene, entry)->playMode = 1;
             entry->state = ENTRY_STATE_SHOWN;
         } else {
             hideRecord(scene, entry);
@@ -1876,15 +1876,15 @@ void records_updateTrophyWon(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
         if (recordsTrophyWon[entry->row] == 1) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 4;
+            ENTRY_RECORD(scene, entry)->playMode = 4;
             entry->state = ENTRY_STATE_HIDING;
         } else {
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 0;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = 0;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1913,7 +1913,7 @@ void records_updateTrophyNotWon(TextScene *scene, MenuEntry *entry) {
             entry->state = ENTRY_STATE_SHOWN;
         } else {
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+            ENTRY_RECORD(scene, entry)->playMode = 1;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
@@ -1921,13 +1921,13 @@ void records_updateTrophyNotWon(TextScene *scene, MenuEntry *entry) {
         if (recordsTrophyWon[entry->row] == 1) {
             entry->state = ENTRY_STATE_HIDDEN;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 4;
+            ENTRY_RECORD(scene, entry)->playMode = 4;
             entry->state = ENTRY_STATE_HIDING;
         }
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 0;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = 0;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -1952,16 +1952,16 @@ void records_updateSuperstarGridPanel(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+        ENTRY_RECORD(scene, entry)->playMode = 1;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 4;
+        ENTRY_RECORD(scene, entry)->playMode = 4;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if (MENU_ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 0;
+        if (ENTRY_RECORD(scene, entry)->frame >> 16 == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = 0;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
@@ -2019,9 +2019,9 @@ void records_updateSuperstarGridPortrait(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         load_Icon(scene, entry->handle, 1, 0x43, entry->index);
         if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[entry->index]] == 1) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->frame = 0;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0x10000;
+            ENTRY_RECORD(scene, entry)->frame = 0x10000;
         }
         showRecord(scene, entry);
         entry->state = ENTRY_STATE_SHOWN;
@@ -2057,7 +2057,7 @@ void records_updateSuperstarGridStar(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[entry->index]] == 1) {
             showRecord(scene, entry);
-            MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+            ENTRY_RECORD(scene, entry)->playMode = 1;
         } else {
             hideRecord(scene, entry);
         }
@@ -2128,9 +2128,9 @@ void fn_2_60F7C(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->frame = 0;
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = 1;
+        ENTRY_RECORD(scene, entry)->playMode = 1;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
@@ -2152,9 +2152,9 @@ void fn_2_60F7C(TextScene *scene, MenuEntry *entry) {
 
 // Makes the record visible from its first frame and leaves it in the shown state.
 static inline void showFromFirstFrame(TextScene *scene, MenuEntry *entry) {
-    MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+    ENTRY_RECORD(scene, entry)->frame = 0;
     showRecord(scene, entry);
-    MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
     entry->state = ENTRY_STATE_SHOWN;
 }
 
@@ -2257,7 +2257,7 @@ void records_updateGrandPrixPortrait(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->grandPrixRecord.charID << 16;
+        ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->grandPrixRecord.charID << 16;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case 1:
@@ -2331,7 +2331,7 @@ void records_updateGrandPrixGrade(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW: {
         s16 value = fn_8006C268(menuWork->grandPrixScores);
-        MENU_ENTRY_RECORD(scene, entry)->frame = fn_8006C100(value) << 16;
+        ENTRY_RECORD(scene, entry)->frame = fn_8006C100(value) << 16;
         showRecord(scene, entry);
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -2498,18 +2498,18 @@ void records_updateGrandPrixMinigameResult(TextScene *scene, MenuEntry *entry) {
             s32 value = menuWork->grandPrixRecord.minigameScores[unitIndex];
             switch (unitIndex) {
             case 0:
-                MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x75;
+                ENTRY_RECORD(scene, entry)->elementIndex = 0x75;
                 drawBlanked4(scene, entry, value, 6);
                 break;
             case 1:
                 if (value < 10) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x79;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x79;
                 } else if (value < 100) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x78;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x78;
                 } else if (value < 1000) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x77;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x77;
                 } else if (value < 10000) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x76;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x76;
                 }
                 load_Icon(scene, entry->handle, 1, 6, value % 10);
                 load_Icon(scene, entry->handle, 2, 6, (value / 10) % 10);
@@ -2518,28 +2518,28 @@ void records_updateGrandPrixMinigameResult(TextScene *scene, MenuEntry *entry) {
                 break;
             case 2:
                 if (value < 10) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7D;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x7D;
                 } else if (value < 100) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7C;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x7C;
                 }
                 load_Icon(scene, entry->handle, 1, 6, value % 10);
                 load_Icon(scene, entry->handle, 2, 6, (value / 10) % 10);
                 break;
             case 3:
-                MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7B;
+                ENTRY_RECORD(scene, entry)->elementIndex = 0x7B;
                 drawBlanked3(scene, entry, value, 6);
                 break;
             case 4:
-                MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7A;
+                ENTRY_RECORD(scene, entry)->elementIndex = 0x7A;
                 drawBlanked4(scene, entry, value, 6);
                 break;
             case 5:
                 if (value < 10) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x80;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x80;
                 } else if (value < 100) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7F;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x7F;
                 } else if (value < 1000) {
-                    MENU_ENTRY_RECORD(scene, entry)->elementIndex = 0x7E;
+                    ENTRY_RECORD(scene, entry)->elementIndex = 0x7E;
                 }
                 load_Icon(scene, entry->handle, 1, 6, value % 10);
                 load_Icon(scene, entry->handle, 2, 6, (value / 10) % 10);
@@ -2625,21 +2625,21 @@ void records_updateGrandPrixWindow(TextScene *scene, MenuEntry *entry) {
         hideAndIdle(scene, entry);
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->frame = 0;
         showRecord(scene, entry);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case 1:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 10) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 10) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;

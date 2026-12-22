@@ -4,12 +4,9 @@
 #include "mssbTypes.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_window_ui.h"
-#include "menus/system/menu_work_buffer.h"
+#include "menus/system/menu_tables.h"
 
 #define COIN_LINE_HIDDEN 10000
-
-// The UI record that a menu entry's update function drives.
-#define ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
 
 void challengeDebugMenu_task(void);
 void fn_2_1FF0C(void);

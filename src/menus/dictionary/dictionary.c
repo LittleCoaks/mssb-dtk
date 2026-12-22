@@ -281,16 +281,16 @@ void fn_2_5786C(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_RELOAD:
@@ -305,16 +305,16 @@ void fn_2_57724(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_RELOAD:
@@ -329,22 +329,22 @@ void dictionary_updateListCursor(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         fn_80036134(scene, 0x1D, menuWork->listCursorRow, 0x0E);
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWN:
         fn_80036134(scene, 0x1D, menuWork->listCursorRow, 0x0E);
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case 4:
@@ -357,46 +357,46 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         fn_80036134(scene, 0x1B, entry->row, entry->row + 0xF);
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->frame = 0;
         load_Icon(scene, entry->handle, 1, 0x15, entry->row);
         entry->timer = entry->row;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
         if (entry->timer-- <= 0) {
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = ENTRY_STATE_SHOWING;
         }
         break;
     case ENTRY_STATE_SHOWING:
-        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case ENTRY_STATE_SHOWN: {
         s32 selected = menuWork->dictionaryCategory;
         if (selected == entry->row) {
-            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
-                MENU_ENTRY_RECORD(scene, entry)->frame = 0xF << 16;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
+                ENTRY_RECORD(scene, entry)->frame = 0xF << 16;
             } else {
-                MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
-                MENU_ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
             } else {
-                MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             }
         }
         break;
     }
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -407,21 +407,21 @@ void dictionary_updateCategoryCursor(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         fn_80036134(scene, 0x1C, menuWork->dictionaryCategory, 0x1A);
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWN:
         fn_80036134(scene, 0x1C, menuWork->dictionaryCategory, 0x1A);
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -432,7 +432,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
                                                        0x215, 0);
@@ -440,7 +440,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + 0x215);
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
@@ -457,7 +457,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
@@ -470,7 +470,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
     }
 
     screenTextArray.blocks[entry->textChannel].justify = 1;
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (MENU_ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
+    ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
 // .text:0x00056C34 size:0x258 mapped:0x80695CC8
@@ -478,7 +478,7 @@ void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
                                                        0x213, 0);
@@ -486,7 +486,7 @@ void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + 0x213);
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
@@ -503,7 +503,7 @@ void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
@@ -516,7 +516,7 @@ void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
     }
 
     screenTextArray.blocks[entry->textChannel].justify = 1;
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (MENU_ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
+    ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
 // .text:0x0005699C size:0x298 mapped:0x80695A30
@@ -527,7 +527,7 @@ void dictionary_updateEntryTitle(TextScene *scene, MenuEntry *entry) {
     stringIndex = (s16)(menuWork->listFirstEntry + menuWork->listCursorRow);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
                                                        0, 0);
@@ -535,7 +535,7 @@ void dictionary_updateEntryTitle(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
         entry->state = ENTRY_STATE_SHOWING;
         break;
@@ -554,7 +554,7 @@ void dictionary_updateEntryTitle(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
@@ -567,7 +567,7 @@ void dictionary_updateEntryTitle(TextScene *scene, MenuEntry *entry) {
     }
 
     screenTextArray.blocks[entry->textChannel].justify = 1;
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (MENU_ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
+    ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
 // .text:0x00056688 size:0x314 mapped:0x8069571C
@@ -579,7 +579,7 @@ void dictionary_updateListRow(TextScene *scene, MenuEntry *entry) {
     stringIndex = (s16)((menuWork->listFirstEntry + entry->row) % menuWork->listEntryCount);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
                                                        0, 1);
@@ -587,7 +587,7 @@ void dictionary_updateListRow(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
         entry->state = ENTRY_STATE_SHOWING;
         break;
@@ -606,7 +606,7 @@ void dictionary_updateListRow(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
@@ -623,9 +623,9 @@ void dictionary_updateListRow(TextScene *scene, MenuEntry *entry) {
     } else {
         ret = getUIPartColor(scene, 0x26, 0, 0);
     }
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (ret & ~0xFF) | (MENU_ENTRY_RECORD(scene, entry)->rgba & 0xFF);
+    ENTRY_RECORD(scene, entry)->rgba = (ret & ~0xFF) | (ENTRY_RECORD(scene, entry)->rgba & 0xFF);
     screenTextArray.blocks[entry->textChannel].justify = 0;
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (MENU_ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
+    ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
 // .text:0x000563C0 size:0x2C8 mapped:0x80695454
@@ -636,7 +636,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
     stringIndex = (s16)(menuWork->dictionaryPage + dictionaryEntryFirstTextIDs[menuWork->listFirstEntry + menuWork->listCursorRow]);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
                                                dictionaryEntryFirstTextIDs[0], 0);
@@ -644,7 +644,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
-        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, stringIndex);
         entry->state = ENTRY_STATE_SHOWING;
         break;
@@ -663,7 +663,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
@@ -678,7 +678,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
 
     screenTextArray.blocks[entry->textChannel].justify = 0;
     screenTextArray.blocks[entry->textChannel].verticalAlign = 1;
-    MENU_ENTRY_RECORD(scene, entry)->rgba = (MENU_ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
+    ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
 // .text:0x00056160 size:0x260 mapped:0x806951F4
@@ -686,36 +686,36 @@ void dictionary_updatePagePrompt(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_RELOAD:
         if (dictionaryPageCount() > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
         if (dictionaryPageCount() > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             entry->state = ENTRY_STATE_HIDING;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     case ENTRY_STATE_HIDING:
-        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     case ENTRY_STATE_HIDDEN:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     case ENTRY_STATE_SHOWN:
         break;
@@ -727,15 +727,15 @@ void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_RELOAD:
         if (dictionaryPageCount() > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -748,7 +748,7 @@ void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
 
         entry->timer = timer - 1;
         if (timer <= 0) {
-            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     }
@@ -762,33 +762,33 @@ void dictionary_updatePageCounter(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_REFRESH:
         if (dictionaryPageCount() > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
-            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     case ENTRY_STATE_HIDDEN:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     case ENTRY_STATE_SHOWN:
         break;
@@ -800,7 +800,7 @@ void dictionary_updatePageTotal(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
@@ -809,8 +809,8 @@ void dictionary_updatePageTotal(TextScene *scene, MenuEntry *entry) {
         s16 value = dictionaryPageCount();
 
         if (value > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            MENU_ENTRY_RECORD(scene, entry)->frame = (u32)((s32)(value - 1) << 16);
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)((s32)(value - 1) << 16);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -824,7 +824,7 @@ void dictionary_updatePageTotal(TextScene *scene, MenuEntry *entry) {
 
         entry->timer = timer - 1;
         if (timer <= 0) {
-            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     }
@@ -838,15 +838,15 @@ void dictionary_updatePageNumber(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_REFRESH:
         if (dictionaryPageCount() > 1) {
-            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            MENU_ENTRY_RECORD(scene, entry)->frame = (u32)((s32)menuWork->dictionaryPage << 16);
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)((s32)menuWork->dictionaryPage << 16);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -859,7 +859,7 @@ void dictionary_updatePageNumber(TextScene *scene, MenuEntry *entry) {
 
         entry->timer = timer - 1;
         if (timer <= 0) {
-            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     }

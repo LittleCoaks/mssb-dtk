@@ -22,8 +22,8 @@ typedef struct MenuTableTask {
 void challengeSaveSelectScreen(void);
 void dictionary_debugMenuTask(void);
 void dictionary_updateUITask(void);
-s16 smallMenuTable_getRequestedState(void *arg);
-s16 largeMenuTable_getRequestedState(void *arg);
+s16 smallMenuTable_getRequestedState(MenuEntry *entry);
+s16 largeMenuTable_getRequestedState(MenuEntry *entry);
 void smallMenuTable_hideEntries(void *arg);
 void largeMenuTable_hideEntries(void *arg);
 void smallMenuTable_updateEntries(void *arg);
@@ -39,7 +39,7 @@ void fn_2_54874(void);
 void dictionary_openUI(void);
 
 // The UI record an entry controls. The file has to include File_0x80034e20.h.
-#define MENU_ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
+#define ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
 
 // Puts the entry in the state its group was asked for this frame, if any.
 static inline void takeRequestedState(MenuEntry *entry) {

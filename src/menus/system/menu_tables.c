@@ -240,8 +240,8 @@ void largeMenuTable_hideEntries(void *arg) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
             entry = &largeMenuTable->entries[i][j];
             if (entry->update != NULL) {
-                MENU_ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
-                MENU_ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
     }
@@ -257,17 +257,16 @@ void smallMenuTable_hideEntries(void *arg) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
             entry = &smallMenuTable->entries[i][j];
             if (entry->update != NULL) {
-                MENU_ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
-                MENU_ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
     }
 }
 
 // .text:0x00053BC8 size:0x124 mapped:0x80692C5C
-s16 largeMenuTable_getRequestedState(void *arg) {
+s16 largeMenuTable_getRequestedState(MenuEntry *entry) {
     s32 result = ENTRY_STATE_NONE;
-    MenuEntry *entry = arg;
 
     if (largeMenuTable->flags[MENU_REQUEST_INIT][entry->group] != 0) {
         result = ENTRY_STATE_INIT;
@@ -300,9 +299,8 @@ s16 largeMenuTable_getRequestedState(void *arg) {
 }
 
 // .text:0x00053AA4 size:0x124 mapped:0x80692B38
-s16 smallMenuTable_getRequestedState(void *arg) {
+s16 smallMenuTable_getRequestedState(MenuEntry *entry) {
     s32 result = ENTRY_STATE_NONE;
-    MenuEntry *entry = arg;
 
     if (smallMenuTable->flags[MENU_REQUEST_INIT][entry->group] != 0) {
         result = ENTRY_STATE_INIT;
