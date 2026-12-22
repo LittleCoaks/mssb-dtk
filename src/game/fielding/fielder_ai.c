@@ -909,16 +909,16 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
     f32 compZ;
 
     if (status == 0) {
-        fielder->bodyCheckStatus = 1;
+        fielder->bodyCheckStatus = BODY_CHECK_STATUS_PENDING;
         g_FieldingLogic.bodyCheckStageCountdown = runner->actionFrames_countDown - 1;
     } else if (status == 1) {
         g_FieldingLogic.bodyCheckStageCountdown--;
         if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
             if (fielder->bodyCheckResult == 1) {
-                fielder->bodyCheckStatus = 2;
+                fielder->bodyCheckStatus = BODY_CHECK_STATUS_FIELDER_WON;
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckStatus2Frames;
             } else {
-                fielder->bodyCheckStatus = 3;
+                fielder->bodyCheckStatus = BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK;
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
                 fielder->knockOutVelo = bodyCheckKnockbackSpeedAndDecay[0];
                 fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->lastBaseTouched].knockOutAngle;
@@ -930,12 +930,12 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         g_FieldingLogic.bodyCheckStageCountdown--;
         release = bodyCheckAnimFrames[fielder->CharID][2] -
                   bodyCheckAnimFrames[fielder->CharID][3];
-        if (release == g_FieldingLogic.bodyCheckStageCountdown && status == 3) {
+        if (release == g_FieldingLogic.bodyCheckStageCountdown && status == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             knockBallLoose(fielderIndex, 0);
             g_FieldingLogic.knockoutFinished = 1;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
         }
-        if (fielder->bodyCheckStatus == 3) {
+        if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             getComponentsFromSAng(fielder->knockOutAngle, &compX, &compZ);
             fielder->knockOutVelo = fielder->knockOutVelo * bodyCheckKnockbackSpeedAndDecay[1];
             fielder->velocityX = compX * fielder->knockOutVelo;
@@ -945,7 +945,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
             fielder->pos.z = fielder->pos.z + fielder->velocityZ;
         }
         if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
-            if (fielder->bodyCheckStatus == 3) {
+            if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
                 ifCurrentFielderIsTakingOverBaseCovering(fielderIndex, AUTO_MOVEMENT_OFF_BASE_REASSIGN);
                 g_FieldingLogic.fielderAssignedLocationIndex[fielder->locationResponsibleForCovering] = -1;
                 g_FieldingLogic.baseCoveredInd[fielder->locationResponsibleForCovering] = 0;
@@ -955,7 +955,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                     g_FieldingLogic.knockoutFinished = 1;
                 }
             }
-            fielder->bodyCheckStatus = 0;
+            fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             fielder->bodyCheckResult = 0;
         }
     }

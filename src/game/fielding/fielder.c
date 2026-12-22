@@ -632,7 +632,7 @@ void setDefaultInMemFielder(void) {
         fielder->needToMoveToCatchThrownBall = 0;
         fielder->knockoutStatus = 0;
         fielder->bodyCheckResult = 0;
-        fielder->bodyCheckStatus = 0;
+        fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
         fielder->always0 = 0;
         fielder->catchAnimation = CATCH_ANIMATION_NONE;
         fielder->autoCatch0_noCatchAnimationOnly1 = 0;
@@ -1635,7 +1635,7 @@ void handleBodyCheck2(int fielderIndex) {
 
         if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_WON) {
             fielder->bodyCheckResult = 2;
-            fielder->bodyCheckStatus = 0;
+            fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResult = 2;
             g_FieldingLogic.framesRunnerIsOutBy = 6;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_BODY_CHECK_WON;
@@ -1647,7 +1647,7 @@ void handleBodyCheck2(int fielderIndex) {
             }
         } else if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_FAILED) {
             fielder->bodyCheckResult = 1;
-            fielder->bodyCheckStatus = 0;
+            fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResult = 1;
             g_FieldingLogic.framesRunnerIsOutBy = runner->actionFrames_countDown;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_BODY_CHECK_FAILED;
@@ -7777,7 +7777,7 @@ void fielding_reassignAfterKnockout_grounder(void) {
         }
         if (fielder->knockoutStatus != 0) {
             priority += fielder->knockOutCountDown;
-        } else if (fielder->bodyCheckStatus == 3) {
+        } else if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             priority += 90;
         }
         if (fielder->onFire != 0) {
@@ -13368,7 +13368,7 @@ void checkForCatchBallAction(int fielderIndex) {
     if (fielder->catchAnimKind != 0) {
         return;
     }
-    if (fielder->bodyCheckResult != 0 && fielder->bodyCheckStatus == 3) {
+    if (fielder->bodyCheckResult != 0 && fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
         return;
     }
 

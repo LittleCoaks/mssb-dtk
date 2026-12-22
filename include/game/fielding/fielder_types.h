@@ -434,7 +434,7 @@ typedef struct _InMemFielder {
     /*0x20F*/ u8 onFire;
     /*0x210*/ u8 knockoutStatus;
     /*0x211*/ u8 bodyCheckResult;
-    /*0x212*/ u8 bodyCheckStatus;
+    /*0x212*/ E(u8, BODY_CHECK_STATUS) bodyCheckStatus;
     /*0x213*/ u8 bodyCheckRunnerNumber;
     /*0x214*/ u8 bodyCheckBase;
     /*0x215*/ u8 throwWindUpFrames;
@@ -681,6 +681,14 @@ typedef enum _STICK_DIRECTION {
     /* 3 */ STICK_DIRECTION_DOWN,  // 225 to 315 degrees
     /* 4 */ STICK_DIRECTION_LEFT,  // 135 to 225 degrees
 } STICK_DIRECTION;
+
+// InMemFielder.bodyCheckStatus: progress of a body check the fielder is in (fielder_ai.c body check code).
+typedef enum _BODY_CHECK_STATUS {
+    /* 0 */ BODY_CHECK_STATUS_NONE,
+    /* 1 */ BODY_CHECK_STATUS_PENDING,           // waiting for the check to land (bodyCheckResult decides the next state)
+    /* 2 */ BODY_CHECK_STATUS_FIELDER_WON,       // the fielder held; the runner is out or stopped
+    /* 3 */ BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK, // the runner won; the fielder is knocked back and the ball may come loose
+} BODY_CHECK_STATUS;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
