@@ -243,10 +243,10 @@ MessageBoxEntry mcardMessageBoxEntries[70] = {
 #endif
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
-    if (owner->boxState != 0) {
+    if (owner->boxState != MCARD_BOX_STATE_FREE) {
         return FALSE;
     }
-    owner->boxState = 2;
+    owner->boxState = MCARD_BOX_STATE_CLAIMED;
     return TRUE;
 }
 
@@ -256,7 +256,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
     owner->msgId = msgId;
     owner->cardSlot = cardSlot;
     owner->callerCursor = cursor;
-    owner->boxState = 1;
+    owner->boxState = MCARD_BOX_STATE_OPEN;
     if (mcardMessageBoxEntries[msgId].style == MESSAGE_BOX_STYLE_WAITING) {
 #if VERSION <= VERSION_JP
         g_System.resetAllowed = 0;

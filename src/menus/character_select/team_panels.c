@@ -272,7 +272,7 @@ void css_updateTeamPanels(void) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
-    if (gameSetUpStep.screen == 1) {
+    if (gameSetUpStep.screen == SET_UP_SCREEN_CAPTAIN_SELECT) {
         for (channel = 0; channel < TEAMS_PER_GAME; channel++) {
             switch (gameSetUpStep.currentCharacterSelectProcess[channel]) {
             case CHAR_SELECT_PROCESS_CAP_LOAD:
@@ -309,7 +309,7 @@ void css_updateTeamPanels(void) {
                 SCENE_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
             }
         }
-    } else if (gameSetUpStep.screen == 2) {
+    } else if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT) {
         for (channel = 0; channel < TEAMS_PER_GAME; channel++) {
             switch (gameSetUpStep.currentCharacterSelectProcess[channel]) {
             case CHAR_SELECT_PROCESS_CSS_LOAD:

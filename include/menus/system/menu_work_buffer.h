@@ -141,6 +141,13 @@ enum {
 // menuWork->cameraFollowSlot
 enum { MENU_CAM_FOLLOW_NONE = -1 };
 
+// menuWork->debugCameraKind: which camera or debug update runs while debugCameraActive is set (updateMenuSceneCamera).
+typedef enum _DEBUG_CAMERA_KIND {
+    DEBUG_CAMERA_KIND_CAMERA = 0,     // menuCamera_update, the normal camera with the debug menu open
+    DEBUG_CAMERA_KIND_FREE = 1,       // free camera: mapActor_debugUpdatePlayer
+    DEBUG_CAMERA_KIND_MAP_OBJECT = 2, // mapObject_debugUpdate
+} DEBUG_CAMERA_KIND;
+
 typedef struct MenuWorkBuffer {
     /* 0x000000 */ LargeMenuTable large;
     /* 0x162994 */ u8 _162994[4];
@@ -364,7 +371,7 @@ typedef struct MenuWorkBuffer {
     /* 0x197843 */ E(s8, ChallengeResult) eventResult; // 0 won, 1 lost, 2 drawn, -1 none
     /* 0x197844 */ u8 _197844;
     /* 0x197845 */ u8 cameraMode; // MENU_CAM_MODE_*
-    /* 0x197846 */ u8 debugCameraKind;
+    /* 0x197846 */ E(u8, DEBUG_CAMERA_KIND) debugCameraKind;
     /* 0x197847 */ u8 debugCameraToggle;
     /* 0x197848 */ u8 cameraUnbounded;
     /* 0x197849 */ u8 cameraPreset; // index into menuCameraPresets

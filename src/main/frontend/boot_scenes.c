@@ -554,7 +554,7 @@ void initBootSequence(void) {
             freeMemoryBlock(scene->movieWorkBuffer);
             freeMemoryBlock(scene->movieStreamBuffer);
             freeMemoryBlock(scene->movie);
-            scene->step = 0;
+            scene->step = TITLE_STEP_SETUP;
             ((BootScene*)currentDrawingItem)->result = BOOT_RESULT_RUNNING;
             currentDrawingItem->func = bootScenes_updateTitleScreen;
             return;
@@ -568,7 +568,7 @@ void initBootSequence(void) {
         break;
     }
 
-    if (scene->step >= 3) {
+    if (scene->step >= BOOT_MOVIE_STEP_PLAYING) {
         movie_update();
     }
     if (scene->fade != 0) {
@@ -704,7 +704,7 @@ void bootScenes_updateTitleScreen(void) {
         break;
     case TITLE_STEP_REPLAY:
         if (((BootScene*)currentDrawingItem)->result != BOOT_RESULT_RUNNING) {
-            scene->step = 0;
+            scene->step = BOOT_MOVIE_STEP_INIT;
             currentDrawingItem->func = initBootSequence;
         }
         break;
@@ -763,7 +763,7 @@ void bootScenes_updateLogos(void) {
     }
     if (scene->step == BOOT_LOGO_DONE) {
         scene->timer = 0;
-        scene->step = 0;
+        scene->step = BOOT_MOVIE_STEP_INIT;
         setBlackScreenCallback((void (*)(void))applyRenderMode);
         currentDrawingItem->func = initBootSequence;
     } else {
@@ -821,7 +821,7 @@ void bootScenes_updateHealthWarning(void) {
         break;
     case BOOT_HEALTH_FADE_OUT:
         if (--scene->fade == 0) {
-            scene->step = 0;
+            scene->step = BOOT_LOGO_RED_IN;
             currentDrawingItem->func = bootScenes_updateLogos;
         }
         break;

@@ -619,7 +619,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                         }
                         break;
                     }
-                    case 4:
+                    case UI_KEYFRAME_SPRITE:
                     case 5:
                     case 6:
                     case 7:
@@ -632,7 +632,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                             DrawSprite_TexObj(&uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
-                    case 3:
+                    case UI_KEYFRAME_ELEMENT:
                         drawIt = frameVal - (curTime << 16);
                         drawUIKeyframeElement(&drawIt, layout, frames[0].textureIndex, m1, flagBits, block.colors[0].rgba,
                                            &childPayload, textures);

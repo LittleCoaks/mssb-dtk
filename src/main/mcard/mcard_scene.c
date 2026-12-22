@@ -45,6 +45,13 @@ typedef struct SceneNode {
     /* 0x21 */ E(u8, MCARD_DIALOG) dialogKind;
 } SceneNode;
 
+/* saveBackupBusy: what the save backup in ARAM is doing. The ARQ callback clears it to NONE. */
+enum {
+    SAVE_BACKUP_BUSY_NONE,
+    SAVE_BACKUP_BUSY_BACKUP,  // copying the save image from MRAM to ARAM
+    SAVE_BACKUP_BUSY_RESTORE, // copying it back from ARAM to MRAM
+};
+
 /* Steps of the tasks below. No code enters a step named UNUSED from outside it. */
 
 /* Steps of unused_loadSaveTask. */
@@ -299,7 +306,7 @@ void checkCardTask(void);
 void readSaveTask(void);
 
 void clearSaveBackupBusy(u32 task) {
-    saveBackupBusy = 0;
+    saveBackupBusy = SAVE_BACKUP_BUSY_NONE;
 }
 
 // Not in mcard_scene.h: options_screen.c only matches when it declares this as returning int.
@@ -664,14 +671,14 @@ void writeSaveTask(void) {
     case WRITE_SAVE_START_SAVE:
         if ((u16)tickMemoryCardTimer() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
-            mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, 3, 0,
+            mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, CARD_STAT_SPEED_SLOW, CARD_STAT_ANIM_LOOP,
                                US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), saveFileBlocks);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
             req.chan = task->chan;
             req.async = task->async;
-            req.attr = 4;
+            req.attr = CARD_ATTR_PUBLIC;
             req.callback = stampSaveDataCrc;
             req.callbackArg = saveBlockMask(task->blockMask, task->challengeSlot);
             req.flags = 1;
@@ -1627,7 +1634,7 @@ void memoryCardTask(void) {
         return;
 #endif
     case CARD_TASK_BACK_UP_IMAGE:
-        saveBackupBusy = 1;
+        saveBackupBusy = SAVE_BACKUP_BUSY_BACKUP;
         saveBackupAram = allocAramLow(sizeof(g_SaveImage));
         DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
@@ -1665,7 +1672,7 @@ void memoryCardTask(void) {
         }
     case CARD_TASK_RESTORE_IMAGE:
         if (task->step == CARD_TASK_RESTORE_IMAGE) {
-            saveBackupBusy = 2;
+            saveBackupBusy = SAVE_BACKUP_BUSY_RESTORE;
             DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                            saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), clearSaveBackupBusy);
@@ -1864,7 +1871,7 @@ void memoryCardTask(void) {
         task->step++;
         return;
     case CARD_TASK_BACK_UP_BEFORE_UPDATE:
-        saveBackupBusy = 1;
+        saveBackupBusy = SAVE_BACKUP_BUSY_BACKUP;
         saveBackupAram = allocAramLow(sizeof(g_SaveImage));
         DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
@@ -1883,14 +1890,14 @@ void memoryCardTask(void) {
                 clearSaveBlock(task->challengeSlot);
             }
             OSTicksToCalendarTime(OSGetTime(), &time);
-            mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, 3, 0,
+            mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, CARD_STAT_SPEED_SLOW, CARD_STAT_ANIM_LOOP,
                                US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), saveFileBlocks);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
             req.chan = task->chan;
             req.async = task->async;
-            req.attr = 4;
+            req.attr = CARD_ATTR_PUBLIC;
             req.callback = stampSaveDataCrc;
             req.callbackArg = saveBlockMask(task->blockMask, task->challengeSlot);
             req.flags = 1;
@@ -1911,7 +1918,7 @@ void memoryCardTask(void) {
         }
     case CARD_TASK_RESTORE_AFTER_UPDATE:
         if (task->step == CARD_TASK_RESTORE_AFTER_UPDATE) {
-            saveBackupBusy = 2;
+            saveBackupBusy = SAVE_BACKUP_BUSY_RESTORE;
             DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                            saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), clearSaveBackupBusy);
@@ -2450,7 +2457,7 @@ void startMemoryCardCheck(void) {
     item->chan = 0;
     item->async = 0;
     item->operation = MCARD_OPERATION_STARTUP;
-    item->blockMask = 7;
+    item->blockMask = SAVE_BLOCK_ALL;
     item->cardRemoved = 0;
     item->dialogKind = MCARD_DIALOG_SAVE;
     ((SceneNode*)currentDrawingItem)->state = 0;
@@ -3034,7 +3041,7 @@ void memoryCardCheckTask(void) {
             newNode->async = 0;
             newNode->_19 = 1;
             newNode->operation = MCARD_OPERATION_SAVE_CHALLENGE;
-            newNode->blockMask = 7;
+            newNode->blockMask = SAVE_BLOCK_ALL;
             newNode->cardRemoved = 0;
             newNode->challengeSlot = SAVE_SLOT_ALL;
             newNode->dialogKind = MCARD_DIALOG_STARTUP;
@@ -3544,7 +3551,7 @@ void readSaveTask(void) {
                     task->result = MCARD_RESULT_IO_ERROR;
                     break;
 #else
-                case 3:
+                case MCARD_STATUS_IO_ERROR:
 #endif
                 default:
                     task->result = MCARD_RESULT_FAILED;
