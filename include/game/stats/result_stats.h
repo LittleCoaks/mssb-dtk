@@ -3,10 +3,12 @@
 
 #include "mssbTypes.h"
 
-// g_Scores.winnerCd: 0 = home team won, 1 = visiting team won, 2 = tie. Set in endOfGameStats_MVP's callers.
+// g_Scores.winnerCd is an index into g_Scores.scores: side 0 is the side that bats in the top half of an inning,
+// side 1 the side that bats in the bottom half. Which team is home is not settled here.
 typedef enum _WINNER_CD {
-    WINNER_CD_HOME = 0,
-    WINNER_CD_AWAY = 1,
+    WINNER_CD_NONE = -1,
+    WINNER_CD_SIDE_0 = 0,
+    WINNER_CD_SIDE_1 = 1,
     WINNER_CD_TIE = 2,
 } WINNER_CD;
 

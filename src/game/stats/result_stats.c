@@ -319,17 +319,17 @@ void endOfGameStats_MVP(void) {
     s32 j;
     u8 tracker;
 
-    if (g_Scores.winnerCd == WINNER_CD_HOME) {
+    if (g_Scores.winnerCd == WINNER_CD_SIDE_0) {
         StatsScreenScores.winnerSlot = g_GameLogic.homeTeamInd;
     }
-    if (g_Scores.winnerCd == WINNER_CD_AWAY) {
+    if (g_Scores.winnerCd == WINNER_CD_SIDE_1) {
         StatsScreenScores.winnerSlot = g_GameLogic.homeTeamInd ^ 1;
     }
     if (g_Scores.winnerCd == WINNER_CD_TIE) {
         StatsScreenScores.winnerSlot = 2;
     }
 
-    if (g_Scores.winnerCd == WINNER_CD_HOME || g_Scores.winnerCd == WINNER_CD_AWAY) {
+    if (g_Scores.winnerCd == WINNER_CD_SIDE_0 || g_Scores.winnerCd == WINNER_CD_SIDE_1) {
         winningPitcher();
         SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[0]);
         if (g_Scores.pitchersUsed[g_Scores.winnerCd] == 1) {
@@ -543,14 +543,14 @@ void MVPCalculation(void) {
 
     StatsScreenScores.mvpCharID = -1;
     result = g_Scores.winnerCd;
-    if (result == WINNER_CD_HOME || result == WINNER_CD_AWAY) {
+    if (result == WINNER_CD_SIDE_0 || result == WINNER_CD_SIDE_1) {
         winner = result;
         slot = result ^ g_GameLogic.homeTeamInd;
     }
     StatsScreenScores.mvpKind = 0;
-    if (result == WINNER_CD_HOME) {
+    if (result == WINNER_CD_SIDE_0) {
         StatsScreenScores.mvpCharID = inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[slot]].stats.CharID;
-    } else if (result == WINNER_CD_AWAY) {
+    } else if (result == WINNER_CD_SIDE_1) {
         StatsScreenScores.mvpCharID = inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[slot]].stats.CharID;
     } else {
         // A tie leaves slot at -1. Only the captain index uses the randomly chosen side.
