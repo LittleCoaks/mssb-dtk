@@ -4,8 +4,8 @@
 void drawTextGroup(s32 group) {
     s32 i;
 
-    for (i = 0; i < 30; i++) {
-        if (screenTextArray.blocks[i].state == 2 && group == screenTextArray.blocks[i].drawGroup) {
+    for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
+        if (screenTextArray.blocks[i].state == TEXT_STATE_SHOWN && group == screenTextArray.blocks[i].drawGroup) {
             DrawText(i);
         }
     }
