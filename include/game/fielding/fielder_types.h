@@ -20,7 +20,7 @@ typedef struct {
     /*0x14*/ s16 dashingFielderIndex;
     /*0x16*/ s16 numberOfDashInputs;
     /*0x18*/ s16 postSprintSlowdownTimer;
-    /*0x1a*/ u8 sprintingState;
+    /*0x1a*/ E(u8, DASH_STATE) sprintingState;
 } FielderDash; // size: 0x1c
 
 typedef struct {
@@ -487,7 +487,11 @@ extern InMemFielder g_Fielders[9];
    Values from ProjectRio-ASM docs/enum_map.md, which pairs enum to enum by
    member-name and value agreement before matching constants. */
 typedef enum _DASH_STATE {
-    /* 2 */ DASH_STATE_SPRINTING = 2,
+    /* 0 */ DASH_STATE_NONE,
+    /* 1 */ DASH_STATE_CHARGING,              // dash input counted; charge level building
+    /* 2 */ DASH_STATE_SPRINTING,             // fully charged
+    /* 3 */ DASH_STATE_SLOWDOWN_MOVING,       // sprint over; still moving (movementAngle set)
+    /* 4 */ DASH_STATE_SLOWDOWN_STILL,        // sprint over; fielder not moving (movementAngle == -1)
 } DASH_STATE;
 
 /* InMemFielder.locationResponsibleForCovering, g_FieldingLogic.locationThrownTo and the index into

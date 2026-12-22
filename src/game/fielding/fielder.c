@@ -767,7 +767,7 @@ void setDefaultInMemFielder(void) {
             g_FieldingLogic.fielderDashByPort[i].chargeLevel = 0;
             g_FieldingLogic.fielderDashByPort[i].sprintLengthInFramesStored = 0;
             g_FieldingLogic.fielderDashByPort[i].dashingFielderIndex = FIELDING_POSITION_NONE;
-            g_FieldingLogic.fielderDashByPort[i].sprintingState = 0;
+            g_FieldingLogic.fielderDashByPort[i].sprintingState = DASH_STATE_NONE;
         }
 
         g_FieldingLogic.dashPtr = g_FieldingLogic.fielderDashByPort;
@@ -3146,18 +3146,18 @@ int adjustPlayerPosOutsideFoulLine(int fielderIndex, VecXYZ* out) {
 void updateSprintPointers(void) {
     InMemFielder* fielder;
 
-    if (g_FieldingLogic.dashPtr->sprintingState != 0) {
+    if (g_FieldingLogic.dashPtr->sprintingState != DASH_STATE_NONE) {
         SATURATING_INCREMENT(g_FieldingLogic.dashPtr->framesSinceLastDashInput);
 
         SATURATING_INCREMENT(g_FieldingLogic.dashPtr->sprintLengthInFrames);
 
         g_FieldingLogic.dashPtr->sprintLengthInFramesStored++;
 
-        if (g_FieldingLogic.dashPtr->sprintingState == 4 || g_FieldingLogic.dashPtr->sprintingState == 3) {
+        if (g_FieldingLogic.dashPtr->sprintingState == DASH_STATE_SLOWDOWN_STILL || g_FieldingLogic.dashPtr->sprintingState == DASH_STATE_SLOWDOWN_MOVING) {
             g_FieldingLogic.dashPtr->postSprintSlowdownTimer--;
 
             if (g_FieldingLogic.dashPtr->postSprintSlowdownTimer == 0) {
-                g_FieldingLogic.dashPtr->sprintingState = 0;
+                g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_NONE;
                 g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
                 g_FieldingLogic.dashPtr->sprintLengthInFrames = -1;
                 g_FieldingLogic.dashPtr->dashingFielderIndex = -1;
@@ -3190,12 +3190,12 @@ void updateSprintPointers(void) {
             fielder = &g_Fielders[g_FieldingLogic.dashPtr->dashingFielderIndex];
 
             if (fielder->movementAngle == -1) {
-                g_FieldingLogic.dashPtr->sprintingState = 4;
+                g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_SLOWDOWN_STILL;
                 g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeAndTimers[4];
                 g_FieldingLogic.dashPtr->dirX = fielder->xMovementDir;
                 g_FieldingLogic.dashPtr->dirZ = fielder->zMovementDir;
             } else {
-                g_FieldingLogic.dashPtr->sprintingState = 3;
+                g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_SLOWDOWN_MOVING;
                 g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeAndTimers[5];
             }
 
@@ -3245,7 +3245,7 @@ void updateSprintPointers(void) {
         }
 
         g_FieldingLogic.dashPtr->sprintLengthInFramesStored = 0;
-        g_FieldingLogic.dashPtr->sprintingState = 1;
+        g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_CHARGING;
         g_FieldingLogic.dashPtr->sprintSpeedMultiplier = 1.0f;
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
         g_FieldingLogic.dashPtr->chargeLevel = sprintChargeAndTimers[0];
@@ -8743,7 +8743,7 @@ void autoMovement21_23_humanControlInitialSelectedFielders(int fielderIndex) {
 
             if (angle >= 0) {
                 FielderDash* dash = g_FieldingLogic.dashPtr;
-                if (dash->sprintingState != 3 && dash->sprintingState != 4) {
+                if (dash->sprintingState != DASH_STATE_SLOWDOWN_MOVING && dash->sprintingState != DASH_STATE_SLOWDOWN_STILL) {
                     if (g_FieldingLogic.fielderInputsLatestFrame & INPUT_BUTTON_B) {
                         dash->framesSinceLastDashInput = 0;
                     }
@@ -8898,10 +8898,10 @@ void updateHumanFielderMovementAngle(int fielderIndex) {
     }
 
     dash = g_FieldingLogic.dashPtr;
-    if (dash->sprintingState == 3) {
+    if (dash->sprintingState == DASH_STATE_SLOWDOWN_MOVING) {
         return;
     }
-    if (dash->sprintingState == 4) {
+    if (dash->sprintingState == DASH_STATE_SLOWDOWN_STILL) {
         return;
     }
 
@@ -8952,7 +8952,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
         performedJump = tryStartFielderJump(fielderIndex);
 
         if (!performedJump) {
-            if (g_FieldingLogic.dashPtr->sprintingState == 4 &&
+            if (g_FieldingLogic.dashPtr->sprintingState == DASH_STATE_SLOWDOWN_STILL &&
                 g_FieldingLogic.dashPtr->dashingFielderIndex == fielderIndex) {
                 fielder->currentVelocity = g_FieldingLogic.dashPtr->sprintSpeedMultiplier * fielder->joggingSpeed;
                 fielder->velocityX = g_FieldingLogic.dashPtr->dirX * fielder->currentVelocity;
@@ -14775,7 +14775,7 @@ void catchAnimationProgression(int fielderIndex) {
         return;
     }
 
-    g_FieldingLogic.dashPtr->sprintingState = 0;
+    g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_NONE;
     g_FieldingLogic.dashPtr->dashingFielderIndex = -1;
     g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
     g_FieldingLogic.dashPtr->sprintLengthInFrames = -1;
