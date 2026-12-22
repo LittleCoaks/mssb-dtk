@@ -3,6 +3,20 @@
 
 #include "mssbTypes.h"
 
+// g_AiLogic.batterAILeftRightInput and batterAIUpDownInput: the stick direction the CPU batter picks.
+// The stick values in mssbTypes.h do not match these, so use these names for the AI fields.
+typedef enum _AI_SIDEWAYS_INPUT {
+    AI_SIDEWAYS_INPUT_TOWARDS = 0, // towards the pitcher's side of the plate, like pressing towards
+    AI_SIDEWAYS_INPUT_NEUTRAL = 1, // no sideways change
+    AI_SIDEWAYS_INPUT_AWAY = 2,
+} AI_SIDEWAYS_INPUT;
+
+typedef enum _AI_UP_DOWN_INPUT {
+    AI_UP_DOWN_INPUT_DOWN = 0,
+    AI_UP_DOWN_INPUT_NEUTRAL = 1,
+    AI_UP_DOWN_INPUT_UP = 2,
+} AI_UP_DOWN_INPUT;
+
 // CPU batter tables, defined in match_setup/ai_tables.c. A "Prob" is a percent chance and a
 // "Weights" row is a set of weights for RandomIndexFromWeights. [difficulty] is
 // g_AiLogic.aIBatterDifficulty (0 weakest, 3 strongest) unless noted, and [class] is the batter's
