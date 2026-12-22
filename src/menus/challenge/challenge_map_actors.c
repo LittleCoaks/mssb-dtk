@@ -18,6 +18,13 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
 
+// menuWork->talkFacing: which way a host faces while it talks to the player.
+typedef enum TalkFacing {
+    TALK_FACING_HOST_TOWARD = 0, // the host faces the player
+    TALK_FACING_OTHER = 1,
+    TALK_FACING_HOST_AWAY = 2, // the host faces away
+} TalkFacing;
+
 // Degrees to radians.
 #define DEGREES(angle) (3.1415927f * (angle) / 180.0f)
 #define IS_HOST(actor) ((actor) >= MAP_ACTOR_HOST_FIRST && (actor) <= MAP_ACTOR_HOST_LAST)
@@ -172,12 +179,12 @@ static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     f32 diff = wrapAngleRad(other->heading) - heading;
     if (other->state == MAP_ACTOR_STATE_PATROL && (actor->step == 0 || actor->step == 1)) {
         if ((f32)fabs(diff) < DEGREES(90.0f)) {
-            menuWork->talkFacing = 0;
+            menuWork->talkFacing = TALK_FACING_HOST_TOWARD;
         } else {
-            menuWork->talkFacing = 2;
+            menuWork->talkFacing = TALK_FACING_HOST_AWAY;
         }
     } else {
-        menuWork->talkFacing = 1;
+        menuWork->talkFacing = TALK_FACING_OTHER;
     }
 }
 
@@ -596,7 +603,7 @@ void mapActor_wander_pickNode(MapActor *actor) {
     for (j = 0; j < 4; j++) {
         id = challengeMapNodeLinks[MAP->mapActors[idx].currentNode][j];
         if (id != -1 && MAP->mapNodes[id].isBlocked == 0 &&
-            MAP->mapNodes[id].eventKind != 7 && MAP->mapNodes[id].eventKind != 8) {
+            MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_7 && MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_8) {
             candidates[count] = id;
             count++;
         }
