@@ -4,9 +4,19 @@
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
 
+// The highest value of a stat or chemistry byte.
+#define STAT_VALUE_MAX 100
+// The fastball and curveball speed caps, and the bonus added to each in Challenge.
+#define PITCH_SPEED_MAX 200
+#define PITCH_SPEED_CHALLENGE_BONUS 10
+// Chemistry added per game played.
+#define CHEM_GAIN_PER_GAME 5
+// The highest value of a batting, pitching, running or fielding stat bar.
+#define STAT_BAR_MAX 10
+
 static inline u8 scaleStat(f32 scale, u8 value) {
     s32 scaled = scale * (f32)value;
-    return scaled > 100 ? 100 : scaled;
+    return scaled > STAT_VALUE_MAX ? STAT_VALUE_MAX : scaled;
 }
 
 void capApplicationFunction(void) {
@@ -36,13 +46,13 @@ void capApplicationFunction(void) {
             row->stats.Speed = scaleStat(scale, row->stats.Speed);
             row->stats.ThrowingArm = scaleStat(scale, row->stats.ThrowingArm);
 
-            row->stats.CurveBallSpeed += 10;
-            if (row->stats.CurveBallSpeed > 200) {
-                row->stats.CurveBallSpeed = 200;
+            row->stats.CurveBallSpeed += PITCH_SPEED_CHALLENGE_BONUS;
+            if (row->stats.CurveBallSpeed > PITCH_SPEED_MAX) {
+                row->stats.CurveBallSpeed = PITCH_SPEED_MAX;
             }
-            row->stats.FastBallSpeed += 10;
-            if (row->stats.FastBallSpeed > 200) {
-                row->stats.FastBallSpeed = 200;
+            row->stats.FastBallSpeed += PITCH_SPEED_CHALLENGE_BONUS;
+            if (row->stats.FastBallSpeed > PITCH_SPEED_MAX) {
+                row->stats.FastBallSpeed = PITCH_SPEED_MAX;
             }
 
             row->stats.Curve = scaleStat(scale, row->stats.Curve);
@@ -53,9 +63,9 @@ void capApplicationFunction(void) {
                 // Every chemistry entry, read as a byte array: ChemistryTable
                 // directly follows the packed StatTable in the row.
                 for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
-                    ((u8*)row + sizeof(StatTable))[k] += mode * 5;
-                    if (((u8*)row + sizeof(StatTable))[k] > 100) {
-                        ((u8*)row + sizeof(StatTable))[k] = 100;
+                    ((u8*)row + sizeof(StatTable))[k] += mode * CHEM_GAIN_PER_GAME;
+                    if (((u8*)row + sizeof(StatTable))[k] > STAT_VALUE_MAX) {
+                        ((u8*)row + sizeof(StatTable))[k] = STAT_VALUE_MAX;
                     }
                 }
             }
@@ -91,20 +101,20 @@ void capApplicationFunction(void) {
             }
 
             row->stats.BattingStatBar += bonus;
-            if (row->stats.BattingStatBar > 10) {
-                row->stats.BattingStatBar = 10;
+            if (row->stats.BattingStatBar > STAT_BAR_MAX) {
+                row->stats.BattingStatBar = STAT_BAR_MAX;
             }
             row->stats.PitchingStatBar += bonus;
-            if (row->stats.PitchingStatBar > 10) {
-                row->stats.PitchingStatBar = 10;
+            if (row->stats.PitchingStatBar > STAT_BAR_MAX) {
+                row->stats.PitchingStatBar = STAT_BAR_MAX;
             }
             row->stats.RunningStatBar += bonus;
-            if (row->stats.RunningStatBar > 10) {
-                row->stats.RunningStatBar = 10;
+            if (row->stats.RunningStatBar > STAT_BAR_MAX) {
+                row->stats.RunningStatBar = STAT_BAR_MAX;
             }
             row->stats.FieldingStatBar += bonus;
-            if (row->stats.FieldingStatBar > 10) {
-                row->stats.FieldingStatBar = 10;
+            if (row->stats.FieldingStatBar > STAT_BAR_MAX) {
+                row->stats.FieldingStatBar = STAT_BAR_MAX;
             }
         }
     }
