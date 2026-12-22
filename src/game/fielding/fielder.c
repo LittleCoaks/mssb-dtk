@@ -4723,7 +4723,7 @@ void fielding_reassignBaseCoverage(void) {
         }
     }
 
-    if (openBase < 4) {
+    if (openBase < NUM_BASES) {
         s16 ballFielder = g_Ball.fielderWBallIndex;
         s32 winner;
 
@@ -5021,7 +5021,7 @@ void autoMovement13_GoTowardsBallAsBackUp(int fielderIndex) {
         if (fielderIndex >= FIELDING_POSITION_LEFT_FIELD) {
             int wallProximity;
 
-            if (otherFielderIndex >= 6 && fielder->distanceFromAutoLocation < 20.0f) {
+            if (otherFielderIndex >= FIELDING_POSITION_LEFT_FIELD && fielder->distanceFromAutoLocation < 20.0f) {
                 fielder->fielderVeloAdjustmentCode = FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_1;
             }
 
@@ -5039,7 +5039,7 @@ void autoMovement13_GoTowardsBallAsBackUp(int fielderIndex) {
                 fielder->fielderVeloAdjustmentCode = FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_1;
             }
         } else {
-            if (otherFielderIndex <= 5 && fielder->distanceFromAutoLocation < 10.0f) {
+            if (otherFielderIndex <= FIELDING_POSITION_SHORTSTOP && fielder->distanceFromAutoLocation < 10.0f) {
                 fielder->fielderVeloAdjustmentCode = FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_3;
             }
         }
@@ -12387,10 +12387,10 @@ void setClamberPos(int fielderIndex) {
     }
 
     if (g_FieldingLogic.fielderInputs & INPUT_BUTTON_UP) {
-        status = 1;
+        status = CLAMBER_MOVE_DIRECTION_UP;
         height = height + fielderActionConstants[25];
     } else if (g_FieldingLogic.fielderInputs & INPUT_BUTTON_DOWN) {
-        status = 2;
+        status = CLAMBER_MOVE_DIRECTION_DOWN;
         height = height - fielderActionConstants[25];
     } else {
         goto horizontal;
@@ -12420,10 +12420,10 @@ void setClamberPos(int fielderIndex) {
 horizontal:
     if (g_FieldingLogic.fielderInputs & INPUT_BUTTON_RIGHT) {
         angle = fielder->angleFromHomeRadians - fielderActionConstants[26];
-        nextStatus = 3;
+        nextStatus = CLAMBER_MOVE_DIRECTION_RIGHT;
     } else if (g_FieldingLogic.fielderInputs & INPUT_BUTTON_LEFT) {
         angle = fielder->angleFromHomeRadians + fielderActionConstants[26];
-        nextStatus = 4;
+        nextStatus = CLAMBER_MOVE_DIRECTION_LEFT;
     } else {
         goto finish;
     }
