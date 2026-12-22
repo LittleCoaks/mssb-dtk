@@ -47,6 +47,9 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_tables.h"
 
+// Frames the pause menu waits in OPEN_WAIT before the menu opens (pauseControl.stateFrames).
+#define TOY_FIELD_PAUSE_OPEN_FRAMES 20
+
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
@@ -1366,7 +1369,7 @@ void toyFieldPause(void) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
-        if (pauseControl.stateFrames >= 20) {
+        if (pauseControl.stateFrames >= TOY_FIELD_PAUSE_OPEN_FRAMES) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
@@ -1480,7 +1483,7 @@ void toyFieldPostMenu(void) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
-        if (pauseControl.stateFrames >= 20) {
+        if (pauseControl.stateFrames >= TOY_FIELD_PAUSE_OPEN_FRAMES) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
