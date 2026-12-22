@@ -4,8 +4,10 @@
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
 
-// The highest value of a stat or chemistry byte.
-#define STAT_VALUE_MAX 100
+// The most a Challenge bonus raises a stat or chemistry byte to.
+#define STAT_CAP 100
+// 100 percent, the scale of a stat with no bonus.
+#define PERCENT_FULL 100.0f
 // The fastball and curveball speed caps, and the bonus added to each in Challenge.
 #define PITCH_SPEED_MAX 200
 #define PITCH_SPEED_CHALLENGE_BONUS 10
@@ -16,7 +18,7 @@
 
 static inline u8 scaleStat(f32 scale, u8 value) {
     s32 scaled = scale * (f32)value;
-    return scaled > STAT_VALUE_MAX ? STAT_VALUE_MAX : scaled;
+    return scaled > STAT_CAP ? STAT_CAP : scaled;
 }
 
 void capApplicationFunction(void) {
@@ -33,9 +35,9 @@ void capApplicationFunction(void) {
         for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             row = &inMemRoster[team][player];
             if (team == 0) {
-                scale = (100.0f + intermediateStatBuffForCompletedMissions(row->stats.CharID)) / 100.0f;
+                scale = (PERCENT_FULL + intermediateStatBuffForCompletedMissions(row->stats.CharID)) / PERCENT_FULL;
             } else {
-                scale = (100.0f + intermediateStatBuffForScoutFlags()) / 100.0f;
+                scale = (PERCENT_FULL + intermediateStatBuffForScoutFlags()) / PERCENT_FULL;
             }
 
             row->stats.SlapContactSize = scaleStat(scale, row->stats.SlapContactSize);
@@ -64,8 +66,8 @@ void capApplicationFunction(void) {
                 // directly follows the packed StatTable in the row.
                 for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
                     ((u8*)row + sizeof(StatTable))[k] += mode * CHEM_GAIN_PER_GAME;
-                    if (((u8*)row + sizeof(StatTable))[k] > STAT_VALUE_MAX) {
-                        ((u8*)row + sizeof(StatTable))[k] = STAT_VALUE_MAX;
+                    if (((u8*)row + sizeof(StatTable))[k] > STAT_CAP) {
+                        ((u8*)row + sizeof(StatTable))[k] = STAT_CAP;
                     }
                 }
             }
