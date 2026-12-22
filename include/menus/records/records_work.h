@@ -19,6 +19,8 @@ enum {
     RECORD_MEDAL_SILVER,
     RECORD_MEDAL_GOLD,
 };
+// The medals above, RECORD_MEDAL_NONE to RECORD_MEDAL_GOLD.
+#define RECORD_MEDAL_COUNT 4
 
 // View of the save mirror (SaveMirror in main/mcard/save.h).
 typedef struct RecordCharacterFlags {

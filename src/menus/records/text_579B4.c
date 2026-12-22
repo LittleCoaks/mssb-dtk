@@ -25,7 +25,7 @@ MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_
 
 MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
 
-char recordsMedalNames[4][10] = { "none", "bronze", "silver", "gold" };
+char recordsMedalNames[RECORD_MEDAL_COUNT][10] = { "none", "bronze", "silver", "gold" };
 
 s16 recordsMinigameTabToRowFrame[8] = {
     0, 1, 4, 3, 2, 5, 7, 0,
@@ -1605,11 +1605,11 @@ void records_debugMenuTask(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
-                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 3) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + RECORD_MEDAL_COUNT - 1) % RECORD_MEDAL_COUNT;
                         }
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
                         for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
-                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % RECORD_MEDAL_COUNT;
                         }
                     }
                 }
