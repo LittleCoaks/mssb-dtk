@@ -44,6 +44,13 @@ typedef struct {
 
 int endGame_memoryCardSaveStep(int caller);
 void endGame_resetSaveStage(void);
+// What exitMenu_main returns once the exit prompt is answered. 0 means still waiting.
+typedef enum _EXIT_MENU_RESULT {
+    EXIT_MENU_RESULT_WAITING = 0,
+    EXIT_MENU_RESULT_QUIT = 1,   // the prompt said yes: pauseMenu_update goes to the quit state
+    EXIT_MENU_RESULT_CANCEL = 2, // the prompt said no: pauseMenu_update goes back to the menu
+} EXIT_MENU_RESULT;
+
 int exitMenu_main(u16 buttons);
 void exitMenu_resetFrame(void);
 void awardChallengeCoins(void);

@@ -2,6 +2,7 @@
 #include "game/match_setup/match_scene.h"
 #include "game/challenge/scout_state.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/practice/guided_practice.h"
 #include "game/hud/hud_gauges.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
@@ -151,7 +152,7 @@ void pauseMenu_openTeamManagement(void) {
         }
         createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
     }
-    if (pc->state == 5) {
+    if (pc->state == PAUSE_LINEUP_STATE_START_LEAVE) {
         menuNumber.removeNow = 1;
     }
 }
@@ -458,7 +459,7 @@ void pausePageIndicator_update(void) {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 1;
     } else if (scene->state == PAGE_INDICATOR_STATE_SHOWN) {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
-        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == 6) ||
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == PRACTICE_HELP_STATE_START_LEAVE) ||
             (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == PAUSE_HELP_STATE_LEAVE)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;

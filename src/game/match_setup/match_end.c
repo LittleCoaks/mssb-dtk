@@ -408,14 +408,14 @@ int exitMenu_main(u16 buttons) {
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
         int result = messageBox_handleInput(buttons);
         if (result == 1) {
-            return 1;
+            return EXIT_MENU_RESULT_QUIT;
         } else if (result == 2) {
             messageBox_close();
         } else if (result == 4) {
-            return 2;
+            return EXIT_MENU_RESULT_CANCEL;
         }
     }
-    return 0;
+    return EXIT_MENU_RESULT_WAITING;
 }
 
 // .text:0x0005B368 size:0x18 mapped:0x8069A3FC

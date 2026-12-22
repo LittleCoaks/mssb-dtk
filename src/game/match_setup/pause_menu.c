@@ -32,6 +32,17 @@ extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 menuFxVolumes[];
+
+// pauseControl.cpuSwapStep: the button presses the CPU sends to swap two players on the lineup screen.
+typedef enum _CPU_SWAP_STEP {
+    CPU_SWAP_STEP_MOVE_DOWN = 0,         // presses DOWN three times (pauseControl.cpuSwapStepCount)
+    CPU_SWAP_STEP_PICK_UP = 1,           // presses A to pick up the first player
+    CPU_SWAP_STEP_WAIT = 2,              // waits two presses, then moves on
+    CPU_SWAP_STEP_MOVE_TO_POSITION = 3,  // moves the cursor to the target position and places the player there
+    CPU_SWAP_STEP_PLACE = 4,             // presses A to place the player
+    CPU_SWAP_STEP_PRESS_B = 5,           // waits two presses, then presses B
+    CPU_SWAP_STEP_FINISH_PITCHER_CHANGE = 6, // presses A and sets cpuPitcherChangeDone for the fielding team
+} CPU_SWAP_STEP;
 // The options of one pause menu, top to bottom.
 typedef struct PauseOptionList {
     /* 0x0 */ u8 count;
@@ -340,7 +351,7 @@ void loadPauseMenu(void) {
         pauseControl.cursor = 0;
         pauseControl.cpuInputDelay = 0xD;
         pauseControl.cpuInControl = FALSE;
-        pauseControl.cpuSwapStep = 0;
+        pauseControl.cpuSwapStep = CPU_SWAP_STEP_MOVE_DOWN;
         pauseControl.cpuSwapStepCount = 0;
         if (g_GameLogic.teamIsCPU[pauseControl.port] != FALSE) {
             pauseControl.cpuInControl = TRUE;
@@ -462,11 +473,11 @@ void pauseMenu_updateBattingTeamMenu(void) {
     case PAUSE_MENU_STATE_QUIT_PROMPT:
         result = exitMenu_main((u16)pauseControl.input[PAUSE_INPUT_NEW]);
         switch (result) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = PAUSE_MENU_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PAUSE_MENU_STATE_CHOOSE;
             break;
         }
@@ -684,11 +695,11 @@ void pauseMenu_updateFieldingTeamMenu(void) {
     case PAUSE_MENU_STATE_QUIT_PROMPT:
         result = exitMenu_main((u16)pauseControl.input[PAUSE_INPUT_NEW]);
         switch (result) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = PAUSE_MENU_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PAUSE_MENU_STATE_CHOOSE;
             break;
         }
@@ -928,25 +939,25 @@ void positionSwapScreenInputs(void) {
         if (pauseControl.cpuInputDelay <= 0) {
             step = pauseControl.cpuSwapStep;
             switch (step) {
-            case 0:
+            case CPU_SWAP_STEP_MOVE_DOWN:
                 buttons = INPUT_BUTTON_DOWN;
                 if (++pauseControl.cpuSwapStepCount >= 3) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                 }
                 break;
-            case 1:
+            case CPU_SWAP_STEP_PICK_UP:
                 pauseControl.cpuSwapStepCount = 0;
                 pauseControl.cpuSwapStep = step + 1;
                 buttons = INPUT_BUTTON_A;
                 break;
-            case 2:
+            case CPU_SWAP_STEP_WAIT:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                 }
                 break;
-            case 3:
+            case CPU_SWAP_STEP_MOVE_TO_POSITION:
                 found = g_GameLogic.teamFielding;
                 for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
                     if (pauseControl.cpuLineup[found][i].currentPosition == 0) {
@@ -983,19 +994,19 @@ void positionSwapScreenInputs(void) {
                     pauseControl.cpuSwapStep++;
                 }
                 break;
-            case 4:
+            case CPU_SWAP_STEP_PLACE:
                 pauseControl.cpuSwapStepCount = 0;
                 pauseControl.cpuSwapStep = step + 1;
                 buttons = INPUT_BUTTON_A;
                 break;
-            case 5:
+            case CPU_SWAP_STEP_PRESS_B:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                     buttons = INPUT_BUTTON_B;
                 }
                 break;
-            case 6:
+            case CPU_SWAP_STEP_FINISH_PITCHER_CHANGE:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     buttons = INPUT_BUTTON_A;
                     pauseControl.cpuPitcherChangeDone[g_GameLogic.teamFielding] = 1;
