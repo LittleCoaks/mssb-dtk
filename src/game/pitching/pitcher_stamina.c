@@ -90,7 +90,7 @@ void cpuCheckPitcherRelief(void) {
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         changed = 0;
         COPY_BATTING_LINEUP();
-        changed |= staminaRelated();
+        changed |= pitcherRelief_pickReliever();
         if (changed) {
             pauseControl.lineupChanged[g_GameLogic.teamFielding] = 1;
         }
@@ -98,14 +98,14 @@ void cpuCheckPitcherRelief(void) {
 }
 
 // .text:0x0001DB5C size:0xD4 mapped:0x8065CBF0
-void fn_3_1DB5C(void) {
+void pitcherRelief_updateLineup(void) {
     int i;
     COPY_BATTING_LINEUP();
-    staminaRelated();
+    pitcherRelief_pickReliever();
 }
 
 // .text:0x0001D86C size:0x2F0 mapped:0x8065C900
-BOOL staminaRelated(void) {
+BOOL pitcherRelief_pickReliever(void) {
     RelieverCandidate cand[9];
     int nCand;
     int team = g_GameLogic.teamFielding;

@@ -193,10 +193,10 @@ void atBat_Pitcher(void) {
         pitchingWindUpFunction();
         break;
     case PITCHER_ACTION_STATE_IN_AIR:
-        fn_3_73F2C();
+        pitch_updateInFlight();
         break;
     case PITCHER_ACTION_STATE_NO_CONTACT:
-        fn_3_73DE8();
+        pitch_updateAfterPassingBatter();
         break;
     case PITCHER_ACTION_STATE_HIT:
         endAtBatNonHit();
@@ -205,7 +205,7 @@ void atBat_Pitcher(void) {
         resetCounter();
         break;
     case PITCHER_ACTION_STATE_HIT_BY_PITCH:
-        fn_3_6FB98();
+        pitch_updateAfterHitByPitch();
         break;
     }
 }
@@ -699,7 +699,7 @@ void initPitchStartCurve(void) {
 }
 
 // .text:0x00073F2C size:0x80 mapped:0x806B2FC0
-void fn_3_73F2C(void) {
+void pitch_updateInFlight(void) {
     if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
         g_Pitcher.pitchTotalTimeCounter++;
     } else {
@@ -715,7 +715,7 @@ void fn_3_73F2C(void) {
 }
 
 // .text:0x00073DE8 size:0x144 mapped:0x806B2E7C
-void fn_3_73DE8(void) {
+void pitch_updateAfterPassingBatter(void) {
     if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
         g_Pitcher.pitchTotalTimeCounter++;
     } else {
@@ -1376,7 +1376,7 @@ void pitchInAirFunction(void) {
         if (g_Pitcher.framesUntilPitchGetsToBatter < 0) {
             g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
         }
-        fn_3_70280();
+        pitch_checkHitByPitch();
         if (g_Pitcher.strikeZoneProcessNumber == STRIKE_CHECK_ENTRY &&
             g_Ball.ballPosition.z < g_Pitcher.strikeCheckZ[STRIKE_CHECK_ENTRY]) {
             checkPitchAtStrikePlane(STRIKE_CHECK_ENTRY);
@@ -1509,7 +1509,7 @@ void pitchCurve(void) {
 }
 
 // .text:0x00070B94 size:0x360 mapped:0x806AFC28
-void fn_3_70B94(void) {
+void pitch_updateYParabola(void) {
     updatePitchYParabola();
 }
 
@@ -1715,7 +1715,7 @@ void pitchCall(void) {
 }
 
 // .text:0x00070280 size:0x16C mapped:0x806AF314
-void fn_3_70280(void) {
+void pitch_checkHitByPitch(void) {
     BOOL hit = 0;
     int idx;
     int dx;
@@ -1784,8 +1784,8 @@ void setHitByPitchDeflection(void) {
 }
 
 // .text:0x0006FB98 size:0x208 mapped:0x806AEC2C
-void fn_3_6FB98(void) {
-    fn_3_6FA28();
+void pitch_updateAfterHitByPitch(void) {
+    pitch_moveDeflectedBall();
     if (g_Pitcher.currentStateFrameCounter == 10) {
         QueueTextToDisplay(0xB, 0);
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
@@ -1803,7 +1803,7 @@ void fn_3_6FB98(void) {
 }
 
 // .text:0x0006FA28 size:0x170 mapped:0x806AEABC
-void fn_3_6FA28(void) {
+void pitch_moveDeflectedBall(void) {
     int stadium;
     if (g_Ball.pitchHangtimeCounter < 0x7FFE) {
         g_Ball.pitchHangtimeCounter++;

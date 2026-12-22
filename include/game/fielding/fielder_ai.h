@@ -32,7 +32,7 @@ void fielderAI_runOrThrowToBase(int base);
 int fielderAIMakePlay(int targetRunner);
 void fieldingAIPlayStrategy(void);
 void throwTimeToBase(int baseCounter);
-void fn_3_A53DC(int runnerIdx);
+void fielderAI_planThrowHomeOnTagUp(int runnerIdx);
 void runnerTimeToCoverBase(int runnerIndex);
 void fieldingAIThrowOrChase(int runnerIndex);
 int howManyFramesTheRunnerIsOutOfReach(int runnerIndex, BOOL forwards, int* throwStrat, int* runStrat);

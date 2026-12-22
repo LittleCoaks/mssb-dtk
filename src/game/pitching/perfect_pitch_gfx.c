@@ -96,7 +96,7 @@ extern struct {
     u8 _28;
 } lbl_80366158;
 
-static int lbl_3_data_17D08[2] = { 0x59D8, 8 };
+static int perfectPitchTrailParams[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
 static PerfectPitchEntryTable perfectPitchTrailEntries = {
     {
@@ -181,7 +181,7 @@ void perfectPitchGraphicsRelated(void) {
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
     memcpy(&accel, &g_Pitcher.pitchCurveAccelX, sizeof(VecXYZ));
-    count = lbl_3_data_17D08[1];
+    count = perfectPitchTrailParams[1];
     while (count-- != 0) {
         peachDaisyStarPitch_stepPhysics(&pos, &vel, &accel, FALSE);
     }
@@ -249,7 +249,7 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     void** handle;
     s32 i;
 
-    scale = lbl_3_data_17D08[0] / 100000.0f;
+    scale = perfectPitchTrailParams[0] / 100000.0f;
     model = (PerfectPitchModel*)(g_SceneEffects.trailOwner + 0xC4);
     for (i = 0; i < 3; i++) {
         handles[i] = g_SceneEffects.states[i].handle;

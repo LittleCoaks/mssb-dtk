@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void fn_3_CB6EC(f32 x, f32 y, f32 z);
+void pitcherFire_spawnBurst(f32 x, f32 y, f32 z);
 void pitcherFire_initTexture(void* arg);
 void animatePitchersHandOnFire(void);
 void fireStarSwing_spawnTrail(int mode);

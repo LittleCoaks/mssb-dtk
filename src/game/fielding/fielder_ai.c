@@ -2194,7 +2194,7 @@ void runnerTimeToCoverBase(int runnerIndex) {
 }
 
 // .text:0x000A53DC size:0x328 mapped:0x806E4470
-void fn_3_A53DC(int runnerIdx) {
+void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
     InMemFielder* fielder;
     InMemRunnerType* runner;
     int frames;
@@ -2272,7 +2272,7 @@ void fieldingAIPlayStrategy(void) {
                 throwTimeToBase(i);
             } else if (g_Runners[i].baseStandingOn != -1 &&
                        g_Runners[i].forceOutCd <= FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE) {
-                fn_3_A53DC(i);
+                fielderAI_planThrowHomeOnTagUp(i);
             } else if (g_Runners[i].overrunBaseStage == OVERRUN_STAGE_NONE) {
                 if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
                     runnerTimeToCoverBase(i);
