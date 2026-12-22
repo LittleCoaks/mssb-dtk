@@ -110,10 +110,12 @@ typedef struct _CastleLightningDraw {
     /*0x38*/ DrawingSceneStruct* item;
 } CastleLightningDraw; // size 0x3C
 
+#define CASTLE_FLAME_COUNT 6
+
 // The scene task that keeps the flames burning (castleFlame_keepSpawned).
 typedef struct _CastleFlameScene {
     /*0x00*/ u8 _00[0x14];
-    /*0x14*/ HazardParticleGroup* flames[6];
+    /*0x14*/ HazardParticleGroup* flames[CASTLE_FLAME_COUNT];
 } CastleFlameScene;
 
 // The stadium model file that hugeAnimStruct.stadiumFileHeader points at.
@@ -159,8 +161,22 @@ typedef struct _CastleLightningPos {
 // CASTLE_OBJ_END through the last of them, so the extra slot is the end marker and is never read.
 #define CASTLE_PLACEMENT_SLOTS (CASTLE_PLACEMENT_COUNT + 1)
 #define CASTLE_HIT_MARKER_COUNT 8
-#define CASTLE_FLAME_COUNT 6
+#define CASTLE_FILE_ENTRY_COUNT 16
+#define CASTLE_OBJECT_COUNT 32
+#define CASTLE_BOX_GROUP_COUNT 5
 #define CASTLE_LIGHTNING_BOLT_COUNT 2
+// The hit markers of the thwomp and star pad hits: each hit uses this slot, or the one after it.
+#define CASTLE_HIT_MARKER_THWOMP 2
+#define CASTLE_HIT_MARKER_STAR_PAD 6
+// Frames of the random wait before a fireball launches.
+#define CASTLE_FIREBALL_MAX_DELAY 240
+// Frames into the 30 second lightning cycle (LIGHTNING_PERIOD) when a strike starts.
+#define LIGHTNING_STRIKE_FRAME_1 300
+#define LIGHTNING_STRIKE_FRAME_2 310
+#define LIGHTNING_STRIKE_FRAME_3 1200
+// unk1C of the stadium texture 2 while the lightning flash is off and on.
+#define CASTLE_FLASH_TEXTURE_NORMAL 2
+#define CASTLE_FLASH_TEXTURE_LIT 3
 
 // Particle group types; the object's index is added.
 #define PARTICLES_FIREBALL_TRAIL 0x2A
@@ -233,7 +249,7 @@ static CastlePlacement castleStarPadPlacements[CASTLE_PLACEMENT_SLOTS] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
 };
-static u8 bowserCastleFileTypes[16] = {
+static u8 bowserCastleFileTypes[CASTLE_FILE_ENTRY_COUNT] = {
     STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
     STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
     STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH,
@@ -299,7 +315,7 @@ static u8 lbl_3_bss_9D80;
 static const u8 castleFlameColor[3] = { 0xA0, 0x46, 0x00 };
 static const f32 const_pi_or_180 = 0.017453292f;
 static const f32 thwompSmokeGrowFrames = 12.0f;
-static const Vec castleFlamePositions[6] = {
+static const Vec castleFlamePositions[CASTLE_FLAME_COUNT] = {
     { -19.3f, -14.5f, 86.0f },
     { 19.3f, -14.5f, 86.0f },
     { -15.92f, -18.8f, 112.16f },
@@ -337,8 +353,8 @@ void loadBowserCastle(void** files) {
     u8 done;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 16 * sizeof(u32));
-    processStadiumFileObjects(bowserCastleFileTypes, 16, (u8*)files, ids);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, CASTLE_FILE_ENTRY_COUNT * sizeof(u32));
+    processStadiumFileObjects(bowserCastleFileTypes, CASTLE_FILE_ENTRY_COUNT, (u8*)files, ids);
     castleTextures[0] = (u32)files[0];
 
     for (fireCount = 0; fireCount < CASTLE_PLACEMENT_COUNT; fireCount++) {
@@ -381,11 +397,11 @@ void loadBowserCastle(void** files) {
     addGraphicsElementToScene((DrawingSceneStruct*)castleHitMarkerScene, bowserCastleRecords);
 
     objCount = 0;
-    stadiumObjectCollision.objectCount = 32;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objects, 0, 32 * sizeof(StadiumObject));
-    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.savedObjects, 0, 32 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectCount = CASTLE_OBJECT_COUNT;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, CASTLE_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, CASTLE_OBJECT_COUNT * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, CASTLE_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, CASTLE_OBJECT_COUNT * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
 
     ((CastleObj*)o)->type = CASTLE_OBJ_LAVA;
@@ -495,7 +511,7 @@ void loadBowserCastle(void** files) {
             o->onHit = NULL;
             o->isVisible = castleFireballSpawners[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
-            entry->fire.launchTimer = rng(240) + 1;
+            entry->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
             entry->fire.state = FLAME_IDLE;
             entry->fire.vel.z = 0.0f;
             entry->fire.vel.y = 0.0f;
@@ -646,7 +662,7 @@ void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CASTLE_BOX_GROUP_COUNT; i++) {
         off = stadiumObjectCollision.boxObjectStarts[*idx] =
             stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
@@ -841,7 +857,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
 void thwomp_ballHit(void) {
-    castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2);
+    castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_THWOMP);
     playStadiumHazardSound(4);
 }
 
@@ -874,7 +890,7 @@ void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
     f32 scale = 84.09091f;
     f32 base = 15.556819f;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CASTLE_BOX_GROUP_COUNT; i++) {
         off = stadiumObjectCollision.boxObjectStarts[*idx] =
             stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
@@ -909,6 +925,13 @@ void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
         }
     }
 }
+
+// What castleFireball_update found to end a flight.
+typedef enum _FIREBALL_HIT {
+    FIREBALL_HIT_NONE = 0,
+    FIREBALL_HIT_GROUND = 1, // the fireball touched the stadium, and bursts upward
+    FIREBALL_HIT_BALL = 2,   // the ball or a fielder hit it, and it sparks out
+} FIREBALL_HIT;
 
 // .text:0x000C63D0 size:0xDFC mapped:0x80705464
 void castleFireball_update(CastleObj* fire) {
@@ -966,7 +989,7 @@ void castleFireball_update(CastleObj* fire) {
                 castleFireball_initTrail(handle, (StadiumObject*)fire);
                 handle->texture = castleTextures[0];
             }
-            fire->fire.launchTimer = rng(240) + 1;
+            fire->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
             playStadiumHazardSound(3);
         } else {
             fire->fire.launchTimer--;
@@ -986,22 +1009,22 @@ void castleFireball_update(CastleObj* fire) {
         if (fire->fire.vel.y < 0.0f) {
             type = checkCollision(&seg, &hitInfo, 0, FALSE);
             if (type != 0) {
-                hit = 1;
+                hit = FIREBALL_HIT_GROUND;
             }
         }
         if (castleFireball_checkBallHit((StadiumObject*)fire)) {
-            hit = 2;
+            hit = FIREBALL_HIT_BALL;
         }
         if (hit) {
             freeParticleGroupsOfType(fire->index + PARTICLES_FIREBALL_TRAIL);
-            if (hit == 1) {
+            if (hit == FIREBALL_HIT_GROUND) {
                 handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
                 if (handle != NULL) {
                     castleFireball_initUpwardExplosion(handle, fire->pos);
                     handle->texture = castleTextures[0];
                     handle->framesLeft = 30;
                 }
-            } else if (hit == 2) {
+            } else if (hit == FIREBALL_HIT_BALL) {
                 handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
                 if (handle != NULL) {
                     castleFireball_initExplosion(handle, (StadiumObject*)fire);
@@ -1026,7 +1049,7 @@ void castleFireball_update(CastleObj* fire) {
         fire->pos.z = castleFireballSpawners[fire->index].pos.z;
         fire->fire.vel.y = 0.37f;
         fire->isVisible = FALSE;
-        fire->fire.launchTimer = rng(240) + 1;
+        fire->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
         CTRLSetRotation((Control*)fire, 0.0f, castleFireballSpawners[fire->index].rotation, 0.0f);
         break;
     }
@@ -1450,7 +1473,7 @@ void bowserCastle_buildStarPadBoundingBoxes(s32* idx, s32* count) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CASTLE_BOX_GROUP_COUNT; i++) {
         off = stadiumObjectCollision.boxObjectStarts[*idx] =
             stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
@@ -1497,7 +1520,7 @@ void castleStarPad_ballHit(int offset) {
         }
     }
     if (awarded) {
-        castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 6);
+        castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_STAR_PAD);
     }
 }
 
@@ -1885,9 +1908,9 @@ void castleLightning_updateTimer(void) {
     }
     item = currentDrawingItem;
     switch (item->state = (item->state + 1) % LIGHTNING_PERIOD) {
-    case 300:
-    case 310:
-    case 1200:
+    case LIGHTNING_STRIKE_FRAME_1:
+    case LIGHTNING_STRIKE_FRAME_2:
+    case LIGHTNING_STRIKE_FRAME_3:
         item = insertSceneTask(castleLightning_updateFlash, 5);
         item->state = LIGHTNING_FLASH_FRAMES;
         castleLightning_strike();
@@ -1908,7 +1931,7 @@ void castleLightning_updateFlash(void) {
         unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE(file, 2)->unk1C = 2;
+            STADIUM_TEXTURE(file, 2)->unk1C = CASTLE_FLASH_TEXTURE_NORMAL;
         }
     } else {
         if (currentDrawingItem->state < LIGHTNING_FADE_FRAMES) {
@@ -1919,7 +1942,7 @@ void castleLightning_updateFlash(void) {
         unpackLightParams(castleLightningLight, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE(file, 2)->unk1C = 3;
+            STADIUM_TEXTURE(file, 2)->unk1C = CASTLE_FLASH_TEXTURE_LIT;
         }
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
@@ -2058,7 +2081,7 @@ void castleLightning_draw(CastleLightningDraw* slot) {
     GXEnd();
     size = 256.0f * -pos.z / 1280.0f;
     color = scene->alpha | 0xFFFFFF00;
-    for (i = scene->firstBolt; i < 2; i++) {
+    for (i = scene->firstBolt; i < CASTLE_LIGHTNING_BOLT_COUNT; i++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, scene->boltTexture[i], GX_COLOR0A0);
         SetDisplayStateTexture(&castleLightningTextures[scene->boltTexture[i]], 0, 0);
         dx = (100.0f + scene->boltScale[i]) / 100.0f * size * cos(0.0000958738f * scene->boltAngle[i]);
@@ -2094,11 +2117,11 @@ void castleLightning_strike(void) {
     if (castleLightning == NULL) {
         castleLightning = (CastleLightning*)insertSceneTask(castleLightning_queueDraw, 5);
     }
-    if (currentDrawingItem->state != 310) {
+    if (currentDrawingItem->state != LIGHTNING_STRIKE_FRAME_2) {
         playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 8);
     }
     castleLightning->alpha = 0xFF;
-    castleLightning->firstBolt = 2;
+    castleLightning->firstBolt = CASTLE_LIGHTNING_BOLT_COUNT;
 
     i = rand() % 3;
     castleLightning->pos.x = (f32)castleLightningPositions[i].x;
@@ -2107,7 +2130,7 @@ void castleLightning_strike(void) {
 
     castleLightning->glowScale = 10 - (rand() % 20);
 
-    i = 2;
+    i = CASTLE_LIGHTNING_BOLT_COUNT;
     while (i-- != 0) {
         castleLightning->boltAngle[i] =
             rand() * (((0x1FFF - rand() * 0x3FFF / 0x7FFF) >> (1 - i)) + 0x1FFF) / 0x7FFF;
