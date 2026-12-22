@@ -674,8 +674,8 @@ void stadiumView_drawActors(void *node, u8 lightCount, ...) {
 
         geo = (struct DODisplayObj *)palette->descriptorArray[key].layout;
         CTRLBuildMatrix(set->bones[i].orientationCtrl, geo->worldMatrix);
-        PSMTXConcat(((StadiumDrawNode *)node)->local, geo->worldMatrix, geo->worldMatrix);
-        PSMTXConcat(((StadiumDrawNode *)node)->world, geo->worldMatrix, concat);
+        PSMTXConcat(((StadiumDrawNode *)node)->worldMtx, geo->worldMatrix, geo->worldMatrix);
+        PSMTXConcat(((StadiumDrawNode *)node)->view, geo->worldMatrix, concat);
 
         getBoxCorners(geo, box);
 
@@ -683,7 +683,7 @@ void stadiumView_drawActors(void *node, u8 lightCount, ...) {
             va_list args;
             gStadiumView.visibleCount++;
             va_start(args, lightCount);
-            DOVARender(geo, ((StadiumDrawNode *)node)->world, lightCount, &args);
+            DOVARender(geo, ((StadiumDrawNode *)node)->view, lightCount, &args);
         }
     }
 
@@ -708,13 +708,13 @@ void stadiumView_drawActors(void *node, u8 lightCount, ...) {
 
             geo = (struct DODisplayObj *)palette->descriptorArray[key].layout;
             CTRLBuildMatrix(set->bones[i].orientationCtrl, geo->worldMatrix);
-            PSMTXConcat(((StadiumDrawNode *)node)->local, geo->worldMatrix, geo->worldMatrix);
-            PSMTXConcat(((StadiumDrawNode *)node)->world, geo->worldMatrix, concat);
+            PSMTXConcat(((StadiumDrawNode *)node)->worldMtx, geo->worldMatrix, geo->worldMatrix);
+            PSMTXConcat(((StadiumDrawNode *)node)->view, geo->worldMatrix, concat);
 
             getBoxCorners(geo, box);
 
             if (checkObjectVisibility(0, box, concat)) {
-                stadiumView_drawNormals(geo, ((StadiumDrawNode *)node)->world);
+                stadiumView_drawNormals(geo, ((StadiumDrawNode *)node)->view);
             }
         }
     }
@@ -725,14 +725,14 @@ void stadiumView_queueDraw(void) {
     StadiumDrawNode *node = &gStadiumView.nodes[drawBufferIndex];
     StadiumDrawNode *node2;
 
-    PSMTXCopy(gStadiumView.view, node->world);
+    PSMTXCopy(gStadiumView.view, node->view);
     addDrawCallback(0, &gPerfMetricsDraw[drawBufferIndex]);
     addDrawCallback(0, node);
     addDrawCallback(0, &gStadiumFogDraw[drawBufferIndex]);
 
     node2 = &gStadiumView.backdropNodes[drawBufferIndex];
-    PSMTXRotRad(node2->local, 'Y', 0.0000958738f * (f32)gStadiumView.angle);
-    PSMTXCopy(gStadiumView.view, node2->world);
+    PSMTXRotRad(node2->worldMtx, 'Y', 0.0000958738f * (f32)gStadiumView.angle);
+    PSMTXCopy(gStadiumView.view, node2->view);
     addDrawCallback(0, node2);
     addDrawCallback(0, &gStadiumFogResetDraw[drawBufferIndex]);
 }
@@ -960,7 +960,7 @@ void stadiumView_init(void) {
     gStadiumView.zoom = 0.63f;
     gStadiumView.selected = -1;
     gStadiumView._234 = 0;
-    PSMTXIdentity(gStadiumView.nodes[0].local);
+    PSMTXIdentity(gStadiumView.nodes[0].worldMtx);
 
     gStadiumView.nodes[0].draw = stadiumView_drawStadium;
     gStadiumView.nodes[1] = gStadiumView.nodes[0];

@@ -98,22 +98,22 @@ static u32 SkinTestModelFiles[24][4] = {
 static DbgDrawEntry gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
 static DbgDrawEntry gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
 static GXColor gSkinTestFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
-static Vec gUpVec = {0.0f, 1.0f, 0.0f};
-static Vec gRotAccum = {0.0f, 0.0f, 0.0f};
-static s32 gParticleCfg[6] = {0x32, 0x7D0, 0x124F80, 0x186A0, 0x186A0, 0x3C};
+static Vec gSkinTestCamUp = {0.0f, 1.0f, 0.0f};
+static Vec gSkinTestModelRotation = {0.0f, 0.0f, 0.0f};
+static s32 gSkinTestParticleParams[6] = {0x32, 0x7D0, 0x124F80, 0x186A0, 0x186A0, 0x3C};
 
 static u8 lbl_1_bss_6BD4[4]; // unread
 static DbgCamera gSkinTestCamera;
 static TextureHeader *gSkinTestTextures[52];
 static E(u8, BOOL) gSkinTestIsModel[PARTICLE_SLOT_COUNT];
 static DbgView gSkinTestView;
-static u8 gColor3;
-static u8 gColor2;
-static u8 gColor1;
-static u8 gColor0;
-static u8 gFlag5;
-static u8 gFlag4;
-static u8 gFlag3;
+static u8 gSkinTestRed;
+static u8 gSkinTestGreen;
+static u8 gSkinTestBlue;
+static u8 gSkinTestAlpha;
+static u8 gSkinTestOwnDraw;
+static u8 gSkinTestShowFog;
+static u8 gSkinTestShowParticles;
 static u8 gSkinTestSlot;
 static u16 gSkinTestBone;
 
@@ -122,12 +122,12 @@ void skinTest_init(void) {
     setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = skinTest_initSlots;
-    gColor0 = 0xFF;
-    gColor1 = 0xFF;
-    gColor2 = 0xFF;
-    gColor3 = 0xFF;
-    gFlag5 = 0;
-    gFlag3 = 0;
+    gSkinTestAlpha = 0xFF;
+    gSkinTestBlue = 0xFF;
+    gSkinTestGreen = 0xFF;
+    gSkinTestRed = 0xFF;
+    gSkinTestOwnDraw = 0;
+    gSkinTestShowParticles = 0;
 }
 
 // .text:0x0001D470 size:0xA4
@@ -166,7 +166,7 @@ void skinTest_drawModels(void) {
         entry->speed = slot->speed;
         entry->speedPending = TRUE;
     }
-    if (gFlag5 == 0) {
+    if (gSkinTestOwnDraw == 0) {
         drawActorObjectTable(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
     } else {
         skinTest_drawActorTable(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
@@ -361,14 +361,14 @@ void skinTest_handleInput(void) {
     if (proc & INPUT_BUTTON_UP) {
         if (scene->cursor != 0) {
             scene->cursor--;
-        } else if (gFlag5 != 0) {
+        } else if (gSkinTestOwnDraw != 0) {
             scene->cursor = SKIN_ROW_ALPHA;
         } else {
             scene->cursor = SKIN_ROW_OWN_DRAW;
         }
     } else if (proc & INPUT_BUTTON_DOWN) {
         scene->cursor++;
-        if (scene->cursor > SKIN_ROW_OWN_DRAW && scene->cursor < SKIN_ROW_COUNT && gFlag5 == 0) {
+        if (scene->cursor > SKIN_ROW_OWN_DRAW && scene->cursor < SKIN_ROW_COUNT && gSkinTestOwnDraw == 0) {
             scene->cursor = 0;
         }
         if (scene->cursor == SKIN_ROW_COUNT) {
@@ -405,39 +405,39 @@ void skinTest_handleInput(void) {
             }
             break;
         case SKIN_ROW_FOG:
-            gFlag4 = !gFlag4;
-            if (gFlag4) {
+            gSkinTestShowFog = !gSkinTestShowFog;
+            if (gSkinTestShowFog) {
                 SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gSkinTestFogColor);
             } else {
                 SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
             }
             break;
         case SKIN_ROW_OWN_DRAW:
-            gFlag5 = !gFlag5;
+            gSkinTestOwnDraw = !gSkinTestOwnDraw;
             break;
         case SKIN_ROW_RED:
-            if (gFlag5 != 0) {
-                gColor3--;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestRed--;
             }
             break;
         case SKIN_ROW_GREEN:
-            if (gFlag5 != 0) {
-                gColor2--;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestGreen--;
             }
             break;
         case SKIN_ROW_BLUE:
-            if (gFlag5 != 0) {
-                gColor1--;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestBlue--;
             }
             break;
         case SKIN_ROW_ALPHA:
-            if (gFlag5 != 0) {
-                gColor0--;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestAlpha--;
             }
             break;
         case SKIN_ROW_PARTICLES:
-            gFlag3 = !gFlag3;
-            if (gFlag3) {
+            gSkinTestShowParticles = !gSkinTestShowParticles;
+            if (gSkinTestShowParticles) {
                 skinTest_spawnParticles();
             } else {
                 minigamesSetSomePointers();
@@ -471,39 +471,39 @@ void skinTest_handleInput(void) {
             }
             break;
         case SKIN_ROW_FOG:
-            gFlag4 = !gFlag4;
-            if (gFlag4) {
+            gSkinTestShowFog = !gSkinTestShowFog;
+            if (gSkinTestShowFog) {
                 SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gSkinTestFogColor);
             } else {
                 SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
             }
             break;
         case SKIN_ROW_OWN_DRAW:
-            gFlag5 = !gFlag5;
+            gSkinTestOwnDraw = !gSkinTestOwnDraw;
             break;
         case SKIN_ROW_RED:
-            if (gFlag5 != 0) {
-                gColor3++;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestRed++;
             }
             break;
         case SKIN_ROW_GREEN:
-            if (gFlag5 != 0) {
-                gColor2++;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestGreen++;
             }
             break;
         case SKIN_ROW_BLUE:
-            if (gFlag5 != 0) {
-                gColor1++;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestBlue++;
             }
             break;
         case SKIN_ROW_ALPHA:
-            if (gFlag5 != 0) {
-                gColor0++;
+            if (gSkinTestOwnDraw != 0) {
+                gSkinTestAlpha++;
             }
             break;
         case SKIN_ROW_PARTICLES:
-            gFlag3 = !gFlag3;
-            if (gFlag3) {
+            gSkinTestShowParticles = !gSkinTestShowParticles;
+            if (gSkinTestShowParticles) {
                 fn_1_1994C();
             } else {
                 minigamesSetSomePointers();
@@ -561,7 +561,7 @@ void skinTest_updateCamera(void) {
     gSkinTestCamera.target.x += gSkinTestCamera.eye.x;
     gSkinTestCamera.target.y += gSkinTestCamera.eye.y;
     gSkinTestCamera.target.z += gSkinTestCamera.eye.z;
-    makeLookAtMatrix(gSkinTestCamera.view, &gSkinTestCamera.eye, &gUpVec, &gSkinTestCamera.target);
+    makeLookAtMatrix(gSkinTestCamera.view, &gSkinTestCamera.eye, &gSkinTestCamUp, &gSkinTestCamera.target);
 }
 
 // .text:0x0001B2C8 size:0x15C
@@ -576,14 +576,14 @@ void skinTest_moveModel(void) {
     pos.z += (f32)g_PadInput[0].stickY / 768.0f;
     pos.y += (f32)g_PadInput[0].triggerR / 768.0f;
     pos.y -= (f32)g_PadInput[0].triggerL / 768.0f;
-    gRotAccum.y -= (f32)g_PadInput[0].substickX / 512.0f;
-    gRotAccum.x -= (f32)g_PadInput[0].substickY / 512.0f;
+    gSkinTestModelRotation.y -= (f32)g_PadInput[0].substickX / 512.0f;
+    gSkinTestModelRotation.x -= (f32)g_PadInput[0].substickY / 512.0f;
     slot->pos.x = pos.x;
     slot->pos.y = pos.y;
     slot->pos.z = pos.z;
-    slot->rot.x = gRotAccum.x;
-    slot->rot.y = gRotAccum.y;
-    slot->rot.z = gRotAccum.z;
+    slot->rot.x = gSkinTestModelRotation.x;
+    slot->rot.y = gSkinTestModelRotation.y;
+    slot->rot.z = gSkinTestModelRotation.z;
 }
 
 // .text:0x0001B0FC size:0x1CC
@@ -867,10 +867,10 @@ void skinTest_drawDisplayObject(struct DODisplayObj *obj, Mtx cam) {
     int j;
     int n;
 
-    color.r = gColor3;
-    color.g = gColor2;
-    color.b = gColor1;
-    color.a = gColor0;
+    color.r = gSkinTestRed;
+    color.g = gSkinTestGreen;
+    color.b = gSkinTestBlue;
+    color.a = gSkinTestAlpha;
     GXSetChanMatColor(GX_COLOR0A0, color);
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
@@ -958,7 +958,7 @@ int getGXCompTypeSize(u8 fmt) {
 
 // .text:0x0001994C size:0x3D0
 void fn_1_1994C(void) {
-    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gParticleCfg[0], 1, 0x80);
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams[0], 1, 0x80);
 
     if (effect != NULL) {
         skinTest_initParticles(effect);
@@ -967,7 +967,7 @@ void fn_1_1994C(void) {
 
 // .text:0x0001957C size:0x3D0
 void skinTest_spawnParticles(void) {
-    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gParticleCfg[0], 1, 0x80);
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams[0], 1, 0x80);
 
     if (effect != NULL) {
         skinTest_initParticles(effect);
@@ -982,10 +982,10 @@ void skinTest_initParticles(ParticleEffect *effect) {
 
     do {
         p->index = i;
-        p->sizeX = (f32)gParticleCfg[3] / 100000.0f;
-        p->sizeY = (f32)gParticleCfg[4] / 100000.0f;
+        p->sizeX = (f32)gSkinTestParticleParams[3] / 100000.0f;
+        p->sizeY = (f32)gSkinTestParticleParams[4] / 100000.0f;
         skinTest_respawnParticle(p);
-        lifeSpan = gParticleCfg[0] / 5;
+        lifeSpan = gSkinTestParticleParams[0] / 5;
         p->life = ((i % 5) * lifeSpan + rand() % lifeSpan) * 2;
         p = p->next;
         i++;
@@ -994,16 +994,16 @@ void skinTest_initParticles(ParticleEffect *effect) {
 
 // .text:0x00018EE4 size:0x2F8
 void skinTest_respawnParticle(Particle *p) {
-    u8 base = gParticleCfg[5];
-    u8 range = 0xFF - gParticleCfg[5];
+    u8 base = gSkinTestParticleParams[5];
+    u8 range = 0xFF - gSkinTestParticleParams[5];
     f32 spin;
 
-    p->pos.x = (f32)(p->index * 2) / (f32)gParticleCfg[0] - 1.0f;
+    p->pos.x = (f32)(p->index * 2) / (f32)gSkinTestParticleParams[0] - 1.0f;
     p->pos.y = -1.0f;
     p->pos.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     skinTest_setParticleVelocity(p, 0.0f);
     p->rot.x = p->rot.y = p->rot.z = 0.0f;
-    spin = (f32)gParticleCfg[2] / 100000.0f;
+    spin = (f32)gSkinTestParticleParams[2] / 100000.0f;
     p->rotVel.x = spin * ((f32)rand() / 32767.0f);
     p->rotVel.y = spin * ((f32)rand() / 32767.0f);
     p->rotVel.z = spin * ((f32)rand() / 32767.0f);
@@ -1025,8 +1025,8 @@ void skinTest_setParticleVelocity(Particle *p, f32 angle) {
     rad = 0.017453292f * angle;
     s = sinf_kludge(rad);
     c = cosf_kludge(rad);
-    p->vel.x = s * (f32)gParticleCfg[1] / 100000.0f;
-    p->vel.y = c * (f32)gParticleCfg[1] / 100000.0f;
+    p->vel.x = s * (f32)gSkinTestParticleParams[1] / 100000.0f;
+    p->vel.y = c * (f32)gSkinTestParticleParams[1] / 100000.0f;
     p->vel.z = 0.0f;
 }
 

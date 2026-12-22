@@ -37,8 +37,8 @@ typedef struct CollisionList {
 typedef struct StadiumDrawNode {
     /*0x00*/ u32 link;
     /*0x04*/ void (*draw)(struct StadiumDrawNode *);
-    /*0x08*/ Mtx local;
-    /*0x38*/ Mtx world;
+    /*0x08*/ Mtx worldMtx;
+    /*0x38*/ Mtx view;
     /*0x68*/ ActorLayoutFile *model;
 } StadiumDrawNode;
 
