@@ -130,6 +130,13 @@ static u8 gap_5F79;
 static u8 gOverrideHighlightSize;
 static f32 gHighlightSize;
 static u8 gCharViewSlot;
+/* gCharViewCameraMode, read by charView_updateCamera and set by the camera page's MODE row. */
+enum CHAR_VIEW_CAMERA_MODE {
+    CHAR_VIEW_CAMERA_FREE,
+    CHAR_VIEW_CAMERA_FOLLOW,
+    CHAR_VIEW_CAMERA_MODE_COUNT,
+};
+
 static u8 gCharViewCameraMode;
 static u8 gCharViewPage;
 static s8 gCharViewLightIndex;
@@ -236,7 +243,7 @@ static u8 gBallModelFileSets[82] = {
 };
 
 static u8 gShowCaptureCube = TRUE;
-static const char *gCharacterNames[54] = {
+static const char *gCharacterNames[NUM_CHOOSABLE_CHARACTERS] = {
     "MARIO     ", "LUIJI     ", "DONKI     ", "DIDI      ",
     "PEACH     ", "DAISY     ", "YOSSI     ", "B_MARIO   ",
     "B_LUIJI   ", "KUPPA     ", "WARIO     ", "WALUIJI   ",
@@ -1459,6 +1466,7 @@ static DrawCallbackNode gNearProjectionDraw[2] = {
 
 static f32 lbl_1_data_AC8C = -2.0f;
 
+#define ATTACH_MODEL_COUNT 5 // entries in gAttachModels
 static s8 gAttachModelIndex = -1; // entry in gAttachModels, -1 = none
 static u8 lbl_1_data_AC91 = 0xA;
 
@@ -2282,10 +2290,10 @@ static inline void dbgMoveActor(void) {
 // .text:0x000179CC size:0x190
 void charView_updateCamera(void) {
     switch (gCharViewCameraMode) {
-    case 0:
+    case CHAR_VIEW_CAMERA_FREE:
         charView_freeCamera(&gCharViewCamera);
         break;
-    case 1:
+    case CHAR_VIEW_CAMERA_FOLLOW:
         charView_followCamera();
         break;
     }
@@ -2595,7 +2603,7 @@ void charView_loadCharacter(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             void *geo;
             void *layout;
-            gAttachModels = ActorObjectInitTable(5);
+            gAttachModels = ActorObjectInitTable(ATTACH_MODEL_COUNT);
             for (i = 0; i < 15; i++) {
                 if (((u32 *)gAttachModelData)[i] != 0) {
                     void *tex;
@@ -2867,8 +2875,8 @@ void charView_cameraPage(void) {
         switch (gCharViewCursor) {
         case CAMERA_ROW_MODE:
             gCharViewCameraMode--;
-            if (gCharViewCameraMode >= 2) {
-                gCharViewCameraMode = 1;
+            if (gCharViewCameraMode >= CHAR_VIEW_CAMERA_MODE_COUNT) {
+                gCharViewCameraMode = CHAR_VIEW_CAMERA_FOLLOW;
             }
             break;
         case CAMERA_ROW_USE_CAMERA_LIGHT:
@@ -2892,8 +2900,8 @@ void charView_cameraPage(void) {
         switch (gCharViewCursor) {
         case CAMERA_ROW_MODE:
             gCharViewCameraMode++;
-            if (gCharViewCameraMode >= 2) {
-                gCharViewCameraMode = 0;
+            if (gCharViewCameraMode >= CHAR_VIEW_CAMERA_MODE_COUNT) {
+                gCharViewCameraMode = CHAR_VIEW_CAMERA_FREE;
             }
             break;
         case CAMERA_ROW_USE_CAMERA_LIGHT:
@@ -3190,7 +3198,7 @@ void charView_bonePage(void) {
         case BONE_ROW_3:
             break;
         case BONE_ROW_ATTACH_MODEL:
-            if (gAttachModelIndex < 4) {
+            if (gAttachModelIndex < ATTACH_MODEL_COUNT - 1) {
                 gAttachModelIndex++;
             }
             break;
@@ -3220,32 +3228,38 @@ void charView_bonePage(void) {
     }
 }
 
+enum HIGHLIGHT_ROW {
+    HIGHLIGHT_ROW_OVERRIDE_SIZE, // charView_toggleHighlightSize
+    HIGHLIGHT_ROW_SIZE, // charView_stepHighlightSize
+    HIGHLIGHT_ROW_COUNT,
+};
+
 // .text:0x000151F8 size:0x214
 void charView_highlightPage(void) {
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
-            gCharViewCursor = 1;
+            gCharViewCursor = HIGHLIGHT_ROW_COUNT - 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++gCharViewCursor >= 2) {
+        if (++gCharViewCursor >= HIGHLIGHT_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
-        case 0:
+        case HIGHLIGHT_ROW_OVERRIDE_SIZE:
             charView_toggleHighlightSize();
             break;
-        case 1:
+        case HIGHLIGHT_ROW_SIZE:
             charView_stepHighlightSize(-1);
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
-        case 0:
+        case HIGHLIGHT_ROW_OVERRIDE_SIZE:
             charView_toggleHighlightSize();
             break;
-        case 1:
+        case HIGHLIGHT_ROW_SIZE:
             charView_stepHighlightSize(1);
             break;
         }
@@ -3398,7 +3412,7 @@ void charView_selectCharacter(void) {
         s32 k;
         CharacterModel *a0 = hugeAnimStruct.poolObjects;
         memset(a0, 0, 0x204C);
-        for (k = 0; k < 13; k++) {
+        for (k = 0; k < HUGE_ANIM_OBJECT_COUNT; k++) {
             hugeAnimStruct.objectPtrs[k] = a0;
         }
         hugeAnimStruct.objectPtrs[0]->actorSlot = 0;
@@ -3736,7 +3750,7 @@ void charView_resetCamera(void) {
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
-    gCharViewCamera.orbit = 0;
+    gCharViewCamera.orbit = CHAR_VIEW_CAMERA_FLY;
     gCharViewCamera.forward = 0.0f;
     gCharViewCamera.pitch = 0;
     gCharViewCamera.yaw = 0;
@@ -4014,10 +4028,10 @@ void charView_followCamera(void) {
 // .text:0x000121D4 size:0x4F8
 void charView_freeCamera(CharViewCamera *p) {
     switch (p->orbit) {
-    case 0:
+    case CHAR_VIEW_CAMERA_FLY:
         charView_flyCamera(p);
         break;
-    case 1:
+    case CHAR_VIEW_CAMERA_ORBIT:
         charView_orbitCamera(p);
         break;
     }

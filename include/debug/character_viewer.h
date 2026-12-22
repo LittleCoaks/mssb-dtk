@@ -70,6 +70,12 @@ enum ROW_COLOR {
     ROW_COLOR_NORMAL = 0xFFFF,
 };
 
+/* CharViewCamera.orbit: which camera the free camera uses. */
+enum CHAR_VIEW_CAMERA_STYLE {
+    CHAR_VIEW_CAMERA_FLY,
+    CHAR_VIEW_CAMERA_ORBIT,
+};
+
 /* MotionSetStep.endFrame: use the motion's own length. */
 #define MOTION_SET_FULL_LENGTH -2
 
@@ -191,7 +197,7 @@ typedef struct CharViewCamera {
     /*0xF8*/ f32 forward; // the distance to the target while orbiting
     /*0xFC*/ Vec target;
     /*0x108*/ Vec eye;
-    /*0x114*/ u32 orbit;
+    /*0x114*/ E(u32, CHAR_VIEW_CAMERA_STYLE) orbit;
     /*0x118*/ u8 useCameraLight;
     /*0x119*/ u8 _119[3];
 } CharViewCamera; // size 0x11C
