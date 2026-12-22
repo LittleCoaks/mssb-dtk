@@ -74,12 +74,19 @@ typedef enum FileMenuOption {
     NUM_FILE_OPTIONS = 6
 } FileMenuOption;
 
-// SaveSelectWork.deleteState: steps of saveSelect_updateDelete. 3 is set but nothing tests it.
+// SaveSelectWork.deleteState: steps of saveSelect_updateDelete.
 typedef enum SaveSelectDeleteState {
     SAVE_DELETE_SHOW_MESSAGE = 0,
     SAVE_DELETE_WAIT_MESSAGE = 1,
     SAVE_DELETE_HANDLE_INPUT = 2,
+    SAVE_DELETE_WAIT_CARD = 3, // memory card delete task running
 } SaveSelectDeleteState;
+
+// The save select's mode, stored in Static_Stats_Tables._4744[0x12].
+typedef enum SaveSelectMode {
+    SAVE_SELECT_MODE_START = 0, // new game or continue, from the start screen
+    SAVE_SELECT_MODE_SAVE = 1   // save or quit from inside Challenge mode
+} SaveSelectMode;
 
 // SaveSelectWork.exitKind
 typedef enum SaveSelectExit {
