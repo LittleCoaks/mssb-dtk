@@ -20,7 +20,9 @@
 #include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
 #include "main/ui/File_0x800204cc.h"
-#include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_tables.h"
+#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_scene.h"
 
 // Task that draws one menu table. The small table's tasks use the second state.
 typedef struct MenuUITask {
@@ -2139,7 +2141,6 @@ extern void challenge_showMissionsByStarCount(void);
 
 void addSceneElements(void *arg0, void *arg1);
 void removeSceneElements(void *arg0);
-extern u8 cardCheck[];
 void startMemoryCardTask(int a, int b, int c, int d, int e, int f, int g, int h, int i);
 void menuMessage_yesNoTask(void);
 void challenge_playerGrowthTask(void);
@@ -7587,7 +7588,7 @@ enum {
 void challenge_boardMain(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
-    u8 *card = cardCheck;
+    MessageBoxOwner *card = &cardCheck;
     s32 level;
 
     menuWork->mapHudShown = 0;
@@ -8337,7 +8338,7 @@ void challenge_boardMain(void) {
     case BOARD_GO_TO_SAVE_AFTER_ENDING:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
-            g_MenuControl.sceneMode = 0xA;
+            g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AFTER_ENDING;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
             SCENE_STATE = BOARD_INIT;
@@ -8531,7 +8532,7 @@ void challenge_boardMain(void) {
         challenge_saveCarryOver();
         challenge_unlockSuperstars();
         setCurrentTaskState(0);
-        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
+        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, superstarUnlocked[0xF6], MCARD_DIALOG_SAVE);
         SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
     case BOARD_WAIT_SAVE_ENDING:
@@ -8554,13 +8555,13 @@ void challenge_boardMain(void) {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
-            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
-            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
@@ -8592,7 +8593,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_SAVE;
             break;
         case 3:
-            if (card[0x47] == 1) {
+            if (card->cardDeclined == 1) {
                 SCENE_STATE = BOARD_QUIT_NO_CARD;
             } else {
                 SCENE_STATE = BOARD_QUIT;
@@ -8747,7 +8748,7 @@ void challenge_boardMain(void) {
     case BOARD_GO_TO_SAVE:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
-            g_MenuControl.sceneMode = 8;
+            g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
             SCENE_STATE = BOARD_INIT;
@@ -8762,7 +8763,7 @@ void challenge_boardMain(void) {
     case BOARD_GO_TO_SAVE_AND_QUIT:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
-            g_MenuControl.sceneMode = 9;
+            g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
             SCENE_STATE = BOARD_INIT;
@@ -8777,7 +8778,7 @@ void challenge_boardMain(void) {
     case BOARD_GO_TO_MAIN_MENU:
         if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
-            g_MenuControl.sceneMode = 9;
+            g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
             SCENE_STATE = BOARD_INIT;

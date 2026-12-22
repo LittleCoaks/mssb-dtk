@@ -18,7 +18,9 @@
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
 
@@ -83,12 +85,10 @@ extern u8 menuNumber[0x28];
 extern u8 menuFxVolumes[0x10];
 extern int menuCursors[0x16];
 extern menuControlStruct *menuControlVariables;
-extern u8 g_System[0x30];
 extern u8 lineUpInfoStruct[2][9][4];
 extern E(s16, CHAR_ID) demoRostersWarioDK[2][9];
 extern E(s16, CHAR_ID) demoRostersMarioWario[18];
 extern u8 startupCardCheckDone[0x8];
-extern u8 cardCheck[0x5C];
 
 void clearModelState(void);
 void resetMenuMusic(void);
@@ -489,13 +489,13 @@ static inline void handleInput(void) {
 
     if (input.newInput & INPUT_BUTTON_A) {
         selectMode();
-        g_System[0x27] = 0;
+        g_System.titlePort = 0;
         playMenuSfx(MENU_SFX_CONFIRM);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        g_System[0x29] = 2;
+        g_System.bootEntry = BOOT_ENTRY_TITLE;
         Static_Stats_Tables.sceneAlive = 0;
         menuControlVariables->currentState = MAIN_MENU_BACK_TO_TITLE;
         playMenuSfx(MENU_SFX_CANCEL);
@@ -634,7 +634,7 @@ void mainMenu_update(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME) {
             changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            if (cardCheck[0x47] != 0) {
+            if (cardCheck.cardDeclined != 0) {
                 g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
                 changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
             } else {

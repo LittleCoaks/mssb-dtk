@@ -12,7 +12,10 @@
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80021410.h"
 #include "main/frontend/process_code_update.h"
-#include "C3/geoPalette/DisplayObject.h"
+#include "C3/geoPalette/DisplayObject.h"
+#include "main/system/system_state.h"
+#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_scene.h"
 
 enum {
     OPTIONS_SCREEN_ENTER = 0,
@@ -44,9 +47,7 @@ char optionsScreenLabels[8][0x20] = {
 };
 
 OptionsState optionsWork;
-extern u8 g_System[0x30];
 extern u8 menuFxVolumes[0x10];
-extern u8 cardCheck[0x5C];
 extern SceneChangeState sceneTransition;
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
@@ -67,7 +68,7 @@ static inline BOOL optionsDiffer(void) {
     BOOL changed = FALSE;
 
     if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
-        g_System[0x1F] != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
+        g_System.rumbleOn != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;
@@ -104,7 +105,7 @@ void optionsScreen(void) {
         break;
     case OPTIONS_SCREEN_SAVE:
         options_saveSettings();
-        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 0, MCARD_DIALOG_OPTIONS);
         currentDrawingItem->state = 0;
         optionsWork.screen = OPTIONS_SCREEN_SAVE_WAIT;
         break;
@@ -113,8 +114,8 @@ void optionsScreen(void) {
 
         if (result != 0) {
             switch (result) {
-            case 1:
-            case 0xB:
+            case MCARD_RESULT_OK:
+            case MCARD_RESULT_DECLINED:
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
                 break;
@@ -162,7 +163,7 @@ void options_handleInput(u8 port) {
             optionsWork.editing = FALSE;
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
             options_revertSettings();
-        } else if (cardCheck[0x47] != 0) {
+        } else if (cardCheck.cardDeclined != 0) {
             options_saveSettings();
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
@@ -278,7 +279,7 @@ void options_handleInput(u8 port) {
 // .text:0x00019778 size:0x34 mapped:0x8065880C
 void options_loadCurrentSettings(void) {
     optionsWork.music = audioFileDescriptors.enableMusic;
-    optionsWork.rumble = g_System[0x1F];
+    optionsWork.rumble = g_System.rumbleOn;
     optionsWork.soundMode = audioFileDescriptors.soundMode;
 }
 
@@ -312,10 +313,10 @@ void options_applySetting(void) {
         break;
     case OPTIONS_ITEM_RUMBLE:
         if (optionsWork.rumble != 0) {
-            g_System[0x1F] = 1;
+            g_System.rumbleOn = 1;
             startRumble(0, 0x32, 1);
         } else {
-            g_System[0x1F] = 0;
+            g_System.rumbleOn = 0;
         }
         break;
     }
@@ -331,7 +332,7 @@ BOOL options_haveSettingsChanged(void) {
     s8 changed = FALSE;
 
     if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
-        g_System[0x1F] != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
+        g_System.rumbleOn != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;
@@ -340,14 +341,14 @@ BOOL options_haveSettingsChanged(void) {
 // .text:0x00019520 size:0x34 mapped:0x806585B4
 void options_revertSettings(void) {
     optionsWork.music = audioFileDescriptors.enableMusic;
-    optionsWork.rumble = g_System[0x1F];
+    optionsWork.rumble = g_System.rumbleOn;
     optionsWork.soundMode = audioFileDescriptors.soundMode;
 }
 
 // .text:0x000194E8 size:0x38 mapped:0x8065857C
 void options_saveSettings(void) {
     saveSoundSettings();
-    inningSetting._pad_23[2] = g_System[0x1F];
+    inningSetting._pad_23[2] = g_System.rumbleOn;
 }
 
 // .text:0x000194BC size:0x2C mapped:0x80658550

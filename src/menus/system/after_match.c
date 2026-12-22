@@ -12,7 +12,8 @@
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
 #include "main/ui/File_0x800204cc.h"
-#include "main/system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
+#include "menus/challenge/challenge_work.h"
 
 // The scene task of afterMatch_drawTask.
 typedef struct {
@@ -68,7 +69,7 @@ GXColor afterMatchClearColor = { 0, 0, 0, 0 };
 BOOL challenge_applyResultAndCheckCleared(void) {
     BOOL cleared = FALSE;
 
-    if (menuControlPtr->sceneMode == 3) { // a match, not a minigame or toy field
+    if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MATCH) { // a match, not a minigame or toy field
         challenge_applyCaptainMatchResult();
         if (menuWork->eventResult == 0) { // won
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {

@@ -79,6 +79,15 @@ typedef enum SaveSelectExit {
     SAVE_SELECT_EXIT_CONTINUE = 1
 } SaveSelectExit;
 
+// What messageBox_handleInput returns.
+typedef enum MessageBoxInput {
+    MESSAGE_BOX_NO_INPUT = 0,
+    MESSAGE_BOX_CONFIRMED = 1,   // A on the first choice; the box still has to close
+    MESSAGE_BOX_DECLINED = 2,    // B, or A on the second choice
+    MESSAGE_BOX_CLOSED_YES = 3,
+    MESSAGE_BOX_CLOSED_NO = 4
+} MessageBoxInput;
+
 // saveSelectWork, the save select's work area.
 typedef struct SaveSelectWork {
     /*0x00*/ u16 loadState; // the loader in menu_tables.c

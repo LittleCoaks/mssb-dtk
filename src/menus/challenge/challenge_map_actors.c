@@ -10,7 +10,7 @@
 #include "main/model/stadium_lights.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_map_models.h"
-#define HUGE_ANIM_OBJECT_T MapModel
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_map_objects.h"
 #include "menus/challenge/text_92394.h"
@@ -154,8 +154,8 @@ static inline void playFootsteps(MapActor *actor) {
     s32 cueA = length - challengeCaptainStepCues[captain][2] * 2;
     s32 cueB = length - challengeCaptainStepCues[captain][1] * 2;
     if (actor->index == MAP_ACTOR_PLAYER) {
-        MapModel *model = &hugeAnimStruct.poolObjects[0];
-        if (model != NULL && (model->frame == cueA || model->frame == cueB)) {
+        CharacterModel *model = &hugeAnimStruct.poolObjects[0];
+        if (model != NULL && (model->animFrame == cueA || model->animFrame == cueB)) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
                 playMenuSound(1);
             } else {
@@ -2058,15 +2058,15 @@ void mapActor_setVisible(s32 idx, u8 visible) {
 // .text:0x00068E68 size:0xA0 mapped:0x806A7EFC
 void mapActors_updateModels(void) {
     MapActor *actor;
-    MapModel *model;
+    CharacterModel *model;
     s32 i;
     for (i = 0; i < menuWork->actorCount; i++) {
         model = &hugeAnimStruct.poolObjects[i];
         actor = ACTOR(i);
         memcpy(&model->pos, &actor->pos, sizeof(Vec));
         model->rotation.y = actor->heading;
-        model->isVisible = actor->isVisible;
-        model->alpha = actor->alpha;
+        model->drawMode = actor->isVisible;
+        model->shadowAlpha = actor->alpha;
     }
 }
 

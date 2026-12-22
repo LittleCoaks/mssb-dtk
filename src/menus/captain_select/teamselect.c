@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/teamselect.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/yd_step.h"
@@ -25,21 +24,19 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
-#define HUGE_ANIM_OBJECT_T CapSlot
-#define HUGE_ANIM_RECORD_T CapEntry
+#define HUGE_ANIM_OBJECT_T CharacterModel
+#define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 
-extern struct {
-    u8 _0000[0xCF5F];
-    u8 loadMatchRelInd;
-} g_TeamManagement;
 CapSelectState capSelectState;
 CaptainLoadFlags captainLoadFlags;
 /* After the two commons above, so that its copies come first in the symbol
  * table (reverse definition order) and captainLoadFlags keeps its own size. */
-#include "menus/character_select/css_globals.h"
+#include "menus/character_select/css_globals.h"
+#include "main/mcard/mcard_message_box.h"
+#include "menus/challenge/challenge_work.h"
 static u8 lbl_2_bss_AE4[0x73C];
 static u16 captainSelectFrameCounter;
 extern menuControlStruct* menuControlVariables;
@@ -54,7 +51,6 @@ void captainSelect_initOverlay(void);
 void captainGrid_initValues(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void captainGrid_setSlotTeam(s32 port, s32 characterID, s32 add);
 extern MenuNumber menuNumber;
-extern u8 cardCheck[0x5C];
 extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_803CBD24[0xC];
 DebugMenuText debugMenuText_teamSelect = {
@@ -245,7 +241,7 @@ void captainSelectScreen_manager(void) {
             } else {
                 Static_Stats_Tables._48AF[0] = 1;
                 setPortOfEachPlayer();
-                if (hugeAnimStruct.poolObjects[0].charID != Static_Stats_Tables.captainSelectedID[0]) {
+                if (hugeAnimStruct.poolObjects[0].charId != Static_Stats_Tables.captainSelectedID[0]) {
                     capSelectState.modelLoadRequested[0] = 1;
                 }
                 copyTeam0RosterToInMemRoster();
@@ -263,7 +259,7 @@ void captainSelectScreen_manager(void) {
                 setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
-                g_MenuControl.sceneMode = 0;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_NEW;
                 g_MenuControl.sceneState = 0;
                 changeScreenVariables(MENU_SCREEN_CHALLENGE);
             }
@@ -289,7 +285,7 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = 9;
     case 9:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            if (cardCheck[0x47] != 0) {
+            if (cardCheck.cardDeclined != 0) {
                 menuNumber.removeNow = 1;
             }
             lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;

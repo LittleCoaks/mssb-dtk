@@ -20,7 +20,8 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
+#include "main/mcard/mcard_message_box.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern MenuNumber menuNumber;
@@ -31,7 +32,6 @@ extern CaptainLoadFlags captainLoadFlags;
 extern u8 lbl_803CBCD8[0x8];
 extern u8 menuFxVolumes[0x10];
 extern u8 lbl_803CBBC4[8];
-extern u8 cardCheck[0x5C];
 extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 static u8 stadiumSelectLoadingMatch[0x388];
 
@@ -417,7 +417,7 @@ void selectStadiumScreen(void) {
             overlayFlags = lbl_803CBBC4;
             overlayFlags[CHALLENGE_SELECT_REMOVE] = 1;
 
-            if (cardCheck[0x47] == 0) {
+            if (cardCheck.cardDeclined == 0) {
                 changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
                 menuNumber.removeNow = 1;

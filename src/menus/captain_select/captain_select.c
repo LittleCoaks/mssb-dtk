@@ -1,5 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
 #include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_model_load.h"
@@ -21,17 +20,12 @@
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
-#define HUGE_ANIM_OBJECT_T CapSlot
-#define HUGE_ANIM_RECORD_T CapEntry
+#define HUGE_ANIM_OBJECT_T CharacterModel
+#define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
-
-extern struct {
-    u8 _0000[0xCF5D];
-    /* 0xCF5D */ E(u8, BOOL) capSS_isRandomizingCursor[2];
-} g_TeamManagement;
 
 extern CapSelectState capSelectState;
 extern u8 captainIDOrderedOnCapSS[12];
@@ -523,7 +517,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && hugeAnimStruct.objectPtrs[port]->visible == 0 && port != 0) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && hugeAnimStruct.objectPtrs[port]->drawMode == 0 && port != 0) {
         return;
     }
 

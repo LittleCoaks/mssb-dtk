@@ -95,7 +95,7 @@ typedef struct MenuCursors {
 #define CAP_STATE_TEAM_CONFIRMED        0x2E /* u8[2]: character select: team ready */
 #define CAP_STATE_MODEL_ANIM_SETTLED    0x40 /* u8[2]: selected/deselected animation finished (indexed up to MODEL_SLOT_COUNT) */
 #define CAP_STATE_MODEL_LOAD_QUEUED     0x42 /* u8[4]: a load for this slot is in the queue */
-#define CAP_STATE_SHOW_MODEL_ON_LOAD    0x46 /* u8[4]: captainSelect_setShowModelOnLoad; copied into CapSlot.visible */
+#define CAP_STATE_SHOW_MODEL_ON_LOAD    0x46 /* u8[4]: captainSelect_setShowModelOnLoad; copied into CharacterModel.drawMode */
 #define CAP_STATE_DEBUG_CAMERA_MENU     0x4A /* u8: debug camera tweak; force-cleared every frame */
 
 /* The typed layouts. Byte fields are u8 because the code reads them unsigned

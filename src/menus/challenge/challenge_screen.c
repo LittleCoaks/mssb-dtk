@@ -23,7 +23,8 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
 #include "main/ui/scene_transition.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
+#include "main/file/dvd_cancel.h"
 
 
 extern LargeMenuTable *largeMenuTable;
@@ -31,7 +32,6 @@ extern MenuControl *menuControlPtr;
 extern ChallengeState *challengeState;
 extern MenuWorkBuffer *menuWork;
 
-extern u8 g_DiskLoader[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
@@ -672,7 +672,7 @@ void challengeModeScreen(void) {
         break;
     case 18:
         switch (menuControlPtr->sceneMode) {
-        case 0:
+        case CHALLENGE_SCENE_NEW:
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
             if (CHALLENGE->fileCleared == 0) {
@@ -692,20 +692,20 @@ void challengeModeScreen(void) {
             node->state = 0;
             SCENE_STATE = 19;
             break;
-        case 1:
+        case CHALLENGE_SCENE_CONTINUE:
             challenge_linkScoutFlagTables();
             SCENE_STATE = 23;
             break;
         case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CHALLENGE_SCENE_MATCH:
+        case CHALLENGE_SCENE_BOWSERJR:
+        case CHALLENGE_SCENE_MINIGAME:
+        case CHALLENGE_SCENE_TOY_FIELD:
         case 7:
             CHALLENGE->screenMode = 0;
             SCENE_STATE = 23;
             break;
-        case 8:
+        case CHALLENGE_SCENE_SAVE:
             CHALLENGE->screenMode = 0;
             SCENE_STATE = 23;
             break;
@@ -939,7 +939,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = 1;
         break;
     case 1:
-        if ((s32)g_DiskLoader[0x715] == 1) {
+        if ((s32)g_DiskLoader.loadStatus.flags[1] == 1) {
             DRAW_STATE(node) = 2;
         }
         break;

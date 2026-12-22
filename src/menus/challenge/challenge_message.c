@@ -10,7 +10,8 @@
 #include "menus/challenge/rep_08E8.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_save_select.h"
-#include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_tables.h"
+#include "main/mcard/mcard_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
@@ -8054,7 +8055,7 @@ void restoreMenuHeapMarks(void) {
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
 void fn_2_4E7A4(void) {
-    startMemoryCardTask(0, 0, 0, 1, 1, 4, 1, 3, 0);
+    startMemoryCardTask(0, 0, 0, 1, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 3, MCARD_DIALOG_SAVE);
 }
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254

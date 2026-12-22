@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/position_labels.h"
@@ -49,15 +48,6 @@ void pushMenuSoundGroup(void);
 
 void css_startScreenTasks(void);
 void startMenuMusic(void);
-
-extern struct {
-    u8 _0000[0xCF5F];
-    /* 0xCF5F */ u8 loadMatchRelInd;
-    /* 0xCF60 */ u8 _CF60[0xCF70 - 0xCF60];
-    /* 0xCF70 */ u8 scoutFlagHelpOpen;
-    /* 0xCF71 */ u8 _CF71[0xCFA1 - 0xCF71];
-    /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd;
-} g_TeamManagement;
 
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
 extern E(u8, CHAR_ID) characterIconsOnCSS[];

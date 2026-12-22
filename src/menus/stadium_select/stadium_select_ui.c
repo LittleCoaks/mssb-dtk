@@ -15,11 +15,11 @@
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
+#include "main/mcard/mcard_message_box.h"
 
 extern menuControlStruct *menuControlVariables;
 extern MenuNumber menuNumber;
-extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
 extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 extern u8 lbl_803CBCD8[8];
@@ -592,7 +592,7 @@ void stadiumSelect_updateLeaveAnim(MenuScene *scene) {
 
 // .text:0x000836A4 size:0xA0 mapped:0x806C2738
 void stadiumSelect_startUiTasks(void) {
-    if (cardCheck[0x47] != 0) {
+    if (cardCheck.cardDeclined != 0) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     menuNumber.prevLabel = menuNumber.label;

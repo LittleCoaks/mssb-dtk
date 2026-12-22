@@ -18,7 +18,8 @@
 #include "menus/challenge/challenge_work.h"
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_tables.h"
+#include "main/file/dvd_cancel.h"
 
 // Local prototypes and externs for symbols owned by other units.
 void challenge_showPostGameGrowthTask(void);
@@ -36,7 +37,6 @@ extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 extern SmallMenuTable *smallMenuTable;
-extern u8 g_DiskLoader[];
 extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 
@@ -1292,7 +1292,7 @@ void challenge_loadDialogueTextTask(void) {
         item->phase = 1;
         break;
     case 1:
-        if ((s8)g_DiskLoader[0x715] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->phase = 2;
         }

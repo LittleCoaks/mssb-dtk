@@ -28,12 +28,6 @@ u8 lbl_2_data_2E5D0[2][13] = {
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
 };
 
-// The message box's answers.
-enum {
-    PROGRESSIVE_ANSWER_YES = 2,
-    PROGRESSIVE_ANSWER_NO = 4
-};
-
 enum {
     PROGRESSIVE_STATE_ASK = 0,
     PROGRESSIVE_STATE_WAIT_ANSWER = 2,
@@ -52,14 +46,14 @@ void progressiveScanScreen(void) {
         break;
     case PROGRESSIVE_STATE_WAIT_ANSWER:
         switch (cardCheck.result) {
-        case PROGRESSIVE_ANSWER_YES:
-        case PROGRESSIVE_ANSWER_NO: {
+        case MCARD_ANSWER_YES:
+        case MCARD_ANSWER_NO: {
             s32 next;
 
             messageBox_resetAutoConfirm();
-            setProgressiveMode(cardCheck.result == PROGRESSIVE_ANSWER_YES);
+            setProgressiveMode(cardCheck.result == MCARD_ANSWER_YES);
             next = PROGRESSIVE_STATE_SAY_OFF;
-            if (cardCheck.result == PROGRESSIVE_ANSWER_YES) {
+            if (cardCheck.result == MCARD_ANSWER_YES) {
                 next = PROGRESSIVE_STATE_SAY_ON;
             }
             menuControlVariables->currentState = next;
@@ -77,7 +71,7 @@ void progressiveScanScreen(void) {
         break;
     case PROGRESSIVE_STATE_WAIT_CLOSE:
         switch (cardCheck.result) {
-        case 2:
+        case MCARD_ANSWER_YES:
             changeScreenVariables(MENU_SCREEN_TITLE);
             messageBox_setAutoConfirm(-1);
             break;

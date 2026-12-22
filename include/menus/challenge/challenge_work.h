@@ -37,10 +37,14 @@ typedef enum ChallengeResultKind {
 // MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
 typedef enum ChallengeSceneMode {
     CHALLENGE_SCENE_NEW = 0,
+    CHALLENGE_SCENE_CONTINUE = 1, // a loaded save file
     CHALLENGE_SCENE_MATCH = 3,
     CHALLENGE_SCENE_BOWSERJR = 4,
     CHALLENGE_SCENE_MINIGAME = 5,
-    CHALLENGE_SCENE_TOY_FIELD = 6
+    CHALLENGE_SCENE_TOY_FIELD = 6,
+    CHALLENGE_SCENE_SAVE = 8,             // save select from the pause menu, then back to the map
+    CHALLENGE_SCENE_SAVE_AND_QUIT = 9,    // also set when quitting to the main menu without saving
+    CHALLENGE_SCENE_SAVE_AFTER_ENDING = 10
 } ChallengeSceneMode;
 
 // Which pages challenge_showPostGameGrowthTask shows (MenuWorkBuffer.growthKind).

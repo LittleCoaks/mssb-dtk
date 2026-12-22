@@ -31,9 +31,9 @@
 #include "main/ui/scene_transition.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
+#include "main/file/dvd_cancel.h"
 
-extern u8 g_DiskLoader[];
 void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
@@ -1235,7 +1235,7 @@ void dictionary_loadTask(void) {
         item->phase = DICTIONARY_LOAD_WAIT_TEXT;
         break;
     case DICTIONARY_LOAD_WAIT_TEXT:
-        if ((s8)g_DiskLoader[0x715] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = DICTIONARY_LOAD_LOAD_TEXTURES;
         }
