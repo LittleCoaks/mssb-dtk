@@ -11,6 +11,8 @@
 #include "main/file/assets.h"
 #include "main/file/File_0x800a6304.h"
 #include "main/file/character_files.h"
+#define CHARACTER_FILE_COUNT 19 // files per character in CharacterFiles
+#define HAND_FILES_PER_CHARACTER 6 // hand models per character in CharacterHandFiles
 
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,
 // one unit by its .data order (docs/splits.md, 2026-11-21): the former
@@ -580,7 +582,7 @@ MatchFileDescriptor AramCharacterFiles[515] = {
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
 };
 MatchFileDescriptor aramCharacterPackFile = {0x0, 0x4D6600, ASSET_ARAM_CHUNK_OFFSET, 0x4D6600};
-MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * 19] = {
+MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT] = {
     {ASSET_CHAR_MARIO_MODEL},
     {ASSET_CHAR_MARIO_MODEL_LOD},
     {ASSET_CHAR_MARIO_ANIM_BATTING},
@@ -1608,7 +1610,7 @@ MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * 19] = {
     {ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_CHAMPIONSHIP},
     {ASSET_CHAR_HAMMER_BRO_ANIM_PITCHING_MINIGAME},
 };
-MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 6] = {
+MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER] = {
     {ASSET_CHAR_MARIO_HAND_L_BATTING},
     {ASSET_CHAR_MARIO_HAND_R_BATTING},
     {ASSET_CHAR_MARIO_GLOVE_L},
@@ -1966,7 +1968,7 @@ MatchFileDescriptor HandPoseEventSetFiles[30] = {
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29},
 };
-s8 modelBaseAndVariantFiles[0x36][2] = {
+s8 modelBaseAndVariantFiles[NUM_CHOOSABLE_CHARACTERS][2] = {
     {0, -1}, {1, -1}, {2, -1}, {3, -1}, {4, -1}, {5, -1}, {6, -1}, {7, -1},
     {8, -1}, {9, -1}, {10, -1}, {11, -1}, {12, -1}, {13, -1}, {14, -1}, {15, -1},
     {16, -1}, {17, -1}, {18, -1}, {19, -1}, {20, -1}, {21, -1}, {21, 43}, {21, 44},
@@ -1975,17 +1977,17 @@ s8 modelBaseAndVariantFiles[0x36][2] = {
     {28, -1}, {29, -1}, {12, 33}, {20, 42}, {16, 38}, {16, 39}, {16, 40}, {16, 41},
     {30, -1}, {30, 52}, {31, -1}, {30, 53}, {32, -1}, {32, 48},
 };
-s8 handItemPatterns[2][6][2] = {
+s8 handItemPatterns[2][HAND_FILES_PER_CHARACTER][2] = {
     {{0, 4}, {1, 5}, {2, 6}, {3, 6}, {0, 5}, {1, 4}},
     {{0, 4}, {1, 5}, {0, 4}, {1, 4}, {0, 5}, {1, 4}},
 };
-s8 handItemPatternBySlot[0x36] = {
+s8 handItemPatternBySlot[NUM_CHOOSABLE_CHARACTERS] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1,
     1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-u16 aramCharacterFileCounts[4] = {0x36, 0x17A, 0x36, 0x1D};
+u16 aramCharacterFileCounts[4] = {NUM_CHOOSABLE_CHARACTERS, 0x17A, NUM_CHOOSABLE_CHARACTERS, 0x1D};
 static u8 aramCharacterFileAddrs[0x820];
 HandItemQueue g_FileLoader;
 
@@ -2040,7 +2042,7 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
 }
 
 void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
-    if (slot < 0 || slot >= 0x36) {
+    if (slot < 0 || slot >= NUM_CHOOSABLE_CHARACTERS) {
         return NULL;
     }
     if (dest == NULL) {
@@ -2050,7 +2052,7 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
     if (g_FileLoader.aramCachedTables & 2) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, 3, g_FileLoader.tables[2][slot]);
     } else {
-        ARAMTransfer(&CharacterFiles[slot * 0x13 + 0xF], (s32)dest, 0, 0);
+        ARAMTransfer(&CharacterFiles[slot * CHARACTER_FILE_COUNT + 0xF], (s32)dest, 0, 0);
     }
     return dest;
 }
@@ -2087,10 +2089,10 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     s32 aramA;
     s32 aramB;
 
-    if (charSlot < 0 || charSlot >= 0x36) {
+    if (charSlot < 0 || charSlot >= NUM_CHOOSABLE_CHARACTERS) {
         return NULL;
     }
-    if (part < 0 || part >= 6) {
+    if (part < 0 || part >= HAND_FILES_PER_CHARACTER) {
         return NULL;
     }
 
@@ -2099,16 +2101,16 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     aramB = charSlot * 7 + handItemPatterns[handIdx][part][1];
 
     if (dest == NULL) {
-        MatchFileDescriptor* fileA = &AramCharacterFiles[aramA + 0x36];
-        MatchFileDescriptor* fileB = &AramCharacterFiles[aramB + 0x36];
+        MatchFileDescriptor* fileA = &AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS];
+        MatchFileDescriptor* fileB = &AramCharacterFiles[aramB + NUM_CHOOSABLE_CHARACTERS];
         dest = _OSAllocFromHeap(0x20, alignedSize(fileA->_4) + alignedSize(fileB->_4));
     }
 
     if (g_FileLoader.aramCachedTables & 2) {
-        queueHandItemLoad(&AramCharacterFiles[aramA + 0x36], dest, 3, g_FileLoader.tables[1][aramA],
+        queueHandItemLoad(&AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS], dest, 3, g_FileLoader.tables[1][aramA],
                           queueHandItemSecondPart, (aramA << 16) | aramB);
     } else {
-        charSlot = charSlot * 6 + part;
+        charSlot = charSlot * HAND_FILES_PER_CHARACTER + part;
         queueHandItemLoad(&CharacterHandFiles[charSlot], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
@@ -2123,7 +2125,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
     s32 a;
     s32 b;
 
-    if (index < 0 || index >= 0x36) {
+    if (index < 0 || index >= NUM_CHOOSABLE_CHARACTERS) {
         return NULL;
     }
     if (dest == NULL) {
@@ -2141,7 +2143,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
             queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], queueModelVariantPart, b);
         }
     } else {
-        queueHandItemLoad(&CharacterFiles[index * 0x13], dest, 0, 0, clearFileLoadBusy, 0);
+        queueHandItemLoad(&CharacterFiles[index * CHARACTER_FILE_COUNT], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
     g_FileLoader.loadPending = 1;
@@ -2151,13 +2153,13 @@ void* loadCharacterModelFile(s32 index, void* dest) {
 }
 
 void queueHandItemSecondPart(void* src, void* dest, u32 key) {
-    MatchFileDescriptor* file = &AramCharacterFiles[((s32)key >> 16) + 0x36];
+    MatchFileDescriptor* file = &AramCharacterFiles[((s32)key >> 16) + NUM_CHOOSABLE_CHARACTERS];
     u32 size = alignedSize(file->_4);
     u32 idx = key & 0xFFFF;
 
     ((u32*)dest)[3] = size;
     dest = (void*)(size + (u32)dest);
-    queueHandItemLoad(&AramCharacterFiles[idx + 0x36], dest, 3, g_FileLoader.tables[1][idx], clearFileLoadBusy, 0);
+    queueHandItemLoad(&AramCharacterFiles[idx + NUM_CHOOSABLE_CHARACTERS], dest, 3, g_FileLoader.tables[1][idx], clearFileLoadBusy, 0);
 }
 
 void queueModelVariantPart(void* src, void* dest, u32 key) {

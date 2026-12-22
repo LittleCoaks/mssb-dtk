@@ -252,7 +252,7 @@ u8 ballModelFileSets[0x54] = {
     1, 1, 0, 0,
 };
 
-s16 handItemFileBase[0x36] = {
+s16 handItemFileBase[NUM_CHOOSABLE_CHARACTERS] = {
     0x0, 0x6, 0xC, 0x12, 0x18, 0x1E, 0x24, 0x2A, 0x30,
     0x36, 0x3C, 0x42, 0x48, 0x4E, 0x54, 0x5A, 0x60, 0x66,
     0x6C, 0x72, 0x78, 0x7E, 0x84, 0x8A, 0x90, 0x96, 0x9C,
@@ -261,7 +261,7 @@ s16 handItemFileBase[0x36] = {
     0x10E, 0x114, 0x11A, 0x120, 0x126, 0x12C, 0x132, 0x138, 0x13E,
 };
 
-s16 handPoseFileByCharacter[0x36] = {
+s16 handPoseFileByCharacter[NUM_CHOOSABLE_CHARACTERS] = {
     0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8,
     0x9, 0xA, 0xB, 0xC, 0xD, -1, 0xE, -1, 0xF,
     0x10, 0x11, 0x12, 0x13, 0x13, 0x13, 0x14, 0x14, 0x14,
@@ -299,8 +299,6 @@ typedef u8 handItemPartOrder_view_800127f8[];
 
 
 #define NO_BONE 0xFFFF // partBones value of a bone the model does not have
-#define RECORD_COUNT 13
-#define CHAR_RECORD_COUNT 54
 #define HAND_FILES_PER_CHARACTER 6
 #define CHARACTER_FILE_COUNT 19
 /* The files each character has in characterFiles, CHARACTER_FILE_COUNT apart. */
@@ -323,7 +321,6 @@ enum {
     CHAR_FILE_END_OF_GAME = 0x11,
     CHAR_FILE_MINIGAME_PITCHING = 0x12,
 };
-#define FIRST_RUNNER_SLOT 9
 #define TOY_FIELD_PLAYER_COUNT MINIGAME_PLAYER_COUNT
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
@@ -443,7 +440,7 @@ static inline u8 stepHandItemLoads(void)
     if ((u8)loadHandItems(hugeAnimStruct.objectPtrs[characterLoadIndex])) {
         characterLoadIndex = characterLoadIndex + 1;
     }
-    if ((u32)characterLoadIndex == 9) {
+    if ((u32)characterLoadIndex == ACTOR_SLOT_BATTER) {
         characterLoadIndex = 0;
         ret = TRUE;
     } else {
@@ -657,7 +654,7 @@ extern u8 drawBufferIndex;
 static inline void clearObjectField5C(s8 index) {
     CharacterModel* obj;
 
-    if (index < 0 || index >= 13) {
+    if (index < 0 || index >= HUGE_ANIM_OBJECT_COUNT) {
         return;
     }
     obj = hugeAnimStruct.objects[index];
@@ -690,7 +687,7 @@ extern void* initHandItemActorBuffers(void);
 static inline void clearBankFlags(void) {
     s32 i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ACTOR_SLOT_BATTER; i++) {
         hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + i] = -1;
     }
     hugeAnimStruct.runnerCharId[0] = -1;
@@ -707,7 +704,7 @@ static inline u32 maxListedFileSize(void) {
     u32 fileSize;
     u32 maxSize = 0;
 
-    for (i = 0; i < CHAR_RECORD_COUNT; ids++, i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; ids++, i++) {
         s32 id = *ids;
         if (id >= 0) {
             fileSize = files[id]._4 & 0x0FFFFFFF;
@@ -1211,7 +1208,7 @@ void clearActorTevCallback(s8 index) {
 void setActorTevCallback(s8 index, u32 value) {
     CharacterModel* obj;
 
-    if (index < 0 || index >= 13) {
+    if (index < 0 || index >= HUGE_ANIM_OBJECT_COUNT) {
         return;
     }
     obj = hugeAnimStruct.objects[index];
@@ -1292,7 +1289,7 @@ void releaseFielderObjects(void) {
         }
         hugeAnimStruct.objectPtrs[idx]->active = 0;
         hugeAnimStruct.objectPtrs[idx] = NULL;
-        for (i = 0; i < 13; i++) {
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
             if (hugeAnimStruct.slotOwner[i] == idx) {
                 hugeAnimStruct.slotOwner[i] = -1;
             }
@@ -1308,7 +1305,7 @@ void releaseRunnerObjects(void) {
     int idx;
 
     for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
-        idx = i + FIRST_RUNNER_SLOT;
+        idx = i + ACTOR_SLOT_BATTER;
         if (hugeAnimStruct.objectPtrs[idx] != NULL) {
             effect = hugeAnimStruct.objectPtrs[idx]->handPose;
             if (effect != NULL && hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
@@ -1756,7 +1753,7 @@ BOOL loadHandItems(void* actorPtr) {
         palette = *(void**)actor->modelData;
         handItemTexPalette = (u32)palette;
 
-        for (i = 0; i < RECORD_COUNT; i++) {
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
             if (hugeAnimStruct.recordObjects[i].charId != charSlot) {
                 continue;
             }
@@ -1772,8 +1769,8 @@ BOOL loadHandItems(void* actorPtr) {
             if (hugeAnimStruct.recordObjects[i].texPalette != (void*)handItemTexPalette) {
                 continue;
             }
-            if (!((actor->objIndex < 9 && hugeAnimStruct.recordObjects[i].lastObjIndex < 9) ||
-                  (actor->objIndex >= 9 && hugeAnimStruct.recordObjects[i].lastObjIndex >= 9))) {
+            if (!((actor->objIndex < ACTOR_SLOT_BATTER && hugeAnimStruct.recordObjects[i].lastObjIndex < ACTOR_SLOT_BATTER) ||
+                  (actor->objIndex >= ACTOR_SLOT_BATTER && hugeAnimStruct.recordObjects[i].lastObjIndex >= ACTOR_SLOT_BATTER))) {
                 continue;
             }
             hugeAnimStruct.recordObjects[i].objIndex = part;
@@ -1788,14 +1785,14 @@ BOOL loadHandItems(void* actorPtr) {
             return TRUE;
         }
         if (rightHandItemLoaded == 0 && leftHandItemLoaded == 0) {
-            for (i = 0; i < RECORD_COUNT; i++) {
+            for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                 if (hugeAnimStruct.recordObjects[i].objIndex == actor->objIndex &&
-                    hugeAnimStruct.recordObjects[i].objIndex < 9) {
+                    hugeAnimStruct.recordObjects[i].objIndex < ACTOR_SLOT_BATTER) {
                     hugeAnimStruct.recordObjects[i].objIndex = -1;
                     break;
                 }
             }
-            for (i = 0; i < RECORD_COUNT; i++) {
+            for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                 if (hugeAnimStruct.recordObjects[i].objIndex == -1) {
                     handItemLoadOwner = (u8*)&hugeAnimStruct.recordObjects[i];
                     *(u32*)(handItemLoadOwner + 0xC8) = (u32)palette; // ->texPalette does not match
@@ -1807,17 +1804,17 @@ BOOL loadHandItems(void* actorPtr) {
                     break;
                 }
             }
-            if (i == RECORD_COUNT) {
-                for (i = 0; i < RECORD_COUNT; i++) {
+            if (i == HUGE_ANIM_OBJECT_COUNT) {
+                for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                     rec = &hugeAnimStruct.recordObjects[i];
                     handItemLoadOwner = (u8*)rec;
-                    for (k = 0; k < RECORD_COUNT; k++) {
+                    for (k = 0; k < HUGE_ANIM_OBJECT_COUNT; k++) {
                         if (hugeAnimStruct.objectPtrs[k] != NULL &&
                             ((HandItemSet*)handItemLoadOwner)->charId == hugeAnimStruct.objectPtrs[k]->charId) {
                             break;
                         }
                     }
-                    if (k == RECORD_COUNT) {
+                    if (k == HUGE_ANIM_OBJECT_COUNT) {
                         *(u32*)&((HandItemSet*)handItemLoadOwner)->texPalette = handItemTexPalette;
                         hugeAnimStruct.recordObjects[i].charId = charSlot;
                         hugeAnimStruct.recordObjects[i].lastObjIndex = hugeAnimStruct.recordObjects[i].objIndex;
@@ -1883,7 +1880,7 @@ void allocHandItemSets(s32 count) {
     s32 k;
 
     /* This path packs six files per enabled character in table order. */
-    for (i = 0, group = 0; i < CHAR_RECORD_COUNT; i++) {
+    for (i = 0, group = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if (handItemFileBase[i] >= 0) {
             for (k = 0; k < HAND_FILES_PER_CHARACTER; k++) {
                 size = ((FileTableEntry*)characterHandFiles)[group * HAND_FILES_PER_CHARACTER + k].size & 0x0FFFFFFF;
@@ -1931,7 +1928,7 @@ void allocMatchHandItems(BOOL allCharacters) {
             }
         }
     } else {
-        for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             idx = handItemFileBase[i];
             if (idx >= 0) {
                 maxSize = maxFileSizeOfSix(maxSize, idx);
@@ -2684,8 +2681,8 @@ BOOL requestCharacterModel(int team, int player, int mode, int objIndex, int var
             }
         }
         task = (ModelLoadTask*)insertSceneTask(characterModelLoadTask, 0);
-        if (objIndex >= FIRST_RUNNER_SLOT) {
-            for (slot = FIRST_RUNNER_SLOT; slot < HUGE_ANIM_OBJECT_COUNT; slot++) {
+        if (objIndex >= ACTOR_SLOT_BATTER) {
+            for (slot = ACTOR_SLOT_BATTER; slot < HUGE_ANIM_OBJECT_COUNT; slot++) {
                 if (hugeAnimStruct.slotOwner[slot] < 0) {
                     break;
                 }
@@ -2729,7 +2726,7 @@ BOOL loadRunnerAnimBank(int slot) {
             used[i] = FALSE;
         }
         for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
-            s32 index = i + FIRST_RUNNER_SLOT;
+            s32 index = i + ACTOR_SLOT_BATTER;
 
             for (j = 0; j < HUGE_ANIM_RUNNER_COUNT; j++) {
                 other = hugeAnimStruct.objectPtrs[index];
@@ -3116,7 +3113,7 @@ void setupAnimationModelMemory(void) {
 
     modelSize = 0;
     secondarySize = 0;
-    for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         entry = i * CHARACTER_FILE_COUNT;
         size = FILE_ENTRY_SIZE(characterFiles, entry);
         if (modelSize < size) {
@@ -3172,7 +3169,7 @@ void allocMatchModelMemory(int mode) {
             hugeAnimStruct.poolObjects[i].modelData = _OSAllocFromHeap(32, 0x12C40);
         }
 
-        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+        for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
             size = FILE_ENTRY_SIZE(characterFiles, k * CHARACTER_FILE_COUNT);
             if (modelSize < size) {
                 modelSize = size;
@@ -3212,13 +3209,13 @@ void allocMatchModelMemory(int mode) {
                 }
             }
         } else {
-            for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 size = FILE_ENTRY_SIZE(characterFiles, i * CHARACTER_FILE_COUNT);
                 if (modelSize < size) {
                     modelSize = size;
                 }
             }
-            for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 entry = i * CHARACTER_FILE_COUNT + CHAR_FILE_SECONDARY_MODEL;
                 size = FILE_ENTRY_SIZE(characterFiles, entry);
                 if (secondarySize < size) {
@@ -3294,7 +3291,7 @@ void allocToyFieldAnimBanks(void) {
     s32 i;
     u32 cursor;
 
-    for (i = 0; i < 54; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         u32 v = CHAR_FILE_SIZE(i, CHAR_FILE_TOY_FIELD_EVENT);
 
         if (maxSize < v) {
@@ -3341,7 +3338,7 @@ void allocMinigameAnimBanks(void) {
     maxC = 0;
     maxA = 0;
 
-    for (i = 0; i < 54; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if (mode == GAME_TYPE_MINIGAMES) {
             v = CHAR_FILE_SIZE(i, CHAR_FILE_MINIGAME_FIELDING);
             if (maxA < v) {
@@ -3437,7 +3434,7 @@ void allocMatchAnimBanks(int mode) {
     int k;
 
     if (mode == 2) {
-        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+        for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
             files = (u8*)characterFiles + k * CHARACTER_FILE_COUNT * 16;
             TRACK_MAX(bankSize, files, CHAR_FILE_PRACTICE_BATTING);
             TRACK_MAX(runnerSize, files, CHAR_FILE_PRACTICE_RUNNING);
@@ -3461,7 +3458,7 @@ void allocMatchAnimBanks(int mode) {
             }
         }
     } else {
-        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+        for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
             files = (u8*)characterFiles + k * CHARACTER_FILE_COUNT * 16;
             TRACK_MAX(bankSize, files, CHAR_FILE_BATTING);
             TRACK_MAX(runnerSize, files, CHAR_FILE_RUNNING);
@@ -3773,10 +3770,10 @@ void initMatchModelMemory(int mode) {
     allocMatchAnimBanks(mode);
     initActorArray(STADIUM_POOL_COUNT);
     slot = 0;
-    for (k = 0; k < FIRST_RUNNER_SLOT; k++, slot++) {
+    for (k = 0; k < ACTOR_SLOT_BATTER; k++, slot++) {
         resetActorSlot(slot);
     }
-    for (k = 0; k < STADIUM_POOL_COUNT - FIRST_RUNNER_SLOT; k++, slot++) {
+    for (k = 0; k < STADIUM_POOL_COUNT - ACTOR_SLOT_BATTER; k++, slot++) {
         resetActorSlot(slot);
     }
     clearBankFlags();
