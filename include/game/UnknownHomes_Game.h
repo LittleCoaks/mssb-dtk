@@ -83,6 +83,29 @@ typedef struct _Orientationf {
     s16 yaw, pitch, roll;
 } Orientationf;
 
+// g_Batter.missedBuntStatus: a bunt swing that missed the ball.
+typedef enum _MISSED_BUNT_STATUS {
+    MISSED_BUNT_STATUS_NONE,        // 0: no missed bunt
+    MISSED_BUNT_STATUS_JUST_MISSED, // 1: set on the frame the bunt is missed, plays the missed-bunt animation
+    MISSED_BUNT_STATUS_MISSED,      // 2: the bunt was missed on an earlier frame
+} MISSED_BUNT_STATUS;
+
+// g_Ball.ballStoppingCode1ReallySlow2Stopped: how slowly the ball is moving on the ground.
+typedef enum _BALL_STOPPING_CODE {
+    BALL_STOPPING_CODE_MOVING,      // 0: not slow enough to count as stopped
+    BALL_STOPPING_CODE_REALLY_SLOW, // 1: on the ground and speed 0.1 or less
+    BALL_STOPPING_CODE_STOPPED,     // 2: on the ground and speed under 0.005, velocity zeroed
+} BALL_STOPPING_CODE;
+
+// g_HudEventQueue.hudPopupCode: which marker the scoreboard HUD shows at the ball, then clears.
+typedef enum _HUD_POPUP_CODE {
+    HUD_POPUP_CODE_NONE,                     // 0: no popup pending
+    HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
+    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, from the trajectory table
+    HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY, // 3: hit contact after the stick cancelled a forced high fly
+    HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
+} HUD_POPUP_CODE;
+
 typedef struct _InMemBatterType {
     /*0x00*/ VecXZ batterPos;
     /*0x08*/ VecXYZ batPosition; // with x offset
@@ -127,7 +150,7 @@ typedef struct _InMemBatterType {
     /*0x8D*/ u8 swingInd;
     /*0x8E*/ u8 isBunting;
     /*0x8F*/ E(u8, BUNT_STATUS) buntStatus;
-    /*0x90*/ u8 missedBuntStatus;
+    /*0x90*/ E(u8, MISSED_BUNT_STATUS) missedBuntStatus;
     /*0x91*/ u8 contactMadeInd;
     /*0x92*/ E(u8, HIT_CONTACT_TYPE) contactType;
     /*0x93*/ u8 hitByPitch;
@@ -350,7 +373,7 @@ typedef struct _InMemBallType {
     /*0x1BDB*/ u8 _1BDB;
     /*0x1BDC*/ u8 homeRunInd;
     /*0x1BDD*/ s8 ballZoneWhenCaught;
-    /*0x1BDE*/ u8 ballStoppingCode1ReallySlow2Stopped;
+    /*0x1BDE*/ E(u8, BALL_STOPPING_CODE) ballStoppingCode1ReallySlow2Stopped;
     /*0x1BDF*/ u8 unused_fieldersHoldStillCode; // 1-4 would keep every fielder still
     /*0x1BE0*/ u8 throwTimeEstimatesCompleteInd;
     /*0x1BE1*/ E(u8, LOOSE_THROW_STATE) looseThrowState;
@@ -1968,7 +1991,7 @@ typedef struct {
     /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
     /* 0x7 */ u8 currentEvent;
-    /* 0x8 */ u8 hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
+    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
 } HudEventQueue;
 
 extern HudEventQueue g_HudEventQueue;

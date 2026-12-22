@@ -55,6 +55,8 @@ extern s16 pitcherWindupFrames[];
 // Index into pitcherWindupFrames.
 #define WINDUP_FRAMES_REGULAR 0
 #define WINDUP_FRAMES_CHARGE 1
+#define SFX_STAR_EARNED 0x19D
+#define SFX_HIT_BY_PITCH 0x170
 #define WINDUP_FRAMES_CURVE 2
 extern s16 g_BatterAnimState[8];
 extern VecXZ fieldingStartingCoords_regular[9];
@@ -613,7 +615,7 @@ void pitchingWindUpFunction(void) {
         }
         pitchBeingReleased();
         if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
-            g_HudEventQueue.hudPopupCode = 1;
+            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_PERFECT_PITCH;
             perfectPitchTrail_start();
         }
         if (g_Pitcher.specialPitchTypeCode != 1 && g_Pitcher.specialPitchTypeCode != 2 && g_Pitcher.specialPitchTypeCode != 3 &&
@@ -1625,7 +1627,7 @@ void pitchCall(void) {
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding] < MAX_TEAM_STARS) {
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding]++;
                     if (g_Stats.replayInd == 0) {
-                        playSoundEffect(0x19D);
+                        playSoundEffect(SFX_STAR_EARNED);
                     }
                 }
                 g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM;
@@ -1648,7 +1650,7 @@ void pitchCall(void) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < MAX_TEAM_STARS) {
                     g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
                     if (g_Stats.replayInd == 0) {
-                        playSoundEffect(0x19D);
+                        playSoundEffect(SFX_STAR_EARNED);
                     }
                 }
                 g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_BATTING_TEAM;
@@ -1700,7 +1702,7 @@ void handleHitByPitch(void) {
     g_Pitcher.strikeOutOrWalk = AT_BAT_END_HIT_BY_PITCH;
     g_Pitcher.pitchCalledInd = 1;
     g_Pitcher.framesSinceAtBatEnded = 0;
-    playSoundEffect(0x170);
+    playSoundEffect(SFX_HIT_BY_PITCH);
     if (g_Batter.aiControlledInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
@@ -1741,7 +1743,7 @@ void pitch_updateAfterHitByPitch(void) {
             if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < MAX_TEAM_STARS) {
                 g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
                 if (g_Stats.replayInd == 0) {
-                    playSoundEffect(0x19D);
+                    playSoundEffect(SFX_STAR_EARNED);
                 }
             }
             g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_BATTING_TEAM;
