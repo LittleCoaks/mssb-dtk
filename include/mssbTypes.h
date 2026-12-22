@@ -301,7 +301,7 @@ typedef enum _HIT_PLAY_TYPE {
     /* 8 */ HIT_PLAY_TYPE_FOUL_DEEP,       // foul landing > 60 m out
 } HIT_PLAY_TYPE;
 
-/* g_Ball.hitSpeedClass (setHitClassification3): distance from home 60 frames after contact,
+/* g_Ball.hitSpeedClass (setHitSpeedClass): distance from home 60 frames after contact,
  * split by side; foul balls by side of the field. */
 typedef enum _HIT_SPEED_CLASS {
     /* 0 */ HIT_SPEED_CLASS_VERY_SLOW,      // < 3.5

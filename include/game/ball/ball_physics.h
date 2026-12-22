@@ -30,7 +30,7 @@ void estimateTimeForThrowToReachTarget(void);
 void fielding_setHeldBallOffset(void);
 int futureFrameForClosestBall(f32 playerX, f32 playerZ, f32* outPos, int maxFrame, int step);
 void checkFoulBallNearHome(void);
-void setHitClassification3(void);
+void setHitSpeedClass(void);
 void classifyHit(void);
 void updateFrameCountersAndBallPastCoordinatesWhenFielderHoldingBall(void);
 void estimateAndSetFutureCoords(int mode);

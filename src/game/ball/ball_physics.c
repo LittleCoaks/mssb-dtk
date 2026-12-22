@@ -1172,7 +1172,7 @@ void classifyHit(void) {
         } while (0);
     }
 
-    setHitClassification3();
+    setHitSpeedClass();
 
     g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FAIR;
     if (g_Ball.buntInd != 0) {
@@ -1259,7 +1259,7 @@ void classifyHit(void) {
 }
 
 // .text:0x0000BD78 size:0x2BC mapped:0x8064AE0C
-void setHitClassification3(void) {
+void setHitSpeedClass(void) {
     int foulSide = -1;
 
     if (g_Ball.Hit_HorizontalAngle > 0xC00) {
