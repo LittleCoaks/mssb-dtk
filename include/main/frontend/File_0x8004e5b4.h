@@ -5,6 +5,12 @@
 #include "game/challenge/star_mission_data.h"
 
 #define CHAR_SELECT_GRID_SLOTS 0x24
+#define CHAR_SELECT_GRID_COLUMNS 12 // slots per row; the grid has CHAR_SELECT_GRID_SLOTS / this rows
+#define CHAR_SELECT_GRID_ROWS 3
+#define CAPTAINS_PER_PAGE 6 // captain grid page: six captains, two pages
+#define CAPTAIN_GRID_ROWS 2 // captain grid rows: the two pages
+#define CSS_VARIANT_GROUPS 9 // characters that have colour variants (variantCharIDs rows)
+#define CSS_VARIANTS_PER_GROUP 5 // variantCharIDs columns, padded with CHAR_ID_NONE
 
 /* charSelectStruct (0x803C6028) as the team add/remove helpers see it. The
  * menus REL still addresses the rest of the object as a raw byte array. */
