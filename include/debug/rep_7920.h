@@ -36,8 +36,8 @@ typedef struct RepSlot {
     u32 c;
 } RepSlot;
 
-void fn_1_26B7C(RepSlot *slot);
-RepRef *fn_1_26BFC(RepSrc *src, s32 idx);
-RepSlot *fn_1_26C2C(RepSrc *src, s32 idx);
+void handTrack_reset(RepSlot *slot);
+RepRef *handTrack_setRef(RepSrc *src, s32 idx);
+RepSlot *handTrack_init(RepSrc *src, s32 idx);
 
 #endif // !__UNUSED_REL_REP_7920_H_

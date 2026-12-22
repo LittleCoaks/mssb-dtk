@@ -14,14 +14,14 @@
 #include "main/file/assets.h"
 
 // Common .bss owned by this TU (0x47698-0x4BC30), emitted in reverse
-// definition order. mwld inflates the first one, lbl_1_common_bss_47698, to
+// definition order. mwld inflates the first one, gViewer2DText, to
 // 0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8, so the five are one object's;
 // this unit reads the four after it (viewer_2d.c reads the first).
-SoundTestSelection lbl_1_common_bss_49A78;
+SoundTestSelection gSndTestSelection;
 SndTestState gSndTest;
 SndTestEmitterParams gSndTestEmitterParams;
 SndTestListenerParams gSndTestListenerParams;
-ViewerResetState lbl_1_common_bss_47698;
+ViewerResetState gViewer2DText;
 
 extern u8 fn_800211F0(void);
 extern s32 popSoundGroupChecked(void);
@@ -221,7 +221,7 @@ static u16 gVoiceFxIds[18] = {
 static struct {
     u16 ids[14];
     const char *charNames[32];
-} lbl_1_data_17E8 = {
+} gVoice2Tables = {
     {
         0x0201, 0x0040, 0x005A, 0x004D, 0x021B, 0x020E, 0x0228, 0x01E7,
         0x01F4, 0x025D, 0x0235, 0x026A, 0x0277, 0x02C9,
@@ -275,7 +275,7 @@ static u16 gSurroundFxIds[48] = {
     0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002F,
 };
 
-static u16 lbl_1_data_18EC[24] = {
+static u16 gSeColumn2FxIds[24] = {
     0x02D6, 0x02D7, 0x02D8, 0x02D9, 0x02DA, 0x02DB, 0x02DC, 0x02DD,
     0x02DE, 0x02DF, 0x02E0, 0x02E1, 0x02E2, 0x02E3, 0x02E4, 0x02E5,
     0x02E6, 0x02E7, 0x02E8, 0x02E9, 0x02EA, 0x02EB, 0x02EC, 0x0017,
@@ -345,9 +345,9 @@ u32 audioFileTable_debug[0xC8] = {
 
 static void (*gSndTestLoaders[5])(void) = {sndTestLoadVoice, sndTestLoadVoice2, sndTestLoadTrainingSe, sndTestLoadSe, sndTestLoadSurround};
 static u8 gVoice2Group = 0x12;
-static s16 lbl_1_data_1CA2 = 0x151;
-static s16 lbl_1_data_1CA4 = 0x151;
-static s32 lbl_1_data_1CA8 = 0x151;
+static s16 gSeFxId = 0x151;
+static s16 gTrainingSeFxId = 0x151;
+static s32 gTrainingSeVoice = 0x151;
 
 static u8 gUnused3058[0x18];
 static s16 gVoiceIndex;
@@ -362,7 +362,7 @@ static f32 gEmitterValues[7];
 static u8 gTrainingState;
 static s8 gEmitterItem;
 static s8 gListenerItem;
-static s16 gListenerSel;
+static s16 gSurroundFxSel;
 static u8 gSurroundState;
 static s16 gSeIdxC;
 static s16 gSeIdxB;
@@ -512,7 +512,7 @@ void sndTestVoice2Screen(void) {
     E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
 
     if (pressed & INPUT_BUTTON_A) {
-        u16 id = lbl_1_data_17E8.ids[gVoice2Index / 13] + gVoice2Index % 13;
+        u16 id = gVoice2Tables.ids[gVoice2Index / 13] + gVoice2Index % 13;
 
         sndTestStartFx(id);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
@@ -616,14 +616,14 @@ void sndTestSeScreen(void) {
         if (pressed & INPUT_BUTTON_A) {
             if (gSeColumn == 0) {
                 sndTestStopFx(gSeVoice3);
-                gSeVoice3 = sndTestStartFx(lbl_1_data_1CA2);
+                gSeVoice3 = sndTestStartFx(gSeFxId);
             } else if (gSeColumn == 1) {
                 u16 id = gSurroundFxIds[gSeIdxA];
 
                 sndTestStopFx(gSeVoice2);
                 gSeVoice2 = sndTestStartFx(id);
             } else if (gSeColumn == 2) {
-                u16 id = lbl_1_data_18EC[gSeIdxB];
+                u16 id = gSeColumn2FxIds[gSeIdxB];
 
                 sndTestStopFx(gSeVoice1);
                 gSeVoice1 = sndTestStartFx(id);
@@ -638,12 +638,12 @@ void sndTestSeScreen(void) {
         } else if (repeat & INPUT_BUTTON_LEFT) {
             if (gSeColumn == 0) {
                 if (fast) {
-                    lbl_1_data_1CA2 -= 10;
+                    gSeFxId -= 10;
                 } else {
-                    lbl_1_data_1CA2 -= 1;
+                    gSeFxId -= 1;
                 }
-                if (lbl_1_data_1CA2 < 0x151) {
-                    lbl_1_data_1CA2 = 0x1B6;
+                if (gSeFxId < 0x151) {
+                    gSeFxId = 0x1B6;
                 }
             } else if (gSeColumn == 1) {
                 gSeIdxA--;
@@ -653,7 +653,7 @@ void sndTestSeScreen(void) {
             } else if (gSeColumn == 2) {
                 gSeIdxB--;
                 if (gSeIdxB < 0) {
-                    gSeIdxB = (s32)ARRAY_COUNT(lbl_1_data_18EC) - 1;
+                    gSeIdxB = (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1;
                 }
             } else if (gSeColumn == 3) {
                 gSeIdxC--;
@@ -663,14 +663,14 @@ void sndTestSeScreen(void) {
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
             if (gSeColumn == 0) {
-                s16 next = lbl_1_data_1CA2 + 1;
+                s16 next = gSeFxId + 1;
 
                 if (fast) {
-                    next = lbl_1_data_1CA2 + 10;
+                    next = gSeFxId + 10;
                 }
-                lbl_1_data_1CA2 = next;
-                if (lbl_1_data_1CA2 > 0x1B6) {
-                    lbl_1_data_1CA2 = 0x151;
+                gSeFxId = next;
+                if (gSeFxId > 0x1B6) {
+                    gSeFxId = 0x151;
                 }
             } else if (gSeColumn == 1) {
                 gSeIdxA++;
@@ -679,7 +679,7 @@ void sndTestSeScreen(void) {
                 }
             } else if (gSeColumn == 2) {
                 gSeIdxB++;
-                if (gSeIdxB > (s32)ARRAY_COUNT(lbl_1_data_18EC) - 1) {
+                if (gSeIdxB > (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1) {
                     gSeIdxB = 0;
                 }
             } else if (gSeColumn == 3) {
@@ -740,7 +740,7 @@ void sndTestSurroundScreen(void) {
     s32 i;
 
     if (pressed & INPUT_BUTTON_A) {
-        u16 fxid = gSurroundFxIds[gListenerSel];
+        u16 fxid = gSurroundFxIds[gSurroundFxSel];
 
         if (gSndTest.active != 0) {
             sndRemoveListener((SND_LISTENER *)&gSndTest);
@@ -850,13 +850,13 @@ void sndTestSurroundScreen(void) {
         }
     } else {
         if (repeat & INPUT_BUTTON_LEFT) {
-            if (--gListenerSel < 0) {
-                gListenerSel = 1;
+            if (--gSurroundFxSel < 0) {
+                gSurroundFxSel = 1;
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
-            gListenerSel++;
-            if (gListenerSel > 2) {
-                gListenerSel = 0;
+            gSurroundFxSel++;
+            if (gSurroundFxSel > 2) {
+                gSurroundFxSel = 0;
             }
         }
     }
@@ -935,7 +935,7 @@ s32 sndTestPushSurroundGroup(void) {
 }
 
 // .text:0x0000A7B0 size:0x34
-s32 fn_1_A7B0(void) {
+s32 sndTestPushGroup51(void) {
     pushSoundGroup(0x33, audioFileDescriptors.files[0x31]);
     return 0;
 }
@@ -998,30 +998,30 @@ void sndTestTrainingSeScreen(void) {
     E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
 
     if (pressed & INPUT_BUTTON_A) {
-        sndTestStopFx(lbl_1_data_1CA8);
-        lbl_1_data_1CA8 = sndTestStartFx(lbl_1_data_1CA4);
+        sndTestStopFx(gTrainingSeVoice);
+        gTrainingSeVoice = sndTestStartFx(gTrainingSeFxId);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         sndTestPopGroups();
         freeMemoryBlock(audioFileDescriptors.files[3]);
         currentDrawingItem->func = sndTestTopScreen;
     } else if (repeat & INPUT_BUTTON_LEFT) {
         if (repeat & INPUT_BUTTON_Y) {
-            lbl_1_data_1CA4 -= 10;
+            gTrainingSeFxId -= 10;
         } else {
-            lbl_1_data_1CA4 -= 1;
+            gTrainingSeFxId -= 1;
         }
-        if (lbl_1_data_1CA4 < 0x1AD) {
-            lbl_1_data_1CA4 = 0x1B6;
+        if (gTrainingSeFxId < 0x1AD) {
+            gTrainingSeFxId = 0x1B6;
         }
     } else if (repeat & INPUT_BUTTON_RIGHT) {
-        s16 next = lbl_1_data_1CA4 + 1;
+        s16 next = gTrainingSeFxId + 1;
 
         if (repeat & INPUT_BUTTON_Y) {
-            next = lbl_1_data_1CA4 + 10;
+            next = gTrainingSeFxId + 10;
         }
-        lbl_1_data_1CA4 = next;
-        if (lbl_1_data_1CA4 > 0x1B6) {
-            lbl_1_data_1CA4 = 0x151;
+        gTrainingSeFxId = next;
+        if (gTrainingSeFxId > 0x1B6) {
+            gTrainingSeFxId = 0x151;
         }
     }
 }
@@ -1032,12 +1032,12 @@ void sndTestTopScreen(void) {
     E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
 
     if (repeat & INPUT_BUTTON_UP) {
-        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 4) % 5;
+        gSndTestSelection.fields.loader = (gSndTestSelection.fields.loader + 4) % 5;
     } else if (repeat & INPUT_BUTTON_DOWN) {
-        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 6) % 5;
+        gSndTestSelection.fields.loader = (gSndTestSelection.fields.loader + 6) % 5;
     } else if (pressed & INPUT_BUTTON_A) {
-        currentDrawingItem->func = gSndTestLoaders[lbl_1_common_bss_49A78.fields.loader];
-        lbl_1_common_bss_49A78.fields.unk1 = 0;
+        currentDrawingItem->func = gSndTestLoaders[gSndTestSelection.fields.loader];
+        gSndTestSelection.fields.unk1 = 0;
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         gTopState = 0;
         gVoiceGroup = 0;
@@ -1065,9 +1065,9 @@ void sndTestInit(void) {
     s32 i;
 
     for (i = 0; i < 11; i++) {
-        lbl_1_common_bss_49A78.fields.slots[i] = -1;
+        gSndTestSelection.fields.slots[i] = -1;
     }
-    lbl_1_common_bss_49A78.fields.unkC = -1;
+    gSndTestSelection.fields.unkC = -1;
     currentDrawingItem->func = sndTestTopScreen;
 }
 

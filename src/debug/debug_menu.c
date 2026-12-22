@@ -119,8 +119,8 @@ static RepQuad gTextureQuadDraw[2] = {
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
 };
-static u32 lbl_1_data_A0 = 2;
-static GXColor lbl_1_data_A4 = {0xFF, 0xFF, 0xFF, 0xFF};
+static u32 gTextureQuadMode = 2;
+static GXColor gTextureQuadColor = {0xFF, 0xFF, 0xFF, 0xFF};
 
 GXColor gDebugMenuClearColor = {0x11, 0x77, 0x55, 0x00};
 
@@ -142,9 +142,9 @@ MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
     {0x00000000, 0x00040000, 0x0A8C0000, 0x00040000},
 };
 
-/* MWCC lays .bss out in reverse declaration order: lbl_1_bss_0 must be declared last. */
+/* MWCC lays .bss out in reverse declaration order: gTextureQuadIndex must be declared last. */
 static u8 gCharacterPreloadNode[0x5C];
-static u32 lbl_1_bss_0;
+static u32 gTextureQuadIndex;
 
 static inline void loadPackedFile(RepPackedFile *file) {
     s32 i;
@@ -263,9 +263,9 @@ void debugQueueTextureQuad(void) {
 
     addDrawCallback(0, &gTextureQuadDraw[drawBufferIndex]);
     gTextureQuadDraw[drawBufferIndex].texBase = scene->u.tex;
-    gTextureQuadDraw[drawBufferIndex].texIndex = lbl_1_bss_0;
-    gTextureQuadDraw[drawBufferIndex].mode = lbl_1_data_A0;
-    gTextureQuadDraw[drawBufferIndex].color = lbl_1_data_A4;
+    gTextureQuadDraw[drawBufferIndex].texIndex = gTextureQuadIndex;
+    gTextureQuadDraw[drawBufferIndex].mode = gTextureQuadMode;
+    gTextureQuadDraw[drawBufferIndex].color = gTextureQuadColor;
 }
 
 // .text:0x00001240 size:0x2F8
@@ -632,6 +632,6 @@ void relocatePackedModel(RepPackedFile *file) {
 }
 
 // .text:0x00000000 size:0x20
-void fn_1_0(ANIMBank *bank) {
+void debugLoadAnimBank(ANIMBank *bank) {
     ANIMGet(bank);
 }

@@ -125,8 +125,8 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `movie1FileDescriptorDebug` | split from `lbl_1_data_112D8` | code, medium | single descriptor |
 | `chainModelFileDescriptorDebug` | split from `lbl_1_data_104F4` | code, medium | single descriptor |
 | `teamStarModelFileDescriptorDebug` | split from `lbl_1_data_ADE0` | code, medium | single descriptor |
-| `StadiumFiles_stadiumViewer` | `StadiumFiles_debug_8D0` (C: `lbl_1_data_8D0`), split from `lbl_1_data_8C8` | code, high | [stadium id * 3 + variant], same as StadiumFiles; the stadium viewer loads `[item->index]` |
-| `DebugTexFiles` | split from `lbl_1_data_CC8` | content, medium | debug texture pack id 0..10 -> entries 878..888 in order |
+| `StadiumFiles_stadiumViewer` | `StadiumFiles_debug_8D0` (C: `lbl_1_data_8D0`), split from `gHiddenActorsReset` | code, high | [stadium id * 3 + variant], same as StadiumFiles; the stadium viewer loads `[item->index]` |
+| `DebugTexFiles` | split from `gPage10Desc` | content, medium | debug texture pack id 0..10 -> entries 878..888 in order |
 | `DebugBallFiles` | split from `lbl_1_data_2398` | code, medium | [2] ball.gpc and toy_ball.gpc packs, +0x8040 |
 | `HandPoseEventSetFiles_debug` | split from `lbl_1_data_2398` | code, medium | [30] copy of HandPoseEventSetFiles, +0x8060 |
 | `DebugCharacterHandFiles` | split from `lbl_1_data_2398` | code, medium | [54] hand packs by roster slot, +0x8240 |

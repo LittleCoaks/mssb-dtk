@@ -58,7 +58,7 @@ MWCC reaches a unit's string literals from the start of its own `.rodata` (`...r
 seen: main/main/movie/movie
 
 ### Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries
-objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `lbl_1_bss_2FAC+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.
+objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `gPage10Part+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.
 seen: debug/debug/viewer_2d, debug/debug/sound_test
 
 ### Relocs named `...data.0` differ on .data references → widen the .data split to cover the pooled block

@@ -67,7 +67,7 @@ typedef struct DbgScene {
 void particleEdit_setTexture(void *tex);
 void particleEdit_emitPreview(void);
 void particleEdit_editPresets(void);
-void fn_1_27AD0(void);
+void particleEdit_drawTopMenu(void);
 void particleEdit_topMenu(void);
 void particleEdit_draw(void);
 void particleEdit_handleInput(void);

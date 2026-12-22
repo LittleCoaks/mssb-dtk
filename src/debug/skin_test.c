@@ -144,16 +144,16 @@ void skinTest_initSlots(void) {
         gSkinTestView.visible[i] = 0;
     }
     scene->cursor = 0;
-    currentDrawingItem->func = fn_1_1D450;
+    currentDrawingItem->func = skinTest_loadModelsTask;
 }
 
 // .text:0x0001D450 size:0x20
-void fn_1_1D450(void) {
+void skinTest_loadModelsTask(void) {
     skinTest_loadModels();
 }
 
 // .text:0x0001D110 size:0x340
-void fn_1_1D110(void) {
+void skinTest_drawModels(void) {
     DbgScene *scene = DBG_SCENE();
     ActorObjectEntry *entry;
     DbgSlot *slot;
@@ -343,7 +343,7 @@ void skinTest_update(void) {
     if (scene->mode16 != 2) {
         addDrawCallback(0, &gSkinTestBoneDraw[drawBufferIndex]);
     }
-    fn_1_1D110();
+    skinTest_drawModels();
     if (scene->mode18 != 0) {
         skinTest_drawTextures();
     }
@@ -1077,7 +1077,7 @@ int skinTest_updateParticles(ParticleEffect *effect) {
         }
         p = p->next;
     } while (p != NULL);
-    fn_1_17FF0();
+    skinTest_restoreDrawState();
     return 0;
 }
 
@@ -1147,7 +1147,7 @@ void skinTest_setupParticleDraw(void) {
 }
 
 // .text:0x00017FF0 size:0x184
-void fn_1_17FF0(void) {
+void skinTest_restoreDrawState(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);

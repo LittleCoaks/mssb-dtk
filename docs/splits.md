@@ -3294,7 +3294,7 @@ splits entry has a `.bss ... common` line. The commits on
 | menus `titleScreenWork` | `title_screen.c` | only reader; last common |
 | game `lbl_3_common_bss_1323C` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
 | game `stadiumObjectCollision` | `stadium/stadium_framework.c` | only reader between `m_sound.c` and `scene_effects.c` |
-| debug `lbl_1_common_bss_4BC30` + `4C6F8` | `rep_7920.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
+| debug `gHandTrackSlots` + `4C6F8` | `rep_7920.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
 
 Lessons from this pass:
 

@@ -7,7 +7,7 @@
 struct ANIMBank;
 struct RepPackedFile;
 
-void fn_1_0(struct ANIMBank *bank);
+void debugLoadAnimBank(struct ANIMBank *bank);
 void relocatePackedModel(struct RepPackedFile *file);
 void fn_1_E8(struct RepPackedFile *file);
 void relocatePointerTable(u32 *table, s32 count);

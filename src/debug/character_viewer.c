@@ -86,7 +86,7 @@ extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
 extern void LITXForm(void *arg0, void *arg1);
 extern void adjustLightingParams(u8 enable, GXColor color);
 extern void LITInitColor(void *light, GXColor color);
-extern void fn_1_26B7C(void *slot);
+extern void handTrack_reset(void *slot);
 extern void setEffectTexture(void *p);
 extern void adjustInternalPointers(void *file);
 extern void ACTActorRelated(void *file, void *actor);
@@ -2920,7 +2920,7 @@ void fn_1_15760(void) {
                     dbgSetFrame((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e, 0.0f);
                     for (i = 0; i < 5; i++) {
                         if (lbl_1_bss_67B8[i] != NULL) {
-                            fn_1_26B7C(lbl_1_bss_67B8[i]);
+                            handTrack_reset(lbl_1_bss_67B8[i]);
                         }
                     }
                 }

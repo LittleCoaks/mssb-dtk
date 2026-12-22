@@ -36,7 +36,7 @@ extern u8 lbl_80366158[0x30];
 
 
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
-void (*gParticleEditDrawFuncs[2])(void) = {fn_1_27AD0, particleEdit_emitPreview};
+void (*gParticleEditDrawFuncs[2])(void) = {particleEdit_drawTopMenu, particleEdit_emitPreview};
 u32 particleTexFileDescriptorDebug[4] = {ASSET_PROP_TEAM_STAR};
 DbgTexEntry gParticlePresets[3] = {
     {NULL, 0x0, 0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2, 0x1D4C0, 0x15F90,
@@ -49,11 +49,11 @@ DbgTexEntry gParticlePresets[3] = {
 void *gFireballPreset[2] = {
     (void *)0x0, (void *)0x14
 };
-void *lbl_1_data_10A00 = (void *)0x8;
-void *lbl_1_data_10A04 = (void *)0x7;
-void *lbl_1_data_10A08 = (void *)0x3D090;
-void *lbl_1_data_10A0C = (void *)0xC350;
-void *lbl_1_data_10A10 = (void *)0x86470;
+void *gFireballNum = (void *)0x8;
+void *gFireballTailNum = (void *)0x7;
+void *gFireballSize = (void *)0x3D090;
+void *gFireballTailSize = (void *)0xC350;
+void *gFireballLength = (void *)0x86470;
 void *lbl_1_data_10A14[561] = {
     (void *)0x0, (void *)0xFF, (void *)0xC, (void *)0xD,
     (void *)0xE, (void *)0xF, (void *)0x10, (void *)0x11,
@@ -177,18 +177,18 @@ void *lbl_1_data_10A14[561] = {
     (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0,
     (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0,
     "NUM     ", (void *)0x2, (void *)0x8, (void *)0x1,
-    (void *)0x1, (void *)0x1, (void *)&lbl_1_data_10A00, (void *)0x0,
+    (void *)0x1, (void *)0x1, (void *)&gFireballNum, (void *)0x0,
     (void *)0x0, (void *)0x0, (void *)0x0, "TAILNUM ",
     (void *)0x1, (void *)0x7, (void *)0x1, (void *)0x1,
-    (void *)0x1, (void *)&lbl_1_data_10A04, (void *)0x0, (void *)0x0,
+    (void *)0x1, (void *)&gFireballTailNum, (void *)0x0, (void *)0x0,
     (void *)0x0, (void *)0x1, "SIZE    ", (void *)0xA,
     (void *)0x989680, (void *)0x64, (void *)0xA, (void *)0x3E8,
-    (void *)&lbl_1_data_10A08, (void *)0x0, (void *)0x0, (void *)0x0,
+    (void *)&gFireballSize, (void *)0x0, (void *)0x0, (void *)0x0,
     (void *)0x1, "TAILSIZE", (void *)0xA, (void *)0x989680,
-    (void *)0x64, (void *)0xA, (void *)0x3E8, (void *)&lbl_1_data_10A0C,
+    (void *)0x64, (void *)0xA, (void *)0x3E8, (void *)&gFireballTailSize,
     (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x1,
     "LENGTH  ", (void *)0xA, (void *)0x989680, (void *)0x64,
-    (void *)0xA, (void *)0x3E8, (void *)&lbl_1_data_10A10, (void *)0x0,
+    (void *)0xA, (void *)0x3E8, (void *)&gFireballLength, (void *)0x0,
     (void *)0x0, (void *)0x0, (void *)0x0, "CENTER  ",
     (void *)0x0, (void *)0x7, (void *)0x1, (void *)0x1,
     (void *)0x1, (void *)&lbl_1_data_10A14, (void *)0x0, (void *)0x0,
@@ -374,7 +374,7 @@ void particleEdit_topMenu(void) {
 }
 
 // .text:0x00027AD0 size:0x4
-void fn_1_27AD0(void) {
+void particleEdit_drawTopMenu(void) {
 }
 
 // .text:0x000276CC size:0x404
