@@ -71,7 +71,7 @@ typedef struct _CameraAngleState {
 
 extern AtBatEffectState animRelated;
 extern BatterSwingAnimState lbl_3_common_bss_32220;
-extern CameraAngleState lbl_3_common_bss_3223C;
+extern CameraAngleState g_CameraYawWhenUpdated;
 
 extern void fn_80011578(void);
 
@@ -81,7 +81,7 @@ void updateAtBatEffects(void) {
     VecXYZ* target = &g_Camera._284C;
     int type;
 
-    lbl_3_common_bss_3223C.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);
+    g_CameraYawWhenUpdated.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);
     updateBatterSwingTrailEffect();
     updateBatterChargeEffect();
     updatePitcherChargeEffect();

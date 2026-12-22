@@ -26,7 +26,7 @@ typedef struct OffenceAnimObject {
 extern u8 animRelated[0x124];
 extern u8 lbl_3_data_6EF0[8];
 extern u8* lbl_3_common_bss_1323C;
-extern void resetAnimationRelatedPointers(void);
+extern void hideBallModels17To20(void);
 extern void AnimBlr(void);
 extern void minigameUpdateResultsScene(void);
 extern BOOL fn_8004ACDC(BOOL flag);
@@ -127,7 +127,7 @@ void resetAnimationFlags2(void) {
             ANIM_OBJ(i + 9)->displayState = FALSE;
         }
     }
-    resetAnimationRelatedPointers();
+    hideBallModels17To20();
     AnimBlr();
 }
 

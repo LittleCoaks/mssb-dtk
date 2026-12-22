@@ -125,7 +125,7 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
 extern f32 ccs_resultsRunnerOffsets[4][2];
 
-extern void resetAnimationRelatedPointers(void);
+extern void hideBallModels17To20(void);
 extern void AnimBlr(void);
 // Engine-wide .dol function, not declared anywhere else in the repo yet
 // (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
@@ -153,7 +153,7 @@ void graphicsFunction_minigames(void) {
                 ANIM_OBJ(i)->_25D = 0;
             }
         }
-        resetAnimationRelatedPointers();
+        hideBallModels17To20();
         AnimBlr();
     } else if ((u8)(g_GameLogic.gameStatus - GAME_STATUS_MINIGAME_SELECT) <= 2 || g_GameLogic.gameStatus == GAME_STATUS_0x1F) {
         if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
@@ -207,7 +207,7 @@ void updateMinigameFielderAnimations(void) {
                 ANIM_OBJ(i)->_25D = 0;
             }
         }
-        resetAnimationRelatedPointers();
+        hideBallModels17To20();
         AnimBlr();
         return;
     }
@@ -399,7 +399,7 @@ void hideMinigameFielders(void) {
             ANIM_OBJ(i)->_25D = 0;
         }
     }
-    resetAnimationRelatedPointers();
+    hideBallModels17To20();
     AnimBlr();
 }
 

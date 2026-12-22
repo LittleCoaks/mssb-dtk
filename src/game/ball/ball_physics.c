@@ -27,15 +27,15 @@ extern void processBallFielderCollision(u8 fielderIndex);
 extern u8 animRelated[0x124];
 extern f32 lbl_3_data_610C[6];
 extern f32 lbl_3_data_6124[3];
-static const f32 lbl_3_rodata_590 = 0.0f;
-static const f32 lbl_3_rodata_594 = 10.0f;
-static const f32 lbl_3_rodata_5B0 = 0.3f;
-static const f32 lbl_3_rodata_5D4 = 0.05f;
-static const f32 lbl_3_rodata_5DC = 5.0f;
-static const f32 lbl_3_rodata_5E4 = -5.0f;
-static const f32 lbl_3_rodata_5E8 = 0.003f;
-static const f32 lbl_3_rodata_60C = 3.5f;
-static const f32 lbl_3_rodata_610 = 8.0f;
+static const f32 zeroCoord = 0.0f;
+static const f32 mediumHitMaxDistance = 10.0f;
+static const f32 deadBallSpeedKept = 0.3f;
+static const f32 foulBallStoppedSpeed = 0.05f;
+static const f32 fairCallMaxBallHeight = 5.0f;
+static const f32 foulLineOffsetBehindHome = -5.0f;
+static const f32 rollingBallStoppedSpeed = 0.003f;
+static const f32 verySlowHitMaxDistance = 3.5f;
+static const f32 slowHitMaxDistance = 8.0f;
 static const f32 reallyLargeConst = 100000000.0f;
 extern f32 lbl_3_data_45F4[2];
 extern f32 lbl_3_data_45FC;
@@ -1413,11 +1413,11 @@ void setHitClassification3(void) {
         f32 sqz = dz * dz;
         f32 dist = dolsqrtf2(sqx + sqz);
 
-        if (dist < lbl_3_rodata_60C) {
+        if (dist < verySlowHitMaxDistance) {
             g_Ball.hitSpeedClass = HIT_SPEED_CLASS_VERY_SLOW;
-        } else if (dist < lbl_3_rodata_610) {
+        } else if (dist < slowHitMaxDistance) {
             g_Ball.hitSpeedClass = HIT_SPEED_CLASS_SLOW;
-        } else if (dist < lbl_3_rodata_594) {
+        } else if (dist < mediumHitMaxDistance) {
             if (g_Ball.Hit_HorizontalAngle < 0x340) {
                 g_Ball.hitSpeedClass = HIT_SPEED_CLASS_MEDIUM_1B_SIDE;
             } else if (g_Ball.Hit_HorizontalAngle >= 0x4C0) {
@@ -1440,12 +1440,12 @@ void checkFoulBallNearHome(void) {
     if (foul_ifBallConsideredPastTheBases(g_Ball.ballPosition.x, g_Ball.ballPosition.z) == 0) {
         f32 offset;
 
-        if (g_Ball.ballPosition.x > lbl_3_rodata_590) {
+        if (g_Ball.ballPosition.x > zeroCoord) {
             offset = g_Ball.ballPosition.z - g_Ball.ballPosition.x;
         } else {
             offset = g_Ball.ballPosition.z + g_Ball.ballPosition.x;
         }
-        if (!(offset < lbl_3_rodata_5E4) && !(g_Ball.ballVelocity < lbl_3_rodata_5D4)) {
+        if (!(offset < foulLineOffsetBehindHome) && !(g_Ball.ballVelocity < foulBallStoppedSpeed)) {
             return;
         }
     }
@@ -2209,8 +2209,8 @@ void processBallInAir_Landed(void) {
         if (foul_ifBallConsideredPastTheBases(g_Ball.ballPosition.x, g_Ball.ballPosition.z) ||
             (g_Ball.ballPosition.x > 0.0f ? g_Ball.ballPosition.z - g_Ball.ballPosition.x
                                                     : g_Ball.ballPosition.z + g_Ball.ballPosition.x) <
-                lbl_3_rodata_5E4 ||
-            g_Ball.ballVelocity < lbl_3_rodata_5D4) {
+                foulLineOffsetBehindHome ||
+            g_Ball.ballVelocity < foulBallStoppedSpeed) {
             foulBall();
         }
     } else if (foul_ifBallConsideredPastTheBases(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
@@ -2257,11 +2257,11 @@ void processLandedBallBouncing(void) {
                 (g_Ball.ballPosition.x > 0.0f
                      ? g_Ball.ballPosition.z - g_Ball.ballPosition.x
                      : g_Ball.ballPosition.z + g_Ball.ballPosition.x) <
-                    lbl_3_rodata_5E4 ||
-                g_Ball.ballVelocity < lbl_3_rodata_5D4) {
+                    foulLineOffsetBehindHome ||
+                g_Ball.ballVelocity < foulBallStoppedSpeed) {
                 foulBall();
             }
-        } else if (g_Ball.ballVelocity < lbl_3_rodata_5E8) {
+        } else if (g_Ball.ballVelocity < rollingBallStoppedSpeed) {
             g_Ball.ballInitialHitDoneInd = 1;
         }
     } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.framesOnGroundUntilPickedUp == 0 &&
@@ -2291,7 +2291,7 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 if (foul_isBallWithin3mFair(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
                     QueueTextToDisplay(4, 1);
-                } else if (g_Ball.ballPosition.y < lbl_3_rodata_5DC) {
+                } else if (g_Ball.ballPosition.y < fairCallMaxBallHeight) {
                     int i;
 
                     for (i = 0; i < 9; i++) {
@@ -2339,9 +2339,9 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
 
 // .text:0x0000904C size:0x214 mapped:0x806480E0
 void handleBallHitDeadBallOutcome(void) {
-    g_Ball.physicsSubstruct.velocity.x = lbl_3_rodata_5B0 * g_Ball.physicsSubstruct.velocity.x;
-    g_Ball.physicsSubstruct.velocity.y = lbl_3_rodata_5B0 * g_Ball.physicsSubstruct.velocity.y;
-    g_Ball.physicsSubstruct.velocity.z = lbl_3_rodata_5B0 * g_Ball.physicsSubstruct.velocity.z;
+    g_Ball.physicsSubstruct.velocity.x = deadBallSpeedKept * g_Ball.physicsSubstruct.velocity.x;
+    g_Ball.physicsSubstruct.velocity.y = deadBallSpeedKept * g_Ball.physicsSubstruct.velocity.y;
+    g_Ball.physicsSubstruct.velocity.z = deadBallSpeedKept * g_Ball.physicsSubstruct.velocity.z;
     if (g_Ball.deadBallReason == 1) {
         g_Ball.homeRunInd = 1;
     } else if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL) {
@@ -3181,9 +3181,9 @@ void setValsForPlantCatches(void) {
         g_Ball.hitStadiumObjectInd = 1;
         g_Ball.warioWaluGarlicIsActive = 0;
         g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
-        g_Ball.physicsSubstruct.acceleration.x = lbl_3_rodata_590;
-        g_Ball.physicsSubstruct.acceleration.y = lbl_3_rodata_590;
-        g_Ball.physicsSubstruct.acceleration.z = lbl_3_rodata_590;
+        g_Ball.physicsSubstruct.acceleration.x = zeroCoord;
+        g_Ball.physicsSubstruct.acceleration.y = zeroCoord;
+        g_Ball.physicsSubstruct.acceleration.z = zeroCoord;
         processFielderAutoCatch();
     }
 }

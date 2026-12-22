@@ -51,7 +51,7 @@ u8 abResultList[0x1B0];
 InputStruct g_Controls[4];
 u8 animRelated[0x124];
 HudEventQueue g_HudEventQueue;
-u8 lbl_3_common_bss_3223C[0xD4];
+u8 g_CameraYawWhenUpdated[0xD4];
 
 
 static inline void runner_beginRunToDugout(InMemRunnerType* runner) {

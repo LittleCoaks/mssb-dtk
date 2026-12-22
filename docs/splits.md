@@ -3322,7 +3322,7 @@ give the evidence per fold.
 
 | Range | Owner | Evidence |
 |---|---|---|
-| game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `lbl_3_common_bss_3223C` takes `0x4DC = 0xD4 + 0x408` (the other six) |
+| game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `g_CameraYawWhenUpdated` takes `0x4DC = 0xD4 + 0x408` (the other six) |
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
 | game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |

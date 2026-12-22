@@ -35,7 +35,7 @@ extern TransitionScreenState* lbl_3_common_bss_1323C;
 extern u8 animRelated[0x124];
 extern f32 charSelectFielderPositions[3];
 
-extern void clearAnimationRelatedPointers(void);
+extern void hideBallModels(void);
 extern void resetAnimationFlags(void);
 extern void resetAnimationFlags2(void);
 extern void resetAnimRelatedPointer(void);
@@ -48,7 +48,7 @@ extern void animateShadows_nonBall(void);
 extern void updateAtBatEffects(void);
 extern void animatePracticeScene(void);
 extern void animateMatchScene(void);
-extern void fn_3_6916C(void);
+extern void ballVisuals_resetStarTypeAndTrail(void);
 extern void fn_3_674E0(void);
 extern void initAnimStruct(void);
 extern void fn_3_B93C8(int arg);
@@ -76,7 +76,7 @@ void graphicsFunction_nonMiniGame(void) {
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN ||
                     (mode == GAME_TYPE_PRACTICE && g_Practice.tutorialState == 0)) &&
                    !(mode == GAME_TYPE_TOY_FIELD && status == GAME_STATUS_PAUSED)) {
-            clearAnimationRelatedPointers();
+            hideBallModels();
             resetAnimationFlags();
             resetAnimationFlags2();
             resetAnimRelatedPointer();
@@ -103,7 +103,7 @@ void fn_3_6C150(void) {
     *(s16*)&animRelated[0x9E] = -1;
     *(s16*)&animRelated[0xA0] = -1;
     *(s16*)&animRelated[0xA2] = -1;
-    fn_3_6916C();
+    ballVisuals_resetStarTypeAndTrail();
     fn_3_674E0();
     initAnimStruct();
     if (g_d_GameSettings.minigamesEnabled) {
@@ -166,7 +166,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     TransitionObject* obj;
     InMemRunnerType* runner;
 
-    clearAnimationRelatedPointers();
+    hideBallModels();
     resetAnimationFlags();
     resetAnimationFlags2();
     g_HudEventQueue.currentEvent = 0;

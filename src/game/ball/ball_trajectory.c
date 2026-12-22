@@ -6,9 +6,9 @@
 #include "static/UnknownHomes_Static.h"
 
 extern u8 stadiumHitAngleCFOffsets[8];
-extern const f32 lbl_3_rodata_1830;
+extern const f32 tagUpFromThirdMinBasesRan;
 
-#define BATTER_RUNNER_INDEX 3
+#define RUNNER_FROM_THIRD 3
 
 // .text:0x0009CAF0 size:0x2A0 mapped:0x806DBB84
 void categorizeBallTrajectory(void) {
@@ -65,23 +65,23 @@ void categorizeBallTrajectory(void) {
     if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_CAUGHT) {
         return;
     }
-    if (g_Runners[BATTER_RUNNER_INDEX].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+    if (g_Runners[RUNNER_FROM_THIRD].runnerStatus == RUNNER_STATUS_ON_FIELD &&
         g_Ball.timeSinceBallPickedUp < 60 && g_Ball.framesSinceThrowStarted < 1 &&
-        g_Runners[BATTER_RUNNER_INDEX].tagUpStatus == TAG_UP_TYPE_NONE &&
-        g_Runners[BATTER_RUNNER_INDEX].fractionalBasesRan >= lbl_3_rodata_1830) {
+        g_Runners[RUNNER_FROM_THIRD].tagUpStatus == TAG_UP_TYPE_NONE &&
+        g_Runners[RUNNER_FROM_THIRD].fractionalBasesRan >= tagUpFromThirdMinBasesRan) {
         storedInningInfo.situation = 14;
     }
-    if (g_Runners[BATTER_RUNNER_INDEX].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY &&
+    if (g_Runners[RUNNER_FROM_THIRD].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY &&
         storedInningInfo.situation == 14 && g_Ball.framesSinceBallHitGroundOrWasCaught <= 240 &&
         g_BallsStrikesOuts.storedOuts < 2) {
         storedInningInfo.situation = 13;
         storedInningInfo.abResultFinal = DETAILED_RESULT_SAC_FLY;
     }
     if (storedInningInfo.situation == 14 &&
-        (g_Runners[BATTER_RUNNER_INDEX].runningDirectionCode == RUNNER_MOVEMENT_STOPPED ||
-         g_Runners[BATTER_RUNNER_INDEX].runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS)) {
+        (g_Runners[RUNNER_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_STOPPED ||
+         g_Runners[RUNNER_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS)) {
         storedInningInfo.situation = 0;
     }
 }
 
-const f32 lbl_3_rodata_1830 = 3.15f;
+const f32 tagUpFromThirdMinBasesRan = 3.15f;
