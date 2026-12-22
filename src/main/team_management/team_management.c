@@ -378,14 +378,14 @@ void teamManagement_takeInputs(s32 playerIndex) {
             }
         } else if (g_TeamManagement.charSelectedToBeSwapped[team] == 0) {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
-            g_TeamManagement.charSelectedToBeSwappedCharID[team] =
+            g_TeamManagement.charSelectedToBeSwappedSlot[team] =
                 teamManagement_swapCharacters(g_TeamManagement.charSelectedToBeSwapped[team], team);
             g_TeamManagement.charSelectedToBeSwapped[team] = 1;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             lbl_803CBCC8 = 1;
         } else {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
-            g_TeamManagement.charSelectedToBeSwappedCharID[team] =
+            g_TeamManagement.charSelectedToBeSwappedSlot[team] =
                 teamManagement_swapCharacters(g_TeamManagement.charSelectedToBeSwapped[team], team);
             g_TeamManagement.charSelectedToBeSwapped[team] = 0;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
@@ -414,7 +414,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             if (g_TeamManagement.teamManagement_cursorPos[team] != g_TeamManagement.teamManagement_prevCursorPos[team]) {
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CANCEL_SWAP);
             } else {
-                g_TeamManagement.charSelectedToBeSwappedCharID[team] = (u8)CHAR_ID_NONE;
+                g_TeamManagement.charSelectedToBeSwappedSlot[team] = (u8)CHAR_ID_NONE;
             }
         } else if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
             if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
@@ -534,7 +534,7 @@ void initTeamManagementScreen(void) {
             g_d_GameSettings._06 == 2 ? ROSTER_VIEW_DEFENSIVE_ALIGNMENT : ROSTER_VIEW_BATTING_ORDER;
     }
 
-    g_TeamManagement.charSelectedToBeSwappedCharID[0] = g_TeamManagement.charSelectedToBeSwappedCharID[1] = (u8)CHAR_ID_NONE;
+    g_TeamManagement.charSelectedToBeSwappedSlot[0] = g_TeamManagement.charSelectedToBeSwappedSlot[1] = (u8)CHAR_ID_NONE;
     g_TeamManagement.charSelectedToBeSwapped[0] = g_TeamManagement.charSelectedToBeSwapped[1] = 0;
     g_TeamManagement.unkCF41 = g_TeamManagement.editingCpuTeam = 0;
     g_TeamManagement.onePlayerEditingTeam = 0;

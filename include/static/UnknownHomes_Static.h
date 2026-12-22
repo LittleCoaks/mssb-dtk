@@ -587,7 +587,7 @@ typedef struct {
     /* 0xCF3A */ s8 teamThatPaused;                 // -1 before a team is chosen
     /* 0xCF3B */ u8 playerWhoPaused;
     /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 charSelectedToBeSwappedCharID[2];
+    /* 0xCF3E */ u8 charSelectedToBeSwappedSlot[2];
     /* 0xCF40 */ u8 editingCpuTeam;                        // 1P game: set with onePlayerEditingTeam when P1 moves on to the CPU team
     /* 0xCF41 */ u8 unkCF41;                        // only ever cleared (initTeamManagementScreen)
     /* 0xCF42 */ u8 onMainPauseMenu;

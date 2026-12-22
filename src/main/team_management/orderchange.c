@@ -22,6 +22,7 @@ extern s16 starMenuSizes[];
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 
+// Returns the roster slot plus 1, which is how teamManagement_cursorPos counts.
 s8 getRosterSlotAtPosition(u8 team, int position) {
     int i;
 

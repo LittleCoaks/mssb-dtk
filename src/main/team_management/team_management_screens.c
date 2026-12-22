@@ -907,7 +907,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
         return;
     }
-    swapSelection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
+    swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
     selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     position = lineUpInfoStruct[port][selection][2];
     swapPosition = lineUpInfoStruct[port][swapSelection][2];
@@ -1057,7 +1057,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
         teamManagement_showHighChemTeammates(scene, port, swapSelection);
         g_TeamManagement.teamManagement_cursorPos[port] = getRosterSlotAtPosition((u8)port, lineUpInfoStruct[port][swapSelection][2]);
     }
-    g_TeamManagement.charSelectedToBeSwappedCharID[port] = (u8)CHAR_ID_NONE;
+    g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;
     gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
 }
@@ -1076,7 +1076,7 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
     }
     selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     previousSelection = g_TeamManagement.teamManagement_prevCursorPos[port] - 1;
-    swapSelection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
+    swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
 
     if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
         if (g_d_GameSettings._06 != 2) {
@@ -1196,8 +1196,8 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
         }
     } else if (g_TeamManagement.charSelectedToBeSwapped[port] != 0) {
         if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
-            u8 selection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
-            s8 position = lineUpInfoStruct[port][g_TeamManagement.charSelectedToBeSwappedCharID[port]][2];
+            u8 selection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
+            s8 position = lineUpInfoStruct[port][g_TeamManagement.charSelectedToBeSwappedSlot[port]][2];
 
             if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, selection + port * 9)->frame = 0x000A0000;
@@ -1281,8 +1281,8 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
 
     selection = (s8)(g_TeamManagement.teamManagement_cursorPos[port] - 1);
     selectedPosition = lineUpInfoStruct[port][selection][2];
-    if (g_TeamManagement.charSelectedToBeSwappedCharID[port] != (u8)CHAR_ID_NONE) {
-        swapSelection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
+    if (g_TeamManagement.charSelectedToBeSwappedSlot[port] != (u8)CHAR_ID_NONE) {
+        swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
         swapPosition = lineUpInfoStruct[port][swapSelection][2];
     }
 
@@ -1312,7 +1312,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     teamManagement_showHighChemTeammates(scene, port, selection);
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x40, selection + port * 9)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x40, selection + port * 9)->playMode = UI_PLAY_FORWARD;
-                    if (g_TeamManagement.charSelectedToBeSwappedCharID[port] != (u8)CHAR_ID_NONE) {
+                    if (g_TeamManagement.charSelectedToBeSwappedSlot[port] != (u8)CHAR_ID_NONE) {
                         TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, swapSelection + port * 9)->frame = 0x000A0000;
                         TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, swapSelection + port * 9)->playMode = UI_PLAY_STOP;
                         TEAM_MANAGEMENT_RECORD_C(scene, 0x40, swapSelection + port * 9)->frame = 0;
@@ -1347,7 +1347,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->elementIndex = 0x2A;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                     teamManagement_showHighChemTeammates(scene, port, selection);
-                    if (g_TeamManagement.charSelectedToBeSwappedCharID[port] != (u8)CHAR_ID_NONE) {
+                    if (g_TeamManagement.charSelectedToBeSwappedSlot[port] != (u8)CHAR_ID_NONE) {
                         TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, swapPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                         TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, swapPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                     }
@@ -1908,7 +1908,7 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
 
     if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
         selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
-        previousSelection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
+        previousSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
         if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
             if (previousSelection != CHAR_ID_NONE && previousSelection != selection) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, previousSelection + port * 9)->frame = 0x000A0000;
@@ -1931,7 +1931,7 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
                 }
             }
         }
-        g_TeamManagement.charSelectedToBeSwappedCharID[port] = (u8)CHAR_ID_NONE;
+        g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
         makeCursorUnmovable(port);
         gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
     }

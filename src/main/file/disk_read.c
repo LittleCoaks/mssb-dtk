@@ -235,7 +235,7 @@ void aramWriteChunkCallback(u32 request)
     }
 }
 
-void resumeDiskReadThread(u32 request)
+void resumeDiskChunkThread(u32 request)
 {
     OSResumeThread(&g_DiskLoader.chunkThread);
 }

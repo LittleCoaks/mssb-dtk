@@ -15,7 +15,7 @@ typedef struct {
     /* 0x392 */ u8 fxVolume;    // sndVolume level for SND_FX_VOLGROUPS
     /* 0x393 */ u8 _393[0x396 - 0x393];
     /* 0x396 */ u8 soundMode;   // OSGetSoundMode() at boot
-    /* 0x397 */ u8 soundModeSetting; // the saved choice; soundMode is mono if the console is
+    /* 0x397 */ u8 soundModeSetting; // the saved choice, never mono; soundMode is what plays
     /* 0x398 */ E(u8, BOOL) enableMusic; // 0 stops menu music and crowd sequences
     /* 0x399 */ u8 _399[0x39C - 0x399];
 } AudioFileDescriptors; // size: 0x39C

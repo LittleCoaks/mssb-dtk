@@ -28,7 +28,7 @@ static u8 chunkThreadStack[0x1000];
 // does not use it. The 4 bytes after it align g_Graphic to 8.
 LoadState g_DiskLoader;
 
-void resumeDiskReadThread(u32 ptrToRequest);
+void resumeDiskChunkThread(u32 ptrToRequest);
 void aramWriteChunkCallback(u32 request);
 s32 OSWaitSemaphore(OSSemaphore* sem);
 void ignoreDriveStatus(void);
@@ -102,7 +102,7 @@ void manageFileReadingProcess(void) {
                     DCInvalidateRange(g_DiskLoader.readPtr, chunk);
                     ARQPostRequest(&g_DiskLoader.aramReq[g_DiskLoader.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                                    g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, ALIGN_NEXT(g_DiskLoader.chunk, ARQ_DMA_ALIGNMENT),
-                                   (ARQCallback)resumeDiskReadThread);
+                                   (ARQCallback)resumeDiskChunkThread);
                     g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % (s32)ARRAY_COUNT(g_DiskLoader.aramReq);
                     g_DiskLoader.aramAddr += ALIGN_NEXT(g_DiskLoader.chunk, ARQ_DMA_ALIGNMENT);
                 } else {
@@ -307,7 +307,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         DCInvalidateRange(g_DiskLoader.readPtr, g_DiskLoader.chunk);
         ARQPostRequest(&g_DiskLoader.aramReq[g_DiskLoader.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                        g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, ALIGN_NEXT(g_DiskLoader.chunk, ARQ_DMA_ALIGNMENT),
-                       (ARQCallback)resumeDiskReadThread);
+                       (ARQCallback)resumeDiskChunkThread);
         g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % (s32)ARRAY_COUNT(g_DiskLoader.aramReq);
         g_DiskLoader.aramAddr += ALIGN_NEXT(g_DiskLoader.chunk, ARQ_DMA_ALIGNMENT);
     } else {
@@ -468,7 +468,7 @@ void* diskChunkThread(void* param) {
             DCInvalidateRange(g_DiskLoader.readPtr, chunk);
             idx = g_DiskLoader.aramReqIndex;
             ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
-                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, resumeDiskReadThread);
+                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, resumeDiskChunkThread);
             g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % 4;
             g_DiskLoader.aramAddr = g_DiskLoader.aramAddr + ((g_DiskLoader.chunk + 0x1F) & ~0x1F);
             break;
