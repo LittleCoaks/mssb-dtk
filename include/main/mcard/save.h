@@ -13,7 +13,7 @@ typedef struct SaveBlockHeader {
 
 // Options and unlock block of the save image.
 typedef struct SaveOptions {
-    /* 0x000 */ u8 _000[0x36];
+    /* 0x000 */ u8 _000[NUM_CHOOSABLE_CHARACTERS]; // one byte per character tracker (characterStaticIndexes trackerIdx)
     /* 0x036 */ u8 _036[0x10];
     /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0x049 */ u8 _049[3];
@@ -47,7 +47,7 @@ typedef struct SaveImage {
 // In-memory copy of the save's Challenge slots and option tables.
 typedef struct SaveMirror {
     /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xCF18 */ u8 _CF18[0x36];
+    /* 0xCF18 */ u8 _CF18[NUM_CHOOSABLE_CHARACTERS]; // same tracker bytes as SaveOptions._000
     /* 0xCF4E */ u8 _CF4E[0x10];
     /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0xCF61 */ u8 _CF61[3];
