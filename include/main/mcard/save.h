@@ -4,14 +4,19 @@
 #include "game/challenge/challenge_state.h"
 
 #define SAVE_CHALLENGE_SLOTS 3
+/* A slot index that means every Challenge slot, not one (applyLoadedSaveData, storeSaveSlots). */
+#define SAVE_SLOT_ALL SAVE_CHALLENGE_SLOTS
 #define SAVE_CHALLENGE_DIFFICULTIES 4 // rows of the flagsRequired table, and the difficulty values a valid slot can hold
 #define SAVE_MAX_COINS 1000           // the save check rejects coins above this
-/* blockMask bits of the card tasks and mode of applyLoadedSaveData. Bit 2 is the Challenge slot block. */
+/* blockMask bits of the card tasks and mode of applyLoadedSaveData. Value 2 is the Challenge slot block. */
+#define SAVE_BLOCK_OPTIONS 1 // the options block (bit 0 of checkSaveDataCrc)
 #define SAVE_BLOCK_CHALLENGE 2
 #define SAVE_BLOCK_ALL 7
+/* checkSaveDataCrc bits: options (bit 0) and the three Challenge slots (bits 1-3). */
+#define SAVE_BLOCK_MASK_ALL 0xF
 #define SAVE_ICON_BYTES 0x2380   // the save file icon data
-#define SAVE_BANNER_BYTES 0xE60  // the save file banner data (RGB)
-#define SAVE_IMAGE_BYTES 0x10000 // the memory card I/O buffer
+#define SAVE_BANNER_BYTES 0xE60  // the save file banner data: colour-indexed (96 x 32 pixels, 0x200-byte palette)
+#define SAVE_IMAGE_BYTES 0x10000 // the size of the save image
 
 // Block header written in front of each checksummed block of the save image.
 typedef struct SaveBlockHeader {

@@ -80,7 +80,7 @@ u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg) {
 }
 
 // Copies the loaded save image into the live globals. `mode` bits 0 and 2 load
-// the options, bit 1 the Challenge slot `slotIdx` (SAVE_CHALLENGE_SLOTS loads
+// the options, bit 1 the Challenge slot `slotIdx` (SAVE_SLOT_ALL loads
 // all three into the mirror without resuming one).
 void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     SaveImage* save = &g_SaveImage;
@@ -91,7 +91,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     ChallengeState* dst;
     s32 i;
 
-    if (mode & 5) {
+    if (mode & (SAVE_BLOCK_OPTIONS | 4)) {
         restoreSoundOutputMode(save->options.soundMode);
         audioFileDescriptors.enableMusic = save->options.enableMusic;
         g_System.rumbleOn = save->options.rumble;
@@ -106,7 +106,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         memcpy(lbl_80354768._CF4E, table1, sizeof(lbl_80354768._CF4E));
     }
     if (mode & SAVE_BLOCK_CHALLENGE) {
-        if (slotIdx != SAVE_CHALLENGE_SLOTS) {
+        if (slotIdx != SAVE_SLOT_ALL) {
             dst = &lbl_80354768.challenge[slotIdx];
             memcpy(dst, &slot[slotIdx].state, sizeof(ChallengeState));
             memcpy(&g_Challenge, dst, sizeof(ChallengeState));
@@ -168,6 +168,8 @@ BOOL validateChallengeSave(void) {
 void calcSaveFileSize(void) {
     saveIconSize = SAVE_ICON_BYTES;
     saveBannerSize = SAVE_BANNER_BYTES;
+    // The block count is worked out for an RGB banner (MCARD_BANNER_RGB, 0x1800 bytes),
+    // although the save banner is colour-indexed.
     saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, SAVE_ICON_BYTES, SAVE_IMAGE_BYTES);
 }
 
@@ -403,6 +405,6 @@ void fillChallengeOpponentRoster(void) {
 copy_roster:
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         charID = cursorPositions.roster.rosterCharID[1][i];
-        copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / 9][charID % 9]);
+        copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW]);
     }
 }
