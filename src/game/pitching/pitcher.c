@@ -1603,7 +1603,7 @@ void pitchCall(void) {
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
             g_Pitcher.currentStateFrameCounter = 0;
             QueueTextToDisplay(HUD_BANNER_STRIKEOUT, 0);
-            if (g_GameLogic.IsStarChance == 1) {
+            if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
                 if ((g_Scores.Inning < g_Scores.inningLimit || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < 2 ||
                      g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total <=
                          g_Scores.scores[g_GameLogic.battingTeamIsHome].total) &&
@@ -1614,7 +1614,7 @@ void pitchCall(void) {
                         playSoundEffect(0x19D);
                     }
                 }
-                g_GameLogic.IsStarChance = 2;
+                g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_Minigame.toyField_turnPlayer = MINIGAME_SELECTED_ORDER;
@@ -1630,14 +1630,14 @@ void pitchCall(void) {
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
             g_Pitcher.currentStateFrameCounter = 0;
             QueueTextToDisplay(HUD_BANNER_WALK, 0);
-            if (g_GameLogic.IsStarChance == 1) {
+            if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
                     g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
                     if (g_Stats.replayInd == 0) {
                         playSoundEffect(0x19D);
                     }
                 }
-                g_GameLogic.IsStarChance = 3;
+                g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_BATTING_TEAM;
             }
         } else {
             QueueTextToDisplay(HUD_BANNER_BALL, 0);
@@ -1723,14 +1723,14 @@ void pitch_updateAfterHitByPitch(void) {
         QueueTextToDisplay(HUD_BANNER_HIT_BY_PITCH, 0);
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
         g_Pitcher.currentStateFrameCounter = 0;
-        if (g_GameLogic.IsStarChance == 1) {
+        if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
             if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
                 g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
                 if (g_Stats.replayInd == 0) {
                     playSoundEffect(0x19D);
                 }
             }
-            g_GameLogic.IsStarChance = 3;
+            g_GameLogic.starChanceState = STAR_CHANCE_STATE_WON_BY_BATTING_TEAM;
         }
     }
 }

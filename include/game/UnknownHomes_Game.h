@@ -967,6 +967,13 @@ typedef struct _LogoInfoStruct {
     int captain;  // unsure
 } LogoInfoStruct; // size: 0xC
 
+typedef enum _STAR_CHANCE_STATE {
+    STAR_CHANCE_STATE_NONE,
+    STAR_CHANCE_STATE_ACTIVE,
+    STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM, // an out was made
+    STAR_CHANCE_STATE_WON_BY_BATTING_TEAM
+} STAR_CHANCE_STATE;
+
 typedef struct _GameControlsStruct {
     /*0x000*/ int homeTeamInd;
     /*0x004*/ int teamBatting;
@@ -1035,7 +1042,7 @@ typedef struct _GameControlsStruct {
     /*0x146*/ u8 batterAIInd[2];
     /*0x148*/ u8 autoRunningInd[2];
     /*0x14A*/ u8 TeamStars[2];
-    /*0x14C*/ u8 IsStarChance;
+    /*0x14C*/ E(u8, STAR_CHANCE_STATE) starChanceState;
     /*0x14D*/ u8 stadiumStarObtained;
     /*0x14E*/ u8 PauseSimulationFrameCount;
     /*0x14F*/ u8 freeFieldingPracticeInd;

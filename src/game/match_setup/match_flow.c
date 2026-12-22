@@ -211,7 +211,7 @@ void initializeGame(void) {
         g_GameLogic.TeamStars[0] = 0;
         g_GameLogic.TeamStars[1] = 0;
     }
-    g_GameLogic.IsStarChance = 0;
+    g_GameLogic.starChanceState = 0;
     g_GameLogic.freeFieldingPracticeInd = 0;
     g_GameLogic.gameOverInd = 0;
     g_GameLogic.scoutFlag_VsScreenInd = 0;
@@ -500,7 +500,7 @@ void matchTransitionPrepareNextAB(void) {
         }
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         cpuCheckPitcherRelief();
-        g_GameLogic.IsStarChance = 0;
+        g_GameLogic.starChanceState = 0;
         g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
         if (inningSetting.starSkillsSetting != 0) {
             if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -515,7 +515,7 @@ void matchTransitionPrepareNextAB(void) {
                 break;
             }
             if (RandomInt_Sim(100) < starChanceProb) {
-                g_GameLogic.IsStarChance = 1;
+                g_GameLogic.starChanceState = 1;
                 g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 1;
             }
         }
@@ -872,15 +872,15 @@ void checkIfPlayOver(void) {
         }
         g_FieldingLogic.playOverInd = 1;
         g_FieldingLogic.framesSincePlayEnded = 1;
-        if (g_GameLogic.IsStarChance == 1) {
+        if (g_GameLogic.starChanceState == 1) {
             if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL || g_Ball.foulBuntStrikeoutInd != 0) {
                 int team;
 
                 if (g_BallsStrikesOuts.outs > g_BallsStrikesOuts.storedOuts) {
-                    g_GameLogic.IsStarChance = 2;
+                    g_GameLogic.starChanceState = 2;
                     team = g_GameLogic.teamFielding;
                 } else {
-                    g_GameLogic.IsStarChance = 3;
+                    g_GameLogic.starChanceState = 3;
                     team = g_GameLogic.teamBatting;
                 }
                 if (g_GameLogic.TeamStars[team] < 5 && g_GameLogic.EventTriggers_EndOfGame == 0) {
