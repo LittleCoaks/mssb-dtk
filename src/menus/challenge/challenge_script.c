@@ -770,13 +770,13 @@ s32 challengeScript_step(void) {
             if (challengeState->finalBowserMatch == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
                 if (!(challengeState->captainsMetBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +75;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 75;
                 } else if (!(challengeState->captainsBeatenBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 147;
                 } else if (challengeState->captainLastResult[opponent] == 0) {
-                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +3;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 3;
                 } else {
-                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 147;
                 }
             } else if (challengeState->finalBowserMatchPlayed == 0) {
                 line = 556;
@@ -787,15 +787,15 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_28:
             if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
-                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +292;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 292;
             } else {
-                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +328;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 328;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_72:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +400;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 400;
             } else {
                 line = 562;
             }
@@ -803,7 +803,7 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_29:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +364;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 364;
             } else {
                 line = 561;
             }

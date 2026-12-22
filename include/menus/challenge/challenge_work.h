@@ -69,7 +69,7 @@ typedef enum MessageBubbleKind {
 
 #define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
 #define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
-#define CHALLENGE_MAX_COINS 999 // the coin counter shows three digits
+#define CHALLENGE_MAX_COINS 999 // coins are capped at 999; the coin counter shows three digits
 #define CHALLENGE_HARDEST_DIFFICULTY 3 // the top of the four difficulties, 0 to 3
 // One bit per minigame opponent, set when that opponent is beaten (five opponents).
 #define CHALLENGE_ALL_MINIGAME_OPPONENTS 0x1F

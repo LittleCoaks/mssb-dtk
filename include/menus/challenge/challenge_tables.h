@@ -8,8 +8,9 @@
 
 /* Challenge mode tables shared by the map, shop, minigame, records and movie
  * code. A [CHALLENGE_CAPTAIN_COUNT] index is a CHALLENGE_CAPTAIN, a
- * [CHALLENGE_DIFFICULTY_COUNT] index the difficulty and a [CHALLENGE_MINIGAME_OPPONENT_COUNT] index one of the
- * minigame opponents, unless noted. */
+ * [CHALLENGE_DIFFICULTY_COUNT] index the difficulty and a
+ * [CHALLENGE_MINIGAME_OPPONENT_COUNT] index one of the minigame opponents,
+ * unless noted. */
 
 #define CHALLENGE_CAPTAIN_COUNT 6 // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
 #define CHALLENGE_MAP_CAPTAIN_COUNT 7 // the six captains, then Bowser Jr. at index 6

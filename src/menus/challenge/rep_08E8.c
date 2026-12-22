@@ -76,9 +76,9 @@ static f32 stickMoveFacing;
 static f32 previewFacing;
 
 // Glyph codes in a glyph string: 0x4000 ends the string, 0x4002 and 0x4003 are the half and full width spaces.
-#define GLYPH_STRING_END 0x4000
-#define GLYPH_HALF_SPACE 0x4002
-#define GLYPH_FULL_SPACE 0x4003
+#define GLYPH_STRING_END (TEXT_CONTROL_FLAG | TEXT_CODE_END)
+#define GLYPH_HALF_SPACE (TEXT_CONTROL_FLAG | TEXT_CODE_HALF_SPACE)
+#define GLYPH_FULL_SPACE (TEXT_CONTROL_FLAG | TEXT_CODE_SPACE)
 // Descriptors per character in CharacterCaptainSelectModelFiles_text42BE8.
 #define CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER 19
 
@@ -559,7 +559,7 @@ s32 glyphStringPixelWidth(u16 *str, u16 idx) {
             total += fontGlyphWidths[idx];
         } else if (c == GLYPH_HALF_SPACE) {
             total += (u32)fontGlyphWidths[idx] >> 1;
-        } else if (!(c & 0x4000)) {
+        } else if (!(c & TEXT_CONTROL_FLAG)) {
             if (c & 0x8000) {
                 total += fontGlyphWidths[idx];
             } else {
