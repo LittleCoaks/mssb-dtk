@@ -466,7 +466,7 @@ void sndTestLoadVoice(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoiceGroup != 0x11) {
+            if (gVoiceGroup != (s32)ARRAY_COUNT(gVoiceFxIds) - 1) {
                 gVoiceGroup++;
                 gVoiceState = 0;
             } else {
@@ -551,7 +551,7 @@ void sndTestLoadVoice2(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoice2Group != 0x1F) {
+            if (gVoice2Group != (s32)ARRAY_COUNT(gVoiceGroupIds) - 1) {
                 gVoice2Group++;
                 gVoice2State = 0;
             } else {
