@@ -1,4 +1,11 @@
 #include "Dolphin/card.h"
+#include "BuildSettings.h"
+
+#if VERSION >= VERSION_JP
+#define WRITE_SIZE CARD_PAGE_SIZE
+#else // the demos write as much as the card takes at a time
+#define WRITE_SIZE card->pageSize
+#endif
 
 /**
  * @note Address: 0x800D6B80
@@ -73,10 +80,10 @@ static void BlockWriteCallback(s32 channel, s32 result)
 		goto error;
 	}
 
-	card->xferred += CARD_PAGE_SIZE;
+	card->xferred += WRITE_SIZE;
 
-	card->addr += CARD_PAGE_SIZE;
-	(u8*)card->buffer += CARD_PAGE_SIZE;
+	card->addr += WRITE_SIZE;
+	(u8*)card->buffer += WRITE_SIZE;
 	if (--card->repeat <= 0) {
 		goto error;
 	}
@@ -111,7 +118,7 @@ s32 __CARDWrite(s32 channel, u32 addr, s32 length, void* dst, CARDCallback callb
 	}
 
 	card->xferCallback = callback;
-	card->repeat       = (int)(length / CARD_PAGE_SIZE);
+	card->repeat       = (int)(length / WRITE_SIZE);
 	card->addr         = addr;
 	card->buffer       = dst;
 
