@@ -1,10 +1,15 @@
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
 #include "types.h"
+#include "BuildSettings.h"
 #include "Dolphin/dvd.h"
 #include "mem.h"
 
+#if VERSION >= VERSION_JP
 const char* __DVDVersion = "<< Dolphin SDK - DVD\trelease build: Sep 16 2003 09:50:54 (0x2301) >>";
+#else // the demos link the April 2004 build, which remembers that a command stopped the motor
+const char* __DVDVersion = "<< Dolphin SDK - DVD\trelease build: Apr  5 2004 04:14:51 (0x2301) >>";
+#endif
 
 // forward declarations for local functions, as needed:
 static void AlarmHandler(OSAlarm* alarm, OSContext* context);
@@ -61,12 +66,21 @@ static vu32 LastError;
 static vs32 NumInternalRetry = 0;
 static volatile BOOL ResetRequired;
 static volatile BOOL FirstTimeInBootrom = FALSE;
+#if VERSION < VERSION_JP // set while the motor is stopped by command 16
+static vu32 MotorState = FALSE;
+#endif
 
 static DVDCommandBlock DummyCommandBlock;
 static OSAlarm ResetAlarm;
 
 static BOOL DVDInitialized                            = FALSE;
 static DVDOptionalCommandChecker checkOptionalCommand = defaultOptionalCommandChecker;
+
+#if VERSION >= VERSION_JP
+#define SET_FATAL_ERROR_STATE() (executing->state = -1)
+#else // the demos set the state in cbForStateError instead
+#define SET_FATAL_ERROR_STATE() ((void)0)
+#endif
 
 /**
  * @note Address: 0x800DCD28
@@ -89,6 +103,9 @@ void DVDInit()
 	__DVDFSInit();
 	__DVDClearWaitingQueue();
 	__DVDInitWA();
+#if VERSION < VERSION_JP
+	MotorState = FALSE;
+#endif
 	bootInfo   = (OSBootInfo*)OSPhysicalToCached(0x0000);
 	IDShouldBe = &(bootInfo->DVDDiskID);
 	__OSSetInterruptHandler(21, __DVDInterruptHandler);
@@ -113,7 +130,7 @@ static void stateReadingFST()
 	LastState = (stateFunc)stateReadingFST;
 
 	if (bootInfo->FSTMaxLength < BB2.FSTLength) {
-		OSErrorLine(650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+		OSErrorLine(DEMO_VALUE(661, 650), "DVDChangeDisk(): FST in the new disc is too big.   ");
 	}
 
 	DVDLowRead(bootInfo->FSTLocation, OSRoundUp32B(BB2.FSTLength), BB2.FSTPosition, cbForStateReadingFST);
@@ -127,7 +144,7 @@ static void cbForStateReadingFST(u32 p1)
 {
 	DVDCommandBlock* cmdBlock;
 	if (p1 == 0x10) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 	} else if ((p1 & 1) != 0) {
 		NumInternalRetry = 0;
@@ -152,8 +169,12 @@ static void cbForStateError(u32 intType)
 {
 	DVDCommandBlock* finished;
 
+#if VERSION < VERSION_JP
+	executing->state = -1;
+#endif
+
 	if (intType == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
@@ -280,13 +301,13 @@ static void cbForStateGettingError(u32 intType)
 	u32 resume;
 
 	if (intType == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
 
 	if (intType & 2) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateError(0x1234567);
 		return;
 	}
@@ -297,7 +318,7 @@ static void cbForStateGettingError(u32 intType)
 	errorCategory = CategorizeError(error);
 
 	if (errorCategory == 1) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateError(error);
 		return;
 	}
@@ -346,7 +367,7 @@ static void cbForStateGettingError(u32 intType)
 		stateMotorStopped();
 		return;
 	} else {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateError(0x1234567);
 		return;
 	}
@@ -359,7 +380,7 @@ static void cbForStateGettingError(u32 intType)
 static void cbForUnrecoveredError(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
@@ -379,14 +400,14 @@ static void cbForUnrecoveredError(u32 p1)
 void cbForUnrecoveredErrorRetry(u32 p1)
 {
 	if (p1 == 0x10) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		__DVDStoreErrorCode(0x1234568);
 		DVDReset();
 		cbForStateError(0);
 		return;
 	}
 
-	executing->state = -1;
+	SET_FATAL_ERROR_STATE();
 
 	if ((p1 & 2) != 0) {
 		__DVDStoreErrorCode(0x1234567);
@@ -411,13 +432,13 @@ void stateGoToRetry() { DVDLowStopMotor(cbForStateGoToRetry); }
 void cbForStateGoToRetry(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
 
 	if (p1 & 2) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateError(0x1234567);
 		return;
 	}
@@ -482,7 +503,7 @@ static void stateCheckID2a(DVDCommandBlock* cmdBlock) { DVDLowAudioBufferConfig(
 void cbForStateCheckID2a(u32 p1)
 {
 	if (p1 == 0x10) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		__DVDStoreErrorCode(0x1234568);
 		DVDReset();
 		cbForStateError(0);
@@ -507,13 +528,13 @@ static void stateCheckID2(DVDCommandBlock* block) { DVDLowRead(&BB2, OSRoundUp32
 void cbForStateCheckID1(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
 
 	if (p1 & 2) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateError(0x1234567);
 		return;
 	}
@@ -533,7 +554,7 @@ void cbForStateCheckID1(u32 p1)
 void cbForStateCheckID2(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
@@ -554,7 +575,7 @@ void cbForStateCheckID2(u32 p1)
 static void cbForStateCheckID3(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
@@ -605,6 +626,9 @@ static void stateCoverClosed()
 		stateReady();
 		break;
 	default:
+#if VERSION < VERSION_JP
+		MotorState = FALSE;
+#endif
 		DVDReset();
 		OSCreateAlarm(&ResetAlarm);
 		OSSetAlarm(&ResetAlarm, OSMillisecondsToTicks(1150), AlarmHandler);
@@ -625,7 +649,7 @@ void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock) { DVDLowReadDiskID(&CurrDis
 void cbForStateCoverClosed(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
@@ -713,7 +737,7 @@ void stateReady()
 			break;
 
 		case 5:
-			executing->state = -1;
+			SET_FATAL_ERROR_STATE();
 			stateError(CancelLastError);
 			break;
 		}
@@ -721,8 +745,18 @@ void stateReady()
 		ResumeFromHere = 0;
 
 	} else {
-		executing->state = 1;
-		stateBusy(executing);
+#if VERSION < VERSION_JP // the demos restart the disc first if a command stopped the motor
+		if (!MotorState)
+#endif
+		{
+			executing->state = 1;
+			stateBusy(executing);
+		}
+#if VERSION < VERSION_JP
+		else {
+			stateCoverClosed();
+		}
+#endif
 	}
 }
 
@@ -827,6 +861,13 @@ void stateBusy(DVDCommandBlock* block)
 		DVDLowInquiry(block->addr, cbForStateBusy);
 		break;
 
+#if VERSION < VERSION_JP // the demos' library has one more command: stop the motor
+	case 16:
+		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+		DVDLowStopMotor(cbForStateBusy);
+		break;
+#endif
+
 	default:
 		checkOptionalCommand(block, cbForStateBusy);
 		break;
@@ -887,14 +928,14 @@ void cbForStateBusy(u32 p1)
 	DVDCommandBlock* finished;
 
 	if (p1 == 16) {
-		executing->state = -1;
+		SET_FATAL_ERROR_STATE();
 		stateTimeout();
 		return;
 	}
 
 	if ((CurrCommand == 3) || (CurrCommand == 15)) {
 		if (p1 & 2) {
-			executing->state = -1;
+			SET_FATAL_ERROR_STATE();
 			stateError(0x1234567);
 			return;
 		}
@@ -937,6 +978,22 @@ void cbForStateBusy(u32 p1)
 
 	if (p1 & 1) {
 		NumInternalRetry = 0;
+
+#if VERSION < VERSION_JP
+		if (CurrCommand == 16) {
+			MotorState = TRUE;
+
+			finished  = executing;
+			executing = &DummyCommandBlock;
+
+			finished->state = 0;
+			if (finished->callback) {
+				(finished->callback)(0, finished);
+			}
+			stateReady();
+			return;
+		}
+#endif
 
 		if (CheckCancel(0))
 			return;
@@ -1010,7 +1067,7 @@ void cbForStateBusy(u32 p1)
 
 	} else {
 		if (CurrCommand == 14) {
-			executing->state = -1;
+			SET_FATAL_ERROR_STATE();
 			stateError(0x01234567);
 			return;
 		}
