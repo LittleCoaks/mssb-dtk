@@ -46,7 +46,7 @@ extern s16 skidDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
 extern s16 onFireStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
 extern s16 onFireEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
 extern s16 hitByPitchFallFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
-extern s32 lbl_803CB850[4];
+extern s32 lbl_803CB850[];
 s32 takeDryBonesHitByPitch(BOOL clear);
 s32 takePeteyHitByPitch(BOOL clear);
 void updateKnockbackDust(s32 index);
