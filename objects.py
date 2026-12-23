@@ -412,9 +412,10 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str],
         DebuggerLib(
             "OdemuExi2",
             [
-                # The demos (versions 0 and 1) link a build of this library made with the SDK's compiler.
+                # The demos (versions 0 and 1) link a later build of this library, made with another compiler
+                # version. Its functions are in the opposite order, as -inline deferred leaves them.
                 Object(Matching, "Dolphin/OdemuExi2/DebuggerDriver.c",
-                       **({"mw_version": "GC/1.2.5n"} if version_num < 2 else {})),
+                       **({"mw_version": "GC/1.2.5n", "extra_cflags": ["-inline deferred"]} if version_num < 2 else {})),
             ]
         ),
         DolphinLib(
