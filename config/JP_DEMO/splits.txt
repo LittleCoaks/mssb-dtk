@@ -751,7 +751,7 @@ Dolphin/dvd/fstload.c:
 
 Dolphin/vi/vi.c:
 	.text       start:0x80077090 end:0x80078E8C
-	.data       start:0x80108558 end:0x80108940
+	.data       start:0x80108558 end:0x8010893C
 	.bss        start:0x802DE768 end:0x802DE8B0
 	.sdata      start:0x803C37A8 end:0x803C37B8
 	.sbss       start:0x803C3CE8 end:0x803C3D50
@@ -762,7 +762,7 @@ Dolphin/pad/Padclamp.c:
 
 Dolphin/pad/Pad.c:
 	.text       start:0x800790D0 end:0x8007AA18
-	.data       start:0x80108940 end:0x80108998 align:32
+	.data       start:0x80108940 end:0x80108998
 	.bss        start:0x802DE8B0 end:0x802DE900
 	.sdata      start:0x803C37B8 end:0x803C37D8
 	.sbss       start:0x803C3D50 end:0x803C3D80
@@ -1271,10 +1271,10 @@ Dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8009CD88 end:0x8009CDB8
 
 Dolphin/odenotstub/odenotstub.c:
-	.text       start:0x8009CDB8 end:0x8009D5A8
+	.text       start:0x8009CDB8 end:0x8009CDC0
 
 Dolphin/OdemuExi2/DebuggerDriver.c:
-	.text       start:0x8009D5A8 end:0x8009D840
+	.text       start:0x8009CDC0 end:0x8009D840
 	.sdata      start:0x803C3888 end:0x803C3890
 	.sbss       start:0x803C3EE0 end:0x803C3EF8
 

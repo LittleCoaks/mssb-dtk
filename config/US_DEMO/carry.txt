@@ -206,3 +206,22 @@ pair   debug DebugBallFiles 0x5FA8
 pair   debug HandPoseEventSetFiles_debug 0x5FC8
 pair   debug DebugCharacterHandFiles 0x61A8
 size   debug DebugCharacterHandFiles 0x10
+
+# CARDBios.c: the April 2004 card library writes some cards in pages of 512 bytes.
+symbol main __CARDReadVendorID = .text:0x8007E2B0; // type:function size:0xF0
+symbol main CARDGetFastMode = .text:0x8007F2B4; // type:function size:0x1C
+symbol main __CARDFastMode = .sbss:0x803C3992; // type:object size:0x2 scope:local data:2byte
+
+# Functions with a second return at the end, which the analyser cuts off.
+size   main Run 0x3C
+size   main InitMetroTRK 0x98
+
+# DebuggerDriver.c: the demos have the same functions in the opposite order.
+split  main Dolphin/odenotstub/odenotstub.c .text 0x8009CD88 0x8009CD90
+split  main Dolphin/OdemuExi2/DebuggerDriver.c .text 0x8009CD90 0x8009D810
+pair   main DBClose 0x8009CD90
+pair   main DBOpen 0x8009CD94
+
+# vi.c: one more TV format, and data that ends before 4 bytes of padding.
+split  main Dolphin/vi/vi.c .data 0x801080B8 0x8010849C
+size   main @724 0x20
