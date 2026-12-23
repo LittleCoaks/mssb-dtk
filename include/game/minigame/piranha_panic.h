@@ -2,6 +2,8 @@
 #define __GAME_MINIGAME_PIRANHA_PANIC_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/mtx.h"
+#include "C3/geoPalette/DisplayObject.h"
 #include "Dolphin/GX/GXEnum.h"
 #include "game/UnknownHomes_Game.h"
 
@@ -37,7 +39,7 @@ typedef enum _PP_AI_STATE {
 } PP_AI_STATE;
 
 void pP_CountPulseDraws(void);
-void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
+void pP_PulseTevCallback(struct DODisplayObj* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* nStages, u8* nCoords, Mtx view);
 void pP_UpdatePulseTexture(void);
 s32 pP_TiledTexelIndex(int x, int y, s32 width);
 void pP_InitPulseTexture(void);

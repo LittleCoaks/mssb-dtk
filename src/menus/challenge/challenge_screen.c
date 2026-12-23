@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
+#include "main/sound/jukebox.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/challenge/unlocks.h"
@@ -11,7 +12,7 @@
 #include "Dolphin/pad.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_script.h"
@@ -26,8 +27,21 @@
 #include "main/file/assets.h"
 #include "main/file/dvd_cancel.h"
 #include "menus/system/menu_work_buffer.h"
-
-
+#include "main/challenge/challenge_progress.h"
+#include "main/effects/frame_effect_hooks.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/file/dvdsys.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/graphics/texture_header.h"
+#include "main/model/model.h"
+#include "main/sound/menu_sound.h"
+#include "main/system/memory_stack.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_movie.h"
+#include "menus/challenge/challenge_save_select_ui.h"
+#include "menus/challenge/challenge_windows.h"
+#include "Dolphin/stl.h"
 
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
@@ -38,40 +52,7 @@ GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
-extern MapActor *mapActorsPtr;
-extern HugeAnimStruct *hugeAnimStructPtr;
-extern u8 challengeCaptainCharIDs[];
 
-void *memset(void *dst, s32 c, u32 n);
-void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-void convertTextureHeader(void *tex);
-void setEffectTexture(void *p);
-void stopMenuStream(u8 index);
-void freeMemoryBlock(void *block);
-void resetGameStadiumStateOnExit(void);
-BOOL popAllButCommonSoundGroup(void);
-int countStarMissionsCompleted(int charID);
-void fn_8006C488(void);
-void challenge_initNewGameKeepItems(void);
-void challenge_restoreCarryOver(void);
-void challenge_linkScoutFlagTables(void);
-void challenge_initShownMissions(void);
-void challenge_resetRecruits(void);
-void challenge_updateSuperstars(void);
-void challenge_initNewGame(void);
-void challengeCredits_startUI(void);
-s32 challenge_captainFromCharID(s32 x);
-void challenge_playMovie3Task(void);
-void challenge_endingTextTask(void);
-void challenge_unloadEndingTask(void);
-void challenge_openingTask(void);
-void pushChallengeSoundGroup(void);
-void challenge_boardMain(void);
-void startAudioFileLoaderTask(s32 id, void (*func)(void));
-void playStream(s32 id);
-void changeScene(s32 a, s32 b);
-void mapModels_drawObjects(void);
-void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
 #define SCENE_STATE (menuControlPtr->sceneState)

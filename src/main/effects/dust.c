@@ -1,10 +1,13 @@
 #include "main/effects/dust.h"
 #include "main/model/character_model.h"
 #include "Dolphin/stl.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"
+#include "main/effects/foot_effect.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/effects/terrain_effects.h"
 
 /* The fixed-point time tables below are in units of 1/100000 frame. */
 
@@ -45,9 +48,6 @@ ParticleBurstParams* defaultDustParams = &defaultDustParamsData;
 /* Dust colours (RGB) by colour index. */
 __declspec(section ".sdata") u8 dustColors[4][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xB6, 0x64 } };
 
-extern u8 surfaceDustColors[][3];
-extern s16 hitByPitchFallFrames[];
-extern void spawnActorFlareBurst(CharacterModel* obj);
 
 #define COLOR_FROM_TABLE(idx) \
     (((u8)surfaceDustColors[idx][0] << 24) | ((u8)surfaceDustColors[idx][1] << 16) | ((u8)surfaceDustColors[idx][2] << 8))

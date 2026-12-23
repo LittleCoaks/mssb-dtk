@@ -1,13 +1,11 @@
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052694.h"
+#include "main/ui/spani_default.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
-#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
 #include "stl/math.h"
-#include "main/graphics/File_0x80052968.h"
-#include "main/graphics/File_0x80052f98.h"
+#include "main/model/actor_fade.h"
 
 lbl_803c60bc_s lbl_803C60BC;
 camera_803c639c_s cameras[4];
@@ -25,7 +23,6 @@ static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC
 #include "main/system/video_rate.h"
 #include "main/graphics/screen_size.h"
 
-void actorFadeTask(void);
 
 /* Starts the drawing-item task that fades the actor's alpha from its animation
  * entry; the task ends once obj has another character. */
@@ -104,9 +101,7 @@ static void unusedProjectionHelper(f32* out) {
     out[1] = 0.25f;
 }
 
-/* Defined with an int-width result, while every caller (via
- * graphics/File_0x800527c4.h) sees a u8 return and truncates it; the header is
- * deliberately not included here so both views can coexist. */
+/* Every caller truncates the result to a u8. */
 BOOL isWorldPosOnScreen(Vec* pos) {
     Vec v;
 

@@ -4,7 +4,7 @@
 #include "main/file/dvd_cancel.h"
 #include "game/animation/defence_animation.h"
 #include "game/sound/m_sound.h"
-#include "main/model/File_0x8001ce74.h"
+#include "main/model/model.h"
 #include "game/practice/practice_menu.h"
 #include "game/practice/practice_model_load.h"
 #include "game/camera/camera_script.h"
@@ -18,7 +18,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/spani_default.h"
 #include "main/file/dvdsys.h"
 #include "game/stadium/stadium_draw.h"
 #include "main/frontend/mb_subfunc.h"
@@ -26,34 +26,17 @@
 #include "game/animation/anim_object.h"
 #include "main/file/assets.h"
 #include "main/model/character_model.h"
+#include "game/animation/scene_fx.h"
+#include "game/replay/replay_inputs.h"
+#include "game/sound/sound_bank_loading.h"
+#include "main/file/character_files.h"
+#include "main/file/hand_item_queue.h"
+#include "main/frontend/boot_scenes.h"
+#include "main/sound/sound_setup.h"
+#include "main/ui/scene_transition.h"
 
 #define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
-extern SimulationControl g_SimulationControl;
-
-extern u8 sceneTransition[0x1C];
-extern u8 g_SceneEffects[0x480];
-extern u8 audioFileDescriptors[0x39C];
-extern MatchFileDescriptor CharacterFiles[];
-
-extern void setupToyFieldSecondaryModel(int);
-extern int updateFileLoadQueue(void);
-extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
-extern void startLineupModelLoad(void);
-extern void startAudioFileLoaderTask(u8 id, void* callback);
-extern void soundBank_pushMinigameStadiumGroup(void);
-extern void soundBank_pushStadiumGroup(void);
-extern void soundBank_pushCharacterGroup(void);
-extern void soundBank_pushMinigameGroups(void);
-extern void soundBank_pushPracticeGroups(void);
-extern int soundBank_loadMenuGroupStep(void);
-extern void initMatchModelMemory(int);
-extern void startMatchModelInit(void);
-extern void startMinigameModelInit(void);
-extern void relocateTextBank(TextBank* bank);
-extern int isLoadingTransitionActive(void);
-extern int loadSceneTransitionTexture(int);
-extern int loadTitleScreenTextures(void);
 
 MatchFileDescriptor sequencedSongsFileDescriptor[1] = { { ASSET_AUDIO_SEQUENCED_SONGS } };
 
@@ -211,13 +194,13 @@ void loadMatchFiles(void) {
 
     switch (g_SimulationControl.loadStep) {
     case MATCH_LOAD_STEP_PICK_LOADING_TIP:
-        sceneTransition[0x1B] = pickLoadingTip();
+        sceneTransition.textureFileLast = pickLoadingTip();
         g_SimulationControl.loadStep++;
         // fallthrough
     case MATCH_LOAD_STEP_LOAD_TRANSITION_TEXTURE:
         g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
         if (isLoadingTransitionActive()) {
-            if (loadSceneTransitionTexture(sceneTransition[0x1B])) {
+            if (loadSceneTransitionTexture(sceneTransition.textureFileLast)) {
                 g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
                 g_SimulationControl.loadStep++;
             }
@@ -237,18 +220,18 @@ void loadMatchFiles(void) {
         }
         break;
     case MATCH_LOAD_STEP_START_CHARACTER_BANK: {
-        s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
+        s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors._399[1]));
         startAudioFileLoaderTask(charID + 5, soundBank_pushCharacterGroup);
         g_SimulationControl.loadStep++;
         break;
     }
     case MATCH_LOAD_STEP_WAIT_FOR_CHARACTER_BANK:
         if (item->state != 0) {
-            if (audioFileDescriptors[0x39A] != 0x11) {
-                audioFileDescriptors[0x39A]++;
+            if (audioFileDescriptors._399[1] != 0x11) {
+                audioFileDescriptors._399[1]++;
                 g_SimulationControl.loadStep = MATCH_LOAD_STEP_START_CHARACTER_BANK;
             } else {
-                audioFileDescriptors[0x39A] = 0;
+                audioFileDescriptors._399[1] = 0;
                 item->state = 0;
                 g_SimulationControl.loadStep++;
             }
@@ -275,17 +258,17 @@ void loadMatchFiles(void) {
         }
         break;
     case MATCH_LOAD_STEP_LOAD_COMMON_UI:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;
     case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], MATCH_UI_TAG_LOGO_TEAM_0)) {
             g_SimulationControl.loadStep++;
         }
         break;
     case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_1:
-        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], MATCH_UI_TAG_LOGO_TEAM_1)) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -369,7 +352,7 @@ void loadMinigameFiles(void) {
         }
         break;
     case MINIGAME_LOAD_STEP_WAIT_FOR_SCENE_EFFECTS:
-        if (g_SceneEffects[0x3B0] == 0) {
+        if (g_SceneEffects.hudLoaded == 0) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -399,7 +382,7 @@ void loadMinigameFiles(void) {
         }
         break;
     case MINIGAME_LOAD_STEP_LOAD_UI_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -465,7 +448,7 @@ void loadPracticeFiles(void) {
         }
         break;
     case PRACTICE_LOAD_STEP_LOAD_UI_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -554,7 +537,7 @@ void loadToyFieldCharacterFiles(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             AnimObject* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (u32)player->secondaryModelData, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
+            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (void*)(u32)player->secondaryModelData, 0, 0, (HandItemCallback)toyFieldCharacterFile_onLoaded, (u32)player);
         }
     }
 }
@@ -569,7 +552,7 @@ int updateToyFieldCharacterLoad(void) {
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
 void toyFieldCharacterFile_onLoaded(int file, int dest, int player) {
-    setupToyFieldSecondaryModel(player);
+    setupToyFieldSecondaryModel((CharacterModel*)player);
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24
@@ -585,7 +568,7 @@ void clearHudPopupQueue(void) {
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC
-void QueueTextToDisplay(int banner) {
+void QueueTextToDisplay(int banner, int unused) {
     int i;
 
     if (g_Stats.replayInd != 0) {

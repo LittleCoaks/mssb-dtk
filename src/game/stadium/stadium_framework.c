@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/stadium_hazards.h"
+#include "main/system/merge_sort.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumFramework
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -16,12 +17,12 @@
 #include "main/system/scene_task_list.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x8001e460.h"
+#include "main/model/model.h"
 #include "main/model/stadium_lights.h"
 #include "main/effects/particle_effects.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
-#include "main/graphics/File_0x8003a538.h"
+#include "main/model/actor_draw_table.h"
+#include "main/graphics/shadow_blob.h"
 #include "main/graphics/shadow_map.h"
 #include "C3/skinning/SKNAsm.h"
 #include "main/graphics/texture_header.h"
@@ -33,8 +34,7 @@
 #include "main/graphics/camera_projection.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control/frustum.h"
-#include "main/model/File_0x800bda94.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "game/stadium/sta_c0.h"
 #include "game/stadium/sta_c4.h"
 #include "game/stadium/sta_c1.h"
@@ -42,13 +42,9 @@
 #include "game/stadium/sta_c5.h"
 #include "game/stadium/sta_c6.h"
 #include "game/stadium/sta_c2.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-
-/* C3 defines this returning int (act.c); the game REL was built against a
- * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
-u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 typedef struct _StadiumBounds {
     Vec min;
@@ -291,7 +287,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
             color = input.color;
-            LITInitColor(light, &color);
+            LITInitColor(light, color);
             stadiumObjectCollision.lights[i] = light;
         }
         stadiumObjectCollision.stadiumData = stadiumData;
@@ -593,7 +589,7 @@ void updateStadiumObjects(void) {
 }
 
 // .text:0x000B93C8 size:0x4 mapped:0x806F845C
-void fn_3_B93C8(void) {
+void fn_3_B93C8(int arg) {
     return;
 }
 
@@ -724,8 +720,8 @@ void prepareStadiumObjectDraw(Mtx view) {
                 addShadowBoundsPoint(origin);
             }
             if (obj->effect != NULL && HAZARDS_ANIMATE && obj->nodeDrawFlags != 0) {
-                advanceMorphTrack((u8*)&obj->effect->ctl);
-                applyMorphTrack((StadiumModel*)obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
+                advanceMorphTrack(&obj->effect->ctl);
+                applyMorphTrack(obj->model, obj->effect->file, &obj->effect->ctl, -1);
             }
         }
     }
@@ -930,7 +926,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 LITInitAttn(stadiumObjectCollision.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 LITInitPos(stadiumObjectCollision.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
                 lightColor = light[i].color;
-                LITInitColor(stadiumObjectCollision.lights[i], &lightColor);
+                LITInitColor(stadiumObjectCollision.lights[i], lightColor);
                 dir.x = light[i].pos.x;
                 dir.y = light[i].pos.y;
                 dir.z = light[i].pos.z;
@@ -1038,7 +1034,7 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - firstFading) * sizeof(StadiumDrawOrder));
         mergeSort(order + firstFading, sorted, stadiumObjectCollision.objectCount - firstFading, sizeof(StadiumDrawOrder),
-                    stadium_compareDrawDepth);
+                    (SortCompareFn)stadium_compareDrawDepth);
         freeAlignedMemoryBlock(sorted);
     } else {
         entry = order;

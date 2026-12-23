@@ -2,7 +2,7 @@
 #define __TEAM_MANAGEMENT_ORDERCHANGE_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "menus/system/menu_sounds.h"
 
 /* Sound effects of the team management menus. The menu sounds are MENU_SFX_*. */
@@ -26,5 +26,8 @@ void challengeStarMenu(void);
 void starMenuCursor(void);
 void swapPosMenu_left_rightPress(u8 right, u8 team);
 void swapPosMenu_up_downPress(u8 down, u8 team);
+
+extern u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+extern u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 #endif // !__TEAM_MANAGEMENT_ORDERCHANGE_H_

@@ -21,12 +21,6 @@
 #include "main/effects/dust.h"
 #include "main/file/dvdsys.h"
 
-extern void spawnParticleBurst(Vec *start, Vec *dir, ParticleBurstParams *params, int groupType);
-extern void spawnFireball(Vec *start, Vec *dir, void *header); // a FireballParams
-extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *vel, ParticleBurstParams *params, int groupType);
-extern void setParticleViewMtx(Mtx m);
-extern void GXDrawSphere1(u8 subdivisions);
-
 
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
 void (*gParticleEditDrawFuncs[2])(void) = {particleEdit_drawTopMenu, particleEdit_emitPreview};

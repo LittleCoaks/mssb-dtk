@@ -18,8 +18,7 @@
 #include "stl/math.h"
 #include "main/system/system_state.h"
 #include "C3/control/frustum.h"
-
-extern void setStickDeadZone(s32 arg0, s32 arg1);
+#include "main/system/controller_init.h"
 
 
 /* In 1/100000ths, except simNum. The labels of gBatSimItems give the names. */

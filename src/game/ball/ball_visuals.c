@@ -16,27 +16,23 @@
 #include "Dolphin/stl.h"
 #include "main/system/sub.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/ui/ui_records.h"
+#include "main/graphics/camera_projection.h"
 #include "stl/math.h"
 #include "game/math/game_math.h"
 #include "game/ball/collision_primitives.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
-#include "main/graphics/File_0x80052694.h"
 #include "game/animation/actor_transform.h"
-#include "main/model/File_0x8001d148.h"
+#include "main/model/model.h"
 #include "game/animation/scene_effects.h"
-#include "main/model/File_0x8001d0d0.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
 #include "game/animation/scene_fx.h"
+#include "main/graphics/graphic.h"
+#include "main/team_management/character_tables.h"
 
-extern void addDrawCallback(s32 slot, void* node);
-
-extern f32 toyFieldBallScales[];
-extern f32 ballScaleFactors[13][3];
 
 // One entry of the ball trail table, indexed by trail type. `texture` holds a
 // record index into the game texture container until ballTrail_initTextures resolves it.
@@ -1049,7 +1045,7 @@ void ballTrail_recordAndQueueDraw(void) {
             } else {
                 node->direction = NULL;
             }
-            addDrawCallback(0, &ballTrailDrawRecords[drawBufferIndex]);
+            addDrawCallback(0, (void*)&ballTrailDrawRecords[drawBufferIndex]);
             if (g_System.animationsFrozen == 0) {
                 if (ballTrailFramesUntilFade != 0) {
                     ballTrailFramesUntilFade -= ballTrailFramesUntilFade > 0;

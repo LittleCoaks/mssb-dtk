@@ -31,4 +31,6 @@ extern s16 fielderAIThrowFramesMargin[VIDEO_RATES];
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 runnerAIThrowFramesAdjust[];
 
+extern u8 aiDashProbabilities[8];
+
 #endif // !__GAME_MATCH_SETUP_AI_TABLES_H_

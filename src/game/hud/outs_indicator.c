@@ -5,14 +5,13 @@
 #include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x8003649c.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034cec.h"
+#include "game/hud/hud_scoreboard.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"
 
-extern UIRecordDescriptor outsIndicatorRecords[];
 
 static const f32 lbl_3_rodata_1660 = 56.0f;
 

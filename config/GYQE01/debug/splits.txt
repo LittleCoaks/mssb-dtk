@@ -57,7 +57,7 @@ debug/test_scenes.c:
 	.data       start:0x0000FB98 end:0x000108E0
 	.bss        start:0x00006BD8 end:0x00047050
 
-debug/rep_7920.c:
+debug/hand_track.c:
 	.text       start:0x00026B7C end:0x00026D28
 	.rodata     start:0x00007920 end:0x00007978
 	.data       start:0x000108E0 end:0x000108E8

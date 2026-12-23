@@ -2541,7 +2541,7 @@ StarPowerCosts starPowerCosts = { 5, 1, 2, 1 };
 
 MVPPointWeights mvpPointWeights = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
 
-s8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
+u8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
 
 f32 stadiumObjectHitSpeedKept[6] = { 0.1f, 0.4f, 0.7f, 0.2f, 0.5f, 1.0f };
 

@@ -33,12 +33,11 @@
 #include "musyx/musyx.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/hand_foot_effects.h"
-#include "main/frontend/File_0x8004cc18.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/graphics/File_0x80052f98.h"
+#include "main/frontend/character_select.h"
+#include "main/sound/sound_setup.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/video_rate.h"
 #include "HugeAnimStruct.h"
@@ -49,21 +48,14 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/sound/m_sound.h"
 #include "menus/system/menu_sounds.h"
+#include "game/match_setup/match_loading.h"
+#include "game/replay/replay_inputs.h"
+#include "game/replay/replay_state.h"
+#include "main/model/model.h"
 
 // Frames the pause menu waits in OPEN_WAIT before the menu opens (pauseControl.stateFrames).
 #define TOY_FIELD_PAUSE_OPEN_FRAMES 20
 
-extern u8 menuFxVolumes[0x10];
-extern u8 sceneTransition[0x1C];
-extern u8 highLevelSimulationFlag[3];
-extern u8 coinSoundCooldownFrames[4];
-extern SimulationControl g_SimulationControl;
-
-extern void QueueTextToDisplay(int code, int arg1);
-extern int updateToyFieldCharacterLoad(void);
-extern void loadToyFieldCharacterFiles(void);
-extern int loadAllMinigameAnimBanks(void);
-extern u8 g_PlayAnimState[8];
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
@@ -110,7 +102,7 @@ u8 minigameChallengeAIStrength[8] = {
 u8 toyField_challengeAIStrength[4] = {
     2, 0, 0, 0,
 };
-f32 toyFieldFielderStartCoords[6] = {
+f32 toyFieldFielderStartCoords[3][2] = {
     0.0f, 70.0f,
     12.0f, 40.0f,
     -12.0f, 40.0f,
@@ -665,7 +657,7 @@ void toyFieldGameStartMovie(void) {
         }
         break;
     case TOY_FIELD_MOVIE_STEP_INTRO_CAMERA:
-        if (sceneTransition[0x12] != 0) {
+        if (sceneTransition.done != 0) {
             if (g_GameLogic.framesInGameStatus >= FRAMES(240) || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT;
@@ -675,7 +667,7 @@ void toyFieldGameStartMovie(void) {
         break;
     case TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_FINISH;
@@ -1276,7 +1268,7 @@ void toyFieldInningTransition(void) {
         }
         break;
     case TOY_FIELD_INNING_STEP_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -1329,7 +1321,7 @@ void toyField_endOfGame(void) {
         break;
     case TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = 10; // nothing handles step 10 in this function, as in the original
         }
         break;
@@ -1438,7 +1430,7 @@ void toyFieldPause(void) {
         if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings._13 = 1;
             messageBox_forceClosed();
@@ -1518,7 +1510,7 @@ void toyFieldPostMenu(void) {
         if (pauseControl.stateFrames >= 20) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_EXIT;
         }
         break;
@@ -1564,7 +1556,7 @@ void toyFieldPostMenu(void) {
         if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;

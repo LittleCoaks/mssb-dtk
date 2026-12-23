@@ -8,22 +8,14 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/video_rate.h"
-#include "main/ui/File_0x8003649c.h"
-#include "main/ui/File_0x800363d8.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/data_only/gameplay_tables.h"
 
-extern UIRecordDescriptor chargeGaugeHudRecords[];
-extern UIRecordDescriptor pitchChargeGaugeHudRecords[];
-extern UIRecordDescriptor onBaseChemLinksRecords[];
-extern UIRecordDescriptor ballStrikeOutHudRecords[];
-extern UIRecordDescriptor scoreInningHudRecords[];
-extern UIRecordDescriptor starGaugeHudRecords[2][0x33];
-extern u8 teamLogoElements[][2];
 u8 lbl_3_data_F4A8[0x28] = {
     0x02, 0x05, 0x04, 0x03,
     0x08, 0x03, 0x04, 0x05, 0x02, 0x06, 0x00, 0x01,
@@ -39,12 +31,6 @@ u8 inningOrdinalSuffixFrames[0x10] = {
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
 #endif
-
-extern s16 chargePitchFrames[VIDEO_RATES][3];
-extern u16 characterClassIconFrames[];
-extern u16 starGaugeIconFrames[];
-extern u8 moonShotStarDrainFrames[];
-
 
 
 // The scene node's view of its record span in graphicsRelatedArray, and the

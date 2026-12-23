@@ -2,7 +2,9 @@
 #define __SOUND_MENU_SOUND_H_
 
 #include "mssbTypes.h"
-#include "main/sound/File_0x800628d4.h"
+#include "musyx/musyx.h"
+
+SND_VOICEID playPlayerSelectedSound(int charID);
 
 SND_VOICEID playMenuSound(int index);
 BOOL isSoundPlaying(SND_VOICEID voice);

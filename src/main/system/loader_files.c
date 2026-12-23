@@ -6,8 +6,8 @@
 #include "Dolphin/OS/OSError.h"
 #include "main/system/system_state.h"
 #include "main/graphics/graphic_state.h"
+#include "main/system/controller.h"
 
-extern u8 g_PadSettings[0x10];
 
 s32 s32ProgId;
 s32 s32DataId;
@@ -27,6 +27,6 @@ void PrepFilesToBeLoaded(void) {
     currentDrawingItem->func = handleLoadingProcess;
     OSReport("s32ProgId=%d\n", s32ProgId);
     OSReport("s32DataId=%d\n", s32DataId);
-    g_PadSettings[5] = 4;
+    g_PadSettings.repeatRate = 4;
     g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
 }

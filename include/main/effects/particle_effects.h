@@ -3,6 +3,22 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "Dolphin/mtx.h"
+#include "main/effects/dust.h"
+#include "game/animation/firework_point.h"
+
+typedef struct FlareParams {
+    /*0x00*/ u32 texture;
+    /*0x04*/ s32 texIndex;
+    /*0x08*/ s32 size;
+    /*0x0C*/ s32 endSize;
+    /*0x10*/ s32 peakAlpha;
+    /*0x14*/ s32 life;
+    /*0x18*/ u32 _18[8];
+    /*0x38*/ u32 red;
+    /*0x3C*/ u32 green;
+    /*0x40*/ u32 blue;
+} FlareParams;
 
 /* ParticleGroup.type: which effect a group belongs to. spawn* functions find a group of their type and add to it. */
 typedef enum PARTICLE_GROUP_TYPE {
@@ -255,5 +271,32 @@ void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
 void resetParticleSystem(void);
 void updateAndDrawParticles(void);
 void initParticleSystem(void);
+
+extern u16 particleQuadTexCoords[];
+extern FlareParams flareParams;
+void setParticleViewMtx(Mtx src);
+void getParticleViewMtx(Mtx dest);
+void getParticleRotationMtx(Mtx dest);
+void loadParticleTexture(void* file, int idx, int wrapS, int wrapT);
+f32 particleSin(s32 angle);
+f32 particleCos(s32 angle);
+void spawnBouncingParticles(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
+void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* params);
+void spawnFadingFlare(Vec* pos);
+void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
+void* sortParticleList(void* head, s32 count);
+void spawnParticleBurst(Vec* position, Vec* direction, void* config, s32 id);
+void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* vel, ParticleBurstParams* params, int id);
+void spawnFireball(Vec* start, Vec* dir, void* header);
+void spawnSkidMark(Vec* pos, s32 id, SkidMarkParams* params);
+BOOL extendSkidMark(Vec* src, s32 id);
+void setPeachStarEffectTarget(Vec* target);
+void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params);
+void setDaisyStarEffectTarget(Vec* target);
+void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params);
+void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pattern, u32* colors, ParticleBurstParams* sparkParams, s32 flash);
+void setParticleGroupAlpha(u8 id, f32 value);
+void sortParticleGroupByDepth(struct ParticleGroup* group);
+void spawnChargeParticles(f32 scale, Vec* origin, Vec* target, ChargeParticleParams* params, u8 id);
 
 #endif // !__EFFECTS_PARTICLE_EFFECTS_H_

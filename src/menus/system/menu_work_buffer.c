@@ -1,7 +1,8 @@
 #include "menus/system/menu_work_buffer.h"
-#include "menus/records/rep_0DE0.h"
+#include "menus/records/records_trophy_scene.h"
 #include "game/challenge/challenge_state.h"
 #include "static/menu_control.h"
+#include "menus/system/menu_camera.h"
 
 MenuWorkBuffer menuWorkBuffer;
 MenuWorkBuffer *menuWork;
@@ -12,5 +13,5 @@ MenuControl *menuControlPtr;
 MapActor *mapActorsPtr;
 LargeMenuTable *largeMenuTable;
 SmallMenuTable *smallMenuTable;
-TrophyCamera menuCamera;
+MenuCamera menuCamera;
 TeamStarTexture teamStarTexture;

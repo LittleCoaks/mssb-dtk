@@ -11,8 +11,8 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
-#include "main/graphics/File_0x80052968.h"
-#include "main/model/File_0x8001b918.h"
+#include "main/graphics/camera_projection.h"
+#include "main/model/model.h"
 #include "dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
@@ -21,6 +21,17 @@
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
 #include "menus/system/menu_utils.h"
+#include "main/frontend/character_select.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/graphics/look_at.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/main.h"
+#include "main/team_management/team_management.h"
+#include "menus/captain_select/teamselect.h"
+#include "menus/main_menu/main_menu.h"
+#include "static/menu_control.h"
+#include "C3/control/frustum.h"
 
 // menuCursors as an array of s32: with the MenuCursors struct, captainSelect_handleInputs gives other code.
 extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
@@ -33,62 +44,14 @@ extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
 
-extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
-/* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of captainSelect_handleInputs. */
-
-int randomRange(int min, int max);
-void captainGrid_setSlotTeam(int team, int charID, BOOL add);
-
-void assignPlayerPorts(void);
-void *setCustomLights(void *arg0, int arg1);
-void initLightsFromStadiumParams(void *arg0);
-
 u8 lbl_2_bss_10164[0x48];
 CaptainSelectCamera captainSelectCamera;
-extern f32 captainModelScreenOffsets[2][3];
 
-typedef struct CaptainPortState {
-    u8 _00[0x74];
-    u8 player[4];
-    u8 _78[7];
-    s8 choice[4];
-    u8 _83[0x94 - 0x83];
-} CaptainPortState;
-extern union {
-    s8 raw[0x94];
-    CaptainPortState ports;
-} charSelectStruct;
-extern u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS];
 
-int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16 processedInput);
-int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHeldInput, u16 newInput, u16 processedInput);
-void captainGrid_setCursors(int arg0, int arg1, int arg2, int arg3, int arg4);
-
-extern GameSetUpStep gameSetUpStep;
-extern u8 menuFxVolumes[0x10];
-extern u8 lbl_803CBBC4[8];
-extern u8 lbl_803CBCD8[0x8];
 /* Tentative: stadium_select.c's copy is the one that links. It comes first in
  * this object's symbol table, so captainSelectCamera keeps its own size. */
 CssWork cssWork;
 
-extern menuControlStruct *menuControlVariables;
-
-void captainSelect_setModelVisible(int idx, int flag);
-void cursorSndFx(int arg0);
-
-
-void captainSelect_loadChallengeCaptainRoster(void);
-
-void challengeCaptainGrid_setSlotTeam(int team, int charID, BOOL add);
-
-
-void initCameras(void);
-void makeLookAtMatrix(Mtx viewMtx, Vec *eye, Vec *up, Vec *at);
-
-extern float captainSelectCameraStart[3];
-
-void fn_800B806C(int arg0, float arg1, float arg2, float arg3, float arg4, float arg5, float arg6, float arg7);
 
 const s32 lbl_2_rodata_500 = -1;
 
@@ -169,7 +132,8 @@ void captainSelect_setupCameraProjection(void) {
 void captainSelect_loadLights(void) {
     E(u8, STADIUM_ID) savedStadium = g_d_GameSettings.StadiumID;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-    initLightsFromStadiumParams(setCustomLights(captainSelectLightFile, 4));
+    setCustomLights((u8 (*)[10])captainSelectLightFile, 4);
+    initLightsFromStadiumParams();
     g_d_GameSettings.StadiumID = savedStadium;
 }
 
@@ -561,7 +525,7 @@ void captainSelect_APress(u8 port) {
 
         gameSetUpStep.portCaptainSlot[port] = 1;
         captainIdx = (Static_Stats_Tables.playerNumberByPort[0] == 0);
-        charSelectStruct.ports.player[captainIdx] = 1;
+        charSelectStruct.markerVariant[captainIdx] = 1;
 
         if (menuCursors[MENU_CURSOR_CAPTAIN] == 0) {
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 1;
@@ -609,7 +573,7 @@ void captainSelect_BPress(u8 port) {
         }
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
             captainSelect_setModelVisible((u8)port, FALSE);
-            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
+            charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
             capSelectState.captainLocked[0] = FALSE;
             capSelectState.playCaptainVoice[0] = FALSE;
             gameSetUpStep.portCaptainSlot[0] = 0;
@@ -629,7 +593,7 @@ void captainSelect_BPress(u8 port) {
                 gameSetUpStep.portCaptainSlot[0] = 0;
             }
             g_MatchInfo.player2Ind2 = 0;
-            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[port]]] = -1;
+            charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[port]]] = -1;
             if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT && capSelectState.captainLocked[0] == 0) {
                 Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
                 captainGrid_setSlotTeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
@@ -646,9 +610,9 @@ void captainSelect_BPress(u8 port) {
             }
         }
     } else {
-        charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[0]] = -1;
+        charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[0]] = -1;
         if (Static_Stats_Tables.playerNumberByPort[1] != -1) {
-            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[1]] = -1;
+            charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[1]] = -1;
         }
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
         g_TeamManagement.capSS_isRandomizingCursor[0] = FALSE;
@@ -735,10 +699,10 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && (u8)port != 0) {
             captainIdx = (Static_Stats_Tables.playerNumberByPort[0] == 0);
-            charSelectStruct.ports.player[captainIdx] = 1;
+            charSelectStruct.markerVariant[captainIdx] = 1;
         } else {
             captainIdx = Static_Stats_Tables.playerNumberByPort[(u8)port];
-            charSelectStruct.ports.player[captainIdx] = 0;
+            charSelectStruct.markerVariant[captainIdx] = 0;
         }
 
         switch (captainIdx) {
@@ -838,17 +802,17 @@ void checkForNewPlayer(void) {
         } else {
             cursorPositions.cursor[1] = 0;
         }
-        charSelectStruct.ports.player[Static_Stats_Tables.playerNumberByPort[1]] = 0;
+        charSelectStruct.markerVariant[Static_Stats_Tables.playerNumberByPort[1]] = 0;
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_2_PLAYER_GAME;
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
-        charSelectStruct.ports.choice[1] = -1;
+        charSelectStruct.randomTimer[1] = -1;
         if (menuCursors[MENU_CURSOR_CAPTAIN] == 0) {
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 1;
         } else {
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 0;
         }
-        charSelectStruct.ports.player[Static_Stats_Tables.playerNumberByPort[1]] = 0;
+        charSelectStruct.markerVariant[Static_Stats_Tables.playerNumberByPort[1]] = 0;
         switch (Static_Stats_Tables.playerNumberByPort[1]) {
         case 0:
             captainGrid_setCursors(0, menuCursors[MENU_CURSOR_CAPTAIN + 1], -1, -1, -1);

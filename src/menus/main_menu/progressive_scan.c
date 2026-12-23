@@ -6,19 +6,12 @@
 #include "header_rep_data.h"
 #include "menus/system/menu_boot.h"
 #include "menus/system/yd_step.h"
+#include "main/frontend/character_select.h"
+#include "static/menu_control.h"
+#include "Dolphin/os.h"
+#include "main/graphics/graphic.h"
+#include "main/system/progressive_mode.h"
 
-extern Text00110Ctl *menuControlVariables;
-void messageBox_setAutoConfirm(s32 frames);
-void messageBox_resetAutoConfirm(void);
-#if VERSION >= VERSION_EU
-u32 OSGetEuRgb60Mode(void);
-#elif VERSION >= VERSION_US
-void setProgressiveMode(s32 flag);
-#else
-void OSSetProgressiveMode(BOOL enable);
-void setNtsc480iMode(void);
-void setProgressiveModeFlag(s32 value);
-#endif
 
 char debugBatOrder_progressiveScan[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char debugFlPc_progressiveScan[2][0x20] = { "FL", "PC" };

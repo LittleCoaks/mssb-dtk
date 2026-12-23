@@ -52,12 +52,12 @@ For adjacent linked objects, leave alignment outside both splits. In game.rel, e
 seen: data_only/rep_3B70, data_only/rep_3C80, main/main/frontend/game_setup_screen (4-byte gap after its jump table), debug REL (debug_menu), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
 
 ### `dtk "Invalid alignment for split" on a split ending at a 2-mod-4 address → end it at the next 8-aligned address`
-dtk starts an auto split where the previous split ends, and that address must be at least 4-aligned. star_dash's last `.bss` object ends at `0xB782`, and chain_chomp_sprint starts at `0xB790`. Ending the split at `0xB782` stopped configure. `align:16` on chain_chomp_sprint passed configure but failed the sha1 check: our compiled object's `.bss` is 8-aligned, so it linked at `0xB788`. Ending the split at `0xB788` left `0xB788-0xB790` to an 8-aligned generated object, and all four hashes passed; the unit now owns those bytes too (docs/splits.md, fifth pass). menus rep_0DE0 ends at `0xB2A8` for the same reason.
-seen: game/game/minigame/star_dash, menus rep_0DE0
+dtk starts an auto split where the previous split ends, and that address must be at least 4-aligned. star_dash's last `.bss` object ends at `0xB782`, and chain_chomp_sprint starts at `0xB790`. Ending the split at `0xB782` stopped configure. `align:16` on chain_chomp_sprint passed configure but failed the sha1 check: our compiled object's `.bss` is 8-aligned, so it linked at `0xB788`. Ending the split at `0xB788` left `0xB788-0xB790` to an 8-aligned generated object, and all four hashes passed; the unit now owns those bytes too (docs/splits.md, fifth pass). menus records_trophy_scene ends at `0xB2A8` for the same reason.
+seen: game/game/minigame/star_dash, menus records_trophy_scene
 
 ### `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`
 The relocation addends are what differs in the linked REL. A `.bss` array that dtk sized from a gap gives this result. In one case the real object was a plain `u16`, and the last 4 bytes were inter-unit padding. The compiler lays `.bss` out in reverse declaration order, so check the declaration order too.
-seen: debug REL (debug_menu, rep_7920), game/game/batting/batter
+seen: debug REL (debug_menu, hand_track), game/game/batting/batter
 
 ### `objdiff shows 100% but sha1 fails → the layout is wrong, not the code → diff the linked REL against orig`
 objdiff matches functions by name, so a layout fault can score 100%. If a module .rel fails, binary-diff it against `orig/GYQE01/files/<module>.rel` before guessing. Then fix the layout in source: the end of a .data split, a `.bss` array, a weak fold, or the definition order.
@@ -69,7 +69,7 @@ seen: game/pitching/pitcher_stamina, at_bat_setup
 
 ### `mwld warns FORCEACTIVE symbol doesn't exist for dtk string labels → set scope:local in symbols.txt`
 dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our object keeps those strings local as `@nnn`, so mwld warns and ignores them. The link output is byte-identical. Add `scope:local` to those data:string entries in the module's symbols.txt. A float pool label (`lbl_2_rodata_890`, data:float) gave the same warning and the same fix.
-seen: menus/system/yd_step (applies to all REL units), menus/menus/challenge/rep_0840
+seen: menus/system/yd_step (applies to all REL units), menus/menus/challenge/challenge_map_warp
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
 After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from mcard/mcard_scene.o. The flip succeeded after the symbols were merged.

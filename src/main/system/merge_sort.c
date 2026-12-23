@@ -1,10 +1,11 @@
 #include <string.h>
 #include "mssbTypes.h"
+#include "main/system/merge_sort.h"
 
 // Stable merge sort of `count` elements of `size` bytes at `base`; `scratch`
 // must hold `count` elements. `cmp` returns > 0 when its first argument sorts
 // after its second.
-void mergeSort(void* base, void* scratch, u32 count, u32 size, s32 (*cmp)(const void*, const void*)) {
+void mergeSort(void* base, void* scratch, u32 count, u32 size, SortCompareFn cmp) {
     u32 left;
     u32 right;
     u32 out;

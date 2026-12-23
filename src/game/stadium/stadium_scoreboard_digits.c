@@ -3,7 +3,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"
@@ -12,6 +11,7 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/graphics/graphic.h"
+#include "main/effects/particle_effects.h"
 
 // Index into scoreboardDigitValues.
 typedef enum _SCOREBOARD_VALUE {
@@ -51,7 +51,6 @@ f32 scoreboardDigitTexCoords[4][2] = {
     {0.09765625f, 1.0f},
     {0.0f, 1.0f},
 };
-extern void loadParticleTexture(void*, int, int, int);
 DrawCallbackNode scoreboardDigitDraws[2] = {
     { 0, scoreboardDigits_draw },
     { 0, scoreboardDigits_draw },

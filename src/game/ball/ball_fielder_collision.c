@@ -6,8 +6,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/ball/collision_primitives.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/model/File_0x8001b728.h"
-#include "main/graphics/File_0x800527c4.h"
+#include "main/model/model.h"
+#include "main/graphics/camera_projection.h"
 #include "main/effects/particle_effects.h"
 #include "game/stadium/stadium_framework.h"
 #include "musyx/musyx.h"
@@ -20,7 +20,6 @@
 #include "HugeAnimStruct.h"
 #include "main/effects/dust.h"
 #include "main/model/character_model.h"
-
 
 
 typedef struct _DustParticle {
@@ -74,7 +73,6 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern DustParticle* sortParticleList(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
 void processBallFielderCollision(u8 source) {
@@ -105,7 +103,7 @@ void processBallFielderCollision(u8 source) {
             return;
         }
     }
-    if (isWorldPosOnScreen(&pos)) {
+    if ((u8)isWorldPosOnScreen(&pos)) {
         fielderDust_spawn(&pos, source);
     }
 }

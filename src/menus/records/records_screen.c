@@ -10,7 +10,7 @@
 #include "menus/records/records_flags.h"
 #include "musyx/musyx.h"
 #include "HugeAnimStruct.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
 #include "main/file/dvd_cancel.h"
@@ -28,62 +28,32 @@
 #include "menus/system/menu_screen.h"
 #include "menus/system/menu_utils.h"
 #include "main/ui/scene_transition.h"
-#include "main/ui/File_0x800204cc.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
+#include "game/minigame/minigame_framework.h"
+#include "main/file/dvdsys.h"
+#include "main/frontend/stat_rating.h"
+#include "main/model/model.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/memory_stack.h"
+#include "main/team_management/character_tables.h"
+#include "main/ui/spani_default.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "menus/challenge/challenge_map_object_states.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/system/menu_camera.h"
+#include "static/menu_control.h"
+#include "menus/options/options_ui.h"
 
-extern E(u8, CHAR_ID) recordsCharacterToCharID[NUM_BASE_CHARACTERS];
-extern s16 recordsMinigameTabToRowFrame[];
-extern s16 recordsMinigameTabToIconFrame[];
-extern u8 recordsScreenTextFileDescriptor[];
-extern u8 menuBarsFileDescriptorRecordsScreen[];
-extern u8 recordsLayout[0x2E10];
-extern u8 menuFxVolumes[0x10];
-extern SceneChangeState sceneTransition;
-extern u8 recordsUIRecords[];
 u8 recordsTrophyDebugDrawEnabled;
 u8 recordsMvpDebugDrawEnabled;
-extern u8 g_MinigameRecords[];
-extern HugeAnimStruct *hugeAnimStructPtr; // &hugeAnimStruct
-extern MapObjectAnims *mapObjectAnimsPtr;
-extern MapObjectAnims mapObjectAnims;
-extern menuControlStruct *menuControlVariables;
-extern s16 recordsGridToRecordsCharacter[];
 
-SND_VOICEID playMenuSound(int index);
-void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-u8 getGrandPrixRank(s16 value);
-void resetGameStadiumStateOnExit(void);
-void freeUIContainer(s32 arg0);
-void freeMemoryBlock(void *block);
-void relocateTextBank(void *block);
-s32 loadUIContainer(void *desc, s32 arg1);
-void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-s32 sumGrandPrixPoints(s16 *stats);
-void initMenuHeaderScene(void);
-void addSceneElements(void *item, void *data);
-void removeSceneElements(void *item);
-void text_freeAllBlocks(void);
-void mapModels_loadCupsTask(void);
-void menuCamera_setPreset(int arg0);
-void menuCamera_setFollowSlot(int arg0);
-void menuCamera_setEyeFollowsSlot(int arg0);
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
-void mapObject_setState(int arg0, int arg1);
-void restoreMenuHeapMarks(void);
-void mapModels_drawObjects(void);
-void updateMenuSceneCamera(void);
-void updateMenuSceneActors(void);
-void debugMenu_moveCursor(int arg0);
-void fn_2_1FF10(int arg0);
-void debugMenu_moveSubCursor(int arg0);
-void fn_2_1FF0C(int arg0);
-void addMenuDebugGridDrawCallback(void);
-void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
-void mapObjects_updateTask(void);
-void mapModels_loadRecordsCharacterTask(void);
-void calcGrandPrixPoints(void *dst, void *src);
 
 // Rows of recordsLayout, passed to largeMenuTable_addEntries.
 #define RECORDS_LAYOUT_ROWS 0x2E0
@@ -2713,7 +2683,7 @@ void records_loadTextTask(void) {
 
     switch (phase) {
     case RECORDS_LOAD_START:
-        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(&recordsScreenTextFileDescriptor, 0, 1, 0);
         ((MenuTableTask *)item)->phase = RECORDS_LOAD_WAIT_TEXT;
         break;
     case RECORDS_LOAD_WAIT_TEXT:
@@ -2723,7 +2693,7 @@ void records_loadTextTask(void) {
         }
         break;
     case RECORDS_LOAD_LOAD_TEXTURES:
-        if (loadUIContainer(menuBarsFileDescriptorRecordsScreen, 10) != 0) {
+        if (loadUIContainer(&menuBarsFileDescriptorRecordsScreen, 10) != 0) {
             ((MenuTableTask *)item)->phase = RECORDS_LOAD_END;
         }
         break;
@@ -2865,7 +2835,7 @@ static inline void copySelectedRecord(void) {
     menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[index].charID;
     menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[index].place;
 
-    calcGrandPrixPoints(menuWork->grandPrixScores, &menuWork->grandPrixRecord);
+    calcGrandPrixPoints(menuWork->grandPrixScores, (MiniGrandPrixScoreInput*)&menuWork->grandPrixRecord);
     memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
     memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));
 
@@ -2911,7 +2881,7 @@ void recordsScreen(void) {
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
     superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
-    savedRecords = (SavedRecords *)g_MinigameRecords;
+    savedRecords = (SavedRecords *)&g_MinigameRecords;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;

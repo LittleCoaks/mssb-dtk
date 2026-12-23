@@ -1,10 +1,7 @@
-#include "main/ui/File_0x800203e0.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80035838.h"
-#include "main/ui/File_0x8003649c.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/system/memory_stack.h"
 #include "main/graphics/texture_header.h"
 #include "main/file/dvdsys.h"
@@ -13,13 +10,13 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/assets.h"
+#include "main/ui/transition_portrait_draw.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
 // (docs/splits.md, 2026-11-21).
 
 SceneChangeState sceneTransition;
-extern int rand(void);
-extern void drawLoadingTipTexture(SceneTransitionTask* task);
 
 // The loading tip textures are the last 17 entries of CommonUIFiles_main (see match_transition.c).
 #define LOADING_TIP_TEXTURE_BASE 0x2D

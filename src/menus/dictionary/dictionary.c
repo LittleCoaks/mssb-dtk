@@ -6,7 +6,7 @@
 #include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "main/file/dvdsys.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/spani_default.h"
 #include "main/challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
@@ -23,18 +23,24 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_window_ui.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/ui/ui_records.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x8001f228.h"
+#include "main/model/model.h"
 #include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
-#include "main/ui/File_0x800204cc.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 #include "main/file/dvd_cancel.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_utils.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/menu_sound.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/system/menu_camera.h"
+#include "static/menu_control.h"
 
 // Frames the largeMenuTable timer waits for a show or hide to finish.
 #define DICTIONARY_WAIT_FRAMES 0x10
@@ -52,37 +58,10 @@ enum {
     DICTIONARY_GROUP_PAGE_COUNTER = 6,    // the page counter of an entry
 };
 
-void relocateTextBank(void *bank);
-void startAudioFileLoaderTask(u8 fileIndex, void* callback);
-int pushDictionaryAudioGroup(void);
 
-extern menuControlStruct *menuControlVariables;
-extern u8 menuFxVolumes[0x10];
-extern SceneChangeState sceneTransition;
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
+void menuCamera_snapToPreset(void);
 
-extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
-extern void menuCamera_setFollowSlot(s16 slot);
-extern void menuCamera_setEyeFollowsSlot(u8 follows);
-extern void menuCamera_snapToPreset(void);
-extern void menuMusicTask(void);
-extern void mapActors_updateTask(void);
-extern void mapActor_setState(s32 arg0, s32 arg1);
-extern void initMenuHeaderScene(void);
-extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
-extern void stopMenuVoice2(void);
-extern void updateMenuSceneCamera(void);
-extern void updateMenuSceneActors(void);
-extern void restoreMenuHeapMarks(void);
-extern void resetGameStadiumStateOnExit(void);
-extern void freeMemoryBlock(void *arg0);
-extern void freeUIContainer(int arg0);
-extern void changeScreenVariables(u16 screen);
-
-
-// Local prototypes and externs for symbols owned by other units.
-void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
-void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 DebugMenuText debugMenuText_dictionary = {
     { "BAT FIRST", "BAT LAST" },

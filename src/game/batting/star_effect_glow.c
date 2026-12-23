@@ -5,12 +5,15 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation/scene_fx.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
+#include "main/effects/particle_effects.h"
+#include "main/graphics/graphic.h"
+#include "main/system/main.h"
 
 // An additive-blended glow quad drawn at the captain star-effect position
 // (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and
@@ -39,9 +42,6 @@ typedef struct {
 
 void starEffectGlow_draw(StarGlowEntry* entry);
 
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern void getParticleRotationMtx(Mtx);
 
 // This unit's .data (0x271A8-0x273DC, symbols lbl_3_data_271A8/273CC/273D4).
 // MWCC pools file-static data and addresses each object as base+offset from a
@@ -101,7 +101,7 @@ void starEffectGlow_queue(void) {
     for (i = 0; i < 4; i++) {
         PSMTXMultVec(matrix, &entry->corners[i], &entry->corners[i]);
     }
-    addDrawCallback(11, entry);
+    addDrawCallback(11, (void*)entry);
 }
 
 // .text:0x0015C230 size:0x1C8 mapped:0x8079B304

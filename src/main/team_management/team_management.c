@@ -1,6 +1,5 @@
 #include "main/team_management/team_management.h"
 #include "main/challenge/unlocks.h"
-#include "main/team_management/File_0x80047ce0.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"
@@ -8,7 +7,6 @@
 #include "main/frontend/mb_subfunc.h"
 #include "main/frontend/set_menu_number.h"
 #include "main/frontend/process_code_update.h"
-#include "main/team_management/File_0x80047fe4.h"
 
 #include "main/team_management/orderchange.h"
 #include "main/team_management/roster_copy.h"
@@ -19,7 +17,7 @@
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_set_up_step.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/frontend/menu_numbers.h"
 
 
@@ -45,8 +43,6 @@ MessageBoxOwner cardCheck;
 // inMemRoster; mwld dead-strips it.
 static CharacterStats* teamManagement_firstCommon(void) { return swapCharacterStats; }
 
-extern u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team);
 
@@ -614,17 +610,12 @@ void initTeamManagementScreen(void) {
     }
 }
 
-#include "main/frontend/File_0x8004ca6c.h"
-#include "main/frontend/File_0x8004cc18.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80035ca4.h"
+#include "main/frontend/character_select.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/spani_default.h"
 #include "main/system/scene_task_list.h"
-#include "main/sound/File_0x80062a50.h"
+#include "main/sound/menu_music.h"
 
-/* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
- * declaration at the top of this file. */
-
-extern u8 lbl_803CBD24[8];
 extern void teamManagement_takeInputs(s32 player);
 
 // startMatchConfirmStep

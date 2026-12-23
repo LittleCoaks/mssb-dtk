@@ -11,9 +11,8 @@
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/sub.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
 #include "game/stadium/sta_c5.h"
 #include "main/system/system_state.h"
@@ -96,7 +95,6 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern void setActorTevCallback(s8 index, u32 value);
 
 #define RIBBON_STATE ribbonState
 

@@ -6,8 +6,8 @@
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/replay/replay_inputs.h"
 
-extern SimulationControl g_SimulationControl;
 
 // Cross products with a magnitude inside this band mean the two segments are parallel.
 #define PARALLEL_CROSS_EPSILON 0.01f

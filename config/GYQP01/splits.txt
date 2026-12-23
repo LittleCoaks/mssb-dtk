@@ -318,7 +318,7 @@ main/frontend/game_settings_input.c:
 	.text       start:0x800494D4 end:0x80049880
 	.sbss       start:0x803DB710 end:0x803DB718
 
-main/frontend/File_0x80049878.c:
+main/frontend/game_settings_init.c:
 	.text       start:0x80049880 end:0x80049C88
 	.bss        start:0x803D5918 end:0x803D5924 align:4 common
 
@@ -1349,7 +1349,7 @@ Dolphin/si/SISamplingRate.c:
 	.data       start:0x8010FDA8 end:0x8010FE40
 	.sbss       start:0x803DBB48 end:0x803DBB50
 
-main/file/File_0x800a6304.c:
+main/file/aram_stack.c:
 	extab       start:0x800065D8 end:0x800065E0
 	extabindex  start:0x80008404 end:0x80008410
 	.text       start:0x800A6D34 end:0x800A6F10

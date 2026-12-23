@@ -10,10 +10,9 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"
+#include "main/graphics/camera_projection.h"
+#include "menus/challenge/rep_08E8.h"
 
-extern MenuCamera menuCamera;
-extern f32 wrapAngleRad(f32 arg0);
-extern void applyYScale14Over15(void *arg0, void *arg1);
 
 static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {
     Vec toTarget;
@@ -74,7 +73,7 @@ void menuCamera_setSpringPreset(s32 preset) {
 }
 
 // .text:0x0009461C size:0x18 mapped:0x806D36B0
-void menuCamera_setFollowSlot(s16 slot) {
+void menuCamera_setFollowSlot(int slot) {
     menuWork->cameraFollowSlot = slot;
 }
 

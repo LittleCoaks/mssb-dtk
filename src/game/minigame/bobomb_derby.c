@@ -25,10 +25,10 @@
 #include "game/animation/scene_effects.h"
 #include "game/animation/animation_dispatch.h"
 #include "main/effects/hand_foot_effects.h"
-#include "main/graphics/File_0x8003a538.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/graphics/shadow_blob.h"
+#include "main/ui/scene_transition.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/video_rate.h"
 #include "Dolphin/mtx.h"
 #include "game/match_setup/match_main.h"
@@ -37,19 +37,17 @@
 #include "game/match_setup/scene_skip.h"
 #include "game/batting/at_bat_results.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/replay/replay_inputs.h"
+#include "game/replay/replay_state.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 
-extern u8 menuFxVolumes[0x10];
-extern PlayTracking g_BatterAnimState;
-extern u8 sceneTransition[0x1C];
-extern u8 highLevelSimulationFlag[3];
-extern u8 g_PlayAnimState[8];
 /* MWCC lays .bss out in reverse declaration order: B698 (never referenced) comes
  * first in the section, then the firework toggle at B699, then the block at B69C.
  * Nothing references that block either; docs/splits.md says why it is here. */
 static u8 lbl_3_bss_B69C[0x1C];
 static u8 bOD_biggerFireworkNextInd;
 static u8 lbl_3_bss_B698;
-extern void setParticleViewMtx(Mtx m);
 
 /* Never called. The original unit carries this unreferenced vector in .rodata
  * right after repHeaderData, ahead of the float literal pool; an uncalled
@@ -59,7 +57,6 @@ inline const Vec *getLbl_3_rodata_3240(void) {
     return &lbl_3_rodata_3240;
 }
 
-extern SimulationControl g_SimulationControl;
 
 #define BOD_FIREWORK_RUMBLE_COUNT 10
 #define BOD_HISTORY_COUNT 10 // length of bODHistory[player]
@@ -441,7 +438,7 @@ void bOD_RoundIntro(void) {
         }
         break;
     case BOD_INTRO_STEP_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = BOD_INTRO_STEP_PREPARE_NEXT_PLAY;

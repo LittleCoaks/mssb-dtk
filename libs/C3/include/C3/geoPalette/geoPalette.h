@@ -1,6 +1,7 @@
 #ifndef _C3_GEOPALETTE_GEOPALETTE_H_
 #define _C3_GEOPALETTE_GEOPALETTE_H_
 
+#include "C3/actor.h"
 #include "mssbTypes.h"
 #include "C3/geoPalette.h"
 
@@ -39,5 +40,7 @@ typedef void (*UnkShadowCallback)(void*, void*, void*, void*, void*, void*);
 
 void UpdateTexturePalettePointers(UnkTexPalGeo* geo, void* tex);
 void fn_800BD1E8(UnkShadowCallback cb);
+
+void GEOFreePaletteTextures(DODisplayDataPtr pal);
 
 #endif // _C3_GEOPALETTE_GEOPALETTE_H_

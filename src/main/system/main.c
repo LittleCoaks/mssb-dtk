@@ -1,8 +1,7 @@
-#include "main/system/File_0x80008fd0.h"
-#include "main/system/File_0x80009180.h"
+#include "main/system/main.h"
 #include "main/graphics/graphic.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80035168.h"
+#include "main/ui/spani_default.h"
 #include "main/system/system_state.h"
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/graphic_state.h"
@@ -10,12 +9,12 @@
 #include "Dolphin/pad.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/game_rel_entry.h"
-#include "main/frontend/File_0x80050fe8.h"
+#include "main/frontend/character_select.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/progressive_mode.h"
 #include "main/system/scene_task_run.h"
 #include "main/system/controller_init.h"
-#include "main/sound/File_0x800219b4.h"
+#include "main/sound/sound_setup.h"
 #include "main/sound/sound.h"
 #include "main/file/character_files.h"
 #include "main/file/dvd_init.h"
@@ -24,6 +23,17 @@
 #include "main/graphics/shadow_map.h"
 #include "main/system/video_rate.h"
 #include "main/frontend/mb_subfunc.h"
+#include "main/effects/ball_water.h"
+#include "main/graphics/debug_font.h"
+#include "main/graphics/sprt.h"
+#include "main/model/model.h"
+#include "main/team_management/character_tables.h"
+#include "main/ui/scene_transition.h"
+#include "Dolphin/GX/GXFifo.h"
+#include "Dolphin/OS/OSError.h"
+#include "Dolphin/os.h"
+#include "Dolphin/vi.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 /* Holding all three for 30 frames requests a reset. */
 #define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
@@ -33,28 +43,6 @@
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
-extern void initDebugFontTexture(void);
-extern void initUISystem(void);
-extern void resetUIRecords(void);
-extern void VIWaitForRetrace(void);
-extern void loadDefaultMinigameRecords(void);
-extern s32 OSWaitSemaphore(void *sem);
-extern void *GXSetCurrentGXThread(void);
-extern void wakeDrawThread(s32 a);
-extern void applyCharacterActorControls(void);
-extern void drawShadowMap(void);
-extern void drawScene3D(void);
-extern s32 restoreMasterVolume(void (*fn)(void));
-extern s32 muteMasterVolume(void (*fn)(void));
-extern void flushSpriteLayers(void);
-extern s32 rand(void);
-#if VERSION <= VERSION_JP
-extern void OSReport(const char* format, ...);
-// These follow character_tables.c's strings with no 8-byte alignment between, so the two files were
-// probably one. Both are defined there.
-extern const char lbl_800E4DCC[];
-extern const char lbl_800E4DEC[];
-#endif
 
 SystemState g_System;
 
@@ -82,15 +70,6 @@ s32 discErrorStatus;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
 __declspec(section ".sdata2") const u32 shadowClearColor;
-
-#if VERSION >= VERSION_EU
-// These follow character_tables.c's data with no 8-byte alignment between, so they are defined there too.
-extern u32 motorsOff[4];
-extern const char motorsOffMessage[];
-extern void OSReport(const char* format, ...);
-#endif
-
-extern void updateModelAnimations(void);
 
 void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;

@@ -11,13 +11,17 @@
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
+#include "main/file/character_files.h"
+#include "main/mcard/save.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/controller_init.h"
+#include "main/team_management/character_tables.h"
+#include "static/menu_control.h"
+#include "Dolphin/OS/OSUtil.h"
+#include "musyx/musyx.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"
-#include "main/system/system_state.h"
 
-extern MenuControl *menuControlVariables;
-extern GameSetUpStep gameSetUpStep;
-extern u32 menuRandomSeed;
 /* Commons. The tick is the object's first common, so mwld gives it the size of
  * both (4 + 0x1188) and puts the unreferenced block after that. */
 u8 lbl_2_bss_C7D0[0x1188];
@@ -26,13 +30,6 @@ static u8 lbl_2_bss_8[0x10];
 static DrawingSceneStruct *stadiumLoadQueue;
 static u8 lbl_2_bss_0[4];
 
-s32 loadStadiumFileAsync(u8 a, u8 b);
-void cancelStadiumFileLoad(void);
-void startAudioFileLoaderTask(s32 arg, void *fn);
-void calcSaveFileSize(void);
-void setStickDeadZone(s32 a, s32 b);
-u32 OSGetTick(void);
-void sndVolume(u8 volume, u16 time, u8 volGroup);
 
 AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 

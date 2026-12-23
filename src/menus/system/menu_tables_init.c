@@ -1,9 +1,9 @@
 #include "menus/system/menu_tables_init.h"
 #include "menus/system/menu_work_buffer.h"
+#include "Dolphin/stl.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0730
 #include "header_rep_data.h"
 
-extern void *memset(void *dest, int val, size_t count);
 
 // .text:0x0001A4C8 size:0xCF4 mapped:0x8065955C
 void menuWork_reset(void) {

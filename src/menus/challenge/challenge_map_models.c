@@ -10,7 +10,7 @@
 #include "main/model/actor_array.h"
 #include "C3/anim.h"
 #include "C3/actor/act.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "Dolphin/OS/OSCache.h"
 #include "C3/skinning.h"
 #include "game/match_setup/match_loading.h"
@@ -24,8 +24,29 @@
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "menus/captain_select/captain_model_load.h"
+#include "main/effects/terrain_effects.h"
+#include "main/file/character_files.h"
+#include "main/file/dvdsys.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/texture_header.h"
+#include "main/model/actor_draw_table.h"
+#include "main/model/actor_util.h"
+#include "main/model/bone_callbacks.h"
+#include "main/model/hand_items.h"
+#include "main/model/model.h"
+#include "main/model/objinit.h"
+#include "main/system/memory_stack.h"
+#include "main/system/scene_task_list.h"
+#include "main/team_management/character_tables.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/challenge_save_select_ui.h"
+#include "menus/options/options_ui.h"
+#include "C3/actor/actorAnim.h"
+#include "C3/geoPalette/DisplayObject.h"
+#include "C3/geoPalette/geoPalette.h"
+#include "Dolphin/stl.h"
 
 // The mode argument of mapModels_setupActors: which characters go on the actors.
 typedef enum MapModelSetupMode {
@@ -75,10 +96,6 @@ typedef enum MapModelsLoadCupsPhase {
     LOAD_CUPS_FINISH = 10,
 } MapModelsLoadCupsPhase;
 
-void fn_2_8ACDC(void);
-
-extern MatchFileDescriptor CharacterHandFiles[];
-extern MatchFileDescriptor HandPoseEventSetFiles[];
 
 MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUNT] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
@@ -202,60 +219,15 @@ Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 // Position of the last object mapModels_updateObjects handled: one value for all of them.
 Vec lastMapObjectPos = { 0.0f, 0.0f, 0.0f };
 
-extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
-void setLITLightPtr(void *light);
-void *_OSAllocFromHeap(s32 alignment, s32 size);
-void LoadActorLayout(void *a);
-void convertGeometryAndSknHeader(void *geo, void *skn);
-void haveActLayoutPointToGeoHeader(void *a, void *b);
-void convertTextureHeader(void *a);
-void UpdateTexturePalettePointers(void *a, void *b);
-void initActorObjectEntry(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
-void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-void removeCurrentDrawingItem(void);
-void saveMenuHeapMarks(void);
-void initCameras(void);
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
-extern u8 highLevelSimulationFlag;
-void *memset(void *dst, s32 value, u32 size);
-void initCharacterActorEntry(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
-                                    int skin);
-void ACTShareBoneDisplayObject(void *actor, u16 bone, s32 a, s32 b);
-void setHandModelAttached(s32 idx, s32 hand, BOOL attach);
-void relocateMorphFile(void *p);
-void bindObjectHandPose(s32 idx, void *a, void *b);
-void bindMorphTracksToActor(void *a, void *b);
-void fn_800B2C08(void *a, u16 b);
-void initMirrorBoneMap(void *rec);
-void setupHandItemModel(void *dst, void *src, void *tbl);
-void setDonkeyKongMirrorCallback(void *rec, void *actor);
-void setMagikoopaMirrorCallback(void *rec, void *actor);
-void hideBowserJrSpareHandPart(void *rec, void *actor);
-void setParatroopaMirrorCallback(void *rec, void *actor);
-void setParagoombaMirrorCallback(void *rec, void *actor);
-void startActorFadeTask(void *rec, void *actor);
-void setShyGuyMirrorBones(void *rec, void *actor);
-void initSpecialHandBones(void *rec, void *actor);
-void allocHandItemSets(s32 count);
-void *initHandItemActorBuffers(void);
-void menuCamera_setPreset(s32 a);
-void menuCamera_setFollowSlot(s32 a);
-void menuCamera_setEyeFollowsSlot(s32 a);
-void menuCamera_setSpringPreset(s32 a);
-void setCharacterRootMotion(int slot, BOOL alternate);
-void setCharacterMirrored(int slot, int attach);
-void captainSelectLoad_applyActorAnims(void *a, void *b);
-ActorObjectEntry *getAnimObjectActor(void *obj);
-f32 getActorBoneAnimTime(void *actor, u16 bone);
 #define ACTOR_ENTRIES ((MenuActorEntry *)hugeAnimStructPtr->actorEntries)
 
 MapObjectAnims mapObjectAnims;
 MapObjectAnims *mapObjectAnimsPtr;
 HugeAnimStruct *hugeAnimStructPtr;
 static f32 lastMapObjectMoveHeading;
-void *memcpy(void *dst, const void *src, u32 size);
-void storeActorDrawArgs(void *actor, int mode, ...);
 
 
 // Tells the parent task that this one is done, then removes it.
@@ -744,7 +716,7 @@ void mapModels_setupActor(u8 idx) {
     obj->handItems->ready = TRUE;
     obj->handItems->blocks[0].effect.ctl.speed = obj->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
     fn_800B2C08(entry->actor, obj->partBones[4]);
-    initMirrorBoneMap(obj);
+    initMirrorBoneMap((MirrorBoneOwner*)obj);
     entry->callback = mapModels_setActorLight;
     obj->prevAnimId = -1;
     obj->animId = -1;
@@ -781,7 +753,7 @@ void mapModels_setupActor(u8 idx) {
     obj->speed = ANIMATION_STEP;
     switch (obj->charId) {
     case CHAR_ID_DK:
-        setDonkeyKongMirrorCallback(obj, entry);
+        setDonkeyKongMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
@@ -791,7 +763,7 @@ void mapModels_setupActor(u8 idx) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        setMagikoopaMirrorCallback(obj, entry);
+        setMagikoopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_BOWSERJR:
         hideBowserJrSpareHandPart(obj, entry);
@@ -807,14 +779,14 @@ void mapModels_setupActor(u8 idx) {
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
-        setParatroopaMirrorCallback(obj, entry);
+        setParatroopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_PETEY:
         entry->actor->unk99 = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
-        setParagoombaMirrorCallback(obj, entry);
+        setParagoombaMirrorCallback(obj, (Actor**)entry);
         /* fall through */
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
@@ -829,7 +801,7 @@ void mapModels_setupActor(u8 idx) {
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        setShyGuyMirrorBones(obj, entry);
+        setShyGuyMirrorBones(obj, (Actor**)entry);
         break;
     }
     mapModels_startActorAnim(slot, 0, 1, 1, 0, 0, 0);
@@ -856,7 +828,7 @@ void mapModels_updateActorAnims(void) {
         if (obj == NULL || obj->drawMode == DRAW_MODE_HIDDEN) {
             continue;
         }
-        if (obj->framesInAnim < 0x258 && g_System.animationsFrozen == 0 && highLevelSimulationFlag == 0 && obj->freezeFrame == 0) {
+        if (obj->framesInAnim < 0x258 && g_System.animationsFrozen == 0 && highLevelSimulationFlag[0] == 0 && obj->freezeFrame == 0) {
             obj->framesInAnim++;
         }
         time = 1.0f;
@@ -866,7 +838,7 @@ void mapModels_updateActorAnims(void) {
             boneIdx = 0xFFFF;
         }
         if (boneIdx != 0xFFFF) {
-            time = getActorBoneAnimTime(*(void **)getAnimObjectActor(obj), boneIdx);
+            time = getActorBoneAnimTime(getAnimObjectActor(obj)->actor, boneIdx);
         }
         obj->animFrame = time / obj->speed;
 

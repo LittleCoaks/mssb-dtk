@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_end.h"
+#include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
 #include "game/challenge/scout_state.h"
@@ -34,40 +35,26 @@
 #include "musyx/musyx.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/challenge/challenge_progress.h"
-#include "main/model/File_0x8001e460.h"
-#include "main/model/File_0x8001f228.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80035838.h"
-#include "main/sound/File_0x80062a50.h"
+#include "main/model/model.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/spani_default.h"
+#include "main/sound/menu_music.h"
 #include "main/file/dvd_cancel.h"
 #include "main/mcard/mcard_scene.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/model/File_0x80014d4c.h"
-#include "main/model/File_0x80014e50.h"
-#include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
 #include "game/camera/camera_script.h"
-#include "main/frontend/File_0x8004ca6c.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "game/match_setup/match_transitions.h"
 #include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 #include "menus/system/menu_sounds.h"
+#include "game/data_only/gameplay_tables.h"
+#include "main/sound/sound_setup.h"
 
-extern s16 challenge_baseCoinsAwarded[16];
-
-extern u8 challengeTransitionPortraitIDs[];
-extern u8 sceneTransition[];
-extern MatchEndFile CommonUIFiles_matchEnd[];
-extern void messageBox_close(void);
-extern void messageBox_setSubstrings(int, int, int, int);
-extern u8 messageBox[];
-extern u8 menuFxVolumes[];
-extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
@@ -100,7 +87,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_UI;
         break;
     case MVP_END_GAME_STEP_LOAD_UI:
-        if (loadUIContainer(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
+        if (loadUIContainer(&CommonUIFiles_matchEnd[1], MATCH_UI_TAG_STAT_BOOK) != 0) {
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_MVP_CHARACTER;
@@ -147,7 +134,7 @@ void matchEndGameScreenFunction(void) {
         if (g_GameLogic.framesInGameStatus_copy >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
             messageBox_close();
         }
-        if (messageBox[3] == 4) {
+        if (messageBox.state == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SAVE_CARD;
         }
@@ -183,7 +170,7 @@ void matchEndGameScreenFunction(void) {
         } else {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_DONE;

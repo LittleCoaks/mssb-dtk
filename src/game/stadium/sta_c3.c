@@ -5,7 +5,7 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/graphics/shadow_map.h"
-#include "main/graphics/File_0x8003a538.h"
+#include "main/graphics/shadow_blob.h"
 
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
@@ -23,11 +23,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/memory_stack.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
 #include "game/stadium/stadium_hazards.h"
 

@@ -54,4 +54,6 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m);
 void CTRLBuildMatrix_FlipY(Control *control, Mtx m);
 void CTRLBuildMatrix_FlipX(Control *control, Mtx m);
 
+void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5);
+
 #endif // _DOLPHIN_CP_CONTROL_H_

@@ -5,13 +5,15 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/os.h"
 #include "main/file/assets.h"
+#include "main/sound/menu_sound.h"
+#include "musyx/musyx.h"
 
 // Common .bss owned by this TU (0x47698-0x4BC30), emitted in reverse
 // definition order. mwld inflates the first one, lbl_1_common_bss_47698, to
@@ -23,24 +25,6 @@ SndTestEmitterParams gSndTestEmitterParams;
 SndTestListenerParams gSndTestListenerParams;
 ViewerResetState lbl_1_common_bss_47698;
 
-extern u8 getFxReverbLevel(void);
-extern s32 popSoundGroupChecked(void);
-extern void pushSoundGroup(s32 id, void *block);
-extern s32 playMenuSound(s32 arg0);
-extern void trimAudioGroupToSamples(void **file);
-extern void relocateAudioGroupHeader(void *file);
-
-unsigned long sndRemoveListener(SND_LISTENER *li);
-unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir, SND_FVECTOR *heading,
-                                SND_FVECTOR *up, u8 vol, SND_ROOM *room);
-unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir, SND_FVECTOR *heading,
-                             SND_FVECTOR *up, f32 front_sur, f32 back_sur, f32 soundSpeed, unsigned long flags,
-                             unsigned char vol, SND_ROOM *room);
-unsigned long sndRemoveEmitter(SND_EMITTER *em);
-bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 maxVol, SND_ROOM *room);
-unsigned long sndAddEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, f32 maxDis, f32 comp,
-                            unsigned long flags, unsigned short fxid, unsigned char maxVol,
-                            unsigned char minVol, SND_ROOM *room);
 
 /* gListenerItem, index of gListenerParamNames */
 enum LISTENER_PARAM {
@@ -1284,7 +1268,7 @@ void sndTestAudioLoaderTask(void) {
         task->callbackState = 0;
     case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
-            trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
+            trimAudioGroupToSamples((AudioGroupHeader**)&audioFileDescriptors.files[task->fileIndex]);
             task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }

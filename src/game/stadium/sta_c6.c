@@ -18,18 +18,14 @@
 #include "static/UnknownHomes_Static.h"
 #include "C3/actor/actorAnim.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
-#include "main/model/File_0x800bda94.h"
+#include "main/model/actor_object.h"
 #include "musyx/musyx.h"
 #include "Dolphin/pad.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
 #include "main/system/memory_stack.h"
 #include "game/sound/m_sound.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
-#include "main/model/actor_object.h"
 
 // What TextureData::texturePalette points at in the panel model.
 typedef struct _ToyTevSetting {
@@ -117,7 +113,6 @@ typedef struct _ToyFieldObj {
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
-extern void attachShadowDisplayObjects(void* actor, void* file);
 
 // What each file of the stadium's archive holds. The European release puts the table first in .data.
 #define TOY_FIELD_FILE_TYPES \

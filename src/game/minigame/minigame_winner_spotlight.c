@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameWinnerSpotlight
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "mssbTypes.h"
@@ -8,16 +9,15 @@
 #include "Dolphin/GX/GXFifo.h"
 #include "main/system/sub.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
-#include "main/graphics/File_0x80052694.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "game/stadium/sta_c5.h"
 #include "main/graphics/screen_size.h"
+#include "game/animation/scene_fx.h"
 
 // One spotlight beam per player slot.
 #define SPOTLIGHT_PLAYER_COUNT 4
@@ -64,8 +64,6 @@ typedef struct {
     s32 beamHeight;
 } SpotlightSettings;
 
-// scene_fx.h cannot be included here: its headers add constants to .rodata
-extern u8 g_SceneEffects[];
 
 typedef struct {
     u8 _000[4];
@@ -81,7 +79,7 @@ typedef struct {
     u8 _47A[6];
 } SpotlightState;
 
-#define sState (*(SpotlightState*)g_SceneEffects)
+#define sState (*(SpotlightState*)&g_SceneEffects)
 
 // This unit's .data (0x27EC0-0x281F0). MWCC pools file-static data and
 // addresses each object as base+offset from a single register, so these must

@@ -8,7 +8,7 @@
 // minigame units) all reach them by symbol, so this is a data-only TU.
 #include "game/match_setup/character_constants.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/video_rate.h"
 
 u8 fielderHiddenAtBat[0x10] = {
@@ -313,7 +313,7 @@ s16 runnerAnimFrames[NUM_CHOOSABLE_CHARACTERS][3] = {
 };
 
 // Entry NUM_CHOOSABLE_CHARACTERS is not a character: roster_init.c reads it as the minimum hitbox sizes.
-s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8] = {
+FielderHitboxConstsEntry FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1] = {
     { 117, 80, 75, 185, 80, 335, 140, 100 },
     { 120, 80, 75, 185, 80, 350, 140, 100 },
     { 250, 80, 100, 250, 95, 580, 300, 250 },

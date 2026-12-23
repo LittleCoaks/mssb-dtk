@@ -4,19 +4,18 @@
 #include "game/UnknownHomes_Game.h"
 #include "menus/character_select/text_744C8.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/text/text.h"
 #include "menus/system/yd_step.h"
 #include "game/character_stats.h"
 #include "game/match_setup/match_loading.h"
 #include "main/frontend/mb_subfunc.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "main/ui/File_0x80034cec.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
@@ -24,17 +23,16 @@
 #include "main/frontend/game_set_up_step.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
+#include "menus/character_select/character_select.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 
 /* The Japanese release has the dictionary on the main menu, as option 5. */
 #define MAIN_MENU_OPTIONS US_JP(7, 8)
 /* gameSetUpStep.stepFlags row of the main menu cursor animations. */
 #define MAIN_MENU_STEP_ROW 1
 
-extern GameSetUpStep gameSetUpStep;
-extern SceneChangeState sceneTransition;
-extern menuControlStruct *menuControlVariables;
 
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
 #if VERSION <= VERSION_JP
@@ -42,8 +40,6 @@ s32 lbl_2_bss_A844_GYQJ01;
 #endif
 s32 mainMenuCursorShown;
 
-s32 getUIPartColor(MenuScene *scene, s32 handle, s32 part, s32 frame);
-s32 css_getTeamLineupIndex(s32 team, s32 index);
 
 static char debugBatOrder_text744C8[2][0x20] = { "BAT FIRST", "BAT LAST" };
 static char debugFlPc_text744C8[2][0x20] = { "FL", "PC" };

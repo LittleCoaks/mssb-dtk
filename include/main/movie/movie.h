@@ -11,7 +11,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "stl/mem.h"
-#include "main/file/File_0x800a6304.h"
+#include "main/file/aram_stack.h"
 #include "main/file/disk_read.h"
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/graphic_state.h"

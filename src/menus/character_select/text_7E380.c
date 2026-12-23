@@ -2,16 +2,16 @@
 #include "menus/character_select/text_7E380.h"
 #include "menus/character_select/text_744C8.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
+#include "menus/captain_select/captain_model_load.h"
 
-void captainSelect_setModelVisible(s32 port, s32 flag);
 
 // .text:0x000805DC size:0x250 mapped:0x806BF670
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {

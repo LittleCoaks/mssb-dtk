@@ -8,7 +8,7 @@
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/frontend/menu_numbers.h"
 

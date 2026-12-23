@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "main/mcard/mcard_message_box.h"
 
 typedef struct MenuTableTask {
     /* 0x00 */ u8 _00[0x0C];
@@ -38,7 +40,7 @@ void fn_2_54848(void);
 void fn_2_54874(void);
 void dictionary_openUI(void);
 
-// The UI record an entry controls. The file has to include File_0x80034e20.h.
+// The UI record an entry controls. The file has to include ui_records.h.
 #define ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
 
 // Puts the entry in the state its group was asked for this frame, if any.
@@ -49,5 +51,8 @@ static inline void takeRequestedState(MenuEntry *entry) {
         entry->state = state;
     }
 }
+
+extern SaveSelectWork saveSelectWork;
+extern MessageBoxOwner saveSelectMessageBox;
 
 #endif // !__MENUS_SYSTEM_MENU_TABLES_H_

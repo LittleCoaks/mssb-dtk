@@ -11,10 +11,13 @@
 #include "game/challenge/challenge_state.h"
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/system/model_state_reset.h"
+#include "menus/system/yd_step.h"
 
 // The scene task of afterMatch_drawTask.
 typedef struct {
@@ -40,12 +43,7 @@ enum {
 };
 
 static int afterMatchStep;
-extern SceneChangeState sceneTransition;
 
-void clearModelState(void);
-void changeScreenVariables(u16 screen);
-void challenge_applyCaptainMatchResult(void);
-int challenge_isBowserCampaignComplete(void);
 
 DebugMenuText debugMenuText_afterMatch = {
     { "BAT FIRST", "BAT LAST" },

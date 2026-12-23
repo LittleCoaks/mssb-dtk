@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_TEXT_78F78_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void css_updateLineupEditEnterAnim(MenuScene *scene, s32 channel);
 void css_updateClearRosterAnim(MenuScene *scene, s32 channel);

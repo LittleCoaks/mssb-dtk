@@ -282,4 +282,8 @@ typedef enum _MINIGAME_GRAND_PRIX_FINAL_STEP {
     MINIGAME_GRAND_PRIX_FINAL_STEP_END = 8,
 } MINIGAME_GRAND_PRIX_FINAL_STEP;
 
+extern f32 bOD_bB_maxMovement[4];
+extern s16 bODPowerThresholdsForVertAngles[6];
+extern s16 bOD_hitVertAngleRanges[7][2];
+
 #endif // !__GAME_MINIGAME_MINIGAME_FRAMEWORK_H_

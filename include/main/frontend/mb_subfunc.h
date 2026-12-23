@@ -50,4 +50,11 @@ s32 isHealthWarningShown(void);
 void setHealthWarningShown(s32 shown);
 #endif
 
+extern u8 lbl_803CBD24[8];
+extern u8 aiDifficultyOptions[3];
+extern u8 mainCharArray[NUM_BASE_CHARACTERS + 1];
+extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
+extern u8 captainIDMappings[NUM_CAPTAINS];
+extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
+
 #endif // !__FRONTEND_MB_SUBFUNC_H_

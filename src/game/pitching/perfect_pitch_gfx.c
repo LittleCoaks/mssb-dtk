@@ -13,14 +13,13 @@
 #include "stl/math.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bda94.h"
+#include "main/model/actor_object.h"
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 #include "game/animation/scene_fx.h"
 #include "main/model/character_model.h"
-#include "main/model/actor_object.h"
+#include "main/graphics/graphic.h"
 
 // Per-camera-slot drawing entry; _04 is the draw callback that receives the entry.
 typedef struct _PerfectPitchEntry {
@@ -65,7 +64,6 @@ static PerfectPitchEntryTable perfectPitchTrailEntries = {
     { 3, 0 },
 };
 
-extern void addDrawCallback(s32 slot, void* node);
 
 // .text:0x000CB344 size:0x68
 void pitcherCharge_start(int actorIndex, int starType) {
@@ -175,7 +173,7 @@ void perfectPitchTrail_update(void) {
     CharacterModel* actor = hugeAnimStruct.objects[node->actorIndex];
 
     if (node->stop == FALSE && actor != NULL) {
-        addDrawCallback(0, &perfectPitchTrailEntries.entries[node->slot][drawBufferIndex]);
+        addDrawCallback(0, (void*)&perfectPitchTrailEntries.entries[node->slot][drawBufferIndex]);
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].frame = node->frame;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.x = node->pos.x;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
@@ -224,8 +222,8 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
         (*state)->time = 0.0f;
         (*state)->keyIndex = 0;
         (*state)->speed = trail->frame;
-        advanceMorphTrack((u8*)*state);
-        applyMorphTrack((StadiumModel*)model, *handle, (u8*)*state, -1);
+        advanceMorphTrack(*state);
+        applyMorphTrack(model, *handle, *state, -1);
         state--;
         handle--;
     } while (i-- != 0);

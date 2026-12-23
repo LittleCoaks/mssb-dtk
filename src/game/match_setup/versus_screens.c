@@ -12,7 +12,7 @@
 #include "game/match_setup/match_flow.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/hud/runner_items.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/graphics/screen_size.h"
 #include "game/challenge/star_missions.h"
 #include "menus/challenge/challenge_tables.h"
@@ -25,7 +25,7 @@
 #include "game/camera/camera_script.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
 #include "game/ball/ball_physics.h"
 #include "game/pitching/pitcher.h"
@@ -42,6 +42,8 @@
 #include "stl/string.h"
 #include "stl/stdlib.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/character_constants.h"
+#include "main/model/model.h"
 
 
 // Steps inside gameStatusStep for GAME_STATUS_BATTER_CELEBRATION (postReplayBatterCelebration).
@@ -108,10 +110,6 @@ typedef enum _CROSSFADE_STATE {
     CROSSFADE_STATE_FADE = 1,
 } CROSSFADE_STATE;
 
-// Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
-// and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
-#define CHARACTER_TABLE_LENGTH (NUM_CHOOSABLE_CHARACTERS + 1)
-
 // Frames of the championship scene's fades, in and out, and of its music fade.
 #define CHAMPIONSHIP_FADE_FRAMES 0x5A
 // Frames of the fade out that ends a cutscene (the scene fades for 6 frames). It starts 7 frames before the end, and a skip jumps to 8 before the end.
@@ -119,10 +117,6 @@ typedef enum _CROSSFADE_STATE {
 // A cutscene can be skipped once the game status has run this many frames.
 #define CUTSCENE_SKIP_DELAY_FRAMES FRAMES(60)
 
-extern void setCharacterCastsShadow(int index, int enable);
-
-extern u8 sceneTransition[0x1C];
-extern s16 celebrationVoiceFrames[][4];
 
 AnimSetupEntry animSetupScriptEntries[18] = {
     { {0.0f, 0.0f, 15.0f}, 0.0f, 2, 0, 0, 0, 1, 0, 0, 0, {0, 0} },
@@ -609,7 +603,7 @@ void postReplayBatterCelebration(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_LAP) {
-        int voiceFrame = FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]);
+        int voiceFrame = FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 2]);
 
 #if VERSION >= VERSION_EU
         // Scaled to the video rate a second time.
@@ -678,7 +672,7 @@ void homeRunEnd(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_END) {
-        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0])) {
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 0])) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -937,7 +931,7 @@ void championshipScreen(void) {
         }
         break;
     case CHAMPIONSHIP_STEP_WAIT_FOR_TRANSITION:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             vsScreen_finish();
             camScript_stop();
             camScript_releaseFov();
@@ -954,7 +948,7 @@ void championshipScreen(void) {
         int team = scoutState.humanTeam;
         int charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
 
-        if (g_pCutsceneState->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow][3])) {
+        if (g_pCutsceneState->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow * 4 + 3])) {
             playCharacterSound(charID, 7);
         }
     }
@@ -1066,7 +1060,7 @@ BOOL isActorAnimFinished(int index) {
 }
 
 // .text:0x0002273C size:0xE0 mapped:0x806617D0
-BOOL isCaptainFielderAnimFinished(void) {
+BOOL isCaptainFielderAnimFinished(int unused) {
     s32 i;
 
     for (i = 0; i < 9; i++) {

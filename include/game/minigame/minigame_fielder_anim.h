@@ -15,4 +15,6 @@ void updateMinigameFielderAnimations(void);
 void toyFieldInitCoinModels(void);
 void graphicsFunction_minigames(void);
 
+extern f32 charSelectFielderPositions[4][3];
+
 #endif // !__GAME_MINIGAME_MINIGAME_FIELDER_ANIM_H_

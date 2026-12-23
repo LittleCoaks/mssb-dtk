@@ -6,7 +6,7 @@
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -15,13 +15,15 @@
 #include "Dolphin/mtx.h"
 #include "game/camera/camera.h"
 #include "game/ball/foul_detection.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80062a94.h"
-#include "main/sound/File_0x800a8cbc.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/jukebox.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
+#include "game/match_setup/match_main.h"
+#include "main/team_management/character_tables.h"
 
 extern void processStreamCommandQueue(void);
 
@@ -51,31 +53,6 @@ typedef struct SoundEmitterState {
 struct SoundCrowdEffects sound_crowd_EffectsStruct;
 SoundEmitterState sndEmitter;
 
-unsigned long sndRemoveListener(SND_LISTENER* li);
-unsigned long sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir,
-                                 SND_FVECTOR* heading, SND_FVECTOR* up, u8 vol, SND_ROOM* room);
-unsigned long sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir,
-                              SND_FVECTOR* heading, SND_FVECTOR* up, f32 front_sur, f32 back_sur,
-                              f32 soundSpeed, unsigned long flags, unsigned char vol,
-                              SND_ROOM* room);
-bool32 sndCheckEmitter(SND_EMITTER* em);
-unsigned long sndRemoveEmitter(SND_EMITTER* em);
-bool32 sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol,
-                         SND_ROOM* room);
-bool32 sndSeqGetValid(s32 unk);
-
-extern u8 streamVolumes[];
-extern u8 jukeboxWork[][0x50];
-extern u8* jukeboxGetCurrent(void);
-extern u32 jukeboxGetState(void);
-extern u32 jukeboxGetMode(void);
-extern void jukeboxSetMode(u32 mode);
-extern void jukeboxClearQueue(u32 mode);
-extern BOOL jukeboxTryCmd(u32 mode);
-extern void jukeboxRemoveTrack(void);
-extern u16 jukeboxGetVolume(void);
-extern void jukeboxSetVolume(u8 arg1, u8 arg2);
-
 
 // Per-sound volume/reverb mix table, indexed by soundNumber - SOUND_EFFECT_MIX_FIRST_ID.
 typedef struct SoundEffectMix {
@@ -83,8 +60,6 @@ typedef struct SoundEffectMix {
     u8 reverb;
 } SoundEffectMix;
 
-extern CutsceneState cutsceneStateStorage;
-bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
 #define SOUND_EFFECT_MIX_COUNT 102
 
@@ -222,8 +197,6 @@ u16 stadiumHazardSoundIDBases[16] = {
     585, 593, 600, 15, 23, 15, 63, 0,
 };
 
-// Minigame sound ids, then a 0 that ends the list.
-#define MINIGAME_SOUND_ID_COUNT 57
 u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1] = {
     726, 727, 728, 729, 737, 738, 739, 740,
     741, 742, 733, 734, 735, 736, 730, 731,
@@ -417,9 +390,6 @@ SND_FVECTOR listenerUpVector = {0.0f, -1.0f, 0.0f};
 
 SND_FVECTOR emitterDefaultVelocity = {0.0f, 0.0f, 0.0f};
 
-unsigned long sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
-                            f32 comp, unsigned long flags, unsigned short fxid, unsigned char maxVol,
-                            unsigned char minVol, SND_ROOM* room);
 
 static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int screenX;
@@ -510,8 +480,7 @@ void sound_stopAllForExit(void) {
     u32* slot;
 
     jukeboxCmd(3);
-    jukeboxGetCurrent();
-    jukeboxRemoveTrack();
+    jukeboxRemoveTrack(jukeboxGetCurrent());
     FADE_OUT_MUSIC(0);
 
     slot = (u32*)&sound_crowd_EffectsStruct;
@@ -2089,7 +2058,7 @@ void processStreamCommandQueue(void) {
     switch ((s8)bytes[cmdIdx = tail * 3 + 0x17]) {
     case STREAM_COMMAND_SET_VOLUME_AND_START:
         jukeboxSetVolume(vol, vol);
-        if (jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
+        if (&jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
             bytes[cmdIdx] = STREAM_COMMAND_PLAY;
         } else {
             jukeboxClearQueue(0);
@@ -2098,7 +2067,7 @@ void processStreamCommandQueue(void) {
         return;
     case STREAM_COMMAND_LOAD:
         jukeboxSetMode(2);
-        jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], (JukeboxTrack*)jukeboxWork[(s8)streamId], 0, 0, 1);
+        jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], &jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
     case STREAM_COMMAND_PLAY:

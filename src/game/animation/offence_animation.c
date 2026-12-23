@@ -11,12 +11,11 @@
 #include "game/animation/animation_init.h"
 #include "game/ball/ball_visuals.h"
 #include "game/camera/cutscene_state.h"
+#include "game/match_setup/character_constants.h"
+#include "main/effects/hand_foot_effects.h"
 
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 runnerHiddenAtBat[8];
-extern BOOL takePeteyHitByPitch(BOOL flag);
-extern BOOL takeDryBonesHitByPitch(BOOL flag);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {

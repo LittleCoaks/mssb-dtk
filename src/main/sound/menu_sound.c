@@ -1,10 +1,8 @@
-#include "main/sound/File_0x800628d4.h"
+#include "main/sound/menu_sound.h"
 #include "main/frontend/mb_subfunc.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80062a94.h"
-#include "main/sound/File_0x80021308.h"
-#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/menu_music.h"
 
 // 0x80062764-0x80062948: one translation unit by its .data (docs/splits.md,
 // 2026-11-21): menu sound helpers (draw-item registration, audio group pushes, per-id

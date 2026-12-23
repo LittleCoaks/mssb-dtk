@@ -3,7 +3,6 @@
 #include "main/ui/ui_draw.h"
 #include "Dolphin/mtx.h"
 
-void getSinCos(f32 angle, f32* sinCos);
 
 /* Blends two record values, with inv and t from the enclosing function. */
 #define BLEND(a, b) ((f32)(a) * inv + (f32)(b) * t)

@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceModelLoad
 #include "game/practice/practice_model_load.h"
 #include "header_rep_data.h"
@@ -6,7 +7,7 @@
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/actor_util.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "Dolphin/stl.h"
 #include "game/match_setup/match_loading.h"
 #include "HugeAnimStruct.h"
@@ -14,6 +15,8 @@
 #include "main/graphics/texture_header.h"
 #include "main/movie/movie.h"
 #include "C3/geoPalette/geoPalette.h"
+#include "game/hud/match_hud_state.h"
+#include "game/minigame/minigame_models.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
 // (loadPracticeFiles, installed by match_main only for GAME_TYPE_PRACTICE) polls
@@ -29,9 +32,8 @@ typedef struct {
     /*0x60*/ u8 _60[0xD8 - 0x60];
     /*0xD8*/ u8 loadStep;
 } PracticeModelEffect;
+#define PRACTICE_HUD (*(PracticeModelEffect*)g_MatchHudState)
 
-extern PracticeModelEffect g_MatchHudState;
-extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_TEXT_PRACTICE },
@@ -47,19 +49,19 @@ typedef enum _PRACTICE_MODEL_LOAD_STEP {
 
 // .text:0x001665E4 size:0xCC
 int practiceModel_loadStep(void) {
-    switch (g_MatchHudState.loadStep) {
+    switch (PRACTICE_HUD.loadStep) {
     case PRACTICE_MODEL_LOAD_STEP_START_TRANSFER:
         hugeAnimStruct.archive = ARAMTransfer(&practiceModelFiles[1], 0, 0, 0);
-        g_MatchHudState.loadStep++;
+        PRACTICE_HUD.loadStep++;
         break;
     case PRACTICE_MODEL_LOAD_STEP_WAIT_TRANSFER:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
-            g_MatchHudState.loadStep++;
+            PRACTICE_HUD.loadStep++;
         }
         break;
     case PRACTICE_MODEL_LOAD_STEP_SETUP:
         practiceModel_setup();
-        g_MatchHudState.loadStep++;
+        PRACTICE_HUD.loadStep++;
         break;
     default:
         return TRUE;
@@ -69,7 +71,7 @@ int practiceModel_loadStep(void) {
 
 // .text:0x00166448 size:0x19C mapped:0x807A54DC
 void practiceModel_setup(void) {
-    PracticeModelEffect* effect = &g_MatchHudState;
+    PracticeModelEffect* effect = &PRACTICE_HUD;
     u32* offsets;
     u32* packed = hugeAnimStruct.archive;
     void* layout;
@@ -111,6 +113,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    g_MatchHudState.effect.ctl.speed = ANIMATION_STEP;
-    bindMorphTracksToActor(g_MatchHudState.morphFile, hugeAnimStruct.actorTables[2]->entries);
+    PRACTICE_HUD.effect.ctl.speed = ANIMATION_STEP;
+    bindMorphTracksToActor(PRACTICE_HUD.morphFile, hugeAnimStruct.actorTables[2]->entries);
 }

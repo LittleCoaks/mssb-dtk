@@ -5,22 +5,19 @@
 #include "menus/character_select/text_7BFF8.h"
 #include "menus/character_select/text_744C8.h"
 #include "menus/character_select/text_78F78.h"
-#include "menus/character_select/text_76874.h"
+#include "menus/character_select/lineup_and_z_menu.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
 #include "main/text/text.h"
 #include "main/frontend/cursor_lock.h"
-#include "main/ui/File_0x800363d8.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-extern UIRecordDescriptor cssTeamPanelLayout[];
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
 #define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])

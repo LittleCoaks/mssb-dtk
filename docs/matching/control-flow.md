@@ -90,7 +90,7 @@ An empty `case N: break;` changes the compare tree. Empty labels for skipped val
 An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took difficultyUnlockPopup_updateWindow from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
 In `decideScoutFlagMission`, the compare against 6 marks the end of a range. Group cases 1 through 5 under one `break`. Let 6 and 7 take the default. This emits `cmpwi r0,6`, `bge`, then `b`. Both branches reach the same return. Grouping 6 and 7 instead removes the compare. Case 6 alone emits `beq`.
-seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records/records_screen (former text_5E84C and text_636A4), menus/challenge/challenge_window_ui, menus/challenge/text_33E70, and 4 more
+seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records/records_screen (former text_5E84C and text_636A4), menus/challenge/challenge_window_ui, menus/challenge/challenge_popups, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
@@ -106,7 +106,7 @@ seen: game/game/minigame/bobomb_derby
 ### MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 On consecutive values MWCC merges an equality chain or a range into one compare. `== 5 || == 6` on an s16 local was folded into a range the target does not use; reading the field directly in each compare matched (97.06 to 100). `if (x != a && x != b && x != c) { else-arm } else { shared-arm }` reproduced the target's beq chain.
 The `||` form folded values 2..5 and 9..10 into `subi; cmplwi; ble`. Wrapping the same conjunction in `!( )` with the arms swapped gave the unfolded compares and the target's block order (100%). An always-true `else if (!(a == b))` was folded away by every logical form; only `(a == b) ^ 1` kept the target's instructions.
-seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/challenge/text_92394, and 2 more
+seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/challenge/challenge_map_object_states, and 2 more
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
@@ -207,11 +207,11 @@ seen: game/game/minigame/wall_ball, game/batting/batter_ai
 
 ### Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 The record-form extend tests the old value, so the source is `if (t-- != 0)` (or `== 0`), not `--t`. A `--t` draft scored 99.25 with only the registers off, and it also ran one frame early; the post-decrement gave 100. Check the tested register before calling it a register swap.
-seen: menus/menus/challenge/rep_0840
+seen: menus/menus/challenge/challenge_map_warp
 
 ### Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, and L starts with `beq end` on the same cr0, then re-tests `a` before the else body. The source is `if (x == K) A; else if (x != K && a != K) B;`, a redundant but harmless re-test. A plain else scored 98.33, the re-test 99.48. A `cmpwi` on the `lbz` byte needed `(int)` on both compares of x (99.71); casting only one broke the flag reuse (99.09 to 99.32).
-seen: main/main/frontend/File_0x80049878
+seen: main/main/frontend/game_settings_init
 
 ### Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
 objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, records_updateRankingCoin sat at 99.81 on its table relocation and reached 100 once records_updateRankingGrade above it got its switch.

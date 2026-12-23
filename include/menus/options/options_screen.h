@@ -2,7 +2,7 @@
 #define __MENUS_OPTIONS_OPTIONS_SCREEN_H_
 
 #include "mssbTypes.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 
 // The process codes the options screen gives updateCharacterSelectProcessCode; options_updateUITask
 // plays the animation for each.

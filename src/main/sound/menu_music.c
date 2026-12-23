@@ -1,5 +1,5 @@
 #include "main/sound/menu_music.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"

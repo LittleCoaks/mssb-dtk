@@ -11,12 +11,12 @@
 #include "game/minigame/minigame_models.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/graphics/shadow_map.h"
-#include "main/graphics/File_0x8003a538.h"
+#include "main/graphics/shadow_blob.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/rand.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
-#include "main/model/File_0x8001d0d0.h"
+#include "main/model/model.h"
 #include "main/system/video_rate.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/minigame_winner_spotlight.h"
@@ -29,6 +29,8 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/star_dash.h"
 #include "game/animation/anim_object.h"
+#include "game/replay/replay_state.h"
+#include "main/effects/hand_foot_effects.h"
 
 // One 0x28-byte record of the model table at hugeAnimStruct+0x2D94.
 typedef struct MinigameModelRec {
@@ -44,7 +46,6 @@ typedef struct MinigameModelRec {
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_MODELS ((MinigameModelRec*)hugeAnimStruct.actorEntries)
 
-extern AnimSlot g_FielderAnimSlots[9];
 
 // .data:0x18D98, size 0x38.
 f32 toyFieldCoinModelConsts[14] = {
@@ -54,9 +55,7 @@ f32 toyFieldCoinModelConsts[14] = {
 // .data:0x18DD0, size 0x4.
 f32 toyFieldCoinSpinStep = 0.2f;
 
-// .data:0x18DD4, size 0x30 -- per-fielder {x, y, z} table (transition_init.c
-// declares `extern f32 charSelectFielderPositions[3];` for its own 1-element use; this
-// file strides it per-fielder, 4 * 3 floats = 0x30).
+// .data:0x18DD4, size 0x30 -- {x, y, z} per fielder.
 f32 charSelectFielderPositions[4][3] = {
     { -225.0f, -30.0f, 0.0f },
     { -75.0f, -30.0f, 0.0f },
@@ -76,13 +75,6 @@ f32 resultsFielderOffsets[4][4][3] = {
 f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
-
-// Engine-wide .dol function, not declared anywhere else in the repo yet
-// (same situation as barrel_batter.c's spawnColoredDust). Returns the same/a
-// different anim-object pointer depending on the BOOL argument.
-extern AnimObject *selectToyFieldActor(AnimObject *obj, BOOL flag);
-// Engine-wide .dol function, likewise undeclared elsewhere.
-extern BOOL takeDryBonesHitByPitch(BOOL flag);
 
 // .text:0x000E19E8 size:0x278
 void graphicsFunction_minigames(void) {
@@ -213,14 +205,14 @@ void updateMinigameFielderAnimations(void) {
                 case GAME_STATUS_AT_BAT:
                 case GAME_STATUS_LIVE_BALL:
                 case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
-                    obj = selectToyFieldActor(obj, TRUE);
+                    obj = (struct AnimObject*)selectToyFieldActor((CharacterModel*)obj, TRUE);
                     break;
                 case GAME_STATUS_PAUSED:
                 case GAME_STATUS_0xC:
                 case GAME_STATUS_HOW_TO_PLAY_SCREEN:
                     break;
                 default:
-                    obj = selectToyFieldActor(obj, FALSE);
+                    obj = (struct AnimObject*)selectToyFieldActor((CharacterModel*)obj, FALSE);
                     break;
                 }
             }
@@ -269,7 +261,7 @@ void updateMinigameFielderAnimations(void) {
             if (runnerObj == NULL) {
                 continue;
             }
-            runnerObj = selectToyFieldActor(runnerObj, FALSE);
+            runnerObj = (struct AnimObject*)selectToyFieldActor((CharacterModel*)runnerObj, FALSE);
 
             if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
                 u8 field33 = g_d_GameSettings._33;

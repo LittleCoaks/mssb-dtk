@@ -38,17 +38,14 @@
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/frontend/File_0x8004e5b4.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/character_select.h"
+#include "main/ui/spani_default.h"
 #include "main/effects/particle_effects.h"
-#include "main/graphics/File_0x8003a538.h"
-#include "main/graphics/File_0x80052f98.h"
-#include "main/frontend/File_0x800506e8.h"
-#include "main/sound/File_0x80062a50.h"
-#include "main/sound/File_0x80062a94.h"
-#include "main/sound/File_0x800628d4.h"
+#include "main/graphics/shadow_blob.h"
+#include "main/graphics/camera_projection.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/menu_sound.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "game/camera/camera_script.h"
@@ -58,9 +55,6 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"
-#include "main/frontend/File_0x80050138.h"
-#include "main/frontend/File_0x80050760.h"
-#include "main/frontend/File_0x80050fe8.h"
 #include "game/match_setup/loading_state.h"
 #include "game/sound/sound_bank_loading.h"
 #include "game/minigame/toy_field.h"
@@ -68,6 +62,12 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "menus/system/menu_sounds.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/hud/hud_scoreboard.h"
+#include "main/frontend/stat_rating.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
+#include "main/team_management/character_tables.h"
 
 // minigameParticipantCounts has this many entries per game: 4 solo difficulty rows, then the multiplayer row.
 #define MINIGAME_PARTICIPANT_ROWS 5
@@ -103,41 +103,6 @@ MiniGameStruct g_Minigame;
 
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
 
-extern int charGrid_separateCursors(int, int);
-extern int getCursorCharacter(int);
-extern struct {
-    u8 _00[3];
-    u8 state;
-} messageBox;
-extern void messageBox_forceClosed(void);
-extern void messageBox_close(void);
-extern void messageBox_open(int, int, int, int, int);
-extern void messageBox_init(void);
-extern s16 challenge_baseCoinsAwarded[];
-extern u8 sceneTransition[0x1C];
-extern SuperstarStatBonus superstarStatBonus;
-extern u8 captainCharIDs[];
-extern u8 challenge_minigames_opponentCharIDs[];
-extern void markCharacterUnavailable(int);
-extern void releaseObjectParts(int);
-extern int loadPoolCharacter(int charID, int arg1);
-extern u8 menuFxVolumes[0x10];
-extern u8 challengeTransitionPortraitIDs[];
-extern int loadAllMinigameAnimBanks(void);
-extern s8 minigameHelpPageIDs[8][3][5];
-extern void freeUIContainer(int arg0);
-extern void freeAnimBankMemory(void);
-extern int loadStadiumUIFile(void);
-extern void allocMinigameAnimBanks(void);
-extern void freeMinigameAnimBanks(void);
-
-extern void setLightsForStadium(int);
-extern void releaseAnimObject(int);
-extern void allocToyFieldAnimBanks(void);
-
-extern s16 minigameScoreCaps[];
-extern void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
-extern int calcGrandPrixTotal(MiniGrandPrixScoreInput* input);
 
 E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT, MINI_GAME_ID_PIRANHA_PANIC,
@@ -226,7 +191,7 @@ s16 bOD_challenge_nPitches_Points[4][2] = {
     { 10, 0 },
 };
 s16 bODPowerThresholdsForVertAngles[6] = { 250, 260, 270, 280, 300, 0 };
-s16 bOD_hitVertAngleRanges[14] = {
+s16 bOD_hitVertAngleRanges[7][2] = {
     0, 150, 270, 290, 280, 300, 290, 320,
     310, 340, 330, 360, 350, 380,
 };
@@ -1286,7 +1251,7 @@ void minigameSelectSwitcher(void) {
         if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             stopMenuMusic();
             g_Minigame.menuMusicStartedInd = FALSE;
             g_GameLogic.gameStatusStep++;
@@ -1455,7 +1420,7 @@ void toyFieldCharSelectSwitcher(void) {
                 if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
                     changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 }
-                if (sceneTransition[0x13] != 0) {
+                if (sceneTransition.covered != 0) {
                     g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU;
                 }
             } else if (g_GameLogic.framesInGameStatus_copy >= 15) {
@@ -1484,7 +1449,7 @@ void toyFieldCharSelectSwitcher(void) {
                 }
             }
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_START;
         }
         break;
@@ -2364,7 +2329,7 @@ void minigameReadySwitcher(void) {
             g_Minigame.toyField_inningOptions[0] = 0;
         }
         g_d_GameSettings._3A = g_Minigame.soloMinigameDifficulty;
-        sceneTransition[0x15] = 0;
+        sceneTransition._15 = 0;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         if (g_Minigame.humanPlayerCount != 1 || g_Minigame.grandPrixInd != 0) {
             g_Minigame.multiPlayerInd = TRUE;
@@ -2440,7 +2405,7 @@ void minigameReadySwitcher(void) {
         }
         break;
     case MINIGAME_READY_STEP_START_GAME:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_Scores.inningLimit = g_Minigame.toyField_inningOptions[0] * 2 + 1;
                 g_Scores.maxNumberOfExtraInnings = g_Minigame.toyField_inningOptions[0] * 2 + 1;
@@ -2452,7 +2417,7 @@ void minigameReadySwitcher(void) {
         }
         break;
     case MINIGAME_READY_STEP_BACK_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_BACK_TO_CHAR_SELECT;
         }
         break;
@@ -2495,7 +2460,7 @@ void minigameHelpMenuUpdate(void) {
     if (g_GameLogic.framesInGameStatus_copy == 1) {
         minigameOptionSetup(0);
     }
-    if (sceneTransition[0x12] == 0) {
+    if (sceneTransition.done == 0) {
         return;
     }
     if (g_Minigame.helpPageDelay != 0) {
@@ -2649,7 +2614,7 @@ void minigameStartSwitcher(void) {
         g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_WAIT;
         break;
     case MINIGAME_START_STEP_INTRO_WAIT:
-        if (sceneTransition[0x12] == 0) {
+        if (sceneTransition.done == 0) {
             return;
         }
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][2] ||
@@ -2661,7 +2626,7 @@ void minigameStartSwitcher(void) {
         }
         break;
     case MINIGAME_START_STEP_INTRO_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = MINIGAME_START_STEP_GAME_START;
@@ -2952,7 +2917,7 @@ void minigameEndSwitcher(void) {
         break;
     case MINIGAME_END_STEP_CHALLENGE_PORTRAIT:
         changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = MINIGAME_END_STEP_CHALLENGE_EXIT;
         }
         break;
@@ -3235,7 +3200,7 @@ void postMinigame(void) {
         break;
     case MINIGAME_PAUSE_STATE_EXIT_FADE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = MINIGAME_PAUSE_STATE_EXIT;
         }
         break;
@@ -3326,7 +3291,7 @@ void postMinigame(void) {
         if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             minigameWinnerSpotlight_stop();
@@ -3471,7 +3436,7 @@ void minigamePause(void) {
         break;
     case MINIGAME_PAUSE_STATE_EXIT_FADE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = MINIGAME_PAUSE_STATE_EXIT;
         }
         break;
@@ -3504,7 +3469,7 @@ void minigamePause(void) {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Minigame.pauseInd = FALSE;
@@ -3522,7 +3487,7 @@ void minigamePause(void) {
         break;
     case MINIGAME_PAUSE_STATE_RETRY_FADE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = MINIGAME_PAUSE_STATE_RETRY;
         }
         break;
@@ -3891,7 +3856,7 @@ void minigames_0x28(void) {
         break;
     case MINIGAME_GRAND_PRIX_INTRO_STEP_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep++;
         }
         break;
@@ -3902,7 +3867,7 @@ void minigames_0x28(void) {
         break;
     case MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_TO_CHAR_SELECT;
         }
         break;
@@ -3935,7 +3900,7 @@ void minigameGrandPrixNextRound(void) {
         }
         break;
     case MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_AFTER_FADE;
         }
         break;

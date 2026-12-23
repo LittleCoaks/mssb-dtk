@@ -40,4 +40,6 @@ extern inMemBallsStrikesOuts g_BallsStrikesOuts;
 extern g_Stats_s g_Stats;
 extern GameScoresControlsStruct g_Scores;
 
+extern SimulationControl g_SimulationControl;
+
 #endif // !__GAME_REPLAY_REPLAY_INPUTS_H_

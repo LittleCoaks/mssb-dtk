@@ -3,40 +3,37 @@
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/menu_utils.h"
+#include "menus/character_select/menu_cursors.h"
 
 #include "menus/system/yd_step.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
 #include "Dolphin/pad.h"
-#include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/graphics/graphic.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/main.h"
+#include "main/system/progressive_mode.h"
+#include "main/team_management/team_management.h"
+#include "menus/character_select/team_panels.h"
+#include "menus/character_select/text_744C8.h"
+#include "static/menu_control.h"
+#include "musyx/musyx.h"
 
-extern MenuCursors menuCursors;
 
-extern menuControlStruct *menuControlVariables;
-extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_803CBCD8[8];
-extern UIRecordDescriptor menuBackgroundLayout[];
-extern u8 menuFxVolumes[];
-extern u8 lbl_803CBBC4[];
-
-void initMenuHeaderScene(void);
 #if VERSION <= VERSION_JP
-void setNtsc480iMode(void);
-void setProgressiveModeFlag(s32 value);
 #endif
-void css_initTeamPanelsTask(void);
-void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 stadiumPreviewWrapped;

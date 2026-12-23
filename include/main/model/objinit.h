@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 
 u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* bones, u8* cursor);
 
@@ -15,5 +15,7 @@ void initHandItemActorEntry(ActorObjectTable* table, u16 index, u16 slot, ActorL
 
 void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim,
                                     int arg5);
+
+void* initHandItemActorBuffers(void);
 
 #endif // !__MODEL_OBJINIT_H_

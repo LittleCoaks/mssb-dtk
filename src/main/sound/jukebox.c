@@ -1,9 +1,9 @@
-#include "main/sound/File_0x800a8cbc.h"
+#include "main/sound/jukebox.h"
 #include "main/file/convert_path.h"
 #include "main/file/dvd_cancel.h"
 #include "Dolphin/OS/OSInterrupt.h"
 #include "Dolphin/ai.h"
-#include "main/sound/jukebox.h"
+#include "Dolphin/dvd.h"
 
 // 0x800A8518-0x800A94C4: the jukebox / DVD-stream TU, one unit by its .sbss
 // (docs/splits.md, 2026-11-21): the former File_0x800a8cbc.c (jukeboxQueueTrack) plus
@@ -46,10 +46,6 @@ extern DVDCommandBlock jukeboxErrorStatusBlock;
 extern DVDCommandBlock jukeboxStopAtEndPausedBlock;
 extern DVDCommandBlock jukeboxStopAtEndBlock;
 
-BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, void (*callback)(s32, DVDFileInfo*));
-BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDGetStreamErrorStatusAsync(DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDGetStreamPlayAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
 
 void jukeboxSetTransport(u32 cmd);
 void jukeboxPrevCallback(s32 result, DVDCommandBlock* block);

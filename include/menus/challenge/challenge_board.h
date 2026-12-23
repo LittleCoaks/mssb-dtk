@@ -9,8 +9,8 @@
 #define COIN_LINE_HIDDEN 10000
 
 void challengeDebugMenu_task(void);
-void fn_2_1FF0C(void);
-void fn_2_1FF10(void);
+void fn_2_1FF0C(s32 row);
+void fn_2_1FF10(s32 row);
 void debugMenu_moveSubCursor(s32 arg0);
 void debugMenu_moveCursor(s32 arg0);
 int challengeMap_getHeldDirection(void);
@@ -158,5 +158,10 @@ void yesNoPrompt_updateAnswers(TextScene *scene, MenuEntry *entry);
 void yesNoPrompt_updateWindow(TextScene *scene, MenuEntry *entry);
 void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry);
 void coinResult_updateDigit(TextScene *scene, MenuEntry *entry);
+
+extern s16 messageBubbleOpenFrames[6];
+extern s16 messageBubbleCloseFrames[16];
+extern s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT];
+extern s16 challengeEndingOverlayCloseFrames[4][6];
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_BOARD_H_

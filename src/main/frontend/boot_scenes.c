@@ -7,7 +7,7 @@
 #include "main/ui/spani_default.h"
 #include "main/graphics/screen_size.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "musyx/musyx.h"
 #include "main/text/text.h"
 #include "main/system/sub.h"
@@ -24,10 +24,9 @@
 #include "main/system/system_state.h"
 #include "main/file/hand_item_queue.h"
 #include "main/graphics/texture_header.h"
-#include "main/system/File_0x80009180.h"
+#include "main/system/main.h"
 #include "main/system/memory_stack.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80021308.h"
+#include "main/sound/sound_setup.h"
 #include "main/file/dvdsys.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/frontend/end_demo.h"
@@ -107,8 +106,6 @@ void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
-extern SceneChangeState sceneTransition;
-void registerUIContainer(void* buffer, void* textures, s32 id);
 void bootScenes_updateLogos(void);
 void bootScenes_updateHealthWarning(void);
 void setBootVideoMode(BOOL progressive);
@@ -905,7 +902,7 @@ void bootScenes_load(void) {
             file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
-            registerUIContainer(scene->titleTextures->layout, scene->titleTextures->textures, 0x16);
+            registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
             scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, (s32)scene->bootTextures, 0, 0);
             scene->step++;

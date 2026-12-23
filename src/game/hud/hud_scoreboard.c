@@ -9,18 +9,17 @@
 #include "musyx/musyx.h"
 #include "game/camera/camera.h"
 #include "game/hud/match_hud_state.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x8003649c.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "game/minigame/toy_field_hud.h"
 #include "game/stadium/stadium_framework.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hudScoreboard
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
+#include "main/frontend/menu_numbers.h"
+#include "main/sound/sound_setup.h"
 
-extern MenuNumber menuNumber;
 
 // The scene node's view of its record span in graphicsRelatedArray plus the
 // small per-node state words the scoreboard functions keep at +0x18..+0x20.
@@ -50,13 +49,6 @@ typedef enum _SCOUT_PROGRESS_REASON {
     SCOUT_PROGRESS_REASON_STAR_CHANCE_VS,
     SCOUT_PROGRESS_REASON_MISSION_SUCCESS
 } SCOUT_PROGRESS_REASON;
-
-typedef struct HudEventTiming {
-    /*0x0*/ s16 elementIndex;
-    /*0x2*/ s16 frameThreshold;
-    /*0x4*/ s16 holdFrames;
-    /*0x6*/ s16 yOffset;
-} HudEventTiming; // size 0x8
 
 // The phase of an event banner, in HudScene.phase.
 typedef enum _EVENT_BANNER_PHASE {
@@ -357,10 +349,7 @@ u8 minigameHudExtraOpponentAnchors[][8] = {
     },
 };
 
-struct {
-    UIRecordDescriptor records[7];
-    u8 tail[8];
-} minigameHudDifficultyRecords = {
+MinigameDifficultyRecords minigameHudDifficultyRecords = {
     {
         { 0x0, 0x6C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
         { 0x0, 0x6A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
@@ -1588,7 +1577,6 @@ u8 teamLogoElements[][2] = {
     },
 };
 
-extern u8 audioFileDescriptors[0x39C];
 
 // The diamond minimap node: four per-base slots (base index + 10 * phase) on
 // top of the usual frame counters.
@@ -1692,7 +1680,7 @@ void inGameEventBanner_init(void) {
         playSoundEffect(SFX_HUD_INFIELD_FLY);
         break;
     case HUD_BANNER_TOY_FIELD_NEXT_TURN:
-        if (audioFileDescriptors[0x398] == 1) {
+        if (audioFileDescriptors.enableMusic == 1) {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;

@@ -27,11 +27,8 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 
-extern s16 bODPowerThresholdsForVertAngles[5];
-extern s16 bOD_hitVertAngleRanges[6][2];
 
 /* MWCC emits .bss statics in reverse declaration order: 0x30, 0x34, 0x38. */
 static u8 lbl_3_bss_38[8]; /* never referenced */

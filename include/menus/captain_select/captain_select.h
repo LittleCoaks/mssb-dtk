@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "static/UnknownHomes_Static.h"   // controllerInputStruct, Static_Stats_Tables
+#include "menus/captain_select/captain_state.h"
 
 void captainSelect_debugMoveCamera(controllerInputStruct *input);
 void checkForNewPlayer(void);
@@ -27,5 +28,7 @@ void captainSelect_updateCamera(void);
 void captainSelect_transformLights(void);
 void captainSelect_loadLights(void);
 void captainSelect_setupCameraProjection(void);
+
+extern CaptainSelectCamera captainSelectCamera;
 
 #endif // !__MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_H_

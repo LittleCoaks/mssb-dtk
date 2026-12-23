@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_scene.h"
+#include "game/match_setup/match_loading.h"
 #include "game/challenge/scout_state.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/practice/guided_practice.h"
@@ -9,9 +10,9 @@
 #include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/minigame/toy_field_hud.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "main/team_management/create_team_management_ingame.h"
-#include "main/ui/File_0x80035ca4.h"
+#include "main/ui/spani_default.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchScene
 #include "header_rep_data.h"
 #include "game/hud/hud_scoreboard.h"
@@ -21,13 +22,11 @@
 #include "main/text/text.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x8003649c.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
 #include "main/frontend/end_demo.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
 // Drawing-script node of a pause-menu screen.
 typedef struct PauseMenuScene {
@@ -41,18 +40,6 @@ typedef struct PauseMenuScene {
     /* 0x20 */ u16 alpha;
 } PauseMenuScene;
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
-extern s16 hudEventTimings[][4];
-extern UIRecordDescriptor pauseOptionListRecords[];
-extern UIRecordDescriptor pauseSubPanelRecords[];
-extern UIRecordDescriptor pausePageIndicatorRecords[];
-extern u16 pausePageIndicatorFrames[][3];
-extern UIRecordDescriptor pauseControlsMenuRecords[];
-extern u16 controlOptionLabelFrames[8];
-
-extern void initMenuHeaderScene(void);
-extern void messageBox_init(void);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
@@ -787,10 +774,10 @@ void unregisterMatchHudObjects(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-        unregisterUIContainer(0x10);
-        unregisterUIContainer(0xF);
+        unregisterUIContainer(MATCH_UI_TAG_LOGO_TEAM_1);
+        unregisterUIContainer(MATCH_UI_TAG_LOGO_TEAM_0);
     }
-    unregisterUIContainer(2);
+    unregisterUIContainer(MATCH_UI_TAG_TEXT);
     unregisterUIContainer(5);
     unregisterUIContainer(4);
     if (g_d_GameSettings.minigamesEnabled) {
@@ -807,7 +794,7 @@ void unregisterMatchHudObjects(void) {
         unregisterUIContainer(9);
     }
     if (g_MatchHudState[MATCH_HUD_END_FILES_LOADED] != 0) {
-        unregisterUIContainer(0xC);
+        unregisterUIContainer(MATCH_UI_TAG_STAT_BOOK);
     }
 }
 
@@ -852,7 +839,7 @@ void manageEventStates(void) {
                 g_HudEventQueue.framesInCurrentEvent = 60;
             }
         }
-        if (hudEventTimings[g_HudEventQueue.currentEvent][0] >= 0 && started) {
+        if (hudEventTimings[g_HudEventQueue.currentEvent].elementIndex >= 0 && started) {
             insertSceneTask(inGameEventBanner_init, 2);
         }
     }

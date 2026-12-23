@@ -19,9 +19,9 @@
 #include "game/fielding/fielder.h"
 #include "game/match_setup/roster_init.h"
 #include "game/math/saturating_increment.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "HugeAnimStruct.h"
-#include "main/model/File_0x8001594c.h"
+#include "main/model/model.h"
 #include "game/hud/match_hud_state.h"
 
 

@@ -9,8 +9,10 @@
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control.h"
 #include "C3/actor.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/model/actor_util.h"
+#include "game/UnknownHomes_Game.h"
+#include "main/ui/ui_records.h"
 
 // StadiumModel is an ActorObjectEntry, and StadiumModelNode is an Actor or one of its sBones. The
 // stadium files use the real types. These two stay for the declarations below and in shadow_map.h,
@@ -219,8 +221,6 @@ void fn_800B3F20(StadiumModelNode* root);
 void fn_800B313C(StadiumModelNode* root);
 void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
 void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
-void advanceMorphTrack(u8* state);
-void applyMorphTrack(StadiumModel* model, void* handle, u8* state, int arg);
 void castleLightning_stop(void);
 void scoreboardDigits_stop(void);
 void clearCameraShakeCallback(void);
@@ -241,7 +241,6 @@ void getHazardBoundingBox(int box, Vec* outMin, Vec* outMax);
 s32 stadium_compareDrawDepth(const f32* a, const f32* b);
 void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order);
 void drawStadiumObjectModels(Mtx view, int flag, u32 pass);
-void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
 #if VERSION >= VERSION_EU
 u8 isBoxShadowVisible(s32 slot, Vec* box, Mtx worldMtx, Mtx view);
 u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera);
@@ -254,7 +253,7 @@ void callStadiumObjectHitFunc(int stadiumId, int objIdx, int collisionType, void
 TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx);
 void updateGameStatusFlag(void);
 void fn_3_B93C4(void);
-void fn_3_B93C8(void);
+void fn_3_B93C8(int arg);
 void updateStadiumObjects(void);
 void resetAllFielderSplashes(void);
 void fn_3_B950C(void);
@@ -273,10 +272,16 @@ void setupStadium(int stadiumType, void* stadiumData);
 // Shared by every stadium unit; declared here once rather than duplicated in
 // each per-stadium header.
 s16 rng(s16 max);
-void sortParticleGroupByDepth(void* emitter);
 void drawParticleQuad(void* particle, int arg);
 
 struct _VecXYZ;
 f32 vecDotProduct(struct _VecXYZ* a, struct _VecXYZ* b);
+
+extern UIRecordDescriptor bowserCastleRecords[9];
+extern UIRecordDescriptor warioPalaceRecords[11];
+extern UIRecordDescriptor peachGardenRecords[7];
+extern StadiumCrowdSeat marioCrowdSeats[32];
+extern StadiumCrowdSeat marioCrowdAltSeats[16];
+void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 
 #endif // !__GAME_STADIUM_STADIUM_FRAMEWORK_H_

@@ -1,5 +1,5 @@
 #include "main/frontend/end_demo.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
 #include "main/system/system_state.h"

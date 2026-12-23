@@ -6,6 +6,7 @@
 #include "Dolphin/gx.h"
 #include "header_rep_data.h"
 #include "game/animation/scene_fx.h"
+#include "main/effects/particle_effects.h"
 
 // A 16-frame keyframed sprite effect drawn through scene_effects' sprite-
 // animation player (spriteAnim_draw) with a custom node evaluator (scale X/Y,
@@ -117,8 +118,6 @@ static u32 lbl_3_data_17B7C = 0xFF;
 static u8 spriteFxIgnoreDepth = 1;
 static f32 spriteFxScales[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
-
-extern void getParticleViewMtx(Mtx out);
 
 // Phase of the sprite effect. The draw function moves START to PLAYING, then PLAYING to DONE after 16 frames.
 // keyframedSpriteEffect_stop sets DONE. The draw function returns TRUE when DONE.

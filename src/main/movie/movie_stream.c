@@ -1,5 +1,5 @@
 #include "main/movie/movie.h"
-#include "main/file/File_0x800a6304.h"
+#include "main/file/aram_stack.h"
 
 #define ALIGN32(x) (((x) + 31) & ~31)
 #define MOVIE_ARAM_COPY_CHUNK 0x4000 // bytes moved from the disc stream to ARAM per preloadMovieAram call

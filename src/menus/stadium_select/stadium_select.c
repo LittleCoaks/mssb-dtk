@@ -3,6 +3,7 @@
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_screen.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/character_select/menu_cursors.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -16,24 +17,27 @@
 #include "menus/main_menu/main_menu.h"
 #include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/ui_records.h"
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
+#include "main/frontend/character_select.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/main.h"
+#include "main/system/memory_stack.h"
+#include "main/team_management/team_management.h"
+#include "main/ui/spani_default.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/menu_boot.h"
+#include "static/menu_control.h"
 
-extern MenuCursors menuCursors;
 
-extern GameSetUpStep gameSetUpStep;
-extern u8 lineUpInfoStruct[0x48];
-extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
-extern u8 lbl_803CBCD8[0x8];
-extern u8 menuFxVolumes[0x10];
-extern u8 lbl_803CBBC4[8];
 static u8 stadiumSelectLoadingMatch[0x388];
 
 // menuControlVariables->currentState on the stadium select screen.
@@ -52,20 +56,6 @@ enum {
     STADIUM_SELECT_STATE_CHANGE_SCREEN,
     STADIUM_SELECT_STATE_LEAVE,            // leaves for the screen that comes next
 };
-
-void stadiumSelect_startUiTasks(void);
-void stadiumSelect_startScene(void);
-s32 messageBox_handleInput(u16 arg0);
-void messageBox_close(void);
-void unregisterUIContainer(s32 id);
-void messageBox_init(void);
-void stopMenuMusic(void);
-
-void setMemoryStackLo(void *arg0);
-void captainGrid_initValues(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-
-void stadiumLoadQueue_pushLoad(void);
-void stadiumLoadQueue_pushUnload(void);
 
 
 DebugMenuText debugMenuText_stadiumSelect = {
@@ -219,7 +209,7 @@ void copyTeam0RosterToInMemRoster(void) {
         dst->UnusedShorts[19] = src->UnusedShorts[19];
         dst->UnusedShorts[20] = src->UnusedShorts[20];
 
-        lineUpInfoStruct[i * 4 + 0] = lineUpInfoStruct[i * 4 + 1] = lineUpInfoStruct[i * 4 + 2] = i;
+        ((u8*)lineUpInfoStruct)[i * 4 + 0] = ((u8*)lineUpInfoStruct)[i * 4 + 1] = ((u8*)lineUpInfoStruct)[i * 4 + 2] = i;
     }
 }
 

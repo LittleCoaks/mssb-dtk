@@ -6,36 +6,31 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/orderchange.h"
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
-#include "main/ui/File_0x80034cec.h"
 #include "menus/system/debug_menu_text.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_work.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/character_select.h"
+#include "main/frontend/mb_subfunc.h"
+#include "menus/challenge/challenge_map_actors.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 // The cast through u8 * is needed for a match: plain challengeState gives other code.
 #define CHALLENGE ((ChallengeState *)(u8 *)challengeState)
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_character_select_overlay
 #include "header_rep_data.h"
 
-extern void (*mapActorWalkSlowSteps[3])(MapActor *actor);
-extern void (*mapActorStateFns[21])(MapActor *actor);
-extern void menuBackground_initTask(void);
-extern void charGrid_init(void);
-
-extern u8 aiDifficultyOptions[];
-extern GameSetUpStep gameSetUpStep;
-extern void initMenuHeaderScene(void);
 
 DebugMenuText debugMenuText_characterSelectOverlay = {
     { "BAT FIRST", "BAT LAST" },

@@ -1,5 +1,6 @@
 #include "main/team_management/default_records.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/sound/jukebox.h"
+#include "main/sound/menu_music.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/menu_control.h"
 #include "game/character_stats.h"

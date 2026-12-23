@@ -15,8 +15,9 @@
 #include "Dolphin/rand.h"
 #include "game/ball/collision_primitives.h"
 #include "game/math/spline.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/graphics/screen_size.h"
+#include "game/replay/replay_inputs.h"
 
 typedef struct {
     /* 0x00 */ VecXYZ eye;
@@ -96,7 +97,6 @@ static struct {
     u8 unk_4[0x50];
 } cameraShake;
 static u32 lbl_3_bss_40; // never used
-extern SimulationControl g_SimulationControl;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one

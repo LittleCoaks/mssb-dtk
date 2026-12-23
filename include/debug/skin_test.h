@@ -4,12 +4,12 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTypes.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"
 #include "debug/debug_camera.h"
 #include "debug/debug_model.h"
 #include "C3/geoPalette.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 typedef struct Particle {
     /*0x00*/ struct Particle *next;

@@ -1,10 +1,9 @@
-#include "main/sound/File_0x80021308.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/jukebox.h"
 #include "musyx/musyx.h"
-#include "main/sound/File_0x800219b4.h"
 #include "main/sound/sound.h"
-#include "main/file/File_0x800a6304.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/file/aram_stack.h"
+#include "main/sound/menu_music.h"
 #include "Dolphin/os.h"
 #include "main/system/memory_stack.h"
 #include "main/system/scene_task_list.h"
@@ -103,7 +102,6 @@ u8 unused_sndMarkerBuffer[0x4000];
 u8 sndHeapBuffer[0x40000];
 void* sndHeapCursor;
 
-extern u32 sndPushGroup(void* prjData, s32 groupId, void* samples, void* sdir, void* pool);
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->projectData = (u8*)h->projectData + (u32)h;
@@ -195,7 +193,7 @@ BOOL popSoundGroupChecked(void) {
     return popSoundGroup();
 }
 
-BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
+BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
     if (!sndPushGroup(header->projectData, groupId, header->samples, header->sampleDir, header->pool)) {
         return FALSE;
     }

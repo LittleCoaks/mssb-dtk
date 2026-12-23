@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel);
 s32 mainMenu_getCursorPlayMode(s32 cursor);
@@ -28,5 +28,8 @@ void captainSelect_animateChallengeCaptainIcons(MenuScene *scene);
 void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel);
 void fn_2_7664C(void);
 void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities);
+
+extern UIRecordDescriptor menuBackgroundLayout[6];
+extern UIRecordDescriptor cssTeamPanelLayout[237];
 
 #endif // !__MENUS_CHARACTER_SELECT_TEXT_744C8_H_

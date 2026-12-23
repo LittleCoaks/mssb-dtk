@@ -1,11 +1,13 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x8004ad54.h"
+#include "main/effects/hand_foot_effects.h"
 #include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
-#include "main/model/File_0x8001b80c.h"
+#include "main/model/model.h"
 #include "main/system/system_state.h"
+#include "main/effects/foot_effect.h"
+#include "main/system/main.h"
 
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured footstep dust of one actor.
@@ -18,13 +20,6 @@ ParticleBurstParams ballDashDustParams = { NULL, 4, 3, 64999, 0, 10000, 30, 5, 1
 RotatingParticleParams walkGrassParams = { NULL, 29, 10, { 10, 12 }, { 15000, 20000 }, { -3000000, 3000000 }, { 35000, 40000 }, 500, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 RotatingParticleParams runGrassParams = { NULL, 29, 15, { 10, 20 }, { 20000, 21000 }, { -3000000, 3000000 }, { 40000, 45000 }, 500, 0xFFFFFFFF, 5, 10, 0, { 1000000, 3000000 }, { 1000000, 4500000 }, 1 };
 
-extern u8 surfaceDustColors[][3];
-extern u8 drawBufferIndex;
-
-extern f32 particleCos(s32 angle);
-extern f32 particleSin(s32 angle);
-extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
-extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 #define SLIDE_COLOR(idx) \
     (((u8)surfaceDustColors[idx][0] << 24) | ((u8)surfaceDustColors[idx][1] << 16) | ((u8)surfaceDustColors[idx][2] << 8))

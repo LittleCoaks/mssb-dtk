@@ -17,14 +17,19 @@
 #include "game/camera/cutscene_state.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "game/math/game_math.h"
+#include "game/replay/replay_state.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/model/model.h"
+#include "C3/actor/actorAnim.h"
 
+// The calls here use the s16 results of game_math.c as ints, without extending them again.
+#define ANGLE_FROM_COORDINATES ((int (*)(f32, f32))calculateAngleFromCoordinates)
+#define ANGLE_DIFFERENCE ((int (*)(s16, s16))angleDifferenceNormalized)
+#define SHORT_ANGLE ((int (*)(f32))radToShortAngle)
 
-// Declared here instead of through game_math.h: callers in this file re-extend
-// each s16 result, which is what an int-returning declaration produces.
-extern int calculateAngleFromCoordinates(f32 x, f32 y);
-extern int angleDifferenceNormalized(s16 a, s16 b);
-extern int radToShortAngle(f32 v);
-extern f32 shortAngleToRad_Capped(s16);
 
 // Reset block used by resetAnimTracks: four tracks, 0x90 bytes apart from +0x38.
 typedef struct AnimTrack {
@@ -46,110 +51,14 @@ typedef struct AnimTrackBlock {
     /*0x38*/ AnimTrack tracks[4];
 } AnimTrackBlock;
 
-// AnimThrowState.type: which throw animation the pending throw plays (setThrowAnimationType, fielderThrowingAnimations).
-typedef enum _ANIM_THROW_TYPE {
-    /* 0 */ ANIM_THROW_TYPE_NONE,
-    /* 1 */ ANIM_THROW_TYPE_NORMAL,           // THROW, the default
-    /* 2 */ ANIM_THROW_TYPE_FAR,              // THROW_FAR, a far throw (birdoFarThrowInd_forAnimation)
-    /* 3 */ ANIM_THROW_TYPE_SHORT,            // THROW_SHORT, a lob (throwSpeedType THROW_SPEED_TYPE_LOB)
-    /* 4 */ ANIM_THROW_TYPE_FIXED_MID_SPEED,  // THROW, throwSpeedType THROW_SPEED_TYPE_FIXED_MID
-    /* 5 */ ANIM_THROW_TYPE_NO_CHANGE_SECOND, // THROW, no speed change, thrown by the second baseman
-    /* 6 */ ANIM_THROW_TYPE_NO_CHANGE,        // THROW, no speed change, thrown by anyone else
-    /* 7 */ ANIM_THROW_TYPE_WILD,             // THROW, a wild pickoff throw (THROW_ANIM_STATE_WILD_THROW); not for steals
-} ANIM_THROW_TYPE;
-
-// The pending throw's animation request.
-typedef struct AnimThrowState {
-    /*0x00*/ VecXYZ pos;
-    /*0x0C*/ s16 fielder;
-    /*0x0E*/ E(u8, ANIM_THROW_TYPE) type;
-    /*0x0F*/ u8 anim;
-    /*0x10*/ u8 isTagOutFrame;
-} AnimThrowState;
-
-typedef enum RUNNER_ANIM_STATE {
-    RUNNER_ANIM_STATE_NONE = 0,
-    RUNNER_ANIM_STATE_IN_BATTERS_BOX = 1,
-    RUNNER_ANIM_STATE_RUNNING = 2,
-    RUNNER_ANIM_STATE_ON_BASE = 3,
-    RUNNER_ANIM_STATE_OFF_BASE = 4,
-    RUNNER_ANIM_STATE_SKID = 5,
-    RUNNER_ANIM_STATE_TURN_AROUND = 7,
-    RUNNER_ANIM_STATE_SLIDE_OR_BODY_CHECK = 8,
-    RUNNER_ANIM_STATE_OVERRUN_FIRST_SLOWING = 9,
-    RUNNER_ANIM_STATE_OVERRUN_FIRST_RETURNING = 10,
-    RUNNER_ANIM_STATE_OVERRUN_BASE_SLOWING = 11,
-    RUNNER_ANIM_STATE_OVERRUN_BASE_RETURNING = 12,
-    RUNNER_ANIM_STATE_RUN_TO_DUGOUT = 13,
-    RUNNER_ANIM_STATE_ENTER_DUGOUT = 14,
-    RUNNER_ANIM_STATE_LEADING_OFF = 15,
-    RUNNER_ANIM_STATE_AT_FULL_LEAD = 16,
-    RUNNER_ANIM_STATE_HIT_BY_CHOMP = 17
-} RUNNER_ANIM_STATE;
-
-// Per-runner animation state (g_RunnerAnimSlots), 0x20 bytes each.
-typedef struct RunnerAnimSlot {
-    /*0x00*/ f32 speed;
-    /*0x04*/ u8 _04[0x10 - 0x04];
-    /*0x10*/ s16 _10;
-    /*0x12*/ u8 _12[0x16 - 0x12];
-    /*0x16*/ s16 _16;
-    /*0x18*/ u8 _18;
-    /*0x19*/ u8 _19;
-    /*0x1A*/ u8 _1A;
-    /*0x1B*/ E(u8, RUNNER_ANIM_STATE) state;
-    /*0x1C*/ E(u8, RUNNER_ANIM_STATE) prevState;
-    /*0x1D*/ u8 direction;
-    /*0x1E*/ u8 _1E[0x20 - 0x1E];
-} RunnerAnimSlot;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 #define ANIM_TRACK_BLOCK ((AnimTrackBlock*)hugeAnimStruct.actorTables[0])
-extern RunnerAnimSlot g_RunnerAnimSlots[HUGE_ANIM_RUNNER_COUNT];
-extern s16 runnerAnimFrames[][3];
-extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
-extern AnimThrowState g_ThrowAnimState[4];
-extern u8 bodyCheckAnimFrames[][4];
-extern u8 throwWindupReleaseFrames[][5];
-extern u8 wallJumpAnimLeadFrames[VIDEO_RATES];
-extern f32 fielderCollisionRadius_ByWeight[];
-extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
-// Narrower than File_0x8001b918.h: every call here truncates the frame offset to
-// a halfword and the handedness flag to a byte, as these declarations do.
-extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
-extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
+// Not in a header: the only call leaves out the second argument, BOOL apply.
 extern void applyRootBoneOffset(int idx);
-extern void setCharacterRootMotion(int idx, int arg);
-extern void updateKnockbackDust(int index);
-extern void resetCharacterAnimStates(int arg);
-extern void** getAnimObjectActor(AnimObject* obj);
-extern f32 getActorBoneAnimTime(void* actor, u16 bone);
-extern s16 countHalfUnitStepsToGround(int idx, int arg);
-extern PlayTracking g_BatterAnimState;
-// g_PitcherAnimState.state: where the pitcher is in the pitch animation sequence.
-typedef enum _PITCH_ANIM_STATE {
-    PITCH_ANIM_STATE_NONE = 0,
-    PITCH_ANIM_STATE_STANCE = 1,
-    PITCH_ANIM_STATE_WINDUP = 2,
-    PITCH_ANIM_STATE_AFTER_PITCH = 3,
-    PITCH_ANIM_STATE_STRUCK_OUT = 4,
-    PITCH_ANIM_STATE_WALKED_OR_HIT = 5,
-} PITCH_ANIM_STATE;
 
-typedef struct PitchAnimState {
-    /*0x0*/ s16 timer;
-    /*0x2*/ E(u8, PITCH_ANIM_STATE) state;
-    /*0x3*/ u8 _3;
-} PitchAnimState;
-
-extern PitchAnimState g_PitcherAnimState;
-extern s16 pitcherStaminaChangesAndPenalties[];
-// Defined as u8[8] in replay_state.c. This file uses [0] and [1]. [2..5] are the result poses of the
-// minigame players (or the one player's result). [6] and [7] are not used here.
-// [0]: the characters are being put back in their starting poses. [1]: a game file asks for that.
-extern u8 g_PlayAnimState[8];
 
 // g_PlayAnimState[2..5]: the result pose of each minigame player (or the one player's result).
 typedef enum _PLAY_ANIM_RESULT {
@@ -157,7 +66,6 @@ typedef enum _PLAY_ANIM_RESULT {
     PLAY_ANIM_RESULT_LOSE = 1,
     PLAY_ANIM_RESULT_DRAW = 2,
 } PLAY_ANIM_RESULT;
-extern u8 highLevelSimulationFlag[4];
 
 
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
@@ -394,7 +302,7 @@ void updateFielderAndBatterAnimState(void) {
             idx = getAnimationBoneIndex(obj);
 
             if (idx != 0xFFFF) {
-                time = getActorBoneAnimTime(*getAnimObjectActor(obj), idx);
+                time = getActorBoneAnimTime(getAnimObjectActor((CharacterModel*)obj)->actor, idx);
             }
             obj->framesLeft = time / obj->speed;
         }
@@ -1794,9 +1702,9 @@ void handleRunnerActionsAndTagging(void) {
     if (g_FieldingLogic.fielderTagType == FIELDER_TAG_BASE_ON_SLIDE) {
         state = FIELDER_ANIM_STATE_TAG_BASE_FRONT;
         if (g_FieldingLogic.runnerBeingTargettedForOut >= 0) {
-            angle = (s16)calculateAngleFromCoordinates(g_FieldingLogic.tagDirection.x - fielder->pos.x,
+            angle = (s16)ANGLE_FROM_COORDINATES(g_FieldingLogic.tagDirection.x - fielder->pos.x,
                                                   g_FieldingLogic.tagDirection.z - fielder->pos.z);
-            diff = angleDifferenceNormalized(angle, (s16)radToShortAngle(fielder->desiredMovementDirection));
+            diff = ANGLE_DIFFERENCE(angle, (s16)SHORT_ANGLE(fielder->desiredMovementDirection));
             if (diff < -0x280) {
                 state = FIELDER_ANIM_STATE_TAG_BASE_SIDE_NEG;
             } else if (diff > 0x280) {
@@ -1810,8 +1718,8 @@ void handleRunnerActionsAndTagging(void) {
         state = FIELDER_ANIM_STATE_TAG_STANDING;
         if (g_FieldingLogic.runnerBeingTargettedForOut >= 0) {
             InMemRunnerType* runner = &g_Runners[g_FieldingLogic.runnerBeingTargettedForOut];
-            angle = (s16)calculateAngleFromCoordinates(runner->position.x - fielder->pos.x, runner->position.z - fielder->pos.z);
-            diff = angleDifferenceNormalized(angle, (s16)radToShortAngle(fielder->desiredMovementDirection));
+            angle = (s16)ANGLE_FROM_COORDINATES(runner->position.x - fielder->pos.x, runner->position.z - fielder->pos.z);
+            diff = ANGLE_DIFFERENCE(angle, (s16)SHORT_ANGLE(fielder->desiredMovementDirection));
             if (diff < -0x1C0) {
                 state = FIELDER_ANIM_STATE_TAG_STANDING_SIDE_NEG;
             } else if (diff > 0x1C0) {
@@ -2004,8 +1912,8 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         }
     } else if (slot->speed > 0.01f) {
         if (fielder->closingInOnCatchingFlyBall != 0) {
-            s16 cur = radToShortAngle(fielder->desiredMovementDirection);
-            s16 diff = angleDifferenceNormalized(cur, calculateAngleFromCoordinates(fielder->velocityX, fielder->velocityZ));
+            s16 cur = SHORT_ANGLE(fielder->desiredMovementDirection);
+            s16 diff = ANGLE_DIFFERENCE(cur, ANGLE_FROM_COORDINATES(fielder->velocityX, fielder->velocityZ));
             if (fielder->closingInOnCatchingFlyBall == 1) {
                 anim = CHARACTER_ANIM_TRACK_FLY_BALL_FORWARD;
                 if (diff < -0x600 || diff > 0x600) {
@@ -2298,7 +2206,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
             setFielderRootMotion(fielderIdx, 0);
             return FALSE;
         }
-        if (obj->frame >= FRAMES(throwWindupReleaseFrames[obj->charId][(u32)(obj->animId - CHARACTER_ANIM_THROW)])) {
+        if (obj->frame >= FRAMES(((u8 (*)[5])throwWindupReleaseFrames)[obj->charId][(u32)(obj->animId - CHARACTER_ANIM_THROW)])) {
             fielding->throwWindupAnimationDoneInd = 1;
         }
         return TRUE;
@@ -2334,9 +2242,9 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
             int adj;
             s16 diff;
 
-            cur = (s16)radToShortAngle(fielder->desiredMovementDirection);
-            diff = angleDifferenceNormalized(
-                cur, (s16)calculateAngleFromCoordinates(throwState->pos.x - fielder->pos.x, throwState->pos.z - fielder->pos.z));
+            cur = (s16)SHORT_ANGLE(fielder->desiredMovementDirection);
+            diff = ANGLE_DIFFERENCE(
+                cur, (s16)ANGLE_FROM_COORDINATES(throwState->pos.x - fielder->pos.x, throwState->pos.z - fielder->pos.z));
             adj = -diff;
             if (diff < -0x600 || diff > 0x600) {
                 if (diff < -0x600) {

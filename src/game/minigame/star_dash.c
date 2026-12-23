@@ -22,7 +22,7 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c1.h"
 #include "main/effects/dust.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/sub.h"
 #include "static/UnknownHomes_Static.h"
@@ -39,8 +39,10 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -49,16 +51,6 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-
-extern f32 fielderHitRadius_ByWeight[];
-
-extern VecXZ base_MoundCoordinates[5];
-extern void clearActorTevCallback(s8 player);
-extern void clearAllActorTevCallbacks(void);
-extern void setActorTevCallback(s8 index, u32 value);
-extern u8 menuFxVolumes[0x10];
-extern u16 minigameSoundIDs[0x30];
-extern u8 coinSoundCooldownFrames[4];
 
 typedef struct {
     f32 nx;

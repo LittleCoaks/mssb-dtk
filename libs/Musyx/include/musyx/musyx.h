@@ -564,6 +564,24 @@ extern SND_PROF_USERCALLBACK sndProfUserCallback;
 
 #define SND_PAUSEVOL_NORMAL 127
 
+bool32 sndSeqGetValid(s32 unk);
+bool32 sndSeqLoop(s32 unk, bool32 b);
+u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool);
+bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 maxVol,
+                      SND_ROOM *room);
+bool32 sndCheckEmitter(SND_EMITTER *em);
+unsigned long sndAddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVECTOR *dir, f32 maxDis,
+                            f32 comp, unsigned long flags, unsigned short fxid,
+                            unsigned char maxVol, unsigned char minVol, SND_ROOM *room);
+unsigned long sndRemoveEmitter(SND_EMITTER *em);
+unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
+                                SND_FVECTOR *heading, SND_FVECTOR *up, u8 vol, SND_ROOM *room);
+unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
+                             SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
+                             f32 soundSpeed, unsigned long flags, unsigned char vol,
+                             SND_ROOM *option);
+unsigned long sndRemoveListener(SND_LISTENER *li);
+
 #ifdef __cplusplus
 }
 #endif

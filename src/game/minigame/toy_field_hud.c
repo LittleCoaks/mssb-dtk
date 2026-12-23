@@ -15,40 +15,20 @@
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
 #include "main/text/text.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/sound/sound_setup.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
 #include "menus/system/menu_sounds.h"
+#include "main/frontend/menu_numbers.h"
+#include "main/frontend/stat_rating.h"
 
-extern u16 minigameSoundIDs[];
-extern MenuNumber menuNumber;
-extern u8 menuFxVolumes[];
-extern u8 sceneTransition[];
-extern s16 minigameScoreCaps[];
-extern MenuScreenInfo menuHeaderScreens[];
-extern s16 offScreenCharacterBounds[8];
-extern u16 offScreenArrowFrames[8];
-extern UIRecordDescriptor toyFieldBallResultBannerRecords[];
-extern s16 toyFieldBallResultBannerElements[];
-extern UIRecordDescriptor toyFieldMiniMapRecords[];
-extern u16 toyFieldRunsScoredBannerElements[];
-extern UIRecordDescriptor toyFieldCoinsX2Records[];
-extern UIRecordDescriptor toyFieldRunsScoredBannerRecords[];
-extern UIRecordDescriptor toyFieldTurnEndBannerRecords[];
-extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
-
-extern void initMenuHeaderScene(void);
-extern void charGrid_init(void);
-extern void charGrid_close(int arg0);
-extern void messageBox_init(void);
 
 // Scene states for toyFieldHud_coinsX2Update.
 typedef enum _TOY_FIELD_COINS_X2_STATE {
@@ -128,9 +108,6 @@ typedef enum _TOY_FIELD_POINTS_TALLY_STATE {
     menuNumber.screen = (id);          \
     menuNumber.prevLabel = menuNumber.label; \
     menuNumber.label = menuHeaderScreens[(id)].label
-
-#define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
-    { 0, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchorSub }
 
 #define OFFSCREEN_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define OFFSCREEN_RECORD_AT(scene, base, i) \
@@ -1206,7 +1183,7 @@ void minigameHud_atBatScores(void) {
             }
             break;
         case TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE:
-            if (sceneTransition[0x10] == SCENE_TRANSITION_NONE) {
+            if (sceneTransition.state == SCENE_TRANSITION_NONE) {
                 OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0))) {
                     OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_STOP;

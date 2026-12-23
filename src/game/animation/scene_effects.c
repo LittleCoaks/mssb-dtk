@@ -2,11 +2,11 @@
 #include "game/animation/scene_effects.h"
 #include "game/animation/firework_point.h"
 #include "game/pitching/pitcher_fire_effect.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "game/batting/star_swing_bowser.h"
 #include "game/batting/star_swing_wario_waluigi.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/file/dvdsys.h"
 #include "game/stadium/sta_c4.h"
 #include "main/effects/particle_effects.h"
@@ -17,7 +17,6 @@
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/system/memory_stack.h"
-#include "main/ui/File_0x800363d8.h"
 #include "game/math/spline.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sceneEffects
 #include "header_rep_data.h"
@@ -25,9 +24,8 @@
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_loading.h"
 #include "main/model/actor_util.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/ui/ui_records.h"
+#include "main/model/actor_object.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "game/animation/actor_transform.h"
@@ -40,7 +38,6 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/sprt.h"
-#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtxext.h"
 #include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
@@ -50,6 +47,22 @@
 #include "main/system/system_state.h"
 #include "main/effects/dust.h"
 #include "main/graphics/screen_size.h"
+#include "C3/geoPalette/geoPalette.h"
+#include "game/ball/collision_primitives.h"
+#include "game/camera/camera.h"
+#include "game/stadium/sta_c1.h"
+#include "game/stadium/sta_c2.h"
+#include "game/stadium/stadium_framework.h"
+#include "main/effects/frame_effect_hooks.h"
+#include "main/graphics/graphic.h"
+#include "main/graphics/shadow_blob.h"
+#include "main/model/model.h"
+#include "main/system/main.h"
+#include "main/system/sub.h"
+#include "main/text/text.h"
+#include "C3/actor/act.h"
+#include "C3/anim.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -223,12 +236,8 @@ typedef struct _SceneUiRecord {
     /*0x069*/ u8 playMode;
     /*0x06A*/ u8 _06A[0x56];
 } SceneUiRecord; // size: 0xC0
-typedef struct _SceneUiHandle {
-    SceneUiRecord* object;
-    u32 unk4;
-} SceneUiHandle;
 
-#define UI_REC(k) (graphicsRelatedArray[node->idxA + (k)].object)
+#define UI_REC(k) ((SceneUiRecord*)graphicsRelatedArray[node->idxA + (k)].object)
 typedef struct _SceneBone {
     /*0x00*/ u8 _00[0xEC];
     /*0xEC*/ MtxPtr worldMtx;
@@ -244,7 +253,6 @@ typedef struct _SceneBoneList {
 typedef struct _SceneAnimModel {
     /*0x00*/ SceneBoneList* list;
 } SceneAnimModel;
-
 
 
 typedef void (*SceneStarFn)(void* arg);
@@ -1147,41 +1155,7 @@ static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
 };
 
-extern u8 drawBufferIndex;
-extern void setShadowBlobTexScale(int a, f32 x, f32 y);
-extern void drawActorObjectTable(void* model, int arg);
-extern void updateActorObjectTable(void* model, int arg);
-extern void setAnimEventOneShotHook(void* fn);
-extern void setAnimEventLoopHook(void* fn);
-extern void castleFlame_spawnAll(void);
-extern void palaceFlame_spawnAll(void);
-extern int rand(void);
-extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
-extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
-extern void setShadowBlobTexture(int idx, void* arg, f32 a, f32 b);
-extern void setShadowBlobColor(int a, int b, int c);
-extern void resetShadowBlobs(int a);
-extern void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* shape, u32* colors, ParticleBurstParams* sparkParams, s32 flash);
-extern u8 framesToSwitchCam[2];
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern u16 particleQuadTexCoords[8];
-extern void loadParticleTexture(void* tex, int sub, int a, int b);
-extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
-extern void setEffectTexture(void* tex);
-extern void registerUIContainer(void* a, void* b, int c);
-extern void LoadActorLayout(void* layout);
-extern void convertGeometryAndSknHeader(void* geo, void* skn);
-extern void ANIMGet(void* anim);
-extern void UpdateTexturePalettePointers(void* geo, void* tex);
-extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void projectPointsToScreen(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
-extern void insertionSort(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
-extern void selectSpriteRenderState(int a);
-extern void setCurrentSpriteProjection(camera_803c639c_s* cam, int a);
-extern SceneUiHandle graphicsRelatedArray[];
-extern void setUIPartColorFromElement(void* scene, int handle, u32 part, u32 element, int frame);
-extern SceneAnimModel* getAnimObjectActor(AnimObject* actor);
 
 void sceneFx_clearPaused(void);
 void sceneFx_queueClearPaused(void);
@@ -1239,7 +1213,7 @@ int batterSwingTrail_draw(void) {
     if (i >= HUGE_ANIM_OBJECT_COUNT) {
         return 1;
     }
-    model = getAnimObjectActor(actor);
+    model = (struct _SceneAnimModel*)getAnimObjectActor((CharacterModel*)actor);
     state = batterSwingTrailState;
     switch (state) {
     case BATTER_SWING_TRAIL_STATE_INIT:
@@ -1532,9 +1506,9 @@ void sceneFx_initEffectFile(void) {
         for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
-                setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
+                setShadowBlobTexture(i, (TextureBody*)(hud + 4), footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
             } else {
-                setShadowBlobTexture(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
+                setShadowBlobTexture(i, (TextureBody*)(hud + 4), footprintSizes[0][0], footprintSizes[0][1]);
             }
         }
         ballTrail_initTextures((void*)g_SceneEffects.texture);
@@ -1760,9 +1734,9 @@ void footprints_init(void) {
     for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
+            setShadowBlobTexture(i, (TextureBody*)(hud + 4), footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
         } else {
-            setShadowBlobTexture(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
+            setShadowBlobTexture(i, (TextureBody*)(hud + 4), footprintSizes[0][0], footprintSizes[0][1]);
         }
     }
 }
@@ -1840,7 +1814,7 @@ void contactWord_update(void) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 actor = ANIM_OBJ(i);
                 if (actor != NULL && actor->charId == g_Pitcher.charID) {
-                    pitcherModel = getAnimObjectActor(actor);
+                    pitcherModel = (struct _SceneAnimModel*)getAnimObjectActor((CharacterModel*)actor);
                     break;
                 }
             }
@@ -1860,7 +1834,7 @@ void contactWord_update(void) {
                 overrideUIPartTexture(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement((DrawingSceneStruct*)node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH_START) {
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
@@ -1915,7 +1889,7 @@ void contactWord_update(void) {
                 overrideUIPartTexture(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement((DrawingSceneStruct*)node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             UI_REC(5)->x = 320.0f;
             UI_REC(5)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
@@ -2070,7 +2044,7 @@ void contactBurst_update(void) {
         node->buf[drawBufferIndex].pos.z = node->pos.z;
         node->buf[drawBufferIndex].count = node->count;
         PSMTXCopy(getCameraByMode(0)->view, node->buf[drawBufferIndex].view);
-        addDrawCallback(0, &node->buf[drawBufferIndex]);
+        addDrawCallback(0, (void*)&node->buf[drawBufferIndex]);
         if (node->count == 0) {
             removeCurrentDrawingItem();
         }
@@ -2177,12 +2151,12 @@ void stadiumStar_setTransforms(int tick) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    updateActorObjectTable(hugeAnimStruct.actorTables[4], tick);
+    updateActorObjectTable(hugeAnimStruct.actorTables[4], (MtxPtr)tick); // callers pass a frame count, not a matrix
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
 void stadiumStar_draw(int group) {
-    drawActorObjectTable(hugeAnimStruct.actorTables[4], group);
+    drawActorObjectTable(hugeAnimStruct.actorTables[4], (MtxPtr)group);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2408,7 +2382,7 @@ void drawSun(void) {
     if (g_SceneEffects.sunOnScreen != 0) {
         layers = g_SceneEffects.sunLayers;
         selectSpriteRenderState(10);
-        setCurrentSpriteProjection(getCameraByMode(0), 0);
+        setCurrentSpriteProjection((MtxPtr)getCameraByMode(0), 0);
         setTextRenderingMode(2);
         toSun.x = sunViewPos[0].x;
         toSun.y = sunViewPos[0].y;
@@ -2979,7 +2953,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
         e->depth = p->scale;
         e++;
     }
-    insertionSort(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);
+    insertionSort((int (*)(const void*, const void*))sceneParticle_compareDepth, (void*)sorted, (void*)sorted, sizeof(SceneSortEntry), count);
     head = sorted[0].p;
     e = sorted;
     while (--count != 0) {

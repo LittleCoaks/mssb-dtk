@@ -14,22 +14,23 @@
 #include "game/animation/scene_effects.h"
 #include "game/hud/runner_items.h"
 #include "game/stats/stat_tracking.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "Dolphin/rand.h"
 #include "Dolphin/stl.h"
 #include "Dolphin/mtxext.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "C3/actor/act.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
 #include "game/hud/match_hud_state.h"
-#include "main/graphics/camera_projection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
+#include "game/match_setup/versus_screens.h"
+#include "main/model/model.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -57,7 +58,6 @@ typedef struct CamTaskNode {
 } CamTaskNode;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern SceneChangeState sceneTransition;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
 // switches in the camera script code are emitted by the compiler and not listed here.
@@ -2368,26 +2368,10 @@ u32 cameraDataFileDescriptor[] = {
 VecXYZ camAxisY = {0.0f, 1.0f, 0.0f};
 VecXYZ camAxisZ = {0.0f, 0.0f, 1.0f};
 VecXYZ camAxisNegZ = {0.0f, 0.0f, -1.0f};
-extern s32 homeRunCameraMotionIDs[];
-extern s32 singleCameraMotionIDs[];
-extern s32 doubleCameraMotionIDs[];
-extern s32 tripleCameraMotionIDs[];
-extern s32 lbl_3_data_3B1C[];
-extern s32 championshipCameraMotionIDs[];
-// Model part the camera looks at, per character.
-extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS];
 
-void cutscene_crossfadeTask(void);
-void cutscene_holdPictureTask(void);
-BOOL isCaptainFielderAnimFinished(int);
-BOOL isActorAnimFinished(int);
-extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
 static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
-void attachPropToBone36(int, int);
-void setLightsForStadium(int);
-extern u8 LoadModel(void*);
 
 #define CAM_POINT_CAPACITY 1000
 // Value of an unused overlay point (x, y and z).
@@ -2736,7 +2720,7 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    maybeTransformVectorByAnimationMatrix(*getAnimObjectActor(actor), bone, &bonePos);
+    maybeTransformVectorByAnimationMatrix(getAnimObjectActor((CharacterModel*)actor)->actor, bone, &bonePos);
     out->x = bonePos.x;
     out->y = bonePos.y;
     out->z = bonePos.z;
@@ -4826,7 +4810,7 @@ void loadFielderModelsTask(void) {
             } else {
                 task->state = FIELDER_MODEL_LOAD_DONE;
             }
-        } else if (actor == NULL || LoadModel(actor) != 0) {
+        } else if (actor == NULL || (u8)LoadModel(actor) != 0) {
             if (task->slot < PLAYERS_PER_TEAM) {
                 task->slot = task->slot + 1;
                 task->state = FIELDER_MODEL_LOAD_START;

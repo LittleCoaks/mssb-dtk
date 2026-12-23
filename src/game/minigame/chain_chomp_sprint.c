@@ -17,7 +17,7 @@
 #include "game/stadium/sta_c2.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/effects/dust.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
@@ -31,6 +31,8 @@
 #include "game/minigame/minigame_hud.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 
 // One chomp cycle is 120 frames. The AI looks at frame 48 (stop press) and frame 96 (stop roll) of a cycle.
 #define CCS_CYCLE_FRAMES 120
@@ -43,11 +45,6 @@ typedef struct {
     s8 pos;
 } CCSAITarget;
 
-extern void clearAllActorTevCallbacks(void);
-extern void clearActorTevCallback(u8 player);
-
-extern u8 menuFxVolumes[];
-extern u16 minigameSoundIDs[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
 #define CCS_SEGMENT_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.segmentItems))

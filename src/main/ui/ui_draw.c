@@ -3,7 +3,7 @@
 #include "Dolphin/stl.h"
 #include "main/graphics/sprt.h"
 #include "main/ui/ui_keyframe.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include <math.h>
 
 /* The sprite being drawn. */
@@ -14,7 +14,6 @@ f32 uiPlaneDistance;
 f32 uiDesignDistance;
 u32 uiSpriteTexture;
 
-void drawSpriteQuad(void* sprite);
 
 typedef struct UIPartHeader {
     /* 0x0 */ u16 count;
@@ -367,8 +366,6 @@ const Mtx zeroMtx = {0};
 
 void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
 void drawUIRing(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
-void setSpriteAlphaTestDisabled(u8 flag);
-void clearSpriteLayerZ(void);
 
 s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint, u32* keyPayload,
                        TextureHeader* textures) {
@@ -1011,8 +1008,6 @@ static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
     vtx->pos.z = corner[2];
 }
 
-void drawSpriteFan(void* vtx, s32 count);
-void DrawNullSprite(void* vtx, s32 count);
 
 void drawUIRing(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
@@ -1305,7 +1300,6 @@ void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     drawSpriteFan(verts, count);
 }
 
-void drawColoredSpriteFan(Vec* pts, u32* colors, s32 count);
 
 typedef struct Vec3i {
     s32 x, y, z;

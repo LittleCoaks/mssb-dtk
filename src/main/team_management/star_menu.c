@@ -1,6 +1,6 @@
 #include "main/team_management/star_menu.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/team_management/check_stars_menu.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"

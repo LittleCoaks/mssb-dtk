@@ -11,6 +11,9 @@
 #include "game/animation/character_anims.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "main/effects/frame_effect_hooks.h"
+#include "main/effects/hand_foot_effects.h"
+#include "C3/control.h"
 
 // 0x80062BE4-0x80062F38: one translation unit by its .data run (docs/splits.md,
 // 2026-11-21): small particle-effect front ends that skip when the stadium flag is set.
@@ -44,14 +47,6 @@ s8 characterAnimEffectTypes[5][NUM_CHOOSABLE_CHARACTERS] = {
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB,
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB},
 };
-
-// The callee (particle_effects.c) reads only `pos`; this caller passes the burst record too.
-extern void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
-extern void spawnFadingFlare(Vec* pos);
-extern void spawnFlareBurstAtBone(u16 boneID, s32 objectIndex, s32 objectIndex2, RadialParticleParams* params);
-extern void runAnimEffectOfType(s32 type, void* obj, s32 a, s32 b);
-extern void runAnimEventLoopHook(CharacterModel* obj, s32 a, s32 b, f32 frame);
-extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void spawnFlareBurstAtPos(Vec* pos) {
     if (g_System.animationsFrozen != 1) {
@@ -103,7 +98,7 @@ void flareBurstEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
         if (IS_ANIMATION_FRAME(frame, 0.5f)) {
             spawnBoneBurst(obj);
         }
-        runAnimEventLoopHook(obj, a, b, frame);
+        runAnimEventLoopHook((u8*)obj, a, b, frame);
     }
 }
 

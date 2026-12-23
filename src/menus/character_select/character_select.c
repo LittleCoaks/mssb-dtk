@@ -3,6 +3,7 @@
 #include "menus/system/menu_sounds.h"
 #include "menus/character_select/position_labels.h"
 #include "game/match_setup/match_loading.h"
+#include "main/sound/sound_setup.h"
 #include "main/challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
@@ -13,9 +14,8 @@
 #include "game/challenge/challenge_state.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
@@ -23,61 +23,27 @@
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
 #include "main/frontend/mb_subfunc.h"
-#include "main/frontend/File_0x8004e5b4.h"
+#include "main/frontend/character_select.h"
 #include "main/team_management/orderchange.h"
-#include "main/frontend/File_0x8004ca6c.h"
-#include "main/frontend/File_0x80050760.h"
-#include "main/sound/File_0x80062a50.h"
-#include "main/sound/File_0x800628d4.h"
-#include "main/frontend/File_0x80050138.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/menu_sound.h"
 #include "main/system/memory_stack.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/file/character_files.h"
+#include "main/frontend/process_code.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_management.h"
+#include "menus/captain_select/captain_model_load.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/main_menu/main_menu.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/menu_utils.h"
+#include "menus/system/model_state_reset.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add);
-void captainSelect_setModelVisible(int idx, int flag);
-
-void messageBox_init(void);
-void messageBox_close(void);
-void randomizeMatchSetup(s32 arg0, s32 arg1, s32 arg2);
-void cursorSndFx(s32 id);
-s32 randomRange(s32 min, s32 max);
-void moveCursorVertical(s32 *cursor, u8 port, s32 count);
-void startAudioFileLoaderTask(s32 arg0, void (*func)(void));
-void pushMenuSoundGroup(void);
-
-void startTeamPanelTasks(void);
-void startMenuMusic(void);
-
-extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
-extern E(u8, CHAR_ID) characterIconsOnCSS[];
-extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_803CBD24[];
-extern u8 aiDifficultyOptions[];
-
-extern E(s16, CHAR_ID) variantPairs[][5];
-extern SceneChangeState sceneTransition;
-
-extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
-extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
-extern menuControlStruct *menuControlVariables;
-extern u8 menuFxVolumes[0x10];
-extern E(u8, CHAR_ID) mainCharArray[];
-void charGrid_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-void css_startMenuHeader(void);
-
-s32 noActiveProcessInd(void);
-s32 charGrid_close(s32 arg0);
-void fn_80021AC0(s32 arg0, s32 arg1);
-void clearModelState(void);
-void stopMenuMusic(void);
-void css_startOverlayTask(void);
-void popAllButCommonSoundGroup(void);
-void unregisterUIContainer(s32 id);
 
 // Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
 #define CSS_CONFIRM_WAIT_FRAMES 30
@@ -128,7 +94,6 @@ enum {
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
 
-extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct {
     u8 _00[8];
@@ -964,7 +929,7 @@ void css_moveGridCursorsOffTaken(void) {
         do {
             port = Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[i]] == 0 ?
                        Static_Stats_Tables.playerNumberByPort[i] : Static_Stats_Tables.playerNumberByPort[0] == 0;
-            moveCursorVertical(&((s32 *)&menuCursors)[US_JP(8, 9) + i], port, NUM_CHOOSABLE_CHARACTERS);
+            moveCursorVertical((int*)(&((s32 *)&menuCursors)[US_JP(8, 9) + i]), port, NUM_CHOOSABLE_CHARACTERS);
         } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[menuCursors.grid[i]]] != FALSE ||
                  menuCursors.grid[0] == menuCursors.grid[0]);
     }

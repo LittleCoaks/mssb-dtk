@@ -39,7 +39,7 @@ seen: main/main/system/memory_stack, debug/debug/stadium_viewer/stadium_viewer, 
 
 ### Float constant register, load order or reuse differs → no lever yet
 The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`chainTest_drawGrid`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `mapActor_debugMovePlayerWithStick`, and `*=`, `-1*v` and comma forms did not fix it.
-seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
+seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/hand_track and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested
 In `processScoreChanges` the target reloads `g_BallsStrikesOuts.outs` for `outs + runnersOut >= 3`. Operand order, `+=` and casts did not change it, and inverting the `if` lost points (95.9). The target also reloads `g_TeamManagement` fields after stores to it. The untested hypothesis is that it treats those stores as aliasing everything. Deleting the final `charSel[port] = 0xFF` store moved `teamManagement_animateSwap` from 91.95 to 93.93, so that store drives the CSE.

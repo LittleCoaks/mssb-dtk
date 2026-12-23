@@ -15,9 +15,8 @@
 #include "game/minigame/minigame_hud.h"
 #include "main/effects/dust.h"
 #include "main/effects/particle_effects.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "main/graphics/sprt.h"
 #include "C3/control.h"
 #include "Dolphin/gx.h"
@@ -48,15 +47,6 @@
 #define BARREL_EXPLOSION_FLASH_COUNT 3
 #define BARREL_EXPLOSION_EMBER_COUNT 40
 
-
-extern void spawnFireball(Vec* start, Vec* dir, void* header);
-extern void spawnParticleBurst(Vec* start, Vec* dir, ParticleBurstParams* slot, int arg);
-extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, ParticleBurstParams* slot, int arg);
-
-extern MGParticle* sortParticleList(MGParticle* particles, int count);
-extern void selectSpriteRenderState(int arg);
-extern void setCurrentSpriteProjection(Mtx44 proj, int arg);
-extern void drawTexturedSpriteQuad(Vec* quad, int arg, void* texture);
 
 static f32 chainChomp_trailOffsets[2] = {0.45f, -0.4f};
 
@@ -204,7 +194,6 @@ static inline void mgInitHitParticle(MGParticle* p) {
 #define MG_TEX_RECORD(table, slot) \
     ((u8*)*(u8**)&g_MatchHudState[table] + 4 + *(u16*)((u8*)*(u8**)&g_MatchHudState[table] + 0x20 + (slot)*0x20) * 0x20)
 
-extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 // .text:0x157DB8 size:0x70
 // Spawns the trail effect that follows the chomp; it lives for `duration` frames.
@@ -690,7 +679,7 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
     if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
@@ -1252,7 +1241,7 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     if (p->kind != CHAIN_CHOMP_SPARKLE_FLY) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -1553,7 +1542,7 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     if (effect->ctx->active == 0) {
         return FALSE;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
@@ -1766,7 +1755,7 @@ int starDash_updateSparks(MGEffect* effect) {
     s32 alpha;
     f32 sizeStep;
 
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
@@ -2171,7 +2160,7 @@ int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
@@ -2712,7 +2701,7 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
     if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
@@ -2834,7 +2823,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
     if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);

@@ -1,5 +1,5 @@
 #include "main/team_management/create_team_management_ingame.h"
-#include "main/team_management/File_0x80047fe4.h"
+#include "main/team_management/team_management.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 

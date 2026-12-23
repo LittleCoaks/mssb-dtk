@@ -1,4 +1,5 @@
 #include "game/match_setup/match_loading.h"
+#include "main/ui/ui_records.h"
 #include "main/system/rel_loader.h"
 #include "menus/system/menu_screen.h"
 
@@ -14,9 +15,8 @@
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
 #include "main/system/scene_task_list.h"
-#include "main/sound/File_0x80021308.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/sound/sound_setup.h"
+#include "main/ui/spani_default.h"
 #include "main/graphics/shadow_map.h"
 #include "main/file/dvdsys.h"
 #include "main/file/assets.h"
@@ -25,16 +25,13 @@
 #include "main/file/hand_item_queue.h"
 #include "main/file/character_files.h"
 #include "main/system/progressive_mode.h"
-#include "main/system/File_0x80009180.h"
+#include "main/system/main.h"
 #include "main/system/video_rate.h"
 #include "main/frontend/mb_subfunc.h"
+#include "main/model/model.h"
+#include "main/system/loader_files.h"
+#include "main/ui/scene_transition.h"
 
-extern s32 s32DataId;
-extern s32 s32ProgId;
-
-void initFontTextureBanks(void);
-void relocateTextBank(void* bank);
-void initSceneTransition(void);
 
 #define REL_FILE_MENU 0
 #define REL_FILE_GAME 1
@@ -209,7 +206,7 @@ void handleLoadingProcess(void) {
         }
         break;
     case REL_LOADER_GLYPHS:
-        result = loadUIContainer(&loaderFileTable[15], 1);
+        result = loadUIContainer(&loaderFileTable[15], UI_TAG_GLYPH_SHEETS);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
             node->childResult = 0;

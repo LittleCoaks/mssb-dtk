@@ -13,7 +13,6 @@
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtxext.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/stl.h"
 #include "C3/control.h"
 #include "Dolphin/os.h"
@@ -23,24 +22,23 @@
 #include "main/model/actor_util.h"
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/graphics/shadow_map.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "game/stadium/stadium_star.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "game/ball/ball_physics.h"
 #include "game/sound/m_sound.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/model/actor_object.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "main/model/character_lighting.h"
 #include "game/stadium/sta_c2.h"
 #include "main/system/sub.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
 #include "main/graphics/graphic.h"
 #include "game/stadium/stadium_hazards.h"
@@ -136,8 +134,6 @@ typedef struct _CastlePlacement {
     /*0x13*/ u8 _13;
 } CastlePlacement; // size: 0x14
 
-extern void registerUIContainer(void* a, void* b, int c);
-extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef struct _CastleFireSpawner {
     /*0x00*/ Vec pos;
@@ -832,7 +828,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
     s32 fallCounter;
 
     fallCounter = -smoke->framesLeft;
-    sortParticleGroupByDepth(smoke);
+    sortParticleGroupByDepth((struct ParticleGroup*)smoke);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = smoke->particles;
@@ -1272,7 +1268,7 @@ BOOL castleFireball_updateTrail(HazardParticleGroup* handle) {
     f32 ang;
     f32 mag;
 
-    sortParticleGroupByDepth(handle);
+    sortParticleGroupByDepth((struct ParticleGroup*)handle);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
@@ -1407,7 +1403,7 @@ BOOL castleFireball_updateExplosion(HazardParticleGroup* emitter) {
     HazardParticle* p = emitter->particles;
     u32 i = 0;
 
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -1731,7 +1727,7 @@ BOOL castleFlame_update(HazardParticleGroup* emitter) {
             return FALSE;
         }
     }
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
 

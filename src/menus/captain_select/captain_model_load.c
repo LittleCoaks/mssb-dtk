@@ -2,6 +2,7 @@
 #include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_select.h"
 #include "menus/system/yd_step.h"
+#include "menus/character_select/menu_cursors.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_captainModelLoad
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
@@ -10,16 +11,13 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
 #include "main/model/actor_util.h"
-#include "main/model/File_0x8001d180.h"
-#include "main/model/File_0x8001fc4c.h"
+#include "main/model/model.h"
 #include "main/model/actor_array.h"
-#include "main/model/File_0x800bd478.h"
-#include "main/model/actor_object.h"
-#include "main/model/File_0x800bda94.h"
+#include "main/model/actor_draw_table.h"
 #include "main/graphics/texture_header.h"
 #include "main/model/objinit.h"
 #include "C3/skinning.h"
@@ -38,8 +36,12 @@
 #include "Dolphin/stl.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+#include "main/file/character_files.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/model/bone_callbacks.h"
+#include "main/model/hand_items.h"
+#include "static/menu_control.h"
 
-extern MenuCursors menuCursors;
 
 #define CAP_MODEL_COUNT 13
 #define BONE_SLOT_NONE 0xFFFF
@@ -98,7 +100,6 @@ enum {
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/graphics/screen_size.h"
-extern CaptainSelectCamera captainSelectCamera;
 static u8 lbl_2_bss_1230[0x368];
 static u8 *captainHandPoseFileBuffer;
 static u8 *captainHandFileBuffer;
@@ -116,8 +117,6 @@ typedef struct CaptainHandPose {
 
 CaptainHandPose captainHandPoseBuffers[CAP_PORT_COUNT];
 
-extern ModelFileEntry CharacterHandFiles[];
-extern ModelFileEntry HandPoseEventSetFiles[];
 
 DebugMenuText debugMenuText_captainModelLoad = {
     { "BAT FIRST", "BAT LAST" },
@@ -237,27 +236,14 @@ ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
     { ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO },
 };
 
-ModelFileEntry *captainHandModelFiles = CharacterHandFiles;
-ModelFileEntry *captainHandPoseFiles[3] = { HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
+ModelFileEntry *captainHandModelFiles = (ModelFileEntry *)CharacterHandFiles;
+ModelFileEntry *captainHandPoseFiles[3] = { (ModelFileEntry *)HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
 s32 captainHandPartFileIndexes[2] = { 0x0506090B, 0x07080A0C };
 u8 captainAnimHandSeqs[4] = { 0, 1, 2, 0 };
-extern menuControlStruct *menuControlVariables;
 
-extern GameSetUpStep gameSetUpStep;
-
-void *getAnimObjectActor(void *obj);
-void fn_800B2C08(void *actor, u16 arg1);
-void ACTShareBoneDisplayObject(void *actor, u16 boneIdx, s32 arg2, s32 arg3);
-void setupHandItemModel(void *buf, void *tex, s32 *arg);
-void bindObjectHandPose(s32 idx, void *file0, void *file1);
-void setDonkeyKongMirrorCallback(void *slot, void *entry);
-void hideBowserJrSpareHandPart(void *slot, void *entry);
-void allocHandItemSets(s32 count);
-void *initHandItemActorBuffers(void);
 
 void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam);
 void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table);
-void captainSelectLoad_applyActorAnims(ActorObjectTable *table);
 void captainSelectLoad_allocModelFileBuffers(void);
 void captainSelectLoad_allocHandPoseBuffers(void);
 void captainSelectLoad_allocHandFileBuffers(void);
@@ -342,7 +328,7 @@ void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table) {
 }
 
 // .text:0x000190DC size:0x148 mapped:0x80658170
-void captainSelectLoad_applyActorAnims(ActorObjectTable *table) {
+void captainSelectLoad_applyActorAnims(ActorObjectTable *table, MtxPtr view) {
     int i;
     u16 idx;
 
@@ -862,9 +848,9 @@ void captainSelectLoad_setupModel(u8 idx) {
     if (MODEL_FILES(slot)[5] != 0) {
         slot->handItems = &hugeAnimStruct.recordObjects[idx];
         capEntry->blocks[0].loaded = slot->modelData;
-        setupHandItemModel(capEntry, tex, &captainHandPartFileIndexes[0]);
+        setupHandItemModel((HandPart*)capEntry, (void*)tex, (u8*)&captainHandPartFileIndexes[0]);
         capEntry->blocks[1].loaded = slot->modelData;
-        setupHandItemModel(&capEntry->blocks[1], tex, &captainHandPartFileIndexes[1]);
+        setupHandItemModel(&capEntry->blocks[1], tex, (u8*)&captainHandPartFileIndexes[1]);
     }
 
     if (isSpecialHandChar(slot->charId) & 1) {
@@ -902,7 +888,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     slot->handItems->blocks[0].effect.ctl.speed = slot->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
     switch (slot->charId) {
     case CHAR_ID_DK:
-        setDonkeyKongMirrorCallback(slot, entry);
+        setDonkeyKongMirrorCallback(slot, (Actor**)entry);
         break;
     case CHAR_ID_BOWSERJR:
         slot->active = 1;

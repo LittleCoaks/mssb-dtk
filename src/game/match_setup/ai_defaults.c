@@ -8,8 +8,8 @@
 #include "game/math/game_math.h"
 #include "game/pitching/pitcher_ai.h"
 #include "game/batting/batter_ai.h"
+#include "game/match_setup/ai_tables.h"
 
-extern u8 aiDashProbabilities[8];
 
 static inline void setHighUrgencySituationTracker(void) {
     int runners;

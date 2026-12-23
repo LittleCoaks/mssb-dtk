@@ -24,7 +24,7 @@
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
 #include "stl/math.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_framework.h"
@@ -32,19 +32,15 @@
 #include "game/minigame/minigame_effects.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "main/effects/terrain_effects.h"
+#include "main/sound/sound_setup.h"
+#include "C3/geoPalette/DisplayObject.h"
 
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
-
-extern s16 characterHeightsCm[];
-extern f32 fielderHitRadius_ByWeight[];
-
-extern u8 menuFxVolumes[0x10];
-extern u16 minigameSoundIDs[0x30];
-extern void DOClearTevSetupCallback(void);
-extern void DOSetTevSetupCallback(void* callback);
-extern void spawnFlareBurstAtPos(Vec* pos);
 
 
 static u8 lbl_3_bss_B840[0x10];
@@ -1640,7 +1636,7 @@ void pP_UpdatePulseTexture(void) {
 }
 
 // .text:0x00141C8C size:0x2A4 mapped:0x80780D20
-void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void pP_PulseTevCallback(struct DODisplayObj* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* nStages, u8* nCoords, Mtx view) {
     Mtx texMtx;
     Mtx postMtx;
     Mtx trans;

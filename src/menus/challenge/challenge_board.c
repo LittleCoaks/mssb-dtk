@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
+#include "main/sound/jukebox.h"
 #include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_character_progress.h"
@@ -8,24 +9,54 @@
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/records/rep_0DE0.h"
+#include "menus/records/records_trophy_scene.h"
 #include "Dolphin/GX/GXPixel.h"
-#include "menus/challenge/text_33E70.h"
+#include "menus/challenge/challenge_popups.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_shop.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "main/team_management/character_tables.h"
+#include "menus/challenge/challenge_map_events.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "menus/challenge/challenge_map_object_states.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/challenge_player_growth.h"
+#include "menus/challenge/challenge_results.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "menus/challenge/challenge_screen.h"
+#include "menus/challenge/challenge_script.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_windows.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/options/options_ui.h"
+#include "menus/records/records_screen.h"
+#include "menus/system/menu_camera.h"
+#include "menus/system/menu_tables.h"
+#include "menus/system/yd_step.h"
+#include "Dolphin/GX/GXFrameBuffer.h"
+#include "Dolphin/stl.h"
+#include "musyx/musyx.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
+
+// The calls here use the s16 result as an int, without extending it again.
+#define START_NODE_OF ((int (*)(s32))challenge_getStartNode)
 
 // Task that draws one menu table. The small table's tasks use the second state.
 typedef struct MenuUITask {
@@ -71,19 +102,6 @@ typedef enum MenuUITaskState {
 static inline s16 abs16(int v) {
     return v < 0 ? -v : v;
 }
-
-void getUIPartPosition(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
-void mapModels_drawObjects(void);
-void updateMenuSceneCamera(void);
-void updateMenuSceneActors(void);
-extern DrawingSceneStruct *currentDrawingItem;
-extern u8 recordsCharacterToCharID[0x20];
-extern u8 challengeCaptainCharIDs[];
-extern int determineIfMissionDescriptionIsShown(int charID);
-extern int countStarMissionsCompleted(int charID);
-extern int countCharacterStarMissions(int charIdx);
-extern s32 playMenuSound(s32 arg0);
-extern s32 challenge_isCharRecruited(u8 arg0);
 
 
 UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
@@ -2146,92 +2164,14 @@ GXColor lbl_2_data_107C4 = { 0x11, 0x77, 0x55, 0x00 };
 
 GXColor challengeBlackClearColor = { 0x00, 0x00, 0x00, 0x00 };
 
-extern int rand(void);
-extern void *memcpy(void *dst, const void *src, u32 n);
-extern void challenge_initCharacterTrackers(void);
-extern void challenge_resetRecruits(void);
-extern void challenge_showSecretMapMissions(void);
-extern void challenge_showMissionsByStarCount(void);
 
-
-void addSceneElements(void *arg0, void *arg1);
-void removeSceneElements(void *arg0);
-void startMemoryCardTask(int a, int b, int c, int d, int e, int f, int g, int h, int i);
-void menuMessage_yesNoTask(void);
-void challenge_playerGrowthTask(void);
-void challenge_checkClearMissions(void);
-void challenge_showDifficultyAndLineupMissions(void);
-void challenge_showMissionsByStarCountSkipShown(void);
-void challenge_showEndingTeamTask(void);
-void challenge_showPostGameGrowthTask(void);
-void challenge_showFirstClearNoticeTask(void);
-void challenge_showHardestClearNoticeTask(void);
-void challenge_markCleared(void);
-void challenge_showDifficultyUnlockedTask(void);
-void challenge_showCaptainUnlockedTask(void);
-void challenge_showNewSuperstarsTask(void);
-void challenge_saveCarryOver(void);
-void challenge_prepareToyField(void);
-void challenge_setToyFieldSettings(void);
-void challenge_checkCoinMissions(void);
-void challenge_showMinigameAndCoinMissions(void);
-void challenge_showMapHud(void);
-void challenge_unloadScreenTask(void);
-void challengeModeScreen(void);
-void challenge_setCaptainMatchSettings(void);
-void challenge_prepareMinigame(void);
-void challenge_setMinigameSettings(void);
-void challenge_setBowserJrMatchSettings(void);
-void challenge_prepareBowserJrMatch(void);
-void challenge_prepareCaptainMatch(void);
-void challenge_showSecretMapMissions(void);
-extern u8 isSoundPlaying(s32 arg0);
-void setupChallengeTeams(void);
-void changeScreenVariables(u16 screen);
-void currentScreenFunctionChooser(void);
-extern void GXSetCopyClear(GXColor clearColor, u32 clearZ);
-extern SceneChangeState sceneTransition;
-extern u8 menuFxVolumes[];
-void menuMessage_init(u8 arg0);
-void menuTables_reset(void);
 void challengeEnding_startUI(void);
 void challengeEndingOverlay_startUI(void);
 void challengeBoard_startUI(void);
-void challenge_loadMapModelsTask(void);
-void challenge_loadTeamStarModelTask(void);
-void playStream(u8 streamId);
-void changeSceneWithPortrait(u8 request, s8 charID);
-void challenge_checkEventResultMissions(void);
-void challenge_showRecruitAndCaptainMissions(void);
-void challenge_showMissionsByStarCount(void);
-void challenge_applyBowserJrResult(void);
-void challenge_applyOpponentMinigameResult(void);
-void challenge_applyToyFieldResult(void);
-void challengeScript_load(int arg0);
-void challengeScript_runTask(void);
-void menuMessage_closeWindowsTask(void);
-void challenge_hideMapHud(void);
-void sndFXStartEx(int fid, int vol, int pan, int studio);
-void challenge_addCoins(s32 delta);
-void challengeMap_resetBowserJr(void);
-void challenge_spawnParticleBurst(s32 unused, Vec *pos);
-void challenge_markCaptainAreaBeaten(s32 idx);
-void mapEvent_countCoinsUp(void);
-void mapEvent_countCoinsDown(void);
-void challengeDebug_editScoutFlagsTask(void);
-void challengeDebug_editStarMissionsTask(void);
 #define SCENE_MODE (menuControlPtr->sceneMode)
 #define PAD (g_PadInput[menuWork->activePort])
 
-void mapActors_updateTask(void);
-void mapActor_setState(s32 index, s32 state);
-int challenge_getStartNode(s32 index);
-void mapObjects_updateTask(void);
-void mapObject_setState(s32 slot, s32 value);
-void menuCamera_setPreset(int value);
-void menuCamera_setFollowSlot(int slot);
-void menuCamera_setEyeFollowsSlot(int follows);
-void menuCamera_setSpringPreset(s32 preset);
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
 
 // .text:0x000338D4 size:0x59C mapped:0x80672968
@@ -7134,7 +7074,7 @@ void challengeBoard_setup(void) {
     }
     mode = SCENE_MODE;
     if (mode == CHALLENGE_SCENE_NEW) {
-        mapActor_placeAtNode(MAP_ACTOR_PLAYER, challenge_getStartNode(challengeState->captain));
+        mapActor_placeAtNode(MAP_ACTOR_PLAYER, START_NODE_OF(challengeState->captain));
     } else if (mode != CHALLENGE_SCENE_BOWSERJR) {
 #if VERSION >= VERSION_US
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
@@ -7228,8 +7168,8 @@ void challengeBoard_setup(void) {
     for (j = 0; j < CHALLENGE_CAPTAIN_COUNT; j++) {
         mapObject_placeOnMap(j + MAP_OBJECT_MARKER_FIRST);
         mapObject_placeOnMap(j + MAP_OBJECT_MARKER_EXTRA_FIRST);
-        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
-             challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_DONE) &&
+        if ((challengeState->mapNodes[START_NODE_OF(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
+             challengeState->mapNodes[START_NODE_OF(j)].state == CHALLENGE_NODE_STATE_DONE) &&
             challengeState->captain != j) {
             mapObject_setState(j + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_LOOP_ANIM);
         }
@@ -9158,12 +9098,12 @@ void debugMenu_moveSubCursor(s32 rowCount) {
 }
 
 // .text:0x0001FF10 size:0x4 mapped:0x8065EFA4
-void fn_2_1FF10(void) {
+void fn_2_1FF10(s32 row) {
     return;
 }
 
 // .text:0x0001FF0C size:0x4 mapped:0x8065EFA0
-void fn_2_1FF0C(void) {
+void fn_2_1FF0C(s32 row) {
     return;
 }
 

@@ -15,6 +15,14 @@
 #include "main/mcard/mcard_scene.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/memory_stack.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
+#include "menus/challenge/challenge_results.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "Dolphin/stl.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
@@ -36,7 +44,6 @@ typedef enum MessageTaskPhase {
 typedef enum MessageStepResult {
     MESSAGE_STEP_END = 1,
 } MessageStepResult;
-
 
 
 // Length of the two compose and number text buffers, in u16 units.
@@ -7098,28 +7105,7 @@ u32 lbl_2_data_1F3E0[2] = {
 u32 lbl_2_data_1F3E8[2] = {
     0x23, 0x115,
 };
-extern u8 menuFxVolumes[];
 
-void *memcpy(void *destination, const void *source, u32 size);
-void *_OSAllocFromHeap(s32 alignment, s32 size);
-void freeMemoryBlock(void *block);
-
-extern u8 menuActorScale[];
-extern MatchFileDescriptor challengeMapTexturesFileDescriptorChallengeScript;
-extern u8 challengeCaptainCharIDs[];
-extern MatchFileDescriptor menuFontFileDescriptor;
-extern MatchFileDescriptor ChallengeTexFiles[7];
-extern MatchFileDescriptor stadiumPreviewsFileDescriptor;
-extern MatchFileDescriptor menuBarsFileDescriptor;
-extern u32 g_MemoryStack[];
-
-void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void setMemoryStackRange(s32 lo, s32 hi);
-void freeUIContainer(s32 id);
-s32 loadUIContainer(void *arg0, s32 arg1);
-void removeGraphicsElementFromScene(void *node);
-void addGraphicsElementToScene(void *node, const void *descriptors);
-void challenge_buildRecruitMask(void);
 
 static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
     return &challengeState->characters[index];
@@ -7179,7 +7165,6 @@ static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
     waitMenuScript(waitOpcode);
 }
 
-void *memset(void *destination, s32 value, u32 size);
 
 void menuMessage_init(u8 arg0) {
     memset(menuWork->numberFonts, 0, 0x1E90);
@@ -7263,7 +7248,7 @@ void fn_2_513E4(void) {
     return;
 }
 
-void fn_2_513E0(void) {
+void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) {
     return;
 }
 
@@ -7983,7 +7968,7 @@ BOOL loadChallengeTextures(void) {
 // before it in the same data section; using the table's own name gives other code.
 #define ARTWORK_FILE(captain) (scale + (0x3C4 + sizeof(MatchFileDescriptor) * (1 + (captain))))
 BOOL loadChallengeCaptainFiles(void) {
-    u8 *scale = menuActorScale;
+    u8 *scale = (u8 *)&menuActorScale;
 
     switch (challengeState->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
@@ -8059,7 +8044,7 @@ void freeMenuFont(void) {
 
 // .text:0x0004E878 size:0x20 mapped:0x8068D90C
 void addSceneElements(void *node, const void *descriptors) {
-    addGraphicsElementToScene(node, descriptors);
+    addGraphicsElementToScene(node, (UIRecordDescriptor*)descriptors);
 }
 
 // .text:0x0004E858 size:0x20 mapped:0x8068D8EC
@@ -8069,8 +8054,8 @@ void removeSceneElements(void *node) {
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
 void saveMenuHeapMarks(void) {
-    menuWork->memoryLow = g_MemoryStack[1];
-    menuWork->memoryHigh = g_MemoryStack[2];
+    menuWork->memoryLow = (u32)g_MemoryStack.lo;
+    menuWork->memoryHigh = (u32)g_MemoryStack.hi;
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880

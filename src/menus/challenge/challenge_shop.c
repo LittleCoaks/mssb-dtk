@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_shop.h"
+#include "main/sound/jukebox.h"
 #include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"
@@ -7,6 +8,22 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_map_events.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "menus/challenge/challenge_script.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_windows.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/options/options_ui.h"
+#include "menus/system/menu_camera.h"
+#include "musyx/musyx.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_text_3C03C
 #include "header_rep_data.h"
 
@@ -84,34 +101,6 @@ typedef enum ChallengeMeetOpponentPhase {
     MEET_OPPONENT_PHASE_FINISH,
 } ChallengeMeetOpponentPhase;
 
-extern s16 challengeEndingOverlayCloseFrames[][CHALLENGE_CAPTAIN_COUNT];
-extern u8 menuFxVolumes[];
-
-void menuCamera_setEyeFollowsSlot(s32 arg);
-void menuCamera_setFollowSlot(s32 arg);
-void menuCamera_setSpringPreset(s32 arg);
-void menuCamera_setPreset(u8 value);
-void challenge_listNewStarItems(void);
-void mapActor_setState(s32 index, u8 state);
-s32 playMenuSound(s32 arg);
-void challenge_buildEndingTeamLists(void);
-void challenge_listNewSuperstars(void);
-void challenge_applyNewSuperstars(void);
-int challenge_countRecruitedCharacters(void);
-int challenge_isCharRecruited(int charID);
-void playStream(u8 streamId);
-void challenge_backupOwnedItems(void);
-void challenge_backupStarMissions(void);
-void challenge_showMissionsByStarCount(void);
-void challenge_checkShopPurchaseMissions(void);
-void challenge_checkStarItemMissions(void);
-void menuMessage_start(s32 arg);
-void menuMessage_setScript(s16 arg0, s16 arg1);
-void challenge_addCoins(s32 delta);
-void menuList_moveCursor(s16 *a, s16 *b, s16 c, s32 d, s32 e);
-void mapEvent_countCoinsDown(void);
-void menuMessage_closeWindowsTask(void);
-void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
 static inline u16 pressedButtons(void) {
     return g_PadInput[menuWork->activePort].trg;

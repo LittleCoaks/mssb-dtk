@@ -15,7 +15,7 @@
 #include "game/pitching/pitcher.h"
 #include "game/pitching/pitcher_stamina.h"
 #include "game/practice/guided_practice.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_battingPractice
 #include "header_rep_data.h"
 
@@ -26,6 +26,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/video_rate.h"
+#include "main/model/model.h"
 
 // The batting goal of each guided batting level (g_Practice.practiceLevel), named by what counts toward it.
 typedef enum _BATTING_PRACTICE_GOAL {
@@ -39,9 +40,6 @@ typedef enum _BATTING_PRACTICE_GOAL {
 // after pause_menu.c and the main reader there.
 PracticeStruct g_Practice;
 
-extern u8 highLevelSimulationFlag[4];
-
-extern void releaseAnimObject(int index);
 
 void battingPracticeControl(void) {
     switch (g_Practice.tutorialState) {

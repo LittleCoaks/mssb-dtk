@@ -2,8 +2,9 @@
 #define __MENUS_CHARACTER_SELECT_TEAM_PANEL_ANIM_H_
 
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/menu_cursors.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/character_select/text_744C8.h"
 
@@ -11,7 +12,6 @@
  * also exists as a function in text_78F78.c, text_7BFF8.c or text_7E380.c. */
 
 extern GameSetUpStep gameSetUpStep;
-extern MenuCursors menuCursors;
 extern u8 captainStarIconFrames[];
 
 void css_moveToNextEmptySlot(u8 channel);

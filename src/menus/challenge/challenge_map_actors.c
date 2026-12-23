@@ -14,9 +14,12 @@
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_map_objects.h"
-#include "menus/challenge/text_92394.h"
+#include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
+#include "main/sound/menu_sound.h"
+#include "menus/challenge/rep_08E8.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 // menuWork->talkFacing: which way a host faces while it talks to the player.
 typedef enum TalkFacing {
@@ -126,20 +129,11 @@ MapActorFn mapActorStateFns[21] = {
     mapActor_jumpOutOfWarp,
 };
 
-f32 wrapAngleRad(f32 angle);
-s32 radToSAng(f32 angle);
-s16 wrapAngleS16(s16 angle);
-f32 atan2Safe(f32 x, f32 y);
-s16 atan2ToSAng(f32 x, f32 y);
-s16 sAngDistance(s16 a, s16 b);
 
 Vec mapActorDebugPrevPos = { 0.0f, 0.0f, 0.0f };
 static u8 lbl_2_bss_A174[0x6CC]; // never used
 static f32 mapActorDebugHeading;
-void challengeMap_spawnActorBurst(s32 a, s32 b);
-void playMenuSound(s32 flag);
 
-int rand(void);
 
 static inline void setState(s32 idx, u8 state) {
     MapActor *actor = ACTOR(idx);

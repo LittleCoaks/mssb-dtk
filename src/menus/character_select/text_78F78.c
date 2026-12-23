@@ -7,14 +7,14 @@
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/system/menu_screen.h"
+#include "static/menu_control.h"
 
-extern menuControlStruct *menuControlVariables;
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0
 void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {

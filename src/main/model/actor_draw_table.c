@@ -1,5 +1,5 @@
-#include "main/model/File_0x800bd478.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_draw_table.h"
+#include "main/model/actor_object.h"
 #include "main/graphics/shadow_map.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/skinning.h"

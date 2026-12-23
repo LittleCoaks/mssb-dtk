@@ -8,11 +8,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_results
 #include "header_rep_data.h"
 
-extern u8 challengeCaptainCharIDs[];
-int rand(void);
 /* Byte at ChallengeState offset `off` + idx * 10 (a table of 10-byte records). */
 
 static inline void restoreScoutFlags(void) {

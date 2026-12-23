@@ -2,6 +2,7 @@
 #define __MENUS_CHALLENGE_CHALLENGE_WINDOWS_H_
 
 #include "mssbTypes.h"
+#include "main/file/disk_read.h"
 
 // ChallengeTask.arg of menuMessage_hideBubblesTask: which window's bubble it hides.
 typedef enum HideBubblesTarget {
@@ -25,5 +26,7 @@ void challenge_showDifficultyUnlockedTask(void);
 void challenge_textPrompt2Task(void);
 void menuMessage_yesNoTask(void);
 void challenge_textPromptTask(void);
+
+extern AssetLoadInstructions challengeDialogueTextFileDescriptor;
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WINDOWS_H_

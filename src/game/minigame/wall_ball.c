@@ -27,7 +27,7 @@
 #include "game/stadium/sta_c4.h"
 #include "musyx/musyx.h"
 #include "main/effects/particle_effects.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/hand_foot_effects.h"
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_framework.h"
@@ -35,14 +35,11 @@
 #include "main/effects/dust.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/replay/replay_inputs.h"
+#include "game/replay/replay_state.h"
+#include "main/sound/sound_setup.h"
 
-extern s16 chargePitchFrames[VIDEO_RATES][3];
-extern f32 fieldingStartingCoords_regular[];
-extern u8 menuFxVolumes[0x10];
-extern u8 sceneTransition[0x1C];
-extern u8 g_PlayAnimState[8];
-
-extern SimulationControl g_SimulationControl;
 
 #define WALL_BALL_MAX_COINS 100
 
@@ -310,7 +307,7 @@ void wallBallRoundIntro(void) {
         }
         break;
     case WALL_BALL_INTRO_STEP_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY;
@@ -521,8 +518,8 @@ void wallBallRotatePitchers(int force) {
             relative = i - base->turnNumberWithinRound;
             if (relative < 0) relative += base->miniGameNumberOfParticipants;
             if (relative == 0) {
-                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].x = fieldingStartingCoords_regular[0];
-                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].z = fieldingStartingCoords_regular[1];
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].x = fieldingStartingCoords_regular[0].x;
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].z = fieldingStartingCoords_regular[0].z;
             } else {
                 g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].x = wallBall_pitcherWaitingOffsets[relative * 2];
                 g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].z = wallBall_pitcherWaitingOffsets[relative * 2 + 1];

@@ -1,16 +1,17 @@
 #include "main/team_management/default_records.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "main/effects/dust.h"
 #include "Dolphin/mtx.h"
 #include "string.h"
-#include "main/effects/File_0x80064430.h"
-#include "main/model/File_0x8001b728.h"
-#include "main/graphics/File_0x800527c4.h"
+#include "main/model/model.h"
+#include "main/graphics/camera_projection.h"
 #include "game/minigame/minigame_framework.h"
 
 #include "main/model/character_model.h"
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
+#include "main/frontend/stat_rating.h"
+#include "main/team_management/character_tables.h"
 
 // 0x800638CC-0x80064754: one translation unit. resetAllFielderSplashes and
 // resetFielderSplashState reset the static fielderSplashes that
@@ -149,7 +150,7 @@ u8 updateFielderSplash(s8 index, Vec* currentPos, Vec* prevFramePos) {
             return SPLASH_NONE;
         }
     }
-    if (!isWorldPosOnScreen(&obj->pos)) {
+    if (!(u8)isWorldPosOnScreen(&obj->pos)) {
         return SPLASH_NONE;
     }
 
@@ -250,8 +251,6 @@ void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height) {
     spawnPuff(pos, withSpray, size, height);
 }
 
-extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 
 void loadDefaultMinigameRecords(void) {
     s32 i;

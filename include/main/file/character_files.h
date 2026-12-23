@@ -2,6 +2,14 @@
 #define __FILE_CHARACTER_FILES_H_
 
 #include "mssbTypes.h"
+#include "main/model/character_model.h"
+#include "game/match_setup/match_loading.h"
+
+// Loads hand item `part` (0-5, see handItemPatterns) of character slot `charSlot` into `dest`
+// (allocated when NULL), from ARAM (AramCharacterFiles) or disc (CharacterHandFiles).
+void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest);
+
+void updateCharacterFileLoad(void);
 
 void* loadHandPoseEventSetFile(s32 slot, void* dest);
 void* loadCharacterSelectAnimFile(s32 slot, void* dest);
@@ -13,5 +21,10 @@ void initMemoryCards(void);
 void fn_80021AC0(s32 port, s32 state);
 void fn_80021AC4(void);
 void fn_80021AC8(void);
+
+extern MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT];
+extern MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT];
+extern MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER];
+extern MatchFileDescriptor HandPoseEventSetFiles[30];
 
 #endif // !__FILE_CHARACTER_FILES_H_

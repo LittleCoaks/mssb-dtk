@@ -7,7 +7,8 @@
 #include "main/model/character_model.h"
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
+#include "C3/actor/act.h"
 
 // 0x80026134-0x800263FC: one translation unit by its own literal pool (docs/splits.md,
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).
@@ -17,7 +18,6 @@
 #define LOOK_AT_PARENT_TURN_MAX 0.94247776f // 54 degrees
 
 const Vec boneForwardAxis = {0.0f, 0.0f, 1.0f};
-extern void fn_800B2DD0(Actor* actor, void* bone);
 
 // Turns the bone selected by the animation object's bone id LOOK_AT_BONE_ID toward `target`,
 // first by up to 72 degrees about its own axis and then by up to 54 degrees in the parent's frame.

@@ -19,11 +19,13 @@
 #include "stl/math.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
+#include "main/effects/particle_effects.h"
+#include "main/graphics/graphic.h"
+#include "main/model/model.h"
+#include "main/system/main.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
@@ -86,11 +88,6 @@ typedef struct _ChargeFadeNode {
 // Frames the glow takes to fade out after the batter lets go.
 #define CHARGE_FADE_FRAMES 10
 
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern AnimObject* getDrawingActorObject(void* model);
-extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
-extern void setParticleGroupAlpha(u8 effectId, f32 value);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
@@ -218,8 +215,8 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
     if (charge > 0.0f && charge < chargeThreshold) {
         if (chargeSlots[slot].burstTimer-- == 0) {
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
-            spawnChargeParticles(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
-                        chargeBurstSettings[0] / CHARGE_FIXED_POINT_SCALE, getChargeEffectId(slot));
+            spawnChargeParticles(chargeBurstSettings[0] / CHARGE_FIXED_POINT_SCALE, (Vec*)&chargeSlots[slot].origin,
+                                 (Vec*)&chargeSlots[slot].pos, (ChargeParticleParams*)&chargeBurstParams, getChargeEffectId(slot));
             actor->tevCallback = (void*)chargeTex_addTevStage;
         }
     }
@@ -297,7 +294,7 @@ void chargeTex_init(void) {
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
     Mtx texMtx;
-    int slot = findChargeSlot(getDrawingActorObject(model)->objIndex);
+    int slot = findChargeSlot(((CharacterModel*)getDrawingActorObject(model))->objIndex);
 
     if (slot >= 0) {
         GXLoadTexObj(&chargeTexObj, *map);
@@ -357,7 +354,7 @@ void chargeGlow_update(void) {
     AnimObject* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
-        addDrawCallback(0, &chargeGlowEntries[node->slot][drawBufferIndex]);
+        addDrawCallback(0, (void*)&chargeGlowEntries[node->slot][drawBufferIndex]);
         chargeGlowEntries[node->slot][drawBufferIndex].frame = node->frame;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.x = actor->pos.x;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.y = actor->pos.y;
@@ -395,8 +392,8 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
         states[i]->time = 0.0f;
         states[i]->keyIndex = 0;
         states[i]->speed = entry->frame;
-        advanceMorphTrack((u8*)states[i]);
-        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)states[i], -1);
+        advanceMorphTrack(states[i]);
+        applyMorphTrack(model, handles[i], states[i], -1);
     } while (i-- != 0);
     model->actor->unk99 = 1;
     setActorAnimFrame(model->actor, entry->frame);

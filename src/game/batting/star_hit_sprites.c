@@ -13,6 +13,10 @@
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_dispatch.h"
+#include "game/baserunning/runner.h"
+#include "game/hud/match_hud_state.h"
+#include "game/replay/replay_state.h"
+#include "main/model/model.h"
 
 // The four Dry Bones have a second model that replaces the character when a pitch hits them. It is
 // entry charId - CHAR_ID_DRYBONES_GRAY + FIRST_DRY_BONES_MODEL of both model tables.
@@ -30,7 +34,7 @@ typedef enum _CAPTAIN_STAR_EFFECT {
     /* 5 */ CAPTAIN_STAR_EFFECT_GARLIC,   // Wario, Waluigi
 } CAPTAIN_STAR_EFFECT;
 
-// g_MatchHudState.pitcherChargePhase
+// AT_BAT_EFFECTS.pitcherChargePhase
 typedef enum _PITCHER_CHARGE_PHASE {
     PITCHER_CHARGE_PHASE_NOT_STARTED,
     PITCHER_CHARGE_PHASE_PLAYING,
@@ -52,11 +56,10 @@ typedef struct _CameraAngleState {
     /*0x4*/ f32 cameraYaw;
 } CameraAngleState;
 
-extern AtBatEffectState g_MatchHudState;
-extern PlayTracking g_BatterAnimState;
-extern CameraAngleState g_CameraYawWhenUpdated;
+// The start of the block that runner.c defines as bytes.
+#define CAMERA_ANGLE (*(CameraAngleState*)g_CameraYawWhenUpdated)
+#define AT_BAT_EFFECTS (*(AtBatEffectState*)g_MatchHudState)
 
-extern void clearAllActorTevCallbacks(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void updateAtBatEffects(void) {
@@ -64,7 +67,7 @@ void updateAtBatEffects(void) {
     VecXYZ* target = &g_Camera.target;
     int type;
 
-    g_CameraYawWhenUpdated.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);
+    CAMERA_ANGLE.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);
     updateBatterSwingTrailEffect();
     updateBatterChargeEffect();
     updatePitcherChargeEffect();
@@ -128,15 +131,15 @@ void updateBatterChargeEffect(void) {
     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
         if (g_Batter.chargeFrames == 1) {
             chargeEffect_start(actor);
-            g_MatchHudState.batterChargeActive = TRUE;
+            AT_BAT_EFFECTS.batterChargeActive = TRUE;
         } else {
             f32 charge = 100.0f * g_Batter.chargeUp;
             f32 release = 100.0f * g_Batter.chargeDown;
             applyChargeAnimationEffect(actor, charge, release, charge >= 100.0f);
         }
-    } else if (g_MatchHudState.batterChargeActive != FALSE) {
+    } else if (AT_BAT_EFFECTS.batterChargeActive != FALSE) {
         chargeEffect_end(actor, TRUE);
-        g_MatchHudState.batterChargeActive = FALSE;
+        AT_BAT_EFFECTS.batterChargeActive = FALSE;
     }
 }
 
@@ -150,10 +153,10 @@ void updatePitcherChargeEffect(void) {
     int handPart; // body part for getAnimRelatedCoordinates
 
     if (timer <= 0) {
-        g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_NOT_STARTED;
+        AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_NOT_STARTED;
         return;
     }
-    phase = g_MatchHudState.pitcherChargePhase;
+    phase = AT_BAT_EFFECTS.pitcherChargePhase;
     if (phase >= PITCHER_CHARGE_PHASE_OVER) {
         return;
     }
@@ -166,12 +169,12 @@ void updatePitcherChargeEffect(void) {
     if (g_Pitcher.TypeOfPitch != PITCH_TYPE_CURVE || g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
         if (phase == PITCHER_CHARGE_PHASE_NOT_STARTED) {
             pitcherCharge_start(actor, g_Pitcher.starPitchType);
-            g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;
+            AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;
         }
-        if (g_MatchHudState.pitcherChargePhase == PITCHER_CHARGE_PHASE_PLAYING) {
+        if (AT_BAT_EFFECTS.pitcherChargePhase == PITCHER_CHARGE_PHASE_PLAYING) {
             if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
                 pitcherCharge_end(actor, TRUE);
-                g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_OVER;
+                AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_OVER;
             } else {
                 handPart = 0x1A;
                 if (g_Pitcher.handedness != 0) {
@@ -190,9 +193,9 @@ void updatePitcherChargeEffect(void) {
 void animateStarHits_Pitches(void) {
     if (g_Pitcher.pitchTotalTimeCounter <= 0) {
 #if VERSION >= VERSION_US
-        if (g_MatchHudState.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
+        if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
             captainStarEffect_stop();
-            g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
         }
         return;
 #else
@@ -207,38 +210,38 @@ void animateStarHits_Pitches(void) {
         switch (g_Pitcher.starPitchType) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_FIREBALL;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_FIREBALL;
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_PRINCESS;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_PRINCESS;
                 break;
             case CAPTAIN_STAR_TYPE_YOSHI:
             case CAPTAIN_STAR_TYPE_BIRDO:
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_EGG;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_EGG;
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_BULLET;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_BULLET;
                 break;
         }
         return;
     }
-    if (g_MatchHudState.captainStarEffect == CAPTAIN_STAR_EFFECT_FIREBALL) {
+    if (AT_BAT_EFFECTS.captainStarEffect == CAPTAIN_STAR_EFFECT_FIREBALL) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_MARIO && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_LUIGI) {
             captainStarEffect_stop();
-            g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
             return;
         }
     }
-    if (g_MatchHudState.captainStarEffect == CAPTAIN_STAR_EFFECT_EGG) {
+    if (AT_BAT_EFFECTS.captainStarEffect == CAPTAIN_STAR_EFFECT_EGG) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO) {
             captainStarEffect_stop();
-            g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
             return;
         }
     }
@@ -247,7 +250,7 @@ void animateStarHits_Pitches(void) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
                 captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_FIREBALL;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_FIREBALL;
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
@@ -256,33 +259,33 @@ void animateStarHits_Pitches(void) {
             case CAPTAIN_STAR_TYPE_YOSHI:
             case CAPTAIN_STAR_TYPE_BIRDO:
                 captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_EGG;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_EGG;
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
                 captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_BULLET;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_BULLET;
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
                 captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
-                g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_GARLIC;
+                AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_GARLIC;
                 break;
         }
     }
-    if (g_MatchHudState.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
+    if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing == 0) {
             captainStarEffect_stop();
-            g_MatchHudState.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
         }
     }
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494
 void dryBonesHitByPitch_stop(void) {
-    g_MatchHudState.dryBonesHitByPitchActive = FALSE;
+    AT_BAT_EFFECTS.dryBonesHitByPitchActive = FALSE;
 }
 
 // .text:0x0006A300 size:0x100 mapped:0x806A9394
@@ -290,7 +293,7 @@ void dryBonesHitByPitch_update(void) {
     AnimObject* actor;
     BallModel* model;
 
-    if (g_MatchHudState.dryBonesHitByPitchActive == FALSE) {
+    if (AT_BAT_EFFECTS.dryBonesHitByPitchActive == FALSE) {
         return;
     }
     actor = ANIM_OBJ(ACTOR_SLOT_BATTER);
@@ -321,7 +324,7 @@ void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId) {
     ActorObjectEntry* model =
         &hugeAnimStruct.actorTables[1]->entries[charId - (CHAR_ID_DRYBONES_GRAY - FIRST_DRY_BONES_MODEL)];
 
-    g_MatchHudState.dryBonesHitByPitchActive = TRUE;
+    AT_BAT_EFFECTS.dryBonesHitByPitchActive = TRUE;
     model->loopAnim = 2;
     model->frame = 0.0f;
     model->framePending = TRUE;

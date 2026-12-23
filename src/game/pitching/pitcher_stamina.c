@@ -4,22 +4,9 @@
 #include "game/math/game_math.h"
 #include "game/batting/batter_ai.h"
 #include "game/match_setup/inning_phase.h"
-
-typedef struct {
-    s16 rosterID;
-    s16 currentRosterID;
-    s16 position;
-    s16 currentPosition;
-} LineupEntry;
+#include "game/match_setup/pause_menu.h"
 
 #define LINEUP_SLOTS 10
-
-extern struct {
-    u8 _00[0x14];
-    LineupEntry lineup[TEAMS_PER_GAME][LINEUP_SLOTS];
-    u8 _B4[0x202 - 0xB4];
-    u8 lineupChanged[TEAMS_PER_GAME];
-} pauseControl;
 
 
 typedef struct {
@@ -27,7 +14,7 @@ typedef struct {
     int differentClass;
 } RelieverCandidate;
 
-#define LINEUP_DST(i) pauseControl.lineup[g_GameLogic.teamFielding][i]
+#define LINEUP_DST(i) pauseControl.cpuLineup[g_GameLogic.teamFielding][i]
 #define LINEUP_SRC(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i]
 
 #define COPY_BATTING_LINEUP()                                \
@@ -92,7 +79,7 @@ void cpuCheckPitcherRelief(void) {
         COPY_BATTING_LINEUP();
         changed |= pitcherRelief_pickReliever();
         if (changed) {
-            pauseControl.lineupChanged[g_GameLogic.teamFielding] = 1;
+            pauseControl.cpuPitcherChangePending[g_GameLogic.teamFielding] = 1;
         }
     }
 }
@@ -110,7 +97,7 @@ BOOL pitcherRelief_pickReliever(void) {
     RelieverCandidate cand[9];
     int nCand;
     int team = g_GameLogic.teamFielding;
-    int pitcher = pauseControl.lineup[team][0].rosterID;
+    int pitcher = pauseControl.cpuLineup[team][0].rosterID;
     int newPitcher;
     int pitcherClass;
     int i;
@@ -164,17 +151,17 @@ BOOL pitcherRelief_pickReliever(void) {
 
 found:
     for (i = 1; i < LINEUP_SLOTS; i++) {
-        if (newPitcher == pauseControl.lineup[team][i].rosterID) {
+        if (newPitcher == pauseControl.cpuLineup[team][i].rosterID) {
 #if VERSION >= VERSION_US
-            pos = pauseControl.lineup[team][i].position;
+            pos = pauseControl.cpuLineup[team][i].position;
 #endif
-            pauseControl.lineup[team][i].currentPosition = 0;
-            pauseControl.lineup[team][0].currentRosterID = newPitcher;
+            pauseControl.cpuLineup[team][i].currentPosition = 0;
+            pauseControl.cpuLineup[team][0].currentRosterID = newPitcher;
         }
     }
     for (i = 1; i < LINEUP_SLOTS; i++) {
-        if (pitcher == pauseControl.lineup[team][i].rosterID) {
-            pauseControl.lineup[team][i].currentPosition = US_JP(pos, pitcher);
+        if (pitcher == pauseControl.cpuLineup[team][i].rosterID) {
+            pauseControl.cpuLineup[team][i].currentPosition = US_JP(pos, pitcher);
         }
     }
     return 1;

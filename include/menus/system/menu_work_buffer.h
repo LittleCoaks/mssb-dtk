@@ -5,6 +5,7 @@
 #include "Dolphin/vec.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_map_actors.h"
 
 /*
  * Menu entries. Every UI record of a menu has one entry, and entries are kept in groups. The
@@ -459,5 +460,7 @@ typedef struct UnlockFlags {
 } UnlockFlags; // size: 0xF8
 
 extern UnlockFlags *superstarFlagsPtr;
+
+extern MapActor *mapActorsPtr;
 
 #endif // !__MENUS_SYSTEM_MENU_WORK_BUFFER_H_

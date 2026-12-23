@@ -26,7 +26,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/ball/ball_fielder_collision.h"
 #include "game/frame_counts.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "game/match_setup/ai_tables.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/stadium/stadium_framework.h"
@@ -34,18 +34,10 @@
 #include "main/model/character_model.h"
 #include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"
-
-void fielderControl_classifyControlStickDirection(void);
-
-extern VecXZ toyFieldFielderStartCoords[3];
-extern s16 characterHeightsCm[54];
-
-extern void QueueTextToDisplay(int popupCode, int unused);
-
-extern struct {
-    VecXZ team[2];
-} dugoutCoordinates[7];
-extern VecXZ fieldingStartingCoords_regular[9];
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "game/match_setup/match_loading.h"
+#include "game/minigame/toy_field.h"
 
 
 /* The default inline size cap is too small for setFieldersAutoCoordsToStartingPositions, which
@@ -220,27 +212,8 @@ AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT] = {
 };
 
 
-/* Per character, in cm; roster_init.c copies them (x0.01, size-scaled) into InMemFielder.hitbox[].
- * Names are Ghidra's HitboxConsts, kept where the hitbox[] slot they feed agrees. */
-typedef struct _FielderHitboxConstsEntry {
-    /*0x00*/ s16 airOrFastRadius;    // -> hitbox[0]
-    /*0x02*/ s16 groundRadius;       // -> hitbox[1]
-    /*0x04*/ s16 centredCatchRadius; // -> hitbox[2]
-    /*0x06*/ s16 height;             // -> hitbox[3]
-    /*0x08*/ s16 _08;                // not copied; Ghidra: reachingUpLowerbound
-    /*0x0A*/ s16 _0A;                // -> hitbox[6]
-    /*0x0C*/ s16 diveRange;          // -> hitbox[7]
-    /*0x0E*/ s16 infieldDiveHeight;  // -> hitbox[8]
-} FielderHitboxConstsEntry;
-
-extern const FielderHitboxConstsEntry FielderHitboxConsts[55];
-
 // int delayFrames here, u16 in camera.h: the calls do not match with the narrower type.
 extern void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 action, int delayFrames, f32 x, f32 y, f32 z);
-
-
-
-
 
 
 /* fielder.c is one translation unit. Its functions are in reverse address order (the game
@@ -1864,8 +1837,8 @@ void updateFielderDirectionFacing(int fielderIndex) {
             if (fielder->rosterLocation == g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding]) {
                 fielder->desiredMovementDirection = angleTowardHome;
             } else {
-                f32 x = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].x;
-                f32 z = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].z;
+                f32 x = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].x;
+                f32 z = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].z;
 
                 fielder->desiredMovementDirection = ATAN2F(z - fielder->pos.z, x - fielder->pos.x);
             }
@@ -1963,8 +1936,8 @@ void updateFielderDirectionFacing(int fielderIndex) {
 cascade:
         if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING && fielder->currentVelocity &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-            f32 x = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].x;
-            f32 z = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].z;
+            f32 x = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].x;
+            f32 z = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].z;
 
             fielder->desiredMovementDirection = ATAN2F(z - fielder->pos.z, x - fielder->pos.x);
             return;
@@ -8138,8 +8111,8 @@ void autoMovement17_runningOffField(int fielderIndex) {
         g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     }
 
-    x = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].x;
-    z = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome].z;
+    x = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].x;
+    z = dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome].z;
 
     if (fielder->rosterLocation != g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding]) {
         rotate2DByAngle(dugoutExitFormationAngles[g_d_GameSettings.StadiumID][g_GameLogic.teamFielding],
@@ -12188,10 +12161,10 @@ void moveFieldersFromDugoutToStartingPositions(void) {
         if (fielder->unused_initSomeDugoutBehaviour == 0) {
             fielder->unused_initSomeDugoutBehaviour = 1;
             fielder->pos.x =
-                dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome ^ 1].x;
+                dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome ^ 1].x;
             fielder->pos.y = 0.0f;
             fielder->pos.z =
-                dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.fieldingTeamIsHome ^ 1].z;
+                dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.fieldingTeamIsHome ^ 1].z;
             fielder->IntendedLocation.x = fieldingStartingCoords_regular[i].x;
             fielder->IntendedLocation.z = fieldingStartingCoords_regular[i].z;
             fielder->dugoutExitDelayFrames = RandomInt_Game(30);
@@ -12829,16 +12802,16 @@ void toyField_placeFielders(void) {
 
     // all four players
     if (numParticipants >= MINIGAME_PLAYER_COUNT) {
-        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.x = toyFieldFielderStartCoords[1].x;
-        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.z = toyFieldFielderStartCoords[1].z;
+        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.x = toyFieldFielderStartCoords[1][0];
+        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.z = toyFieldFielderStartCoords[1][1];
     } else if (numParticipants >= 3) {
-        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.x = toyFieldFielderStartCoords[0].x;
-        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.z = toyFieldFielderStartCoords[0].z;
+        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.x = toyFieldFielderStartCoords[0][0];
+        g_Fielders[FIELDING_POSITION_SECOND_BASE].pos.z = toyFieldFielderStartCoords[0][1];
     }
 
     if (numParticipants >= MINIGAME_PLAYER_COUNT) {
-        g_Fielders[FIELDING_POSITION_THIRD_BASE].pos.x = toyFieldFielderStartCoords[2].x;
-        g_Fielders[FIELDING_POSITION_THIRD_BASE].pos.z = toyFieldFielderStartCoords[2].z;
+        g_Fielders[FIELDING_POSITION_THIRD_BASE].pos.x = toyFieldFielderStartCoords[2][0];
+        g_Fielders[FIELDING_POSITION_THIRD_BASE].pos.z = toyFieldFielderStartCoords[2][1];
     }
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {

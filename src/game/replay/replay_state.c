@@ -8,12 +8,13 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera.h"
 #include "game/stadium/stadium_framework.h"
-#include "main/model/File_0x8001b2d0.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/model/model.h"
+#include "main/ui/scene_transition.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
+#include "game/animation/animation_dispatch.h"
 
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
@@ -21,12 +22,11 @@
 // (g_ThrowAnimState) to the whole group's size (0x3E0). 0x50 is what links:
 // with 0x58 (0x3E0 minus the others) mwld sized the group 8 bytes too big.
 u8 g_PlayAnimState[8];
-u8 g_PitcherAnimState[4];
-u8 g_BatterAnimState[0x10];
-u8 g_RunnerAnimSlots[0x80];
-u8 g_FielderAnimSlots[0x2F4];
-u8 g_ThrowAnimState[0x50];
-extern SceneChangeState sceneTransition;
+PitchAnimState g_PitcherAnimState;
+PlayTracking g_BatterAnimState;
+RunnerAnimSlot g_RunnerAnimSlots[HUGE_ANIM_RUNNER_COUNT];
+AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
+AnimThrowState g_ThrowAnimState[4];
 
 #define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[ACTOR_SLOT_BATTER])
 
@@ -165,8 +165,8 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(batterStats), BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
     memcpy(PLAY_START(pitcherStats), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
     memcpy(PLAY_START(g_PlayAnimState), g_PlayAnimState, 6);
-    memcpy(PLAY_START(g_PitcherAnimState), g_PitcherAnimState, 4);
-    memcpy(PLAY_START(batterAnim), g_BatterAnimState, 0xE);
+    memcpy(PLAY_START(g_PitcherAnimState), &g_PitcherAnimState, 4);
+    memcpy(PLAY_START(batterAnim), &g_BatterAnimState, 0xE);
     memcpy(PLAY_START(throwAnim), g_ThrowAnimState, 0x14);
     memcpy(PLAY_START(fielderAnimSlots), g_FielderAnimSlots, 0x2F4);
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);

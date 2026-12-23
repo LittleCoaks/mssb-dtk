@@ -9,6 +9,7 @@
 #include "main/graphics/look_at.h"
 #include <string.h>
 #include "main/graphics/graphic.h"
+#include "main/system/main.h"
 
 
 Vec gCollisionRay[2] = {{0.21f, -3.f, 17.26f}, {0.21f, 3.f, 17.26f}}; // start, end
@@ -48,7 +49,6 @@ static GXColor gCollisionColors[COLLISION_COLOR_COUNT] ATTRIBUTE_ALIGN(32) = {
 };
 static GXColor gCollisionClearColor = {0x00, 0x00, 0x00, 0x00};
 
-extern u8 drawBufferIndex;
 
 DrawCallbackNode gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_draw}};
 

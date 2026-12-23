@@ -358,7 +358,7 @@ The rest of this section is the older record, with file names brought up to date
 On 2026-10-19 every remaining unclaimed `.text` gap except `0x0-0x110`
 (`_prolog`/`_epilog`) and `0x13BA4-0x14574` (now
 `captain_select/debug_unlocks.c`) was cut into 35 `text_XXXXX.c` stub units, named by
-`.text` offset like `text_33E70.c`. These are address-window cuts of roughly
+`.text` offset like `text_78F78.c`. These are address-window cuts of roughly
 8-10 KB at function boundaries, not recovered TU boundaries: a single gap may
 belong to the neighbouring `rep_XXXX` unit or to one of the rodata-only
 `repHeaderData` slots next to it, so expect merges and renames later.
@@ -379,10 +379,10 @@ objdiff report. For current scores, use the build report.
 | `challenge/challenge_map_objects` (was `rep_1028`) | 2.72% | 88 | large, unnamed |
 | `challenge/challenge_map_actors` (was `rep_0B08`) | 1.33% | 132 | large, 1/132 named (`mapActor_runAway`) |
 | `rep_08E8` | 1.02% | 45 | unnamed |
-| `rep_0DE0` | 0.78% | 17 | unnamed |
+| `records_trophy_scene` | 0.78% | 17 | the 3D scene on the records screen (was `rep_0DE0`) |
 | `challenge/challenge_board` (was `rep_0788`) | 0.65% | 150 | unnamed; likely the character-select engine (its largest function calls `changeScreenVariables` with team-select/challenge-map/main-menu targets, the css transition set) |
 | `challenge/challenge_map_models` (was `rep_0F60`) | 0.61% | 25 | unnamed |
-| `rep_0840` | 0.58% | 1 | unnamed, single function |
+| `challenge_map_warp` | 0.58% | 1 | the challenge map's warp task, single function (was `rep_0840`) |
 | `menu_camera` (was `rep_10C0`) | 0.53% | 11 | menu-scene camera: presets, spring smoothing, debug free-look |
 | `records_screen` (was `rep_0AB0`) | 0.23% | 12 | 1/12 named (`recordsScreen`) |
 | `menu_tables_init` (was `rep_0730`) | 0.12% | 1 | unnamed, single function |
@@ -417,7 +417,7 @@ See [the split history](splits.md) for the link evidence.
 | `menu_tables.c` | `.text 0x53408-0x549B4` | The shared menu tables and the entry of the Challenge save file screen. The first dictionary callback and its table moved to `dictionary.c`. |
 | `dictionary.c` | `.text 0x549B4-0x579B4`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
 | `menu_work_buffer.c` | common `.bss 0x1034C-0x33FB4C` | Team-star state, camera, eight pointers and the Challenge, Records and Dictionary workspace. High confidence in the linked layout. The team-star fields past +8 remain unknown. |
-| `records_flags.c` | common `.bss 0x33FBF0-0x33FBF8` | Four actor control flags and a signed selector. High confidence from the writers in Records and the reads in `rep_0DE0.c`. |
+| `records_flags.c` | common `.bss 0x33FBF0-0x33FBF8` | Four actor control flags and a signed selector. High confidence from the writers in Records and the reads in `records_trophy_scene.c`. |
 | `records_screen.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | Records screen and callbacks. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
 | `challenge/challenge_map_actors.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
 | `captain_select/captain_select_overlay.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
@@ -586,7 +586,7 @@ supports a name: whichever unit holds `captainSelect_updateLeaveAnim` at
 ### Units renamed in the 2026-12-17 naming round
 
 Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/` (the DOL units that were in `src/Unknown`, and the debug.rel units under `src/debug`). Merges the
-`.data` layout suggests (for example `text_33E70`/`challenge_window_ui` into `challenge/challenge_board.c`, or the
+`.data` layout suggests (for example `challenge_popups`/`challenge_window_ui` into `challenge/challenge_board.c`, or the
 `text_744C8`..`team_panels` run) are still to be link-tested in their own change.
 
 | file | was | conf | purpose |
@@ -631,7 +631,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
 | `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
 | `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
-| `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `aramStack`; purpose unclear, so the placeholder name stays |
+| `src/main/file/aram_stack.c` | `Unknown/File_0x800a6304.c` | high | the two-ended ARAM stack `aramStack` and its allocators |
 | `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
 | `src/main/file/dvdsys.c` | `Unknown/dvdsys.c`, `Unknown/File_0x800a7544.c`, `Unknown/File_0x800a7568.c`, `Unknown/File_0x800a75ec.c`, `Unknown/File_0x800a7670.c`, `Unknown/File_0x800a76bc.c` | high | own "dvdsys.c" literal; one TU with the former convert_path, dvd_cancel, dvd_cancel_callback1/2 and dvd_init units (shared .bss pool, merged 2026-12-19) |
 | `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxInit, jukeboxQueueTrack, DVD streaming (custom_music.md) |
@@ -692,7 +692,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | exitGameSettings ("Goto Game ..... option end") |
 | `src/main/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
 | `src/main/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
-| `src/main/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `initGameSettingsScreenState` only; purpose unclear, so the placeholder name stays |
+| `src/main/frontend/game_settings_init.c` | `Unknown/File_0x80049878.c` | high | `initGameSettingsScreenState` only |
 | `src/main/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
 | `src/main/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
 | `src/main/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | updateGameSettingsScreen only (weak function name; see needs a person) |
@@ -750,7 +750,7 @@ completely disjoint, with nothing shared or common between them.
 | `main` | the DOL | 480 named + ~600 `auto_*` | `libs/` (`Dolphin`, `PowerPC_EABI_Support`, `TRK_MINNOW_DOLPHIN`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
 | `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
 | `menus` | menu REL | 75 | `src/menus/**` | 55 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
-| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | all 13 units match; named for the root menu's tools in the 2026-12-17 naming round (the table of renamed units above), with the stadium viewer's two files in `stadium_viewer/`; `rep_7920.c` keeps its placeholder |
+| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | all 13 units match; named for the root menu's tools in the 2026-12-17 naming round (the table of renamed units above), with the stadium viewer's two files in `stadium_viewer/`; `hand_track.c` was `rep_7920.c` until 2026-12-22 |
 
 ### DOL loader and movie playback
 
@@ -890,7 +890,7 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `loadLineupCharacters`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initMirrorBoneMap`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
 | `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
-| `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
+| `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/game_settings_init.c` and `file/aram_stack.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
 The MetroTRK file traps are in `libs/TRK_MINNOW_DOLPHIN/src/targsupp.s`.
 The DOL entry points are `TRKAccessFile` at `0x80095CB0`, `TRKOpenFile` at `0x80095CB8`,

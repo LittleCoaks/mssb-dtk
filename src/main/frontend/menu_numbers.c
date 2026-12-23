@@ -1,5 +1,5 @@
 #include "main/frontend/menu_numbers.h"
-#include "main/frontend/File_0x80056120.h"
+#include "main/frontend/game_setup_screen.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/menu_header.h"

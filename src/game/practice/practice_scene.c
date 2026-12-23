@@ -17,43 +17,21 @@
 #include "game/fielding/fielder.h"
 #include "game/sound/m_sound.h"
 #include "main/text/text.h"
-#include "main/model/File_0x80014d4c.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 #include "main/effects/particle_effects.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/frontend/File_0x8004cc18.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
+#include "main/frontend/character_select.h"
 #include "main/system/scene_task_list.h"
-#include "main/frontend/File_0x8004e5b4.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/frontend/menu_header.h"
 #include "game/practice/guided_practice.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+#include "main/frontend/menu_numbers.h"
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
-extern UIRecordDescriptor practiceGoalHud_uiRecords[];
-extern UIRecordDescriptor practiceCompleteBanner_uiRecords[];
-extern UIRecordDescriptor practiceGuidedMessage_uiRecords[];
-extern UIRecordDescriptor practiceMenu_charSelect_uiRecords[];
-extern UIRecordDescriptor practiceMenu_subMenu_uiRecords[];
-extern UIRecordDescriptor practiceInstruction_uiRecords[];
-extern UIRecordDescriptor practiceMenu_typeIcons_uiRecords[];
-extern s16 practiceMenu_subMenuTextIds[][4];
-extern u16 practiceInstruction_diagramElements[];
-extern u16 practiceMenu_typeIconFrames[];
-extern u16 practiceMenu_typeTitleElements[];
-extern u8 charSelect_handednessIconFrames[];
-extern u8 characterVariantIconFrames[][5];
-
-extern void releaseAnimObject(int index);
-extern void messageBox_init(void);
-extern void charGrid_close(int arg0);
-extern void charGrid_init(void);
-extern void initMenuHeaderScene(void);
 
 /* PracticeScene._18 in practiceMenu_subMenu_update. */
 typedef enum _PRACTICE_SUB_MENU_STATE {
@@ -590,7 +568,7 @@ void practiceMenu_charSelect_update(void) {
         {
             CharStaticIndex* ci = &characterStaticIndexes[g_Minigame.selectSlots[0].charID];
 
-            PRACTICE_RECORD_RAW(scene, 0xC)->frame = characterVariantIconFrames[ci->variantGroup][ci->variantIndex] << 16;
+            PRACTICE_RECORD_RAW(scene, 0xC)->frame = ((u8 (*)[5])characterVariantIconFrames)[ci->variantGroup][ci->variantIndex] << 16;
         }
     } else {
         for (i = 0; i < 2; i++) {

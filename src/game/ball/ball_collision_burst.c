@@ -4,12 +4,14 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/ball/collision_primitives.h"
-#include "main/effects/File_0x8004ad54.h"
+#include "main/effects/hand_foot_effects.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "Dolphin/vec.h"
 #include "game/animation/scene_fx.h"
 #include "game/ball/ball_contact_burst.h"
+#include "main/effects/foot_effect.h"
+#include "main/effects/particle_effects.h"
 
 typedef struct {
     void* texture;
@@ -22,10 +24,6 @@ typedef struct {
     void* texture;
     s32 _04[20];
 } Rep3C80Emitter;
-
-extern u8 surfaceDustColors[][3];
-extern void spawnRotatingParticles(VecXYZ*, int, void*);
-extern void spawnParticleBurst(VecXYZ*, VecXYZ*, void*, int);
 
 
 // This unit's .data (0x27D58-0x27EAC, dtk symbol lbl_3_data_27D58). MWCC pools
@@ -56,8 +54,8 @@ void ballCollisionBurst_spawn(int collisionType, int style, VecXYZ* position, Ve
         if (speed >= (f32)sSpeedThresholds[1] / 100000.0f) {
             sEmitter0.texture = (void*)g_SceneEffects.texture;
             sBurst1.texture = (void*)g_SceneEffects.texture;
-            spawnRotatingParticles(position, 0, &sEmitter0);
-            spawnParticleBurst(position, velocity, &sBurst1, 5);
+            spawnRotatingParticles((Vec*)position, (Vec*)0, (RotatingParticleParams*)&sEmitter0);
+            spawnParticleBurst((Vec*)position, (Vec*)velocity, (void*)&sBurst1, 5);
         }
         return;
     }
@@ -80,7 +78,7 @@ void ballCollisionBurst_spawn(int collisionType, int style, VecXYZ* position, Ve
         case 3:
         case 7:
             sEmitter1.texture = (void*)g_SceneEffects.texture;
-            spawnRotatingParticles(position, 0, &sEmitter1);
+            spawnRotatingParticles((Vec*)position, (Vec*)0, (RotatingParticleParams*)&sEmitter1);
             break;
         }
     }

@@ -91,4 +91,12 @@ void running_liveBall(void);
 void running_atBatSteals(void);
 void running_main(void);
 
+// Results of the latest 100 at-bats of each team.
+typedef struct AbResultList {
+    /*0x00*/ u8 results[2][100];
+    /*0xC8*/ u8 _C8[0x1B0 - 0xC8];
+} AbResultList;
+extern AbResultList abResultList;
+extern u8 g_CameraYawWhenUpdated[0xD4];
+
 #endif // !__GAME_BASERUNNING_RUNNER_H_

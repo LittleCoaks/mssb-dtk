@@ -7,16 +7,15 @@
 #include "main/text/text.h"
 #include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/text_744C8.h"
 #include "menus/system/menu_screen.h"
+#include "main/frontend/mb_subfunc.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-extern u8 captainIDMappings[12];
-extern menuControlStruct *menuControlVariables;
 
 // .text:0x0007E194 size:0x1EC mapped:0x806BD228
 void css_endUnreadyAnim(MenuScene *scene, s32 channel) {

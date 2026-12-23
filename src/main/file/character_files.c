@@ -1,16 +1,14 @@
 #include "main/file/hand_item_queue.h"
-#include "main/file/File_0x80021ca4.h"
+#include "main/file/character_files.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
 #include "main/system/scene_task_list.h"
-#include "main/file/File_0x80022634.h"
 #include "game/match_setup/match_loading.h"
 #include "main/mcard/mcard.h"
 #include <string.h>
 #include "main/file/assets.h"
-#include "main/file/File_0x800a6304.h"
-#include "main/file/character_files.h"
+#include "main/file/aram_stack.h"
 #include "main/model/character_model.h"
 
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,

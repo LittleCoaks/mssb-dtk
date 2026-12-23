@@ -18,7 +18,7 @@
 #include "Dolphin/stl.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
@@ -30,13 +30,11 @@
 #include "game/match_setup/scene_skip.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/replay/replay_inputs.h"
+#include "game/replay/replay_state.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 
-extern u8 menuFxVolumes[0x10];
-extern u8 sceneTransition[0x1C];
-extern u8 highLevelSimulationFlag[3];
-extern u8 g_PlayAnimState[8];
-
-extern SimulationControl g_SimulationControl;
 
 // Indexes of bB_dropConsts
 enum {
@@ -327,7 +325,7 @@ void barrelBatterTransitionToMainFunction(void) {
         g_GameLogic.gameStatusStep++;
         break;
     case BB_TURN_END_STEP_NEXT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
                     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -390,7 +388,7 @@ void bB_inningTransition(void) {
         }
         break;
     case BB_INNING_STEP_FADE_OUT:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = BB_INNING_STEP_PREPARE_NEXT_PLAY;

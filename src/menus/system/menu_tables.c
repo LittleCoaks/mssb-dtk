@@ -11,9 +11,9 @@
 #include "menus/challenge/challenge_work.h"
 #include "menus/character_select/css_work.h"
 #include "Dolphin/GX/GXPixel.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/spani_default.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/file/dvdsys.h"
 #include "HugeAnimStruct.h"
 #include "menus/system/menu_screen.h"
@@ -21,14 +21,12 @@
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
+#include "main/team_management/orderchange.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-// Local prototypes and externs for symbols owned by other units.
-extern menuControlStruct *menuControlVariables;
-extern u8 saveSelectState[];
-extern u8 challengeMapTexturesFileDescriptor[];
-extern u8 skyPanoramaFileDescriptorChallengeMap[];
 static u8 dictionaryDebugDrawEnabled[0x358];
 
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
@@ -38,22 +36,10 @@ static u8 dictionaryDebugDrawEnabled[0x358];
 SaveSelectWork saveSelectWork;
 MessageBoxOwner saveSelectMessageBox;
 
-void saveSelect_update(void);
-void freeUIContainer(int arg0);
-void changeMenuScreen(u16 screen);
-void changeScene(u8 request, u16 duration);
 void menuTables_reset(void);
-void initMenuHeaderScene(void);
 void dictionary_updateUITask(void);
-void debugMenu_moveCursor(s32 arg);
-void fn_2_1FF10(s32 arg);
-void debugMenu_moveSubCursor(s32 arg);
-void fn_2_1FF0C(s32 arg);
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
-void addMenuDebugGridDrawCallback(void);
-void addSceneElements(void *item, const void *data);
-void removeSceneElements(void *item);
-void detachSceneText(void *item);
 
 
 // .text:0x00054890 size:0x124 mapped:0x80693924
@@ -475,7 +461,7 @@ void challengeSaveSelectScreen(void) {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
                 saveSelectWork.loadState = SAVE_SELECT_LOAD_MAP;
                 menuCursors.challengeSaveFile = 0;
-                *(s16 *)saveSelectState = 0;
+                saveSelectState = 0;
                 cardCheck.menuContext = 0;
             }
         }

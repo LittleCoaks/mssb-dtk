@@ -1,16 +1,13 @@
 #include "menus/system/menu_boot.h"
 #include "static/menu_control.h"
-#include "main/model/File_0x8001e460.h"
-#include "main/model/File_0x8001f228.h"
+#include "main/model/model.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/graphic.h"
 #include "menus/system/menu_screen.h"
+#include "game/match_setup/game_rel_entry.h"
 
-extern MenuControl *menuControlVariables;
 
-BOOL rebalanceUIPassSizes(s32 *src, s32 *dst);
-void setSpriteLayerSizes(s32 *sizes);
 void _prolog(void);
 void _epilog(void);
 void menuRel_addDrawCallback(void);

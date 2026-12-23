@@ -88,7 +88,7 @@ typedef enum _TextControlCode {
     TEXT_CODE_SOUND_LAST = 0x72
 } TextControlCode;
 
-// A menu record (UIRecord, ui/File_0x80034e20.h) that shows a channel's text: the text engine
+// A menu record (UIRecord, ui/ui_records.h) that shows a channel's text: the text engine
 // reads its layout element, colour and matrix.
 typedef struct TextGraphicsObject {
     /* 0x00 */ struct TextGraphicsObject* parent; // NULL = top level
@@ -174,7 +174,7 @@ typedef struct ScreenTextPool {
     /* 0x7FF */ u8 _pad7FF;
 } ScreenTextPool; // size 0x800
 
-// The scene node's view of its records (ui/File_0x80034e20.h).
+// The scene node's view of its records (ui/ui_records.h).
 typedef struct MenuScene UnkText988Arg;
 
 extern ScreenTextPool screenTextArray;
@@ -204,5 +204,8 @@ void initDiscErrorTexture(void);
 void setDiscErrorScreen(s32 arg0);
 void setTextSkipPorts(int a, int b, int c, int d);
 void detachSceneText(void* scene);
+
+extern u16 glyphRemapTable[0x80]; // filled at init from bank 0's string 7
+void updateTextBlockFromRecord(TextGraphicsObject* graphics, BOOL visible);
 
 #endif // !__TEXT_TEXT_H_

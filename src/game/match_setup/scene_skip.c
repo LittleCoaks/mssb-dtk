@@ -4,9 +4,9 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "main/system/controller_init.h"
 
-extern u8 rumbleFramesByStrength[VIDEO_RATES][10];
-extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {

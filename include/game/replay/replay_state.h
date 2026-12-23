@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/animation/anim_object.h"
+#include "game/animation/animation_dispatch.h"
 
 #define REPLAY_MAX_FRAMES 0x4B0
 // A replay can be skipped from this play frame on, and not in the last REPLAY_SKIP_LAST_FRAMES frames.
@@ -54,6 +56,16 @@ typedef struct PlaySnapshot {
 #define PLAY_START(field) ((u8*)&g_Stats + (0x44 + (u32)&((PlaySnapshot*)0)->field))
 
 extern ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
+
+// Animation state of the current play. The types are in animation_dispatch.h and anim_object.h.
+// [0]: the characters are being put back in their starting poses. [1]: a game file asks for that.
+// [2..5]: the result pose of each minigame player (or the one player's result).
+extern u8 g_PlayAnimState[8];
+extern PitchAnimState g_PitcherAnimState;
+extern PlayTracking g_BatterAnimState;
+extern RunnerAnimSlot g_RunnerAnimSlots[4]; // [HUGE_ANIM_RUNNER_COUNT]
+extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
+extern AnimThrowState g_ThrowAnimState[4];
 
 void recordPlayStatsForReplay(void);
 void initializeReplayState(void);

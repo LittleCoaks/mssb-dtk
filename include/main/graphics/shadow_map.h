@@ -4,10 +4,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
-#include "game/stadium/stadium_framework.h"
 #include "Dolphin/vec.h"
 
 struct ActorObjectTable;
+struct _StadiumModel;
 struct _ShadowState;
 typedef void (*ShadowCallback)(struct ActorObjectTable** table, struct _ShadowState* state);
 
@@ -35,7 +35,7 @@ typedef struct _ShadowState {
     /*0x10*/ u16* tlutData;
     /*0x14*/ ShadowCamera* camera;
     /*0x18*/ ShadowCallback beginCallback; // runs before the shadow map is drawn, to set the TEV up
-    /*0x1C*/ void (*modelCallback)(StadiumModel* model, Mtx m);
+    /*0x1C*/ void (*modelCallback)(struct _StadiumModel* model, Mtx m);
     /*0x20*/ void (*copyCallback)(void); // runs before the shadow map is copied
     /*0x24*/ u16 pointCount;     // points accumulated by addShadowBoundsPoint since the last reset
     /*0x26*/ u8 _26[2];
@@ -50,12 +50,12 @@ extern ShadowState drawShadows;
 
 void setShadowCopyCallback(void (*func)(void));
 void setShadowBeginCallback(ShadowCallback func);
-void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m));
+void setShadowModelCallback(void (*func)(struct _StadiumModel* model, Mtx m));
 ShadowState* getShadowState(void);
 
 void setShadowDrawFlags(int arg0);
 void copyShadowTexture(void);
-void drawModelShadow(StadiumModel* model);
+void drawModelShadow(struct _StadiumModel* model);
 void drawActorTableShadows(struct ActorObjectTable* table);
 void setShadowViewport(struct ActorObjectTable* table, ShadowCamera* cam);
 void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera);

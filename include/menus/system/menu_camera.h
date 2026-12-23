@@ -23,7 +23,7 @@ typedef struct CamSpringParams {
     /* 0x14 */ f32 targetRest;
 } CamSpringParams;
 
-/* The camera block of the menu scenes (menuCamera). The trophy room code (rep_0DE0.h) lays out
+/* The camera block of the menu scenes (menuCamera). The trophy room code (records_trophy_scene.h) lays out
  * the same block without a field of view. */
 typedef struct MenuCamera {
     /* 0x00 */ Mtx view;
@@ -41,9 +41,7 @@ extern MenuCamera menuCamera;
 extern CamPreset menuCameraPresets[20];
 extern CamSpringParams menuCameraSpringParams[3];
 
-// Not declared here, because the callers declare them with other parameters:
-// menuCamera_snapToPreset(Mtx view) (called without the argument), menuCamera_setFollowSlot(s16 slot)
-// and menuCamera_setEyeFollowsSlot(u8 follow).
+// menuCamera_snapToPreset(Mtx view) is not declared here: its callers leave the argument out.
 void menuCamera_springTarget(void *view, Vec *position);
 void menuCamera_springTarget2D(void *view, Vec *position);
 void menuCamera_springEye(void *view, Vec *position);
@@ -52,5 +50,8 @@ void menuCamera_updatePreset(Mtx view);
 void menuCamera_update(Mtx view);
 void menuCamera_setSpringPreset(s32 preset);
 void menuCamera_resetSpring(s32 preset);
+
+void menuCamera_setFollowSlot(int slot);
+void menuCamera_setEyeFollowsSlot(u8 follow);
 
 #endif // !__MENUS_SYSTEM_MENU_CAMERA_H_

@@ -1,5 +1,4 @@
-#include "main/graphics/File_0x8003a538.h"
-#include "main/graphics/File_0x8003a688.h"
+#include "main/graphics/shadow_blob.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include "string.h"
@@ -28,8 +27,6 @@ u16 stadiumRampPalette[16] = {
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 };
 
-
-extern void resetShadowBounds(void);
 
 // 0x800F7AE0: the 640x480 RGB565 texture the shadow pass copies the frame into.
 TextureBody shadowCaptureTexture = {
@@ -80,7 +77,7 @@ void setFlatDrawStateCallback(void (*func)(void)) {
 }
 
 // Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
-void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
+void queueShadowBlob(int idx, Vec* pos, Vec* dir, int flag) {
     int head = g_ShadowBlobTable.head;
     f32 z;
 

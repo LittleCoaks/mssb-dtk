@@ -1,4 +1,4 @@
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 #define ENTRY(type, element, mode, layer, parent, tag, anchor) \
     { type, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchor }

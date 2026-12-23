@@ -8,6 +8,9 @@
 #include "Dolphin/OS/OSThread.h"
 #include "main/text/text.h"
 #include <string.h>
+#include "main/system/main.h"
+#include "Dolphin/GX/GXFifo.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 // 0x80039AA8-0x8003A37C: one translation unit (docs/splits.md, 2026-11-21):
 // the UI screen-capture texture (a 640x480 copy of the frame buffer) and the
@@ -30,12 +33,6 @@ typedef struct CaptureNode {
     /* 0x08 */ UIBlurState state;
 } CaptureNode; // size 0x28
 
-
-extern int rand(void);
-extern OSThread* GXGetCurrentGXThread(void);
-extern void selectSpriteRenderState(int a);
-extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
-extern u8 drawBufferIndex;
 
 // The screen that menus and text are laid out on.
 #define UI_SCREEN_HEIGHT 448

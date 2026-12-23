@@ -20,10 +20,13 @@
 #include "main/graphics/texture_header.h"
 #include "C3/control/frustum.h"
 #include "main/graphics/look_at.h"
-#include "main/graphics/File_0x80052968.h"
+#include "main/graphics/camera_projection.h"
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
 #include "main/graphics/screen_size.h"
+#include "main/graphics/gx_perf_overlay.h"
+#include "main/system/main.h"
+#include "C3/light/light.h"
 
 /* The three colour lights of the viewer. */
 #define VIEWER_LIGHT_COUNT 3
@@ -89,24 +92,8 @@ enum STADIUM_SELECT_STATE {
     STADIUM_SELECT_WAIT_LOAD,
 };
 
-extern void readGXPerfMetrics(void);
-extern void drawGXPerfOverlay(void);
-extern void selectGXPerfCounters(void);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-extern s32 getGXPerfCounter(u8 arg0);
-extern void setGXPerfCounter(u8 arg0, s32 arg1);
-extern void setGXPerfOverlayEnabled(s32 arg0);
 // Common .bss owned by this TU (0x472B4-0x47674); the main reader.
 StadiumView gStadiumView;
-extern u8 drawBufferIndex;
-extern void LITAlloc(void **light);
-extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
-extern void LITInitPos(void *light, f32 arg1, f32 arg2, f32 arg3);
-extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
-/* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
- * makes the copy), which light.h's GXColor* prototype would not allow. */
-extern void LITXForm(void *arg0, void *arg1);
-extern void LITInitColor(void *light, GXColor color);
 
 static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
 static GXTexObj gEnvMapTexObj;

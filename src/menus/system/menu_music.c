@@ -6,8 +6,6 @@
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
 
-extern DrawingSceneStruct *currentDrawingItem;
-extern bool32 sndSeqGetValid(s32 seqId);
 
 static u8 menuSoundEffectFadeActive;
 static f32 menuSoundEffectVolume;

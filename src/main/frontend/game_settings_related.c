@@ -1,6 +1,6 @@
 #include "main/frontend/game_settings_related.h"
 #include "main/frontend/game_settings_screen.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/start_game.h"
 #include "main/frontend/control_options_screen.h"
 #include "main/frontend/game_settings_input.h"

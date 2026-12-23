@@ -6,8 +6,8 @@
 #include "game/pitching/pitcher_ai.h"
 #include "game/math/game_math.h"
 #include "game/match_setup/pause_menu.h"
+#include "main/team_management/team_management.h"
 
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void initializeAIConstants(void) {
@@ -41,7 +41,7 @@ void copyLineupsForPauseMenu(void) {
     }
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            pauseControl.lineupCopy[team][i] = lineUpInfoStruct[team][i][3];
+            pauseControl.lineupCopy[team][i] = lineUpInfoStruct[team][i].inLineup;
         }
     }
 }

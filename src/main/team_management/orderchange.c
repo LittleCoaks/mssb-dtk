@@ -10,15 +10,14 @@
 #include "main/text/text.h"
 #include "menus/system/yd_step.h"
 #include "main/frontend/process_code_update.h"
+#include "game/challenge/star_mission_data.h"
+#include "main/sound/sound_setup.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_management.h"
+#include "static/menu_control.h"
 
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern SuperstarStatBonus superstarStatBonus;
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u32 menuRandomSeed;
-extern u8 menuFxVolumes[0x10];
-extern menuControlStruct* menuControlVariables;
-extern s16 starMenuSizes[];
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 
@@ -27,7 +26,7 @@ s8 teamManagement_getCursorPosForPosition(u8 team, int position) {
     int i;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-        if (position == lineUpInfoStruct[team][i][2]) {
+        if (position == lineUpInfoStruct[team][i].fieldingPosition) {
             return i + 1;
         }
     }
@@ -427,7 +426,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
         if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
             g_TeamManagement.rosterView[team] == ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
-            switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
+            switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1].fieldingPosition) {
             case FIELDING_POSITION_PITCHER:
                 g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
@@ -482,7 +481,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
     } else if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
                g_TeamManagement.rosterView[team] == ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
         g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
-        switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
+        switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1].fieldingPosition) {
         case FIELDING_POSITION_PITCHER:
             g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
@@ -545,7 +544,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
             g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
         } else {
-            switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
+            switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1].fieldingPosition) {
             case FIELDING_POSITION_PITCHER:
                 g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
                 break;
@@ -617,7 +616,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
         g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
     } else {
-        switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
+        switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1].fieldingPosition) {
         case FIELDING_POSITION_PITCHER:
             g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;

@@ -102,7 +102,7 @@ Code that matches but that a person is unlikely to have written:
 | Plain numbers for states, kinds and counts | about 440 numbered `case` labels | about 1,450 | see the Numbers section of [naming.md](naming.md). Most of what is left has no clear meaning in the code |
 | `goto` | 306 lines in 37 files | 447 in 40 | `fielder.c` has 73. Many were tried and are needed to match |
 | `#pragma dont_inline` | 28 uses in 18 files | 40 in 23 | |
-| Several views of one global through macros and casts | not counted | | `extern` lines in `.c` files for things a header declares |
+| Several views of one global through macros and casts | not counted | | `#define` lines that cast a global another file owns. A `.c` file declares something another file defines only when it has to, with a comment saying why |
 | Unused functions that only set the order of variables | not counted | | `-inline deferred` may remove the need (see [splits.md](splits.md)) |
 | Inline `asm` | `movie.c` and `disk_read.c` | | approved, with the evidence in [file_notes.md](file_notes.md) |
 

@@ -3,9 +3,9 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "main/system/scene_task_list.h"
-#include "main/model/File_0x8001b80c.h"
+#include "main/model/model.h"
 #include "main/model/hand_items.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
 

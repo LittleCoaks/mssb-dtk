@@ -17,13 +17,11 @@
 #include "main/system/sub.h"
 #include "main/model/actor_util.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/memory_stack.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
 #include "game/stadium/stadium_hazards.h"
 #include "game/stadium/stadium_scoreboard_digits.h"
@@ -95,8 +93,6 @@ static u8 marioStadiumFileTypes[16] = {
     STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
     STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
 };
-extern StadiumCrowdSeat marioCrowdSeats[32];
-extern StadiumCrowdSeat marioCrowdAltSeats[16];
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 

@@ -2,15 +2,15 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x8004ad54.h"
+#include "main/effects/hand_foot_effects.h"
 #include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
 #include "game/animation/character_anims.h"
 #include "main/frontend/mb_subfunc.h"
-#include "main/model/File_0x8001b80c.h"
+#include "main/model/model.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/model/hand_items.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/system_state.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
@@ -67,20 +67,6 @@ u16 slideDustBones[NUM_BASE_CHARACTERS][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
 };
 
-extern s16 baseSlideDustStartFrames[];
-extern s16 baseSlideDustEndFrames[];
-extern s16 bodyCheckSlideDustStartFrames[];
-extern s16 bodyCheckSlideDustEndFrames[];
-extern s16 homeOrBackSlideDustStartFrames[];
-extern s16 homeOrBackSlideDustEndFrames[];
-extern s16 slidingCatchThrowDustStartFrames[];
-extern s16 slidingCatchThrowDustEndFrames[];
-extern s16 slidingCatchDustStartFrames[];
-extern s16 slidingCatchDustEndFrames[];
-extern s16 skidDustStartFrames[];
-extern s16 skidDustEndFrames[];
-extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
-extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     Vec pos;

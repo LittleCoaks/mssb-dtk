@@ -10,12 +10,8 @@
 #include "main/system/video_rate.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/data_only/gameplay_tables.h"
 
-extern s16 pitchConstantsArray[VIDEO_RATES][19][7];
-
-extern void setDaisyStarEffectTarget(VecXYZ* pos);
-extern void setPeachStarEffectTarget(VecXYZ* pos);
-extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, DaisyStarEffectParams* entry);
 
 // Star pitch effect. Values are multiplied by 100000, and target[0] is the z the pitch is followed to.
 static DriftParams starPitchTargets[2] = {
@@ -150,7 +146,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
             if (isDaisy) {
                 daisyPitchEffect.texture = g_SceneEffects.texture;
                 daisyPitchEffect.frames = starPitchTargets[isDaisy].frameCount;
-                spawnDaisyStarEffect(&vB, &vA, &daisyPitchEffect);
+                spawnDaisyStarEffect((Vec*)&vB, (Vec*)&vA, (DaisyStarParams*)&daisyPitchEffect);
             } else {
                 starPitchTargets[isDaisy].texture = g_SceneEffects.texture;
                 spawnPeachStarEffect((Vec*)&vB, (Vec*)&vA, &starPitchTargets[isDaisy]);
@@ -182,7 +178,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
 
             vA.y = -vA.y;
             vB.y = -vB.y;
-            spawnDaisyStarEffect(&vA, &vB, &daisySwingEffect);
+            spawnDaisyStarEffect((Vec*)&vA, (Vec*)&vB, (DaisyStarParams*)&daisySwingEffect);
         } else {
             f32 lo, range;
 
@@ -227,8 +223,8 @@ void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy) {
     pos.y = -pos.y;
 
     if (isDaisy) {
-        setDaisyStarEffectTarget(&pos);
+        setDaisyStarEffectTarget((Vec*)&pos);
     } else {
-        setPeachStarEffectTarget(&pos);
+        setPeachStarEffectTarget((Vec*)&pos);
     }
 }

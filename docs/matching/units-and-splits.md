@@ -46,7 +46,7 @@ seen: debug/debug/rep_3CE0, debug REL, menus, menus challenge/challenge_message
 
 ### Data object is extern in the unit → add its split range, then define it
 Add the range to the unit's split first. Defining the object with the target's field values gave `.data` 100.00% (DustParams, 0x40 bytes). Function scores did not change.
-seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/movie_player
+seen: game/game/ball/ball_fielder_collision, debug/debug/hand_track, debug/debug/movie_player
 
 ### TU boundary unclear → read the data layout for boundaries
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.

@@ -5,10 +5,9 @@
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "Dolphin/stl.h"
 
-extern u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT];
-extern ParticleBurstParams *challengeParticleBurst;
-void *memcpy(void *dst, const void *src, u32 n);
 
 // .text:0x00046C2C size:0x5C mapped:0x80685CC0
 void challenge_spawnParticleBurst(s32 unused, Vec *pos) {
@@ -168,7 +167,7 @@ void fn_2_460F0(void) {
 }
 
 // .text:0x000460EC size:0x4 mapped:0x80685180
-void fn_2_460EC(void) {
+void fn_2_460EC(s32 team) {
     return;
 }
 

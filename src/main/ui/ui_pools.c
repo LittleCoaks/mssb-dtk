@@ -1,5 +1,5 @@
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 TextureContainerSlot textureContainerSlots[TEXTURE_SLOT_COUNT];
 UIRecord menuGraphicsStructures[UI_RECORD_COUNT];

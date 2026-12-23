@@ -6,7 +6,7 @@
 #include "main/system/scene_task_list.h"
 #include "Dolphin/GX/GXTexture.h"
 #include "main/system/sub.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/model/body_physics.h"
 #include "debug/debug_camera.h"
 

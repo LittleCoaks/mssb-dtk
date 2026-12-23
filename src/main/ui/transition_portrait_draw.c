@@ -1,16 +1,13 @@
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/text/text.h"
 #include "Dolphin/mtx.h"
 #include "main/graphics/sprt.h"
+#include "main/ui/ui_draw.h"
 
 // 0x8001FE00-0x80020048: one translation unit by its own literal pool
 // (docs/splits.md, 2026-12-04 round 3).
-
-extern SceneChangeState sceneTransition;
-extern f32 uiDesignDistance;
-extern f32 uiPlaneDistance;
 
 
 #define REC(task, n) ((UIRecord*)graphicsRelatedArray[(task)->firstHandle + (n)].object)

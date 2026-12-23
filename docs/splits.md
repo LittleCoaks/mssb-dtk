@@ -626,7 +626,7 @@ four `Matching` units were absorbed. `SKNAsm.c` is six stubs.
   ends with a 4-byte hole before this unit's 8-aligned pool, and the draw-list unit starts at
   `removeCurrentDrawingItem` (`0x800B0A14`), the first user of `.sbss 0x803CC1B0`.
 - The heap descriptors (`musyxHeaps`, 0x18 bytes) cannot be claimed in `.bss`: the unowned `.bss`
-  between `SIBios` and `File_0x800a6304` is a single auto object, and splitting it for one unit makes
+  between `SIBios` and `aram_stack` is a single auto object, and splitting it for one unit makes
   dtk's link-order resolution cyclic (every unit between has its `.bss` elsewhere). The symbol stays
   `extern` in the unit.
 
@@ -1300,7 +1300,7 @@ The camera / scissor / projection TU.
   claiming it creates a link-order cycle, so it is left unowned (the 2026-10-14
   units leave their late `.bss` objects alone for the same reason).
 
-The headers are kept; the merged source includes them. `File_0x80052694.h`
+The headers were merged into `camera_projection.h` on 2026-12-22. It
 declares `currentDrawView` as `int`, so the duplicate `extern u32` went.
 Three `Matching` units are absorbed (all nine functions keep their scores).
 
@@ -1644,7 +1644,7 @@ last reader; `resetCharGridTransitions` (reads only `charSelectStruct`) stays un
 Source: the twelve files concatenated in address order (headers kept and
 included, duplicate `extern`s dropped). `File_0x80050fe8.c` declared
 `charSelectStruct` as `s8[0x94]` against the `CharSelectState` of
-`File_0x8004e5b4.h`; its stretch now reads it through `#define
+`character_select.h`; its stretch now reads it through `#define
 charSelectStruct (*(s8(*)[0x94])&charSelectStruct)`, `#undef`'d at the end.
 Five of the units were built without `-cpp_exceptions on`; the merged unit
 uses it. Five `Matching` units are absorbed; every function keeps its score.
@@ -1853,11 +1853,11 @@ through `inpAuxA`, `0x8030E388-0x8030F970`) have no range in its split, so a
 `Matching` flip collides with the auto `.bss` object (multiply-defined).
 Adding `.bss start:0x8030E388 end:0x8030F970` was tested and reverted. dtk
 reported `Cyclic dependency encountered while resolving link order:
-file/File_0x800a6304.c -> ... -> Musyx/seq.c -> Musyx/synth.c ->
+file/aram_stack.c -> ... -> Musyx/seq.c -> Musyx/synth.c ->
 auto_09_8030F970_bss`. Everything from `0x802E9F80` up to the common region
 is one auto object. A claim inside it leaves an auto remainder that must
-follow `synth.c`. That remainder must also precede `file/File_0x800a6304.c`'s
-common `.bss` at `0x803C6780`, and `file/File_0x800a6304.c` is earlier in `.text`.
+follow `synth.c`. That remainder must also precede `file/aram_stack.c`'s
+common `.bss` at `0x803C6780`, and `file/aram_stack.c` is earlier in `.text`.
 `synth.c` stays `NonMatching` until the high `.bss` is split per TU.
 `Musyx/hw_aramdma.c` is in the same state: 12/12 functions and `.sbss` at
 100%, and its `.bss` (`aramQueueLo`, `aramQueueHi`, `aramStreamBuffers`,
@@ -1932,7 +1932,7 @@ one large struct, not one TU's objects.
 |---|---|---|
 | `ui/transition_portrait_draw.c` | `.text 0x8001FE00-0x80020048` (`drawLoadingTipTexture`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `ui/match_transition` and `ui/scene_transition` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `pickLoadingTip` (`ui/match_transition`, after it) is in the same TU is open: the two share only the `.bss` word `sceneTransition`. |
 | `mcard/mcard_message_box.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `mcardShowMessage`, `mcardMessageBox_okTask`, `mcardMessageBox_yesNoTask`, `mcardMessageBox_buttonTask`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `mcardShowMessage` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `updateGameSettingsScreen` of `frontend/game_settings_related`) and `effects/hand_foot_effects`'s `.data` (`0x800FB798`). `mcardShowMessage` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `mcardMessageBox_okTask`, `mcardMessageBox_yesNoTask` and `mcardMessageBox_buttonTask` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `memoryCardCheckTask`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
-| `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data debugFontPixels` (0xC00) and `debugFontPalette`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `drawThreadStack`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
+| `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data debugFontPixels` (0xC00) and `debugFontPalette`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `drawThreadStack`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `aram_stack`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
 | `system/controller.c` | `.text 0x800A9520-0x800A983C` (`fn_800A9520`, `fn_800A97D0`, `fn_800A97EC`), `extab 0x80006758-0x80006760`, `extabindex 0x80008664-0x80008670`, `.data 0x80110080-0x80110090` | `.data lbl_80110080` (0x10, 8-aligned) sits between `graphics/debug_font`'s `.data` and `mcard.c`'s jump tables. Its readers are these three (`PADRead`/`PADClamp`/rumble code) and `PrepFilesToBeLoaded`, whose own `.data` slot is at `0x800E8EE8`, far earlier; `graphic.c`, the jukebox and `initInputDevices` (the units between the two `.data` neighbours) do not read it. |
 
 Not included, with the reason:
@@ -2109,7 +2109,7 @@ score.
   `cardCheck`, `menuNumber`, ...), laid out again per TU in link order
   (`charSelectStruct` for `frontend/character_select`, `cameras` for
   `graphics/camera_projection`, ..., `lbl_803CB1FC` for the frustum unit). Four units
-  own `.bss` in that region without the `common` flag: `File_0x800a6304`
+  own `.bss` in that region without the `common` flag: `aram_stack`
   (`0x803C6780`), `file/disk_read` (`0x803C6990`), `C3/control/frustum.c`
   (`0x803CB1FC`) and `C3/skinning/SKNControl.c` (`0x803CB6FC`). Each of them
   is earlier in `.text` than `HVQM4/hvqm4dec`, so a non-common claim at
@@ -2443,7 +2443,7 @@ owner of the debug menu. See the 2026-12-12 split below.
 
 Everything from `g_TeamManagement` (`0x803297E0`) to the end of `.bss` is
 common `.bss` (round 4, "Leads checked and not applied"). Four units owned
-`.bss` inside it without the `common` flag (`File_0x800a6304`,
+`.bss` inside it without the `common` flag (`aram_stack`,
 `file/disk_read`, `C3/control/frustum`, `C3/skinning/SKNControl`), so any
 non-common claim between `0x802E9F80` and the region made dtk's link order
 cyclic. That blocked `synth.c`, `hw_aramdma.c` and `hw_dolphin.c`.
@@ -2479,7 +2479,7 @@ from `0x803C6780` is split by TU:
 
 | range | owner | objects | evidence |
 |---|---|---|---|
-| `0x803C6780-0x803C6990` | `file/File_0x800a6304.c` | `data` | existing claim |
+| `0x803C6780-0x803C6990` | `file/aram_stack.c` | `data` | existing claim |
 | `0x803C6990-0x803C6CF8` | `file/disk_read.c` | `gDataDecompressorValues`, now `align:8` | existing claim; the 4 bytes before it are alignment |
 | `0x803C6CF8-0x803C7420` | auto | `g_DiskLoader` (`LoadState`), now 0x728 | `LoadState` has fields up to 0x722, and `movie.c` reads `g_DiskLoader[0x722]`. `currentReadPtr` (+0x708) and `lbl_803C7408` (+0x710) were dtk labels for fields of it and are removed. The owner is `dvdsys.c` or `file/dvd_cancel.c`, so it stays auto. |
 | `0x803C7420-0x803C77B8` | `graphic.c` | `g_Graphic` | `GraphicState`, 0x398 |
@@ -2523,7 +2523,7 @@ went with them:
 ## 2026-12-11: `common_start` moved to the split tail; HVQM4 `.bss` claimed
 
 `config.yml` now sets `common_start: 0x803C6780`, the start of the per-TU
-common tail (`file/File_0x800a6304.c`). The block `0x803297E0-0x803C6780` is still
+common tail (`file/aram_stack.c`). The block `0x803297E0-0x803C6780` is still
 common in the original (the inflation evidence above), but its owners are not
 known yet, and objdiff does not score common symbols anyway. Leaving it
 below `common_start` keeps it one non-common auto object, which links byte for
@@ -2577,7 +2577,7 @@ The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
 ## 2026-12-11: `aramStack` is a global
 
 `.bss 0x803C6780` was the local symbol `data`. `movie.c` reads it as well, so
-it is now the global `aramStack`, defined in `file/File_0x800a6304.c` and
+it is now the global `aramStack`, defined in `file/aram_stack.c` and
 declared in its header. The unit builds with `-common on`, since its range is
 in the common `.bss` region, and is `Matching`. The splits are unchanged.
 
@@ -2793,7 +2793,7 @@ the objects, plus link order:
 | `0x2D998-0x2E608` | `stadium_select/stadium_select_ui` (start moved) | pooled base reaching `2DC84`/`2E2EC` (data not yet in C) |
 | `0x2F990-0x2FFF8` | `challenge/challenge_map_models` (start moved) | every object read by it |
 | `0x2FFF8-0x307EC` | `title_screen` | same layout as main_menu's header block; `rep_0FD8` would link the same (medium confidence) |
-| `0x307F0-0x30918` | `challenge/challenge_map_objects` | its function tables; `text_92394`'s tables hold functions of both, so they are likely one TU |
+| `0x307F0-0x30918` | `challenge/challenge_map_objects` | its function tables; `challenge_map_object_states`'s tables hold functions of both, so they are likely one TU |
 | `0x30918-0x312A4` | `options/options_ui` | debug-menu table opens a TU; only it reads `30D04`/`311E4` |
 
 Left unassigned (low confidence, user decision): `0x2E40-0x4B90` (shared tables,
@@ -2877,8 +2877,8 @@ like the rest of that copy, but this was not tested.
 
 | Unit | Range | Evidence |
 |---|---|---|
-| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
-| (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
+| `records_trophy_scene.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
+| (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `records_trophy_scene` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
 | `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
 | `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `mainMenuHeldCursor`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
 | `challenge/challenge_map_objects.c` | `.bss 0xB640-0xB644` | One f32. |
@@ -3144,7 +3144,7 @@ of the linked symbols.
 |---|---|---|
 | 0x1034C–0x33FB4C | `menu_work_buffer.c` | GC/1.3.2 expands the team-star symbol. The camera, eight pointers and one workspace follow it. |
 | 0x33FB4C–0x33FBF0 | Two generated common objects | Keep the 0x80 and 0x24 allocations separate. |
-| 0x33FBF0–0x33FBF8 | `records_flags.c` | Records writes four flag bytes and clears the selector. `rep_0DE0.c` uses the flags for actor control and the selector for a table index. |
+| 0x33FBF0–0x33FBF8 | `records_flags.c` | Records writes four flag bytes and clears the selector. `records_trophy_scene.c` uses the flags for actor control and the selector for a table index. |
 | 0x33FBF8–0x340DDC | Six generated common objects | The first 0x4A4 bytes have no known owner. Keep the next five symbols at their original addresses. |
 
 `challenge_loadTeamStarModelTask` sets the texture at +4 and the file
@@ -3282,7 +3282,7 @@ splits entry has a `.bss ... common` line. The commits on
 |---|---|---|
 | DOL `screenBlurState` | `graphics/screen_capture.c` | only reader in its slot |
 | DOL `stadiumRampTexObj` + `stadiumRampTlutObj` | `graphics/shadow_blob.c` | `GXTexObj` takes `0x2C = 0x20 + 0xC`; only reader |
-| DOL `lbl_803C5EF8` | `frontend/File_0x80049878.c` | only reader |
+| DOL `lbl_803C5EF8` | `frontend/game_settings_init.c` | only reader |
 | DOL `messageBox` + `charSelectStruct` | `frontend/character_select.c` | `0xB4 = 0x20 + 0x94`; only unit reading both |
 | DOL `lbl_803C60BC` + `cameras` | `graphics/camera_projection.c` | `0x2E0 = 0x40 + 0x2A0`; only reader |
 | DOL `framesUntilCursorMovable` + `gameSetUpStep` | `frontend/cursor_lock.c` | `0x74 = 0x10 + 0x64` |
@@ -3294,14 +3294,14 @@ splits entry has a `.bss ... common` line. The commits on
 | menus `titleScreenWork` | `title_screen.c` | only reader; last common |
 | game `g_pCutsceneState` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
 | game `stadiumObjectCollision` | `stadium/stadium_framework.c` | only reader between `m_sound.c` and `scene_effects.c` |
-| debug `gHandTrackSlots` + `4C6F8` | `rep_7920.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
+| debug `gHandTrackSlots` + `4C6F8` | `hand_track.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
 
 Lessons from this pass:
 
 - `-common on` makes every large uninitialised non-static global in the
   file a common, which moves the file's other `.bss`. Make globals read
   only in that file `static` (screen_capture's `UITexture`, shadow_blob's
-  `g_ShadowBlobTable`, mb_subfunc's `unqueuedStreamTracks`, rep_7920's u16 pair,
+  `g_ShadowBlobTable`, mb_subfunc's `unqueuedStreamTracks`, hand_track's u16 pair,
   title_screen's `titlePrompt`). In the DOL, globals of 8 bytes or less
   stay in `.sbss`. The RELs have no small data, so there every
   non-static global turns common.
@@ -3332,7 +3332,7 @@ give the evidence per fold.
 | debug `gStadiumView`, `gViewer2D` | `stadium_viewer/stadium_viewer.c`, `viewer_2d.c` | lone commons; main and only reader |
 | debug `0x47698-0x4BC30` (five commons) | `sound_test.c` | `0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8`; replaces `viewer_state.c` |
 | DOL `cardCheck` | `mcard/save_data.c` | lone common; reader in the slot (`mcard_scene.c` can't take the flag, see below) |
-| DOL `gameSettings` | `frontend/game_settings_values.c` | lone common; first and main reader after `File_0x80049878.c` |
+| DOL `gameSettings` | `frontend/game_settings_values.c` | lone common; first and main reader after `game_settings_init.c` |
 | DOL `g_DiskLoader` | `file/dvdsys.c` | lone `LoadState` (`0x724`, then 4 bytes aligning `g_Graphic`); only reader in the slot |
 | DOL `mcardState` | `mcard/mcard.c` | lone common; only reader in the slot |
 | DOL `.rodata 0x800E81A8`, `.sdata2 0x803CD268` | `Musyx/snd_service.c` (no flag) | only reader; the sqrt constants are one 12-byte array, read as `(lbl_800E81A8+8)@l` |
@@ -3374,7 +3374,7 @@ the same link slot, the rule picks the owner and the binary does not.
 | `.bss 0x1220-0x1598` | `captain_select/captain_model_load.c` | only reader of `0x1224`, `0x1228`, `0x122C`; `0x1224` is 4 mod 8, so the section starts at `0x1220`; the `0x368` block by the rule (`options_screen`, `model_state_reset`) |
 | `.bss 0x1598-0x15A0` | `system/after_match.c` | only reader of the `int`; the next word is alignment |
 | `.bss 0xA170-0xA840` | `challenge/challenge_map_actors.c` | only reader of the f32; the `0x6CC` block by the rule (`rep_0C50`, `rep_0CA0`, both overlays) |
-| `.bss 0xB2A8-0xB2B8` | `rep_0DE0.c` | the rule only (`rep_0F10`, `challenge/challenge_save_select_ui`) |
+| `.bss 0xB2A8-0xB2B8` | `records_trophy_scene.c` | the rule only (`rep_0F10`, `challenge/challenge_save_select_ui`) |
 | `.data 0x12298-0x122A8` | `challenge_windows.c` | tie-break: it shows `TEXT_BANK_CHALLENGE` text, the bank this descriptor loads, and `challenge_player_growth` never does |
 | `.data 0x122A8-0x122B8` | `challenge_player_growth.c` | only reader; a TU's file data come before its jump tables |
 

@@ -6,9 +6,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
+#include "game/baserunning/runner.h"
 
+// Bytes of save_state.c's SaveMirror. Its real type gives different registers here.
 extern u8 lbl_80354768[];
-extern u8 abResultList[2][100];
 
 #define NO_HITTER_TRACKER storedInningInfo.noHitterTracker[g_GameLogic.fieldingTeamIsHome]
 
@@ -54,17 +55,17 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
 
     idx = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] +
           (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * PLAYERS_PER_TEAM - 1;
-    if (idx >= (int)ARRAY_COUNT(abResultList[0])) {
-        for (i = 0; i < (int)ARRAY_COUNT(abResultList[0]) - 1; i++) {
+    if (idx >= (int)ARRAY_COUNT(abResultList.results[0])) {
+        for (i = 0; i < (int)ARRAY_COUNT(abResultList.results[0]) - 1; i++) {
             plateAppearanceLog[g_GameLogic.teamBatting][i].inning = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].inning;
             plateAppearanceLog[g_GameLogic.teamBatting][i].battingOrder = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].battingOrder;
             plateAppearanceLog[g_GameLogic.teamBatting][i].rosterID = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].rosterID;
             plateAppearanceLog[g_GameLogic.teamBatting][i].result = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].result;
             plateAppearanceLog[g_GameLogic.teamBatting][i].fielder = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].fielder;
             plateAppearanceLog[g_GameLogic.teamBatting][i].rbis = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].rbis;
-            abResultList[g_GameLogic.teamBatting][i] = abResultList[g_GameLogic.teamBatting][i + 1];
+            abResultList.results[g_GameLogic.teamBatting][i] = abResultList.results[g_GameLogic.teamBatting][i + 1];
         }
-        idx = (int)ARRAY_COUNT(abResultList[0]) - 1;
+        idx = (int)ARRAY_COUNT(abResultList.results[0]) - 1;
     }
     plateAppearanceLog[g_GameLogic.teamBatting][idx].inning = (u8)g_Scores.Inning;
     plateAppearanceLog[g_GameLogic.teamBatting][idx].battingOrder =
@@ -73,7 +74,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     plateAppearanceLog[g_GameLogic.teamBatting][idx].result = result;
     plateAppearanceLog[g_GameLogic.teamBatting][idx].fielder = (u8)fielder;
     plateAppearanceLog[g_GameLogic.teamBatting][idx].rbis = rbis;
-    abResultList[g_GameLogic.teamBatting][idx] = storedInningInfo.abResultFinal;
+    abResultList.results[g_GameLogic.teamBatting][idx] = storedInningInfo.abResultFinal;
     if (result == AT_BAT_RESULT_HOME_RUN) {
         int angle = calculateAngleFromCoordinates(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (angle < 0x380) {

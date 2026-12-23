@@ -5,7 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "game/ball/collision_primitives.h"
 #include "game/stadium/stadium_framework.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 
 // Types of DK Jungle object (byte 0x9D of a stadium object).
 typedef enum _DK_OBJ_TYPE {

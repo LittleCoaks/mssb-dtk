@@ -68,7 +68,7 @@ void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone) {
     b->dispObj = b->unk18;
 }
 
-void fn_800B2BFC(StadiumModelNode* node, u16 arg1, u16 arg2) {
+void fn_800B2BFC(struct _StadiumModelNode* node, u16 arg1, u16 arg2) {
     Actor* actor = (Actor*)node;
 
     actor->unk80 = arg1;
@@ -238,7 +238,7 @@ void fn_800B2DD0(Actor* actor, void* node) {
     }
 }
 
-void fn_800B313C(StadiumModelNode* node) {
+void fn_800B313C(struct _StadiumModelNode* node) {
     Actor* actor = (Actor*)node;
     Control blend;
     Mtx worldMtx;
@@ -482,7 +482,7 @@ void ACTRender(Actor* actor, MtxPtr camera, u8 numLights, ...) {
     }
 }
 
-int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
+int fn_800B3C04(s32 slot, struct _StadiumModelNode* node, Mtx camera) {
     Actor* actor = (Actor*)node;
     struct DODisplayObj* dispObj;
     sBone* bone = (sBone*)actor->drawPriorityList.Head;
@@ -590,7 +590,7 @@ int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
     return result;
 }
 
-void fn_800B3F20(StadiumModelNode* node) {
+void fn_800B3F20(struct _StadiumModelNode* node) {
     Actor* actor = (Actor*)node;
     Mtx worldMtx;
     Vec b;

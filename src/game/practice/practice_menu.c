@@ -14,31 +14,22 @@
 #include "stl/stdlib.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/model/File_0x80014f40.h"
+#include "main/ui/scene_transition.h"
+#include "main/model/model.h"
 #include "main/system/scene_task_list.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/sound/menu_music.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
-#include "main/model/File_0x8001594c.h"
-#include "main/frontend/File_0x80050fe8.h"
-#include "main/frontend/File_0x80050138.h"
-#include "main/frontend/File_0x80050760.h"
+#include "main/frontend/character_select.h"
 #include "game/minigame/minigame_framework.h"
-#include "main/sound/File_0x800628d4.h"
-#include "main/sound/File_0x80062a50.h"
+#include "main/sound/menu_sound.h"
 #include "game/match_setup/match_end.h"
 #include "game/math/saturating_increment.h"
-#include "main/frontend/File_0x8004cc18.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
-#include "main/frontend/File_0x8004e5b4.h"
-#include "main/frontend/File_0x800506e8.h"
 #include "menus/system/menu_sounds.h"
+#include "main/sound/sound_setup.h"
 
-extern u8 menuFxVolumes[];
-extern SceneChangeState sceneTransition;
-extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)

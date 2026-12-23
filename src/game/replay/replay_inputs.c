@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/replay/replay_inputs.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "game/hud/runner_items.h"
 #include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_replayInputs
@@ -19,18 +19,11 @@
 #include "game/sound/m_sound.h"
 #include "game/ball/ball_visuals.h"
 #include "game/stadium/stadium_framework.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
+#include "main/model/model.h"
 
-extern void restoreAnimationStructures(void);
-
-extern u8 g_PlayAnimState[];
-extern u8 g_PitcherAnimState[];
-extern u8 g_BatterAnimState[];
-extern u8 g_ThrowAnimState[];
-extern u8 g_FielderAnimSlots[];
-extern u8 g_RunnerAnimSlots[];
 
 // Common .bss owned by this TU (0x13748-0x31ACC). MWCC emits common symbols in
 // reverse definition order, so they are defined last-to-first here. mwld
@@ -77,8 +70,8 @@ void replay_start(int alreadyReplayingInd) {
     memcpy(BatterStats_P1_P2, PLAY_START(batterStats), sizeof(BatterStats_P1_P2));
     memcpy(PitcherStats_P1_P2, PLAY_START(pitcherStats), sizeof(PitcherStats_P1_P2));
     memcpy(g_PlayAnimState, PLAY_START(g_PlayAnimState), 6);
-    memcpy(g_PitcherAnimState, PLAY_START(g_PitcherAnimState), 4);
-    memcpy(g_BatterAnimState, PLAY_START(batterAnim), 0xE);
+    memcpy(&g_PitcherAnimState, PLAY_START(g_PitcherAnimState), 4);
+    memcpy(&g_BatterAnimState, PLAY_START(batterAnim), 0xE);
     memcpy(g_ThrowAnimState, PLAY_START(throwAnim), 0x14);
     memcpy(g_FielderAnimSlots, PLAY_START(fielderAnimSlots), 0x2F4);
     memcpy(g_RunnerAnimSlots, PLAY_START(runnerAnimSlots), 0x80);
@@ -112,8 +105,8 @@ void replay_saveLiveState(void) {
     memcpy(g_ReplayCopies.batterStats, BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
     memcpy(g_ReplayCopies.pitcherStats, PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
     memcpy(g_ReplayCopies.g_PlayAnimState, g_PlayAnimState, 6);
-    memcpy(g_ReplayCopies.g_PitcherAnimState, g_PitcherAnimState, 4);
-    memcpy(g_ReplayCopies.batterAnim, g_BatterAnimState, 0xE);
+    memcpy(g_ReplayCopies.g_PitcherAnimState, &g_PitcherAnimState, 4);
+    memcpy(g_ReplayCopies.batterAnim, &g_BatterAnimState, 0xE);
     memcpy(g_ReplayCopies.throwAnim, g_ThrowAnimState, 0x14);
     memcpy(g_ReplayCopies.fielderAnimSlots, g_FielderAnimSlots, 0x2F4);
     memcpy(g_ReplayCopies.runnerAnimSlots, g_RunnerAnimSlots, 0x80);
@@ -172,8 +165,8 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     memcpy(BatterStats_P1_P2, g_ReplayCopies.batterStats, sizeof(BatterStats_P1_P2));
     memcpy(PitcherStats_P1_P2, g_ReplayCopies.pitcherStats, sizeof(PitcherStats_P1_P2));
     memcpy(g_PlayAnimState, g_ReplayCopies.g_PlayAnimState, 6);
-    memcpy(g_PitcherAnimState, g_ReplayCopies.g_PitcherAnimState, 4);
-    memcpy(g_BatterAnimState, g_ReplayCopies.batterAnim, 0xE);
+    memcpy(&g_PitcherAnimState, g_ReplayCopies.g_PitcherAnimState, 4);
+    memcpy(&g_BatterAnimState, g_ReplayCopies.batterAnim, 0xE);
     memcpy(g_ThrowAnimState, g_ReplayCopies.throwAnim, 0x14);
     memcpy(g_FielderAnimSlots, g_ReplayCopies.fielderAnimSlots, 0x2F4);
     memcpy(g_RunnerAnimSlots, g_ReplayCopies.runnerAnimSlots, 0x80);

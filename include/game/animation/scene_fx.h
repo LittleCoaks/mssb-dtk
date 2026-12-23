@@ -6,7 +6,7 @@
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/model/actor_util.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"
 
 /* SunLayer.kind. drawSun draws kinds 0 to 3. SUN_LAYER_KIND_SUN_POS is not a layer: setSunLocation stops at the first entry of this kind and stores its pos as the sun's position. */
