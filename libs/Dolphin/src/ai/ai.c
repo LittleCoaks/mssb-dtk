@@ -1,8 +1,13 @@
 #include "Dolphin/ai.h"
 #include "Dolphin/hw_regs.h"
 #include "Dolphin/os.h"
+#include "BuildSettings.h"
 
+#if VERSION >= VERSION_JP
 char* __AIVersion = "<< Dolphin SDK - AI\trelease build: Apr 17 2003 12:33:54 (0x2301) >>";
+#else // the demos link the April 2004 build
+char* __AIVersion = "<< Dolphin SDK - AI\trelease build: Apr  5 2004 04:15:02 (0x2301) >>";
+#endif
 
 static AISCallback __AIS_Callback = NULL;
 static AIDCallback __AID_Callback = NULL;

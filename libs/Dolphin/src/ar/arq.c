@@ -1,6 +1,11 @@
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
+#include "BuildSettings.h"
+#if VERSION >= VERSION_JP
 const char* __ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Apr 17 2003 12:33:56 (0x2301) >>";
+#else // the demos link the April 2004 build
+const char* __ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Apr  5 2004 04:15:04 (0x2301) >>";
+#endif
 
 static ARQRequest* __ARQRequestQueueHi;
 static ARQRequest* __ARQRequestTailHi;
