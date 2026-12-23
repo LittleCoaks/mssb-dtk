@@ -263,11 +263,13 @@ void freeFieldingPracticeTransition(void) {
     releaseRunnerActors();
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
+#if VERSION >= VERSION_JP // the demos don't start over after three outs
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
             g_BallsStrikesOuts.outs = 0;
         }
     }
+#endif
     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
 }
 
