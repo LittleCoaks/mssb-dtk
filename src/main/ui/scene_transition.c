@@ -88,17 +88,31 @@ MatchFileDescriptor CommonUIFiles_main[62] = {
     { ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL },
 };
 
+// Rows of transitionRecordDescs.
+enum {
+    REC_TRANSITION_FADE = 0,              // the full-screen plate; its alpha is the fade
+    REC_TRANSITION_RANDOM = 1,            // the wipe; element is picked from randomTransitionElements
+    REC_TRANSITION_PORTRAIT = 2,          // the character portrait wipe; parts 2 to 13
+    REC_TRANSITION_LOADING_BACKDROP = 3,  // shown in the loading states
+    REC_TRANSITION_CAPTION = 4,           // the loading caption text
+};
+
 UIRecordDescriptor transitionRecordDescs[6] = {
-    { 0, 0x14, { 0.0f, 0.0f }, 0x00000000, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { UI_DESC_TEXT, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 0, 0x14, { 0.0f, 0.0f }, 0x00000000, UI_DESC_STOPPED, 1, UI_NO_PARENT, 0, 0.0f, FALSE, 1, 0 },  // REC_TRANSITION_FADE
+    UI_DESC(0x15, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),  // REC_TRANSITION_RANDOM
+    UI_DESC(0x10, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),  // REC_TRANSITION_PORTRAIT
+    UI_DESC(0xD, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),  // REC_TRANSITION_LOADING_BACKDROP
+    { UI_DESC_TEXT, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },  // REC_TRANSITION_CAPTION
     { UI_DESC_END },
 };
 
+// Rows of transitionOverlayRecordDescs.
+enum {
+    REC_OVERLAY_PLAY = 0,       // plays forward to run the overlay; the task ends when it finishes
+};
+
 UIRecordDescriptor transitionOverlayRecordDescs[2] = {
-    { 0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 13, 0.0f, 0, 1, 0 },
+    UI_DESC(0x1, UI_DESC_STOPPED, 1, UI_NO_PARENT, 13, 0),  // REC_OVERLAY_PLAY
     { UI_DESC_END },
 };
 
@@ -106,8 +120,6 @@ u32 portraitFrameByCaptain[6] = {0, 1, 2, 3, 4, 5};
 
 u16 randomTransitionElements[2] = {0x15, 0x09};
 __declspec(section ".sdata") u8 stadiumUIFileIndex[12] = {0, 1, 2, 3, 4, 5, 6};
-
-#define REC(task, n) ((UIRecord*)graphicsRelatedArray[(task)->firstHandle + (n)].object)
 
 void startTransitionOverlayTask(void);
 
@@ -191,7 +203,7 @@ void changeScene(E(u8, SCENE_TRANSITION) request, u16 duration) {
 void transitionOverlayTask(void) {
     SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
 
-    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && REC(task, 0)->animResult == UI_ANIM_ENDED) {
+    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && UI_RECORD(task, REC_OVERLAY_PLAY)->animResult == UI_ANIM_ENDED) {
         sceneTransition.done = TRUE;
         sceneTransition.state = SCENE_TRANSITION_NONE;
     } else {
@@ -211,10 +223,10 @@ void startTransitionOverlayTask(void) {
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)task, transitionOverlayRecordDescs);
         if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY) {
-            REC(task, 0)->playMode = UI_PLAY_FORWARD;
-            REC(task, 0)->frame = 0;
+            UI_RECORD(task, REC_OVERLAY_PLAY)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(task, REC_OVERLAY_PLAY)->frame = 0;
         }
-        REC(task, 0)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_OVERLAY_PLAY)->flags |= UI_FLAG_VISIBLE;
         sceneTransition.overlayActive = TRUE;
         currentDrawingItem->func = transitionOverlayTask;
     }
@@ -242,8 +254,8 @@ void updateSceneTransition(void) {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_RANDOM_OUT;
                 task->frame = 0;
-                REC(task, 1)->elementIndex = randomTransitionElements[rand() % 2];
-                REC(task, 1)->frame = 0;
+                UI_RECORD(task, REC_TRANSITION_RANDOM)->elementIndex = randomTransitionElements[rand() % 2];
+                UI_RECORD(task, REC_TRANSITION_RANDOM)->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_OVERLAY_PLAY) {
             if (sceneTransition.requestDuration == 0) {
@@ -274,7 +286,7 @@ void updateSceneTransition(void) {
                 sceneTransition.state = SCENE_TRANSITION_PORTRAIT_HOLD;
             } else {
                 sceneTransition.state = SCENE_TRANSITION_PORTRAIT_OUT;
-                REC(task, 2)->frame = 0;
+                UI_RECORD(task, REC_TRANSITION_PORTRAIT)->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_LOADING_IN) {
             if (sceneTransition.requestDuration == 0) {
@@ -291,9 +303,9 @@ void updateSceneTransition(void) {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_LOADING_OUT;
             }
-            task->captionBlock = text_initializeNewChannel((MenuScene*)task, 4, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
-            REC(task, 4)->flags |= UI_FLAG_VISIBLE;
-            REC(task, 4)->rgba &= ~0xFF;
+            task->captionBlock = text_initializeNewChannel((MenuScene*)task, REC_TRANSITION_CAPTION, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
+            UI_RECORD(task, REC_TRANSITION_CAPTION)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(task, REC_TRANSITION_CAPTION)->rgba &= ~0xFF;
             screenTextArray.blocks[task->captionBlock].justify = TEXT_JUSTIFY_CENTER;
             screenTextArray.blocks[task->captionBlock].verticalAlign = TEXT_ALIGN_MIDDLE;
         }
@@ -362,7 +374,7 @@ void updateSceneTransition(void) {
         }
         break;
     case SCENE_TRANSITION_PORTRAIT_OUT:
-        REC(task, 2)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(task, REC_TRANSITION_PORTRAIT)->playMode = UI_PLAY_FORWARD;
         sceneTransition.state = SCENE_TRANSITION_PORTRAIT_HOLD;
         break;
     case SCENE_TRANSITION_PORTRAIT_HOLD:
@@ -372,7 +384,7 @@ void updateSceneTransition(void) {
             sceneTransition.duration = 6;
             task->frame = 0;
         }
-        if ((REC(task, 2)->frame >> 16) >= 10) {
+        if (UI_FRAME_NUMBER(UI_RECORD(task, REC_TRANSITION_PORTRAIT)->frame) >= 10) {
             sceneTransition.covered = TRUE;
         }
         break;
@@ -422,35 +434,35 @@ void updateSceneTransition(void) {
 
     if (sceneTransition.state >= SCENE_TRANSITION_FADE_IN && sceneTransition.state <= SCENE_TRANSITION_FADE_OUT) {
         sceneTransition.done = FALSE;
-        REC(task, 0)->flags |= UI_FLAG_VISIBLE;
-        REC(task, 0)->rgba = (REC(task, 0)->rgba & ~0xFF) | sceneTransition.fade;
+        UI_RECORD(task, REC_TRANSITION_FADE)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_FADE)->rgba = (UI_RECORD(task, REC_TRANSITION_FADE)->rgba & ~0xFF) | sceneTransition.fade;
     } else {
-        REC(task, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_FADE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_RANDOM_OUT && sceneTransition.state <= SCENE_TRANSITION_RANDOM_IN) {
         sceneTransition.done = FALSE;
-        REC(task, 1)->flags |= UI_FLAG_VISIBLE;
-        REC(task, 1)->rgba = (REC(task, 1)->rgba & ~0xFF) | sceneTransition.fade;
+        UI_RECORD(task, REC_TRANSITION_RANDOM)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_RANDOM)->rgba = (UI_RECORD(task, REC_TRANSITION_RANDOM)->rgba & ~0xFF) | sceneTransition.fade;
     } else {
-        REC(task, 1)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_RANDOM)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_PORTRAIT_IN && sceneTransition.state <= SCENE_TRANSITION_PORTRAIT_OUT) {
         sceneTransition.done = FALSE;
-        REC(task, 2)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_PORTRAIT)->flags |= UI_FLAG_VISIBLE;
         for (i = 2; i <= 13; i++) {
-            setUIPartTextureFromElement((DrawingSceneStruct*)task, 2, i, 0x13, portraitFrameByCaptain[*(u8*)&sceneTransition.transitionPortraitCharID]);
+            setUIPartTextureFromElement((DrawingSceneStruct*)task, REC_TRANSITION_PORTRAIT, i, 0x13, portraitFrameByCaptain[*(u8*)&sceneTransition.transitionPortraitCharID]);
         }
     } else {
-        REC(task, 2)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_PORTRAIT)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_LOADING_IN && sceneTransition.state <= SCENE_TRANSITION_LOADING_OUT) {
         sceneTransition.done = FALSE;
-        REC(task, 3)->flags |= UI_FLAG_VISIBLE;
-        REC(task, 3)->rgba = (REC(task, 3)->rgba & ~0xFF) | sceneTransition.fade;
+        UI_RECORD(task, REC_TRANSITION_LOADING_BACKDROP)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_LOADING_BACKDROP)->rgba = (UI_RECORD(task, REC_TRANSITION_LOADING_BACKDROP)->rgba & ~0xFF) | sceneTransition.fade;
         drawLoadingTipTexture(task);
     } else {
-        REC(task, 3)->flags &= ~UI_FLAG_VISIBLE;
-        REC(task, 4)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_LOADING_BACKDROP)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(task, REC_TRANSITION_CAPTION)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     if (sceneTransition.request == SCENE_TRANSITION_FADE_IN) {
@@ -469,11 +481,11 @@ void initSceneTransition(void) {
     SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)task, transitionRecordDescs);
-    REC(task, 0)->flags &= ~UI_FLAG_VISIBLE;
-    REC(task, 1)->flags &= ~UI_FLAG_VISIBLE;
-    REC(task, 2)->flags &= ~UI_FLAG_VISIBLE;
-    REC(task, 3)->flags &= ~UI_FLAG_VISIBLE;
-    REC(task, 4)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(task, REC_TRANSITION_FADE)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(task, REC_TRANSITION_RANDOM)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(task, REC_TRANSITION_PORTRAIT)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(task, REC_TRANSITION_LOADING_BACKDROP)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(task, REC_TRANSITION_CAPTION)->flags &= ~UI_FLAG_VISIBLE;
     sceneTransition.fade = 0;
     sceneTransition.state = SCENE_TRANSITION_NONE;
     sceneTransition.request = SCENE_TRANSITION_NONE;

@@ -134,54 +134,54 @@ u32 RecordsBookFiles[2][4] = {
 };
 
 UIRecordDescriptor dictionaryUIRecords[49] = {
-    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 24, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 29, { 100.0f, 50.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 21, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
-    { 0, 6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 43, 10, 0.0f, 0, 1, 0 },
-    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 43, 10, 0.0f, 0, 1, 0 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 45, 10, 0.0f, 0, 1, 0 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 45, 10, 0.0f, 0, 1, 1 },
+    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(24, UI_DESC_STOPPED, 17, UI_NO_PARENT, 10, 0),
+    UI_DESC(13, UI_DESC_STOPPED, 19, UI_NO_PARENT, 10, 0),
+    UI_DESC(17, UI_DESC_STOPPED, 8, UI_NO_PARENT, 10, 0),
+    UI_DESC(26, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(26, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(26, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(26, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(26, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(18, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0),
+    UI_DESC(16, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0),
+    UI_DESC(27, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0),
+    UI_DESC(27, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0),
+    { 0, 29, { 100.0f, 50.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(20, UI_DESC_STOPPED, 5, UI_NO_PARENT, 10, 0),
+    UI_DESC(23, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0),
+    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { 0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { 0, 21, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
+    UI_DESC(7, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
+    UI_DESC(6, UI_DESC_STOPPED, 7, 43, 10, 0),
+    UI_DESC(8, UI_DESC_STOPPED, 7, 43, 10, 0),
+    UI_DESC(9, UI_DESC_STOPPED, 7, 45, 10, 0),
+    UI_DESC(9, UI_DESC_STOPPED, 7, 45, 10, 1),
     { UI_DESC_END },
 };
 
@@ -361,7 +361,7 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 5) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -369,14 +369,14 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN: {
         s32 selected = menuWork->dictionaryCategory;
         if (selected == entry->row) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
-                ENTRY_RECORD(scene, entry)->frame = 0xF << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xF) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(0xF);
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
-                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             }
@@ -698,7 +698,7 @@ void dictionary_updatePageCounterRoot(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -771,7 +771,7 @@ void dictionary_updatePageDigitsRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }

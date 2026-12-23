@@ -553,8 +553,6 @@ void unregisterUIContainer(int id) {
     }
 }
 
-#define ICON_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (i)].object)
-
 int getUIContainerSlot(int id) {
     int i;
 
@@ -571,8 +569,8 @@ void clearUIRecordFlags(int handle) {
 }
 
 void clampUIRecordFrame(int frame, int handle) {
-    if (menuGraphicsStructures[handle].frame > (u32)(frame << 16)) {
-        menuGraphicsStructures[handle].frame = frame << 16;
+    if (menuGraphicsStructures[handle].frame > (u32)UI_FRAME(frame)) {
+        menuGraphicsStructures[handle].frame = UI_FRAME(frame);
         menuGraphicsStructures[handle].playMode = UI_PLAY_STOP;
     }
 }
@@ -627,20 +625,20 @@ found: // breaking out of both loops does not match
 
 void moveUIRecordToPart(void* scene, int handle, u32 part, int handle2) {
     LayoutFrameInfo info;
-    UIRecord* rec = ICON_RECORD(scene, handle);
+    UIRecord* rec = UI_RECORD((MenuScene*)scene, handle);
 
-    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, rec->frame >> 16, &info);
+    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, UI_FRAME_NUMBER(rec->frame), &info);
     {
         s16 x = info.x;
         s16 y = info.y;
-        ICON_RECORD(scene, handle2)->pos.x = x;
-        ICON_RECORD(scene, handle2)->pos.y = y;
+        UI_RECORD((MenuScene*)scene, handle2)->pos.x = x;
+        UI_RECORD((MenuScene*)scene, handle2)->pos.y = y;
     }
 }
 
 u32 getUIPartColor(void* scene, int handle, u32 part, int frame) {
     LayoutFrameInfo info;
-    UIRecord* rec = ICON_RECORD(scene, handle);
+    UIRecord* rec = UI_RECORD((MenuScene*)scene, handle);
 
     getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
     return info.color;
@@ -648,7 +646,7 @@ u32 getUIPartColor(void* scene, int handle, u32 part, int frame) {
 
 void getUIPartPosition(void* scene, int handle, u32 part, int frame, s16* outX, s16* outY) {
     LayoutFrameInfo info;
-    UIRecord* rec = ICON_RECORD(scene, handle);
+    UIRecord* rec = UI_RECORD((MenuScene*)scene, handle);
 
     getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
     *outX = info.x;
@@ -659,7 +657,7 @@ void clearUITextureOverrides(void* scene, int handle) {
     s32 i;
 
     for (i = 0; i < UI_OVERRIDE_COUNT; i++) {
-        ICON_RECORD(scene, handle)->textureOverride[i] = UI_NO_OVERRIDE;
+        UI_RECORD((MenuScene*)scene, handle)->textureOverride[i] = UI_NO_OVERRIDE;
     }
 }
 
@@ -677,8 +675,8 @@ void overrideUIPartTexture(void* scene, int handle, u32 part, u32 element, int f
     u16* overrides;
 
     if (part < UI_OVERRIDE_COUNT) {
-        texture = getFrameTexture(ICON_RECORD(scene, handle)->textureSlot, element, frame);
-        overrides = ICON_RECORD(scene, handle)->textureOverride;
+        texture = getFrameTexture(UI_RECORD((MenuScene*)scene, handle)->textureSlot, element, frame);
+        overrides = UI_RECORD((MenuScene*)scene, handle)->textureOverride;
         overrides[part] = texture;
     }
 }
@@ -700,7 +698,7 @@ void setUIPartTextureFromElement(DrawingSceneStruct* node, int slot, int handle,
     u16 element;
     LayoutFrameInfo* frame;
 
-    record = ICON_RECORD(node, slot);
+    record = UI_RECORD((MenuScene*)node, slot);
     element = record->elementIndex;
     textureSlot = record->textureSlot;
     texture = getFrameTexture(textureSlot, elementBase, state);
@@ -719,7 +717,7 @@ void setUIPartColorFromElement(DrawingSceneStruct* node, int slot, int handle, i
     u16 element;
     LayoutFrameInfo* frame;
 
-    record = ICON_RECORD(node, slot);
+    record = UI_RECORD((MenuScene*)node, slot);
     element = record->elementIndex;
     textureSlot = record->textureSlot;
     layout = textureContainerSlots[textureSlot].layout;

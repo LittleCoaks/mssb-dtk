@@ -1057,9 +1057,9 @@ void peachGarden_placeHitFx(Vec* pos, int idx) {
     s16 screenY;
 
     worldToScreen(pos->x, pos->y, pos->z, &screenX, &screenY);
-    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.x = screenX;
-    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.y = screenY;
-    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.z = 0.0f;
+    UI_RECORD(hitFxScene, idx)->pos.x = screenX;
+    UI_RECORD(hitFxScene, idx)->pos.y = screenY;
+    UI_RECORD(hitFxScene, idx)->pos.z = 0.0f;
 }
 
 // .text:0x000F8E20 size:0x268 mapped:0x80737EB4
@@ -1076,11 +1076,11 @@ void peachGarden_updateHitFx(void) {
             s16 screenX;
 
             worldToScreen(pos->x, pos->y, pos->z, &screenX, &screenY);
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = screenX;
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = screenY;
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
-            ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->frame = 0;
-            ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(hitFxScene, i)->pos.x = screenX;
+            UI_RECORD(hitFxScene, i)->pos.y = screenY;
+            UI_RECORD(hitFxScene, i)->pos.z = 0.0f;
+            UI_RECORD(item, i)->frame = 0;
+            UI_RECORD(item, i)->flags |= UI_FLAG_VISIBLE;
             *state = HIT_FX_PLAYING;
             break;
         }
@@ -1089,11 +1089,11 @@ void peachGarden_updateHitFx(void) {
             s16 screenX;
 
             worldToScreen(pos->x, pos->y, pos->z, &screenX, &screenY);
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = screenX;
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = screenY;
-            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
-            if (gardenGfxFinished((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)) {
-                ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(hitFxScene, i)->pos.x = screenX;
+            UI_RECORD(hitFxScene, i)->pos.y = screenY;
+            UI_RECORD(hitFxScene, i)->pos.z = 0.0f;
+            if (gardenGfxFinished(UI_RECORD(item, i))) {
+                UI_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
                 *state = HIT_FX_IDLE;
             }
             break;

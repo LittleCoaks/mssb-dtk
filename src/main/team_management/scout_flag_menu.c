@@ -9,7 +9,7 @@
 #include "musyx/musyx.h"
 
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;
+    return UI_RECORD(scene, slot);
 }
 
 static inline UIRecord* scoutGridRecord(MenuScene* scene, s32 col, s32 row, s32 slot) {
@@ -17,12 +17,12 @@ static inline UIRecord* scoutGridRecord(MenuScene* scene, s32 col, s32 row, s32 
 }
 
 static inline UIRecord* scoutPlayerRecord(MenuScene* scene, s32 offset, s32 slot) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot + offset].object;
+    return UI_RECORD_AT(scene, slot, offset);
 }
 
 static inline void showScoutCaptain(MenuScene* scene, s32 slot) {
     scoutRecord(scene, slot)->flags |= UI_FLAG_VISIBLE;
-    scoutRecord(scene, slot)->frame = (Static_Stats_Tables.teamName[1] % 4) << 16;
+    scoutRecord(scene, slot)->frame = UI_FRAME(Static_Stats_Tables.teamName[1] % 4);
 }
 
 static inline void scoutFlagMenuOpen(MenuScene* scene) {
@@ -131,11 +131,11 @@ void scoutFlagMenu(void) {
                 scoutGridRecord(scene, j, i * SCOUT_FLAGS_PER_CHARACTER, 32)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
-        scoutPlayerRecord(scene, i, 5)->frame = i << 16;
+        scoutPlayerRecord(scene, i, 5)->frame = UI_FRAME(i);
         overrideUIPartTexture(scene, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
     }
 
-    scoutRecord(scene, 4)->frame = 5 << 16;
+    scoutRecord(scene, 4)->frame = UI_FRAME(5);
     if ((s32)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR) {
         if (g_d_GameSettings.home_AwaySetting ^ 1) {
             showScoutCaptain(scene, 2);

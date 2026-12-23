@@ -338,7 +338,7 @@ static inline void castleHitMarker_queue(int slot) {
 }
 
 static inline BOOL castleHitMarker_isFinished(MenuScene* scene, s32 i) {
-    return HIT_MARKER_RECORD(scene, i)->animResult == UI_RECORD_ANIM_DONE ? TRUE : FALSE;
+    return UI_RECORD(scene, i)->animResult == UI_RECORD_ANIM_DONE ? TRUE : FALSE;
 }
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
@@ -1598,9 +1598,9 @@ void castleHitMarker_setScreenPos(Vec* p, int idx) {
     s16 sy;
 
     worldToScreen(p->x, p->y, p->z, &sx, &sy);
-    HIT_MARKER_RECORD(castleHitMarkerScene, idx)->pos.x = sx;
-    HIT_MARKER_RECORD(castleHitMarkerScene, idx)->pos.y = sy;
-    HIT_MARKER_RECORD(castleHitMarkerScene, idx)->pos.z = 0.0f;
+    UI_RECORD(castleHitMarkerScene, idx)->pos.x = sx;
+    UI_RECORD(castleHitMarkerScene, idx)->pos.y = sy;
+    UI_RECORD(castleHitMarkerScene, idx)->pos.z = 0.0f;
 }
 
 // .text:0x000C3C2C size:0x268 mapped:0x80702CC0
@@ -1612,14 +1612,14 @@ void castleHitMarker_update(void) {
         switch (castleHitMarkerStates[i]) {
         case HIT_MARKER_QUEUED:
             castleHitMarker_setScreenPos(&castleHitMarkerPositions[i], i);
-            HIT_MARKER_RECORD(item, i)->frame = 0;
-            HIT_MARKER_RECORD(item, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(item, i)->frame = 0;
+            UI_RECORD(item, i)->flags |= UI_FLAG_VISIBLE;
             castleHitMarkerStates[i] = HIT_MARKER_PLAYING;
             break;
         case HIT_MARKER_PLAYING:
             castleHitMarker_setScreenPos(&castleHitMarkerPositions[i], i);
             if (castleHitMarker_isFinished(item, i)) {
-                HIT_MARKER_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
                 castleHitMarkerStates[i] = HIT_MARKER_OFF;
             }
             break;

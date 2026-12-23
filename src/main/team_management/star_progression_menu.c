@@ -8,9 +8,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-
-#define REC(scene, k) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (k)].object)
-#define REC_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
+#include "main/team_management/star_menu.h"
 
 void drawStarProgressionMenu(MenuScene* scene) {
     E(s16, CHAR_ID) charID;
@@ -48,11 +46,11 @@ void drawStarProgressionMenu(MenuScene* scene) {
         break;
     }
 
-    REC(scene, 0x1F)->frame = starClass << 16;
-    REC(scene, 0x20)->playMode = UI_PLAY_FORWARD;
-    REC(scene, 0x24)->frame = charClass << 16;
-    REC(scene, 0x25)->frame = charID << 16;
-    REC(scene, 0x26)->frame = (4 - determineIfMissionDescriptionIsShown(charID)) << 16;
+    UI_RECORD(scene, REC_STAR_LIST)->frame = UI_FRAME(starClass);
+    UI_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, REC_CHAR_CLASS)->frame = UI_FRAME(charClass);
+    UI_RECORD(scene, REC_CHAR_PORTRAIT)->frame = UI_FRAME(charID);
+    UI_RECORD(scene, 0x26)->frame = UI_FRAME((4 - determineIfMissionDescriptionIsShown(charID)));
 
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         descTextID = starMissionDisplayRules[requirementRow][0].textID;
@@ -77,13 +75,13 @@ void drawStarProgressionMenu(MenuScene* scene) {
 
     for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
         if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, i)) {
-            REC_IN(scene, 0x3B, i)->flags |= UI_FLAG_VISIBLE;
-            REC_IN(scene, 0x3B, i)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT(scene, REC_STAR_DONE, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, REC_STAR_DONE, i)->playMode = UI_PLAY_FORWARD;
         } else {
-            REC_IN(scene, 0x3B, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, REC_STAR_DONE, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        REC_IN(scene, 0x45, i)->flags &= ~UI_FLAG_VISIBLE;
-        REC_IN(scene, 0x31, i)->flags &= ~UI_FLAG_VISIBLE;
-        REC_IN(scene, 0x45, i)->frame = 0;
+        UI_RECORD_AT(scene, REC_STAR_CURSOR, i)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT(scene, REC_STAR_CURSOR_DONE, i)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT(scene, REC_STAR_CURSOR, i)->frame = 0;
     }
 }
