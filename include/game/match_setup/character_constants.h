@@ -29,7 +29,7 @@ extern u8 runnerHiddenAtBat[8];
 extern u8 hitByPitchHitboxes[0x60];
 extern u8 batterRunDelayFrames[VIDEO_RATES];
 extern s16 runnerAnimFrames[][3]; // [NUM_CHOOSABLE_CHARACTERS]
-extern FielderHitboxConstsEntry FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1];
+extern FielderHitboxConstsEntry FielderHitboxConsts[]; // [NUM_CHOOSABLE_CHARACTERS + 1]
 extern u8 throwWindupReleaseFrames[0x110];
 extern u8 bodyCheckAnimFrames[][4]; // [NUM_CHOOSABLE_CHARACTERS]
 extern u8 wallJumpAnimLeadFrames[VIDEO_RATES];

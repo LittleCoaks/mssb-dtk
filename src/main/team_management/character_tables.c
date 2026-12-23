@@ -49,7 +49,7 @@ f32 ballScaleFactors[13][3] = {
 u8 captainCharIDs[] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
 CHECK_ROWS(captainCharIDs, NUM_CAPTAINS);
 
-CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
+CharStaticIndex characterStaticIndexes[] = {
     { 0, CHAR_ID_MARIO, 0, 1, 1, 0 },
     { 0, CHAR_ID_LUIGI, 1, 1, 1, 0 },
     { 0, CHAR_ID_DK, 2, 1, 1, 0 },
@@ -105,6 +105,7 @@ CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
     { 7, CHAR_ID_BRO_HAMMER, 23, 0, 0, 1 },
     { 7, CHAR_ID_BRO_HAMMER, 23, 0, 0, 2 },
 };
+CHECK_ROWS(characterStaticIndexes, NUM_CHOOSABLE_CHARACTERS);
 
 E(u8, CHAR_ID) recordsCharacterToCharID[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,

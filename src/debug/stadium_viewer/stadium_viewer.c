@@ -256,7 +256,7 @@ static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics},
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 gHiddenActorsReset = HIDDEN_ACTORS_RESET_SHOW_ALL;
 static s32 gStadiumCount = NUM_STADIUMS;
-static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * STADIUM_VARIANT_COUNT * 4] = {
+static u32 StadiumFiles_stadiumViewer[] = {
     ASSET_STADIUM_MARIO_STADIUM,
     ASSET_STADIUM_MARIO_STADIUM_MINIGAME,
     ASSET_STADIUM_MARIO_STADIUM_PRACTICE,
@@ -279,6 +279,7 @@ static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * STADIUM_VARIANT_COUNT * 4] 
     ASSET_STADIUM_TOY_FIELD,
     ASSET_STADIUM_TOY_FIELD,
 };
+CHECK_ROWS(StadiumFiles_stadiumViewer, NUM_STADIUMS * STADIUM_VARIANT_COUNT * 4);
 static u8 gEnvMapMaxLevel = 3;
 static f32 gEnvMapLevelScale[4] = {0.0625f, 0.25f, 0.5f, 1.0f};
 static f32 gEnvMapLodBias = 2.0f;

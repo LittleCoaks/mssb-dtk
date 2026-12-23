@@ -247,7 +247,7 @@ static u8 gMotionCategoryEnabled[8] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00,
 };
 
-static DbgFileEnt CharacterMotionFiles_debug[2 * NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT] = {
+static DbgFileEnt CharacterMotionFiles_debug[] = {
     {"char/nin00/model0.dat", 0x4001E0CC, 0x0, 0x12DE4}, {"char/nin00/model1.dat", 0x4000D740, 0x0, 0x9230},
     {"char/nin00/motb.dat", 0x400EA74C, 0x0, 0x8FEF4}, {"char/nin00/motr.dat", 0x400696D4, 0x0, 0x40DAC},
     {"char/nin00/motf.dat", 0x400ECCFC, 0x0, 0x892A8}, {"char/nin00/motp.dat", 0x4009DD04, 0x0, 0x656A0},
@@ -1275,6 +1275,7 @@ static DbgFileEnt CharacterMotionFiles_debug[2 * NUM_CHOOSABLE_CHARACTERS * CHAR
     {"char/nin27/motes2.dat", 0x40008E8E, 0x0, 0x4890}, {"char/nin27/motem2.dat", 0x40010250, 0x0, 0x9470},
     {"char/nin27/motec2.dat", 0x4000C09C, 0x0, 0x613C}, {"char/nin27/motpm2.dat", 0x40018694, 0x0, 0xF23C},
 };
+CHECK_ROWS(CharacterMotionFiles_debug, 2 * NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT);
 
 static u32 DebugBallFiles[8] = {
     ASSET_PROP_BALL,
@@ -1315,7 +1316,7 @@ static u32 HandPoseEventSetFiles_debug[120] = {
 };
 
 #define DEBUG_HAND_FILES_PER_CHARACTER 4 // hand models per character in DebugCharacterHandFiles
-static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * DEBUG_HAND_FILES_PER_CHARACTER] = {
+static u32 DebugCharacterHandFiles[] = {
     ASSET_HAND_DEBUG_VIEWER_MARIO,
     ASSET_HAND_DEBUG_VIEWER_LUIGI,
     ASSET_HAND_DEBUG_VIEWER_DONKEY_KONG,
@@ -1371,6 +1372,7 @@ static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * DEBUG_HAND_FILES_P
     ASSET_HAND_DEBUG_VIEWER_FIRE_BRO,
     ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO,
 };
+CHECK_ROWS(DebugCharacterHandFiles, NUM_CHOOSABLE_CHARACTERS * DEBUG_HAND_FILES_PER_CHARACTER);
 
 /* The first animation of each MOTION_CATEGORY. */
 static u8 gMotionCategoryBaseIds[8] = {
@@ -1388,7 +1390,7 @@ static u32 gAttachModelFile[4] = {ASSET_PROP_MUSHROOM_CUP};
 static u8 lbl_1_data_A960[16] = {3, 3};
 static const char *gHandModelNames[2] = {"HAND", "GLOVE"};
 
-static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
+static s16 gCharViewCharacterIds[] = {
     0, 1, 2, 3, 4, 5, 6, 7,
     8, 9, 10, 11, 12, 13, 14, 15,
     16, 17, 18, 19, 20, 21, 22, 23,
@@ -1397,6 +1399,7 @@ static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
     40, 41, 42, 43, 44, 45, 46, 47,
     48, 49, 50, 51, 52, 53,
 };
+CHECK_ROWS(gCharViewCharacterIds, NUM_CHOOSABLE_CHARACTERS);
 
 static DbgDrawRow gCaptureCubeDraw[2] = {
     {0, charView_drawCaptureCube},

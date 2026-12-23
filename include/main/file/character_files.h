@@ -22,9 +22,9 @@ void fn_80021AC0(s32 port, s32 state);
 void fn_80021AC4(void);
 void fn_80021AC8(void);
 
-extern MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT];
-extern MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT];
-extern MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER];
+extern MatchFileDescriptor StadiumFiles[]; // [NUM_STADIUMS * STADIUM_VARIANT_COUNT]
+extern MatchFileDescriptor CharacterFiles[]; // [NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT]
+extern MatchFileDescriptor CharacterHandFiles[]; // [NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER]
 // Hand pose event sets: 29 are used. The table has one more entry than that.
 #define HAND_POSE_EVENT_SET_COUNT 29
 extern MatchFileDescriptor HandPoseEventSetFiles[HAND_POSE_EVENT_SET_COUNT + 1];

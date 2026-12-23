@@ -3242,7 +3242,7 @@ void challenge_showMinigameAndCoinMissions(void) {
     s16 difficulty;
     ChallengeTrackingStruct *character;
 
-    for (charID = 0; charID < (s32)ARRAY_COUNT(characterStaticIndexes); charID++) {
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
         if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
             character = &challengeState->characters[charID];
             if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {

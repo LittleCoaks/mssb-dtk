@@ -249,7 +249,7 @@ SoundEffectMix soundEffectMixes[SOUND_EFFECT_MIX_COUNT] = {
 };
 
 // One row per stadium except Toy Field, which has none: NUM_STADIUMS - 1 rows.
-u8 stadiumHazardSoundMix[(NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM] = {
+u8 stadiumHazardSoundMix[] = {
     60, 0, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 127, 0, 127, 0, 127, 0,
@@ -266,6 +266,7 @@ u8 stadiumHazardSoundMix[(NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM] = {
     100, 0, 127, 0, 127, 0, 60, 0, 60, 0, 105, 0,
     127, 0, 110, 0, 127, 0, 110, 0, 127, 0, 127, 0,
 };
+CHECK_ROWS(stadiumHazardSoundMix, (NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM);
 
 u8 toyFieldHazardSoundMix[60] = {
     127, 0, 107, 0, 100, 0, 95, 0, 117, 0, 112, 0,

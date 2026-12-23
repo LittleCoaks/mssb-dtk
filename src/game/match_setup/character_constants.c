@@ -316,7 +316,7 @@ s16 runnerAnimFrames[][3] = {
 CHECK_ROWS(runnerAnimFrames, NUM_CHOOSABLE_CHARACTERS);
 
 // Entry NUM_CHOOSABLE_CHARACTERS is not a character: roster_init.c reads it as the minimum hitbox sizes.
-FielderHitboxConstsEntry FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1] = {
+FielderHitboxConstsEntry FielderHitboxConsts[] = {
     { 117, 80, 75, 185, 80, 335, 140, 100 },
     { 120, 80, 75, 185, 80, 350, 140, 100 },
     { 250, 80, 100, 250, 95, 580, 300, 250 },
@@ -373,6 +373,7 @@ FielderHitboxConstsEntry FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1] = {
     { 120, 80, 50, 185, 80, 350, 150, 100 },
     { 70, 80, 50, 130, 0, 250, 100, 80 },
 };
+CHECK_ROWS(FielderHitboxConsts, NUM_CHOOSABLE_CHARACTERS + 1);
 
 u8 throwWindupReleaseFrames[0x110] = {
     0x07, 0x1E, 0x05, 0x12, 0x0A, 0x07, 0x20, 0x05, 0x12, 0x0A,

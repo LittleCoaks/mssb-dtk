@@ -139,7 +139,7 @@ GameFrameCounters FrameCountOfEntireGame = {0};
 // variant only has a row for Mario Stadium.
 // BUG: the practice variant of any other stadium would read past the end of the table. The menus
 // set the practice variant together with Mario Stadium, so this doesn't happen in normal play.
-StadiumDrawSettings stadiumDrawSettings[2 * NUM_STADIUMS + 1] = {
+StadiumDrawSettings stadiumDrawSettings[] = {
     { // Mario Stadium
         {{{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
          {{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
@@ -306,10 +306,11 @@ StadiumDrawSettings stadiumDrawSettings[2 * NUM_STADIUMS + 1] = {
         8, 0x80, {0, 0},
     },
 };
+CHECK_ROWS(stadiumDrawSettings, 2 * NUM_STADIUMS + 1);
 
 static StadiumDrawCallback objectDrawTasks[2] = {{2, drawQueuedStadiumObjects}, {2, drawQueuedStadiumObjects}};
 
-u8 StadiumFiles_game[NUM_STADIUMS * STADIUM_VARIANT_COUNT][16] = {
+u8 StadiumFiles_game[][16] = {
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_MINIGAME) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_PRACTICE) },
@@ -332,6 +333,7 @@ u8 StadiumFiles_game[NUM_STADIUMS * STADIUM_VARIANT_COUNT][16] = {
     { ASSET_BYTES(ASSET_STADIUM_TOY_FIELD) },
     { ASSET_BYTES(ASSET_STADIUM_TOY_FIELD) },
 };
+CHECK_ROWS(StadiumFiles_game, NUM_STADIUMS * STADIUM_VARIANT_COUNT);
 
 StadiumCrowdDrawTask crowdDrawTasks[2] = {
     {2, updateStadiumCrowdTextures, {NULL, NULL}},

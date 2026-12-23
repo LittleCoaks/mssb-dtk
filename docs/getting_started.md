@@ -70,20 +70,22 @@ Raise the counts in `include/mssbTypes.h` for what you add:
 
 `CHARACTER_TABLE_LENGTH` (in `versus_screens.h`) is `NUM_CHOOSABLE_CHARACTERS + 1`, so it follows the first count.
 
-Most tables that have one row per character or stadium carry a `CHECK_ROWS` line under their definition. A table with too few rows then fails to compile, and the error names the table with `_needs_one_row_for_each`. Without the check, C fills the missing rows with zeros. The check covers 77 tables, and it adds no code.
+Then build. Each table that has one row per character or stadium has a `CHECK_ROWS` line under it. If the table has too few rows, the compiler stops at that line with "illegal constant expression". Add the missing row and build again. It stops at the first such table in each file, so expect a few rounds. There are 96 checks, and they add no code. Without them, C fills the missing rows with zeros and gives no warning.
 
-The check does not cover these:
+When you add a table of your own, leave its size out in both the definition and the `extern`, and put a `CHECK_ROWS` line under it. If an `extern` gives the size, a missing row goes unnoticed.
 
-- Tables that have fewer rows than their count on purpose. Their rows are zeros, so they have no check.
-- Tables whose first dimension is not the character or stadium, such as `ballBounceConstants[VIDEO_RATES][NUM_STADIUMS]`. The check only counts the first dimension.
-- `characterStaticIndexes`. Another file uses `ARRAY_COUNT` on it, so it keeps its size and has no check.
-- Struct fields. The arrays in `ChallengeState`, `SaveOptions` and `RunnerCharConsts byChar[]` are sized by their count, but the check cannot reach them.
-- `characterStats`, which is `[NUM_CHOOSABLE_CHARACTERS / 9][9]`. Its rows follow `CHAR_STATS_PER_ROW`, so change its layout by hand.
-- Tables indexed by a position in a plain list, such as the sound test's lists and the character viewer's list.
+The check does not cover these, so look at them yourself:
+
+- `characterStats` is `[NUM_CHOOSABLE_CHARACTERS / 9][9]`. If the count isn't a multiple of 9, the last characters have no place in it.
+- `characterAnimEffectTypes` and `ballBounceConstants`, where the character or stadium is the second index.
+- `fielderHitFireOffsets_ByChar`, which is all zeros.
+- Tables inside functions, such as the scoreboard layouts in `stadium_draw.c`. They grow with the count, and the new row is zeros.
+- Arrays in structs, such as those in `ChallengeState`. They grow with the count, and the code that fills them decides what goes in.
+- Lists that aren't one row per character: the character select grid, the records grids and the lists in the debug menus.
 
 ### Save data
 
-Raising `NUM_CHOOSABLE_CHARACTERS` changes the save layout. Old saves will not fit the new size. The save image and the Challenge save slots are sized from these structs:
+`NUM_CHOOSABLE_CHARACTERS` also sizes arrays in the save data, so raising it changes the save layout. Saves from before the change will not load correctly. The save image and the Challenge save slots are sized from these structs:
 
 - `ChallengeState` is 0x4508 bytes in the original. Its per-character arrays grow with the count, and its padding spans and offset comments do not. The comments after `characters[]` are for the original count of 54.
 - `SaveOptions` starts with `_000[NUM_CHOOSABLE_CHARACTERS]`, so its later fields move too. Its offset comments (0x036 and after) are for 54, and its size comment (0x5B0) is for 54.
