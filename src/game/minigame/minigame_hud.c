@@ -935,7 +935,7 @@ UIRecordDescriptor minigameHudGrandPrixRouletteRecords[DEMO_VALUE(24, 23)] = {
     UI_DESC(LANG_US_JP(0x3B, 0x39), UI_DESC_PLAYING, 7, 13, 3, 0),
     UI_DESC(LANG_US_JP(0x3A, 0x38), UI_DESC_PLAYING, 7, 14, 3, 0),
     UI_DESC(LANG_US_JP(0x3C, 0x3A), UI_DESC_PLAYING, 7, 15, 3, 0),
-#if VERSION < VERSION_JP // only the demos have this record; its use is unknown
+#if VERSION < VERSION_JP // only the demos have this record, which plays while the wheel spins
     UI_DESC(LANG_US_JP(0xC3, 0xC1), UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
 #endif
     { UI_DESC_END },
@@ -1133,6 +1133,7 @@ void minigameHudMenuGraphics(void) {
                         insertSceneTask(minigameHudDifficultyInit, 2);
                     }
                 }
+#if VERSION >= VERSION_JP // the demos keep the character select header while the difficulty is chosen
                 if (g_Minigame.grandPrixInd == 0) {
                     if (g_Minigame.challengeModeInd != 0) {
                         SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_DIFFICULTY);
@@ -1140,6 +1141,7 @@ void minigameHudMenuGraphics(void) {
                         SET_MENU(MENU_HEADER_MINIGAME_DIFFICULTY);
                     }
                 }
+#endif
             } else if (g_Minigame.charSelectState < MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.challengeModeInd != 0) {
@@ -1440,7 +1442,7 @@ void minigameHudSelectInfoInit(void) {
         UI_RECORD(scene, 3)->elementIndex = 0x5F;
         UI_RECORD(scene, 4)->elementIndex = 0x5C;
     } else {
-        scene->shownSelection = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
+        scene->shownSelection = DEMO_VALUE(g_Minigame.GameMode_MiniGame, minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor]);
         UI_RECORD(scene, 3)->elementIndex = 0x5E;
         UI_RECORD(scene, 4)->elementIndex = 0x5B;
     }
@@ -1476,6 +1478,7 @@ void minigameHudSelectInfoUpdate(void) {
             scene->selectionChanged = 1;
         }
     } else {
+#if VERSION >= VERSION_JP // the demos read the chosen minigame instead of the cursor, and unlock the last two together
         if (g_d_GameSettings.minigameUnlockLevel < 1
             && (minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_STAR_DASH
                 || minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_MARIO_GRAND_PRIX)) {
@@ -1493,6 +1496,19 @@ void minigameHudSelectInfoUpdate(void) {
         if (scene->shownSelection != minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor]) {
             scene->selectionChanged = 1;
         }
+#else
+        if (g_d_GameSettings.minigameUnlockLevel == 0
+            && (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_MARIO_GRAND_PRIX)) {
+            UI_RECORD(scene, 3)->frame = UI_FRAME(minigameHudSelectInfoGameFrames[0][0]);
+            UI_RECORD(scene, 4)->frame = UI_FRAME(minigameHudSelectInfoGameFrames[0][1]);
+        } else {
+            UI_RECORD(scene, 3)->frame = UI_FRAME(minigameHudSelectInfoGameFrames[g_Minigame.GameMode_MiniGame][0]);
+            UI_RECORD(scene, 4)->frame = UI_FRAME(minigameHudSelectInfoGameFrames[g_Minigame.GameMode_MiniGame][1]);
+        }
+        if (scene->shownSelection != g_Minigame.GameMode_MiniGame) {
+            scene->selectionChanged = 1;
+        }
+#endif
     }
     if (scene->state == MINIGAME_SELECT_INFO_STATE_SETUP) {
         scene->state = MINIGAME_SELECT_INFO_STATE_SLIDE_IN;
@@ -1781,7 +1797,11 @@ void minigameHudCharSelectUpdate(void) {
                         active = TRUE;
                     }
                 } else if (g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM || (s8)g_Minigame.soloPlayerSlot == i) {
+#if VERSION >= VERSION_JP // the demos hide this icon once the character is confirmed
                     if (g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].onBottomControlInd == 0) {
+#else
+                    if (g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].onBottomControlInd == 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
+#endif
                         active = TRUE;
                     }
                 }
@@ -2139,11 +2159,17 @@ void minigameHudSelectMenuInit(void) {
     }
     for (i = 0, j = 0; i < 7; i++) {
         UI_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[minigameSelectMenuGameIDs[i]];
+#if VERSION >= VERSION_JP // the demos show every minigame but Bob-omb Derby as locked
         if (g_d_GameSettings.minigameUnlockLevel < 1 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_STAR_DASH) {
             UI_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[0];
         } else if (g_d_GameSettings.minigameUnlockLevel < 2 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_MARIO_GRAND_PRIX) {
             UI_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[0];
         }
+#else
+        if (minigameSelectMenuGameIDs[i] != MINI_GAME_ID_BOBOMB_DERBY) {
+            UI_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[0];
+        }
+#endif
         if (i < scene->scrollOffset) {
             UI_RECORD(scene, i)->frame = UI_FRAME(minigameHudSelectMenuFrames[0]);
         } else if (j >= 5) {
@@ -2249,6 +2275,7 @@ void minigameHudSelectMenuUpdate(void) {
             }
         }
     }
+#if VERSION >= VERSION_JP // the demos never show the two scroll arrows
     if (scene->scrollOffset == 0) {
         UI_RECORD(scene, 22)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -2259,6 +2286,10 @@ void minigameHudSelectMenuUpdate(void) {
     } else {
         UI_RECORD(scene, 23)->flags &= ~UI_FLAG_VISIBLE;
     }
+#else
+    UI_RECORD(scene, 22)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(scene, 23)->flags &= ~UI_FLAG_VISIBLE;
+#endif
     return;
 remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -3300,7 +3331,11 @@ void minigameHudEventBannerUpdate(void) {
                     sndFXStartEx(SOUND_ID(0x1BD), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
                 }
             } else if (scene->shownEvent == MINIGAME_HUD_EVENT_GOAL_REACHED) {
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
                 if (scene->eventFrames == 1 && audioFileDescriptors.enableMusic == 1) {
+#else
+                if (scene->eventFrames == 1) {
+#endif
                     callSfx(SOUND_ID(0x2EE));
                 }
             }
@@ -5565,7 +5600,7 @@ void minigameHudPiranhaPanicScoreboard(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(DEMO_VALUE(0x1C1, 0x1C0)), MENU_FX_VOLUME(DEMO_VALUE(10, 9)), SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -5623,6 +5658,9 @@ void minigameHudGrandPrixRoulette(void) {
         }
         break;
     case MINIGAME_GRAND_PRIX_ROULETTE_STATE_SPIN_START:
+#if VERSION < VERSION_JP // only the demos have record 22
+        UI_RECORD(task, 22)->playMode = UI_PLAY_FORWARD;
+#endif
         UI_RECORD(task, 3)->playMode = UI_PLAY_FORWARD;
         i = 0;
         do {
@@ -5660,6 +5698,10 @@ void minigameHudGrandPrixRoulette(void) {
         sndFXCtrl(task->sndHandle, 7, 0);
         task->sndHandle = SND_ID_ERROR;
         callSfx(minigameSoundIDs[0x24]);
+#if VERSION < VERSION_JP // only the demos have record 22
+        UI_RECORD(scene, 22)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 22)->frame = 0;
+#endif
         UI_RECORD(scene, 10)->playMode = UI_PLAY_FORWARD;
         scene->state = MINIGAME_GRAND_PRIX_ROULETTE_STATE_LAND_WAIT;
         break;
