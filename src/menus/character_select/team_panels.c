@@ -99,8 +99,8 @@ void css_initTeamPanelsTask(void) {
     UI_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
     UI_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
     UI_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
-    REMOVE_TEAM_PANELS_AT_ONCE = 0;
-    REMOVE_TEAM_PANELS = 0;
+    Static_Stats_Tables.removeTeamPanelsAtOnce = 0;
+    Static_Stats_Tables.removeTeamPanels = 0;
     *(s16 *)&Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_BOWSER] /* and CHAR_ID_WARIO */ = 0;
     currentDrawingItem->func = css_updateTeamPanels;
 }

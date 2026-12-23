@@ -2036,7 +2036,7 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 8) {
         ARAMTransfer(&AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
@@ -2052,7 +2052,7 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 2) {
         ARAMTransfer(&AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
