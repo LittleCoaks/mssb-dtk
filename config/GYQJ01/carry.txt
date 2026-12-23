@@ -48,3 +48,8 @@ extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
 extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
 extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
 extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
+
+# Hand-named: no USA counterpart, or one that isn't paired.
+symbol menus menuSetProgressiveMode = .text:0x00084D6C; // type:function size:0x4C
+symbol main gotoIplMessage = .rodata:0x800E4DCC; // type:object size:0x20 data:string
+symbol main restartMessage = .rodata:0x800E4DEC; // type:object size:0x1F data:string
