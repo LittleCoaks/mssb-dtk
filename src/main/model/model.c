@@ -2474,6 +2474,8 @@ static inline u8 loadSlotEffect(s16 charId, int slot, int index) {
 int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
 #else // the demos always use the lineup's first entry
 int loadSingleCharacter(int charId, int slot, int handedness) {
+    s32 objIndex;
+
 #endif
     if (hugeAnimStruct.loadState == CHAR_LOAD_DONE) {
         return TRUE;
@@ -2481,6 +2483,9 @@ int loadSingleCharacter(int charId, int slot, int handedness) {
     if (hugeAnimStruct.loadState == CHAR_LOAD_MODEL_PENDING) {
         return FALSE;
     }
+#if VERSION < VERSION_JP // the demos keep a copy of the slot, as loadPoolCharacter does
+    objIndex = slot;
+#endif
     if (hugeAnimStruct.loadState == CHAR_LOAD_MODEL_READY) {
         hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
         hugeAnimStruct.objectPtrs[slot]->fieldingArm = handedness;
@@ -2523,7 +2528,11 @@ int loadSingleCharacter(int charId, int slot, int handedness) {
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         return TRUE;
     }
-    requestCharacterModel(0, DEMO_VALUE(0, lineupIndex), 1, slot, 1, charId);
+#if VERSION >= VERSION_JP // the demos always use the lineup's first entry
+    requestCharacterModel(0, lineupIndex, 1, slot, 1, charId);
+#else
+    requestCharacterModel(0, 0, 1, objIndex, 1, charId);
+#endif
     return FALSE;
 }
 
