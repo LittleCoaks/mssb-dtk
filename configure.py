@@ -206,6 +206,9 @@ config.scratch_preset_id = None
 
 # Base flags, common to most GC/Wii games.
 # Generally leave untouched, with overrides added below.
+# Generated headers go here. The compiler warns about an include folder that doesn't exist.
+Path(f"build/{config.version}/include").mkdir(parents=True, exist_ok=True)
+
 cflags_base = [
     "-proc gekko",
     "-nodefaults",
@@ -224,6 +227,7 @@ cflags_base = [
     "-sdata2 8",
     f"-DVERSION={version_num}",
     "-i include",
+    f"-i build/{config.version}/include",
     *LIB_INCLUDE_FLAGS,
 ]
 
