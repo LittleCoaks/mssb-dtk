@@ -39,7 +39,7 @@ int findCharacterID(int charID);
 void pushTitleSoundGroup(void);
 extern E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP];
 extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
-extern u16 characterSelectedSounds[33];
+extern u16 characterSelectedSounds[]; // [NUM_BASE_CHARACTERS + 1], the last row is the Birdo alt voice
 extern u16 menuSoundIDs[69];
 
 #if VERSION >= VERSION_EU

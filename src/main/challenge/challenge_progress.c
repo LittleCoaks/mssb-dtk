@@ -21,7 +21,7 @@ ScoutMission scoutMissionTable[13] = {
     /* 12 */ {{100, 100, 100, 100}, {0, 0, 0, 0}, 1, {3, 0, 0, 0}, 0, 0},
 };
 
-ScoutFlagTable scoutFlagTables[55] = {
+ScoutFlagTable scoutFlagTables[] = {
     /*  0 */ {CHALLENGE_CAPTAIN_MARIO, CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN, 1, 0, {{0, 3, 3, 3, 3, 0}, {0, 3, 4, 4, 3, 0}, {0, 4, 4, 4, 4, 0}, {0, 5, 5, 5, 5, 0}}},
     /*  1 */ {CHALLENGE_CAPTAIN_MARIO, CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN, 2, 0, {{0, 2, 2, 2, 2, 0}, {0, 2, 3, 3, 2, 0}, {0, 3, 3, 3, 3, 0}, {0, 4, 4, 4, 4, 0}}},
     /*  2 */ {CHALLENGE_CAPTAIN_DK, CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN, 3, 0, {{3, 3, 3, 0, 2, 0}, {4, 4, 4, 0, 3, 0}, {4, 4, 4, 0, 4, 0}, {5, 5, 5, 0, 5, 0}}},
@@ -78,8 +78,9 @@ ScoutFlagTable scoutFlagTables[55] = {
     /* 53 */ {CHALLENGE_CAPTAIN_BOWSER, CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_VARIANT, 1, 0, {{0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}}},
     /* 54 */ {CHALLENGE_CAPTAIN_MARIO, CHARACTER_VARIANT_CLASSIFICATION_UNIQUE_NON_CAPTAIN, 1, 0, {{0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}}},
 };
+CHECK_ROWS(scoutFlagTables, (NUM_CHOOSABLE_CHARACTERS + 1));
 
-StarMissionRequirement starMissionRequirementsTable[NUM_BASE_CHARACTERS][10] = {
+StarMissionRequirement starMissionRequirementsTable[][10] = {
     { // row 0: Min
         {STAR_MISSION_TYPE_STRIKEOUTS, 1, 0, 0, 0},
         {STAR_MISSION_TYPE_WIN_AS_MVP, 0, 0, 0, 0},
@@ -465,8 +466,9 @@ StarMissionRequirement starMissionRequirementsTable[NUM_BASE_CHARACTERS][10] = {
         {STAR_MISSION_TYPE_NONE, 0, 0, 0, 0},
     },
 };
+CHECK_ROWS(starMissionRequirementsTable, NUM_BASE_CHARACTERS);
 
-StarMissionDisplayRule starMissionDisplayRules[NUM_BASE_CHARACTERS][10] = {
+StarMissionDisplayRule starMissionDisplayRules[][10] = {
     { // row 0
         {EU_US_JP(459, 456, 441), 0, 0, 0, 0},
         {EU_US_JP(460, 457, 442), 0, 0, 0, 0},
@@ -852,6 +854,7 @@ StarMissionDisplayRule starMissionDisplayRules[NUM_BASE_CHARACTERS][10] = {
         {EU_US_JP(458, 455, 440), -1, 0, 0, 0},
     },
 };
+CHECK_ROWS(starMissionDisplayRules, NUM_BASE_CHARACTERS);
 
 s16 starRankTextIDs[34] = {
     EU_US_JP(663, 660, 645), EU_US_JP(668, 665, 650), EU_US_JP(672, 669, 654), EU_US_JP(677, 674, 659), EU_US_JP(681, 678, 663), EU_US_JP(686, 683, 668), EU_US_JP(690, 687, 672), EU_US_JP(694, 691, 677), EU_US_JP(698, 695, 681), EU_US_JP(702, 699, 685), EU_US_JP(706, 703, 690), EU_US_JP(711, 708, 695), EU_US_JP(715, 712, 699), EU_US_JP(718, 715, 702), EU_US_JP(721, 718, 705), EU_US_JP(724, 721, 708), EU_US_JP(728, 725, 712), EU_US_JP(731, 728, 715), EU_US_JP(735, 732, 719), EU_US_JP(739, 736, 723), EU_US_JP(743, 740, 727), EU_US_JP(746, 743, 730), EU_US_JP(749, 746, 733), EU_US_JP(752, 749, 736), EU_US_JP(755, 752, 739), EU_US_JP(759, 756, 743), EU_US_JP(762, 759, 746), EU_US_JP(766, 763, 750), EU_US_JP(770, 767, 754), EU_US_JP(774, 771, 758), EU_US_JP(777, 774, 761), EU_US_JP(780, 777, 764), EU_US_JP(783, 780, 767), 0,

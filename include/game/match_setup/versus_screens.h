@@ -58,12 +58,12 @@ void cutscene_moveActorsToTargets(void);
 
 extern AnimSetupEntry animSetupScriptEntries[18];
 extern u8 *animSetupScripts[4];
-extern s32 homeRunCameraMotionIDs[CHARACTER_TABLE_LENGTH];
-extern s32 singleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
-extern s32 doubleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
-extern s32 tripleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
+extern s32 homeRunCameraMotionIDs[]; // [CHARACTER_TABLE_LENGTH]
+extern s32 singleCameraMotionIDs[]; // [CHARACTER_TABLE_LENGTH]
+extern s32 doubleCameraMotionIDs[]; // [CHARACTER_TABLE_LENGTH]
+extern s32 tripleCameraMotionIDs[]; // [CHARACTER_TABLE_LENGTH]
 extern s32 captainCameraMotionIDs[6];
 extern s32 championshipCameraMotionIDs[6];
-extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS]; // model part the camera looks at
+extern s32 cameraTargetBodyParts[]; // model part the camera looks at
 
 #endif // !__GAME_MATCH_SETUP_VERSUS_SCREENS_H_

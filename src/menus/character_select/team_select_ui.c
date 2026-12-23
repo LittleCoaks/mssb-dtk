@@ -69,8 +69,10 @@ static char debugPortLabels_teamSelectUi[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
 static u32 debugColors_teamSelectUi[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 captainCharIDs_teamSelectUi[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 captainIconIndexes_teamSelectUi[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static s16 captainCharIDs_teamSelectUi[] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+CHECK_ROWS(captainCharIDs_teamSelectUi, NUM_CAPTAINS);
+static u8 captainIconIndexes_teamSelectUi[] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+CHECK_ROWS(captainIconIndexes_teamSelectUi, NUM_CAPTAINS);
 static u8 captainStarIconFrames[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 static u8 lbl_2_data_2B3B4[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,

@@ -581,7 +581,7 @@ typedef struct _InMemPitcherType {
     /*0x176*/ u8 unused_pitcherIsFielder;
 } InMemPitcherType;                       // size: 0x178
 
-extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
+extern f32 charSizeMultipliers[][2]; // [NUM_CHOOSABLE_CHARACTERS]
 
 #define FRAME_COUNT_HIT_WINDOW 15
 

@@ -72,7 +72,7 @@ typedef struct _ActorTransformModel {
 } ActorTransformModel;
 
 // Per-character vertical offset of the effect, in 1/100000 units.
-static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
+static s32 sActorFxCharHeightOffsets[] = {
     -250000, -250000, -250000, -200000, -200000, -200000,
     -250000, -240000, -240000, -250000, -200000, -150000,
     -200000, -200000, -250000, -350000, -200000, -250000,
@@ -83,6 +83,7 @@ static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -200000, -200000, -200000, -200000,
     -250000, -250000, -250000, -250000, -250000, -250000,
 };
+CHECK_ROWS(sActorFxCharHeightOffsets, NUM_CHOOSABLE_CHARACTERS);
 
 // Indexes into actorFxParams that the anim event hooks read. Each value is in 1/100000 units.
 typedef enum _ACTOR_FX_PARAM {

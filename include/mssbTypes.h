@@ -94,6 +94,11 @@ typedef enum _CHAR_ID {
 #define NUM_BASE_CHARACTERS 32 // characters without their colour variants
 #define NUM_CAPTAINS        12
 #define CHAR_STATS_PER_ROW 9 // characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9]
+/* CHECK_ROWS(table, rows) makes a compile error unless the table has exactly `rows` elements.
+ * Use it on a table declared with no size (`u8 t[] = {...}`), so a missing row is an error and not zero-filled.
+ * It makes no code. Every extern of the table must be unsized too. */
+#define CHECK_ROWS(table, rows) \
+    typedef char table##_needs_one_row_for_each[(sizeof(table) / sizeof((table)[0]) == (rows)) ? 1 : -1]
 
 // The pan argument of sndFXStartEx: 0 is left, 0x7F right.
 #define SOUND_PAN_CENTER 0x3F

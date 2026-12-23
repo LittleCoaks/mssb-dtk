@@ -98,7 +98,7 @@ Vec menuActorScaleUnbounded = {0.8f, 0.8f, 0.8f};
  * indexed by CHAR_ID: slots 24-26, 29-47 and 52-53 hold Mario's model, and the
  * four Dry Bones slots share the gray one. menuPreview_loadCharacterTask reads it.
  */
-MatchFileDescriptor CharacterCaptainSelectModelFiles_challengeCommon[NUM_CHOOSABLE_CHARACTERS] = {
+MatchFileDescriptor CharacterCaptainSelectModelFiles_challengeCommon[] = {
     {ASSET_PROP_CAPTAIN_SELECT_MARIO},
     {ASSET_PROP_CAPTAIN_SELECT_LUIGI},
     {ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG},
@@ -154,6 +154,7 @@ MatchFileDescriptor CharacterCaptainSelectModelFiles_challengeCommon[NUM_CHOOSAB
     {ASSET_PROP_CAPTAIN_SELECT_MARIO},
     {ASSET_PROP_CAPTAIN_SELECT_MARIO},
 };
+CHECK_ROWS(CharacterCaptainSelectModelFiles_challengeCommon, NUM_CHOOSABLE_CHARACTERS);
 
 /* Unreferenced; model.c and challenge_map_models.c have the same pair of pointers. */
 void *characterHandFiles_challengeCommon = CharacterHandFiles;

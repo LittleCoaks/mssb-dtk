@@ -146,10 +146,11 @@ static char debugPortLabels_characterSelect[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
 static u32 debugColors_characterSelect[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static E(s16, CHAR_ID) captainCharIDs_characterSelect[12] = {
+static E(s16, CHAR_ID) captainCharIDs_characterSelect[] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_YOSHI, CHAR_ID_DK, CHAR_ID_BOWSER,
     CHAR_ID_LUIGI, CHAR_ID_DAISY, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_DIDDY, CHAR_ID_BOWSERJR,
 };
+CHECK_ROWS(captainCharIDs_characterSelect, NUM_CAPTAINS);
 static u8 captainIconMaps_characterSelect[2][13] = {
     { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },

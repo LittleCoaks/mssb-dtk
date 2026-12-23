@@ -51,7 +51,7 @@ extern Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT];
 extern Vec challengeMapExtraActorPositions[6];        // start positions of map actors 7-12
 extern ChallengeMapObjectPlacement challengeMapObjectPlacements[42];
 extern MovieCue challengeMovieCues[2][8]; // [captain is Bowser]
-extern s32 recordsCharacterCameraPresets[NUM_BASE_CHARACTERS]; // menuCameraPresets index - 2
+extern s32 recordsCharacterCameraPresets[]; // menuCameraPresets index - 2
 extern ChallengeMapObjectPlacement recordsMapObjectPlacements[4];
 extern s16 challengeShopItemIsStarItem[CHALLENGE_SHOP_ITEM_COUNT]; // 1 for the captains' star items
 extern E(s16, CHAR_ID) challengeShopItemCharacters[CHALLENGE_SHOP_ITEM_COUNT];

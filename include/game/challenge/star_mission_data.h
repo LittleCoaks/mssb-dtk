@@ -169,8 +169,8 @@ typedef struct _CharStaticIndex {
 
 extern CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS];
 extern ScoutMission scoutMissionTable[13];
-extern StarMissionRequirement starMissionRequirementsTable[NUM_BASE_CHARACTERS][10];
-extern StarMissionDisplayRule starMissionDisplayRules[NUM_BASE_CHARACTERS][10];
+extern StarMissionRequirement starMissionRequirementsTable[][10]; // [NUM_BASE_CHARACTERS]
+extern StarMissionDisplayRule starMissionDisplayRules[][10]; // [NUM_BASE_CHARACTERS]
 extern s16 starRankTextIDs[34];
 extern s16 starMenuSizes[6];
 extern s16 starRecordMenuSizes[6];

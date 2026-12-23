@@ -273,7 +273,7 @@ static u8 stadiumFootprintColors[24] = {
     0, 0, 0,
 };
 
-static f32 footprintSizes[NUM_CHOOSABLE_CHARACTERS][2] = {
+static f32 footprintSizes[][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.5f, 1.5f }, { 0.6f, 0.6f }, { 0.5f, 0.5f }, { 0.5f, 0.5f },
     { 1.4f, 1.4f }, { 0.5f, 0.5f }, { 0.5f, 0.5f }, { 1.5f, 1.5f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.0f, 1.0f }, { 1.2f, 1.2f }, { 1.3f, 1.3f }, { 1.3f, 1.3f },
@@ -284,6 +284,7 @@ static f32 footprintSizes[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.3f, 1.3f }, { 1.3f, 1.3f }, { 1.3f, 1.3f }, { 1.3f, 1.3f },
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
 };
+CHECK_ROWS(footprintSizes, NUM_CHOOSABLE_CHARACTERS);
 
 static u8 effectFileObjectTypes[6] = {
     1, 0, 0, 1, 2, 1,
@@ -1139,7 +1140,7 @@ static ParticleBurstParams fireworkSparkParams = {
 
 static f32 lbl_3_data_16FFC = 0.5f;
 
-static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
+static s32 footGroundedHeights[] = {
     55000, 50000, 50000, 50000, 50000, 25000,
     52999, 24000, 24000, 50000, 50000, 120000,
     50000, 24000, -10010000, 35000, 50000, 50000,
@@ -1150,6 +1151,7 @@ static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
     50000, 50000, 52999, 52999, 52999, 52999,
     50000, 50000, 50000, 50000, 50000, 50000,
 };
+CHECK_ROWS(footGroundedHeights, NUM_CHOOSABLE_CHARACTERS);
 
 static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,

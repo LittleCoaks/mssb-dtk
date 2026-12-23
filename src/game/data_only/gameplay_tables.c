@@ -7,7 +7,7 @@
 #include "main/file/assets.h"
 #include "main/system/video_rate.h"
 
-f32 dugoutCoordinates[NUM_STADIUMS][2][2] = {
+f32 dugoutCoordinates[][2][2] = {
     {
         { -24.0f, -7.5f },
         { 24.0f, -7.5f },
@@ -37,6 +37,7 @@ f32 dugoutCoordinates[NUM_STADIUMS][2][2] = {
         { 23.0f, -4.5f },
     },
 };
+CHECK_ROWS(dugoutCoordinates, NUM_STADIUMS);
 
 f32 dugoutExitFormationOffsets[18] = {
     0.0f, 3.0f, -3.0f, 2.5f, 3.0f, 2.5f, -2.0f, 5.0f,
@@ -44,7 +45,7 @@ f32 dugoutExitFormationOffsets[18] = {
     4.0f, 5.5f,
 };
 
-f32 dugoutExitFormationAngles[NUM_STADIUMS][2] = {
+f32 dugoutExitFormationAngles[][2] = {
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
@@ -53,6 +54,7 @@ f32 dugoutExitFormationAngles[NUM_STADIUMS][2] = {
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
 };
+CHECK_ROWS(dugoutExitFormationAngles, NUM_STADIUMS);
 
 u8 stadiumHitAngleCFOffsets[8] = {
     70, 100, 55, 45, 45, 45, 70, 0,
@@ -85,9 +87,10 @@ f32 toyFieldPadBounceConstants[5] = {
     0.349999994f, 0.449999988f, 0.5f, 0.449999988f, 0.5f,
 };
 
-f32 stadiumWallHitSpeedKept[NUM_STADIUMS] = {
+f32 stadiumWallHitSpeedKept[] = {
     0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.75f,
 };
+CHECK_ROWS(stadiumWallHitSpeedKept, NUM_STADIUMS);
 
 f32 base_MoundCoordinates[5][2] = {
     { 0.0500000007f, 0.25f },
@@ -1586,7 +1589,7 @@ s16 toyFieldHitVertTraj[2][5][5][2] = {
     },
 };
 
-s16 CaptainStarSwingBattingVerticalAngleRanges[NUM_CAPTAINS][5][2] = {
+s16 CaptainStarSwingBattingVerticalAngleRanges[][5][2] = {
     {
         { 59, 61 },
         { 59, 61 },
@@ -1672,6 +1675,7 @@ s16 CaptainStarSwingBattingVerticalAngleRanges[NUM_CAPTAINS][5][2] = {
         { 350, 600 },
     },
 };
+CHECK_ROWS(CaptainStarSwingBattingVerticalAngleRanges, NUM_CAPTAINS);
 
 s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2] = {
     {
@@ -2042,7 +2046,7 @@ s16 BarrelBatterExitVelocityContactArray[2][5][3] = {
     },
 };
 
-s16 CaptainStarSwingExitVelocityArray[NUM_CAPTAINS][5][3] = {
+s16 CaptainStarSwingExitVelocityArray[][5][3] = {
     {
         { 140, 150, 0 },
         { 150, 160, 150 },
@@ -2128,6 +2132,7 @@ s16 CaptainStarSwingExitVelocityArray[NUM_CAPTAINS][5][3] = {
         { 130, 140, -100 },
     },
 };
+CHECK_ROWS(CaptainStarSwingExitVelocityArray, NUM_CAPTAINS);
 
 s16 StarSwingExitVelocityArray[46] = {
     150, 160, -150, 160, 170, -150, 170, 180, -100, 160, 170, -150,
@@ -2416,9 +2421,10 @@ s16 chargePitchFrames[VIDEO_RATES][3] = {
 };
 
 // [CAPTAIN_STAR_TYPE - 1]: TypeOfPitch
-u8 pitchTypeByCaptainStarPitch[NUM_CAPTAINS] = {
+u8 pitchTypeByCaptainStarPitch[] = {
     1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
 };
+CHECK_ROWS(pitchTypeByCaptainStarPitch, NUM_CAPTAINS);
 
 u8 bulletBallConstants[VIDEO_RATES][10] = {
     { 20, 35, 40, 55, 255, 25, 38, 30, 55, 200 },

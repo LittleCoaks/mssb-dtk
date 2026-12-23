@@ -1566,7 +1566,7 @@ CamWalkTarget camWalkTargets[5] = {
     {{-5.2f, 0.0f, 33.7f}, 0.04f, 11},
     {{-13.3f, 0.0f, 14.0f}, 0.04f, 12},
 };
-f32 characterWalkSpeeds[NUM_CHOOSABLE_CHARACTERS] = {
+f32 characterWalkSpeeds[] = {
     0.06f, 0.06f, 0.08f, 0.06f, 0.04f, 0.06f, 0.05f, 0.04f, 0.05f, 0.04f,
     0.06f, 0.09f, 0.04f, 0.06f, 0.06f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
     0.04f, 0.06f, 0.06f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
@@ -1574,7 +1574,8 @@ f32 characterWalkSpeeds[NUM_CHOOSABLE_CHARACTERS] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 characterWalkStopFrames[NUM_CHOOSABLE_CHARACTERS] = {
+CHECK_ROWS(characterWalkSpeeds, NUM_CHOOSABLE_CHARACTERS);
+f32 characterWalkStopFrames[] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -1582,6 +1583,7 @@ f32 characterWalkStopFrames[NUM_CHOOSABLE_CHARACTERS] = {
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
 };
+CHECK_ROWS(characterWalkStopFrames, NUM_CHOOSABLE_CHARACTERS);
 f32 championshipPoseFrames[6] = {
     100.0f, 238.0f, 245.0f, 135.0f, 211.0f, 165.0f,
 };

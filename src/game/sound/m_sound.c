@@ -176,12 +176,13 @@ typedef struct StadiumEmitterDef {
 } StadiumEmitterDef; // size 0x3C
 
 // .data tables of this unit, in address order.
-u8 characterSoundGroupIds[NUM_BASE_CHARACTERS] = {
+u8 characterSoundGroupIds[] = {
     27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12,
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
+CHECK_ROWS(characterSoundGroupIds, NUM_BASE_CHARACTERS);
 
-u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
+u16 characterSoundIDBases[] = {
     324, 311, 298, 285, 272, 259, 246, 233, 220,
     207, 194, 181, 168, 155, 142, 129, 116, 103,
     513, 64, 90, 487, 487, 487, 500, 500, 500,
@@ -189,6 +190,7 @@ u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
     605, 565, 618, 713, 539, 526, 168, 90, 116,
     116, 116, 116, 552, 552, 552, 552, 77, 77,
 };
+CHECK_ROWS(characterSoundIDBases, NUM_CHOOSABLE_CHARACTERS);
 
 u8 stadiumSoundGroupIds[8] = {42, 43, 44, 52, 2, 1, 6, 0};
 

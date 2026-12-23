@@ -45,11 +45,8 @@ ninja
 - **Assets:** the editor puts the game's models, textures, sounds and other
   files in `assets/`. Git ignores the folder, because the files belong to the
   game: don't commit them.
-- **New characters or stadiums:** many tables have one row for each. Their sizes
-  use the counts in `include/mssbTypes.h`, such as `NUM_CHOOSABLE_CHARACTERS`,
-  `NUM_BASE_CHARACTERS`, `NUM_CAPTAINS` and `NUM_STADIUMS`, so search for the
-  count to find them. The compiler fills a missing row with zeros and gives no
-  warning.
+- **New characters or stadiums:** raise the counts and read the next
+  section, [Adding a character or a stadium](#adding-a-character-or-a-stadium-what-the-compiler-will-point-to).
 
 `--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
 still checks against the original. Build it with `ninja -f FILE`.
@@ -62,6 +59,39 @@ source always builds the same files.
 The code doesn't contain the game ID. The console copies it from the disc header,
 and the memory card library puts it in new saves. Code that needs it can call
 `DVDGetCurrentDiskID()`.
+
+## Adding a character or a stadium: what the compiler will point to
+
+Raise the counts in `include/mssbTypes.h` for what you add:
+
+- `NUM_CHOOSABLE_CHARACTERS` counts every `CHAR_ID`, colour variants included.
+- `NUM_BASE_CHARACTERS` counts characters without colour variants.
+- `NUM_CAPTAINS` counts captains. `NUM_STADIUMS` counts stadiums.
+
+`CHARACTER_TABLE_LENGTH` (in `versus_screens.h`) is `NUM_CHOOSABLE_CHARACTERS + 1`, so it follows the first count.
+
+Most tables that have one row per character or stadium carry a `CHECK_ROWS` line under their definition. A table with too few rows then fails to compile, and the error names the table with `_needs_one_row_for_each`. Without the check, C fills the missing rows with zeros. The check covers 77 tables, and it adds no code.
+
+The check does not cover these:
+
+- Tables that have fewer rows than their count on purpose. Their rows are zeros, so they have no check.
+- Tables whose first dimension is not the character or stadium, such as `ballBounceConstants[VIDEO_RATES][NUM_STADIUMS]`. The check only counts the first dimension.
+- `characterStaticIndexes`. Another file uses `ARRAY_COUNT` on it, so it keeps its size and has no check.
+- Struct fields. The arrays in `ChallengeState`, `SaveOptions` and `RunnerCharConsts byChar[]` are sized by their count, but the check cannot reach them.
+- `characterStats`, which is `[NUM_CHOOSABLE_CHARACTERS / 9][9]`. Its rows follow `CHAR_STATS_PER_ROW`, so change its layout by hand.
+- Tables indexed by a position in a plain list, such as the sound test's lists and the character viewer's list.
+
+### Save data
+
+Raising `NUM_CHOOSABLE_CHARACTERS` changes the save layout. Old saves will not fit the new size. The save image and the Challenge save slots are sized from these structs:
+
+- `ChallengeState` is 0x4508 bytes in the original. Its per-character arrays grow with the count, and its padding spans and offset comments do not. The comments after `characters[]` are for the original count of 54.
+- `SaveOptions` starts with `_000[NUM_CHOOSABLE_CHARACTERS]`, so its later fields move too. Its offset comments (0x036 and after) are for 54, and its size comment (0x5B0) is for 54.
+- `SaveImage` puts the Challenge slots at 0x5F8. Its comment is for the original `SaveOptions` size. Its three slots take 0xD51C bytes, and the image is 0x10000 bytes, so about 9.4 KB is free after them.
+- The CRC and the copies in `save_data.c`, `mcard_scene.c` and `challenge_save_select.c` use `sizeof`, so they follow the new size on their own.
+- `challengeRecruitMask` in `save_state.c` is a global, not part of the save image.
+
+Update the offset and size comments after you change the count, and check whether the new save still fits the 0x10000-byte image.
 
 ## Work on the decompilation
 

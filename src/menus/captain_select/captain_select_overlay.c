@@ -44,8 +44,10 @@ static char debugPortLabels_captainSelectOverlay[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
 static u32 debugColors_captainSelectOverlay[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 captainCharIDs_captainSelectOverlay[NUM_CAPTAINS] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 captainIconIndexes_captainSelectOverlay[NUM_CAPTAINS] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static s16 captainCharIDs_captainSelectOverlay[] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+CHECK_ROWS(captainCharIDs_captainSelectOverlay, NUM_CAPTAINS);
+static u8 captainIconIndexes_captainSelectOverlay[] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+CHECK_ROWS(captainIconIndexes_captainSelectOverlay, NUM_CAPTAINS);
 static u8 captainStarIconFrames_captainSelectOverlay[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 /* Unreferenced; an identical copy is in teamselect.c. */
 static u8 lbl_2_data_2AF24[40] = {

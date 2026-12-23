@@ -24,7 +24,8 @@ char debugPortLabels_progressiveScan[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
 u32 debugColors_progressiveScan[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-s16 captainCharIDs_progressiveScan[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+s16 captainCharIDs_progressiveScan[] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+CHECK_ROWS(captainCharIDs_progressiveScan, NUM_CAPTAINS);
 u8 captainIconMaps_progressiveScan[2][13] = {
     { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },

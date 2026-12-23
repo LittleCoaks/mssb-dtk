@@ -667,7 +667,7 @@ void drawStadiumObjects(void) {
 
 // .text:0x00005518 size:0x164 mapped:0x806445AC
 void updateStadiumScoreboardTexture(void) {
-    s16 offsets[7] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
+    s16 offsets[NUM_STADIUMS] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
     TextureBody* textures = g_StadiumDetails._00;
     TextureBody* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
     void* texture;
@@ -779,7 +779,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
 void drawInningScores(u8 stadium) {
     GXTexObj texture; // BUG: never given an image, so the digits are drawn from an uninitialised GXTexObj.
-    GXColor colors[7][2] = {
+    GXColor colors[NUM_STADIUMS][2] = {
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
@@ -795,12 +795,12 @@ void drawInningScores(u8 stadium) {
     s16 deadE[7][2] = {{6, 192}, {0, 138}};
     s16 deadF[7][2] = {{6, 214}, {0, 159}};
     s16 deadG[7][2] = {0};
-    s16 firstInning[7] = {10, 9};
-    s16 topInnings[7][2] = {{28, 192}, {18, 138}};
-    s16 bottomInnings[7][2] = {{28, 214}, {18, 159}};
+    s16 firstInning[NUM_STADIUMS] = {10, 9};
+    s16 topInnings[NUM_STADIUMS][2] = {{28, 192}, {18, 138}};
+    s16 bottomInnings[NUM_STADIUMS][2] = {{28, 214}, {18, 159}};
     s16 topTotal[7][2] = {{250, 192}, {180, 138}};
     s16 bottomTotal[7][2] = {{250, 214}, {180, 159}};
-    u8 digitSlots[7] = {1, 1};
+    u8 digitSlots[NUM_STADIUMS] = {1, 1};
     s16 inningStep[7][2] = {{22, 18}, {18, 18}};
     s16 deadH[7][2] = {0};
     s16 deadI[7][2] = {0};

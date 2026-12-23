@@ -180,7 +180,7 @@ u32 lbl_2_data_2110[0xC3] = {
 };
 
 /* One Captain Select model per character, indexed by CHAR_ID. */
-ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
+ModelFileEntry CharacterCaptainSelectModelFiles[] = {
     { ASSET_PROP_CAPTAIN_SELECT_MARIO },
     { ASSET_PROP_CAPTAIN_SELECT_LUIGI },
     { ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG },
@@ -236,6 +236,7 @@ ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
     { ASSET_PROP_CAPTAIN_SELECT_FIRE_BRO },
     { ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO },
 };
+CHECK_ROWS(CharacterCaptainSelectModelFiles, NUM_CHOOSABLE_CHARACTERS);
 
 ModelFileEntry *captainHandModelFiles = (ModelFileEntry *)CharacterHandFiles;
 ModelFileEntry *captainHandPoseFiles[3] = { (ModelFileEntry *)HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };

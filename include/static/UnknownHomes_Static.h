@@ -414,7 +414,7 @@ typedef struct {
 extern LineUpInfoUnsignedSlot lbl_80353B98[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
-extern u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS];
+extern u8 mapCaptainCursorPositionToCharID[]; // [NUM_CAPTAINS]
 
 /* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
  * Two per-port cursor bytes, then the drafted rosters. */

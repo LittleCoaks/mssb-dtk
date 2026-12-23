@@ -59,7 +59,7 @@ typedef struct _ScoutFlagTable {
     /*0x04*/ s8 flagsRequired[4][6]; // [difficulty][CHALLENGE_CAPTAIN]
 } ScoutFlagTable; // size: 0x1C
 
-extern ScoutFlagTable scoutFlagTables[55];
+extern ScoutFlagTable scoutFlagTables[]; // [(NUM_CHOOSABLE_CHARACTERS + 1)]
 
 // This is pack disabled in ghidra.
 typedef struct _ChallengeTrackingStruct {
@@ -223,7 +223,7 @@ typedef struct _ChallengeState {
     /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // CHALLENGE_SHOP_ITEM_NONE if none
     /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
     /*0x444D*/ E(u8, BOOL) recruitedChar[NUM_CHOOSABLE_CHARACTERS];
-    /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match
+    /*0x4483*/ u8 newSuperstar[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; every mission done in the last match
     /*0x44B9*/ s8 starEarned[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; a mission done in the last match
     /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
     /*0x44F0*/ s8 finalBowserMatchPlayed;

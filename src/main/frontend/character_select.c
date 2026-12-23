@@ -285,12 +285,14 @@ UIRecordDescriptor captainGridUIRecords[52] = {
     UI_DESC(12, UI_DESC_PLAYING, 6, 2, 9, 0),
     { UI_DESC_END },
 };
-u8 captainGridAnchors[NUM_CAPTAINS] = {
+u8 captainGridAnchors[] = {
     11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
 };
-u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS] = {
+CHECK_ROWS(captainGridAnchors, NUM_CAPTAINS);
+u8 mapCaptainCursorPositionToCharID[] = {
     0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
 };
+CHECK_ROWS(mapCaptainCursorPositionToCharID, NUM_CAPTAINS);
 u8 captainGridNearestColumns[CAPTAINS_PER_PAGE][CAPTAINS_PER_PAGE] = {
     { 0, 1, 2, 3, 4, 5 },
     { 1, 0, 2, 3, 4, 5 },
@@ -335,14 +337,16 @@ UIRecordDescriptor challengeCaptainGridUIRecords[25] = {
     UI_DESC(12, UI_DESC_PLAYING, 7, 2, 9, 0),  // REC_CHALLENGE_CAPTAIN_PORT_CURSOR
     { UI_DESC_END },
 };
-u8 challengeCaptainGridAnchors[NUM_CAPTAINS] = {
+u8 challengeCaptainGridAnchors[] = {
     4, 3, 2, 1, 0, 0,
     5, 4, 3, 2, 1, 0,
 };
-u8 challengeCaptainCharIDArray[NUM_CAPTAINS] = {
+CHECK_ROWS(challengeCaptainGridAnchors, NUM_CAPTAINS);
+u8 challengeCaptainCharIDArray[] = {
     0x00, 0x04, 0x0A, 0x06, 0x02, 0x36,
     0x00, 0x04, 0x0A, 0x06, 0x02, 0x09,
 };
+CHECK_ROWS(challengeCaptainCharIDArray, NUM_CAPTAINS);
 u8 variantCharIDs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] = {
     { CHAR_ID_KOOPA_GREEN, CHAR_ID_KOOPA_RED, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE },
     { CHAR_ID_SHYGUY_RED, CHAR_ID_SHYGUY_BLUE, CHAR_ID_SHYGUY_YELLOW, CHAR_ID_SHYGUY_GREEN, CHAR_ID_SHYGUY_BLACK },

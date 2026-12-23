@@ -62,7 +62,7 @@ UIRecordDescriptor flameSpriteRecords[0x520 / sizeof(UIRecordDescriptor)] = {
 
 u8 runnerHiddenAtBat[8] = { 0, 1, 0, 1, 0, 0, 0, 0 };
 
-BatterReachStruct BatterHitbox[NUM_CHOOSABLE_CHARACTERS] = {
+BatterReachStruct BatterHitbox[] = {
     { -0.65f, 0.55f, -0.2f, 1.5f, -2.1f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.65f, 0.3f, 1.9f, -1.8f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.65f, 0.4f, 1.4f, -2.65f, -1.0f, 0.05f, 1.0f, 1.0f },
@@ -118,8 +118,9 @@ BatterReachStruct BatterHitbox[NUM_CHOOSABLE_CHARACTERS] = {
     { -0.65f, 0.65f, -0.2f, 1.2f, -1.7f, -1.0f, 0.05f, 1.0f, 1.0f },
     { -0.65f, 0.65f, -0.2f, 1.2f, -1.7f, -1.0f, 0.05f, 1.0f, 1.0f },
 };
+CHECK_ROWS(BatterHitbox, NUM_CHOOSABLE_CHARACTERS);
 
-u8 ChargePowerConstants[NUM_CHOOSABLE_CHARACTERS][2] = {
+u8 ChargePowerConstants[][2] = {
     { 30, 60 },
     { 30, 60 },
     { 60, 60 },
@@ -175,6 +176,7 @@ u8 ChargePowerConstants[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 45, 60 },
     { 45, 60 },
 };
+CHECK_ROWS(ChargePowerConstants, NUM_CHOOSABLE_CHARACTERS);
 
 u8 hitByPitchHitboxes[0x60] = {
     0x50, 0x46, 0x0A, 0x1E, 0x28, 0x14, 0x64, 0x50, 0x28, 0x1E, 0x32, 0x32,
@@ -255,7 +257,7 @@ RunnerCharConstsTable runnerCharConsts = {
     { 0x00, 0x00 },
 };
 
-s16 runnerAnimFrames[NUM_CHOOSABLE_CHARACTERS][3] = {
+s16 runnerAnimFrames[][3] = {
     { 25, 75, 42 },
     { 25, 75, 42 },
     { 25, 75, 42 },
@@ -311,6 +313,7 @@ s16 runnerAnimFrames[NUM_CHOOSABLE_CHARACTERS][3] = {
     { 25, 75, 42 },
     { 25, 75, 42 },
 };
+CHECK_ROWS(runnerAnimFrames, NUM_CHOOSABLE_CHARACTERS);
 
 // Entry NUM_CHOOSABLE_CHARACTERS is not a character: roster_init.c reads it as the minimum hitbox sizes.
 FielderHitboxConstsEntry FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1] = {
@@ -402,7 +405,7 @@ u8 throwWindupReleaseFrames[0x110] = {
     0x00, 0x00,
 };
 
-u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4] = {
+u8 bodyCheckAnimFrames[][4] = {
     { 0x0D, 0x1E, 0x78, 0x05 },
     { 0x0D, 0x08, 0x78, 0x05 },
     { 0x06, 0x08, 0x78, 0x05 },
@@ -458,6 +461,7 @@ u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4] = {
     { 0x0D, 0x08, 0x78, 0x05 },
     { 0x0D, 0x08, 0x78, 0x05 },
 };
+CHECK_ROWS(bodyCheckAnimFrames, NUM_CHOOSABLE_CHARACTERS);
 
 u8 wallJumpAnimLeadFrames[VIDEO_RATES] = {
     25,
@@ -466,13 +470,14 @@ u8 wallJumpAnimLeadFrames[VIDEO_RATES] = {
 #endif
 };
 
-s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS] __attribute__((aligned(8))) = {
+s16 characterHeightsCm[] __attribute__((aligned(8))) = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
     180, 150, 170, 150, 140, 230, 150, 170, 230, 200, 200, 200,
     150, 150, 150, 180, 120, 150, 150, 150, 150, 170, 170, 170,
     170, 220, 400, 150, 140, 270, 180, 230, 140, 140, 140, 140,
     170, 170, 170, 170, 180, 180,
 };
+CHECK_ROWS(characterHeightsCm, NUM_CHOOSABLE_CHARACTERS);
 
 s16 celebrationVoiceFrames[0x82] = {
     116, 0, 80, 880, 116, 0, 10, 60,

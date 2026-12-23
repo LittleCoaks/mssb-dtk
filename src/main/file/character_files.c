@@ -1973,7 +1973,7 @@ MatchFileDescriptor HandPoseEventSetFiles[HAND_POSE_EVENT_SET_COUNT + 1] = {
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29},
 };
-s8 modelBaseAndVariantFiles[NUM_CHOOSABLE_CHARACTERS][2] = {
+s8 modelBaseAndVariantFiles[][2] = {
     {0, -1}, {1, -1}, {2, -1}, {3, -1}, {4, -1}, {5, -1}, {6, -1}, {7, -1},
     {8, -1}, {9, -1}, {10, -1}, {11, -1}, {12, -1}, {13, -1}, {14, -1}, {15, -1},
     {16, -1}, {17, -1}, {18, -1}, {19, -1}, {20, -1}, {21, -1}, {21, 43}, {21, 44},
@@ -1982,15 +1982,17 @@ s8 modelBaseAndVariantFiles[NUM_CHOOSABLE_CHARACTERS][2] = {
     {28, -1}, {29, -1}, {12, 33}, {20, 42}, {16, 38}, {16, 39}, {16, 40}, {16, 41},
     {30, -1}, {30, 52}, {31, -1}, {30, 53}, {32, -1}, {32, 48},
 };
+CHECK_ROWS(modelBaseAndVariantFiles, NUM_CHOOSABLE_CHARACTERS);
 s8 handItemPatterns[2][HAND_FILES_PER_CHARACTER][2] = {
     {{0, 4}, {1, 5}, {2, 6}, {3, 6}, {0, 5}, {1, 4}},
     {{0, 4}, {1, 5}, {0, 4}, {1, 4}, {0, 5}, {1, 4}},
 };
-s8 handItemPatternBySlot[NUM_CHOOSABLE_CHARACTERS] = {
+s8 handItemPatternBySlot[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1,
     1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
+CHECK_ROWS(handItemPatternBySlot, NUM_CHOOSABLE_CHARACTERS);
 
 u16 aramCharacterFileCounts[4] = {NUM_CHOOSABLE_CHARACTERS, NUM_CHOOSABLE_CHARACTERS * ARAM_HAND_FILES_PER_CHARACTER, NUM_CHOOSABLE_CHARACTERS, HAND_POSE_EVENT_SET_COUNT};
 static u8 aramCharacterFileAddrs[0x820];

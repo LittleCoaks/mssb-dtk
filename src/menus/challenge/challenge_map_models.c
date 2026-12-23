@@ -114,7 +114,7 @@ MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUN
 };
 
 /* One challenge-map model per character, indexed by CHAR_ID. The records screen uses it too. */
-MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
+MatchFileDescriptor CharacterChallengeMapModelFiles[] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_LUIGI },
     { ASSET_PROP_CHALLENGE_MAP_DONKEY_KONG },
@@ -170,13 +170,14 @@ MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = 
     { ASSET_PROP_CHALLENGE_MAP_FIRE_BRO },
     { ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO },
 };
+CHECK_ROWS(CharacterChallengeMapModelFiles, NUM_CHOOSABLE_CHARACTERS);
 
 /*
  * Records screen character (menuWork->selectedCharacter, 0..31: one per
  * character, colour variants left out) -> CHAR_ID. Same values as the DOL's
  * recordsCharacterToCharID. mapModels_loadRecordsCharacterTask indexes CharacterChallengeMapModelFiles through it.
  */
-E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
+E(u32, CHAR_ID) recordsCharacterToCharID_menus[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
     CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
@@ -186,6 +187,7 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_TOADSWORTH, CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_KINGBOO, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
+CHECK_ROWS(recordsCharacterToCharID_menus, NUM_BASE_CHARACTERS);
 
 /* Unreferenced; model.c and challenge_common.c have the same pair of pointers. */
 MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;

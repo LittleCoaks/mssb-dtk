@@ -54,7 +54,7 @@ typedef struct _StadiumBounds {
     f32 unused[6];
 } StadiumBounds;
 
-void (*stadiumLoadFuncs[NUM_STADIUMS])(void**) = {
+void (*stadiumLoadFuncs[])(void**) = {
     loadMarioStadium,
     loadBowserCastle,
     loadWarioPalace,
@@ -63,8 +63,9 @@ void (*stadiumLoadFuncs[NUM_STADIUMS])(void**) = {
     loadDKJungle,
     loadToyField,
 };
+CHECK_ROWS(stadiumLoadFuncs, NUM_STADIUMS);
 
-u32 StadiumPropFiles[NUM_STADIUMS][4] = {
+u32 StadiumPropFiles[][4] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
     {ASSET_STADIUM_PROPS_BOWSERS_CASTLE},
     {ASSET_STADIUM_PROPS_WARIO_PALACE},
@@ -73,6 +74,7 @@ u32 StadiumPropFiles[NUM_STADIUMS][4] = {
     {ASSET_STADIUM_PROPS_DK_JUNGLE},
     {ASSET_STADIUM_PROPS_TOY_FIELD},
 };
+CHECK_ROWS(StadiumPropFiles, NUM_STADIUMS);
 
 UIRecordDescriptor lbl_3_data_10B3C[7] = {
     { 0, 0x0012, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 5, 0.055f, FALSE, 0, 0 },

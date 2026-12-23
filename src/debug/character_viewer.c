@@ -215,7 +215,7 @@ static u8 gBallModelFileSets[82] = {
 };
 
 static u8 gShowCaptureCube = TRUE;
-static const char *gCharacterNames[NUM_CHOOSABLE_CHARACTERS] = {
+static const char *gCharacterNames[] = {
     "MARIO     ", "LUIJI     ", "DONKI     ", "DIDI      ",
     "PEACH     ", "DAISY     ", "YOSSI     ", "B_MARIO   ",
     "B_LUIJI   ", "KUPPA     ", "WARIO     ", "WALUIJI   ",
@@ -231,6 +231,7 @@ static const char *gCharacterNames[NUM_CHOOSABLE_CHARACTERS] = {
     "KARON W   ", "KARON G   ", "KARON R   ", "KARON B   ",
     "F BROS.   ", "B BROS.   ",
 };
+CHECK_ROWS(gCharacterNames, NUM_CHOOSABLE_CHARACTERS);
 static char gFieldPositionNames[14][0x40] = {
     "PITCHER", "CATCHER", "1B     ", "2B     ",
     "3B     ", "SS     ", "LEFT   ", "CENTER ",
