@@ -6,6 +6,10 @@
 // The lineup position (battingOrderAndPositionMapping[..][1]) of a player who bats without fielding
 #define LINEUP_POSITION_DH 9
 
+// Lineup slot or position of a player who is not in the lineup. The lineup slot starts at 0. stat_tracking.c sets it
+// only on the displaced pitcher's entry when a DH is in the lineup.
+#define NOT_IN_LINEUP 0xA
+
 void setRunnerSpeedConstants(int runnerIdx);
 void initializeInMemRunner(int rosterID, int runnerIdx);
 void setInMemBatterConstants(int rosterID);

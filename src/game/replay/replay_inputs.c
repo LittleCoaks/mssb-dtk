@@ -339,10 +339,10 @@ void determineIfReplayShouldPlay(void) {
         inMemCamera* cam = g_pCamera;
         BOOL gameEnding = g_GameLogic.EventTriggers_EndOfGame;
 
-        if (cam->scripts[0].outsBeforePlay >= 2) {
+        if (cam->scripts[0].outsBeforePlay >= OUTS_PER_HALF_INNING - 1) {
             if (gameEnding) {
 #else
-        if (g_pCamera->scripts[0].outsBeforePlay == 2) {
+        if (g_pCamera->scripts[0].outsBeforePlay == OUTS_PER_HALF_INNING - 1) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
 #endif
                 replaySetBigOutReason(&reason);
@@ -374,9 +374,9 @@ void determineIfReplayShouldPlay(void) {
         }
         result = storedInningInfo.abResultTemporary;
 #if VERSION >= VERSION_JP // the same test in both
-        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->scripts[0].outsBeforePlay == 2) {
+        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->scripts[0].outsBeforePlay == OUTS_PER_HALF_INNING - 1) {
 #else
-        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && g_pCamera->scripts[0].outsBeforePlay == 2) {
+        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && g_pCamera->scripts[0].outsBeforePlay == OUTS_PER_HALF_INNING - 1) {
 #endif
             if (g_GameLogic.EventTriggers_EndOfGame) {
                 reason = REPLAY_REASON_STRIKEOUT;

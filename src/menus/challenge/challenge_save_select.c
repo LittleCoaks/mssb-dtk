@@ -300,12 +300,12 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_CONFIRM:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
-        case MESSAGE_BOX_NO_INPUT:
+        case MESSAGE_BOX_INPUT_NONE:
             break;
-        case MESSAGE_BOX_CONFIRMED:
+        case MESSAGE_BOX_INPUT_PICK_FIRST:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_YES:
+        case MESSAGE_BOX_INPUT_CLOSED_FIRST:
             if (saveSelectWork.copySource != -1) {
                 startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, Static_Stats_Tables.selectedChallengeFile, MCARD_DIALOG_COPY);
             } else {
@@ -314,10 +314,10 @@ void saveSelect_update(void) {
             currentDrawingItem->state = 0;
             saveSelectState = SAVE_SELECT_SAVING;
             break;
-        case MESSAGE_BOX_DECLINED:
+        case MESSAGE_BOX_INPUT_PICK_SECOND:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_NO:
+        case MESSAGE_BOX_INPUT_CLOSED_SECOND:
             saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
             saveSelectWork.endedCopySource = saveSelectWork.copySource;
             saveSelectWork.copySource = -1;
@@ -843,12 +843,12 @@ void saveSelect_updateDelete(void) {
         break;
     case SAVE_DELETE_HANDLE_INPUT:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
-        case MESSAGE_BOX_NO_INPUT:
+        case MESSAGE_BOX_INPUT_NONE:
             break;
-        case MESSAGE_BOX_CONFIRMED:
+        case MESSAGE_BOX_INPUT_PICK_FIRST:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_YES:
+        case MESSAGE_BOX_INPUT_CLOSED_FIRST:
             if (++saveSelectWork.deleteConfirmCount == 2) {
                 fn_2_460EC(Static_Stats_Tables.selectedChallengeFile);
                 startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_DELETE_CHALLENGE, 3, Static_Stats_Tables.selectedChallengeFile, MCARD_DIALOG_DELETE);
@@ -860,10 +860,10 @@ void saveSelect_updateDelete(void) {
                 saveSelectWork.deleteState = SAVE_DELETE_SHOW_MESSAGE;
             }
             break;
-        case MESSAGE_BOX_DECLINED:
+        case MESSAGE_BOX_INPUT_PICK_SECOND:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_NO:
+        case MESSAGE_BOX_INPUT_CLOSED_SECOND:
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectWork.copySource = -1;

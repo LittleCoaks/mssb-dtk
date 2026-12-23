@@ -657,7 +657,7 @@ void atBatScreen(void) {
     running_main();
     processScoreChanges(0);
     if (g_GameLogic.freeFieldingPracticeInd == 0) {
-        if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || (g_BallsStrikesOuts.storedOuts == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
+        if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || (g_BallsStrikesOuts.storedOuts == OUTS_PER_HALF_INNING - 1 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
             if (g_GameLogic.EventTriggers_EndOfGame == 0) {
                 endOfGameCheck(0);
                 if (g_GameLogic.EventTriggers_EndOfGame != 0) {
@@ -1549,7 +1549,7 @@ void processScoreChanges(int ignoreOuts) {
                 if (g_BallsStrikesOuts.forcedOutToEndInningInd == 1) {
                     return;
                 }
-                if (g_BallsStrikesOuts.storedOuts == 2 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
+                if (g_BallsStrikesOuts.storedOuts == OUTS_PER_HALF_INNING - 1 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                     return;
                 }
             } else if (*outs + runnersOut >= OUTS_PER_HALF_INNING) {

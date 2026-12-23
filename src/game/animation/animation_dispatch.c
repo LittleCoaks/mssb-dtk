@@ -1306,7 +1306,7 @@ tail:
                     AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_LOOKING, 0, 1, 1, 0, hand, -1);
                     g_BatterAnimState.reaction = BATTER_REACTION_DONE;
                 } else if (obj->animId == CHARACTER_ANIM_SLAP_SWING || obj->animId == CHARACTER_ANIM_CHARGE_SWING) {
-                    if (runnerForced && g_BallsStrikesOuts.storedOuts < 2) {
+                    if (runnerForced && g_BallsStrikesOuts.storedOuts < OUTS_PER_HALF_INNING - 1) {
                         AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_SLAP, 0, 2, 1, 0, hand, -1);
                         QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_FIDGET, 1, 1, 0, hand, -1);
                     } else if (obj->animId == CHARACTER_ANIM_CHARGE_SWING) {

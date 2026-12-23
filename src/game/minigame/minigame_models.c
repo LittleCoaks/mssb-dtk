@@ -174,7 +174,7 @@ static inline void pmSetupQuadCamera(int sub) {
     GXLoadPosMtxImm(getCameraByMode(getCurrentDrawView())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
-    loadParticleTexture(*(void**)(g_MatchHudState + 0x6C), sub, 0, 0);
+    loadParticleTexture(PM_ASSETS.textures[2], sub, 0, 0);
 }
 
 
@@ -182,16 +182,6 @@ static inline void pmSetupQuadCamera(int sub) {
 #define PM_PIRANHA_MODEL 17
 #define PM_SHADOW_Y (-0.05f - 0.01f)
 
-/* The first effect's controller starts at g_MatchHudState + 0x10. */
-typedef struct {
-    /*0x00*/ void* files[1];
-    /*0x04*/ MorphEffect effects[1];
-    /*0x60*/ void* skin;
-    /*0x64*/ void* textures[3];
-    /*0x70*/ ANIMBank* animations[3];
-} PMCommonAssets;
-
-#define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
 #if VERSION == VERSION_JP // the demos have the USA size
 static u8 lbl_3_bss_B6C0[0x38];

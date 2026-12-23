@@ -480,7 +480,7 @@ int messageBox_handleInput(u16 input) {
 #else
         if (input & INPUT_BUTTON_A) {
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
-            return messageBox.cursor == 0 ? 1 : 2;
+            return messageBox.cursor == 0 ? 1 : 2; // MESSAGE_BOX_INPUT_PICK_FIRST or _SECOND
         }
 #endif
         if (input & INPUT_BUTTON_B) {

@@ -403,9 +403,9 @@ void fillChallengeOpponentRoster(void) {
             for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
                     !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
-                    for (tableIdx = 0; tableIdx < 10; tableIdx++) {
+                    for (tableIdx = 0; tableIdx < RECRUIT_GROUP_COUNT; tableIdx++) {
                         if (i == recruitVariantGroups[tableIdx][0]) {
-                            if (tableIdx < 7) {
+                            if (tableIdx < RECRUIT_GROUPS_WITH_VARIANTS) {
                                 if (!Static_Stats_Tables.charOnCharacterGridSelected[recruitVariantGroups[tableIdx][0]]) {
                                     charID = getCharacterVariant(i, 0);
                                 } else {
@@ -417,7 +417,7 @@ void fillChallengeOpponentRoster(void) {
                             break;
                         }
                     }
-                    if (tableIdx == 10) {
+                    if (tableIdx == RECRUIT_GROUP_COUNT) {
                         charID = -1;
                     }
                     if (charID != -1) {

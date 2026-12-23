@@ -2,7 +2,9 @@
 #define __GAME_MINIGAME_MINIGAME_MODELS_H_
 
 #include "mssbTypes.h"
+#include "game/hud/match_hud_state.h"
 #include "game/math/vectors.h"
+#include "main/model/morph_tracks.h"
 
 /* One entry of the model table at hugeAnimStruct+0x2D94 (the other files call
  * it BallModel/bombModels); update is the per-frame callback and is passed the
@@ -76,5 +78,17 @@ void mm_LoadModels(void);
 void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin);
 void mm_ParseCommonArchive(void);
 int mm_LoadCommonArchiveStep(void);
+
+/* The start of g_MatchHudState, which holds files, effects and textures the minigames share.
+ * The first effect's controller starts at g_MatchHudState + 0x10. */
+typedef struct {
+    /*0x00*/ void* files[1];
+    /*0x04*/ MorphEffect effects[1];
+    /*0x60*/ void* skin;
+    /*0x64*/ void* textures[3];
+    /*0x70*/ struct ANIMBank* animations[3];
+} PMCommonAssets;
+
+#define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
 #endif // !__GAME_MINIGAME_MINIGAME_MODELS_H_

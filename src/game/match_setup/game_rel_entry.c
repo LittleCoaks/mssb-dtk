@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "game/match_setup/game_rel_entry.h"
+#include "game/match_setup/roster_init.h"
 #include "Dolphin/stl.h"
 #include "game/math/vec_math.h"
 #include "main/frontend/game_settings_types.h"
@@ -197,8 +198,8 @@ void debugLoadRosters(void) {
             lineup = (u8*)rosterFile[0] + teams[team] * 0x48 + 0x4380;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 lineUpInfoStruct[team][i].rosterSlot = i;
-                lineUpInfoStruct[team][i].battingOrder = 0xA;
-                lineUpInfoStruct[team][i].fieldingPosition = 0xA;
+                lineUpInfoStruct[team][i].battingOrder = NOT_IN_LINEUP;
+                lineUpInfoStruct[team][i].fieldingPosition = NOT_IN_LINEUP;
                 lineUpInfoStruct[team][i].inLineup = FALSE;
                 for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                     if (lineup[slot] == i) {

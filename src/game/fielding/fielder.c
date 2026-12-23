@@ -7166,7 +7166,7 @@ void aITeamFieldingFirstFrameAfterHit(void) {
     catchStrategyMask = 0;
     if (g_Scores.inningLimit <= g_Scores.Inning && g_Scores.halfInning != 0 &&
         g_Scores.scores[0].total == g_Scores.scores[1].total &&
-        g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 && g_BallsStrikesOuts.storedOuts <= 1 &&
+        g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 && g_BallsStrikesOuts.storedOuts <= OUTS_PER_HALF_INNING - 2 &&
         (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT(RUNNER_SLOT_FROM_THIRD)) != 0 &&
         foul_checkIfFoul(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         !foul_isBallWithin3mFair(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&

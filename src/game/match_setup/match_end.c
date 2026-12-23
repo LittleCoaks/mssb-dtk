@@ -431,11 +431,11 @@ int exitMenu_main(u16 buttons) {
     }
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
         int result = messageBox_handleInput(buttons);
-        if (result == 1) {
+        if (result == MESSAGE_BOX_INPUT_PICK_FIRST) {
             return EXIT_MENU_RESULT_QUIT;
-        } else if (result == 2) {
+        } else if (result == MESSAGE_BOX_INPUT_PICK_SECOND) {
             messageBox_close();
-        } else if (result == 4) {
+        } else if (result == MESSAGE_BOX_INPUT_CLOSED_SECOND) {
             return EXIT_MENU_RESULT_CANCEL;
         }
     }

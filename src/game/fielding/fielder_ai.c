@@ -3455,7 +3455,7 @@ checkOverrideReasons: // goto: leaves two nested loops
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         }
     }
-    if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= 1 &&
+    if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= OUTS_PER_HALF_INNING - 2 &&
         (hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
         g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 2) {
         if (g_Runners[RUNNER_SLOT_FROM_SECOND].runnerStatus == RUNNER_STATUS_ON_FIELD &&

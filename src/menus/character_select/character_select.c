@@ -4009,12 +4009,12 @@ void css_updateStartMatchConfirm(void) {
         break;
     case CSS_START_CONFIRM_INPUT:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[mbSubfuncWork.startMatchConfirmPort].newInput)) {
-        case MESSAGE_BOX_NO_INPUT:
+        case MESSAGE_BOX_INPUT_NONE:
             break;
-        case MESSAGE_BOX_CONFIRMED:
+        case MESSAGE_BOX_INPUT_PICK_FIRST:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_YES:
+        case MESSAGE_BOX_INPUT_CLOSED_FIRST:
             randomizeMatchSetup(0xA, 1, 1);
             mbSubfuncWork.startMatchConfirmPort = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
@@ -4025,10 +4025,10 @@ void css_updateStartMatchConfirm(void) {
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
             break;
-        case MESSAGE_BOX_DECLINED:
+        case MESSAGE_BOX_INPUT_PICK_SECOND:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_NO:
+        case MESSAGE_BOX_INPUT_CLOSED_SECOND:
             cssStartMatchConfirmStep[0] = 0;
             mbSubfuncWork.startMatchConfirmPort = 0;
             g_TeamManagement.loadMatchRelInd = 0;

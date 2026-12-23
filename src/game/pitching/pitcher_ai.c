@@ -118,9 +118,9 @@ void pitcherAISelectPitch(void) {
         /* Compares the addresses of the two ScoreStruct entries, not their totals. */
         if (g_Scores.Inning >= g_Scores.inningLimit &&
             &g_Scores.scores[g_GameLogic.fieldingTeamIsHome] > &g_Scores.scores[g_GameLogic.battingTeamIsHome] &&
-            g_BallsStrikesOuts.outs >= 2) {
+            g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING - 1) {
             starSituation = TRUE;
-        } else if (g_Scores.Inning >= g_Scores.maxNumberOfExtraInnings && g_Scores.halfInning != 0 && g_BallsStrikesOuts.outs >= 2) {
+        } else if (g_Scores.Inning >= g_Scores.maxNumberOfExtraInnings && g_Scores.halfInning != 0 && g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING - 1) {
             starSituation = TRUE;
         } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND || g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND_THIRD || g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BASES_LOADED) {
             starSituation = TRUE;

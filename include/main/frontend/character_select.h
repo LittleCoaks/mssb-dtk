@@ -12,7 +12,7 @@ extern u8 mapCaptainCursorPositionToCharID[]; // [NUM_CAPTAINS]
 typedef enum _MESSAGE_BOX_INPUT {
     MESSAGE_BOX_INPUT_NONE,
     MESSAGE_BOX_INPUT_PICK_FIRST,  // just picked: the caller calls messageBox_close
-    MESSAGE_BOX_INPUT_PICK_SECOND,
+    MESSAGE_BOX_INPUT_PICK_SECOND, // or B with the cursor on it
     MESSAGE_BOX_INPUT_CLOSED_FIRST, // the box has closed with this choice
     MESSAGE_BOX_INPUT_CLOSED_SECOND,
 } MESSAGE_BOX_INPUT;

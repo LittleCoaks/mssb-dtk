@@ -226,7 +226,7 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     p->origin.y = g_Minigame.ccs.chompPos.y + offset.y + p->sizeY * chainChomp_trailOffsets[1];
     p->origin.z = g_Minigame.ccs.chompPos.z + offset.z;
     setParticleQuadSize(p->sizeX, p->sizeY);
-    drawParticleQuad(effect->particles, *(s32*)&g_MatchHudState[0x64]);
+    drawParticleQuad(effect->particles, (s32)PM_ASSETS.textures[0]);
     if (g_System.animationsFrozen == 0) {
         effect->frame++;
     }
@@ -291,7 +291,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                 PSVECSubtract(point, &target, &dir);
                 if (PSVECMag(&dir)) {
                     spitTrailBurstParams[0].texture = spitTrailBurstParams[1].texture =
-                        spitTrailBurstParams[2].texture = *(void**)&g_MatchHudState[0x6C];
+                        spitTrailBurstParams[2].texture = PM_ASSETS.textures[2];
                     spitTrailFireballParams.texture = g_SceneEffects.texture;
                     if (obj->targetPlayer <= MINIGAME_PLAYER_COUNT - 1 && obj->targetPlayer >= 0) {
                         ids = playerFireTexIndices[obj->targetPlayer];
@@ -364,7 +364,7 @@ void piranhaPanic_emitFielderHitFire(AnimObject* actor) {
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(mtx, &dir, &dir);
-    texture = *(void**)&g_MatchHudState[0x6C];
+    texture = PM_ASSETS.textures[2];
     fielderHitFireParams[2]->texture = texture;
     fielderHitFireParams[1]->texture = texture;
     fielderHitFireParams[0]->texture = texture;
@@ -633,7 +633,7 @@ void bobOmbFuseSpark_initAtPitch(MGEffect* effect) {
     MGParticle* p = effect->particles;
     u32 i = 0;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     do {
         p->delay = (u8)i;
         i++;
@@ -782,7 +782,7 @@ void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot) {
     MGFollowParticle* p = (MGFollowParticle*)effect->particles;
     u32 i = 0;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     do {
         p->id = id;
         p->pos = pos;
@@ -929,7 +929,7 @@ void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec
     u32 i = 0;
     u8 index;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     do {
         if (p->life == 0) {
             index = i;
@@ -1361,7 +1361,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
     u32 snowCount = 0;
     u32 rainCount = 0;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     effect->ctx = ctx;
     memcpy(&effect->pos, pos, sizeof(Vec));
     p = effect->particles;
@@ -1587,7 +1587,7 @@ void starDash_initSparksEffect(MGEffect* effect) {
     MGParticle* p;
     u32 i = 0;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     do {
         p->_4F = 0;
@@ -1846,7 +1846,7 @@ void starDash_initDustParticles(MGEffect* effect, Vec* pos) {
     MGParticle* p = effect->particles;
     f32 speed;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     do {
         p->texIndex = starDash_dustParams[0];
         p->_4E = 0;
@@ -2004,7 +2004,7 @@ void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
 void barrelBatter_initBarrelExplosion(MGEffect* effect) {
     MGParticle* p;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     do {
         p->bone = 0;
@@ -2214,7 +2214,7 @@ void chainChomp_spawnLaunchFlashEffect(void) {
 void chainChomp_initLaunchFlash(MGEffect* effect) {
     MGParticle* p;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     p->texIndex = chainChomp_launchFlashParams[0];
     p->_4E = 0;
@@ -2320,7 +2320,7 @@ static inline void wallBall_initFreshPuff(MGEffect* fresh, Vec* pos, u8 flag) {
     f32 speed;
     f32 angle;
 
-    fresh->texture = *(u32*)&g_MatchHudState[0x6C];
+    fresh->texture = (u32)PM_ASSETS.textures[2];
     count = 0;
     p = fresh->particles;
     if (flag != 0) {
@@ -2376,7 +2376,7 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
     f32 angle;
     f32 speed;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     if (flag != 0) {
         tbl = wallBall_wallHitDarkPuffParams;
@@ -2522,7 +2522,7 @@ void barrelBatter_initMachineSparks(MGPathEffect* effect, s32 frames, Vec* start
     s32 i = 0;
 
     effect->base = *start;
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     effect->total = frames;
     effect->remaining = frames;
     PSVECSubtract((Vec*)barrelBatter_machineSparkPath, (Vec*)(barrelBatter_machineSparkPath + 3), &diff);
@@ -2685,7 +2685,7 @@ void barrelBatter_initReleaseRing(MGEffect* effect, Vec* pos) {
     u32 i = 0;
     f32 angle;
 
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     do {
         p->texIndex = barrelBatter_releaseRingParams[0];
@@ -3079,7 +3079,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
         pos->y *= -1.0f;
     }
     delay = 0;
-    effect->texture = *(u32*)&g_MatchHudState[0x6C];
+    effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     do {
         if (i < burstCount) {

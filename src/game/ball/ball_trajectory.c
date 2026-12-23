@@ -79,7 +79,7 @@ void categorizeBallTrajectory(void) {
     }
     if (g_Runners[RUNNER_FROM_THIRD].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY &&
         storedInningInfo.situation == SITUATION_SAC_FLY_ATTEMPT && g_Ball.framesSinceBallHitGroundOrWasCaught <= 240 &&
-        g_BallsStrikesOuts.storedOuts < 2) {
+        g_BallsStrikesOuts.storedOuts < OUTS_PER_HALF_INNING - 1) {
         storedInningInfo.situation = SITUATION_SAC_FLY;
         storedInningInfo.abResultFinal = DETAILED_RESULT_SAC_FLY;
     }

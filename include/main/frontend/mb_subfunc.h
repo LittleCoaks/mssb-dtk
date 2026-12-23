@@ -58,7 +58,9 @@ void setCaptainLocInRoster(void);
 int findCharacterID(int charID);
 void pushTitleSoundGroup(void);
 extern E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP];
-extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
+#define RECRUIT_GROUP_COUNT 10
+#define RECRUIT_GROUPS_WITH_VARIANTS 7 // the rows after these hold one character each
+extern E(s8, CHAR_ID) recruitVariantGroups[RECRUIT_GROUP_COUNT][CSS_VARIANTS_PER_GROUP];
 extern u16 characterSelectedSounds[]; // [NUM_BASE_CHARACTERS + 1], the last row is the Birdo alt voice
 extern u16 challengeSoundIDs[69];
 
