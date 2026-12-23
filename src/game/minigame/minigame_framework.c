@@ -1562,7 +1562,7 @@ void minigameCharSelectUpdate(void) {
                         g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
                         if (g_Minigame.selectSlots[i].onBottomControlInd != 0) {
                             sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
-                            goto moveCursor0;
+                            goto moveCursor0; // needed to match
                         }
                         if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
                             g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&

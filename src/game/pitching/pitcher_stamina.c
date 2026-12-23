@@ -149,7 +149,7 @@ BOOL pitcherRelief_pickReliever(void) {
     }
     return 0;
 
-found:
+found: // goto: a helper or a break changes the code
     for (i = 1; i < LINEUP_SLOTS; i++) {
         if (newPitcher == pauseControl.cpuLineup[team][i].rosterID) {
 #if VERSION >= VERSION_US

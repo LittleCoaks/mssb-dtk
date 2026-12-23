@@ -669,7 +669,7 @@ void draftRandomDemoTeam(u8 team) {
                 }
             }
         }
-    found:
+    found: // goto: leaves two loops. A search helper does not match.
         cursorPositions.roster.rosterCharID[team][slot] = pick;
         cursorPositions.roster.chemWCaptain[team][slot] =
             Static_Stats_Tables.characterStats[pick / CHAR_STATS_PER_ROW][pick % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
@@ -864,7 +864,7 @@ u8 teamCompositionLogos(int team, int captain) {
                     }
                 }
             }
-        next:;
+        next:; // goto: leaves two loops. A search helper does not match.
         }
         for (i = 0; i < TEAM_LOGO_CHARACTERS; i++) {
             found[i] = FALSE;
@@ -1350,7 +1350,7 @@ void assignFieldingPositions(u8 team) {
                         }
                     }
                 }
-            placedCaptain:;
+            placedCaptain:; // goto: leaves the lineup and slot loops.
             }
         }
     }
@@ -1434,7 +1434,7 @@ void assignFieldingPositions(u8 team) {
                 }
             }
         }
-    placedOther:;
+    placedOther:; // goto: leaves the lineup and slot loops. A helper for the spot does not match.
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         cursorPositions.roster.positionSwapMapping[team][i] = positions[i];

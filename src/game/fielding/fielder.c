@@ -6676,7 +6676,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
 // .text:0x00043038 size:0x3A8 mapped:0x806820CC
 #pragma dont_inline on
 void setIntendedLocToInterceptBall(int fielderIndex) {
-    // Kept goto: a break needs a second test of frame after the loop.
+    // Kept goto: a break needs a second test of frame after the loop, and that test changed the code.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     int frame;
     int total = 0;
@@ -6700,7 +6700,7 @@ void setIntendedLocToInterceptBall(int fielderIndex) {
         frame += 5;
     }
     fielder->framesRemainingToGetToLandingSpot = 120;
-found:
+found: // goto: see the note at the top of this function
 
     setFielderAutoCoords(fielderIndex, g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x,
                          g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z);
@@ -7339,7 +7339,6 @@ static inline f32 distanceToBallLandingSpot(s32 fielderIndex) {
 
 // .text:0x000402A8 size:0x95C mapped:0x8067F33C
 void aITeam_selectInitialFielders_byLandingSpot(void) {
-    // Kept gotos: as an inline with returns this is too large for the compiler to inline.
     int mask;
     int i;
     int angle;
@@ -7361,65 +7360,62 @@ void aITeam_selectInitialFielders_byLandingSpot(void) {
             (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 7.0f ||
              (angle > ANGLE4K(225) && angle < ANGLE4K(315)))) {
             setFielderAutoMovement(FIELDING_POSITION_CATCHER, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            goto tail;
-        }
-
-        dist = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome;
-
-        if ((dist < 22.0f && angle > 0x300 && angle < 0x500) ||
-            (dist < 24.0f && angle > 0x300 && angle < 0x500 && (mask & 1) != 0) ||
-            (dist < 15.5f && angle > ANGLE4K(45) && angle < ANGLE4K(135))) {
-            setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else if (angle < 0x2c0) {
-            setFielderAutoMovement(FIELDING_POSITION_FIRST_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else if (angle < SANG_ANG_90) {
-            setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else if (angle < 0x540) {
-            setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else if (angle < SANG_ANG_180) {
-            setFielderAutoMovement(FIELDING_POSITION_THIRD_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
         } else {
-            goto farTail;
-        }
-        goto tail;
-    }
+            dist = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome;
 
-farTail:
-    if ((mask & 0x1240000) != 0) {
-        angle = (s16)calculateAngleFromCoordinates(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
-
-        if (g_Ball.Hit_HorizontalAngle < 0x3c0) {
-            setFielderAutoMovement(FIELDING_POSITION_RIGHT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else if (g_Ball.Hit_HorizontalAngle > 0x440) {
-            setFielderAutoMovement(FIELDING_POSITION_LEFT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-        } else {
-            f32 secondBaseDist;
-            f32 shortstopDist;
-
-            setFielderAutoMovement(FIELDING_POSITION_LEFT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            setFielderAutoMovement(FIELDING_POSITION_RIGHT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-
-            secondBaseDist = distanceToBallLandingSpot(FIELDING_POSITION_SECOND_BASE);
-            shortstopDist = distanceToBallLandingSpot(FIELDING_POSITION_SHORTSTOP);
-
-            if (g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID || !(g_Ball.maxYOfHit >= 8.0f)) {
-                if (secondBaseDist < shortstopDist) {
-                    setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-                } else {
-                    setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-                }
+            if ((dist < 22.0f && angle > 0x300 && angle < 0x500) ||
+                (dist < 24.0f && angle > 0x300 && angle < 0x500 && (mask & 1) != 0) ||
+                (dist < 15.5f && angle > ANGLE4K(45) && angle < ANGLE4K(135))) {
+                setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else if (angle < 0x2c0) {
+                setFielderAutoMovement(FIELDING_POSITION_FIRST_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else if (angle < SANG_ANG_90) {
+                setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else if (angle < 0x540) {
+                setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else if (angle < SANG_ANG_180) {
+                setFielderAutoMovement(FIELDING_POSITION_THIRD_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else {
+                goto sendOutfielders;
             }
         }
     } else {
-        selectInfieldersForFlyBallByAngle(mask & 0x9249);
+    sendOutfielders: // goto: a landing angle of 180 degrees or more has no infielder to send
+        if ((mask & 0x1240000) != 0) {
+            angle = (s16)calculateAngleFromCoordinates(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+
+            if (g_Ball.Hit_HorizontalAngle < 0x3c0) {
+                setFielderAutoMovement(FIELDING_POSITION_RIGHT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else if (g_Ball.Hit_HorizontalAngle > 0x440) {
+                setFielderAutoMovement(FIELDING_POSITION_LEFT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+            } else {
+                f32 secondBaseDist;
+                f32 shortstopDist;
+
+                setFielderAutoMovement(FIELDING_POSITION_LEFT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_CENTER_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                setFielderAutoMovement(FIELDING_POSITION_RIGHT_FIELD, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+
+                secondBaseDist = distanceToBallLandingSpot(FIELDING_POSITION_SECOND_BASE);
+                shortstopDist = distanceToBallLandingSpot(FIELDING_POSITION_SHORTSTOP);
+
+                if (g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID || !(g_Ball.maxYOfHit >= 8.0f)) {
+                    if (secondBaseDist < shortstopDist) {
+                        setFielderAutoMovement(FIELDING_POSITION_SECOND_BASE, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                    } else {
+                        setFielderAutoMovement(FIELDING_POSITION_SHORTSTOP, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+                    }
+                }
+            }
+        } else {
+            selectInfieldersForFlyBallByAngle(mask & 0x9249);
+        }
     }
 
-tail:
     setInitialFielderMovements_CoverBases();
     setInitialFielderMovements_cutoffs();
     setInitialFielderMovements_restOfFielders();
@@ -9268,7 +9264,6 @@ void resetFielderSelection(void) {
 
 // .text:0x00039858 size:0x56C mapped:0x806788EC
 void updateInAirFielderSelection(void) {
-    // Kept gotos: the switch to the outfielder sits after the last return.
     s16 selectedFielderInit = g_FieldingLogic.selectedFielder;
     s16 secondaryFielderInit = g_FieldingLogic.secondaryFielder;
     InMemFielder* fielder = &g_Fielders[selectedFielderInit];
@@ -9283,100 +9278,98 @@ void updateInAirFielderSelection(void) {
 
     if (selectedFielderInit <= FIELDING_POSITION_SHORTSTOP && secondaryFielderInit >= FIELDING_POSITION_LEFT_FIELD) {
         if (g_Ball.hitTrajectory == HIT_TRAJECTORY_FLY || g_Ball.hitTrajectory == HIT_TRAJECTORY_FOUL_FLY) {
-            if (g_FieldingLogic.secondaryFielder ==
+            if (g_FieldingLogic.secondaryFielder !=
                 selectBestFielder(g_FieldingLogic.selectedFielder, g_FieldingLogic.secondaryFielder, 0,
                                   g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                   g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z)) {
-                goto callTail;
+                return;
             }
-        } else if (3.0f + fielder->distanceFromHomePlate < g_Ball.ballDistanceFromHome) {
-            goto callTail;
-        }
-        return;
-    }
-
-    if (g_FieldingLogic.secondaryFielderActiveInd == 0) {
-        return;
-    }
-    if (g_Ball.framesSinceHit < fielderSelectionConsts[VIDEO_RATE][3]) {
-        return;
-    }
-
-    if (fielderControlStick_continuousAngleHistory[0] < 0 || (g_FieldingLogic.fielderInputs & INPUT_BUTTON_B) == 0) {
-        f32 x;
-
-        if (g_Ball.ballDistanceFromHome < (f32)fielderSelectionConsts[VIDEO_RATE][5]) {
+        } else if (!(3.0f + fielder->distanceFromHomePlate < g_Ball.ballDistanceFromHome)) {
             return;
         }
-        x = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome - (f32)fielderSelectionConsts[VIDEO_RATE][7];
-        if (x > (f32)fielderSelectionConsts[VIDEO_RATE][6]) {
-            x = (f32)fielderSelectionConsts[VIDEO_RATE][6];
-        }
-        if (g_Ball.ballDistanceFromHome < x) {
-            return;
-        }
-    }
-
-    if (g_Fielders[selectedFielderInit].distanceFromLandingSpot < selectionKeepFielderLandingSpotDist) {
-        newFielder = selectedFielderInit;
-    } else if (g_Fielders[secondaryFielderInit].distanceFromLandingSpot < selectionKeepFielderLandingSpotDist) {
-        newFielder = secondaryFielderInit;
     } else {
-        if (g_Ball.framesSinceHit < fielderSelectionConsts[VIDEO_RATE][4]) {
-            int hist = fielderControlStick_continuousAngleHistory[0];
-            if (hist > 0) {
-                int i;
+        if (g_FieldingLogic.secondaryFielderActiveInd == 0) {
+            return;
+        }
+        if (g_Ball.framesSinceHit < fielderSelectionConsts[VIDEO_RATE][3]) {
+            return;
+        }
 
-                for (i = 1; i < fielderSelectionConsts[VIDEO_RATE][8]; i++) {
-                    s16 olderAngle = fielderControlStick_continuousAngleHistory[i];
-                    if (olderAngle <= 0) {
-                        break;
-                    }
-                    if (getDifferenceInAngle(hist, olderAngle) > ANGLE4K(45)) {
-                        break;
-                    }
-                }
-                if (i < fielderSelectionConsts[VIDEO_RATE][8]) {
-                    return;
-                }
-            } else {
+        if (fielderControlStick_continuousAngleHistory[0] < 0 || (g_FieldingLogic.fielderInputs & INPUT_BUTTON_B) == 0) {
+            f32 x;
+
+            if (g_Ball.ballDistanceFromHome < (f32)fielderSelectionConsts[VIDEO_RATE][5]) {
+                return;
+            }
+            x = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome - (f32)fielderSelectionConsts[VIDEO_RATE][7];
+            if (x > (f32)fielderSelectionConsts[VIDEO_RATE][6]) {
+                x = (f32)fielderSelectionConsts[VIDEO_RATE][6];
+            }
+            if (g_Ball.ballDistanceFromHome < x) {
                 return;
             }
         }
-        newFielder = SelectBetterFielder(
-            g_FieldingLogic.selectedFielder, g_FieldingLogic.secondaryFielder, 0,
-            0.5f * (g_Fielders[g_FieldingLogic.selectedFielder].IntendedLocation.x +
-                    g_Fielders[g_FieldingLogic.secondaryFielder].IntendedLocation.x),
-            0.5f * (g_Fielders[g_FieldingLogic.selectedFielder].IntendedLocation.z +
-                    g_Fielders[g_FieldingLogic.secondaryFielder].IntendedLocation.z));
-    }
 
-    if (newFielder < 0) {
+        if (g_Fielders[selectedFielderInit].distanceFromLandingSpot < selectionKeepFielderLandingSpotDist) {
+            newFielder = selectedFielderInit;
+        } else if (g_Fielders[secondaryFielderInit].distanceFromLandingSpot < selectionKeepFielderLandingSpotDist) {
+            newFielder = secondaryFielderInit;
+        } else {
+            if (g_Ball.framesSinceHit < fielderSelectionConsts[VIDEO_RATE][4]) {
+                int hist = fielderControlStick_continuousAngleHistory[0];
+                if (hist > 0) {
+                    int i;
+
+                    for (i = 1; i < fielderSelectionConsts[VIDEO_RATE][8]; i++) {
+                        s16 olderAngle = fielderControlStick_continuousAngleHistory[i];
+                        if (olderAngle <= 0) {
+                            break;
+                        }
+                        if (getDifferenceInAngle(hist, olderAngle) > ANGLE4K(45)) {
+                            break;
+                        }
+                    }
+                    if (i < fielderSelectionConsts[VIDEO_RATE][8]) {
+                        return;
+                    }
+                } else {
+                    return;
+                }
+            }
+            newFielder = SelectBetterFielder(
+                g_FieldingLogic.selectedFielder, g_FieldingLogic.secondaryFielder, 0,
+                0.5f * (g_Fielders[g_FieldingLogic.selectedFielder].IntendedLocation.x +
+                        g_Fielders[g_FieldingLogic.secondaryFielder].IntendedLocation.x),
+                0.5f * (g_Fielders[g_FieldingLogic.selectedFielder].IntendedLocation.z +
+                        g_Fielders[g_FieldingLogic.secondaryFielder].IntendedLocation.z));
+        }
+
+        if (newFielder < 0) {
+            return;
+        }
+
+        if (newFielder == g_FieldingLogic.secondaryFielder) {
+            if (g_FieldingLogic.fielderSentAfterHitBall < 0) {
+                ifCurrentFielderIsTakingOverBaseCovering(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
+            } else {
+                setFielderAutoMovementIfValid(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
+            }
+            setFielderAutoMovementIfValid(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER);
+            g_FieldingLogic.selectedFielder = g_FieldingLogic.secondaryFielder;
+        } else {
+            if (g_FieldingLogic.fielderSentAfterHitBall < 0) {
+                ifCurrentFielderIsTakingOverBaseCovering(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
+            } else {
+                setFielderAutoMovementIfValid(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
+            }
+            setFielderAutoMovementIfValid(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER);
+        }
+
+        g_FieldingLogic.secondaryFielder = FIELDING_POSITION_NONE;
+        g_FieldingLogic.secondaryFielderActiveInd = FALSE;
         return;
     }
 
-    if (newFielder == g_FieldingLogic.secondaryFielder) {
-        if (g_FieldingLogic.fielderSentAfterHitBall < 0) {
-            ifCurrentFielderIsTakingOverBaseCovering(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
-        } else {
-            setFielderAutoMovementIfValid(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
-        }
-        setFielderAutoMovementIfValid(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER);
-        g_FieldingLogic.selectedFielder = g_FieldingLogic.secondaryFielder;
-    } else {
-        if (g_FieldingLogic.fielderSentAfterHitBall < 0) {
-            ifCurrentFielderIsTakingOverBaseCovering(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
-        } else {
-            setFielderAutoMovementIfValid(g_FieldingLogic.secondaryFielder, AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
-        }
-        setFielderAutoMovementIfValid(g_FieldingLogic.selectedFielder, AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER);
-    }
-
-    g_FieldingLogic.secondaryFielder = FIELDING_POSITION_NONE;
-    g_FieldingLogic.secondaryFielderActiveInd = FALSE;
-    return;
-
-callTail:
     setNewSelectedFielder_determinePriorSelectedFielder_sAutoMovement(g_FieldingLogic.secondaryFielder, TRUE);
     g_FieldingLogic.secondaryFielder = FIELDING_POSITION_NONE;
 }
@@ -10347,29 +10340,28 @@ int SelectBetterFielder(int fielderIndexA, int fielderIndexB, int stickZonesOnly
         }
     } else {
         if (stickDir >= ANGLE4K(90) && stickDir < ANGLE4K(270)) {
-            if (angleA >= ANGLE4K(90) && angleA < ANGLE4K(270) && angleB >= ANGLE4K(90) && angleB < ANGLE4K(270)) {
-                goto compareStickDiff;
-            }
-            if (angleA >= ANGLE4K(90) && angleA < ANGLE4K(270)) {
-                return fielderIndexA;
-            }
-            if (angleB >= ANGLE4K(90) && angleB < ANGLE4K(270)) {
-                return fielderIndexB;
+            if (!(angleA >= ANGLE4K(90) && angleA < ANGLE4K(270) &&
+                  angleB >= ANGLE4K(90) && angleB < ANGLE4K(270))) {
+                if (angleA >= ANGLE4K(90) && angleA < ANGLE4K(270)) {
+                    return fielderIndexA;
+                }
+                if (angleB >= ANGLE4K(90) && angleB < ANGLE4K(270)) {
+                    return fielderIndexB;
+                }
             }
         } else {
-            if ((angleA < ANGLE4K(90) || angleA >= ANGLE4K(270)) && (angleB < ANGLE4K(90) || angleB >= ANGLE4K(270))) {
-                goto compareStickDiff;
-            }
-            if (angleA < ANGLE4K(90) || angleA >= ANGLE4K(270)) {
-                return fielderIndexA;
-            }
-            if (angleB < ANGLE4K(90) || angleB >= ANGLE4K(270)) {
-                return fielderIndexB;
+            if (!((angleA < ANGLE4K(90) || angleA >= ANGLE4K(270)) &&
+                  (angleB < ANGLE4K(90) || angleB >= ANGLE4K(270)))) {
+                if (angleA < ANGLE4K(90) || angleA >= ANGLE4K(270)) {
+                    return fielderIndexA;
+                }
+                if (angleB < ANGLE4K(90) || angleB >= ANGLE4K(270)) {
+                    return fielderIndexB;
+                }
             }
         }
     }
 
-compareStickDiff:
     if (stickZonesOnlyInd != 0) {
         return -1;
     }
@@ -10391,7 +10383,7 @@ compareStickDiff:
         }
     }
 
-compareAngles:
+compareAngles: // goto: see the note at the top of this function
     return angleA < angleB ? fielderIndexA : fielderIndexB;
 }
 
@@ -13781,7 +13773,6 @@ void setFielderActionAngleType(int fielderIndex) {
 
 // .text:0x0002AD68 size:0x858 mapped:0x80669DFC
 int catchThrownBallFun(int fielderIndex) {
-    // Kept gotos: an else chain turns the "return 1" below into a computed value.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     f32 heightThreshold = 1.2f * fielder->hitbox[3];
     int framesUntilThrowReachesDest = g_Ball.framesUntilThrowReachesDest;
@@ -13826,7 +13817,6 @@ int catchThrownBallFun(int fielderIndex) {
         if (idx > specialFielderActionConstants[VIDEO_RATE].thrownCatchSearchMaxFrame) {
             return 0;
         }
-        goto setCatch;
     } else {
         if (fielderIndex != g_Ball.fielderBeingThrownTo) {
             return 0;
@@ -13863,14 +13853,14 @@ int catchThrownBallFun(int fielderIndex) {
                         break;
                     }
                 }
-                goto setCatch;
             } else {
                 if (g_Ball.framesSinceThrowStarted <= 20) {
                     return 0;
                 }
-                if (checkCatchOrMoveToThrownBall(fielderIndex, framesUntilThrowReachesDest - 2)) {
-                    return 1;
+                if (!checkCatchOrMoveToThrownBall(fielderIndex, framesUntilThrowReachesDest - 2)) {
+                    goto noCatch;
                 }
+                return 1;
             }
         } else if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_MOUND_CUTOFF || g_FieldingLogic.locationThrownTo == COVER_LOCATION_CUTOFF) {
             for (idx = specialFielderActionConstants[VIDEO_RATE].thrownCatchSearchMinFrame; idx <= specialFielderActionConstants[VIDEO_RATE].thrownCatchSearchMaxFrame; idx++) {
@@ -13890,12 +13880,12 @@ int catchThrownBallFun(int fielderIndex) {
             if (idx > specialFielderActionConstants[VIDEO_RATE].thrownCatchSearchMaxFrame) {
                 return 0;
             }
-            goto setCatch;
+        } else {
+        noCatch: // goto: returning 0 up there turns "return 1" into a computed value
+            return 0;
         }
     }
-    return 0;
 
-setCatch:
     initCatchAnimationState(fielderIndex, CATCH_ANIMATION_THROWN_BALL, idx, FALSE, TRUE);
 
     if (g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.y < fielder->hitbox[5]) {
@@ -14169,10 +14159,8 @@ int divingCatch(int fielderIndex) {
         }
         diveFrame = g_Ball.framesUntilBallHitsGround - 1;
         if (isCoordinateUncatchableTerrain(g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.x,
-                                           g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.z)) {
-            goto fail;
-        }
-        if (diveFrame < slidingCatchFrames[VIDEO_RATE][slidingCatchLevel * 3 + 1]) {
+                                           g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.z) ||
+            diveFrame < slidingCatchFrames[VIDEO_RATE][slidingCatchLevel * 3 + 1]) {
             goto fail;
         }
 
@@ -14197,10 +14185,8 @@ int divingCatch(int fielderIndex) {
         if (dist < catchDist) {
             goto diveAtFrame;
         }
-        if (!(dist < outDist + fielder->hitbox[7] + slidingCatchMultipliers[VIDEO_RATE][slidingCatchLevel * 3 + 1])) {
-            goto fail;
-        }
-        if (!(dist - outDist > 0.0f)) {
+        if (!(dist < outDist + fielder->hitbox[7] + slidingCatchMultipliers[VIDEO_RATE][slidingCatchLevel * 3 + 1]) ||
+            !(dist - outDist > 0.0f)) {
             goto fail;
         }
         if (g_Ball.ballPosition.y < 5.0f) {
@@ -14208,10 +14194,8 @@ int divingCatch(int fielderIndex) {
         }
         goto lungeDive;
     } else {
-        if (getDifferenceInAngle(g_Ball.ballAngleFromHome, fielder->playerAngleFromHome) > 0x100) {
-            goto fail;
-        }
-        if (15.0f + fielder->distanceFromHomePlate < g_Ball.ballDistanceFromHome) {
+        if (getDifferenceInAngle(g_Ball.ballAngleFromHome, fielder->playerAngleFromHome) > 0x100 ||
+            15.0f + fielder->distanceFromHomePlate < g_Ball.ballDistanceFromHome) {
             goto fail;
         }
 

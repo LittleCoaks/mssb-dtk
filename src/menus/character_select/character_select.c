@@ -1058,7 +1058,7 @@ void characterSelectAPress(int port) {
             }
         }
     }
-done:
+done: // goto: leaves both loops; an inline search does not match
     id = menuCursors.grid[port];
     cursorPositions.roster.rosterCharID[port][slot] = id;
     cursorPositions.roster.rosterSpotFilledInd[port][slot] = TRUE;

@@ -894,7 +894,7 @@ void running_updateRunnerAngles(void) {
                 } else if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
                     angle = atan2(-runner->velocity.x, -runner->velocity.z);
                 } else if (runner->runningToDugoutInd == 0) {
-                    goto chainChompAngle;
+                    goto chainChompAngle; // needed to match
                 } else if (runner->runningToDugoutInd == 2 && runner->slideHomeFrames_CountDown != 0) {
                     angle = runner->runningAngle;
                 } else if (0.0f == runner->velocity.x) {
@@ -2759,7 +2759,7 @@ void running_calcSpeedVariables(int runnerIdx) {
         }
         if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
             running_updateLeadoff(runnerIdx);
-            goto finish;
+            goto finish; // needed to match: a helper for the tail changes the lead-off path
         }
         if (runner->slideHomeFrames_CountDown != 0) {
             return;

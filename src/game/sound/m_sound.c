@@ -1086,10 +1086,7 @@ void soundControl(void) {
         if (g_GameLogic.gameStatusStep == 8) {
             sndSeqLoop(sound_crowd_EffectsStruct.crowdSeq, 0);
         }
-        goto notMinigame;
-    }
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
+    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         if (status >= GAME_STATUS_0x1B) {
             track = MUSIC_TRACK_NONE;
         } else if (status == GAME_STATUS_GAME_START_MOVIE) {
@@ -1129,9 +1126,7 @@ void soundControl(void) {
             }
         }
         goto pick;
-    }
-
-    if (minigamesEnabled != 0) {
+    } else if (minigamesEnabled != 0) {
         if (status == GAME_STATUS_MINIGAME_POST_MENU || status == GAME_STATUS_PAUSED ||
             status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_allPanelsBonusState != 0) {
             if (sound_crowd_EffectsStruct.prevTrack != MUSIC_TRACK_NONE) {
@@ -1152,7 +1147,6 @@ void soundControl(void) {
         goto pick;
     }
 
-notMinigame:
     status = g_GameLogic.gameStatus;
     if (status == GAME_STATUS_GAME_START_MOVIE && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         track = MUSIC_TRACK_GAME_START;
@@ -1179,7 +1173,7 @@ notMinigame:
         goto pick;
     }
 
-common:
+common: // goto from the practice branch: skips the minigame branches
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (pauseControl.screen == PAUSE_SCREEN_LOADING) {
             goto pick;

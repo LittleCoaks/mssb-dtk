@@ -2758,7 +2758,7 @@ int setUpPlayerTryingSkill(void) {
             }
             break;
         case PRACTICE_STATE_3:
-            goto transition;
+            goto transition; // needed to match
         default:
             break;
         }
