@@ -2,11 +2,12 @@
 #include "main/challenge/challenge_progress.h"
 
 #include "main/system/sub.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "main/team_management/roster_data.h"
+#include "main/team_management/team_state.h"
 #include "game/character_stats.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/team_management/star_menu.h"
 

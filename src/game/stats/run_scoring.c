@@ -1,7 +1,9 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/run_scoring.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/baserunning/runner.h"
+#include "game/baserunning/runner_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/roster_data.h"
 #include "game/hud/hud_gauges.h"
 #include "game/hud/hud_scoreboard.h"
 #include "main/system/scene_task_list.h"

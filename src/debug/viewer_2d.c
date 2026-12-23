@@ -2,7 +2,8 @@
 #include "debug/viewer_2d.h"
 #include "debug/viewer_state.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
 #include "main/ui/ui_draw.h"
 #include "main/system/scene_task_list.h"
@@ -10,7 +11,6 @@
 #include "main/ui/spani_default.h"
 #include "main/ui/ui_records.h"
 #include "main/text/text.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/model/model.h"

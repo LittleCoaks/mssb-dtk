@@ -1,7 +1,8 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep74A0
 #include "debug/skin_test.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
 #include "C3/geoPalette/DisplayObject.h"
@@ -13,7 +14,6 @@
 #include "main/graphics/look_at.h"
 #include "main/file/dvdsys.h"
 #include "main/system/sub.h"
-#include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "C3/anim.h"
 #include "C3/skinning.h"

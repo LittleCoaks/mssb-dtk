@@ -2,7 +2,8 @@
 #define __GAME_MINIGAME_MINIGAME_TABLES_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_types.h"
 #include "main/system/video_rate.h"
 
 #define WALL_BALL_WALL_COUNT 7 // g_Minigame.wallBallWalls and the wall model slots

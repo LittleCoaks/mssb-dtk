@@ -2,7 +2,7 @@
 #include "debug/debug_camera.h"
 /* No dolsqrtf2() calls here; static linkage keeps its local statics out of .rodata. */
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "main/graphics/screen_size.h"

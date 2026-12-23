@@ -2,11 +2,28 @@
 #define __GRAPHICS_CAMERA_PROJECTION_H_
 
 #include "mssbTypes.h"
-#include "static/UnknownHomes_Static.h"
 #include "Dolphin/vec.h"
 #include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"
 #include "main/model/character_model.h"
+
+typedef struct {
+    /*0x00*/ Mtx44 proj;
+    /*0x40*/ Mtx view;
+    /*0x70*/ Vec eye;
+    /*0x7C*/ Vec target;
+    /*0x88*/ Vec Up;
+    artificial_padding(0x88, 0xa4, Vec);
+    /*0xA4*/ f32 zoom; // unsure
+} camera_803c639c_s; // size: 0xA8
+
+typedef void (*CameraShakeCallback)(camera_803c639c_s*);
+
+/* The four camera blocks at 0x803C639C (0x2A0 bytes); cameras[2].proj
+ * (0x803C64EC) is the projection the menus' 3D previews are drawn with. */
+extern camera_803c639c_s cameras[4];
+
+extern void setCameraShakeCallback(CameraShakeCallback);
 
 extern int scissorMode;
 extern int currentDrawView;

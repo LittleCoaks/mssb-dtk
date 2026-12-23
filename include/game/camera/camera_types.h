@@ -1,9 +1,10 @@
 #ifndef __GAME_CAMERA_CAMERA_TYPES_H_
 #define __GAME_CAMERA_CAMERA_TYPES_H_
 
-// Camera structs. Included by game/UnknownHomes_Game.h, which defines VecXYZ first.
+// Camera structs.
 
 #include "mssbTypes.h"
+#include "game/math/vectors.h"
 
 // Ball positions kept for the live ball camera's smoothed target (camera_updateBallHistory).
 #define BALL_POS_HISTORY_COUNT 10
@@ -293,5 +294,10 @@ typedef struct {
     /* 0x28A9 */ u8 splitScreenStarted; // a script just started a second viewport: update both again
     /* 0x28AA */ u8 _28AA[0x28B0 - 0x28AA]; // not yet labelled; g_Camera's common .bss slot is 0x28B0
 } inMemCamera; // size: 0x28B0
+
+typedef struct {
+    /* 0x0000 */ CamScript* script; // interpreter being run, &g_Camera.scripts[g_Camera.viewport]
+    /* 0x0004 */ u8 _0004[0x240 - 0x4];   // not yet labelled
+} CamScriptContext; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
 
 #endif // !__GAME_CAMERA_CAMERA_TYPES_H_

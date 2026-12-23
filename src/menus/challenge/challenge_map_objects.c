@@ -9,7 +9,7 @@
 #include "main/system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "stl/math.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/controller.h"
 #include "HugeAnimStruct.h"
 #include "main/model/actor_object.h"
 #include "main/model/stadium_lights.h"

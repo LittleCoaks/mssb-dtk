@@ -3,7 +3,7 @@
 #include "game/batting/star_effect_glow.h"
 #include "game/batting/star_effect_stage.h"
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/replay/replay_inputs.h"
 #include "game/animation/scene_fx.h"
 #include "main/graphics/camera_projection.h"
 #include "main/system/sub.h"

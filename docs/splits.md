@@ -1377,7 +1377,7 @@ through a cast changes addressing, so identical declarations are never viewed.
 (before any jump table). Duplicate typedefs were dropped, differing ones renamed
 with the former unit's address, and each former unit's macros are `#undef`'d at
 its end. `getCharacterPartPosition` now takes `VecXYZ*`, the type
-`UnknownHomes_Game.h` gives it. 14 `Matching` units are absorbed; every function
+the shared header gives it. 14 `Matching` units are absorbed; every function
 keeps its score and `LoadModel` rises 76.43% -> 80.22%. Units 941 -> 848.
 
 ### Groups not applied
@@ -1795,7 +1795,7 @@ unit or close `graphics/camera_projection`'s. `team_management/create_team_manag
 
 Source of `team_management/team_management.c`: the three files in address order.
 Every unit in `src/main/team_management` reads `g_TeamManagement` through the
-shared `TeamManagementState_s` in `include/static/UnknownHomes_Static.h`. The
+shared `TeamManagementState_s` in `include/main/team_management/team_state.h`. The
 type ends at `0xCFA8`, although the object is `0x24C98` bytes: MWCC 2.6 moves
 loads of other globals past stores into an object declared larger than `0xFFFF`
 bytes, and nothing is known to use the rest. Only
@@ -3095,7 +3095,7 @@ link-tested. The original source file names are unknown.
 |---|---|---|
 | `team_management/menu_layouts.c` | `.data 0x801000A8–0x80108AA8` | Five lists of 0x20-byte `UIRecordDescriptor` entries. Each list ends with one type 3 record. |
 | `team_management/team_state.c` | `.bss 0x803297E0–0x8034E478` | The existing `TeamManagementState_s` covers the physical allocation. Its last identified field ends at +0xCFA6. |
-| `team_management/roster_data.c` | `.bss 0x8034E9A0–0x80354768` | The static stats, two auxiliary tables, pitching and batting totals, scores, two lineups and live roster use the layouts in `UnknownHomes_Static.h` and `UnknownHomes_Game.h`. Each lineup has two teams of nine four-byte records. |
+| `team_management/roster_data.c` | `.bss 0x8034E9A0–0x80354768` | The static stats, two auxiliary tables, pitching and batting totals, scores, two lineups and live roster use the layouts in `roster_data.h` and `game/character_stats.h`. Each lineup has two teams of nine four-byte records. |
 | `mcard/save_state.c` | `.bss 0x80354768–0x80366158` | `save_data.c` copies the three Challenge slots into `SaveMirror` and 0x454 bytes from `options._148`. Two alignment bytes follow the 54 recruit flags before `g_Challenge`. |
 | `text/text_pools.c` | `.bss 0x80366218–0x80367318` | `text_init.c` writes halfwords. The distance to `screenTextArray` gives a capacity of 0x480. The text state ends at +0x800. |
 | `model/animation_pools.c` | `.bss 0x8036E548–0x8037169C` | The shared `HugeAnimStruct` header describes the 0x3154-byte actor and animation state. |

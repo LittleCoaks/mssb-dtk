@@ -1,6 +1,12 @@
 #define SQRT2_LINKAGE static
 #include "game/practice/batting_practice.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
+#include "game/sound/m_sound.h"
+#include "main/system/input_types.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
 #include "game/match_setup/roster_init.h"

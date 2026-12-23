@@ -1,7 +1,9 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/stat_lookups.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/fielding/fielder_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC

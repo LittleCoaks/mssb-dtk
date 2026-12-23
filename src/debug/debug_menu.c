@@ -1,6 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0010
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "main/file/character_files.h"
 #include "main/system/main.h"
 /* Weak local static placed ahead of the header table so the unit's first .rodata object stays a

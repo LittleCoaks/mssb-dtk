@@ -6,10 +6,13 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_captainModelLoad
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "main/frontend/character_select.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "menus/system/menu_screen.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"
 #include "main/model/actor_object.h"
 #include "main/file/dvd_cancel.h"

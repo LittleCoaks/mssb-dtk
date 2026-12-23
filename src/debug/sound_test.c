@@ -2,9 +2,9 @@
 #define SQRT2_LINKAGE static
 #include "debug/sound_test.h"
 #include "debug/viewer_state.h"
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
 #include "main/file/dvdsys.h"

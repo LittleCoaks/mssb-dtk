@@ -2,7 +2,6 @@
 #include "menus/challenge/challenge_common.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_camera.h"
-#include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
 #include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels

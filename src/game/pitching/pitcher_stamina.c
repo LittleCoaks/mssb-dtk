@@ -1,6 +1,10 @@
 #define SQRT2_LINKAGE static
 #include "game/pitching/pitcher_stamina.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner_types.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/stat_lookups.h"
+#include "main/team_management/roster_data.h"
 #include "game/math/game_math.h"
 #include "game/batting/batter_ai.h"
 #include "game/match_setup/inning_phase.h"

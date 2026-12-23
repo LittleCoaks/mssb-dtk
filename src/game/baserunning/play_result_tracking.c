@@ -2,14 +2,23 @@
 #include "game/baserunning/play_result_tracking.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_playResultTracking
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/ball/ball_types.h"
+#include "game/baserunning/runner.h"
+#include "game/baserunning/runner_types.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/fielding/fielder_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/at_bat_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "game/fielding/fielder_ai.h"
 
 #include "game/stats/result_stats.h"
 #include "game/challenge/star_missions.h"
 #include "game/math/saturating_increment.h"
 #include "game/match_setup/roster_init.h"
-#include "static/UnknownHomes_Static.h"
 
 
 #define FIELDER_STATS(f) BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[f].rosterLocation]

@@ -1,7 +1,7 @@
 #ifndef __MENUS_CAPTAIN_SELECT_DEBUG_UNLOCKS_H_
 #define __MENUS_CAPTAIN_SELECT_DEBUG_UNLOCKS_H_
 
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/roster_data.h"
 
 void debugUnlocks_updateDifficultyPage(controllerInputStruct *input);
 void debugUnlocks_updateStadiumPage(controllerInputStruct *input);

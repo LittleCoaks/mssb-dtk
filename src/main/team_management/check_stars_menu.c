@@ -1,5 +1,5 @@
 #include "main/team_management/check_stars_menu.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/team_state.h"
 #include "main/text/text.h"
 #include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"

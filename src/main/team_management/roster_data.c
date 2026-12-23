@@ -1,5 +1,5 @@
-#include "static/UnknownHomes_Static.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "main/team_management/roster_data.h"
 
 LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];

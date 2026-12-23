@@ -4,7 +4,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/controller.h"
 #include "Dolphin/pad.h"
 #include "musyx/musyx.h"
 #include "menus/challenge/challenge_windows.h"

@@ -5,6 +5,9 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/frontend/css_variants.h"
 
+/* Captain-select grid position -> character id (0x800FE5D4). */
+extern u8 mapCaptainCursorPositionToCharID[]; // [NUM_CAPTAINS]
+
 /* What messageBox_handleInput returns. The first choice (cursor 0) is "yes" or "OK". */
 typedef enum _MESSAGE_BOX_INPUT {
     MESSAGE_BOX_INPUT_NONE,

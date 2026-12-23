@@ -3,9 +3,10 @@
 #include "debug/character_viewer.h"
 #include "debug/debug_menu.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"

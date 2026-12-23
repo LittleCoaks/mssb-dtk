@@ -2,7 +2,9 @@
 #define __GAME_DATA_ONLY_GAMEPLAY_TABLES_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/batting/batter_types.h"
+#include "game/fielding/fielder_types.h"
+#include "game/math/vectors.h"
 #include "game/data_only/table_shapes.h"
 #include "main/system/video_rate.h"
 #include "game/match_setup/match_end.h"

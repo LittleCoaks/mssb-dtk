@@ -2,13 +2,30 @@
 #define __FIELDER_TYPES_H_
 
 /* Fielder state: InMemFielder / g_Fielders, g_FieldingLogic (with FielderDash),
- * specialFielderActionConstants and the fielding enums. Included from
- * game/UnknownHomes_Game.h at the point g_FieldingLogic used to sit, so every
- * existing include keeps working. FIELDING_POSITION and FIELDING_ABILITY stay
- * where they were with the other shared enums. */
+ * specialFielderActionConstants and the fielding enums. FIELDING_POSITION is
+ * in mssbTypes.h with the other shared enums. */
 
 #include "mssbTypes.h"
 #include "main/system/video_rate.h"
+#include "game/math/vectors.h"
+#include "main/system/input_types.h"
+
+typedef enum _FIELDING_ABILITY {
+    FIELDING_ABILITY_WALL_SPLAT,
+    FIELDING_ABILITY_WALL_JUMP,
+    FIELDING_ABILITY_WALL_CLAMBER,
+    FIELDING_ABILITY_SLIDING_CATCH,
+    FIELDING_ABILITY_LASER,
+    FIELDING_ABILITY_QUICK_THROW,
+    FIELDING_ABILITY_SUPER_JUMP,
+    FIELDING_ABILITY_MAGICAL_CATCH,
+    FIELDING_ABILITY_TONGUE_CATCH,
+    FIELDING_ABILITY_SUCTION,
+    FIELDING_ABILITY_SUPER_CATCH,
+    FIELDING_ABILITY_BALL_DASH,
+    FIELDING_ABILITY_BODY_CHECK,
+    FIELDING_ABILITY_SUPER_CURVE,
+} FIELDING_ABILITY;
 
 typedef struct {
     /*0x00*/ f32 dirX; // unit vector the fielder was running along when the dash began

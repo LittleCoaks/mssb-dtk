@@ -2,7 +2,9 @@
 #include "game/animation/actor_transform.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_actorTransform
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
+#include "main/model/model.h"
+#include "main/team_management/character_tables.h"
 #include "game/stadium/stadium_framework.h"
 #include "C3/actor.h"
 #include "Dolphin/mtx.h"

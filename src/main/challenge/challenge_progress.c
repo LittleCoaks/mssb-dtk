@@ -3,7 +3,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "main/system/sub.h"
 #include "game/challenge/star_mission_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/minigame/minigame_types.h"
 
 ScoutMission scoutMissionTable[13] = {
     /*  0 */ {{0, 0, 0, 0}, {0, 0, 0, 0}, 0, {0, 0, 0, 0}, 0, 0},

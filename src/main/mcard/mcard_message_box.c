@@ -4,8 +4,9 @@
 #include "main/frontend/character_select.h"
 #include "menus/system/menu_boot.h"
 #include "musyx/musyx.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vec_math.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "main/system/system_state.h"
 #include "main/sound/sound_setup.h"
 

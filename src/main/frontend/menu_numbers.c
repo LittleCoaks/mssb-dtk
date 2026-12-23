@@ -1,7 +1,8 @@
 #include "main/frontend/menu_numbers.h"
 #include "main/frontend/game_setup_screen.h"
 #include "main/system/scene_task_list.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/rel_loader.h"
+#include "main/team_management/character_tables.h"
 #include "main/frontend/menu_header.h"
 
 

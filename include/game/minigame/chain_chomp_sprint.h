@@ -2,10 +2,43 @@
 #define __GAME_MINIGAME_CHAIN_CHOMP_SPRINT_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_powerup.h"
+#include "main/graphics/camera_projection.h"
 #include "game/minigame/ccs_time_phase.h"
 #include "main/system/video_rate.h"
+
+/* Chain Chomp Sprint state at MiniGameStruct+0x1AE0; the chomp half is also
+ * read by the Wario Palace stadium code. */
+typedef struct _ChainChompSprintStruct {
+    /*0x000*/ VecXYZ chompPos;
+    /*0x00C*/ VecXYZ chompVelocity;
+    /*0x018*/ s16 chompYaw;
+    /*0x01A*/ s16 chompStateTimer;
+    /*0x01C*/ s16 chaseStep; // 0 = waiting for the targeted runners to stop, 1 = chase setup
+    /*0x01E*/ s16 runFrames[4];
+    /*0x026*/ s16 chompWaitFrames; // frames in chomp state 0 before the jump
+    /*0x028*/ s16 itemTimer[6];
+    /*0x034*/ s8 chasedPlayer;
+    /*0x035*/ u8 runnerChompHitState[4];
+    /*0x039*/ u8 chompState;
+    /*0x03A*/ u8 itemState[6];
+    /*0x040*/ u8 itemValue[6];
+    /*0x046*/ s8 segmentItems[4][2]; // item ids placed on each base path
+    /*0x04E*/ u8 specialItemCount;
+    /*0x04F*/ u8 targetInd[4];
+    /*0x053*/ u8 targetCount;
+} ChainChompSprintStruct; // size: 0x54
+
+typedef struct _ChainChompSprintAI {
+    /*0x000*/ s16 evadeLeadFrames; // start evading once the chomp launch is this close
+    /*0x002*/ u8 state;
+    /*0x003*/ s8 dodgeDelay;
+    /*0x004*/ s8 bPressDelay;
+    /*0x005*/ u8 targetKind; // 0 none, 2 coin, 3 gem row, 4 special item
+    /*0x006*/ s8 stopCycle; // 120-frame cycle of the chomp's wait in which it stops running, 0x7F = none
+    /*0x007*/ s8 decisionDelay;
+} ChainChompSprintAI; // size: 0x8
 
 typedef struct _CcsGameplayConsts {
     /* 0x00 */ f32 biteRadius;

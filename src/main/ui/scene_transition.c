@@ -7,7 +7,7 @@
 #include "main/file/dvdsys.h"
 #include "game/match_setup/match_loading.h"
 #include "main/text/text.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/assets.h"
 #include "main/ui/transition_portrait_draw.h"

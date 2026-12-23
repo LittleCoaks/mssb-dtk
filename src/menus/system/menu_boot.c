@@ -1,7 +1,8 @@
 #include "menus/system/menu_boot.h"
 
 #include "Dolphin/pad.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/controller.h"
+#include "main/team_management/roster_data.h"
 #include "main/file/dvdsys.h"
 #include "main/file/disk_read.h"
 #include "main/file/dvd_cancel.h"

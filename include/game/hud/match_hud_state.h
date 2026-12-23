@@ -3,6 +3,23 @@
 
 #include "mssbTypes.h"
 
+// g_HudEventQueue.hudPopupCode: which marker the scoreboard HUD shows at the ball, then clears.
+typedef enum _HUD_POPUP_CODE {
+    HUD_POPUP_CODE_NONE,                     // 0: no popup pending
+    HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
+    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, marker element 1 (from the trajectory table)
+    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2: set for the hit table's second kind, and when the stick cancels a high fly
+
+    HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
+} HUD_POPUP_CODE;
+
+typedef struct {
+    /* 0x0 */ s16 framesInCurrentEvent;
+    /* 0x2 */ u8 queue[5];
+    /* 0x7 */ E(u8, HUD_BANNER) currentEvent;
+    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2 or 3 hit contact, 4 big play
+} HudEventQueue;
+
 // Indices into g_MatchHudState[]. Its bytes from 0x96 up tell the HUD scene tasks what to open and close,
 // and hold a few load steps. The practice and minigame HUDs use the bytes not listed here.
 // The bytes below 0x7C hold the minigames' shared files, effects and textures (PMCommonAssets in minigame_models.c).

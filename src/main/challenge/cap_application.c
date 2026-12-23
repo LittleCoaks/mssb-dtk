@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "main/challenge/cap_application.h"
-#include "game/UnknownHomes_Game.h"
+#include "main/team_management/roster_data.h"
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
 #include "main/team_management/orderchange.h"

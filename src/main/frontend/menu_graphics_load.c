@@ -7,7 +7,7 @@
 // glue, not Challenge logic), and the next unit is the Dolphin SDK, so the pair
 // gets its own unit until its real neighbours are known.
 
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/team_state.h"
 #include "main/text/text.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/ui_records.h"

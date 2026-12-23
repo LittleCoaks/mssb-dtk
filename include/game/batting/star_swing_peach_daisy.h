@@ -2,7 +2,7 @@
 #define __GAME_BATTING_STAR_SWING_PEACH_DAISY_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 
 // Daisy's star swing / star pitch effect: particles that spread out from the ball, close in on the
 // target and scatter from it. Every pair is a {min, max} range picked from per particle; except for

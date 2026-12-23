@@ -2,7 +2,7 @@
 #define __GAME_ANIMATION_SCENE_EFFECTS_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 #include "Dolphin/mtx.h"
 
 struct _SceneParticle;

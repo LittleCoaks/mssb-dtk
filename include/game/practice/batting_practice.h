@@ -2,6 +2,12 @@
 #define __GAME_PRACTICE_BATTING_PRACTICE_H_
 
 #include "mssbTypes.h"
+#include "game/practice/practice_types.h"
+#include "main/team_management/character_tables.h"
+
+extern PracticeStruct g_Practice;
+
+#define ACTIVE_TUTORIAL() (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0)
 
 void battingPracticeControl(void);
 void battingPracticeResetTutorialState(void);

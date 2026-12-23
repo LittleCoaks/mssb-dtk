@@ -1,8 +1,8 @@
 #ifndef __MENUS_CHARACTER_SELECT_CSS_GLOBALS_H_
 #define __MENUS_CHARACTER_SELECT_CSS_GLOBALS_H_
 
-#include "static/UnknownHomes_Static.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/character_stats.h"
+#include "main/team_management/roster_data.h"
 #include "menus/character_select/css_work.h"
 
 /* The team-select globals, defined here without extern. Every file that

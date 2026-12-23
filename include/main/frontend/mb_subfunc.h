@@ -4,6 +4,26 @@
 #include "mssbTypes.h"
 #include "main/frontend/css_variants.h"
 
+/* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
+ * Two per-port cursor bytes, then the drafted rosters. */
+typedef struct {
+    /* 0x00 */ E(s8, CHAR_ID) rosterCharID[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x12 */ union {
+        u8 positionSwapMapping[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+        E(s8, FIELDING_POSITION) signedPositionSwapMapping[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    };
+    /* 0x24 */ u8 chemWCaptain[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x36 */ u8 unused[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x48 */ u8 rosterSpotFilledInd[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+} structCharSelect; // size: 0x5A
+
+typedef struct {
+    /* 0x00 */ u8 cursor[2];
+    /* 0x02 */ structCharSelect roster;   // rosterCharID[p][0] (0x803C6726 / 0x803C672F) is player p's captain
+} CursorPositions_s; // size: 0x5C
+
+extern CursorPositions_s cursorPositions;
+
 /* Captain icons occupy indices 0 to 11. Regular moves start at 1. */
 static inline int regularStarIconIndex(u8 move) {
     return (move + 11) & 0xFF;

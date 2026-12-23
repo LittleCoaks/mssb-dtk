@@ -2,7 +2,8 @@
 #include "debug/bat_sim.h"
 #include "main/graphics/screen_size.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/memory_stack.h"
@@ -14,7 +15,6 @@
 #include "Dolphin/GX/GXTev.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/mtx.h"
-#include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
 #include "main/system/system_state.h"
 #include "C3/control/frustum.h"

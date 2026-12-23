@@ -3,7 +3,9 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_pitcher_fire_effect
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
+#include "game/replay/replay_inputs.h"
+#include "main/model/model.h"
 #include "Dolphin/mtx.h"
 #include "HugeAnimStruct.h"
 #include "main/graphics/texture_header.h"

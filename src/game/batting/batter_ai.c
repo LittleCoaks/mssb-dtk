@@ -1,10 +1,21 @@
 #define SQRT2_LINKAGE static
 
 #include "game/batting/batter_ai.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner_types.h"
+#include "game/batting/at_bat_results.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/fielding/fielder_types.h"
+#include "game/match_setup/ai_types.h"
+#include "game/match_setup/character_constants.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/match_setup/inning_phase.h"
 #include "game/math/game_math.h"
-#include "static/UnknownHomes_Static.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
 #include "game/frame_counts.h"

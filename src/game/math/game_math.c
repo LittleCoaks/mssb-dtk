@@ -2,10 +2,12 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_gameMath
 #include "game/math/game_math.h"
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/math/vectors.h"
+#include "game/practice/batting_practice.h"
+#include "main/team_management/character_tables.h"
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/rand.h"
-#include "static/UnknownHomes_Static.h"
 #include "game/replay/replay_inputs.h"
 
 

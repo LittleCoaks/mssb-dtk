@@ -2,7 +2,7 @@
 #define __GAME_ANIMATION_ANIMATION_INIT_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 #include "game/animation/anim_object.h"
 
 /* One row of the setup tables (animSetupEntries, animSetupFielderEntries, animSetupScriptEntries). */

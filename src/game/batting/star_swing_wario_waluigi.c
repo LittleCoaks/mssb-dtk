@@ -2,8 +2,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingWarioWaluigi
 #include "game/batting/star_swing_wario_waluigi.h"
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "main/system/scene_task_list.h"
 #include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"

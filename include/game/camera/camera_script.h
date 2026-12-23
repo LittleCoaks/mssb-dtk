@@ -3,7 +3,9 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
-#include "game/UnknownHomes_Game.h"
+#include "Dolphin/mtx.h"
+#include "game/camera/camera_types.h"
+#include "game/math/vectors.h"
 #include "game/animation/animation_init.h"
 
 // Commands of the camera scene scripts (camScene_*), run by camScript_runCommands. A script is a list of s32: a

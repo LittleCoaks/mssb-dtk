@@ -1,6 +1,6 @@
 #include "main/team_management/check_stars_move.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vec_math.h"
+#include "main/team_management/team_state.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "main/text/text.h"

@@ -4,6 +4,35 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
+extern struct SoundCrowdEffects {
+    /* 0x00 */ u32 seqDataBase;
+    /* 0x04 */ u32 musicSeq;
+    /* 0x08 */ u32 crowdSeq;
+    /* 0x08 */ u32 _0C;
+    /* 0x10 */ u32 crowdBuildUpVoice;
+    /* 0x14 */ u32 crowdCheerVoice;
+    /* 0x18 */ u32 ballInAirVoice;
+    /* 0x1C */ u32 batterChargeVoice; // voice of the batter's charge-up shout
+    /* 0x20 */ s16 currentTrack;
+    /* 0x22 */ s16 prevTrack;
+    /* 0x24 */ s16 musicFadeFrames;
+    /* 0x26 */ E(u8, CROWD_REACTION_STAGE) crowdReactionStage;
+    /* 0x27 */ u8 musicStopDelay;
+    /* 0x28 */ u8 musicStoppingInd;
+    /* 0x29 */ u8 _29;
+    /* 0x2a */ u8 musicFadeState;
+    /* 0x2b */ u8 hitSoundPending; // play the sound of the hit two frames after contact
+    /* 0x2c */ u8 characterBankLoadStep;
+    /* 0x2d */ u8 characterBankCharID;
+    /* 0x2e */ u8 keepVsScreenTrack;
+    /* 0x2f */ E(u8, BOOL) fadeInStarted;
+    /* 0x30 */ u8 coinSoundCooldown;
+    /* 0x31 */ u8 _31;
+    /* 0x32 */ u8 scoutMissionMusicState;
+    /* 0x33 */ u8 stadiumMusicResumeFrames;
+    /* 0x34 */ u8 pitchSoundPlayed;
+} sound_crowd_EffectsStruct; // size: 0x38
+
 // Minigame sound ids, then a 0 that ends the list.
 #define MINIGAME_SOUND_ID_COUNT 57
 

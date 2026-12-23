@@ -13,7 +13,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/camera/camera_script.h"
 #include "game/stadium/stadium_framework.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/scene_fx.h"
 #include "main/file/character_files.h"

@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/graphics/camera_projection.h"
 
 /* The part of a TextureRecord after its 4-byte index header; texture palettes
  * hand out pointers to this (TextureRecord.pixels onwards). */

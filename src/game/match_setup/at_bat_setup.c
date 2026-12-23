@@ -1,7 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/at_bat_setup.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/replay/replay_inputs.h"
 #include "game/batting/batter_ai.h"
 #include "game/pitching/pitcher_ai.h"
 #include "game/math/game_math.h"

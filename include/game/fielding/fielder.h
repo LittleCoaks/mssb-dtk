@@ -2,7 +2,8 @@
 #define __GAME_FIELDING_FIELDER_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/fielding/fielder_types.h"
+#include "game/math/vectors.h"
 
 typedef struct _AutoMovementFunction {
     /*0x0*/ s32 code;

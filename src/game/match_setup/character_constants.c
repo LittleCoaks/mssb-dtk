@@ -7,7 +7,8 @@
 // animation_dispatch, defence/offence_animation, versus_screens and the
 // minigame units) all reach them by symbol, so this is a data-only TU.
 #include "game/match_setup/character_constants.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/baserunning/runner_tables.h"
 #include "main/ui/ui_records.h"
 #include "main/system/video_rate.h"
 

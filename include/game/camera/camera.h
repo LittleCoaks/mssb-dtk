@@ -2,7 +2,8 @@
 #define __GAME_CAMERA_CAMERA_H_
 
 #include "mssbTypes.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/camera/camera_types.h"
+#include "main/graphics/camera_projection.h"
 
 void camera_shakeCallback(camera_803c639c_s*);
 void camera_stopShake(void);
@@ -81,17 +82,11 @@ void camera_resetForAtBat(void);
 void camera_init(void);
 void cameraControl(void);
 
-#endif // !__GAME_CAMERA_CAMERA_H_
-
-// Camera state defined in camera.c. Its types live in game/UnknownHomes_Game.h,
-// which includes this header at its end; this block is outside the include
-// guard so it is declared whichever of the two headers comes first.
-#if defined(__UNKNOWN_HOMES_GAME_H_) && !defined(__GAME_CAMERA_CAMERA_GLOBALS_)
-#define __GAME_CAMERA_CAMERA_GLOBALS_
+// Camera state defined in camera.c.
 extern inMemCamera *g_pCamera;
 extern inMemCamera g_Camera;
 extern CamScriptContext g_CamScriptContext;
 
 extern u8 framesToSwitchCam[2];
 
-#endif
+#endif // !__GAME_CAMERA_CAMERA_H_

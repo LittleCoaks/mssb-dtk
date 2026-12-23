@@ -8,7 +8,7 @@
 #include "game/animation/character_anims.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/model/model.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
 #include "main/model/hand_items.h"
 #include "main/model/actor_object.h"
 #include "main/system/system_state.h"

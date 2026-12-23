@@ -5,8 +5,10 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_offenceAnimation
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/baserunning/runner_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/replay/replay_inputs.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/ball/ball_visuals.h"

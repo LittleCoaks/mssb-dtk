@@ -5,7 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "game/ball/collision_primitives.h"
 #include "game/stadium/stadium_framework.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/graphics/camera_projection.h"
 
 void castleLightning_stop(void);
 void castleLightning_start(int textures);

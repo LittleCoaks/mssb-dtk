@@ -1,7 +1,7 @@
 #include "main/team_management/default_records.h"
 #include "main/sound/jukebox.h"
 #include "main/sound/menu_music.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/frontend/game_settings_types.h"
 #include "static/menu_control.h"
 #include "game/character_stats.h"
 #include "game/challenge/star_mission_data.h"

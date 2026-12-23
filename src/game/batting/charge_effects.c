@@ -9,7 +9,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_chargeEffects
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 #include "game/animation/scene_fx.h"
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/mtx.h"

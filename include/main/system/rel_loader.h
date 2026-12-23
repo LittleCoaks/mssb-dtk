@@ -4,6 +4,13 @@
 #include "mssbTypes.h"
 #include "Dolphin/OS/OSModule.h"
 
+// Which REL is loaded. Set in rel_loader.c: none while the boot REL loads, menu, then game.
+typedef enum _ACTIVE_REL {
+    ACTIVE_REL_NONE, // set at REL_LOADER_START, before a REL is loaded
+    ACTIVE_REL_MENU,
+    ACTIVE_REL_GAME, // InGame/Minigame/Practice/etc
+} ACTIVE_REL;
+
 // Path records handed to ConvertPathToEntryNum, which reads the leading path.
 typedef struct {
     /* 0x0 */ char* path;
