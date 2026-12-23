@@ -32,7 +32,7 @@
 #include "main/frontend/menu_header.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/frontend/menu_numbers.h"
 #include "main/frontend/stat_rating.h"
 
@@ -872,7 +872,7 @@ void toyFieldHud_coinsX2Update(void) {
                 if (audioFileDescriptors.enableMusic == TRUE)
 #endif
                 {
-                    toyFieldPlayHazardSound(0x1B, 0x36);
+                    toyFieldPlayHazardSound(TOY_FIELD_SOUND_COINS_X2, TOY_FIELD_SOUND_COINS_X2 * 2);
                 }
                 scene->state = TOY_FIELD_COINS_X2_STATE_PLAYING;
             }
@@ -910,7 +910,7 @@ void toyFieldHud_runsScoredBannerInit(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldRunsScoredBannerRecords);
     UI_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
-    toyFieldPlayHazardSound(0x1C, 0x38);
+    toyFieldPlayHazardSound(TOY_FIELD_SOUND_RUNS_SCORED, TOY_FIELD_SOUND_RUNS_SCORED * 2);
     scene->framesShown = 0;
     g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_START;
     currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
@@ -946,7 +946,7 @@ void toyFieldHud_stealFromAll(void) {
         switch (scene->state) {
             case TOY_FIELD_STEAL_FROM_ALL_STATE_SETUP:
                 addGraphicsElementToScene((DrawingSceneStruct*)scene, stealFromAllRecords);
-                toyFieldPlayHazardSound(0x11, 0x22);
+                toyFieldPlayHazardSound(TOY_FIELD_SOUND_STEAL_ALL_START, TOY_FIELD_SOUND_STEAL_ALL_START * 2);
                 scene->state = TOY_FIELD_STEAL_FROM_ALL_STATE_PLAYER_ARROWS;
                 scene->arrowFrames = 0;
                 break;
@@ -961,7 +961,7 @@ void toyFieldHud_stealFromAll(void) {
                 }
                 scene->arrowFrames++;
                 if (scene->arrowFrames == 0x3C) {
-                    toyFieldPlayHazardSound(0x12, 0x24);
+                    toyFieldPlayHazardSound(TOY_FIELD_SOUND_STEAL_ALL_ARROWS, TOY_FIELD_SOUND_STEAL_ALL_ARROWS * 2);
                 }
                 break;
             case TOY_FIELD_STEAL_FROM_ALL_STATE_VICTIM_WAIT:
@@ -1038,15 +1038,15 @@ void toyFieldHud_stealFromOne(void) {
                 UI_RECORD(scene, 1)->elementIndex = (scene->fromLeader != 0) + 0xF;
                 scene->soundFrame = stealFromOneSoundFrames[(s8)g_Minigame.toyField_eventVictim];
                 scene->endFrame = stealFromOneEndFrames[(s8)g_Minigame.toyField_eventVictim];
-                toyFieldPlayHazardSound(0x10, 0x20);
+                toyFieldPlayHazardSound(TOY_FIELD_SOUND_STEAL_ONE_START, TOY_FIELD_SOUND_STEAL_ONE_START * 2);
                 scene->state = TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING;
                 break;
             case TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING:
                 if (scene->soundFrame == UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame)) {
                     if (scene->fromLeader != 0) {
-                        toyFieldPlayHazardSound(7, 0xE);
+                        toyFieldPlayHazardSound(TOY_FIELD_SOUND_STEAL_LEADER_HIT, TOY_FIELD_SOUND_STEAL_LEADER_HIT * 2);
                     } else {
-                        toyFieldPlayHazardSound(6, 0xC);
+                        toyFieldPlayHazardSound(TOY_FIELD_SOUND_STEAL_ONE_HIT, TOY_FIELD_SOUND_STEAL_ONE_HIT * 2);
                     }
                 }
                 if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame) >= scene->endFrame) {
@@ -1103,7 +1103,7 @@ void toyFieldHud_slotMachine(void) {
                 } while (i < 3);
                 UI_RECORD(scene, 13)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD(scene, 14)->playMode = UI_PLAY_FORWARD;
-                *sound = toyFieldPlayHazardSound(2, 4);
+                *sound = toyFieldPlayHazardSound(TOY_FIELD_SOUND_SLOT_REELS_SPIN, TOY_FIELD_SOUND_SLOT_REELS_SPIN * 2);
                 scene->state = TOY_FIELD_SLOT_MACHINE_STATE_REELS_SPIN;
             }
             break;
@@ -1134,7 +1134,7 @@ void toyFieldHud_slotMachine(void) {
                             if (g_Minigame.toyField_reelTarget[i] == toyField_reelSymbols[i][g_Minigame.toyField_reelPos[i]]) {
                                 UI_RECORD_AT(scene, REC_SLOT_REEL, i)->playMode = UI_PLAY_STOP;
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPED;
-                                toyFieldPlayHazardSound(3, 6);
+                                toyFieldPlayHazardSound(TOY_FIELD_SOUND_SLOT_REEL_STOP, TOY_FIELD_SOUND_SLOT_REEL_STOP * 2);
                                 if (i == 2) {
                                     sndFXKeyOff(*sound);
                                     sndFXCtrl(*sound, 7, 0);
@@ -1428,7 +1428,7 @@ void minigameHud_atBatScores(void) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
-        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_SCORE_UPDATE, MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1596,7 +1596,7 @@ void toyField_updateScoreHud(void) {
         }
     } while (++i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.toyField_coinsRemaining == 0) {
-        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_SCORE_UPDATE, MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1936,10 +1936,10 @@ void minigame_pointsTally(void) {
             if (scene->isGrandPrix != 0) {
                 if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
                     UI_RECORD(scene, 0)->elementIndex = LANG_US_JP(0x170, 0x172);
-                    callSfx(minigameSoundIDs[0x36]);
+                    callSfx(minigameSoundIDs[0x36]); // SFX_MINI_GRAND_PRIX_TALLY_FINAL
                 } else {
                     UI_RECORD(scene, 0)->elementIndex = LANG_US_JP(0x16F, 0x171);
-                    callSfx(minigameSoundIDs[0x25]);
+                    callSfx(minigameSoundIDs[0x25]); // SFX_MINI_GRAND_PRIX_TALLY
                 }
             } else {
                 if (g_Minigame.toyField_turnNumber == 0) {
@@ -1947,7 +1947,7 @@ void minigame_pointsTally(void) {
                 } else {
                     UI_RECORD(scene, 0)->elementIndex = LANG_US_JP(0x16F, 0x171);
                 }
-                toyFieldPlayHazardSound(0xE, 0x1C);
+                toyFieldPlayHazardSound(TOY_FIELD_SOUND_TALLY, TOY_FIELD_SOUND_TALLY * 2);
             }
             if (scene->isGrandPrix != 0) {
                 scene->tallyPhase = 0;
@@ -2165,6 +2165,6 @@ void minigame_pointsTally(void) {
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }
     if (tick != FALSE) {
-        sndFXStartEx(SOUND_ID(0x1C1), MENU_FX_VOLUME(0xA), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_TALLY_TICK, MENU_FX_VOLUME(0xA), SOUND_PAN_CENTER, 0);
     }
 }

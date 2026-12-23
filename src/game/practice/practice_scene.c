@@ -916,7 +916,7 @@ void practiceCompleteBanner_init(void) {
     if (audioFileDescriptors.enableMusic == TRUE)
 #endif
     {
-        playSoundEffect(SOUND_ID(0x1AD));
+        playSoundEffect(SFX_PRACTICE_COMPLETE);
     }
     currentDrawingItem->func = practiceCompleteBanner_update;
 }

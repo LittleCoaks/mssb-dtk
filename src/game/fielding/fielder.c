@@ -2088,7 +2088,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xe]
                                   : stadiumHazardSoundMix[0x86];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[4] + 7, volume, SOUND_PAN_CENTER, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[STADIUM_ID_PEACH_GARDEN] + PEACH_SOUND_FIELDER_SPLASH, volume, SOUND_PAN_CENTER, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xf]
                                   : stadiumHazardSoundMix[0x87];
@@ -2097,7 +2097,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x18]
                                   : stadiumHazardSoundMix[0xae];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[5] + 0xc, volume, SOUND_PAN_CENTER, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[STADIUM_ID_DK_JUNGLE] + DK_SOUND_FIELDER_SPLASH, volume, SOUND_PAN_CENTER, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x19]
                                   : stadiumHazardSoundMix[0xaf];
@@ -4237,7 +4237,7 @@ void bobbleDirection(int fielderIndex) {
 
         if (bestChemIdx >= 0) {
             assistMode = (fielder->action != FIELDER_ACTION_NONE) ? 2 : 1;
-            playSoundEffect(SOUND_ID(0x1ab));
+            playSoundEffect(SFX_CHEMISTRY_LINK);
         }
     }
 
@@ -4354,12 +4354,12 @@ void bobbleDirection(int fielderIndex) {
     }
 
     if (assistMode != 0) {
-        playCharacterSound(fielder->CharID, 0);
+        playCharacterSound(fielder->CharID, VOICE_HAPPY);
     } else if (fielder->bobble != BOBBLE_STAR_SWING) {
-        playCharacterSound(fielder->CharID, 0xa);
+        playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
     }
 
-    playSoundEffect(SOUND_ID(0x16f));
+    playSoundEffect(SFX_BOBBLE);
     g_Ball.currentStarSwing = 0;
 }
 
@@ -12532,7 +12532,7 @@ void wallSplat_setPosAndVelo(int fielderIndex) {
                     rumblePlayer(g_GameLogic.teamFielding, 2);
                 }
             }
-            playCharacterSound(fielder->CharID, 0xb);
+            playCharacterSound(fielder->CharID, VOICE_FIRE_BALL);
         }
     } else if (fielder->wallSplatStatus == WALL_SPLAT_STATUS_AT_WALL) {
         fielder->wallSplatStageCountDown--;
@@ -15161,12 +15161,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         starSparks_startMagikoopaBall();
     }
 
-    playSoundEffectAtPosition(SOUND_ID(0x16c), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+    playSoundEffectAtPosition(SFX_BALL_CAUGHT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                        g_Ball.ballPosition.z);
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         int stadiumID = g_d_GameSettings.StadiumID;
-        SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x16,
+        SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + TOY_FIELD_SOUND_FIELDER_CATCH,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                                ? toyFieldHazardSoundMix[0x2c]
                                                : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x2c],
@@ -15289,7 +15289,7 @@ void fielderMovement_VelocityDuringCatchAnimations(int fielderIndex) {
 
             fielder->wallJumpFramesTillTopOfWallContact--;
             if (fielder->wallJumpFramesTillTopOfWallContact == 0) {
-                playCharacterSound(fielder->CharID, 0);
+                playCharacterSound(fielder->CharID, VOICE_HAPPY);
             }
         } else {
             f32 divisor = (f32)catchCountDown;
@@ -15624,7 +15624,7 @@ int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
         }
     }
 
-    playCharacterSound(fielder->CharID, 0xa);
+    playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
 
     if (g_Ball.fielderWBallIndex == fielderIndex) {
         knockBallLoose(fielderIndex, 1);

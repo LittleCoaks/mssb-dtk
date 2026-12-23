@@ -777,7 +777,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->thwomp.framesOnGround = 0;
             startScreenShake = TRUE;
             setCameraShakeCallback(thwomp_screenShake);
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &soundPos,
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + CASTLE_SOUND_THWOMP_SLAM, &soundPos,
                                            NULL, 9);
         }
         if (4.0f * thwomp->thwomp.fallSpeed + thwomp->pos.y >= -5.0) {
@@ -879,7 +879,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 // .text:0x000C749C size:0x11C mapped:0x80706530
 void thwomp_ballHit(void) {
     castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_THWOMP);
-    playStadiumHazardSound(4);
+    playStadiumHazardSound(CASTLE_SOUND_THWOMP_HIT);
 }
 
 // .text:0x000C7444 size:0x58 mapped:0x807064D8
@@ -1012,7 +1012,7 @@ void castleFireball_update(CastleObj* fire) {
                 handle->texture = castleTextures[0];
             }
             fire->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
-            playStadiumHazardSound(3);
+            playStadiumHazardSound(CASTLE_SOUND_FIREBALL_LAUNCH);
         } else {
             fire->fire.launchTimer--;
         }
@@ -1097,7 +1097,7 @@ E(u8, BOOL) castleFireball_checkBallHit(StadiumObject* obj) {
     target.y *= -1.0f;
     PSVECSubtract((Vec*)&g_Ball.ballPosition, &target, &diff);
     if (PSVECMag(&diff) <= CASTLE_FIREBALL_HIT_RADIUS) {
-        playStadiumHazardSound(2);
+        playStadiumHazardSound(CASTLE_SOUND_FIREBALL_BALL_HIT);
         return TRUE;
     }
     return FALSE;
@@ -2155,7 +2155,7 @@ void castleLightning_strike(void) {
         castleLightning = (CastleLightning*)insertSceneTask(castleLightning_queueDraw, 5);
     }
     if (currentDrawingItem->state != LIGHTNING_STRIKE_FRAME_2) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 8);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + CASTLE_SOUND_LIGHTNING_STRIKE, 8);
     }
     castleLightning->alpha = 0xFF;
     castleLightning->firstBolt = CASTLE_LIGHTNING_BOLT_COUNT;

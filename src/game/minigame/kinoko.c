@@ -126,7 +126,7 @@ static GXTexObj* curTexObj;
 static u8* curTex;
 
 // .text:0x0016C410 size:0x138
-void gardenSFXRelated(u8 alt) {
+void playPeachGardenDustSound(u8 alt) {
     u32 stadiumID;
     int mode;
     u8 vol;
@@ -135,13 +135,13 @@ void gardenSFXRelated(u8 alt) {
 
     if (alt) {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            mode = 5;
+            mode = PEACH_SOUND_FIELDER_DUST;
         } else {
             mode = 14;
         }
     } else {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            mode = 4;
+            mode = PEACH_SOUND_BALL_DUST;
         } else {
             mode = 13;
         }

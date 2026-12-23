@@ -1605,7 +1605,7 @@ void processScoreChanges(int ignoreOuts) {
     }
     if (g_Stats.replayInd == 0 && g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK &&
         g_Pitcher.strikeOutOrWalk != AT_BAT_END_HIT_BY_PITCH) {
-        playSoundEffect(SOUND_ID(0x198));
+        playSoundEffect(SFX_RUN_SCORED);
     }
     endOfGameCheck(1);
 }

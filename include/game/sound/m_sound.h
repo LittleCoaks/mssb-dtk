@@ -2,6 +2,7 @@
 #define __GAME_SOUND_M_SOUND_H_
 
 #include "mssbTypes.h"
+#include "main/sound/sound_ids.h"
 #include "Dolphin/vec.h"
 
 extern struct SoundCrowdEffects {
@@ -99,11 +100,6 @@ u32 playCharacterSoundScaled(int charID, int soundCode);
 u32 playCharacterSound(int charID, int soundCode);
 u32 playSoundEffect(int soundNumber);
 
-// Played when any fielding ability activates (laser, quick throw, sliding,
-// tongue, suction, magical and super catches).
-#define SFX_FIELDING_ABILITY SOUND_ID(0x1A8)
-// Played when a star is earned or awarded (pitcher.c and stadium_star.c).
-#define SFX_STAR_EARNED SOUND_ID(0x19D)
 void sound_resetVolume(void);
 void fadeOutMusicOverFrames(long frames);
 void sound_fadeOutMusic(void);

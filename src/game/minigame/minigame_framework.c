@@ -67,7 +67,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/data_only/gameplay_tables.h"
 #include "game/hud/hud_scoreboard.h"
 #include "main/frontend/stat_rating.h"
@@ -969,7 +969,7 @@ void minigameSimulation(void) {
             starDashSwitcher();
         }
         if (g_Minigame.minigameFramesRemaining == FRAMES_PER_SECOND * 10) {
-            callSfx(SOUND_ID(0x2FD));
+            callSfx(SFX_MINI_TEN_SECONDS_LEFT);
         }
         break;
     }
@@ -1193,7 +1193,7 @@ void toyFieldStadiumLoad(void) {
         g_GameLogic.gameStatusStep++;
         // fallthrough
     case TOY_FIELD_LOAD_STEP_SOUND_BANK:
-        if (soundBank_loadMenuGroupStep()) {
+        if (soundBank_loadCharacterSelectGroupStep()) {
             g_GameLogic.gameStatusStep++;
         }
         break;
@@ -1653,7 +1653,7 @@ void minigameCharSelectUpdate(void) {
 #endif
                     g_Minigame.playerSlots.superstarBoostInd[i] ^= 1;
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
-                        sndFXStartEx(SOUND_ID(0x1BF), MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
                         sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
@@ -1832,7 +1832,7 @@ void minigameCharSelectUpdate(void) {
                 if (superstarUnlocked[g_Minigame.selectSlots[i].charID] != 0 && (pad->newButtonInput & INPUT_BUTTON_Y)) {
                     g_Minigame.playerSlots.superstarBoostInd[i] ^= 1;
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
-                        sndFXStartEx(SOUND_ID(0x1BF), MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
                         sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
@@ -2367,7 +2367,7 @@ void minigameReadySwitcher(void) {
                 freeUIContainer(0x11);
             }
             freeUIContainer(9);
-            soundBank_unloadMenuGroup();
+            soundBank_unloadCharacterSelectGroup();
         }
         g_Minigame.menuMusicStartedInd = FALSE;
         g_Minigame.hudEventType = MINIGAME_HUD_EVENT_NONE;
@@ -2422,7 +2422,7 @@ void minigameReadySwitcher(void) {
     case MINIGAME_READY_STEP_LOAD_SOUND:
         if (g_Minigame.retryInd != 0 && g_Minigame.grandPrixInd == 0) {
             g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_HELP_RESULT;
-        } else if (soundBank_loadMinigameStep()) {
+        } else if (soundBank_loadMatchGroupsStep()) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_GameLogic.gameStatusStep++;
         }
@@ -2627,7 +2627,7 @@ void minigameBackToCharSelect(void) {
     freeStadiumFile();
     freeMinigameAnimBanks();
     soundBank_unloadStadium();
-    soundBank_unloadMinigame();
+    soundBank_unloadMatchGroups();
     freeUIContainer(0x11);
     g_Minigame.nextGameStatus = GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT;
     SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
@@ -2884,7 +2884,7 @@ void minigameEndSwitcher(void) {
             messageBox_open(US_JP(9, 8), 0, level - 1, TEXT_BANK_MENUS, level + TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE);
             insertSceneTask(messageBox_init, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
-            callSfx(SOUND_ID(0x301));
+            callSfx(SFX_MINI_DIFFICULTY_UNLOCKED);
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 messageBox_close();
@@ -4222,5 +4222,5 @@ void minigameAwardCoins(void) {
 #endif
 
 void minigame_playItemSpawnSfx(void) {
-    callSfx(SOUND_ID(0x30B));
+    callSfx(SFX_MINI_ITEM_SPAWN);
 }

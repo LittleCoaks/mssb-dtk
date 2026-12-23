@@ -8,7 +8,7 @@
 // 2026-11-21): menu sound helpers (draw-item registration, audio group pushes, per-id
 // sound-effect start) and playPlayerSelectedSound.
 
-void pushMenuSoundGroupWhenLoaded(AudioGroupRequest* request);
+void pushCharacterSelectSoundGroupWhenLoaded(AudioGroupRequest* request);
 
 // Per-character menu voice volumes (0x7F = full).
 u8 menuVoiceVolumes[0x24] = {
@@ -17,8 +17,8 @@ u8 menuVoiceVolumes[0x24] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00,
 };
 
-// Per-sound-effect volumes for playMenuSound.
-u8 menuSoundVolumes[0x48] = {
+// Per-sound-effect volumes for playChallengeSound.
+u8 challengeSoundVolumes[0x48] = {
     0x4B, 0x7F, 0x46, 0x7F, 0x6B, 0x7F, 0x64, 0x6B, 0x75, 0x75, 0x7F, 0x5C,
     0x7F, 0x7F, 0x7F, 0x6B, 0x7F, 0x64, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x73, 0x7F, 0x7F, 0x7F, 0x7F,
@@ -27,7 +27,7 @@ u8 menuSoundVolumes[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
 
-AudioGroupRequest menuSoundGroupRequest = { 0x25, pushMenuSoundGroupWhenLoaded, NULL };
+AudioGroupRequest menuSoundGroupRequest = { 0x25, pushCharacterSelectSoundGroupWhenLoaded, NULL };
 
 
 void requestMenuSoundGroupLoad(void* item) {
@@ -40,26 +40,26 @@ BOOL isSoundPlaying(SND_VOICEID voice) {
 }
 
 int pushDictionaryAudioGroup(void) {
-    pushSoundGroup(SOUND_GROUP_ID(0), audioFileDescriptors.files[4]);
+    pushSoundGroup(SOUND_GROUP_DICTIONARY, audioFileDescriptors.files[SOUND_FILE_DICTIONARY]);
     return 0;
 }
 
 int pushChallengeSoundGroup(void) {
-    pushSoundGroup(SOUND_GROUP_ID(0x31), audioFileDescriptors.files[0x26]);
+    pushSoundGroup(SOUND_GROUP_CHALLENGE, audioFileDescriptors.files[SOUND_FILE_CHALLENGE]);
     return 0;
 }
 
-void pushMenuSoundGroupWhenLoaded(AudioGroupRequest* request) {
-    pushSoundGroup(SOUND_GROUP_ID(0x20), audioFileDescriptors.files[0x25]);
+void pushCharacterSelectSoundGroupWhenLoaded(AudioGroupRequest* request) {
+    pushSoundGroup(SOUND_GROUP_CHARACTER_SELECT, audioFileDescriptors.files[SOUND_FILE_CHARACTER_SELECT]);
 }
 
-int pushMenuSoundGroup(void) {
-    pushSoundGroup(SOUND_GROUP_ID(0x20), audioFileDescriptors.files[0x25]);
+int pushCharacterSelectSoundGroup(void) {
+    pushSoundGroup(SOUND_GROUP_CHARACTER_SELECT, audioFileDescriptors.files[SOUND_FILE_CHARACTER_SELECT]);
     return 0;
 }
 
-SND_VOICEID playMenuSound(int index) {
-    return sndFXStartEx(menuSoundIDs[index], menuSoundVolumes[index], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+SND_VOICEID playChallengeSound(int index) {
+    return sndFXStartEx(challengeSoundIDs[index], challengeSoundVolumes[index], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
 }
 
 static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
@@ -75,7 +75,7 @@ SND_VOICEID playPlayerSelectedSound(int charID) {
     return startMenuVoice(menuVoiceVolumes, characterSelectedSounds[findCharacterID(charID)]);
 }
 
-// Asks menuMusicTask to stop the second menu voice.
+// Asks dictionaryMusicTask to stop the dictionary music.
 void stopMenuVoice2(void) {
     menuMusic.stopping2 = TRUE;
 }

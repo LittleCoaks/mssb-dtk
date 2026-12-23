@@ -2916,7 +2916,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] < 0.0f ||
                     runner->groundVelocity[2] < 0.0f || runner->groundVelocity[3] < 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(SOUND_ID(0x174));
+                    playSoundEffect(SFX_RUNNER_TURNAROUND);
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -2950,7 +2950,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] > 0.0f ||
                     runner->groundVelocity[2] > 0.0f || runner->groundVelocity[3] > 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(SOUND_ID(0x174));
+                    playSoundEffect(SFX_RUNNER_TURNAROUND);
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -3958,8 +3958,8 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                 }
             }
             starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], FIELDING_ABILITY_BODY_CHECK);
-            playCharacterSound(runner->charID, 10);
-            playSoundEffect(SOUND_ID(0x19C));
+            playCharacterSound(runner->charID, VOICE_DEAD_BALL);
+            playSoundEffect(SFX_BODY_CHECK);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,
                                                                     0.0f,
                                                                     base_MoundCoordinates[runner->baseRunningTowards].z);

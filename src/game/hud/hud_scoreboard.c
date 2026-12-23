@@ -69,21 +69,6 @@ typedef enum _EVENT_BANNER_PHASE {
 
 // Largest score the HUD shows (two digits).
 #define HUD_SCORE_MAX 99
-// Sound effects played with the event banners.
-#define SFX_HUD_OUT SOUND_ID(0x15C)
-#define SFX_HUD_SAFE SOUND_ID(0x15D)
-#define SFX_HUD_SIDE_OVER SOUND_ID(0x165)
-#define SFX_HUD_STRIKE SOUND_ID(0x15A)
-#define SFX_HUD_BALL SOUND_ID(0x15B)
-#define SFX_HUD_WALK SOUND_ID(0x162)
-#define SFX_HUD_HIT_BY_PITCH SOUND_ID(0x163)
-#define SFX_HUD_GAME_START SOUND_ID(0x15E)
-#define SFX_HUD_PAUSED SOUND_ID(0x15F)
-#define SFX_HUD_STAR_CHANCE SOUND_ID(0x1A9)
-#define SFX_HUD_GAME_END SOUND_ID(0x160)
-#define SFX_HUD_FOUL SOUND_ID(0x164)
-#define SFX_HUD_FAIR SOUND_ID(0x166)
-#define SFX_HUD_INFIELD_FLY SOUND_ID(0x167)
 
 // The rows of toyFieldBasesMiniMapRecords, indexed by base: 0 is home plate, 1 to 3 are the bases
 enum {
@@ -1831,7 +1816,7 @@ void inGameEventBanner_init(void) {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;
-            voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x19,
+            voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + TOY_FIELD_SOUND_NEXT_TURN,
                                  g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                      ? toyFieldHazardSoundMix[0x32]
                                      : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x32],
@@ -3298,7 +3283,7 @@ void ballLandingMarker_update(void) {
             }
             if (scene->markerShown[2] != 0) {
                 if (scene->frameCount == 30) {
-                    playSoundEffect(SOUND_ID(0x1AC));
+                    playSoundEffect(SFX_BIG_PLAY_MARKER);
                     UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->playMode = UI_PLAY_FORWARD;
                 }
                 if (hudRecordFinished(UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY))) {

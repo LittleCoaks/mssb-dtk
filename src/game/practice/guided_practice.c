@@ -26,7 +26,7 @@
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/practice/practice_scene.h"
 #include "game/match_setup/roster_init.h"
 #include "stl/stdlib.h"

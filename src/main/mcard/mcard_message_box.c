@@ -1,5 +1,5 @@
 #include "main/mcard/mcard_message_box.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/character_select.h"
 #include "menus/system/menu_boot.h"

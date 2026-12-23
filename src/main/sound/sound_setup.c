@@ -234,14 +234,11 @@ BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
-/* The common sound group, pushed first. */
-#define COMMON_SOUND_GROUP_ID SOUND_GROUP_ID(0x1E)
-
 BOOL pushCommonSoundGroup(void) {
-    AudioGroupHeader* header = audioFileDescriptors.files[0];
+    AudioGroupHeader* header = audioFileDescriptors.files[SOUND_FILE_MENU];
 
-    if (sndPushGroup(header->projectData, COMMON_SOUND_GROUP_ID, header->samples, header->sampleDir, header->pool)) {
-        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = COMMON_SOUND_GROUP_ID;
+    if (sndPushGroup(header->projectData, SOUND_GROUP_MENU, header->samples, header->sampleDir, header->pool)) {
+        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = SOUND_GROUP_MENU;
     }
     return FALSE;
 }

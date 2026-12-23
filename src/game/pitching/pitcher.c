@@ -79,7 +79,6 @@ PitcherWindupFrames pitcherWindupFrames[VIDEO_RATES] = {
 static u32 lbl_3_bss_172C[7];
 
 
-#define SFX_HIT_BY_PITCH SOUND_ID(0x170)
 
 static u32 pad_05_00001728_bss;
 
@@ -600,18 +599,18 @@ void pitchingWindUpFunction(void) {
                 if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[VIDEO_RATE][CHARGE_PITCH_FRAMES_PERFECT_WINDOW]) {
                     g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_PERFECT;
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-                        playSoundEffect(SOUND_ID(0x1B5));
+                        playSoundEffect(SFX_CHARGE_RELEASE_PERFECT);
                     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                                (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                                 (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
-                        playSoundEffect(SOUND_ID(0x1B5));
+                        playSoundEffect(SFX_CHARGE_RELEASE_PERFECT);
                     }
                 } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-                    playSoundEffect(SOUND_ID(0x1B4));
+                    playSoundEffect(SFX_CHARGE_RELEASE_NORMAL);
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                            (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                             (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
-                    playSoundEffect(SOUND_ID(0x1B4));
+                    playSoundEffect(SFX_CHARGE_RELEASE_NORMAL);
                 }
             }
             if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
@@ -1269,7 +1268,7 @@ void pitchInAirFunction(void) {
                 }
                 g_Ball.ballPosition.x += g_Pitcher.starPitchPositionAdjustment.x;
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
-                    playSoundEffect(SOUND_ID(0x1B2));
+                    playSoundEffect(SFX_STAR_PITCH_SWERVE);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < warioStarPitchOffsetAndDistances[2]) {
@@ -1292,7 +1291,7 @@ void pitchInAirFunction(void) {
                 }
                 g_Ball.ballPosition.x += g_Pitcher.starPitchPositionAdjustment.x;
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
-                    playSoundEffect(SOUND_ID(0x1B2));
+                    playSoundEffect(SFX_STAR_PITCH_SWERVE);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < waluigiStarPitchOffsetAndDistances[2]) {
@@ -1337,7 +1336,7 @@ void pitchInAirFunction(void) {
                 g_Pitcher.ballVelocity.z = 0.15f * bounceZ;
                 g_Pitcher.pitchCurveAccelX = 0.0f;
                 g_Pitcher.pitchCurveAccelY = 0.0f;
-                playSoundEffect(SOUND_ID(0x17E));
+                playSoundEffect(SFX_BALL_BOUNCE);
             }
         }
         {
@@ -1371,9 +1370,9 @@ void pitchInAirFunction(void) {
             g_Pitcher.currentStateFrameCounter = 0;
             g_Pitcher.pitchDidntResultInLiveBallInd = 1;
             if (g_Pitcher.pitchSpeed >= 0x91) {
-                playSoundEffect(SOUND_ID(0x16B));
+                playSoundEffect(SFX_PITCH_MISS_FAST);
             } else {
-                playSoundEffect(SOUND_ID(0x16A));
+                playSoundEffect(SFX_PITCH_MISS_SLOW);
             }
         }
         {

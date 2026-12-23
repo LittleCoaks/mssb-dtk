@@ -1887,7 +1887,7 @@ void contactWord_update(void) {
 #if VERSION >= VERSION_JP // the demos have already set the alpha above
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
 #endif
-                playSoundEffect(SOUND_ID(0x1A5));
+                playSoundEffect(SFX_STAR_EFFECT_START);
             } else if (UI_FRAME_NUMBER(UI_REC(7)->frame) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
@@ -1905,7 +1905,7 @@ void contactWord_update(void) {
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
 #endif
                     contactBurst_startAtBatter();
-                    playSoundEffect(SOUND_ID(0x1A6));
+                    playSoundEffect(SFX_CAPTAIN_STAR_BURST);
                 } else {
                     g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
@@ -1975,12 +1975,12 @@ void contactWord_update(void) {
                 UI_REC(4)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
-                playSoundEffect(SOUND_ID(0x1A5));
+                playSoundEffect(SFX_STAR_EFFECT_START);
             } else if (UI_FRAME_NUMBER(UI_REC(4)->frame) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
-                playSoundEffect(SOUND_ID(0x1A6));
+                playSoundEffect(SFX_CAPTAIN_STAR_BURST);
             }
         }
     }
@@ -2669,11 +2669,11 @@ void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     fireworkColorSeed += rand();
     slot->radius = savedRadius;
     if (pattern == 13) {
-        callSfx(SOUND_ID(0x2D9));
+        callSfx(SFX_MINI_FIREWORK_KING_BOMB);
     } else if (pattern >= 4 && pattern <= 7) {
-        callSfx(SOUND_ID(0x2D7));
+        callSfx(SFX_MINI_FIREWORK_SMALL);
     } else {
-        callSfx(SOUND_ID(0x2D8));
+        callSfx(SFX_MINI_FIREWORK_BIG);
     }
 }
 
@@ -2794,7 +2794,7 @@ void updateSceneEffects(void) {
         animatePitchersHandOnFire();
 #if VERSION >= VERSION_JP // the demos have no sound for Mario's hand catching fire
         if (getMarioHandFireStarted()) {
-            playSoundEffect(SOUND_ID(0x1B6));
+            playSoundEffect(SFX_MARIO_HAND_FIRE);
         }
 #endif
     }

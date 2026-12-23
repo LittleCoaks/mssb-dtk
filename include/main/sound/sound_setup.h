@@ -2,6 +2,7 @@
 #define __MAIN_SOUND_SOUND_SETUP_H_
 
 #include "mssbTypes.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "musyx/musyx.h"
 

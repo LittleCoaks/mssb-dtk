@@ -2,7 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
 #include "main/sound/jukebox.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_common.h"
 #include "header_rep_data.h"
@@ -6423,7 +6423,7 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0xDC) {
-            menuWork->playingSound = playMenuSound(0xD);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_TEAM_PHOTO);
         }
         obj = ENTRY_RECORD(scene, entry);
         if (UI_FRAME_NUMBER(obj->frame) >= 0x12C) {
@@ -7983,7 +7983,7 @@ void challenge_boardMain(void) {
         s16 v = item->childResult;
         if (v == 1 && menuWork->yesNoAnswer == 0) {
             FADE_TO_EVENT(challengeState->opponentCaptain, challengeState->matchPlainFade)
-            menuWork->playingSound = playMenuSound(0xB);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             SCENE_STATE = BOARD_MATCH_SOUND;
         } else if (v == 1 && menuWork->yesNoAnswer == 1) {
             SCENE_STATE = BOARD_IDLE;
@@ -8036,7 +8036,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_BOWSERJR:
         if (item->childResult == 1) {
-            menuWork->playingSound = playMenuSound(0xB);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             SCENE_STATE = BOARD_BOWSERJR_SOUND;
         }
         break;
@@ -8114,7 +8114,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_MINIGAME:
         if (item->childResult == 1) {
-            menuWork->playingSound = playMenuSound(6);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MINIGAME_START);
             SCENE_STATE = BOARD_MINIGAME_SOUND;
         }
         break;
@@ -8170,7 +8170,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_PLAY_TOY_FIELD_SOUND;
         break;
     case BOARD_PLAY_TOY_FIELD_SOUND:
-        menuWork->playingSound = playMenuSound(0xB);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
         SCENE_STATE = BOARD_TOY_FIELD_SOUND;
         break;
     case BOARD_TOY_FIELD_SOUND:
@@ -8395,7 +8395,7 @@ void challenge_boardMain(void) {
         challengeScript_load(48);
         START_CHILD(challengeScript_runTask)
         menuWork->windowSoundOff = 1;
-        menuWork->playingSound = playMenuSound(0x10);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_SHOP_OPEN);
         SCENE_STATE = BOARD_WAIT_SHOP_CHOICE;
         break;
     case BOARD_WAIT_SHOP_CHOICE: {
@@ -9269,12 +9269,12 @@ void challengeDebugMenu_task(void) {
                     if (held & INPUT_BUTTON_LEFT) {
                         if (challengeState->coins > 0) {
 #if VERSION >= VERSION_JP // the demos play no sound here
-                            playMenuSound(0x37);
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                             challenge_addCoins(-1);
                         } else {
 #if VERSION >= VERSION_JP // no sound in the demos
-                            playMenuSound(0x37);
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                             challengeState->coins = CHALLENGE_MAX_COINS;
                         }
@@ -9282,24 +9282,24 @@ void challengeDebugMenu_task(void) {
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < CHALLENGE_MAX_COINS) {
 #if VERSION >= VERSION_JP // no sound in the demos
-                            playMenuSound(0x37);
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                             challenge_addCoins(1);
                         } else {
 #if VERSION >= VERSION_JP // no sound in the demos
-                            playMenuSound(0x37);
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                             challengeState->coins = 0;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
 #if VERSION >= VERSION_JP // no sound in the demos
-                        playMenuSound(0x37);
+                        playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
 #if VERSION >= VERSION_JP // no sound in the demos
-                        playMenuSound(0x37);
+                        playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
 #endif
                         challengeState->coins = CHALLENGE_MAX_COINS;
                     }

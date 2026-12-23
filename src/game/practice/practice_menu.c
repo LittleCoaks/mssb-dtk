@@ -32,7 +32,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/sound/sound_setup.h"
 
 

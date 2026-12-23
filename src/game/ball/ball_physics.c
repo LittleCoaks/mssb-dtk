@@ -1886,7 +1886,7 @@ void warioWaluStarHit(void) {
         SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit);
 
         if (g_Ball.warioWaluGarlicIsActive == 0) {
-            playSoundEffect(SOUND_ID(0x1B3));
+            playSoundEffect(SFX_GARLIC_SPLIT);
         }
         g_Ball.warioWaluGarlicIsActive = 1;
     }
@@ -2108,31 +2108,31 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
 
     switch (g_d_GameSettings.StadiumID) {
         case STADIUM_ID_MARIO_STADIUM:
-            playSoundEffectAtPosition(SOUND_ID(0x172), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_BOWSERS_CASTLE:
-            playSoundEffectAtPosition(SOUND_ID(0x1A1), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_WARIO_PALACE:
-            playSoundEffectAtPosition(SOUND_ID(0x1A1), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_YOHSI_PARK:
-            playSoundEffectAtPosition(SOUND_ID(0x1A3), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT_YOSHI_PARK, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_PEACH_GARDEN:
-            playSoundEffectAtPosition(SOUND_ID(0x1A1), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_DK_JUNGLE:
-            playSoundEffectAtPosition(SOUND_ID(0x172), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_TOY_FIELD:
-            playSoundEffectAtPosition(SOUND_ID(0x172), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
     }

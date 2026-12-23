@@ -1061,15 +1061,15 @@ void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
 
     switch (obj->variant) {
     case GARDEN_BLOCK_BRICK:
-        sfx = 2;
+        sfx = PEACH_SOUND_BRICK_BLOCK_HIT;
         slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy;
         break;
     case GARDEN_BLOCK_USED:
-        sfx = 1;
+        sfx = PEACH_SOUND_USED_BLOCK_HIT;
         slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 2;
         break;
     case GARDEN_BLOCK_NOTE:
-        sfx = 0;
+        sfx = PEACH_SOUND_NOTE_BLOCK_HIT;
         slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 4;
         break;
     }
@@ -1335,7 +1335,7 @@ void peachGarden_updateFountainSound(void) {
             emitterPaused = TRUE;
         }
     } else if (emitterPaused) {
-        fountainEmitterID = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, NULL, NULL, 2);
+        fountainEmitterID = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PEACH_SOUND_FOUNTAIN_LOOP, NULL, NULL, 2);
         emitterPaused = FALSE;
     } else {
         updateOrRemoveEmitter(fountainEmitterID, NULL, NULL);

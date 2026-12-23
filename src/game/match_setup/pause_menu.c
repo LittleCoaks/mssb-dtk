@@ -29,7 +29,7 @@
 #include "main/file/assets.h"
 #include "main/system/main.h"
 #include "game/sound/m_sound.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/data_only/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_transitions.h"

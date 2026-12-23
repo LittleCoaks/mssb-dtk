@@ -107,7 +107,7 @@ static inline void breakBarrier(void) {
     challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
     challengeState->barrierBreakPending = 0;
     MAP_NODES[CHALLENGE_MAP_NODE_BEHIND_BARRIER].isBlocked = 0; // opens the way behind the barrier
-    playMenuSound(5);
+    playChallengeSound(CHALLENGE_SOUND_BARRIER_BREAK);
 }
 
 // .text:0x000405B4 size:0x1D8 mapped:0x8067F648
@@ -131,7 +131,7 @@ void mapEvent_raiseCaptainMarker(void) {
         break;
     case TIMED_PHASE_WAIT:
         if (task->timer == 150) {
-            playMenuSound(65);
+            playChallengeSound(CHALLENGE_SOUND_CAPTAIN_MARKER_RAISE);
         }
         if (task->timer-- == 0) {
             task->phase = TIMED_PHASE_FINISH;
@@ -157,7 +157,7 @@ void mapEvent_markCaptainNode(void) {
             MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_BEATEN;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
-            playMenuSound(3);
+            playChallengeSound(CHALLENGE_SOUND_CAPTAIN_BEATEN);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -225,7 +225,7 @@ void mapEvent_openNextArea(void) {
                 break;
             }
             largeMenuTable->flags[MENU_REQUEST_RELOAD][15] = TRUE;
-            playMenuSound(4);
+            playChallengeSound(CHALLENGE_SOUND_AREA_OPEN);
             task->phase = OPEN_AREA_PHASE_SHOW;
         } else {
             task->phase = OPEN_AREA_PHASE_FINISH;
@@ -288,7 +288,7 @@ void mapEvent_countCoinsUp(void) {
         menuWork->coinCounterShown += menuWork->coinCounterStep;
         menuWork->coinCounterStep++;
         largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         if (menuWork->coinCounterShown >= menuWork->coinCounterMidpoint || menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
             if (menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
                 menuWork->coinCounterShown -= menuWork->coinCounterStep;
@@ -311,7 +311,7 @@ void mapEvent_countCoinsUp(void) {
             menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
             menuWork->coinCounterShown++;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
-            menuWork->playingSound = playMenuSound(55);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
             if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
                 menuWork->coinCounterShown = menuWork->coinCounterTarget;
                 task->phase = COIN_COUNT_HOLD;
@@ -358,7 +358,7 @@ void mapEvent_countCoinsDown(void) {
         menuWork->coinCounterShown -= menuWork->coinCounterStep;
         menuWork->coinCounterStep++;
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = COIN_COUNT_HOLD;
@@ -374,7 +374,7 @@ void mapEvent_countCoinsDown(void) {
     case COIN_COUNT_SLOW:
         menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
         menuWork->coinCounterShown--;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
@@ -412,7 +412,7 @@ void mapEvent_playBowserJrCounterUpSound(void) {
     case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter < CHALLENGE_BOWSER_JR_COUNTER_MAX) {
-            playMenuSound(7);
+            playChallengeSound(CHALLENGE_SOUND_BOWSER_JR_COUNTER_UP);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -441,7 +441,7 @@ void mapEvent_playBowserJrCounterDownSound(void) {
     case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter != 0) {
-            playMenuSound(8);
+            playChallengeSound(CHALLENGE_SOUND_BOWSER_JR_COUNTER_DOWN);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -919,15 +919,15 @@ void mapEvent_openFinalAreaCutscene(void) {
     }
     task->arg++;
     if (task->arg == 166) {
-        menuWork->playingSound = playMenuSound(58);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_1);
     } else if (task->arg == 246) {
-        menuWork->playingSound = playMenuSound(59);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_2);
     } else if (task->arg == 326) {
-        menuWork->playingSound = playMenuSound(62);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_4);
     } else if (task->arg == 336) {
     } else if (task->arg == 516) {
     } else if (task->arg == 316) {
-        menuWork->playingSound = playMenuSound(60);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_3);
     }
     if (menuWork->skipEvent == TRUE) {
         finishTask(task);
@@ -1012,15 +1012,15 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
 
     task->arg++;
     if (task->arg == 166) {
-        menuWork->playingSound = playMenuSound(58);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_1);
     } else if (task->arg == 246) {
-        menuWork->playingSound = playMenuSound(59);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_2);
     } else if (task->arg == 326) {
         /* Empty in the original game; these frames were left without a cue. */
     } else if (task->arg == 266) {
     } else if (task->arg == 366) {
     } else if (task->arg == 316) {
-        menuWork->playingSound = playMenuSound(60);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_3);
     }
 
     if (menuWork->skipEvent == TRUE) {

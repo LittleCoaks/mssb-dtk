@@ -182,14 +182,14 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     }
     if (source) {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            sfx = 5;
+            sfx = PEACH_SOUND_FIELDER_DUST;
         } else {
-            sfx = 14;
+            sfx = 14; // not used, the sound plays only in Peach Garden
         }
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-        sfx = 4;
+        sfx = PEACH_SOUND_BALL_DUST;
     } else {
-        sfx = 13;
+        sfx = 13; // not used, the sound plays only in Peach Garden
     }
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {

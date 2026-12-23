@@ -2,7 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_save_select
 #include "menus/challenge/challenge_save_select.h"
 #include "header_rep_data.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/challenge/unlocks.h"

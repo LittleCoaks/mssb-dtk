@@ -1,5 +1,5 @@
 #include "main/frontend/game_settings_input.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/game_settings_values.h"
 #include "main/frontend/process_code_update.h"

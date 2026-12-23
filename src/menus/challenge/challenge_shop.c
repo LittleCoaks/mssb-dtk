@@ -1,6 +1,6 @@
 #include "menus/challenge/challenge_shop.h"
 #include "main/sound/jukebox.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"
 #include "main/frontend/game_settings_types.h"
@@ -189,7 +189,7 @@ void challenge_showFirstClearNoticeTask(void) {
     case NOTICE_PHASE_SHOW:
         SHOW_GROUP(ENDING_GROUP_FIRST_CLEAR_NOTICE) = 1;
         item->timer = 0x10;
-        playMenuSound(0x38);
+        playChallengeSound(CHALLENGE_SOUND_UNLOCK);
         item->phase = NOTICE_PHASE_TIMER;
         break;
     case NOTICE_PHASE_TIMER:
@@ -222,7 +222,7 @@ void challenge_showHardestClearNoticeTask(void) {
     case NOTICE_PHASE_SHOW:
         SHOW_GROUP(ENDING_GROUP_HARDEST_CLEAR_NOTICE) = 1;
         item->timer = 0x10;
-        playMenuSound(0x38);
+        playChallengeSound(CHALLENGE_SOUND_UNLOCK);
         item->phase = NOTICE_PHASE_TIMER;
         break;
     case NOTICE_PHASE_TIMER:
@@ -260,7 +260,7 @@ void challenge_showCaptainUnlockedTask(void) {
             *flag = 1;
             SHOW_GROUP(ENDING_GROUP_CAPTAIN_UNLOCKED) = 1;
             item->timer = 0x10;
-            playMenuSound(0x38);
+            playChallengeSound(CHALLENGE_SOUND_UNLOCK);
             item->phase = NOTICE_PHASE_TIMER;
         } else {
             item->phase = NOTICE_PHASE_FINISH;
@@ -302,7 +302,7 @@ void challenge_showEndingTeamTask(void) {
         break;
     case ENDING_TEAM_PHASE_SHOW_TEAM:
         if (item->timer == 0x118) {
-            playMenuSound(0x44);
+            playChallengeSound(CHALLENGE_SOUND_ENDING_TEAM);
         }
         if (item->timer-- == 0) {
             item->timer = DEMO_VALUE(0xF0, 0x64);
@@ -319,7 +319,7 @@ void challenge_showEndingTeamTask(void) {
         break;
     case ENDING_TEAM_PHASE_OVERLAY_HOLD:
         if (item->timer == 0x32) {
-            playMenuSound(challengeCaptainWinVoices[challengeState->captain]);
+            playChallengeSound(challengeCaptainWinVoices[challengeState->captain]);
         }
         if (item->timer == 0x32) {
             playStream(0xC);
@@ -377,7 +377,7 @@ void challenge_showNewSuperstarsTask(void) {
             SHOW_GROUP(MAP_GROUP_NEW_SUPERSTAR) = 1;
         }
         item->timer = 0xC;
-        playMenuSound(0x38);
+        playChallengeSound(CHALLENGE_SOUND_UNLOCK);
         item->phase = NEW_SUPERSTAR_PHASE_SHOW_TIMER;
         break;
     case NEW_SUPERSTAR_PHASE_SHOW_TIMER:
@@ -504,7 +504,7 @@ void challengeShop_task(void) {
             }
             menuWork->boughtShopItem = 1;
             menuWork->lastBoughtItem = menuWork->shopSelected;
-            menuWork->playingSound = playMenuSound(0xC);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_SHOP_BUY);
             item->timer = 0x10;
             item->phase = SHOP_PHASE_PURCHASE_WAIT;
         } else if (item->childResult == 1 && menuWork->choice == 1) {
@@ -675,7 +675,7 @@ void challengeShop_showNewStarItemsTask(void) {
         break;
     case STAR_ITEM_PHASE_SHOW:
         SHOW_GROUP(MAP_GROUP_NEW_STAR_ITEM) = 1;
-        playMenuSound(0x38);
+        playChallengeSound(CHALLENGE_SOUND_UNLOCK);
         item->timer = 0xA;
         item->phase = STAR_ITEM_PHASE_SHOW_TIMER;
         break;

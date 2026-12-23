@@ -160,9 +160,9 @@ static inline void playFootsteps(MapActor *actor) {
         CharacterModel *model = &hugeAnimStruct.poolObjects[0];
         if (model != NULL && (model->animFrame == cueA || model->animFrame == cueB)) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
-                playMenuSound(1);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP_BOWSER);
             } else {
-                playMenuSound(0);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP);
             }
         }
     }
@@ -1044,9 +1044,9 @@ void mapActor_win_start(MapActor *actor) {
     s32 n = actor->index;
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
-        playMenuSound(challengeCaptainWinVoices[MAP->captain]);
+        playChallengeSound(challengeCaptainWinVoices[MAP->captain]);
     } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
-        playMenuSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
+        playChallengeSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
@@ -1080,9 +1080,9 @@ void mapActor_lose_start(MapActor *actor) {
     s32 n = actor->index;
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
-        playMenuSound(challengeCaptainLossVoices[MAP->captain]);
+        playChallengeSound(challengeCaptainLossVoices[MAP->captain]);
     } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
-        playMenuSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
+        playChallengeSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;

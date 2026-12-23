@@ -440,7 +440,7 @@ void mm_CleanupResources(void) {
     freeStadiumFile();
     freeMinigameAnimBanks();
     soundBank_unloadStadium();
-    soundBank_unloadMinigame();
+    soundBank_unloadMatchGroups();
     freeUIContainer(0x11);
 }
 
@@ -634,7 +634,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
                     spawnFadingFlareAtPos((Vec*)&v);
-                    callSfx(SOUND_ID(0x2D6));
+                    callSfx(SFX_MINI_BOBOMB_LAUNCH);
                 }
                 fx->pos.z += machineRecoil;
                 machineRecoil = machineRecoil - 0.2 * (fx->pos.z - mm_machinePos[2]);
@@ -643,7 +643,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
                     barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_PITCH_WAIT] + bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP], (Vec*)mm_machinePos);
-                    callSfx(SOUND_ID(0x30E));
+                    callSfx(SFX_MINI_BARREL_MACHINE_SPARKS);
                 } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = 0.4f + bOD_bB_pitchBallPos.y;
@@ -687,19 +687,19 @@ void mm_UpdateWallBallBlocks(void) {
                     v.z = wall->pos.z;
                     mm_StartWallAnim(idx, 3);
                     wallBall_spawnNoteBlockBurst((MGWeatherCtx*)PM_MODEL(idx), (Vec*)&v);
-                    callSfx(SOUND_ID(0x2EB));
+                    callSfx(SFX_MINI_NOTE_BLOCK_HIT);
                 } else {
                     mm_StartWallAnim(idx, wall->kind);
-                    callSfx(SOUND_ID(0x2EC));
+                    callSfx(SFX_MINI_NOTE_BLOCK_BREAK);
                 }
             } else if (wall->kind == WALL_BALL_WALL_KIND_NORMAL) {
                 mm_StartWallAnim(idx, wall->kind);
-                callSfx(SOUND_ID(0x2E2));
+                callSfx(SFX_MINI_WALL_BALL_NORMAL_BREAK);
             } else {
                 if (wall->kind == WALL_BALL_WALL_KIND_BOWSER) {
                     flag = 1;
                 }
-                callSfx(SOUND_ID(0x2FF));
+                callSfx(SFX_MINI_WALL_BALL_BOWSER_BREAK);
             }
             wallBall_spawnWallHitPuff((Vec*)&wall->pos, flag);
             if (flag) {
@@ -851,7 +851,7 @@ void mm_UpdateBarrels(void) {
                 if (barrel->animationCounter == 0) {
                     mm_StartBarrelAnim(0x10 + i);
                     barrelBatter_spawnBarrelExplosion(i);
-                    callSfx(SOUND_ID(0x2E3));
+                    callSfx(SFX_MINI_BARREL_EXPLODE);
                 }
                 {
                     u32 t = (u32)ACTGetAnimTimeLeft(PM_MODEL(0x10 + i)->model);
@@ -937,7 +937,7 @@ void mm_UpdateBarrelBatterMachine(void) {
     if (g_System.animationsFrozen == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
         g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP]) {
         mm_StartBarrelMachineAnim();
-        callSfx(SOUND_ID(0x2E6));
+        callSfx(SFX_MINI_BARREL_MACHINE_WINDUP);
     }
 }
 

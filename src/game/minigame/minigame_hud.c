@@ -2667,7 +2667,7 @@ void minigameHudResultsScene(void) {
                 if (hudRecordFinished(UI_RECORD(scene, 3))) {
                     UI_RECORD(scene, 28)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD(scene, REC_RESULT_TOTAL)->playMode = UI_PLAY_FORWARD;
-                    callSfx(minigameSoundIDs[0x30]);
+                    callSfx(minigameSoundIDs[0x30]); // SFX_MINI_RESULTS_TOTAL
                     scene->state = MINIGAME_RESULTS_STATE_TOTAL_WAIT;
                 }
             }
@@ -2676,7 +2676,7 @@ void minigameHudResultsScene(void) {
     case MINIGAME_RESULTS_STATE_TOTAL_WAIT:
         if (hudRecordFinished(UI_RECORD(scene, REC_RESULT_TOTAL)) != FALSE) {
             UI_RECORD(scene, REC_RESULT_RANK)->playMode = UI_PLAY_FORWARD;
-            callSfx(minigameSoundIDs[0x31]);
+            callSfx(minigameSoundIDs[0x31]); // SFX_MINI_RESULTS_RANK
             scene->state = MINIGAME_RESULTS_STATE_RANK_WAIT;
         }
         break;
@@ -2701,7 +2701,7 @@ void minigameHudResultsScene(void) {
     do {
         if (hudRecordFrame(scene, 3) >= hudResultThresholds[i]) {
             if (UI_FRAME_NUMBER(UI_RECORD(scene, 3)->frame) == hudResultThresholds[i]) {
-                callSfx(minigameSoundIDs[0x2F]);
+                callSfx(minigameSoundIDs[0x2F]); // SFX_MINI_RESULTS_TICK
             }
             if (i < GRAND_PRIX_ROUND_COUNT) {
                 diff = out[in.bytes[i] - 1] - self->shownValues[i];
@@ -2822,9 +2822,9 @@ void minigameHudHighScoreTable(void) {
             }
             if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_HIGH_SCORE_TABLE)->frame) == hudHighScoreDelays[i]) {
                 if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
-                    callSfx(minigameSoundIDs[0x2F]);
+                    callSfx(minigameSoundIDs[0x2F]); // SFX_MINI_RESULTS_TICK
                 } else {
-                    toyPlaySound(0x1D);
+                    toyPlaySound(TOY_FIELD_SOUND_HIGH_SCORE_ROW);
                 }
             }
         }
@@ -3308,7 +3308,7 @@ void minigameHudEventBannerUpdate(void) {
                     UI_RECORD(scene, 0)->frame = 0;
                     if (g_Minigame.hudEventType == MINIGAME_HUD_EVENT_NEW_ROUND) {
                         overrideUIPartTexture(scene, 0, 1, LANG_US_JP(0x13C, 0x13E), g_Scores.Inning - 1);
-                        callSfx(SOUND_ID(0x2F8));
+                        callSfx(SFX_MINI_NEW_ROUND);
                     }
                     scene->shownEvent = g_Minigame.hudEventType;
                     scene->eventFrames = 0;
@@ -3328,7 +3328,7 @@ void minigameHudEventBannerUpdate(void) {
             }
             if (scene->shownEvent == MINIGAME_HUD_EVENT_START) {
                 if (scene->eventFrames == 0x46) {
-                    sndFXStartEx(SOUND_ID(0x1BD), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
+                    sndFXStartEx(MENU_SFX_MINIGAME_START, MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
                 }
             } else if (scene->shownEvent == MINIGAME_HUD_EVENT_GOAL_REACHED) {
 #if VERSION >= VERSION_JP // the demos play the sound with music off too
@@ -3336,7 +3336,7 @@ void minigameHudEventBannerUpdate(void) {
 #else
                 if (scene->eventFrames == 1) {
 #endif
-                    callSfx(SOUND_ID(0x2EE));
+                    callSfx(SFX_MINI_GOAL_REACHED);
                 }
             }
         }
@@ -4467,7 +4467,7 @@ void minigameHudBodPitchRoulette(void) {
         UI_RECORD(scene, 6)->playMode = playMode;
         if (hudRecordFinished(UI_RECORD(scene, 6)) != FALSE) {
             if (hudRecordFinished(UI_RECORD(scene, 1))) {
-                scene->sndHandle = callSfx(minigameSoundIDs[0x1C]);
+                scene->sndHandle = callSfx(minigameSoundIDs[0x1C]); // SFX_MINI_BOBOMB_ROULETTE_SPIN
                 scene->state = MINIGAME_BOD_PITCH_ROULETTE_STATE_SPIN;
             }
         }
@@ -4512,7 +4512,7 @@ void minigameHudBodPitchRoulette(void) {
                 sndFXKeyOff(scene->sndHandle);
                 sndFXCtrl(scene->sndHandle, 7, 0);
                 scene->sndHandle = SND_ID_ERROR;
-                callSfx(minigameSoundIDs[0x1D]);
+                callSfx(minigameSoundIDs[0x1D]); // SFX_MINI_BOBOMB_ROULETTE_STOP
                 scene->state = MINIGAME_BOD_PITCH_ROULETTE_STATE_LANDED;
             }
         }
@@ -4664,7 +4664,7 @@ void minigameHudWallBallScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_SCORE_UPDATE, MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -4799,7 +4799,7 @@ void minigameHudWallBallPointsPopup(void) {
             break;
         }
         if (g_Minigame.wallBall_hitBowserWall != 0) {
-            callSfx(SOUND_ID(0x300));
+            callSfx(SFX_MINI_WALL_BALL_BOWSER_HIT);
             UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
             if (g_Minigame.multiPlayerInd != 0 || g_Minigame.grandPrixInd != 0
                 || g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
@@ -5081,7 +5081,7 @@ void minigameHudBarrelBatterChargeMeter(void) {
     if (scene->litSegments >= bB_dropConsts[VIDEO_RATE][2]) {
         if (g_Minigame.pauseInd == 0) {
             if (g_d_GameSettings.FrameCountWhileNotAtMainMenu % 45 == 0) {
-                callSfx(SOUND_ID(0x2FC));
+                callSfx(SFX_MINI_CHARGE_METER_PULSE);
             }
         }
     }
@@ -5354,7 +5354,7 @@ void minigameHudCcsScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_SCORE_UPDATE, MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -5666,7 +5666,7 @@ void minigameHudGrandPrixRoulette(void) {
         do {
             UI_RECORD_AT(scene, 4, i)->playMode = UI_PLAY_FORWARD;
         } while (++i < GRAND_PRIX_ROUND_COUNT);
-        task->sndHandle = callSfx(minigameSoundIDs[0x23]);
+        task->sndHandle = callSfx(minigameSoundIDs[0x23]); // SFX_MINI_GRAND_PRIX_ROULETTE_SPIN
         scene->state = MINIGAME_GRAND_PRIX_ROULETTE_STATE_SPIN;
         break;
     case MINIGAME_GRAND_PRIX_ROULETTE_STATE_SPIN:
@@ -5697,7 +5697,7 @@ void minigameHudGrandPrixRoulette(void) {
         sndFXKeyOff(task->sndHandle);
         sndFXCtrl(task->sndHandle, 7, 0);
         task->sndHandle = SND_ID_ERROR;
-        callSfx(minigameSoundIDs[0x24]);
+        callSfx(minigameSoundIDs[0x24]); // SFX_MINI_GRAND_PRIX_ROULETTE_STOP
 #if VERSION < VERSION_JP // only the demos have record 22
         UI_RECORD(scene, 22)->playMode = UI_PLAY_STOP;
         UI_RECORD(scene, 22)->frame = 0;

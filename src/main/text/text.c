@@ -2929,7 +2929,7 @@ void DrawText(s32 blockIndex) {
             if (code >= TEXT_CODE_SOUND && code <= TEXT_CODE_SOUND_LAST) {
                 if (!text->soundPlayed) {
                     if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
-                        playMenuSound(code - TEXT_CODE_SOUND + 0x12);
+                        playChallengeSound(code - TEXT_CODE_SOUND + 0x12);
                     }
                     text->soundPlayed = TRUE;
                 }
@@ -3213,7 +3213,7 @@ void DrawText(s32 blockIndex) {
             }
             if (drewLetter) {
                 if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > TEXT_LETTERS_SHOWN_MIN - 1) {
-                    playMenuSound(2);
+                    playChallengeSound(CHALLENGE_SOUND_TEXT_TICK);
                 }
             }
         } else {

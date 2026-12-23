@@ -1342,7 +1342,7 @@ void mapEvent_bowserJrAppear(void) {
         item->timer = 0x3C;
         menuWork->_19782C = 1;
         mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_APPEAR_BY_PLAYER);
-        playMenuSound(9);
+        playChallengeSound(CHALLENGE_SOUND_BOWSER_JR_APPEAR);
         item->phase = BOWSER_JR_APPEAR_PHASE_WAIT;
         break;
     case BOWSER_JR_APPEAR_PHASE_WAIT:

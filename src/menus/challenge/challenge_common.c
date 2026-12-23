@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_common
 #include "menus/challenge/challenge_common.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/text/text.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/OS/OSUtil.h"
@@ -932,19 +932,19 @@ void challenge_setCoinResultLines(void) {
             menuWork->resultCoinLines[1] = menuWork->coinDeltaMinigameScore;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(14);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_WIN);
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
             menuWork->resultCoinLines[0] = menuWork->coinDeltaMinigameLoss;
             menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(15);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_LOSS);
         } else {
             menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
             menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(15);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_LOSS);
         }
     } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -969,19 +969,19 @@ void challenge_setCoinResultLines(void) {
             menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(14);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_WIN);
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
             menuWork->resultCoinLines[0] = menuWork->coinDeltaToyFieldLoss;
             menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(15);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_LOSS);
         } else {
             menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
             menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
             menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
             menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
-            menuWork->playingSound = playMenuSound(15);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_RESULT_LOSS);
         }
     }
 }

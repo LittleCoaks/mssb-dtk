@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_player_growth.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
@@ -169,7 +169,7 @@ void challenge_openSecretMapTask(void) {
             mapObject_setState(MAP_OBJECT_WARP_B, MAP_OBJECT_STATE_SHOW);
             mapObject_placeOnMap(MAP_OBJECT_27);
             mapObject_setState(MAP_OBJECT_27, MAP_OBJECT_STATE_LOOP_ANIM);
-            playMenuSound(0x42);
+            playChallengeSound(CHALLENGE_SOUND_SECRET_MAP);
             item->timer = 180;
             item->phase = SECRET_MAP_PHASE_WAIT_SHOWN;
         }
@@ -554,7 +554,7 @@ void challenge_showPostGameGrowthTask(void) {
                         setMenu(MENU_HEADER_CHALLENGE_PLAYERS_JOINED);
                     }
                 }
-                playMenuSound(57);
+                playChallengeSound(CHALLENGE_SOUND_PLAYERS_JOINED);
             } else if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
                 setMenu(MENU_HEADER_CHALLENGE_NONE_JOINED);
 #if VERSION >= VERSION_JP
@@ -572,7 +572,7 @@ void challenge_showPostGameGrowthTask(void) {
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneEarnedStar == TRUE) {
                 setMenu(MENU_HEADER_CHALLENGE_STARS_EARNED);
-                playMenuSound(63);
+                playChallengeSound(CHALLENGE_SOUND_STARS_EARNED);
             } else {
                 setMenu(MENU_HEADER_CHALLENGE_NO_STARS_EARNED);
             }
@@ -613,7 +613,7 @@ void challenge_showPostGameGrowthTask(void) {
             menuWork->growthPage = TRUE;
             if (menuWork->someoneEarnedStar == TRUE) {
                 setMenu(MENU_HEADER_CHALLENGE_STARS_EARNED);
-                playMenuSound(63);
+                playChallengeSound(CHALLENGE_SOUND_STARS_EARNED);
             } else {
                 setMenu(MENU_HEADER_CHALLENGE_NO_STARS_EARNED);
             }

@@ -766,14 +766,14 @@ void minigameEndOfGameAnimations(void) {
             if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_WIN) {
                 AnimateCharacter(idx, CHARACTER_ANIM_WIN, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_MENU_HAPPY, 1, 1, 0, flag, -1);
-                playCharacterSound(charId, 7);
+                playCharacterSound(charId, VOICE_NO_1);
             } else if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_LOSE) {
                 AnimateCharacter(idx, CHARACTER_ANIM_LOSE, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_LOSE_LOOP, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
-                    playCharacterSoundScaled(charId, 9);
+                    playCharacterSoundScaled(charId, VOICE_LOSE);
                 } else {
-                    playCharacterSound(charId, 9);
+                    playCharacterSound(charId, VOICE_LOSE);
                 }
             } else {
                 AnimateCharacter(idx, CHARACTER_ANIM_DRAW, 0, 1, 1, 0, flag, -1);
@@ -812,9 +812,9 @@ void pitcherAnimation(void) {
     obj = ANIM_OBJ(idx);
     if (obj != NULL) {
         if (obj->animId == CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER && obj->frame == 1) {
-            playCharacterSound(obj->charId, 4);
+            playCharacterSound(obj->charId, VOICE_STRUCK_OUT);
         } else if (obj->animId == CHARACTER_ANIM_PITCHER_WALKED_BATTER && obj->frame == 1) {
-            playCharacterSound(obj->charId, 3);
+            playCharacterSound(obj->charId, VOICE_SWING_WIDE);
         }
     }
 
@@ -1064,7 +1064,7 @@ void batterAnimations(void) {
 
     if (obj->animId == 0x5D || (u16)(obj->animId - CHARACTER_ANIM_STRUCK_OUT_SLAP) <= 1 || obj->animId == CHARACTER_ANIM_STRUCK_OUT_CHARGE) {
         if (obj->frame == 1) {
-            playCharacterSound(obj->charId, 10);
+            playCharacterSound(obj->charId, VOICE_DEAD_BALL);
         }
     }
     if (obj->animId == CHARACTER_ANIM_HOME_RUN_WATCH || obj->animId == CHARACTER_ANIM_WATCH_PICKOFF) {
@@ -1281,7 +1281,7 @@ tail:
             if (g_BatterAnimState.reaction == BATTER_REACTION_NONE || g_BatterAnimState.reaction == 5) {
                 AnimateCharacter(idx, CHARACTER_ANIM_HIT_BY_PITCH, 0, 1, 1, 0, hand, -1);
                 g_BatterAnimState.reaction = BATTER_REACTION_HIT_BY_PITCH;
-                playCharacterSound(g_Batter.charID, 10);
+                playCharacterSound(g_Batter.charID, VOICE_DEAD_BALL);
             }
         } else {
             trigger = FALSE;
@@ -1480,10 +1480,10 @@ void runnerAnimation_general(int runnerIdx) {
                     }
 #if VERSION >= VERSION_JP // the demos play the slide's sound in replays and scenes too
                     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                        playSoundEffect(SOUND_ID(0x171));
+                        playSoundEffect(SFX_RUNNER_SLIDE);
                     }
 #else
-                    playSoundEffect(SOUND_ID(0x171));
+                    playSoundEffect(SFX_RUNNER_SLIDE);
 #endif
                 }
             } else if (runner->actionStage == RUNNER_ACTION_STAGE_RECOVERING) {
@@ -1520,7 +1520,7 @@ void runnerAnimation_general(int runnerIdx) {
             break;
         case RUNNER_ANIM_STATE_HIT_BY_CHOMP:
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                playCharacterSound(runner->charID, 10);
+                playCharacterSound(runner->charID, VOICE_DEAD_BALL);
             }
             AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 1, 0, 0, 0x14);
             break;
@@ -1791,7 +1791,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             u8 state = g_Minigame.pP_hitState[fielder->minigamePlayerSlot];
             if (state == 1) {
                 if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                    playCharacterSound(fielder->CharID, 10);
+                    playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                 }
                 AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 1, 1, 0, 0, 0, -1);
 #if VERSION >= VERSION_JP // the demos don't end a throw animation when the fielder is hit, knocked out or on fire
@@ -1809,7 +1809,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && g_Minigame.starDashStunType[fielder->minigamePlayerSlot] == 2) {
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN && animId != CHARACTER_ANIM_GET_UP) {
-                playCharacterSound(fielder->CharID, 10);
+                playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                 AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, 0, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_GET_UP, 0, 0, 0, 0, 0);
             }
@@ -1820,7 +1820,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
                 if (fielder->knockOutCountUp == 1) {
                     setFielderRootMotion(fielderIdx, 0);
                     if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                        playCharacterSound(fielder->CharID, 10);
+                        playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                     }
                     AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, -1);
                 }
@@ -1853,7 +1853,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
 #endif
             AnimateCharacter(idx, CHARACTER_ANIM_ON_FIRE, 1, 1, 0, 0, slot->throwingHandedness, 0);
             if (animId != CHARACTER_ANIM_ON_FIRE) {
-                playCharacterSound(fielder->CharID, 11);
+                playCharacterSound(fielder->CharID, VOICE_FIRE_BALL);
             }
 #if VERSION >= VERSION_JP // the demos don't end the throw animation here
             slot->throwState = THROW_ANIM_STATE_NONE;
@@ -2380,7 +2380,7 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     if (slot->tagAnimPlaying != 0 && g_ThrowAnimState[0].isTagOutFrame == 0) {
         if (state == FIELDER_ANIM_STATE_BODY_CHECK && fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                playCharacterSound(fielder->CharID, 10);
+                playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
             }
             slot->state = FIELDER_ANIM_STATE_BODY_CHECK_KNOCKED_BACK;
             AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, 0);

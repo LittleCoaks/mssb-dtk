@@ -1491,7 +1491,7 @@ void chomp_updateAwake(PalaceChompObj* obj) {
                     obj->velo.y = SCALE_TO_FRAME(0.4f, frameScale);
                 }
                 selectMorphTrack(obj->effect, 0, 4);
-                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 4, &sndPos,
+                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_TARGETED, &sndPos,
                                                &sndVel, 12);
             }
         }
@@ -1545,7 +1545,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
     if (prevVy > 0.0f && vy <= 0.0f) {
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, &snd, 0, 11);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_HOP_PEAK, &snd, 0, 11);
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
@@ -1595,7 +1595,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_LANDING, &snd, 0, 10);
         obj->yaw = -deg;
         spawnDust(&obj->pos);
     }
@@ -1633,14 +1633,14 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
     if (prevVy > 0.0f && vy <= 0.0f) {
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, &snd, NULL, 11);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_HOP_PEAK, &snd, NULL, 11);
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
         obj->velo.y = SCALE_TO_FRAME(0.3f, frameScale);
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, NULL, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_LANDING, &snd, NULL, 10);
         spawnDust(&obj->pos);
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -1664,7 +1664,7 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
             obj->state = PALACE_CHOMP_HOPPING_HOME;
             memcpy(&snd2, &g_Ball, sizeof(Vec));
             snd2.y *= -1.0f;
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &snd2, NULL, 13);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_BALL_HIT, &snd2, NULL, 13);
             processFielderAutoCatch();
             g_FieldingLogic.knockoutFinished = TRUE;
 #if VERSION >= VERSION_US
@@ -1727,7 +1727,7 @@ void chomp_updateHoppingHome(PalaceChompObj* obj) {
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_LANDING, &snd, 0, 10);
         spawnDust(&obj->pos);
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -2063,7 +2063,7 @@ void chomp_ballHit(int idx) {
         }
         memcpy(&v, &g_Ball, sizeof(Vec));
         v.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &v, NULL, 0xD);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_BALL_HIT, &v, NULL, 0xD);
         i = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0;
         palaceHitMarkerStates[i] = HIT_MARKER_QUEUED;
         palaceHitMarkerPositions[i].x = g_Ball.ballPosition.x;
@@ -2218,7 +2218,7 @@ void chainChomp_updateLink(PalaceChainLinkObj* obj) {
         if (dist >= 0.3f && obj->framesSinceSound > 10) {
             memcpy(&snd, &obj->pos, sizeof(Vec));
             snd.y *= -1.0f;
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, &snd, NULL, 0xE);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHAIN_LINK_CLANK, &snd, NULL, 0xE);
             obj->framesSinceSound = 0;
         }
     }
@@ -2335,7 +2335,7 @@ void palaceNado_update(StadiumObject* o) {
             if (obj->releaseAngle < 0.0f) {
                 obj->releaseAngle = 360.0 + obj->releaseAngle;
             }
-            tornadoVoice = playStadiumHazardSound(1);
+            tornadoVoice = playStadiumHazardSound(PALACE_SOUND_TORNADO_CARRY);
         } else {
             ball.x = g_Ball.pastCoordinates[0].x;
             ball.y = 0.0f;
@@ -2737,7 +2737,7 @@ void palaceSandStar_ballHit(int idx) {
         selectMorphTrack(obj->morph, 0, 0);
         obj->morph->ctl.loopsLeft = 1;
         obj->morph->cur = -1;
-        playStadiumHazardSound(0);
+        playStadiumHazardSound(PALACE_SOUND_SAND_STAR_HIT);
     }
 }
 

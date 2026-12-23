@@ -208,7 +208,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void bB_TransitionToMinigameStart(void) {
-    sndFXStartEx(SOUND_ID(0x1bd), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_START, MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -356,7 +356,7 @@ void barrelBatterTransitionToMainFunction(void) {
 // .text:0x001312D4 size:0x26C mapped:0x80770368
 void bB_endGame(void) {
 #if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
-    sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
 #endif
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
@@ -476,7 +476,7 @@ void barrelBatterUpdateTurnOver(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
 #endif
     }
@@ -543,7 +543,7 @@ void barrelBatterLiveBallSubFun(void) {
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
     }
 #endif
 }
@@ -633,10 +633,10 @@ void bB_dropBarrel(int barrelIndex) {
             pos.z = pos.z - 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(SOUND_ID(0x2e4));
+                callSfx(SFX_MINI_BARREL_LAND);
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(SOUND_ID(0x2e5));
+                callSfx(SFX_MINI_BARREL_LAND_ON_BARREL);
             }
         }
         barrel->barrelState = BB_BARREL_STATE_NEUTRAL;
@@ -819,10 +819,10 @@ void bB_updateBarrelBounce(int barrelIndex) {
             pos.y = -barrel->bounceFloorY;
             if (0.0f == barrel->bounceFloorY) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(SOUND_ID(0x2e4));
+                callSfx(SFX_MINI_BARREL_LAND);
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(SOUND_ID(0x2e5));
+                callSfx(SFX_MINI_BARREL_LAND_ON_BARREL);
             }
         }
     }

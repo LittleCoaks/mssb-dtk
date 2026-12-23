@@ -1,5 +1,5 @@
 #include <string.h>
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "mssbTypes.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
@@ -685,7 +685,7 @@ void artworkUITask(void) {
         UI_RECORD((MenuScene*)item, 0)->frame = 0;
         UI_RECORD((MenuScene*)item, 0)->flags |= UI_FLAG_VISIBLE;
         scene->voiceFade = 0x6E;
-        scene->titleVoice = sndFXStartEx(0, 0x6E, 0xFF, 0);
+        scene->titleVoice = sndFXStartEx(SFX_TITLE_ARTWORK, 0x6E, 0xFF, 0);
         scene->step++;
         scene->timer = 3;
         break;
@@ -774,7 +774,7 @@ void titleScreenUITask(void) {
             UI_RECORD(item, REC_TITLE_ARTWORK)->playMode = UI_PLAY_FORWARD;
             UI_RECORD(item, REC_TITLE_LOGO)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
-            scene->titleVoice = sndFXStartEx(DEMO_VALUE(1, 0x318), 0x6E, 0xFF, 0);
+            scene->titleVoice = sndFXStartEx(SFX_TITLE, 0x6E, 0xFF, 0);
             scene->timer = 0x12C;
             scene->step++;
         }
@@ -804,7 +804,7 @@ void titleScreenUITask(void) {
             attractPlaysDemoNext = attractPlaysDemoNext ^ 1;
 #else // the demos stay on the title screen and start the sound again
             scene->voiceFade = 8;
-            scene->titleVoice = sndFXStartEx(1, 0x6E, 0xFF, 0);
+            scene->titleVoice = sndFXStartEx(SFX_TITLE, 0x6E, 0xFF, 0);
 #endif
         }
         if (scene->step != TITLE_STEP_PRESS) {

@@ -626,7 +626,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | memoryCardTask, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
 | `src/main/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
 | `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
-| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
+| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playChallengeSound, playPlayerSelectedSound (file comment) |
 | `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
 | `src/main/file/aram_stack.c` | `Unknown/File_0x800a6304.c` | high | the two-ended ARAM stack `aramStack` and its allocators |
 | `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |

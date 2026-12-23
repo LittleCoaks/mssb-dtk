@@ -629,7 +629,7 @@ void parkPlant_checkForBall(YoshiPlantObj* plant) {
             plant->stateFrame = 0;
             plant->stateDuration = popUpDurations[rng(3)];
             plant->hasPoppedUp = TRUE;
-            playStadiumHazardSound(3);
+            playStadiumHazardSound(YOSHI_SOUND_PLANT_POP_UP);
         }
     }
 }
@@ -711,7 +711,7 @@ E(u8, BOOL) parkPlant_tryCatchBall(YoshiPlantObj* plant) {
             }
         }
         plant->rotationSpeed = -(57.29578f * (ang / 60.0f));
-        playStadiumHazardSound(0);
+        playStadiumHazardSound(YOSHI_SOUND_PLANT_CATCH);
         return TRUE;
     }
     return FALSE;
@@ -740,7 +740,7 @@ void parkPlant_updateSpit(YoshiPlantObj* plant) {
         g_Ball.physicsSubstruct.velocity.z = 0.1 * -cosf_kludge(ang);
         setBallInactiveVariables();
         plant->holdingBall = FALSE;
-        playStadiumHazardSound(1);
+        playStadiumHazardSound(YOSHI_SOUND_PLANT_SPIT);
     }
 }
 
@@ -939,7 +939,7 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
                 parkPlant_setAnim(plant, PLANT_ANIM_SHRINK);
                 plant->state = PLANT_SHRINK;
             }
-            playStadiumHazardSound(4);
+            playStadiumHazardSound(YOSHI_SOUND_PLANT_KNOCKOUT);
         }
     }
 }
@@ -977,7 +977,7 @@ void parkPlant_ballHit(int idx) {
         plant->starGiven = TRUE;
         plant->state = PLANT_STAR;
         parkPlant_setAnim(plant, PLANT_ANIM_SPIT);
-        playStadiumHazardSound(2);
+        playStadiumHazardSound(YOSHI_SOUND_PLANT_STAR_HIT);
     }
     ballState_thrown_to_holding();
     processFielderAutoCatch();
@@ -1030,19 +1030,19 @@ void yoshiPark_updateAmbientSounds(void) {
     }
     if (!ambientActive) {
         ambientEmitter =
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, NULL, NULL, 6);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + YOSHI_SOUND_AMBIENT_LOOP, NULL, NULL, 6);
         ambientActive = TRUE;
         ambientTimerA = rand() % 900 + 100;
         ambientTimerB = rand() % 900 + 100;
     }
     if (ambientTimerA <= 0) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + YOSHI_SOUND_AMBIENT_A, 7);
         ambientTimerA = rand() % 900 + 100;
     } else {
         ambientTimerA--;
     }
     if (ambientTimerB <= 0) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 7, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + YOSHI_SOUND_AMBIENT_B, 7);
         ambientTimerB = rand() % 900 + 100;
     } else {
         ambientTimerB--;

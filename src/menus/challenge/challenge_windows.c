@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_windows.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/game_settings_types.h"
@@ -269,7 +269,7 @@ void challenge_showDifficultyUnlockedTask(void) {
         if (activate) {
             cur->timer = 18;
             SHOW_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
-            playMenuSound(0x38);
+            playChallengeSound(CHALLENGE_SOUND_UNLOCK);
             cur->phase = DIALOG_PHASE_OPEN_WAIT;
         } else {
             cur->phase = DIALOG_PHASE_FINISH;
@@ -418,7 +418,7 @@ void menuMessage_openWindowsTask(void) {
             SHOW_GROUP(MAP_GROUP_WINDOW_1_ARROW) = TRUE;
         }
         if (menuWork->windowSoundOff == 0) {
-            menuWork->playingSound = playMenuSound(0x11);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_WINDOW);
         }
         menuWork->windowSoundOff = FALSE;
         cur->phase = TIMED_PHASE_WAIT;
@@ -544,7 +544,7 @@ void menuMessage_closeWindowsTask(void) {
                 break;
             }
         }
-        menuWork->playingSound = playMenuSound(0x11);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_WINDOW);
         cur->phase = TIMED_PHASE_WAIT;
         break;
     case TIMED_PHASE_WAIT:
@@ -709,7 +709,7 @@ void challenge_useUpShopItemTask(void) {
         break;
     case USE_ITEM_PHASE_SOUND:
         if (cur->timer == 4) {
-            playMenuSound(0x43);
+            playChallengeSound(CHALLENGE_SOUND_ITEM_USE);
         }
         if (cur->timer-- == 0) {
             cur->phase = USE_ITEM_PHASE_CLEAR;

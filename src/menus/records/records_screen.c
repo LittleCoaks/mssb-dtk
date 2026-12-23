@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_records_screen
 #include "menus/records/records_screen.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/dictionary/dictionary.h"
@@ -1971,9 +1971,9 @@ void challengeMap_playCaptainStepSound(MapActor *slot) {
     if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
         if (OBJECT_68(player) == step1 || OBJECT_68(player) == step2) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
-                playMenuSound(1);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP_BOWSER);
             } else {
-                playMenuSound(0);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP);
             }
         }
     }

@@ -188,7 +188,7 @@ void wallBallInitializeValues(void) {
 
 // .text:0x00115BDC size:0x48
 void wallBallTransitionToMinigameStart(void) {
-    sndFXStartEx(SOUND_ID(0x1bd), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_START, MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -281,7 +281,7 @@ void wallBallCheckRoundsLeft(void) {
 // .text:0x00115828 size:0x88
 void wallBallPostgame(void) {
 #if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
-    sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
 #endif
     minigameCalculateRankings();
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
@@ -476,7 +476,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
 #if VERSION >= VERSION_JP // the demos play this sound a little later, in wallBallPostgame
-            sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
 #endif
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
@@ -827,7 +827,7 @@ void wallBallDropInNewWalls(void) {
                     wall->pos.y = wall->targetPos.y;
                     wall->state = WALL_BALL_WALL_STATE_STANDING;
                     spawnColoredDust((Vec*)&wall->targetPos.x, TRUE);
-                    callSfx(SOUND_ID(0x2F4));
+                    callSfx(SFX_MINI_WALL_BALL_WALL_DROP);
                 }
                 active++;
             }
@@ -877,7 +877,7 @@ void wallBallHandleWallHit(void) {
             wall->tiltAngle = 0.0f;
             wall->tiltVelocity = wallBall_wallMotionConsts[VIDEO_RATE][0];
             wall->tiltAcceleration = wallBall_wallMotionConsts[VIDEO_RATE][1];
-            callSfx(SOUND_ID(0x2E1));
+            callSfx(SFX_MINI_WALL_BALL_WALL_HIT);
             wallBallBounceBallOffWall();
         }
         return;

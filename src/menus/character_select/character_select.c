@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_character_select
 #include "menus/character_select/character_select.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/match_setup/match_loading.h"
 #include "main/sound/sound_setup.h"
 #include "main/challenge/unlocks.h"
@@ -2747,7 +2747,7 @@ void css_loadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo.challengeHeaderStarted == 0) {
         if (cssWork.challengeMusicRestarted == FALSE) {
             if (cssWork.challengeMusicStep == CSS_CHALLENGE_MUSIC_STEP_LOAD) {
-                startAudioFileLoaderTask(0x25, pushMenuSoundGroup);
+                startAudioFileLoaderTask(0x25, pushCharacterSelectSoundGroup);
                 cssWork.challengeMusicStep = CSS_CHALLENGE_MUSIC_STEP_WAIT_LOAD;
                 return;
             }

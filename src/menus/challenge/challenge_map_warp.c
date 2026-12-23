@@ -54,7 +54,7 @@ void challengeMap_warpTask(void) {
                 }
             }
             if (item->timer-- == 0) {
-                playMenuSound(0xb);
+                playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             }
             if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);

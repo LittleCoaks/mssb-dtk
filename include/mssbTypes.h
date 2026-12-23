@@ -104,7 +104,8 @@ typedef enum _CHAR_ID {
 #define SOUND_PAN_CENTER 0x3F
 
 /* Sound numbers. The demos number the 55 sound groups, and the sounds in them, from the other end. Sounds keep their
- * order inside a group, so every group moves by its own amount. Write a number as the finished game has it. */
+ * order inside a group, so every group moves by its own amount. Write a number as the finished game has it.
+ * The names are in main/sound/sound_ids.h. */
 #if VERSION >= VERSION_JP
 #define SOUND_GROUP_ID(id) (id)
 #define SOUND_ID(id) (id)
@@ -113,7 +114,8 @@ typedef enum _CHAR_ID {
 #define SOUND_GROUP_ID(id) (0x36 - (id))
 #define SOUND_ID_IN_GROUP(id, first, last) ((id) - (first) - (last) + 792)
 #define SOUND_ID(id)                                           \
-    ((id) < 16    ? SOUND_ID_IN_GROUP(id, 1, 15)               \
+    ((id) < 1     ? SOUND_ID_IN_GROUP(id, 0, 0) /* dictionary */ \
+     : (id) < 16  ? SOUND_ID_IN_GROUP(id, 1, 15)               \
      : (id) < 24  ? SOUND_ID_IN_GROUP(id, 16, 23)              \
      : (id) < 64  ? SOUND_ID_IN_GROUP(id, 34, 63)              \
      : (id) < 439 ? SOUND_ID_IN_GROUP(id, 337, 438) /* match */ \
@@ -125,7 +127,7 @@ typedef enum _CHAR_ID {
      : (id) < 713 ? SOUND_ID_IN_GROUP(id, 644, 712) /* Challenge */ \
      : (id) < 783 ? SOUND_ID_IN_GROUP(id, 726, 782) /* minigames */ \
      : (id) < 791 ? SOUND_ID_IN_GROUP(id, 783, 790)            \
-                  : SOUND_ID_IN_GROUP(id, 792, 792)) /* title */
+                  : SOUND_ID_IN_GROUP(id, 791, 792)) /* title */
 #define VOICE_ID_BASE(id) SOUND_ID_IN_GROUP(id, id, (id) + 12) // a voice group has 13 sounds
 #endif
 

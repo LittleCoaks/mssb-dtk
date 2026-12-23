@@ -2,7 +2,7 @@
 #define __MENUS_SYSTEM_MENU_UTILS_H_
 
 #include "mssbTypes.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 
 typedef struct SortRecord {
     /* 0x0 */ u32 value; // moved with the key, never read by the sort

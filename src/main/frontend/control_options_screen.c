@@ -1,5 +1,5 @@
 #include "main/frontend/control_options_screen.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/math/vec_math.h"
 #include "main/system/input_types.h"
 #include "main/system/rel_loader.h"

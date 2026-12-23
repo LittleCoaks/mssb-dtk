@@ -23,7 +23,7 @@
 #include "static/menu_control.h"
 #include "menus/character_select/character_select.h"
 #include "main/frontend/process_code_update.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "musyx/musyx.h"
 #include "menus/character_select/scene_anim.h"
 #include "main/frontend/game_set_up_step.h"

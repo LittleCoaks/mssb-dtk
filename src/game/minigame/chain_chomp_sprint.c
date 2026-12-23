@@ -342,7 +342,7 @@ void ccs_liveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
-        callSfx(minigameSoundIDs[40]);
+        callSfx(minigameSoundIDs[40]); // SFX_MINI_COUNTDOWN_TICK
     }
     ccsAI_update();
     ccs_running_main();
@@ -359,7 +359,7 @@ void ccs_updateGameEnd(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
             clearAllActorTevCallbacks();
@@ -484,7 +484,7 @@ void ccs_updateChompWait(void) {
             g_Minigame.ccs.chompStateTimer = 0;
             g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].launchVelocityY;
             chainChomp_spawnLaunchFlash();
-            callSfx(SOUND_ID(0x2E0));
+            callSfx(SFX_MINI_CHAIN_CHOMP_LAUNCH);
         }
     }
 }
@@ -501,7 +501,7 @@ void ccs_updateChompJump(void) {
         g_Minigame.ccs.chompVelocity.y = 0.0f;
         g_Minigame.ccs.chompPos.y = 0.0f;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-        callSfx(SOUND_ID(0x2DF));
+        callSfx(SFX_MINI_CHAIN_CHOMP_LAND);
         ccs_startCameraShake(CCS_CAMERA_SHAKE_CHOMP_LAND);
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             rumblePlayer(i, 1);
@@ -611,12 +611,12 @@ void ccs_updateChompChase(void) {
         g_Minigame.ccs.chompPos.y = 0.0f;
         g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].chaseHopVelocityY;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-        callSfx(SOUND_ID(0x2DF));
+        callSfx(SFX_MINI_CHAIN_CHOMP_LAND);
     } else {
         f32 vy = g_Minigame.ccs.chompVelocity.y;
         g_Minigame.ccs.chompVelocity.y = vy - ccs_gameplayConsts[VIDEO_RATE].gravity;
         if (vy > 0.0f && g_Minigame.ccs.chompVelocity.y <= 0.0f) {
-            callSfx(SOUND_ID(0x2DE));
+            callSfx(SFX_MINI_CHAIN_CHOMP_HOP_PEAK);
         }
     }
     dz = runner->position.z - g_Minigame.ccs.chompPos.z;
@@ -678,7 +678,7 @@ void ccs_updateChompReturn(void) {
             g_Minigame.ccs.chompPos.y = 0.0f;
             g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].returnHopVelocityY;
             spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-            callSfx(SOUND_ID(0x2DF));
+            callSfx(SFX_MINI_CHAIN_CHOMP_LAND);
         } else {
             g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts[VIDEO_RATE].gravity;
         }
@@ -954,10 +954,10 @@ void chainChompSpringPoints(void) {
                 g_Minigame.coinState[coin] += 100;
                 chainChomp_flyItemSparklesToScore(coin, who);
                 if (type == 2) {
-                    callSfx(SOUND_ID(0x2EA));
-                    playCharacterSound(g_Runners[who].charID, 0);
+                    callSfx(SFX_MINI_BIG_GEM);
+                    playCharacterSound(g_Runners[who].charID, VOICE_HAPPY);
                 } else {
-                    callSfx(SOUND_ID(0x2DD));
+                    callSfx(SFX_MINI_GEM);
                 }
                 if (!g_d_GameSettings.exhibitionMatchInd && who == scoutState.humanTeam) {
                     starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT, type, 0);
@@ -1124,7 +1124,7 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
         g_Minigame.powerupHoldFrames = ccs_powerupTimers[VIDEO_RATE][2];
         powerup->activeInd = FALSE;
         powerup->timer = ccs_powerupTimers[VIDEO_RATE][0];
-        callSfx(SOUND_ID(0x2F6));
+        callSfx(SFX_MINI_POWERUP_SPEED_UP);
         kinoko_startRibbon(who);
     } else {
         if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_PICK_TARGETS && g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {

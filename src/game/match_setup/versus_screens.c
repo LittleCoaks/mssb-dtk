@@ -654,7 +654,7 @@ void postReplayBatterCelebration(void) {
         }
 #endif
         if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == voiceFrame) {
-            playCharacterSound(g_Batter.charID, 0);
+            playCharacterSound(g_Batter.charID, VOICE_HAPPY);
         }
     }
 }
@@ -717,7 +717,7 @@ void homeRunEnd(void) {
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_END) {
         if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[g_Batter.charID].requirementRow, 0))) {
-            playCharacterSound(g_Batter.charID, 0);
+            playCharacterSound(g_Batter.charID, VOICE_HAPPY);
         }
     }
 }
@@ -1017,7 +1017,7 @@ void championshipScreen(void) {
         int charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
 
         if (g_pCutsceneState->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[charID].requirementRow, 3))) {
-            playCharacterSound(charID, 7);
+            playCharacterSound(charID, VOICE_NO_1);
         }
     }
 #endif

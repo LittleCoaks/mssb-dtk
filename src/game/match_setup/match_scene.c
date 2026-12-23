@@ -772,7 +772,7 @@ void animateMatchScene(void) {
                     } else {
                         insertSceneTask(starChanceVsHud_init, 2);
                     }
-                    playSoundEffect(SOUND_ID(0x1A7));
+                    playSoundEffect(SFX_STAR_CHANCE_VS);
                     g_MatchHudState[MATCH_HUD_SPLIT_SCREEN] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {

@@ -22,6 +22,6 @@ void kinoko_getBonePos(Vec* pos, s8 bone);
 void kinoko_setRibbonHead(struct _RibbonPoint* p, s8 bone, int frame);
 void kinoko_initRibbonHistory(void);
 void kinoko_startRibbon(s8 playerSlot);
-void gardenSFXRelated(u8 alt);
+void playPeachGardenDustSound(u8 alt);
 
 #endif // !__GAME_MINIGAME_KINOKO_H_

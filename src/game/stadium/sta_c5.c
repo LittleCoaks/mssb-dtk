@@ -1046,7 +1046,7 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
                 PSVECScale(&targetDir, 52.0f, &target);
             }
             dkBarrelLaunch(cannon->barrel, target.x, target.z);
-            playStadiumHazardSound(0);
+            playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
         }
         break;
     case DK_CANNON_FIRE_ON_PASS:
@@ -1065,7 +1065,7 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
             dkCannonStartRecoil(cannon);
             cannon->barrel->state = DK_BARREL_ROLLING;
             cannon->mode = DK_CANNON_RECOIL;
-            playStadiumHazardSound(0);
+            playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
         }
         break;
     }
@@ -1217,7 +1217,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
                 cannon->barrel->state = DK_BARREL_ROLLING;
                 cannon->mode = DK_CANNON_RECOIL;
                 barrelLaunchLocked = TRUE;
-                playStadiumHazardSound(0);
+                playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
             }
             break;
         case DK_CANNON_RECOIL:
@@ -1477,7 +1477,7 @@ static inline void checkBarrelKlaptrapCollision(DKJungleBarrel* barrel, DKJungle
     }
     if (alongX <= 3.0 && alongZ <= 1.75) {
         klaptrap->state = DK_KLAPTRAP_FLATTENED;
-        playStadiumHazardSound(0xb);
+        playStadiumHazardSound(DK_SOUND_KLAPTRAP_FLATTEN);
     }
 }
 
@@ -1509,9 +1509,9 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
         next.y = 0.0f;
         barrel->velY = 0.5f * -barrel->velY;
         if (barrel->velY > 0.022f) {
-            playStadiumHazardSound(1);
+            playStadiumHazardSound(DK_SOUND_BARREL_BOUNCE);
         } else if (barrelRollSfxEmitterId == -1) {
-            barrelRollSfxEmitterId = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &next, &vel, 3);
+            barrelRollSfxEmitterId = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_BARREL_ROLL_LOOP, &next, &vel, 3);
         } else {
             updateOrRemoveEmitter(barrelRollSfxEmitterId, &next, &vel);
         }
@@ -1590,7 +1590,7 @@ s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
         alongX = fabsInline(alongX);
         alongZ = fabsInline(alongZ);
         if (alongX <= 3.0 && alongZ <= 1.75) {
-            playStadiumHazardSound(4);
+            playStadiumHazardSound(DK_SOUND_BARREL_HIT_FIELDER);
             return (s8)fielderOrder[i];
         }
     }
@@ -1737,7 +1737,7 @@ void dkBarrelUpdate(DKJungleBarrel* barrel) {
             barrel->state = DK_BARREL_BREAKING;
             updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
             barrelRollSfxEmitterId = -1;
-            playStadiumHazardSound(3);
+            playStadiumHazardSound(DK_SOUND_BARREL_BREAK);
             fn_3_F3A04((StadiumObject*)barrel);
             dkBarrelStartBreak(barrel);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
@@ -1778,7 +1778,7 @@ void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
 void dkBarrelOnHitByBall(void) {
-    playStadiumHazardSound(5);
+    playStadiumHazardSound(DK_SOUND_BARREL_HIT_BY_BALL);
     ballState_thrown_to_holding();
     processFielderAutoCatch();
     g_FieldingLogic.knockoutFinished = 1;
@@ -2053,7 +2053,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
         obj->timer = 0;
         obj->state = DK_KLAPTRAP_ATTACHED;
         if ((u8)isWorldPosOnScreen((Vec*)&fielder->pos)) {
-            playStadiumHazardSound(10);
+            playStadiumHazardSound(DK_SOUND_KLAPTRAP_ATTACH);
         }
         g_Fielders[obj->targetFielder].attachedKlaptrapCount++;
         obj->targetCharId = fielder->CharID;
@@ -2367,7 +2367,7 @@ void dkKlaptrapSpawnSplash(DKJungleKlaptrap* obj) {
         case DK_KLAPTRAP_CHASING:
             if (obj->timer % klaptrapSplashInterval_Chasing == 0) {
                 spawnScaledWaterSplash(&obj->pos, 1, klaptrapSplashSize_Chasing, klaptrapSplashHeight);
-                playStadiumHazardSound(8);
+                playStadiumHazardSound(DK_SOUND_KLAPTRAP_CHASE_SPLASH);
             }
             break;
         }
@@ -2405,7 +2405,7 @@ void dkKlaptrapOnHitByBall(int idx) {
             stadiumStar_award(pos.x, pos.y - 5.0f, pos.z);
             obj->awarded = TRUE;
         }
-        playStadiumHazardSound(9);
+        playStadiumHazardSound(DK_SOUND_KLAPTRAP_HIT);
 #if VERSION >= VERSION_JP // in the demos a Klaptrap hit doesn't change a catch that has started
         dkCannonOnHitByBall();
 #endif
@@ -2795,8 +2795,8 @@ void dkJungle_updateAmbientSound(void) {
         return;
     }
     if (ambientSoundPaused) {
-        ambientEmitterA = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
-        ambientEmitterB = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
+        ambientEmitterA = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_AMBIENT_A, NULL, NULL, 4);
+        ambientEmitterB = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_AMBIENT_B, NULL, NULL, 5);
         ambientSoundPaused = 0;
     } else {
         updateOrRemoveEmitter(ambientEmitterA, NULL, NULL);

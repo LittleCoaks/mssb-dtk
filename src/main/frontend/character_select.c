@@ -1,5 +1,5 @@
 #include "main/frontend/character_select.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/challenge/unlocks.h"
 #include "musyx/musyx.h"
 #include "game/math/vec_math.h"
@@ -715,7 +715,7 @@ void messageBox_init(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        sndFXStartEx(SOUND_ID(0x1C2), MENU_FX_VOLUME(11), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_MESSAGE_WAIT, MENU_FX_VOLUME(11), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
         sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);

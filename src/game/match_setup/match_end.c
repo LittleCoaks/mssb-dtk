@@ -54,7 +54,7 @@
 #include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/data_only/gameplay_tables.h"
 #include "main/sound/sound_setup.h"
 

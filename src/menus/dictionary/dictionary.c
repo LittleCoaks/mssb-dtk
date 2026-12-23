@@ -1178,7 +1178,7 @@ void dictionaryScreen(void) {
         break;
 
     case DICTIONARY_STEP_START:
-        insertSceneTask(menuMusicTask, 2);
+        insertSceneTask(dictionaryMusicTask, 2);
         changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         mapActors_reset();
         insertSceneTask(mapActors_updateTask, 2);
@@ -1452,7 +1452,7 @@ void dictionary_loadTask(void) {
         break;
     case DICTIONARY_LOAD_LOAD_VOICES:
         item->childState = 0;
-        startAudioFileLoaderTask(4, (void*)pushDictionaryAudioGroup);
+        startAudioFileLoaderTask(SOUND_FILE_DICTIONARY, (void*)pushDictionaryAudioGroup);
         item->phase = DICTIONARY_LOAD_WAIT_VOICES;
         break;
     case DICTIONARY_LOAD_WAIT_VOICES:

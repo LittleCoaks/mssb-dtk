@@ -391,7 +391,7 @@ void starDashLiveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
-        callSfx(minigameSoundIDs[40]);
+        callSfx(minigameSoundIDs[40]); // SFX_MINI_COUNTDOWN_TICK
     }
     sD_UpdateAI();
     miniGameDash();
@@ -413,7 +413,7 @@ void sD_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
         return;
     }
@@ -721,7 +721,7 @@ void sD_SpawnCoins(void) {
             g_Minigame.sD_coinSpawnCount++;
             left = --count;
             if (left <= 0) {
-                callSfx(SOUND_ID(0x2E8));
+                callSfx(SFX_MINI_STAR_DASH_COINS_SCATTER);
                 break;
             }
         }
@@ -808,7 +808,7 @@ void sD_UpdateLooseCoins(void) {
                 g_Minigame.coinVelocity[i].y = RandomF32_Game_Range(sD_coinPhysicsConsts[VIDEO_RATE][0], sD_coinPhysicsConsts[VIDEO_RATE][1]);
                 g_Minigame.coinFrameCounter[i] = 0;
                 if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
-                    callSfx(SOUND_ID(0x2E9));
+                    callSfx(SFX_MINI_STAR_DASH_COIN_COLLECT);
                     sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[1];
                 }
             }
@@ -965,7 +965,7 @@ void sD_UpdateCoinBag(void) {
             g_Minigame.coinVelocity[coin].y = RandomF32_Game_Range(sD_coinPhysicsConsts[VIDEO_RATE][0], sD_coinPhysicsConsts[VIDEO_RATE][1]);
             g_Minigame.coinFrameCounter[coin] = 0;
         }
-        callSfx(SOUND_ID(0x30A));
+        callSfx(SFX_MINI_COIN_BAG_OPEN);
         sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[1];
         bag->active = FALSE;
     }
@@ -1173,7 +1173,7 @@ void sD_ThwompFall(SDThwomp* item) {
         PSVECAdd((Vec*)&item->pos, (Vec*)&item->vel, (Vec*)&item->pos);
         if (sD_ThwompHitPlayers(item)) {
             g_Minigame._1D78[item->owner] = 0;
-            callSfx(SOUND_ID(0x30D));
+            callSfx(SFX_MINI_THWOMP_HIT_PLAYER);
         } else if (item->pos.y <= 0.0f) {
             item->pos.y = 0.0f;
             memset(&item->vel, 0, sizeof(Vec));
@@ -1183,7 +1183,7 @@ void sD_ThwompFall(SDThwomp* item) {
             setCameraShakeCallback(sD_CameraShakeCallback);
             sD_ThwompScatterCoins((Vec*)item);
             g_Minigame._1D78[item->owner] = 0;
-            callSfx(SOUND_ID(0x2F7));
+            callSfx(SFX_MINI_THWOMP_LAND);
         }
     }
 }
@@ -1198,7 +1198,7 @@ void sD_ThwompGrounded(SDThwomp* item) {
         if (item->stunSfxPending != 0) {
             item->stunSfxFrames++;
             if (item->stunSfxFrames >= 10) {
-                callSfx(SOUND_ID(0x303));
+                callSfx(SFX_MINI_THWOMP_AFTER_LAND);
                 item->stunSfxPending = FALSE;
             }
         }
@@ -1621,11 +1621,11 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
                 g_Minigame.starDashStarHolderSigned = -1;
             }
             g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE].slowDownFactor;
-            callSfx(SOUND_ID(0x2F5));
+            callSfx(SFX_MINI_POWERUP_SLOW_DOWN);
             kinoko_startPulseGlow(best, 0);
         } else {
             g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE].speedUpFactor;
-            callSfx(SOUND_ID(0x2F6));
+            callSfx(SFX_MINI_POWERUP_SPEED_UP);
             kinoko_startRibbon(best);
         }
         powerup->activeInd = SD_POWERUP_NONE;
@@ -1669,8 +1669,8 @@ void sD_UpdateStuns(void) {
                     g_Minigame.playerIDWithPowerup[0] = -1;
                 }
                 sD_DropCoins(p);
-                callSfx(SOUND_ID(0x2E7));
-                playCharacterSound(fielder->CharID, 10);
+                callSfx(SFX_MINI_STAR_DASH_STUN);
+                playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                 rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
             } else if (g_Minigame.starDashStunType[p] == SD_STUN_STUNNED) {
                 g_Minigame.sD_stunFrames[p]++;
@@ -1783,7 +1783,7 @@ void sD_DropCoins(int player) {
             }
         }
     }
-    callSfx(SOUND_ID(0x2E8));
+    callSfx(SFX_MINI_STAR_DASH_COINS_SCATTER);
     g_Minigame.miniGameCurrentPoints[player] -= n;
 }
 

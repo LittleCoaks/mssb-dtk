@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_message.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "menus/challenge/menu_message_script.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"

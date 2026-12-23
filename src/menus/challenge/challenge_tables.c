@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_tables.h"
+#include "main/sound/sound_ids.h"
 #include "menus/system/menu_camera.h"
 #define SQRT2_LINKAGE static
 #include "game/minigame/minigame_types.h"
@@ -207,8 +208,24 @@ s16 challengeOpponentPatrolLengths[CHALLENGE_MINIGAME_OPPONENT_COUNT] = { 2, 2, 
 s16 *challengeOpponentPatrolNodes[CHALLENGE_MINIGAME_OPPONENT_COUNT] = {
     challengeOpponentPatrolNodes0, challengeOpponentPatrolNodes1, challengeOpponentPatrolNodes2, challengeOpponentPatrolNodes3, challengeOpponentPatrolNodes4,
 };
-s32 challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 20, 25, 30, 35, 40, 45, 50 };
-s32 challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 21, 26, 31, 36, 41, 46, 51 };
+s32 challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = {
+    CHALLENGE_SOUND_WIN_MARIO,
+    CHALLENGE_SOUND_WIN_PEACH,
+    CHALLENGE_SOUND_WIN_WARIO,
+    CHALLENGE_SOUND_WIN_DK,
+    CHALLENGE_SOUND_WIN_YOSHI,
+    CHALLENGE_SOUND_WIN_BOWSER,
+    CHALLENGE_SOUND_WIN_BOWSERJR,
+};
+s32 challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = {
+    CHALLENGE_SOUND_LOSS_MARIO,
+    CHALLENGE_SOUND_LOSS_PEACH,
+    CHALLENGE_SOUND_LOSS_WARIO,
+    CHALLENGE_SOUND_LOSS_DK,
+    CHALLENGE_SOUND_LOSS_YOSHI,
+    CHALLENGE_SOUND_LOSS_BOWSER,
+    CHALLENGE_SOUND_LOSS_BOWSERJR,
+};
 s16 lbl_2_data_3C78[6] = { 0, 1, 4, 3, 2, 5 }; // unreferenced
 ChallengeMapAnim challengeMapAnims[10] = {
     { 0, 0, 1 }, { 1, 0, 1 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 },

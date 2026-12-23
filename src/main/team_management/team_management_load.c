@@ -381,9 +381,9 @@ void teamManagementGraphics_initialLoad(void) {
                     } else if (flag < requiredFlags) {
                         GRID_RECORD(0x13F, flag, a * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                         if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
-                            sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, SOUND_PAN_CENTER, 0);
+                            sndFXStartEx(SFX_SCOUT_FLAG, 0x7F, SOUND_PAN_CENTER, 0);
                         } else {
-                            sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, SOUND_PAN_CENTER, 0);
+                            sndFXStartEx(SFX_SCOUT_FLAG_MENU, 0x7F, SOUND_PAN_CENTER, 0);
                         }
                     } else if (flag >= requiredFlags) {
                         GRID_RECORD(0x13F, flag, a * SCOUT_FLAGS_PER_CHARACTER)->flags &= ~UI_FLAG_VISIBLE;

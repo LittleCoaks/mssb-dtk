@@ -642,7 +642,7 @@ void draw_OnBaseChemLinks(void) {
         UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_THIRD_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
-        playSoundEffect(SOUND_ID(0x1ab));
+        playSoundEffect(SFX_CHEMISTRY_LINK);
     }
     currentDrawingItem->func = onBaseChemLinkHud_update;
 }

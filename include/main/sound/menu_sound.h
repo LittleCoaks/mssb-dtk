@@ -2,14 +2,15 @@
 #define __SOUND_MENU_SOUND_H_
 
 #include "mssbTypes.h"
+#include "main/sound/sound_ids.h"
 #include "musyx/musyx.h"
 
 SND_VOICEID playPlayerSelectedSound(int charID);
 
-SND_VOICEID playMenuSound(int index);
+SND_VOICEID playChallengeSound(int index);
 BOOL isSoundPlaying(SND_VOICEID voice);
 void requestMenuSoundGroupLoad(void* item);
-int pushMenuSoundGroup(void);
+int pushCharacterSelectSoundGroup(void);
 int pushChallengeSoundGroup(void);
 int pushDictionaryAudioGroup(void);
 void stopMenuVoice2(void);
