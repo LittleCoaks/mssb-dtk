@@ -676,7 +676,9 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_CREDITS;
         break;
     case SCREEN_CREDITS:
+#if VERSION >= VERSION_JP // the demos have no music here
         playStream(13);
+#endif
         fresh = insertSceneTask(challenge_endingTextTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;

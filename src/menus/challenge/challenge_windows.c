@@ -38,10 +38,12 @@ typedef enum ChallengeNewStarsPhase {
 
 typedef enum ChallengeEndingTextPhase {
     ENDING_TEXT_PHASE_SETUP = 0,
-    ENDING_TEXT_PHASE_SCROLL = 1,
-    ENDING_TEXT_PHASE_FADE_OUT = 2,
-    ENDING_TEXT_PHASE_CHANGE_SCENE = 3,
-    ENDING_TEXT_PHASE_WAIT_COVERED = 4,
+    ENDING_TEXT_PHASE_SCROLL,
+#if VERSION >= VERSION_JP // the demos don't fade the music out
+    ENDING_TEXT_PHASE_FADE_OUT,
+    ENDING_TEXT_PHASE_CHANGE_SCENE,
+#endif
+    ENDING_TEXT_PHASE_WAIT_COVERED,
 } ChallengeEndingTextPhase;
 
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
@@ -760,11 +762,17 @@ void challenge_endingTextTask(void) {
 
         cur->timer = old - 1;
         if (old == 0) {
+#if VERSION >= VERSION_JP
             cur->phase = ENDING_TEXT_PHASE_FADE_OUT;
+#else
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            cur->phase = ENDING_TEXT_PHASE_WAIT_COVERED;
+#endif
         }
         cur->arg += 1;
         break;
     }
+#if VERSION >= VERSION_JP
     case ENDING_TEXT_PHASE_FADE_OUT:
         if ((u8)fadeOutStream(0x1A4, 0) == 0) {
             cur->phase = ENDING_TEXT_PHASE_CHANGE_SCENE;
@@ -774,6 +782,7 @@ void challenge_endingTextTask(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         cur->phase = ENDING_TEXT_PHASE_WAIT_COVERED;
         break;
+#endif
     case ENDING_TEXT_PHASE_WAIT_COVERED:
         if (sceneTransition.covered) {
             cur->parent->childResult = 1;

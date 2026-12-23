@@ -43,7 +43,7 @@ typedef struct MovieCallbackTable {
     struct MovieCallbackTable *self;
     s32 *unk1C[3];
     MovieCallback entries[4];
-    u32 unkA8[3];
+    u32 unkA8[2];
 } MovieCallbackTable;
 
 const f32 lbl_2_rodata_7F0[2][10] = {
@@ -51,23 +51,26 @@ const f32 lbl_2_rodata_7F0[2][10] = {
     {1.0f, 1.5707964f, 1.0f, -1.0f, 4.712389f, 3.1415927f, -1.0f, 0.0f, -1.0f, 1.0f},
 };
 
+#if VERSION >= VERSION_JP // the demos have no movies here: they use the two empty records in movieWork
 MatchFileDescriptor movie2FileDescriptor = {ASSET_MOVIE_MOVIE2};
 MatchFileDescriptor movie3FileDescriptor = {ASSET_MOVIE_MOVIE3};
+#endif
 s32 lbl_2_data_12190[] = {1, 0, 0x12, 0, 0, 0x6E, 0x16, 0, 0, -0x80, S32_MAX};
 MovieCallbackTable movieCueCallbacks = {
     lbl_2_data_12190,
     -1,
-    {&lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2]},
+    {&lbl_803CB850[DEMO_VALUE(1, 2)], &lbl_803CB850[DEMO_VALUE(1, 2)], &lbl_803CB850[DEMO_VALUE(1, 2)], &lbl_803CB850[DEMO_VALUE(1, 2)]},
     &movieCueCallbacks,
-    {&lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2]},
+    {&lbl_803CB850[DEMO_VALUE(1, 2)], &lbl_803CB850[DEMO_VALUE(1, 2)], &lbl_803CB850[DEMO_VALUE(1, 2)]},
     {
         {fn_2_37D94, 0, 0x10064, 0x800000, 0, 0, 9, 0},
         {fn_2_37D8C, 1, 0x10010, 0, 0, 0, 0x80000005, 0},
         {fn_2_37D90, 0, 0x10064, 0x800000, 0, 0, 9, 0},
         {fn_2_37D88, 1, 0x10010, 0, 0, 0, 0x20000005, 0},
     },
-    {0x000A0019, 0x002D0000, 0x11775500},
+    {0x000A0019, 0x002D0000},
 };
+GXColor challengeOpeningEndCopyClearColor = {0x11, 0x77, 0x55, 0}; // only the demos use it
 GXColor challengeOpeningCopyClearColor = {0, 0, 0, 0};
 
 
@@ -77,7 +80,12 @@ typedef struct MovieWork {
     /* 0x08 */ void *buf;
     /* 0x0C */ void *workBuffer;
     /* 0x10 */ void *decoder;
+#if VERSION >= VERSION_JP // the demos keep the file records here, and nothing fills them in
     /* 0x14 */ u8 _14[4];
+#else
+    /* 0x14 */ MatchFileDescriptor movie3File;
+    /* 0x24 */ MatchFileDescriptor movie2File;
+#endif
 } MovieWork;
 
 MovieWork movieWork;
@@ -242,7 +250,7 @@ void challenge_openingTask(void) {
         if (sceneTransition.covered != 0) {
             GXColor clear;
             jukeboxCmd(JUKEBOX_CMD_STOP);
-            clear = challengeOpeningCopyClearColor;
+            clear = DEMO_VALUE(challengeOpeningEndCopyClearColor, challengeOpeningCopyClearColor);
             GXSetCopyClear(clear, 0x00FFFFFF);
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = 1;
@@ -290,13 +298,21 @@ void challenge_playMovie2Task(void) {
         work->bufSize = CHALLENGE_MOVIE_BUFFER_SIZE;
         work->buf = _OSAllocFromHeap(0x20, CHALLENGE_MOVIE_BUFFER_SIZE);
         movie_init(work->buf, work->bufSize);
+#if VERSION < VERSION_JP // the demos start a countdown that nothing reads
+        item->timer = 30;
+#endif
         item->phase++;
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
+#if VERSION >= VERSION_JP // the demos go on even if the movie doesn't open
         if (movie_open((AssetLoadInstructions*)&movie2FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
+#else
+        movie_open((AssetLoadInstructions*)&work->movie2File, (MovieDecoder*)work->decoder, 1, 0);
+        item->phase++;
+#endif
         break;
     case CHALLENGE_MOVIE_PHASE_START:
         if (movie_isOpen()) {
@@ -308,16 +324,26 @@ void challenge_playMovie2Task(void) {
         }
         break;
     case CHALLENGE_MOVIE_PHASE_PLAY: {
+#if VERSION < VERSION_JP // the demos count down here, but nothing reads the count
+        item->timer--;
+#endif
         if (moviePressedButtons() & PAD_BUTTON_START) {
             work->skipped = TRUE;
+#if VERSION >= VERSION_JP // the demos pause a skipped movie
             movie_stop(work->decoder);
+#else
+            movie_pause(work->decoder);
+#endif
             item->phase++;
         } else {
 #if VERSION >= VERSION_JP // the demos do not count ticks
             menuWork->movieTicks += 1;
 #endif
             movie_update();
-            if (movie_lastDecodeOk() == 1) {
+#if VERSION >= VERSION_JP // the demos count every frame, even if no picture was decoded
+            if (movie_lastDecodeOk() == 1)
+#endif
+            {
                 menuWork->movieFrame += 1;
                 if (menuWork->movieFrame == CURRENT_MOVIE_CUE.startFrame && menuWork->movieCueActive == FALSE &&
                     CURRENT_MOVIE_CUE.startFrame != -1) {
@@ -339,7 +365,9 @@ void challenge_playMovie2Task(void) {
     }
     case CHALLENGE_MOVIE_PHASE_CLOSE:
         if (movie_isStopped(work->decoder)) {
+#if VERSION >= VERSION_JP // the demos have no active decoder to clear
             setActiveDecoder(0);
+#endif
             movie_close(work->decoder);
             movie_quit();
             item->phase++;
@@ -370,10 +398,15 @@ void challenge_playMovie3Task(void) {
         item->phase++;
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
+#if VERSION >= VERSION_JP // the demos go on even if the movie doesn't open
         if (movie_open((AssetLoadInstructions*)&movie3FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
+#else
+        movie_open((AssetLoadInstructions*)&work->movie3File, (MovieDecoder*)work->decoder, 1, 0);
+        item->phase++;
+#endif
         break;
     case CHALLENGE_MOVIE_PHASE_START:
         if (movie_isOpen()) {
@@ -392,7 +425,9 @@ void challenge_playMovie3Task(void) {
         break;
     case CHALLENGE_MOVIE_PHASE_CLOSE:
         if (movie_isStopped(work->decoder)) {
+#if VERSION >= VERSION_JP // the demos have no active decoder to clear
             setActiveDecoder(0);
+#endif
             movie_close(work->decoder);
             movie_quit();
             item->phase++;
