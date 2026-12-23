@@ -209,13 +209,13 @@ static u8 lbl_1_bss_2FA9;
 static u8 lbl_1_bss_2FA8;
 
 static inline void drawThreeDigits(s32 value) {
-    UI_RECORD((MenuScene*)gPageScene, 0)->frame = 0x80000;
+    UI_RECORD((MenuScene*)gPageScene, 0)->frame = UI_FRAME(8);
     setUIPartTexture(gCountdownDesc[0].tag, 0, value / 1000 + 10, 4);
     value %= 1000;
-    UI_RECORD((MenuScene*)gPageScene, 1)->frame = 0xC0000;
+    UI_RECORD((MenuScene*)gPageScene, 1)->frame = UI_FRAME(12);
     setUIPartTexture(gCountdownDesc[0].tag, 1, value / 100 + 10, 5);
     value %= 100;
-    UI_RECORD((MenuScene*)gPageScene, 2)->frame = 0x100000;
+    UI_RECORD((MenuScene*)gPageScene, 2)->frame = UI_FRAME(16);
     setUIPartTexture(gCountdownDesc[0].tag, 2, value / 10 + 10, 6);
 }
 
@@ -468,13 +468,13 @@ void viewer2D_initPage0(void) {
     } else if (gMode == PAGE_MODE_COUNTDOWN) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, gCountdownDesc);
         value = gCountdownValue;
-        UI_RECORD((MenuScene*)gPageScene, 0)->frame = 0x80000;
+        UI_RECORD((MenuScene*)gPageScene, 0)->frame = UI_FRAME(8);
         setUIPartTexture(tag, 0, value / 1000 + 10, 4);
         value %= 1000;
-        UI_RECORD((MenuScene*)gPageScene, 1)->frame = 0xC0000;
+        UI_RECORD((MenuScene*)gPageScene, 1)->frame = UI_FRAME(12);
         setUIPartTexture(tag, 1, value / 100 + 10, 5);
         value %= 100;
-        UI_RECORD((MenuScene*)gPageScene, 2)->frame = 0x100000;
+        UI_RECORD((MenuScene*)gPageScene, 2)->frame = UI_FRAME(16);
         setUIPartTexture(tag, 2, value / 10 + 10, 6);
     } else {
         addGraphicsElementToScene((DrawingSceneStruct *)item, gPage0AnimDesc);

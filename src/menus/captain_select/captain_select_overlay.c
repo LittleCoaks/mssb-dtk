@@ -100,7 +100,7 @@ void captainSelect_initOverlay(void) {
 
     addGraphicsElementToScene(node, captainSelectOverlayLayout);
     for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
-        UI_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
+        UI_RECORD(scene, 4 + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
     }
     lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
     currentDrawingItem->func = captainSelect_updateOverlay;
@@ -192,9 +192,9 @@ void captainSelect_endOverlayShowAnim(MenuScene *scene) {
 // .text:0x00072D60 size:0x7C
 void captainSelect_startOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = 25 << 16;
+        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
         UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        UI_RECORD(scene, 1)->frame = 25 << 16;
+        UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
@@ -231,7 +231,7 @@ void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
         UI_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         UI_RECORD(scene, 3)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
-            UI_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
+            UI_RECORD(scene, 4 + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
         }
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
@@ -250,9 +250,9 @@ void captainSelect_endOverlayCaptainChangeAnim(void) {
 // .text:0x000729E0 size:0x78
 void fn_2_729E0(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = 25 << 16;
+        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
         UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        UI_RECORD(scene, 1)->frame = 25 << 16;
+        UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
@@ -276,9 +276,9 @@ void fn_2_7293C(MenuScene *scene) {
 // .text:0x000728C0 size:0x7C
 void captainSelect_startOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = 25 << 16;
+        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
         UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        UI_RECORD(scene, 1)->frame = 25 << 16;
+        UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;

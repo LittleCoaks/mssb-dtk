@@ -458,8 +458,8 @@ void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities) {
             icons[i] = 12;
         }
     }
-    CHANNEL_RECORD(scene, channel, 0xCE)->frame = icons[0] << 16;
-    CHANNEL_RECORD(scene, channel, 0xD0)->frame = icons[1] << 16;
+    CHANNEL_RECORD(scene, channel, 0xCE)->frame = UI_FRAME(icons[0]);
+    CHANNEL_RECORD(scene, channel, 0xD0)->frame = UI_FRAME(icons[1]);
 }
 
 // .text:0x0007664C size:0x4 mapped:0x806B56E0
@@ -484,19 +484,19 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
     currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, slot, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-    CHANNEL_RECORD(scene, slot, 0x85)->frame = 10 << 16;
-    CHANNEL_RECORD(scene, slot, 0x87)->frame = 10 << 16;
+    CHANNEL_RECORD(scene, slot, 0x82)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
+    CHANNEL_RECORD(scene, slot, 0x85)->frame = UI_FRAME(10);
+    CHANNEL_RECORD(scene, slot, 0x87)->frame = UI_FRAME(10);
     CHANNEL_RECORD(scene, slot, 0x85)->playMode = UI_PLAY_STOP;
     CHANNEL_RECORD(scene, slot, 0x87)->playMode = UI_PLAY_STOP;
     overrideUIPartTexture(scene, slot + 0x89, 1, 3, captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, slot + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
-    CHANNEL_RECORD(scene, slot, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, slot, 0x7E)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
     CHANNEL_RECORD(scene, slot, 0x1A)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, slot, 0x1A)->playMode = UI_PLAY_FORWARD;
     CHANNEL_RECORD(scene, slot, 0x80)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x89)->frame = 0;
-    CHANNEL_RECORD(scene, slot, 0x8B)->frame = 10 << 16;
+    CHANNEL_RECORD(scene, slot, 0x8B)->frame = UI_FRAME(10);
     CHANNEL_RECORD(scene, slot, 0x78)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x7C)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x80)->playMode = UI_PLAY_FORWARD;
@@ -559,7 +559,7 @@ void teamSelectionSetChemStars(MenuScene *scene, s32 channel) {
     }
     Static_Stats_Tables.startingChemStars[channel] = level;
     for (i = 0; i < MAX_TEAM_STARS; i++) {
-        if (STAR_RECORD(scene, 0x6E, i, channel)->frame >> 16 == 30) {
+        if (UI_FRAME_NUMBER(STAR_RECORD(scene, 0x6E, i, channel)->frame) == 30) {
             STAR_RECORD(scene, 0x6E, i, channel)->playMode = UI_PLAY_FORWARD;
         }
     }
@@ -631,7 +631,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0xB2)->playMode = UI_PLAY_FORWARD;
         variant = css_getVariantColor(character);
         CHANNEL_RECORD(scene, channel, 0xAE)->flags |= UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xAE)->frame = variant << 16;
+        CHANNEL_RECORD(scene, channel, 0xAE)->frame = UI_FRAME(variant);
     } else {
         CHANNEL_RECORD(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
 #if VERSION >= VERSION_US
@@ -649,7 +649,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         pitching = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.PitchingStatBar;
         fielding = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.FieldingStatBar;
         CHANNEL_RECORD(scene, channel, 0xB0)->flags |= UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xB0)->frame = character << 16;
+        CHANNEL_RECORD(scene, channel, 0xB0)->frame = UI_FRAME(character);
         CHANNEL_RECORD(scene, channel, 0xAC)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xAC)->playMode = UI_PLAY_FORWARD;
     } else {
@@ -673,9 +673,9 @@ void css_setStatBar(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     CHANNEL_RECORD(scene, channel, 0x97)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, channel, 0x97)->frame = 0;
     CHANNEL_RECORD(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
-    STAT_RECORD(scene, 0x9B, bar, channel)->frame = (rating - 1) << 16;
+    STAT_RECORD(scene, 0x9B, bar, channel)->frame = UI_FRAME(rating - 1);
     rgba = getUIPartColor(scene, 0xAB, 0, (rating + 1) / 2 - 1);
-    STAT_RECORD(scene, 0xA3, bar, channel)->frame = (rating - 1) << 16;
+    STAT_RECORD(scene, 0xA3, bar, channel)->frame = UI_FRAME(rating - 1);
     STAT_RECORD(scene, 0xA3, bar, channel)->rgba = rgba;
 }
 
@@ -794,7 +794,7 @@ void mainMenu_updateButtonScene(void) {
     case CHAR_SELECT_PROCESS_MAIN_MENU_IDLE:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             handle = cursor + US_JP(0x11, 0x13);
-            UI_RECORD(scene, handle)->frame = 14 << 16;
+            UI_RECORD(scene, handle)->frame = UI_FRAME(14);
             UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
@@ -809,7 +809,7 @@ void mainMenu_updateButtonScene(void) {
             } else {
                 handle = cursor + US_JP(0x11, 0x13);
                 if (isAnimationDone(scene, handle, 55) == TRUE) {
-                    UI_RECORD(scene, handle)->frame = 14 << 16;
+                    UI_RECORD(scene, handle)->frame = UI_FRAME(14);
                     UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
                 }
             }
@@ -817,7 +817,7 @@ void mainMenu_updateButtonScene(void) {
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
-            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = 55 << 16;
+            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = UI_FRAME(55);
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
@@ -918,12 +918,12 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 MAIN_MENU_MOVE_HELD = 1;
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 14 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(14);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 10 << 16;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = UI_FRAME(10);
                 UI_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
@@ -938,22 +938,22 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 mode = mainMenu_getCursorPlayMode(current);
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = frame << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(frame);
                     CHANNEL_RECORD(scene, i, 3)->playMode = mode;
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 if (mainMenuCursorShown == 0 && current == MAIN_MENU_OPTIONS - 1 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 8 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(8);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_BACKWARD;
                 } else if (mainMenuCursorShown == MAIN_MENU_OPTIONS - 1 && current == 0 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(45);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
                 }
                 UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
-                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = 10 << 16;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = UI_FRAME(10);
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
                 UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
@@ -1110,8 +1110,8 @@ void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
     }
     currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-    CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
 }

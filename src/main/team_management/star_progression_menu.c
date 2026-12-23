@@ -45,11 +45,11 @@ void drawStarProgressionMenu(MenuScene* scene) {
         break;
     }
 
-    UI_RECORD(scene, 0x1F)->frame = starClass << 16;
+    UI_RECORD(scene, 0x1F)->frame = UI_FRAME(starClass);
     UI_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
-    UI_RECORD(scene, 0x24)->frame = charClass << 16;
-    UI_RECORD(scene, 0x25)->frame = charID << 16;
-    UI_RECORD(scene, 0x26)->frame = (4 - determineIfMissionDescriptionIsShown(charID)) << 16;
+    UI_RECORD(scene, 0x24)->frame = UI_FRAME(charClass);
+    UI_RECORD(scene, 0x25)->frame = UI_FRAME(charID);
+    UI_RECORD(scene, 0x26)->frame = UI_FRAME((4 - determineIfMissionDescriptionIsShown(charID)));
 
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         descTextID = starMissionDisplayRules[requirementRow][0].textID;

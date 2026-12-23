@@ -171,6 +171,10 @@ typedef struct MenuScene {
     /* 0x16 */ u16 handleCount;
 } MenuScene;
 
+// UIRecord.frame is 16.16 fixed point: the frame number is the upper half.
+#define UI_FRAME(n) ((n) << 16)
+#define UI_FRAME_NUMBER(frame) ((frame) >> 16)
+
 // The record behind a handle of the scene.
 #define UI_RECORD(scene, handle) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (handle)].object)
 // Record `i` of the group that starts at handle `base`. The compiler sees these additions in this order, which some

@@ -36,7 +36,7 @@ void outsIndicator_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, outsIndicatorRecords);
     scene->shownOuts = 9;
     OUT_RECORD(scene, 1)->frame = 0;
-    OUT_RECORD(scene, 2)->frame = 1 << 16;
+    OUT_RECORD(scene, 2)->frame = UI_FRAME(1);
 
     outs = g_BallsStrikesOuts.outs;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

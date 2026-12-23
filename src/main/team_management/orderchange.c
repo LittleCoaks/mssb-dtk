@@ -153,7 +153,7 @@ void changeMenuScreen(u16 screen) {
 BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
     UIRecord* record = UI_RECORD(scene, handle);
 
-    if ((s32)(record->frame >> 16) >= frame) {
+    if ((s32)UI_FRAME_NUMBER(record->frame) >= frame) {
         record->playMode = UI_PLAY_STOP;
         return TRUE;
     }
@@ -163,7 +163,7 @@ BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
 BOOL stopUIRecordAtFrame(MenuScene* scene, int handle, int frame) {
     UIRecord* record = UI_RECORD(scene, handle);
 
-    if ((s32)(record->frame >> 16) == frame) {
+    if ((s32)UI_FRAME_NUMBER(record->frame) == frame) {
         record->playMode = UI_PLAY_STOP;
         return TRUE;
     }

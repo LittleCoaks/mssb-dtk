@@ -1845,7 +1845,7 @@ void contactWord_update(void) {
                 UI_REC(7)->flags |= 2;
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
                 playSoundEffect(0x1A5);
-            } else if ((UI_REC(7)->frame >> 16) == 0x23) {
+            } else if (UI_FRAME_NUMBER(UI_REC(7)->frame) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
                 if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
@@ -1864,7 +1864,7 @@ void contactWord_update(void) {
                 } else {
                     g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
-            } else if ((UI_REC(8)->frame >> 16) == 0x3C) {
+            } else if (UI_FRAME_NUMBER(UI_REC(8)->frame) == 0x3C) {
                 UI_REC(8)->flags &= ~2;
                 UI_REC(9)->flags &= ~2;
                 UI_REC(8)->frame = 0;
@@ -1902,7 +1902,7 @@ void contactWord_update(void) {
                 UI_REC(6)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
                 g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_RUNNING;
-            } else if ((UI_REC(5)->frame >> 16) == 0x34) {
+            } else if (UI_FRAME_NUMBER(UI_REC(5)->frame) == 0x34) {
                 UI_REC(5)->flags &= ~2;
                 UI_REC(6)->flags &= ~2;
                 UI_REC(5)->frame = 0;
@@ -1931,7 +1931,7 @@ void contactWord_update(void) {
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
                 playSoundEffect(0x1A5);
-            } else if ((UI_REC(4)->frame >> 16) == 0x23) {
+            } else if (UI_FRAME_NUMBER(UI_REC(4)->frame) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;

@@ -361,7 +361,7 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                 overrideUIPartTexture(node, i + 4, 1, 6, lbl_80354768.challenge[i].difficulty);
                 for (k = 0, n = 0; k < PLAYERS_PER_TEAM; k++) {
                     if (lbl_80354768.challenge[i].savedLineup[k].charID != lbl_80354768.challenge[i].captainCharID) {
-                        playerRecord(node, i, n)->frame = lbl_80354768.challenge[i].savedLineup[k].charID << 16;
+                        playerRecord(node, i, n)->frame = UI_FRAME(lbl_80354768.challenge[i].savedLineup[k].charID);
                         n++;
                     }
                 }
@@ -494,7 +494,7 @@ void saveSelect_updateFileMenuScene(void) {
             UI_RECORD_AT((MenuScene*)node, 0, 0)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD_AT((MenuScene*)node, 1, 0)->playMode = UI_PLAY_BACKWARD;
             for (k = 0; k < n; k++) {
-                UI_RECORD_AT((MenuScene*)node, 3, k)->frame = 0x30000;
+                UI_RECORD_AT((MenuScene*)node, 3, k)->frame = UI_FRAME(3);
                 UI_RECORD_AT((MenuScene*)node, 3, k)->playMode = UI_PLAY_BACKWARD;
             }
             saveSelectWork.menuAnimStarted = TRUE;
@@ -513,9 +513,9 @@ void saveSelect_updateFileMenuScene(void) {
         if (saveSelectWork.menuAnimStarted == 0) {
             ret1 = saveSelect_getOptionRow(FALSE);
             ret2 = saveSelect_getOptionRow(TRUE);
-            UI_RECORD_AT((MenuScene*)node, 3, ret1)->frame = 0x80000;
+            UI_RECORD_AT((MenuScene*)node, 3, ret1)->frame = UI_FRAME(8);
             UI_RECORD_AT((MenuScene*)node, 3, ret1)->playMode = UI_PLAY_STOP;
-            UI_RECORD_AT((MenuScene*)node, 3, ret2)->frame = 0x30000;
+            UI_RECORD_AT((MenuScene*)node, 3, ret2)->frame = UI_FRAME(3);
             UI_RECORD_AT((MenuScene*)node, 3, ret2)->playMode = UI_PLAY_STOP;
             saveSelectWork.menuAnimStarted = TRUE;
             saveSelectWork.menuAnimRunning = TRUE;
@@ -642,7 +642,7 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                        UI_RECORD_AT((MenuScene*)node, 11, i)->frame = UI_FRAME(26);
                         UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                         if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                             UI_RECORD_AT((MenuScene*)node, 50, i)->flags |= UI_FLAG_VISIBLE;
@@ -704,7 +704,7 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
     BOOL done;
 
     if (isEqual(saveSelectWork.animStarted, 0)) {
-        UI_RECORD_AT((MenuScene*)node, 0, 0)->frame = 0x190000;
+        UI_RECORD_AT((MenuScene*)node, 0, 0)->frame = UI_FRAME(25);
         UI_RECORD_AT((MenuScene*)node, 0, 0)->playMode = UI_PLAY_BACKWARD;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_BACKWARD;
@@ -717,7 +717,7 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 0x3B, i)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     UI_RECORD_AT((MenuScene*)node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
-                    UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x160000;
+                    UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = UI_FRAME(22);
                     UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         UI_RECORD_AT((MenuScene*)node, 0x32, i)->playMode = UI_PLAY_BACKWARD;
@@ -731,7 +731,7 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
 
     if (isEqual(saveSelectWork.animRunning, 1)) {
         done = stopUIRecordAtFrame((MenuScene *)node, 0, 0) != 0;
-        if ((UI_RECORD_AT((MenuScene*)node, 0, 0)->frame >> 16) == 3) {
+        if (UI_FRAME_NUMBER(UI_RECORD_AT((MenuScene*)node, 0, 0)->frame) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == TRUE) {
@@ -775,7 +775,7 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 18;
                     UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = UI_FRAME(26);
                     UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                 }
                 if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
@@ -841,7 +841,7 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x1A0000;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = UI_FRAME(26);
                         UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     }
                 } else if (saveSelectWork.shownFile == i && i != saveSelectWork.copySource) {
@@ -850,7 +850,7 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x160000;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = UI_FRAME(22);
                         UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_FORWARD;
                     }
                 }
@@ -995,7 +995,7 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 18;
                     UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = UI_FRAME(26);
                     UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                 }
                 if ((lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared == 0) ||

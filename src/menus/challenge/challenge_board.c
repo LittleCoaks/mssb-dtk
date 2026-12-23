@@ -2293,7 +2293,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -2330,7 +2330,7 @@ void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -2385,22 +2385,22 @@ void yesNoPrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            ENTRY_RECORD(scene, entry)->frame = 15 << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(15);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
         if (menuWork->yesNoAnswer == 0) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
-                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 5) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
                 break;
             }
         } else {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 0xA) {
-                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 0xA) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
                 break;
@@ -2409,16 +2409,16 @@ void yesNoPrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOWN:
         if (menuWork->yesNoAnswer == 0) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
-                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 break;
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             break;
         }
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
-            ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xA) {
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             break;
         }
@@ -2434,13 +2434,13 @@ void yesNoPrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING:
         if (menuWork->yesNoAnswer == 0) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_HIDDEN;
                 break;
             }
         } else {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xF) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_HIDDEN;
                 break;
@@ -2541,7 +2541,7 @@ void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -2639,7 +2639,7 @@ void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -2737,7 +2737,7 @@ void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -2906,7 +2906,7 @@ void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3080,7 +3080,7 @@ void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3151,7 +3151,7 @@ void challengeShop_updatePanel(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3192,7 +3192,7 @@ void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3225,7 +3225,7 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         if (flag != SHOP_SLOT_LOCKED) {
             frame = idx;
         }
-        ENTRY_RECORD(scene, entry)->frame = frame << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(frame);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -3454,7 +3454,7 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
             obj = ENTRY_RECORD(scene, entry);
-            if ((obj->frame >> 16) >= 0xA) {
+            if (UI_FRAME_NUMBER(obj->frame) >= 0xA) {
                 obj->frame = 0;
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
@@ -3466,7 +3466,7 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
         UIRecord *obj;
         if (menuWork->shopCursorRow != entry->row) {
             obj = ENTRY_RECORD(scene, entry);
-            if ((obj->frame >> 16) == 0) {
+            if (UI_FRAME_NUMBER(obj->frame) == 0) {
                 obj->frame = 0;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
@@ -3661,7 +3661,7 @@ void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3700,7 +3700,7 @@ void challengeHud_updateLineupRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3742,7 +3742,7 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
                 count++;
             }
         }
-        ENTRY_RECORD(scene, entry)->frame = (u32)nonCaptains[entry->row] << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)nonCaptains[entry->row]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -3790,7 +3790,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x15) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0x15) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -3829,7 +3829,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3870,8 +3870,8 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0xA) {
-            obj->frame = 0xA0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0xA) {
+            obj->frame = UI_FRAME(10);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -3880,29 +3880,29 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_RELOAD:
         overrideUIPartTexture(scene, entry->handle, 4, 0x64, challengeState->currentShopItem);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        ENTRY_RECORD(scene, entry)->frame = 0xB0000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(11);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_RELOADING;
         break;
     case ENTRY_STATE_RELOADING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x15) {
-            obj->frame = 0xA0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x15) {
+            obj->frame = UI_FRAME(10);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
     case ENTRY_STATE_DECREASE:
-        ENTRY_RECORD(scene, entry)->frame = 0x160000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(22);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = BOARD_ENTRY_STATE_DECREASING;
         break;
     case BOARD_ENTRY_STATE_DECREASING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x2D) {
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x2D) {
             obj->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = BOARD_ENTRY_STATE_DECREASE_END;
@@ -3919,7 +3919,7 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -3958,8 +3958,8 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0xE) {
-            obj->frame = 0xE0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0xE) {
+            obj->frame = UI_FRAME(14);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -3968,7 +3968,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_RELOAD:
         if (challengeState->previousShopItem == CHALLENGE_SHOP_ITEM_NONE) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            ENTRY_RECORD(scene, entry)->frame = 0xF0000;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(15);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = ENTRY_STATE_RELOADING;
         } else {
@@ -3978,8 +3978,8 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_RELOADING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x19) {
-            obj->frame = 0x190000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x19) {
+            obj->frame = UI_FRAME(25);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -4000,8 +4000,8 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     case BOARD_ENTRY_STATE_DECREASE_END: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0xE) {
-            obj->frame = 0xE0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0xE) {
+            obj->frame = UI_FRAME(14);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -4013,7 +4013,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -4041,7 +4041,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xC8) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xC8) {
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(US_JP(48, 47)) = 1;
             }
@@ -4049,7 +4049,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         }
     case ENTRY_STATE_SHOWING_END: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x104) {
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x104) {
             obj->playMode = UI_PLAY_STOP;
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             entry->state = ENTRY_STATE_SHOWN;
@@ -4113,7 +4113,7 @@ void challengeHud_updateBacking(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -4174,7 +4174,7 @@ void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -4235,7 +4235,7 @@ void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         if (challenge_isCharRecruited(recordsCharacterToCharID[entry->index]) == 1) {
             ENTRY_RECORD(scene, entry)->frame = 0;
         } else {
-            ENTRY_RECORD(scene, entry)->frame = 0x10000;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(1);
         }
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
@@ -4422,19 +4422,19 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_PAGE_LEFT:
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_PAGE_LEFT_OUT;
         break;
     case ENTRY_STATE_PAGE_LEFT_OUT:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
-            ENTRY_RECORD(scene, entry)->frame = 0xA0000;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             entry->state = ENTRY_STATE_PAGE_LEFT_IN;
         }
@@ -4442,20 +4442,20 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_PAGE_LEFT_IN: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) <= 5) {
-            obj->frame = 0x50000;
+        if (UI_FRAME_NUMBER(obj->frame) <= 5) {
+            obj->frame = UI_FRAME(5);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_IDLE;
         }
         break;
     }
     case ENTRY_STATE_PAGE_RIGHT:
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_PAGE_RIGHT_OUT;
         break;
     case ENTRY_STATE_PAGE_RIGHT_OUT:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xA) {
             overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4465,8 +4465,8 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_PAGE_RIGHT_IN: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 5) {
-            obj->frame = 0x50000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 5) {
+            obj->frame = UI_FRAME(5);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_IDLE;
         }
@@ -4474,11 +4474,11 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
     }
     case ENTRY_STATE_RELOAD:
         overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_HIDE:
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
@@ -4542,7 +4542,7 @@ void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -4642,7 +4642,7 @@ void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
         s16 v = entry->row;
         s8 flag = challengeState->itemOwned[v];
         if (flag == 1) {
-            ENTRY_RECORD(scene, entry)->frame = (u32)v << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)v);
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -4723,7 +4723,7 @@ void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -4782,7 +4782,8 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
-        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass << 16;
+        ENTRY_RECORD(scene, entry)->frame =
+            UI_FRAME(Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -4871,7 +4872,7 @@ void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        ENTRY_RECORD(scene, entry)->frame = menuWork->starMenuSize << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(menuWork->starMenuSize);
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
@@ -4922,7 +4923,7 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5094,7 +5095,7 @@ void starMissionPage_updatePictureRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5130,7 +5131,7 @@ void starMissionPage_updatePictureZoomRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0 || entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5157,7 +5158,7 @@ void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) 
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->gridCharacter;
-        ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)val);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -5191,7 +5192,7 @@ void starMissionPage_updateRankNumber(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
-        ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->gridCharacter << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)menuWork->gridCharacter);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -5464,7 +5465,7 @@ void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5527,7 +5528,7 @@ void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
     } else {                                                        \
         ENTRY_RECORD(scene, entry)->elementIndex = 0x2D;            \
         overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index);     \
-        ENTRY_RECORD(scene, entry)->frame = 0x10000;                \
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(1);                \
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;        \
     }
 
@@ -5845,7 +5846,7 @@ void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5886,8 +5887,8 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
             entry->state = ENTRY_STATE_SHOWN;
         } else {
             obj = ENTRY_RECORD(scene, entry);
-            if ((obj->frame >> 16) >= 0xA) {
-                obj->frame = 0xA0000;
+            if (UI_FRAME_NUMBER(obj->frame) >= 0xA) {
+                obj->frame = UI_FRAME(10);
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             entry->state = BOARD_ENTRY_STATE_REFRESHING;
@@ -5898,7 +5899,7 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
         UIRecord *obj;
         if (menuWork->gridCharacter != entry->index) {
             obj = ENTRY_RECORD(scene, entry);
-            if ((obj->frame >> 16) == 0) {
+            if (UI_FRAME_NUMBER(obj->frame) == 0) {
                 obj->frame = 0;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
@@ -5907,13 +5908,13 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
         break;
     }
     case ENTRY_STATE_HIDE:
-        ENTRY_RECORD(scene, entry)->frame = 0xA0000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -5996,7 +5997,7 @@ void matchResultHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         } else {
             overrideUIPartTexture(scene, entry->handle, 1, 0x41, 8);
         }
-        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -6029,7 +6030,7 @@ void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6278,7 +6279,7 @@ void challengeHud_updateCallLakituPrompt(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(obj->frame) == 0) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6320,20 +6321,20 @@ void teamPicture_updateStadiumRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0xDC) {
+        if (UI_FRAME_NUMBER(obj->frame) >= 0xDC) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
     case ENTRY_STATE_HIDE:
-        ENTRY_RECORD(scene, entry)->frame = 0x14A0000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(330);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x140) {
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x140) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6358,7 +6359,7 @@ void teamPicture_updateStadium(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
-        ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)challengeState->captain);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         entry->state = ENTRY_STATE_SHOWN;
@@ -6387,39 +6388,39 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0xDC) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0xDC) {
             menuWork->playingSound = playMenuSound(0xD);
         }
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x12C) {
-            obj->frame = 0x12C0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x12C) {
+            obj->frame = UI_FRAME(300);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
     case ENTRY_STATE_REFRESH:
-        ENTRY_RECORD(scene, entry)->frame = 0x12C0000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(300);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
     case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x15E) {
-            obj->frame = 0x15E0000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x15E) {
+            obj->frame = UI_FRAME(350);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
     case ENTRY_STATE_HIDE:
-        ENTRY_RECORD(scene, entry)->frame = 0x15E0000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(350);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x140) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0x140) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6489,19 +6490,19 @@ void teamPicture_updateCongratulations(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOWN: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x78) {
-            obj->frame = 0x320000;
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x78) {
+            obj->frame = UI_FRAME(50);
         }
         break;
     }
     case ENTRY_STATE_REFRESH:
-        ENTRY_RECORD(scene, entry)->frame = 0x780000;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(120);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
     case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
-        if ((obj->frame >> 16) >= 0x82) {
+        if (UI_FRAME_NUMBER(obj->frame) >= 0x82) {
             obj->playMode = UI_PLAY_STOP;
             entry->state = 0x13;
         }
@@ -6603,8 +6604,8 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case 0x13:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA0) {
-            ENTRY_RECORD(scene, entry)->frame = 65 << 16;
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xA0) {
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(65);
         }
         break;
     case ENTRY_STATE_HIDE:
@@ -6613,17 +6614,17 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
             flag = 1;
         }
         if (flag != 0) {
-            ENTRY_RECORD(scene, entry)->frame = 160 << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(160);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = ENTRY_STATE_HIDING;
             break;
         }
-        ENTRY_RECORD(scene, entry)->frame = 160 << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME(160);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xB4) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xB4) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6652,7 +6653,7 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
         s16 val = menuWork->endingRecruits[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)val);
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -6681,7 +6682,7 @@ void teamPicture_updateLargeCharacter(TextScene *scene, MenuEntry *entry) {
         s16 val = menuWork->endingLargeCharacters[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)val);
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -6710,7 +6711,7 @@ void teamPicture_updateFlyer(TextScene *scene, MenuEntry *entry) {
         s16 val = menuWork->endingFlyers[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)val);
         } else {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
@@ -6737,7 +6738,7 @@ void teamPicture_updateCaptain(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
+        ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)challengeState->captain);
         entry->state = ENTRY_STATE_SHOWN;
         return;
     case ENTRY_STATE_HIDE:
@@ -6781,19 +6782,21 @@ void challengeEndingOverlay_updateCaptainArtwork(TextScene *scene, MenuEntry *en
         }
         break;
     case ENTRY_STATE_SHOWING_END:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
-            ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
+            ENTRY_RECORD(scene, entry)->frame =
+                UI_FRAME(challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case ENTRY_STATE_HIDE:
-        ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain] << 16;
+        ENTRY_RECORD(scene, entry)->frame =
+            UI_FRAME(challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain]);
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA1) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xA1) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -6901,7 +6904,7 @@ void challengeMovie_updateScene(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOWING:
         (menuWork->groupAnimFrame)++;
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= (u32)challengeMovieSceneEndFrames[entry->row]) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= (u32)challengeMovieSceneEndFrames[entry->row]) {
             menuWork->groupAnimDone = TRUE;
             entry->state = ENTRY_STATE_SHOWN;
         }

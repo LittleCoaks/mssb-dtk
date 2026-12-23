@@ -47,8 +47,8 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 3) {
-            ENTRY_RECORD(scene, entry)->frame = 3 << 16;
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 3) {
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(3);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -56,14 +56,14 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         selected = menuWork->boardMenuCursor;
         if (selected == entry->row) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 8) {
-                ENTRY_RECORD(scene, entry)->frame = 8 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 8) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(8);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             }
-        } else if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 3) {
-            ENTRY_RECORD(scene, entry)->frame = 3 << 16;
+        } else if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 3) {
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(3);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
@@ -81,11 +81,11 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDING:
         selected = menuWork->boardMenuCursor;
         if (selected == entry->row) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xB) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xB) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_HIDDEN;
             }
-        } else if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        } else if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -114,7 +114,7 @@ void challengeSavePrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -161,20 +161,20 @@ void challengeSavePrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 5) {
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case ENTRY_STATE_SHOWN:
         if (menuWork->saveAnswer == 0) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
-                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             }
-        } else if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
-            ENTRY_RECORD(scene, entry)->frame = 0xA << 16;
+        } else if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xA) {
+            ENTRY_RECORD(scene, entry)->frame = UI_FRAME(0xA);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -190,11 +190,11 @@ void challengeSavePrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDING:
         if (menuWork->saveAnswer == 0) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_HIDDEN;
             }
-        } else if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
+        } else if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xF) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -253,7 +253,7 @@ void difficultyUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -403,7 +403,7 @@ void coinResult_updateRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -464,7 +464,7 @@ void coinResult_updateTotalLine(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -557,7 +557,7 @@ void coinResult_updateTotalLabel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -589,7 +589,7 @@ void coinResult_updateLineLabel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }

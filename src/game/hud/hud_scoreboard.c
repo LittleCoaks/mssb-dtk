@@ -1790,7 +1790,7 @@ void inGameEventBanner_update(void) {
         }
     }
     if (scene->phase == EVENT_BANNER_PHASE_PLAYING_IN) {
-        if ((UI_RECORD(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
             scene->phase = EVENT_BANNER_PHASE_HOLD;
             UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
         }
@@ -1856,7 +1856,7 @@ void drawDiamondMiniMap_init(void) {
             } else {
                 scene->slots[i] = TOY_MINIMAP_SLOT_EMPTY;
             }
-            UI_RECORD_AT(scene, 1, i)->frame = (i - 1) << 16;
+            UI_RECORD_AT(scene, 1, i)->frame = UI_FRAME(i - 1);
         }
         if (g_Minigame.toyField_basesLoadedTurns != 0) {
             UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
@@ -1864,11 +1864,11 @@ void drawDiamondMiniMap_init(void) {
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, diamondMiniMapRecords);
         for (i = 9; i < 12; i++) {
-            UI_RECORD(scene, i)->frame = (i - 9) << 16;
+            UI_RECORD(scene, i)->frame = UI_FRAME(i - 9);
         }
         for (i = 0; i < 4; i++) {
             if (g_Runners[i].charID >= 0) {
-                UI_RECORD_AT(scene, 5, i)->frame = g_Runners[i].charID << 16;
+                UI_RECORD_AT(scene, 5, i)->frame = UI_FRAME(g_Runners[i].charID);
             }
         }
     }
@@ -2179,8 +2179,8 @@ void scoutMissionIntro_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionIntroDescriptors);
-    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
-    UI_RECORD(scene, 3)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
+    UI_RECORD(scene, 3)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
     currentDrawingItem->func = scoutMissionIntro_update;
@@ -2243,7 +2243,7 @@ void scoutMissionStart_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionStartDescriptors);
-    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     currentDrawingItem->func = scoutMissionStart_update;
 }
 
@@ -2264,7 +2264,7 @@ void scoutMissionBanner_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionBannerDescriptors);
-    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     scene->missionId = scoutState.scoutMissionID;
     currentDrawingItem->func = scoutMissionBanner_update;
 }
@@ -2314,7 +2314,7 @@ void scoutMissionProgress_init(void) {
         if (scoutState.entries[i].active != 0) {
             int base = scoutMissionProgressRowBases[shown];
 
-            UI_RECORD(scene, base)->frame = scoutState.entries[i].trackerIdx << 16;
+            UI_RECORD(scene, base)->frame = UI_FRAME(scoutState.entries[i].trackerIdx);
             for (k = 0; k < 5; k++) {
                 int slot = base + k + 1;
 
@@ -2326,12 +2326,12 @@ void scoutMissionProgress_init(void) {
                     UI_RECORD(scene, slot)->frame = 0;
                     achieved = *(const s8*)&scoutState.entries[i].achieved;
                     if (k < achieved) {
-                        UI_RECORD(scene, slot)->frame = US_JP(1, 60) << 16;
+                        UI_RECORD(scene, slot)->frame = UI_FRAME(US_JP(1, 60));
                     } else if (k < scoutState.entries[i].amount + achieved) {
                         if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
-                            UI_RECORD(scene, slot)->frame = 40 << 16;
+                            UI_RECORD(scene, slot)->frame = UI_FRAME(40);
                         } else {
-                            UI_RECORD(scene, slot)->frame = US_JP(60, 1) << 16;
+                            UI_RECORD(scene, slot)->frame = UI_FRAME(US_JP(60, 1));
                         }
                         UI_RECORD(scene, slot)->playMode = UI_PLAY_FORWARD;
                     }
@@ -2343,7 +2343,7 @@ void scoutMissionProgress_init(void) {
     if (shown < 0) {
         removeCurrentDrawingItem();
     } else {
-        UI_RECORD(scene, 1)->frame = (shown - 1) << 16;
+        UI_RECORD(scene, 1)->frame = UI_FRAME(shown - 1);
         scene->rowCount = shown;
         currentDrawingItem->func = scoutMissionProgress_update;
     }
@@ -2377,8 +2377,8 @@ void scoutMissionProgress_update(void) {
         if (scene->openReason != SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             for (i = 0; i < scene->rowCount; i++) {
                 for (k = 1; k <= 5; k++) {
-                    if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
-                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = US_JP(60, 1) << 16;
+                    if (UI_FRAME_NUMBER(graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame) > 40) {
+                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = UI_FRAME(US_JP(60, 1));
                     }
                 }
             }
@@ -2419,8 +2419,8 @@ void teamLogosHud_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, teamLogosHudRecords);
     UI_RECORD(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
     UI_RECORD(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    UI_RECORD(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
-    UI_RECORD(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 3)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, 4)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
     overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
     currentDrawingItem->func = teamLogosHud_update;
@@ -2452,8 +2452,8 @@ void endOfGameHud_init(void) {
     for (i = 0; i < 3; i++) {
         UI_RECORD_AT(scene, 3, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
         UI_RECORD_AT(scene, 6, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-        UI_RECORD_AT(scene, 3, i)->frame = g_GameLogic.logo[0].variationID << 16;
-        UI_RECORD_AT(scene, 6, i)->frame = g_GameLogic.logo[1].variationID << 16;
+        UI_RECORD_AT(scene, 3, i)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+        UI_RECORD_AT(scene, 6, i)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     }
 
     if (g_Scores.scores[0].total < 10) {
@@ -2527,14 +2527,14 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, rbiScoreUpdateRecords);
     UI_RECORD(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
     UI_RECORD(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    UI_RECORD(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
-    UI_RECORD(scene, 3)->frame = g_GameLogic.logo[1].variationID << 16;
-    UI_RECORD(scene, 4)->frame = 0 << 16;
-    UI_RECORD(scene, 5)->frame = 1 << 16;
-    UI_RECORD(scene, 6)->frame = 2 << 16;
-    UI_RECORD(scene, 7)->frame = 3 << 16;
-    UI_RECORD(scene, 8)->frame = 4 << 16;
-    UI_RECORD(scene, 9)->frame = 5 << 16;
+    UI_RECORD(scene, 2)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, 3)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
+    UI_RECORD(scene, 4)->frame = UI_FRAME(0);
+    UI_RECORD(scene, 5)->frame = UI_FRAME(1);
+    UI_RECORD(scene, 6)->frame = UI_FRAME(2);
+    UI_RECORD(scene, 7)->frame = UI_FRAME(3);
+    UI_RECORD(scene, 8)->frame = UI_FRAME(4);
+    UI_RECORD(scene, 9)->frame = UI_FRAME(5);
 
     updateRBIScoreDigits(scene);
     g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 1;
@@ -2615,8 +2615,8 @@ void homeRunScoreTicker_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, homeRunScoreTickerRecords);
     UI_RECORD(scene, 1)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
     UI_RECORD(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    UI_RECORD(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
-    UI_RECORD(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 1)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, 2)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_GameLogic.battingTeamIsHome == 0) {
         SHOWN(scene, 0) = g_Scores.battingTeamScoreAtStartOfPlay;
         SHOWN(scene, 1) = g_Scores.scores[1].total;
@@ -2643,7 +2643,7 @@ void homeRunScoreTicker_update(void) {
     }
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
         scoreTicker_update(scene);
-        if (scene->settled == 0 && (UI_RECORD(scene, 0)->frame >> 16) >= 21) {
+        if (scene->settled == 0 && UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= 21) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
             UI_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
             UI_RECORD(scene, 4)->playMode = UI_PLAY_STOP;
@@ -2678,10 +2678,10 @@ void scoreTicker_update(HudDigitScene* scene) {
         }
     }
     if (scene->settled == 0) {
-        if ((UI_RECORD(scene, 11)->frame >> 16) >= 20 || (UI_RECORD(scene, 12)->frame >> 16) >= 20) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, 11)->frame) >= 20 || UI_FRAME_NUMBER(UI_RECORD(scene, 12)->frame) >= 20) {
             for (i = 0; i < 6; i++) {
                 UI_RECORD_AT(scene, 11, i)->playMode = UI_PLAY_STOP;
-                UI_RECORD_AT(scene, 11, i)->frame = 20 << 16;
+                UI_RECORD_AT(scene, 11, i)->frame = UI_FRAME(20);
             }
         }
     }
@@ -2707,8 +2707,8 @@ void scoreTicker_update(HudDigitScene* scene) {
                 overrideUIPartTexture(scene, firstDigit + 2, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t) % 10);
             }
             for (i = 0; i < 3; i++) {
-                UI_RECORD_AT(scene, firstDigit, i)->frame = 20 << 16;
-                UI_RECORD_AT(scene, secondDigit, i)->frame = 45 << 16;
+                UI_RECORD_AT(scene, firstDigit, i)->frame = UI_FRAME(20);
+                UI_RECORD_AT(scene, secondDigit, i)->frame = UI_FRAME(45);
                 UI_RECORD_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
@@ -2716,14 +2716,14 @@ void scoreTicker_update(HudDigitScene* scene) {
             if (SHOWN(scene, t) < 10) {
                 UI_RECORD(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
                 sprite = UI_RECORD(scene, firstDigit);
-                if ((int)(sprite->frame >> 16) >= 45) {
+                if ((int)UI_FRAME_NUMBER(sprite->frame) >= 45) {
                     done = 1;
                     sprite->playMode = UI_PLAY_STOP;
                 }
             } else {
                 UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_FORWARD;
-                if ((UI_RECORD_AT(scene, firstDigit, 1)->frame >> 16) >= 45) {
+                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, firstDigit, 1)->frame) >= 45) {
                     done = 1;
                     UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_STOP;
                     UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_STOP;
@@ -2733,7 +2733,7 @@ void scoreTicker_update(HudDigitScene* scene) {
                 UI_RECORD(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit, 1, US_JP(0xF6, 0xF0), TARGET(scene, t));
-                if ((UI_RECORD(scene, secondDigit)->frame >> 16) >= 70) {
+                if (UI_FRAME_NUMBER(UI_RECORD(scene, secondDigit)->frame) >= 70) {
                     UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_STOP;
                     done++;
                 }
@@ -2744,7 +2744,7 @@ void scoreTicker_update(HudDigitScene* scene) {
                 UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit + 1, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) / 10);
                 overrideUIPartTexture(scene, secondDigit + 2, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) % 10);
-                if ((UI_RECORD_AT(scene, secondDigit, 1)->frame >> 16) >= 70) {
+                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, secondDigit, 1)->frame) >= 70) {
                     done++;
                     UI_RECORD_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
                     UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_STOP;
@@ -2838,8 +2838,8 @@ void manageScoreboardGraphic(void) {
     }
     UI_RECORD(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
     UI_RECORD(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    UI_RECORD(scene, 4)->frame = g_GameLogic.logo[0].variationID << 16;
-    UI_RECORD(scene, 5)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 4)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, 5)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 1) {
         UI_RECORD(scene, 15)->flags |= UI_FLAG_VISIBLE;
         UI_RECORD(scene, 16)->flags |= UI_FLAG_VISIBLE;
@@ -2932,7 +2932,7 @@ void scoreboardHud_update(void) {
         if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            frame = UI_RECORD(scene, 1)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame);
             for (i = 0; i < 11; i++) {
                 if (frame <= scoreboardColumnCloseFrames[i]) {
                     if (i == 0) {
@@ -3002,7 +3002,7 @@ void replayHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
-        if ((UI_RECORD(scene, 0)->frame >> 16) >= 75) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= 75) {
             UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
         if ((g_Stats.replayInd != 0 || g_Stats.replayPending != REPLAY_PENDING_NONE) && g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION &&

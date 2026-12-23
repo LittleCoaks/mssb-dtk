@@ -361,7 +361,7 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case ENTRY_STATE_SHOWING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 5) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -369,14 +369,14 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN: {
         s32 selected = menuWork->dictionaryCategory;
         if (selected == entry->row) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
-                ENTRY_RECORD(scene, entry)->frame = 0xF << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 0xF) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(0xF);
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
-                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(5);
             } else {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             }
@@ -698,7 +698,7 @@ void dictionary_updatePageCounterRoot(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -771,7 +771,7 @@ void dictionary_updatePageDigitsRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             entry->state = ENTRY_STATE_HIDDEN;
         }

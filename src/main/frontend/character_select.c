@@ -518,12 +518,12 @@ void messageBox_draw(void) {
     } else if (messageBox.state == MESSAGE_BOX_STATE_OPENING) {
         flags = 0;
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9)) {
-            frame = UI_RECORD((MenuScene*)item, 1)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 1)->frame);
             if (frame >= 3) {
                 flags |= 1;
             }
         } else {
-            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 3)->frame);
             if (messageBox.cursor == 0) {
                 if (frame >= 5) {
                     flags |= 1;
@@ -539,7 +539,7 @@ void messageBox_draw(void) {
         }
     } else if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
         if (messageBox.layout != 7 && US_JP(messageBox.layout != 8, TRUE) && messageBox.layout != US_JP(10, 9)) {
-            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 3)->frame);
             if (messageBox.cursor == 0) {
                 if (frame <= 5) {
                     UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_STOP;
@@ -560,13 +560,13 @@ void messageBox_draw(void) {
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9) ||
             messageBox.layout == US_JP(9, 8)) {
             flags = 0;
-            frame = UI_RECORD((MenuScene*)item, 1)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 1)->frame);
             if (frame <= 0) {
                 flags |= 1;
             }
         } else {
             flags = 0;
-            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 3)->frame);
             if (messageBox.cursor == 0) {
                 UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_BACKWARD;
                 if (frame <= 0) {
@@ -625,7 +625,7 @@ void messageBox_init(void) {
 
     UI_RECORD((MenuScene*)item, 1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][0];
     UI_RECORD((MenuScene*)item, 2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][1];
-    UI_RECORD((MenuScene*)item, 8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][2] << 16;
+    UI_RECORD((MenuScene*)item, 8)->frame = UI_FRAME(CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][2]);
     UI_RECORD((MenuScene*)item, 2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
     UI_RECORD((MenuScene*)item, 3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2 + 1];
     UI_RECORD((MenuScene*)item, 8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
@@ -641,7 +641,7 @@ void messageBox_init(void) {
     }
 #endif
     if (messageBox.cursor == 1) {
-        UI_RECORD((MenuScene*)item, 3)->frame = 15 << 16;
+        UI_RECORD((MenuScene*)item, 3)->frame = UI_FRAME(15);
         UI_RECORD((MenuScene*)item, 3)->playMode = 4;
     }
     if (messageBox.layout == 7 || messageBox.layout == US_JP(10, 9)) {
@@ -873,7 +873,7 @@ void challengeCaptainGrid_update(void) {
     item = currentDrawingItem;
     // The cast matters: without it the compiler moves this store.
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
+    frame = UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(2)->frame);
 
     if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         if (frame == 30) {
@@ -908,7 +908,7 @@ void challengeCaptainGrid_update(void) {
             r3 = i + 3;
             r17 = i + 17;
             if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
-                if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) >= 5) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r11)->frame) >= 5) {
                     CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
@@ -918,8 +918,8 @@ void challengeCaptainGrid_update(void) {
                     (color & 0xFFFFFF00) | (UI_RECORD_AT((MenuScene*)item, 3, i)->rgba & 0xFF);
                 CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(r17)->flags |= UI_FLAG_VISIBLE;
-                if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) <= 12) {
-                    CSS_CAPTAIN_RECORD(r17)->frame = 12 << 16;
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r17)->frame) <= 12) {
+                    CSS_CAPTAIN_RECORD(r17)->frame = UI_FRAME(12);
                     CSS_CAPTAIN_RECORD(r17)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && charSelectStruct.cursorPos[k] == i) {
@@ -929,7 +929,7 @@ void challengeCaptainGrid_update(void) {
                 }
                 overrideUIPartTexture(item, r17, 1, 0x1A, charSelectStruct.slotTeam[i]);
             } else {
-                if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) > 12) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r17)->frame) > 12) {
                     CSS_CAPTAIN_RECORD(r17)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     CSS_CAPTAIN_RECORD(r17)->flags &= ~UI_FLAG_VISIBLE;
@@ -937,14 +937,14 @@ void challengeCaptainGrid_update(void) {
                 for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 &&
                         charSelectStruct.cursorPos[charSelectStruct.activePort] == i) {
-                        if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) < 15) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r11)->frame) < 15) {
                             CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
-                        } else if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) > 15) {
+                        } else if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r11)->frame) > 15) {
                             CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_BACKWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                         }
-                        if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) < 10) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r3)->frame) < 10) {
                             CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_STOP;
@@ -954,12 +954,12 @@ void challengeCaptainGrid_update(void) {
                     }
                 }
                 if (k >= 4) {
-                    if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) > 5) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r11)->frame) > 5) {
                         CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                     }
-                    if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) != 0) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(r3)->frame) != 0) {
                         CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_STOP;
@@ -977,11 +977,11 @@ void challengeCaptainGrid_update(void) {
         CSS_CAPTAIN_RECORD(10)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
         CSS_CAPTAIN_RECORD(9)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
         CSS_CAPTAIN_RECORD(23)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
-        if ((CSS_CAPTAIN_RECORD(23)->frame >> 16) < 12) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(23)->frame) < 12) {
             CSS_CAPTAIN_RECORD(23)->playMode = UI_PLAY_FORWARD;
         } else {
             CSS_CAPTAIN_RECORD(23)->playMode = UI_PLAY_STOP;
-            CSS_CAPTAIN_RECORD(23)->frame = 12 << 16;
+            CSS_CAPTAIN_RECORD(23)->frame = UI_FRAME(12);
         }
     } else {
         CSS_CAPTAIN_RECORD(10)->flags &= ~UI_FLAG_VISIBLE;
@@ -1021,7 +1021,7 @@ void challengeCaptainGrid_init(void) {
         overrideUIPartTexture(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
         UI_RECORD_AT((MenuScene*)item, 3, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
     }
-    CSS_CAPTAIN_RECORD(10)->frame = charSelectStruct.activePort << 16;
+    CSS_CAPTAIN_RECORD(10)->frame = UI_FRAME(charSelectStruct.activePort);
     overrideUIPartTexture(item, 23, 1, 0x1A, charSelectStruct.activePort);
     if (mode == 0) {
         CSS_CAPTAIN_RECORD(8)->flags &= ~UI_FLAG_VISIBLE;
@@ -1269,7 +1269,7 @@ void captainGrid_update(void) {
     item = currentDrawingItem;
     // The cast matters: without it the compiler moves this store.
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
+    frame = UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(2)->frame);
 
     if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         done = 0;
@@ -1277,7 +1277,7 @@ void captainGrid_update(void) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
             done = 1;
         }
-        if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) == 15) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(1)->frame) == 15) {
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
             done++;
         }
@@ -1309,11 +1309,11 @@ void captainGrid_update(void) {
             goto remove;
         }
         done = 0;
-        if ((CSS_CAPTAIN_RECORD(2)->frame >> 16) >= 55) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(2)->frame) >= 55) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
             done = 1;
         }
-        if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(1)->frame) >= 50) {
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
             done++;
         }
@@ -1328,15 +1328,15 @@ void captainGrid_update(void) {
             s32 rec3 = i + 3;
             s32 rec35 = i + 35;
             if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
-                if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) >= 5) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec23)->frame) >= 5) {
                     CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(rec35)->flags |= UI_FLAG_VISIBLE;
-                if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) <= 12) {
-                    CSS_CAPTAIN_RECORD(rec35)->frame = 12 << 16;
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec35)->frame) <= 12) {
+                    CSS_CAPTAIN_RECORD(rec35)->frame = UI_FRAME(12);
                     CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
@@ -1350,21 +1350,21 @@ void captainGrid_update(void) {
                     overrideUIPartTexture(item, rec35, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
-                if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) > 12) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec35)->frame) > 12) {
                     CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     CSS_CAPTAIN_RECORD(rec35)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                        if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) < 15) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec23)->frame) < 15) {
                             CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_FORWARD;
-                        } else if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) > 15) {
+                        } else if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec23)->frame) > 15) {
                             CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_BACKWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                         }
-                        if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) < 10) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec3)->frame) < 10) {
                             CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
@@ -1374,12 +1374,12 @@ void captainGrid_update(void) {
                     }
                 }
                 if (k >= 4) {
-                    if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) > 5) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec23)->frame) > 5) {
                         CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                     }
-                    if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) != 0) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec3)->frame) != 0) {
                         CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
@@ -1402,11 +1402,11 @@ void captainGrid_update(void) {
             UI_RECORD_AT((MenuScene*)item, i, 19)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
             UI_RECORD_AT((MenuScene*)item, i, 15)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
             UI_RECORD_AT((MenuScene*)item, i, 47)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
-            if ((UI_RECORD_AT((MenuScene*)item, i, 47)->frame >> 16) < 12) {
+            if (UI_FRAME_NUMBER(UI_RECORD_AT((MenuScene*)item, i, 47)->frame) < 12) {
                 UI_RECORD_AT((MenuScene*)item, i, 47)->playMode = UI_PLAY_FORWARD;
             } else {
                 UI_RECORD_AT((MenuScene*)item, i, 47)->playMode = UI_PLAY_STOP;
-                UI_RECORD_AT((MenuScene*)item, i, 47)->frame = 12 << 16;
+                UI_RECORD_AT((MenuScene*)item, i, 47)->frame = UI_FRAME(12);
             }
         } else {
             UI_RECORD_AT((MenuScene*)item, i, 19)->flags &= ~UI_FLAG_VISIBLE;
@@ -1438,11 +1438,11 @@ void captainGrid_init(void) {
 
     addGraphicsElementToScene(item = currentDrawingItem, captainGridUIRecords);
     if (charSelectStruct.captainGridFromCharacters != 0) {
-        CSS_CAPTAIN_RECORD(2)->frame = 55 << 16;
+        CSS_CAPTAIN_RECORD(2)->frame = UI_FRAME(55);
         CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
     }
     if (charSelectStruct.captainGridFromCharacters != 0) {
-        CSS_CAPTAIN_RECORD(1)->frame = 50 << 16;
+        CSS_CAPTAIN_RECORD(1)->frame = UI_FRAME(50);
         CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_BACKWARD;
     } else {
         CSS_CAPTAIN_RECORD(1)->frame = 0;
@@ -1455,7 +1455,7 @@ void captainGrid_init(void) {
         if (charSelectStruct.captainGridFromCharacters != 0) {
             for (j = 0; j < NUM_CAPTAINS; j++) {
                 if (captainCharIDs[j] == mapCaptainCursorPositionToCharID[i]) {
-                    UI_RECORD_AT((MenuScene*)item, 23, i)->frame = 5 << 16;
+                    UI_RECORD_AT((MenuScene*)item, 23, i)->frame = UI_FRAME(5);
                     UI_RECORD_AT((MenuScene*)item, 23, i)->playMode = UI_PLAY_STOP;
                     break;
                 }
@@ -1465,12 +1465,12 @@ void captainGrid_init(void) {
         UI_RECORD_AT((MenuScene*)item, 35, i)->anchorSub = captainGridAnchors[i];
         UI_RECORD_AT((MenuScene*)item, 3, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
-            UI_RECORD_AT((MenuScene*)item, 23, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 23, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 23, i)->playMode = UI_PLAY_STOP;
-            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 3, i)->playMode = UI_PLAY_STOP;
             UI_RECORD_AT((MenuScene*)item, 35, i)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD_AT((MenuScene*)item, 35, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 35, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 35, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
@@ -1482,7 +1482,7 @@ void captainGrid_init(void) {
     }
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
-        UI_RECORD_AT((MenuScene*)item, 19, i)->frame = i << 16;
+        UI_RECORD_AT((MenuScene*)item, 19, i)->frame = UI_FRAME(i);
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
         } else {
@@ -1949,7 +1949,7 @@ void charGrid_update(void) {
     item = currentDrawingItem;
     // The cast matters: without it the compiler moves this store.
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
+    frame = UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(2)->frame);
 
     if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         if (frame >= 20) {
@@ -1963,13 +1963,13 @@ void charGrid_update(void) {
         }
         if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_ANIMATE) {
             CSS_CAPTAIN_RECORD(2)->elementIndex = 0x13;
-            CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
+            CSS_CAPTAIN_RECORD(2)->frame = UI_FRAME(20);
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
             CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CLOSING;
         } else if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_CROSS) {
             CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
-            CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
+            CSS_CAPTAIN_RECORD(2)->frame = UI_FRAME(20);
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CROSS_OUT;
         }
@@ -1978,10 +1978,10 @@ void charGrid_update(void) {
             goto remove;
         }
     } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CROSS_OUT) {
-        if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(1)->frame) >= 50) {
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
         }
-        if ((CSS_CAPTAIN_RECORD(2)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(2)->frame) == 0) {
             charSelectStruct.gridClose[GRID_CHARACTERS] = GRID_CLOSE_DONE;
         }
         if (charSelectStruct.captainGridActive != 0) {
@@ -1998,15 +1998,15 @@ void charGrid_update(void) {
                 continue;
             }
             if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
-                if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) >= 5) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec47)->frame) >= 5) {
                     CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(rec119)->flags |= UI_FLAG_VISIBLE;
-                if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) <= 12) {
-                    CSS_CAPTAIN_RECORD(rec119)->frame = 12 << 16;
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec119)->frame) <= 12) {
+                    CSS_CAPTAIN_RECORD(rec119)->frame = UI_FRAME(12);
                     CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
@@ -2020,21 +2020,21 @@ void charGrid_update(void) {
                     overrideUIPartTexture(item, rec119, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
-                if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) > 12) {
+                if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec119)->frame) > 12) {
                     CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     CSS_CAPTAIN_RECORD(rec119)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                        if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) < 15) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec47)->frame) < 15) {
                             CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_FORWARD;
-                        } else if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 15) {
+                        } else if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec47)->frame) > 15) {
                             CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                         }
-                        if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) < 10) {
+                        if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec3)->frame) < 10) {
                             CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                         } else {
                             CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
@@ -2044,12 +2044,12 @@ void charGrid_update(void) {
                     }
                 }
                 if (k >= PAD_MAX_CONTROLLERS) {
-                    if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 5) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec47)->frame) > 5) {
                         CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                     }
-                    if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) != 0) {
+                    if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(rec3)->frame) != 0) {
                         CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_BACKWARD;
                     } else {
                         CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
@@ -2059,7 +2059,7 @@ void charGrid_update(void) {
         }
     } else {
         for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
-            if ((CSS_CAPTAIN_RECORD(i + 47)->frame >> 16) <= 5) {
+            if (UI_FRAME_NUMBER(CSS_CAPTAIN_RECORD(i + 47)->frame) <= 5) {
                 CSS_CAPTAIN_RECORD(i + 47)->playMode = UI_PLAY_STOP;
             }
         }
@@ -2078,11 +2078,11 @@ void charGrid_update(void) {
             UI_RECORD_AT((MenuScene*)item, i, 43)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
             UI_RECORD_AT((MenuScene*)item, i, 39)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
             UI_RECORD_AT((MenuScene*)item, i, 155)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
-            if ((UI_RECORD_AT((MenuScene*)item, i, 155)->frame >> 16) < 12) {
+            if (UI_FRAME_NUMBER(UI_RECORD_AT((MenuScene*)item, i, 155)->frame) < 12) {
                 UI_RECORD_AT((MenuScene*)item, i, 155)->playMode = UI_PLAY_FORWARD;
             } else {
                 UI_RECORD_AT((MenuScene*)item, i, 155)->playMode = UI_PLAY_STOP;
-                UI_RECORD_AT((MenuScene*)item, i, 155)->frame = 12 << 16;
+                UI_RECORD_AT((MenuScene*)item, i, 155)->frame = UI_FRAME(12);
             }
         } else {
             UI_RECORD_AT((MenuScene*)item, i, 43)->flags &= ~UI_FLAG_VISIBLE;
@@ -2121,7 +2121,7 @@ void charGrid_init(void) {
     if (charSelectStruct.charGridFromCaptains == 1) {
         CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
     }
-    CSS_CAPTAIN_RECORD(1)->frame = 50 << 16;
+    CSS_CAPTAIN_RECORD(1)->frame = UI_FRAME(50);
 
     for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         if (characterIconsOnCSS[i] == (u8)CHAR_ID_NONE) {
@@ -2137,7 +2137,7 @@ void charGrid_init(void) {
             if (charSelectStruct.charGridFromCaptains == 1) {
                 for (j = 0; j < NUM_CAPTAINS; j++) {
                     if (captainCharIDs[j] == icon) {
-                        UI_RECORD_AT((MenuScene*)item, 47, i)->frame = 5 << 16;
+                        UI_RECORD_AT((MenuScene*)item, 47, i)->frame = UI_FRAME(5);
                         UI_RECORD_AT((MenuScene*)item, 47, i)->playMode = UI_PLAY_STOP;
                         break;
                     }
@@ -2156,12 +2156,12 @@ void charGrid_init(void) {
         UI_RECORD_AT((MenuScene*)item, 119, i)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD_AT((MenuScene*)item, 119, i)->anchorSub = charGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
-            UI_RECORD_AT((MenuScene*)item, 47, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 47, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 47, i)->playMode = UI_PLAY_STOP;
-            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 3, i)->playMode = UI_PLAY_STOP;
             UI_RECORD_AT((MenuScene*)item, 119, i)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD_AT((MenuScene*)item, 119, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 119, i)->frame = UI_FRAME(25);
             UI_RECORD_AT((MenuScene*)item, 119, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
@@ -2173,7 +2173,7 @@ void charGrid_init(void) {
     }
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
-        UI_RECORD_AT((MenuScene*)item, 43, i)->frame = i << 16;
+        UI_RECORD_AT((MenuScene*)item, 43, i)->frame = UI_FRAME(i);
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
         } else {

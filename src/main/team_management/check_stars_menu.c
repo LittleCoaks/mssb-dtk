@@ -37,7 +37,7 @@ void challengeCheckStarsMenuLoading(void) {
                 UI_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD(scene, 35)->frame = 0;
                 UI_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD(scene, 69)->frame = 0x10000;
+                UI_RECORD(scene, 69)->frame = UI_FRAME(1);
             }
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
@@ -77,14 +77,14 @@ void challengeCheckStarsMenuLoading(void) {
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex)->frame = 0;
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex)->playMode = UI_PLAY_FORWARD;
-            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->frame = 0x000A0000;
+            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->frame = UI_FRAME(10);
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->playMode = UI_PLAY_BACKWARD;
             drawStarProgressionMenu(scene);
             if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 UI_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD(scene, 35)->frame = 0;
                 UI_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD(scene, 69)->frame = 0x10000;
+                UI_RECORD(scene, 69)->frame = UI_FRAME(1);
             } else {
                 UI_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD(scene, 69)->frame = 0;

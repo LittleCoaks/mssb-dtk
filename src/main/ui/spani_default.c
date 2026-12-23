@@ -569,8 +569,8 @@ void clearUIRecordFlags(int handle) {
 }
 
 void clampUIRecordFrame(int frame, int handle) {
-    if (menuGraphicsStructures[handle].frame > (u32)(frame << 16)) {
-        menuGraphicsStructures[handle].frame = frame << 16;
+    if (menuGraphicsStructures[handle].frame > (u32)UI_FRAME(frame)) {
+        menuGraphicsStructures[handle].frame = UI_FRAME(frame);
         menuGraphicsStructures[handle].playMode = UI_PLAY_STOP;
     }
 }
@@ -627,7 +627,7 @@ void moveUIRecordToPart(void* scene, int handle, u32 part, int handle2) {
     LayoutFrameInfo info;
     UIRecord* rec = UI_RECORD((MenuScene*)scene, handle);
 
-    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, rec->frame >> 16, &info);
+    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, UI_FRAME_NUMBER(rec->frame), &info);
     {
         s16 x = info.x;
         s16 y = info.y;

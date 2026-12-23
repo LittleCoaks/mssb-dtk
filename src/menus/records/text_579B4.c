@@ -1852,14 +1852,14 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING: {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
-                ENTRY_RECORD(scene, entry)->frame = 20 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
         } else {
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 10) {
-                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
@@ -1870,13 +1870,13 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
-                ENTRY_RECORD(scene, entry)->frame = 20 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
             }
         } else {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 10) {
-                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
             }
         }
         break;
@@ -1886,7 +1886,7 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
             ENTRY_RECORD(scene, entry)->frame = 0;
         }
         break;

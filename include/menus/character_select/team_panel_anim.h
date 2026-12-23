@@ -33,8 +33,8 @@ static inline void setCaptainIcons(MenuScene *scene, s32 channel) {
     }
     currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-    CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
 }
@@ -43,8 +43,8 @@ static inline void updateCancelP1LockedAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         u8 cpuPort = Static_Stats_Tables.playerNumberByPort[0] == 0;
 
-        UI_RECORD(scene, 0x7B)->frame = cpuPort << 16;
-        UI_RECORD(scene, 0x19)->frame = (cpuPort + 4) << 16;
+        UI_RECORD(scene, 0x7B)->frame = UI_FRAME(cpuPort);
+        UI_RECORD(scene, 0x19)->frame = UI_FRAME((cpuPort + 4));
         makeCursorUnmovable(channel);
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }

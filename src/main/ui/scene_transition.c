@@ -370,7 +370,7 @@ void updateSceneTransition(void) {
             sceneTransition.duration = 6;
             task->frame = 0;
         }
-        if ((UI_RECORD(task, 2)->frame >> 16) >= 10) {
+        if (UI_FRAME_NUMBER(UI_RECORD(task, 2)->frame) >= 10) {
             sceneTransition.covered = TRUE;
         }
         break;

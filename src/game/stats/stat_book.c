@@ -288,13 +288,13 @@ void mvpScoreboard_update(void) {
     if (pauseControl.cursor == 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_FORWARD;
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_BACKWARD;
-        if ((UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame >> 16) > 10) {
-            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame = 10 << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame) > 10) {
+            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame = UI_FRAME(10);
         }
     } else {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_BACKWARD;
-        if ((UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame >> 16) > 10) {
-            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame = 10 << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame) > 10) {
+            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame = UI_FRAME(10);
         }
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_FORWARD;
     }
@@ -322,8 +322,8 @@ void statBook_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, statBookRecords);
     UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
     UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->frame = g_GameLogic.logo[0].variationID << 16;
-    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_GameLogic.scoreBook_teamDisplayed == 0) {
         UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -342,9 +342,9 @@ void statBook_init(void) {
                               statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
     }
     if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
-        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
     } else {
-        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
     }
     g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 0;
     scene->timer = 0;
@@ -379,25 +379,25 @@ void statBook_update(void) {
         g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->statsDisplayed == 0) {
             sprite = UI_RECORD(scene, STAT_BOOK_BATTING_TAB);
-            if ((sprite->frame >> 16) >= 10) {
+            if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
                 sprite->playMode = UI_PLAY_STOP;
             }
             sprite = UI_RECORD(scene, STAT_BOOK_PITCHING_TAB);
-            if ((sprite->frame >> 16) >= 5) {
+            if (UI_FRAME_NUMBER(sprite->frame) >= 5) {
                 sprite->playMode = UI_PLAY_STOP;
             }
         } else {
             sprite = UI_RECORD(scene, STAT_BOOK_BATTING_TAB);
-            if ((sprite->frame >> 16) >= 5) {
+            if (UI_FRAME_NUMBER(sprite->frame) >= 5) {
                 sprite->playMode = UI_PLAY_STOP;
             }
             sprite = UI_RECORD(scene, STAT_BOOK_PITCHING_TAB);
-            if ((sprite->frame >> 16) >= 10) {
+            if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
                 sprite->playMode = UI_PLAY_STOP;
             }
         }
         sprite = UI_RECORD(scene, STAT_BOOK_TEAM_LOGO);
-        if ((sprite->frame >> 16) >= 10) {
+        if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
             sprite->playMode = UI_PLAY_STOP;
         }
         if (scene->timer >= 30) {
@@ -427,19 +427,19 @@ void statBook_update(void) {
         transitionDone = FALSE;
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 0) {
             if (scene->timer == 1) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x15 << 16;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x15);
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) >= 0x1F) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) >= 0x1F) {
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
                 transitionDone = TRUE;
             }
         } else {
             if (scene->timer == 1) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) >= 0x14) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) >= 0x14) {
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
                 transitionDone = TRUE;
             }
@@ -476,21 +476,21 @@ void statBook_update(void) {
         }
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 1) {
             if (scene->timer == 1) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x1F << 16;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x1F);
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) <= 0x15) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) <= 0x15) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
                 transitionDone = TRUE;
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
             }
         } else {
             if (scene->timer == 1) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x14 << 16;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x14);
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) <= 10) {
-                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) <= 10) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
                 transitionDone = TRUE;
                 UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
             }
@@ -510,23 +510,23 @@ void statBook_update(void) {
             }
         }
         if (scene->statsDisplayed == 0) {
-            if ((UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame >> 16) <= 5) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame) <= 5) {
                 UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
             } else {
                 UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame >> 16) >= 10) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame) >= 10) {
                 UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
             } else {
                 UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            if ((UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame >> 16) <= 5) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame) <= 5) {
                 UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
             } else {
                 UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame >> 16) >= 10) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame) >= 10) {
                 UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
             } else {
                 UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_FORWARD;
@@ -548,9 +548,9 @@ void statBook_update(void) {
                                       statBookColumnIconFrames[scene->statsDisplayed][i]);
             }
             if (scene->statsDisplayed == 0) {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
             } else {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
             }
             compileStatsForBook(scene);
         }
@@ -591,15 +591,15 @@ void statBook_update(void) {
 
         g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         UI_RECORD(scene, STAT_BOOK_PAGE)->playMode = UI_PLAY_BACKWARD;
-        frame = UI_RECORD(scene, STAT_BOOK_PAGE)->frame >> 16;
+        frame = UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PAGE)->frame);
         if (frame == 10) {
             UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, STAT_BOOK_UNKNOWN_51)->playMode = UI_PLAY_BACKWARD;
             if (scene->statsDisplayed == 0) {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
                 UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_BACKWARD;
             } else {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
                 UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_FORWARD;
             }
         }
@@ -629,34 +629,34 @@ void statBook_update(void) {
                 }
             }
         }
-        if ((UI_RECORD(scene, STAT_BOOK_PAGE)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PAGE)->frame) == 0) {
             goto remove;
         }
     }
 
     if (scene->state >= STAT_BOOK_STATE_IDLE) {
         if (scene->statsDisplayed == 0) {
-            if ((UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame >> 16) >= 0x2D) {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame) >= 0x2D) {
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
             }
         } else {
-            if ((UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame >> 16) >= 0x5D) {
-                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame) >= 0x5D) {
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
             }
         }
     }
     if (scene->scrollIndex == 0) {
-        if ((UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0x12E ||
-            (UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) < 0xCA) {
-            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0xCA << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0x12E ||
+            UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) < 0xCA) {
+            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = UI_FRAME(0xCA);
         }
     } else if (scene->scrollIndex == 4) {
-        if ((UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0xC9 ||
-            (UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) < 0x65) {
-            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0x65 << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0xC9 ||
+            UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) < 0x65) {
+            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = UI_FRAME(0x65);
         }
     } else {
-        if ((UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0x64) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0x64) {
             UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0;
         }
     }

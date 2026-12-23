@@ -643,7 +643,7 @@ void titleScreenUITask(void) {
         }
         break;
     case TITLE_STEP_LOGO:
-        if ((UI_RECORD((MenuScene*)item, 2)->frame >> 16) == 0x64) {
+        if (UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 2)->frame) == 0x64) {
             scene->step++;
         }
         break;
@@ -686,7 +686,7 @@ void titleScreenUITask(void) {
                 sndFXKeyOff(scene->titleVoice);
             }
         }
-        if ((UI_RECORD((MenuScene*)item, 0)->frame >> 16) == 0x14) {
+        if (UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 0)->frame) == 0x14) {
             removeGraphicsElementFromScene(item);
             switch (scene->step) {
             case TITLE_STEP_START:

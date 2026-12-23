@@ -1373,7 +1373,7 @@ void mm_AddFlameSprites(void) {
 
     addGraphicsElementToScene(node, flameSpriteRecords);
     for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
-        UI_RECORD((MenuScene*)node, i)->frame = 0x20000;
+        UI_RECORD((MenuScene*)node, i)->frame = UI_FRAME(2);
     }
     currentDrawingItem->func = mm_UpdateFlameSprites;
 }

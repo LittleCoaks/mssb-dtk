@@ -23,7 +23,7 @@ void checkStarsMenu_moveInStarList(MenuScene* scene) {
             UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0;
             UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->playMode = UI_PLAY_FORWARD;
 
-            UI_RECORD_AT(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0x10000;
+            UI_RECORD_AT(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->frame = UI_FRAME(1);
         } else {
             UI_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
             UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->flags &= ~UI_FLAG_VISIBLE;
