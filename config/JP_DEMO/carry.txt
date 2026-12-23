@@ -195,3 +195,7 @@ symbol main jukeboxNext = .text:0x800A43A0; // type:function size:0xA4
 
 # minigame_framework.c calls this one, which only the demos have.
 symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
+
+# hud_gauges.c: the ordinal suffixes are not in the Japanese versions, and the table before them is whole.
+size   game lbl_3_data_F4A8 0x28
+nopair game inningOrdinalSuffixFrames

@@ -5,7 +5,7 @@ nocommon menus
 
 # The Japanese release has one table here, with the bytes of the first of the two USA ones.
 size   game lbl_3_data_F4A8 0x28
-nopair game lbl_3_data_F4D0
+nopair game inningOrdinalSuffixFrames
 
 # sta_c5.c: the Japanese release has one more flag below these.
 symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEF8; // type:object size:0x1 scope:local data:byte
