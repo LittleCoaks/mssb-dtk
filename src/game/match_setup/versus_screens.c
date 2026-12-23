@@ -133,9 +133,6 @@ typedef enum _CROSSFADE_STATE {
 // A cutscene can be skipped once the game status has run this many frames.
 #define CUTSCENE_SKIP_DELAY_FRAMES FRAMES(60)
 
-// The camera script that started a crossfade or picture hold. The demos use the script that runs now.
-#define FADE_CAMERA_SCRIPT DEMO_VALUE(g_CamScriptContext.script, (&g_pCamera->scripts[0]))
-
 
 AnimSetupEntry animSetupScriptEntries[18] = {
     { {0.0f, 0.0f, 15.0f}, 0.0f, 2, 0, 0, 0, 1, 0, 0, 0, {0, 0} },

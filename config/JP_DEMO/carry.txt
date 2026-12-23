@@ -200,3 +200,37 @@ symbol main jukeboxNext = .text:0x800A43A0; // type:function size:0xA4
 # star_missions.c: only the demos have these two functions.
 symbol game fn_3_160964 = .text:0x00160964; // type:function size:0xB8
 symbol game fn_3_160A1C = .text:0x00160A1C; // type:function size:0xA0
+
+# camera_script.c: one set of catch motions for both sides, no championshipPoseFrames, and the four more scripts.
+nopair game camMotionsCatchHitLeft
+nopair game camMotionsCatchHitRight
+symbol game camMotionsCatch = .data:0x0001D758; // type:object size:0x10
+pair   game camMotionsSoloMinigameResultsEnd 0x1D7D0
+size   game camMotionsSoloMinigameResultsEnd 0x8
+pair   game camMotionSets 0x1D7D8
+size   game camMotionSets 0x10C
+pair   game characterWalkStopFrames 0x1F0E0
+size   game characterWalkStopFrames 0xD8
+pair   game camMotionsToyFieldStart1 0x1D768
+size   game camMotionsToyFieldStart1 0xC
+pair   game camMotionsToyFieldStart2 0x1D774
+size   game camMotionsToyFieldStart2 0x10
+pair   game camMotionsToyFieldStart3 0x1D784
+size   game camMotionsToyFieldStart3 0xC
+pair   game camMotionsToyFieldInningChange1 0x1D790
+size   game camMotionsToyFieldInningChange1 0x8
+pair   game camMotionsToyFieldInningChange2 0x1D798
+size   game camMotionsToyFieldInningChange2 0x8
+pair   game camMotionsToyFieldInningChange3 0x1D7A0
+size   game camMotionsToyFieldInningChange3 0x8
+pair   game camMotionsResults 0x1D7A8
+size   game camMotionsResults 0x8
+pair   game camMotionsGameResultsEnd 0x1D7B0
+size   game camMotionsGameResultsEnd 0x8
+pair   game camMotionsStarChancePlayOver 0x1D7B8
+size   game camMotionsStarChancePlayOver 0xC
+nopair game championshipPoseFrames
+symbol game camScene_demo103 = .data:0x0002083C; // type:object size:0x1F0
+symbol game camScene_demo104 = .data:0x00020A2C; // type:object size:0x258
+symbol game camScene_demo105 = .data:0x00020C84; // type:object size:0x258
+symbol game camScene_demo106 = .data:0x00020EDC; // type:object size:0x258

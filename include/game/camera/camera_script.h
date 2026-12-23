@@ -298,8 +298,12 @@ enum CAM_MOTIONS {
     /* 52 */ CAM_MOTIONS_UNUSED52,
     /* 53 */ CAM_MOTIONS_UNUSED53,
     /* 54 */ CAM_MOTIONS_UNUSED54,
+#if VERSION < VERSION_JP // the demos have one set for both sides, so the sets after it are one lower
+    CAM_MOTIONS_CATCH,
+#else
     /* 55 */ CAM_MOTIONS_CATCH_HIT_LEFT,
     /* 56 */ CAM_MOTIONS_CATCH_HIT_RIGHT,
+#endif
     /* 57 */ CAM_MOTIONS_TOY_FIELD_START1,
     /* 58 */ CAM_MOTIONS_TOY_FIELD_START2,
     /* 59 */ CAM_MOTIONS_TOY_FIELD_START3,
