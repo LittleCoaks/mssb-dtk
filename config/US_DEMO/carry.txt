@@ -286,3 +286,6 @@ split  main main/frontend/boot_scenes.c .sdata 0x803C3264 0x803C3270
 nopair main streamFadeOutRate
 symbol main streamFadeOutRateRight = .sbss:0x803C367C; // type:object size:0x1 data:byte
 symbol main streamFadeOutRateLeft = .sbss:0x803C367D; // type:object size:0x1 data:byte
+
+# team_management_screens.c
+symbol main teamManagement_startCursorToConfirmInGame = .text:0x80057C30; // type:function size:0x378

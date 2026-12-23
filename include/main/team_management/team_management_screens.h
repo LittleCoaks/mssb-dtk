@@ -21,9 +21,14 @@ void teamManagement_finishLoad(MenuScene* scene, s32 port);
 void teamManagement_startEnterRoster(MenuScene* scene, s32 port);
 void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
 void teamManagement_startLoad(MenuScene* scene, s32 port);
+#if VERSION < VERSION_JP
+void teamManagement_startCursorToConfirmInGame(MenuScene* scene, s32 port);
+#endif
 void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port);
 void starMissionMenu_moveCursor(MenuScene* scene);
+#if VERSION >= VERSION_JP
 void teamManagement_updateCursorMove(MenuScene* scene, s32 port);
+#endif
 void teamManagement_animateCursorMove(MenuScene* scene, s32 port);
 void teamManagement_animateSwap(MenuScene* scene, s32 port);
 void teamManagement_startRosterViewChange(MenuScene* scene, s32 port);
