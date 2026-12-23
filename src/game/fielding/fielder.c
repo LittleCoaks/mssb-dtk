@@ -2075,7 +2075,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 fielder->actionYOffset = -collision.position.y;
             }
 
-            if ((collisionType & 0x7f) == BALL_COLLISION_TYPE_WATER) {
+            if ((collisionType & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_WATER) {
                 currentPos.x = fielder->pos.x;
                 currentPos.y = fielder->actionYOffset;
                 currentPos.z = fielder->pos.z;
@@ -2108,7 +2108,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 resetFielderSplashState((s8)i);
             }
 
-            if ((collisionType & 0x7f) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
+            if ((collisionType & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
                 processBallFielderCollision((u8)(i + 1));
             }
 

@@ -1438,9 +1438,9 @@ void fielding_setHeldBallOffset(void) {
             }
             isMagikoopa = TRUE;
         } else if (fielder->throwingHandedness == 0) {
-            getCharacterPartPosition(character, 0x19, &throwReleaseOffset);
+            getCharacterPartPosition(character, PART_RIGHT_HAND, &throwReleaseOffset);
         } else {
-            getCharacterPartPosition(character, 0x13, &throwReleaseOffset);
+            getCharacterPartPosition(character, PART_LEFT_HAND, &throwReleaseOffset);
         }
 
         if (isMagikoopa) {

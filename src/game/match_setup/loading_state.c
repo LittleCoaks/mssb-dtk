@@ -117,7 +117,7 @@ void manageLoadingState(void) {
         }
         break;
     default:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         FrameCountOfEntireGame.loadingDone = TRUE;
         removeCurrentDrawingItem();
         break;
@@ -158,7 +158,7 @@ void manageStadiumLoading(void) {
         }
         break;
     default:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         FrameCountOfEntireGame.loadingDone = TRUE;
         removeCurrentDrawingItem();
         break;

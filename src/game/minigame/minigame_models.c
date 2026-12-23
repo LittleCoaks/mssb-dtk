@@ -272,7 +272,7 @@ int mm_LoadCommonArchiveStep(void) {
         g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     case MM_COMMON_ARCHIVE_STEP_WAIT_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         }
         break;

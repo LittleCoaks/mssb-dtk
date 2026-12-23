@@ -979,9 +979,9 @@ void pitchBeingReleased(void) {
         if (g_Pitcher.charID == CHAR_ID_PETEY) {
             getCharacterPartPosition(character, 9, &ballCoords);
         } else if (g_Pitcher.handedness == 0) {
-            getCharacterPartPosition(character, 0x19, &ballCoords);
+            getCharacterPartPosition(character, PART_RIGHT_HAND, &ballCoords);
         } else {
-            getCharacterPartPosition(character, 0x13, &ballCoords);
+            getCharacterPartPosition(character, PART_LEFT_HAND, &ballCoords);
         }
     }
     g_Pitcher.pitchRelease.x = g_Pitcher.ballCurrentPosition.x = ballCoords.x;

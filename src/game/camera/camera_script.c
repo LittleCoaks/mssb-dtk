@@ -2707,7 +2707,7 @@ static inline void camSetView(void) {
 
 // .text:0x00106E50 size:0x60
 BOOL camScript_loadMotionFile(void) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         g_Camera.scripts[0].motionTable = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }

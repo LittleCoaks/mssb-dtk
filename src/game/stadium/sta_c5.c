@@ -1647,7 +1647,7 @@ void dkBarrelSpawnSplashes(DKJungleBarrel* barrel) {
     line.src.z = line.dst.z = front.z;
     line.src.y = -1.0f;
     line.dst.y = 1.0f;
-    hitFront = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
+    hitFront = checkCollision(&line, &hit, 0, FALSE) & BALL_COLLISION_KIND_MASK;
     if (hitFront == BALL_COLLISION_TYPE_WATER) {
         if ((u8)barrel->splashTimer % barrelSplashInterval != 0) {
             barrel->splashTimer++;
@@ -1662,7 +1662,7 @@ void dkBarrelSpawnSplashes(DKJungleBarrel* barrel) {
     line.dst.z = line.src.z;
     line.src.y = -1.0f;
     line.dst.y = 1.0f;
-    hitLeft = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
+    hitLeft = checkCollision(&line, &hit, 0, FALSE) & BALL_COLLISION_KIND_MASK;
     if (hitLeft == BALL_COLLISION_TYPE_WATER) {
         if ((u8)barrel->splashTimer % barrelSplashInterval != 0) {
             barrel->splashTimer++;
@@ -1677,7 +1677,7 @@ void dkBarrelSpawnSplashes(DKJungleBarrel* barrel) {
     line.dst.z = line.src.z;
     line.src.y = -1.0f;
     line.dst.y = 1.0f;
-    hitRight = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
+    hitRight = checkCollision(&line, &hit, 0, FALSE) & BALL_COLLISION_KIND_MASK;
     if (hitRight == BALL_COLLISION_TYPE_WATER) {
         if ((u8)barrel->splashTimer % barrelSplashInterval != 0) {
             barrel->splashTimer++;

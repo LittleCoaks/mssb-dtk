@@ -581,7 +581,7 @@ void debugMenu_preloadCharacterFiles(void) {
         jukeboxQueueTrack((char **)CharacterPreloadFiles_debug, (JukeboxTrack *)gCharacterPreloadNode, 0, NULL, TRUE);
         currentDrawingItem->state++;
     case PRELOAD_WAIT_START:
-        if (jukeboxTryCmd(1)) {
+        if (jukeboxTryCmd(JUKEBOX_CMD_PLAY)) {
             currentDrawingItem->state++;
         }
         break;
@@ -629,7 +629,7 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case PRELOAD_WAIT_END:
-        if (jukeboxTryCmd(3)) {
+        if (jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
             currentDrawingItem->state++;
         }
         break;
