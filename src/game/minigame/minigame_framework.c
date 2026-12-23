@@ -110,8 +110,13 @@ MiniGameStruct g_Minigame;
 
 
 E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
+#if VERSION >= VERSION_JP // the demos have Barrel Batter in second place
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT, MINI_GAME_ID_PIRANHA_PANIC,
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_STAR_DASH, MINI_GAME_ID_MARIO_GRAND_PRIX, MINI_GAME_ID_NONE,
+#else
+    MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT,
+    MINI_GAME_ID_PIRANHA_PANIC, MINI_GAME_ID_STAR_DASH, MINI_GAME_ID_MARIO_GRAND_PRIX, MINI_GAME_ID_NONE,
+#endif
 };
 u8 lbl_3_data_21270[8] = { 1, 4, 1, 4, 0, 3, 1, 0 };
 u8 minigameIntroFrames[VIDEO_RATES][2] = {
@@ -343,9 +348,15 @@ f32 wallBall_wallMotionConsts[VIDEO_RATES][3] = {
 };
 s8 wallBall_aiOffsetChance[4][7] = {
     { 90, 95, 100, 100, 100, 100, 80 },
+#if VERSION >= VERSION_JP // 5 percent higher in the demos
     { 75, 80, 85, 85, 85, 90, 65 },
     { 55, 60, 65, 65, 65, 70, 40 },
     { 55, 60, 65, 65, 65, 70, 40 },
+#else
+    { 80, 85, 90, 90, 90, 95, 70 },
+    { 60, 65, 70, 70, 70, 75, 45 },
+    { 60, 65, 70, 70, 70, 75, 45 },
+#endif
 };
 s8 wallBall_aiOffsetRange[4][2] = {
     { -40, 40 },
@@ -449,7 +460,7 @@ s16 ccs_coinLifetimeFrames = 120;
 u8 ccs_chompTargetThresholds[5][3] = {
     { 180, 160, 150 },
     { 160, 140, 140 },
-    { 130, 110, 100 },
+    { 130, DEMO_VALUE(100, 110), 100 },
     { 130, 120, 110 },
     { 150, 130, 110 },
 };

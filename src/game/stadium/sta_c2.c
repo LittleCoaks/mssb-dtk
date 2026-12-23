@@ -3326,7 +3326,9 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         }
     }
     stadiumObjectCollision.hazardBoxes = NULL;
+#if VERSION >= VERSION_JP // the demos don't stop the hit markers when the stadium is unloaded
     setStadiumCleanupFunc(palaceHitMarker_stop);
+#endif
 }
 
 // .text:0x000CC81C size:0x408 mapped:0x8070B8B0

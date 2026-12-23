@@ -29,8 +29,13 @@ void stadiumStar_award(f32 x, f32 y, f32 z) {
     playSoundEffect(SFX_STAR_EARNED);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < STADIUM_STAR_MAX_STARS) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
+#if VERSION < VERSION_JP // the demos don't count the stadium star as obtained if the team's stars are full
+        g_GameLogic.stadiumStarObtained = TRUE;
+#endif
     }
+#if VERSION >= VERSION_JP
     g_GameLogic.stadiumStarObtained = TRUE;
+#endif
 }
 
 // .text:0x000CB7D4 size:0x14 mapped:0x8070A868

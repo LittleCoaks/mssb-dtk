@@ -57,7 +57,7 @@ DrawCallbackNode scoreboardDigitDraws[2] = {
     { 0, scoreboardDigits_draw },
 };
 
-static s32 scoreboardDigitValues[9];
+static s32 scoreboardDigitValues[DEMO_VALUE(3, 9)]; // the demos don't use it
 static u8 scoreboardDigitsStopRequested;
 static s32 scoreboardTextureIndex;
 static void* scoreboardTexture;
@@ -77,7 +77,9 @@ void scoreboardDigits_start(void* texture, int subTexture) {
 #else
 void scoreboardDigits_start(void) {
     scoreboardDigitsStopRequested = FALSE;
+#if VERSION >= VERSION_JP // the demos draw the current score and count, without a stored copy
     memset(scoreboardDigitValues, 0, SCOREBOARD_VALUE_COUNT * sizeof(s32));
+#endif
     insertSceneTask(scoreboardDigits_update, 5);
 }
 #endif
@@ -107,13 +109,16 @@ void scoreboardDigits_update(void) {
         scoreboardDigitsStopRequested = FALSE;
         removeCurrentDrawingItem();
     }
+#if VERSION >= VERSION_JP // the demos have no stored copy to hold still during a home run
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) &
         (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         scoreboardDigits_updateValues();
     }
+#endif
     addDrawCallback(1, &scoreboardDigitDraws[drawBufferIndex]);
 }
 
+#if VERSION >= VERSION_JP
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
 void scoreboardDigits_updateValues(void) {
     scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1] = g_Scores.scores[1].total;
@@ -123,6 +128,7 @@ void scoreboardDigits_updateValues(void) {
     scoreboardDigitValues[SCOREBOARD_BALLS] = g_BallsStrikesOuts.balls;
     scoreboardDigitValues[SCOREBOARD_OUTS] = g_BallsStrikesOuts.outs;
 }
+#endif
 
 // .text:0x0016DFC4 size:0x1DC mapped:0x807AD058
 void scoreboardDigits_draw(void) {
@@ -145,32 +151,32 @@ void scoreboardDigits_drawNumber(u8 position) {
     case SCOREBOARD_POSITION_TEAM_1_SCORE:
         x = -15.438f;
         y = -12.96f;
-        value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1];
+        value = DEMO_VALUE(g_Scores.scores[1].total, scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1]);
         break;
     case SCOREBOARD_POSITION_INNING:
         x = -10.878f;
         y = -12.96f;
-        value = scoreboardDigitValues[SCOREBOARD_INNING];
+        value = DEMO_VALUE(g_Scores.Inning, scoreboardDigitValues[SCOREBOARD_INNING]);
         break;
     case SCOREBOARD_POSITION_TEAM_0_SCORE:
         x = -6.318f;
         y = -12.96f;
-        value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_0];
+        value = DEMO_VALUE(g_Scores.scores[0].total, scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_0]);
         break;
     case SCOREBOARD_POSITION_BALLS:
         x = -15.438f;
         y = -9.0f;
-        value = scoreboardDigitValues[SCOREBOARD_BALLS];
+        value = DEMO_VALUE(g_BallsStrikesOuts.balls, scoreboardDigitValues[SCOREBOARD_BALLS]);
         break;
     case SCOREBOARD_POSITION_STRIKES:
         x = -10.878f;
         y = -9.0f;
-        value = scoreboardDigitValues[SCOREBOARD_STRIKES];
+        value = DEMO_VALUE(g_BallsStrikesOuts.strikes, scoreboardDigitValues[SCOREBOARD_STRIKES]);
         break;
     case SCOREBOARD_POSITION_OUTS:
         x = -6.318f;
         y = -9.0f;
-        value = scoreboardDigitValues[SCOREBOARD_OUTS];
+        value = DEMO_VALUE(g_BallsStrikesOuts.outs, scoreboardDigitValues[SCOREBOARD_OUTS]);
         break;
     default:
         return;

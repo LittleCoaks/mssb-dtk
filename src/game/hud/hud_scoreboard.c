@@ -1050,11 +1050,11 @@ UIRecordDescriptor starGaugeHudRecords[2][51] = {
         UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 8), // REC_STAR_GAUGE_FIELDING_STAR_ICON
         UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 9), // REC_STAR_GAUGE_BATTING_STAR_ICON
         UI_DESC(0x1E, UI_DESC_PLAYING, 7, 0, 2, 12),
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
         UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 15),
         UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 14),
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
         UI_DESC(0x29, UI_DESC_PLAYING, 7, 0, 2, 19),
         UI_DESC(0x2B, UI_DESC_PLAYING, 7, 0, 2, 18),
         UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 5), // REC_STAR_GAUGE_FIELDING_CLASS
@@ -1103,11 +1103,11 @@ UIRecordDescriptor starGaugeHudRecords[2][51] = {
         UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 10), // REC_STAR_GAUGE_FIELDING_STAR_ICON
         UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 11), // REC_STAR_GAUGE_BATTING_STAR_ICON
         UI_DESC(0x1E, UI_DESC_PLAYING, 7, 0, 2, 13),
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
         UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 17),
         UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 16),
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
-        UI_DESC(0x83, UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
+        UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
         UI_DESC(0x29, UI_DESC_PLAYING, 7, 0, 2, 21),
         UI_DESC(0x2B, UI_DESC_PLAYING, 7, 0, 2, 20),
         UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 7), // REC_STAR_GAUGE_FIELDING_CLASS
@@ -1231,17 +1231,22 @@ UIRecordDescriptor pauseSubPanelRecords[] = {
 };
 
 PauseOptionLayout pauseOptionLayouts[] = {
-    { US_JP_DEMO(0xD6, 0xD4, 0xD3), 0xBF, 15, { 2, 1, 0, 0, 0, 0, 0 } },
-    { US_JP_DEMO(0xD5, 0xD3, 0xD2), 0xBE, 15, { 3, 2, 1, 0, 0, 0, 0 } },
-    { US_JP_DEMO(0xD7, 0xD5, 0xD4), 0xC0, 17, { 4, 3, 2, 1, 0, 0, 0 } },
-    { US_JP_DEMO(0xD8, 0xD6, 0xD5), 0xC0, 17, { 5, 4, 3, 2, 1, 0, 0 } },
-    { US_JP_DEMO(0xD9, 0xD7, 0xD6), 0xC1, 17, { 6, 5, 4, 3, 2, 1, 0 } },
-    { US_JP_DEMO(0xDA, 0xD8, 0xD7), 0xC2, 23, { 7, 6, 5, 4, 3, 2, 1 } },
+    { US_JP_DEMO(0xD6, 0xD4, 0xD3), DEMO_VALUE(0xBE, 0xBF), 15, { 2, 1, 0, 0, 0, 0, 0 } },
+    { US_JP_DEMO(0xD5, 0xD3, 0xD2), DEMO_VALUE(0xBD, 0xBE), 15, { 3, 2, 1, 0, 0, 0, 0 } },
+    { US_JP_DEMO(0xD7, 0xD5, 0xD4), DEMO_VALUE(0xBF, 0xC0), 17, { 4, 3, 2, 1, 0, 0, 0 } },
+    { US_JP_DEMO(0xD8, 0xD6, 0xD5), DEMO_VALUE(0xBF, 0xC0), 17, { 5, 4, 3, 2, 1, 0, 0 } },
+    { US_JP_DEMO(0xD9, 0xD7, 0xD6), DEMO_VALUE(0xC0, 0xC1), 17, { 6, 5, 4, 3, 2, 1, 0 } },
+    { US_JP_DEMO(0xDA, 0xD8, 0xD7), DEMO_VALUE(0xC1, 0xC2), 23, { 7, 6, 5, 4, 3, 2, 1 } },
 };
 
 PauseOptionSet pauseOptionSets[] = {
+#if VERSION >= VERSION_JP // an exhibition match in the demos has three options
     { 5, 1, { 0, 4, 2, 5, 3, 0, 0 } },
     { 4, 1, { 0, 2, 5, 3, 0, 0, 0 } },
+#else
+    { 3, 1, { 0, 5, 3, 0, 0, 0, 0 } },
+    { 3, 1, { 0, 5, 3, 0, 0, 0, 0 } },
+#endif
     { 7, 1, { 0, 30, 29, 4, 2, 5, 3 } },
     { 6, 1, { 0, 30, 29, 2, 5, 3, 0 } },
     { 5, 0, { 11, 8, 14, 12, 3, 0, 0 } },
@@ -1249,10 +1254,18 @@ PauseOptionSet pauseOptionSets[] = {
     { 5, 0, { 11, 8, 15, 12, 3, 0, 0 } },
     { 4, 2, { 14, 6, 12, 3, 0, 0, 0 } },
     { 3, 2, { 6, 12, 3, 0, 0, 0, 0 } },
+#if VERSION >= VERSION_JP // the demos have two options less here
     { 6, 0, { 0, 26, 7, 8, 9, 3, 0 } },
+#else
+    { 4, 0, { 0, 7, 8, 3, 0, 0, 0 } },
+#endif
     { 5, 2, { 6, 13, 15, 9, 3, 0, 0 } },
     { 5, 2, { 27, 6, 15, 9, 3, 0, 0 } },
+#if VERSION >= VERSION_JP // the demos have two options here, and only they use icon 28
     { 4, 2, { 6, 15, 9, 3, 0, 0, 0 } },
+#else
+    { 2, 2, { 6, 28, 0, 0, 0, 0, 0 } },
+#endif
     { 5, 0, { 0, 7, 8, 17, 3, 0, 0 } },
     { 3, 2, { 16, 17, 3, 0, 0, 0, 0 } },
     { 4, 2, { 6, 15, 17, 3, 0, 0, 0 } },
@@ -1811,7 +1824,10 @@ void inGameEventBanner_init(void) {
         playSoundEffect(SFX_HUD_INFIELD_FLY);
         break;
     case HUD_BANNER_TOY_FIELD_NEXT_TURN:
-        if (audioFileDescriptors.enableMusic == 1) {
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
+        if (audioFileDescriptors.enableMusic == 1)
+#endif
+        {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;
@@ -2591,9 +2607,11 @@ void endOfGameHud_init(void) {
     if (g_Scores.scores[0].total == g_Scores.scores[1].total) {
         UI_RECORD(scene, REC_END_GAME_TIE_SIGN)->elementIndex = US_JP_DEMOS(0xE6, 0xE0, 0xE4, 0xDE);
     }
+#if VERSION >= VERSION_JP // the demos lack this record
     if (g_GameLogic.winType != WIN_TYPE_5 && g_GameLogic.winType != WIN_TYPE_6) {
         UI_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     }
+#endif
     for (i = 0; i < 3; i++) {
         UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_0, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
         UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_1, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];

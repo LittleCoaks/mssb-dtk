@@ -327,7 +327,7 @@ u8 StadiumFiles_game[][16] = {
     { ASSET_BYTES(ASSET_STADIUM_YOSHI_PARK) },
     { ASSET_BYTES(ASSET_STADIUM_PEACH_GARDEN) },
     { ASSET_BYTES(ASSET_STADIUM_PEACH_GARDEN_MINIGAME) },
-    { ASSET_BYTES(ASSET_STADIUM_PEACH_GARDEN) },
+    { ASSET_BYTES(DEMO_VALUE(ASSET_STADIUM_MARIO_STADIUM, ASSET_STADIUM_PEACH_GARDEN)) },
     { ASSET_BYTES(ASSET_STADIUM_DK_JUNGLE) },
     { ASSET_BYTES(ASSET_STADIUM_DK_JUNGLE) },
     { ASSET_BYTES(ASSET_STADIUM_DK_JUNGLE) },
@@ -539,7 +539,9 @@ void updateStadiumCrowdTextures(void* context) {
     if (crowdTextureSwapFunc.func != NULL) {
         crowdTextureSwapFunc.func();
     }
+#if VERSION >= VERSION_JP // the demos leave the depth test before texturing
     GXSetZCompLoc(FALSE);
+#endif
 }
 
 // .text:0x00005BF0 size:0x78 mapped:0x80644C84

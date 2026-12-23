@@ -440,6 +440,7 @@ void draw_initStarGaugeHud(void) {
 
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame = UI_FRAME(30);
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->frame = UI_FRAME(30);
+#if VERSION >= VERSION_JP // the demos read the exhibition table in Challenge mode too
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         if (g_Challenge.charIsSuperstar[g_Pitcher.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
@@ -447,7 +448,9 @@ void draw_initStarGaugeHud(void) {
         if (g_Challenge.charIsSuperstar[g_Batter.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_BATTING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
-    } else {
+    } else
+#endif
+    {
         if (Static_Stats_Tables.charIsStarred[g_GameLogic.teamFielding][g_Pitcher.rosterID] != 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }

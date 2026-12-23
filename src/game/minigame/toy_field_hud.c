@@ -868,7 +868,10 @@ void toyFieldHud_coinsX2Update(void) {
         if (g_HudEventQueue.currentEvent == 0) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             if (scene->state == TOY_FIELD_COINS_X2_STATE_SETUP) {
-                if (audioFileDescriptors.enableMusic == TRUE) {
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
+                if (audioFileDescriptors.enableMusic == TRUE)
+#endif
+                {
                     toyFieldPlayHazardSound(0x1B, 0x36);
                 }
                 scene->state = TOY_FIELD_COINS_X2_STATE_PLAYING;
