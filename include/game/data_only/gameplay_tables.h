@@ -143,7 +143,7 @@ extern f32 bobbleSlowBallMaxVelocity;
 extern s16 bobbleAngleRanges[2][12];
 extern f32 slidingCatchMultipliers[VIDEO_RATES][6];
 extern s16 slidingCatchFrames[VIDEO_RATES][6];                  // {last frame, first frame, lunge frames}, without and with the ability
-extern f32 fielderActionConstants[VIDEO_RATES][43];
+extern f32 fielderActionConstants[VIDEO_RATES][DEMO_VALUE(39, 43)];
 extern f32 ballEnergyKnockbackBobbleFactors[VIDEO_RATES][11];
 extern f32 knockbackFrameMultiplier[5];
 extern f32 sprintMaxSpeedBonus;

@@ -363,7 +363,8 @@ void ballAnimations(void) {
              g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) &&
             ((g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
               g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_POST_HIT) ||
-             g_Pitcher.currentStateFrameCounter < 1 || g_FieldingLogic.liveBallReason) &&
+             // the demos show the ball for longer after a hit
+             g_Pitcher.currentStateFrameCounter < DEMO_VALUE(10, 1) || g_FieldingLogic.liveBallReason) &&
             g_Ball.wallHitCount < 2 && !g_Batter.hitByPitch && !g_Pitcher.peachDaisyStarAnimationOn &&
             !g_Batter.invisibleBallForPeachStarHit &&
             (g_d_GameSettings.StadiumID != STADIUM_ID_YOHSI_PARK || !g_Ball.pauseBallMovementWhenInPlant) &&
@@ -498,7 +499,7 @@ void ballVisuals_updateLandingMarker(void) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
-        !inningSetting.controlOptions[g_GameLogic.teamPort[g_GameLogic.teamFielding]].dropSpot) {
+        !TEAM_CONTROL_OPTIONS(g_GameLogic.teamFielding).dropSpot) {
         return;
     }
     if (g_GameLogic.sceneID != SCENE_ID_LIVE_BALL) {
@@ -513,7 +514,11 @@ void ballVisuals_updateLandingMarker(void) {
     if (g_Ball.maxYOfHit < 2.0f) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos hide the marker while the ball itself is invisible
     if (g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_PEACH || g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_DAISY) {
+#else
+    if (g_Batter.invisibleBallForPeachStarHit) {
+#endif
         return;
     }
     if (g_Ball.warioWaluGarlicIsActive) {

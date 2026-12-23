@@ -13,6 +13,9 @@ void enableReset(void);
 void* setActiveDecoder(void* p);
 u8 isDiscErrorActive(void);
 void registerBaseSceneTasks(void);
+#if VERSION < VERSION_JP // stores its argument in a variable that nothing reads
+void fn_80009338(int value);
+#endif
 
 extern u8 challengeSelectState[8];
 

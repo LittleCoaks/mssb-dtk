@@ -247,6 +247,16 @@ void animateStarHits_Pitches(void) {
             return;
         }
     }
+#if VERSION < VERSION_JP // the demos don't start the effect of a star hit while the star pitch's effect is still on
+    if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
+        captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
+        if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
+            && g_Ball.currentStarSwing == 0) {
+            captainStarEffect_stop();
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+        }
+    } else
+#endif
     if (g_Ball.framesSinceHit == 1) {
         switch (g_Ball.currentStarSwing) {
             case CAPTAIN_STAR_TYPE_MARIO:
@@ -275,6 +285,7 @@ void animateStarHits_Pitches(void) {
                 break;
         }
     }
+#if VERSION >= VERSION_JP
     if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
@@ -283,6 +294,7 @@ void animateStarHits_Pitches(void) {
             AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
         }
     }
+#endif
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494

@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT = os.path.join(ROOT, "include", "main", "file", "assets.h")
 DEFAULT_LIST = os.path.join(ROOT, "config", "GYQE01", "assets.txt")
 # Versions with their own list, which tools/carry_symbols.py writes, and their value of VERSION.
-OTHER_VERSIONS = {"GYQJ01": "VERSION_JP", "GYQP01": "VERSION_EU"}
+OTHER_VERSIONS = {"GYQJ01": "VERSION_JP", "GYQP01": "VERSION_EU", "US_DEMO": "VERSION_US_DEMO", "JP_DEMO": "VERSION_JP_DEMO"}
 
 
 def read_list(path):

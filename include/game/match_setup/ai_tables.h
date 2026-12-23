@@ -12,7 +12,7 @@ extern u8 aIMoundLocationProbabilities[4][6];
 extern u8 aiPitchWeakCurveProbabilities[4];
 extern u8 pitchAIDelayPitchStartProbabilities[4][4];
 extern f32 aIPitchCurveEndingXConstants[7];
-extern u8 chargePitchProb[2][4][4];
+extern u8 chargePitchProb[DEMO_VALUE(1, 2)][4][4]; // the demos have one set, used with and without runners
 extern u8 changeUpProb[4][4];
 extern u8 perfectPitchProb[3][4];
 extern u8 pitcherAIStarPitchProb[5][4];

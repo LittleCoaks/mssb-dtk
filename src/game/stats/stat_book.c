@@ -261,9 +261,11 @@ void mvpScoreboard_init(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpScoreboardRecords);
+#if VERSION >= VERSION_JP // the demos show the same options in Challenge mode
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0xE;
     }
+#endif
     if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
         UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_TIE;
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_TIE;
@@ -271,9 +273,11 @@ void mvpScoreboard_init(void) {
         UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_LOST;
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
     }
+#if VERSION >= VERSION_JP
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
     }
+#endif
     scene->state = 0;
     currentDrawingItem->func = mvpScoreboard_update;
 }

@@ -174,3 +174,10 @@ size   menus cssTeamPanelLayout 0x1E20
 
 # minigame_hud.c: one more record.
 size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# ai_tables.c and character_constants.c: tables that dtk ends at the second element, because code reads it on its own.
+size   game pitcherAIStarPitchProbAdjust 0x4
+size   game fielderAINormalThrowProb 0x4
+size   game fielderReactionFrameOffsets 0x4
+size   game toyFieldCpuWanderDurationRange 0x4
+size   game wallJumpAnimLeadFrames 0x36

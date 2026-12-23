@@ -113,6 +113,9 @@ void processBallFielderCollision(u8 source) {
 u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
     f32 lowY;
+#if VERSION < VERSION_JP
+    f32 otherLowY;
+#endif
 
     if (((CharacterModel**)hugeAnimStruct.objects)[fielderIndex]->footFlags & 6) {
         return TRUE;
@@ -121,7 +124,12 @@ u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     lowY = -offset.y;
     offset.x = offset.y = offset.z = 0.0f;
     getAnimationCollisionOffset(fielderIndex, 0x1F, &offset);
+#if VERSION >= VERSION_JP // the demos do the same test in two steps
     if ((height >= lowY) | (height >= -offset.y)) {
+#else
+    otherLowY = -offset.y;
+    if (height >= lowY || height >= otherLowY) {
+#endif
         return TRUE;
     }
     return FALSE;
@@ -246,7 +254,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
     link = &emitter->particles;
     deadTail = NULL;
     deadHead = NULL;
-    GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
+    GXSetZMode(GX_ENABLE, GX_LEQUAL, DEMO_VALUE(GX_ENABLE, GX_DISABLE)); // in the demos the dust hides what is drawn behind it later
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->lifetime != 0) {

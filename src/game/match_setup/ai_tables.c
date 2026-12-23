@@ -12,19 +12,22 @@
 
 u8 invertAILevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};
 
-u8 chargePitchProb[2][4][4] = {
+// [runners on base or not][character class][difficulty]
+u8 chargePitchProb[DEMO_VALUE(1, 2)][4][4] = {
     {
         {10, 35, 50, 60},
         {15, 40, 60, 70},
         {10, 30, 45, 55},
         {5, 20, 40, 50},
     },
+#if VERSION >= VERSION_JP // the demos have one set, for both cases
     {
         {10, 35, 50, 60},
         {15, 40, 60, 70},
         {10, 30, 45, 55},
         {5, 20, 40, 50},
     },
+#endif
 };
 
 u8 perfectPitchProb[3][4] = {
@@ -142,7 +145,7 @@ u8 batterAIChargeSwingProb[4][4] = {
     {10, 10, 10, 10},
 };
 
-u8 batterAIChargeTimingConsts[8] = {90, 70, 50, 30, 10, 0, 0, 0};
+u8 batterAIChargeTimingConsts[8] = {DEMO_VALUE(80, 90), DEMO_VALUE(60, 70), DEMO_VALUE(40, 50), DEMO_VALUE(50, 30), 10, 0, 0, 0};
 
 f32 batterAIPitchXZoneBounds[4] = {-0.55f, -0.15f, 0.15f, 0.55f};
 
@@ -214,10 +217,10 @@ u8 batterAIMisreadPitchProb[3][4][4] = {
 };
 
 f32 batterAIMisreadOffsetRange[4][2] = {
-    {0.33f, 0.41f},
-    {0.23f, 0.28f},
-    {0.16f, 0.21f},
-    {0.11f, 0.15f},
+    {DEMO_VALUE(0.32f, 0.33f), DEMO_VALUE(0.4f, 0.41f)},
+    {DEMO_VALUE(0.22f, 0.23f), DEMO_VALUE(0.27f, 0.28f)},
+    {DEMO_VALUE(0.14f, 0.16f), DEMO_VALUE(0.19f, 0.21f)},
+    {DEMO_VALUE(0.1f, 0.11f), DEMO_VALUE(0.14f, 0.15f)},
 };
 
 f32 batterAIPrincessPitchMaxOffset = 0.3f;
@@ -338,10 +341,10 @@ u8 batterAISwingTimingWeights[4][2][9] = {
 };
 
 u8 batterAITimingSlipProb[4][4] = {
-    {70, 55, 40, 20},
-    {70, 60, 40, 25},
-    {70, 60, 40, 25},
-    {60, 50, 30, 20},
+    {DEMO_VALUE(60, 70), DEMO_VALUE(35, 55), DEMO_VALUE(20, 40), DEMO_VALUE(15, 20)},
+    {DEMO_VALUE(60, 70), DEMO_VALUE(40, 60), DEMO_VALUE(25, 40), DEMO_VALUE(20, 25)},
+    {DEMO_VALUE(60, 70), DEMO_VALUE(40, 60), DEMO_VALUE(25, 40), DEMO_VALUE(20, 25)},
+    {DEMO_VALUE(50, 60), DEMO_VALUE(30, 50), DEMO_VALUE(15, 30), DEMO_VALUE(10, 20)},
 };
 
 u8 batterAITimingSlipFrames[VIDEO_RATES][4] = {
@@ -354,16 +357,16 @@ u8 batterAITimingSlipFrames[VIDEO_RATES][4] = {
 s8 batterAIFooledTimingRange[VIDEO_RATES][2][4][2] = {
     {
         {
-            {-9, -7},
-            {-8, -6},
-            {-7, -5},
-            {-6, -4},
+            {DEMO_VALUE(-7, -9), DEMO_VALUE(-5, -7)},
+            {DEMO_VALUE(-6, -8), DEMO_VALUE(-4, -6)},
+            {DEMO_VALUE(-5, -7), DEMO_VALUE(-3, -5)},
+            {DEMO_VALUE(-4, -6), DEMO_VALUE(-2, -4)},
         },
         {
-            {7, 9},
-            {6, 8},
-            {5, 7},
-            {4, 6},
+            {DEMO_VALUE(5, 7), DEMO_VALUE(7, 9)},
+            {DEMO_VALUE(4, 6), DEMO_VALUE(6, 8)},
+            {DEMO_VALUE(3, 5), DEMO_VALUE(5, 7)},
+            {DEMO_VALUE(2, 4), DEMO_VALUE(4, 6)},
         },
     },
 #if VERSION >= VERSION_EU // 50 Hz
@@ -574,19 +577,19 @@ u8 batterAIStealProb[2][5][3][4] = {
     },
     {
         {
-            {1, 0, 2, 1},
-            {1, 0, 2, 1},
-            {1, 0, 2, 1},
+            {DEMO_VALUE(3, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(5, 1)},
+            {DEMO_VALUE(3, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(5, 1)},
+            {DEMO_VALUE(3, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(5, 1)},
         },
         {
-            {1, 0, 2, 1},
-            {1, 0, 2, 1},
-            {1, 0, 2, 1},
+            {DEMO_VALUE(2, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(4, 1)},
+            {DEMO_VALUE(2, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(4, 1)},
+            {DEMO_VALUE(2, 1), 0, DEMO_VALUE(10, 2), DEMO_VALUE(4, 1)},
         },
         {
-            {0, 0, 1, 0},
-            {0, 0, 1, 0},
-            {0, 0, 1, 0},
+            {DEMO_VALUE(1, 0), 0, DEMO_VALUE(5, 1), DEMO_VALUE(3, 0)},
+            {DEMO_VALUE(1, 0), 0, DEMO_VALUE(5, 1), DEMO_VALUE(3, 0)},
+            {DEMO_VALUE(1, 0), 0, DEMO_VALUE(5, 1), DEMO_VALUE(3, 0)},
         },
         {
             {0, 0, 0, 0},

@@ -79,4 +79,11 @@ typedef struct _InningSettings {
     u8 _pad_23[0x5];
 } InningSettings; // size: 0x28
 
+// The control options of a team's player.
+#if VERSION >= VERSION_JP // the demos store the options by controller port too, but read them by team
+#define TEAM_CONTROL_OPTIONS(team) inningSetting.controlOptions[g_GameLogic.teamPort[team]]
+#else
+#define TEAM_CONTROL_OPTIONS(team) inningSetting.controlOptions[team]
+#endif
+
 #endif // !__MAIN_FRONTEND_GAME_SETTINGS_TYPES_H_

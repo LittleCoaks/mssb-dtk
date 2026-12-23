@@ -625,7 +625,7 @@ void postReplayBatterCelebration(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_LAP) {
-        int voiceFrame = FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 2]);
+        int voiceFrame = FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[g_Batter.charID].requirementRow, 2));
 
 #if VERSION >= VERSION_EU
         // Scaled to the video rate a second time.
@@ -694,7 +694,7 @@ void homeRunEnd(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_END) {
-        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 0])) {
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[g_Batter.charID].requirementRow, 0))) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -974,7 +974,7 @@ void championshipScreen(void) {
         int team = scoutState.humanTeam;
         int charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
 
-        if (g_pCutsceneState->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow * 4 + 3])) {
+        if (g_pCutsceneState->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[charID].requirementRow, 3))) {
             playCharacterSound(charID, 7);
         }
     }

@@ -43,8 +43,21 @@ extern s16 runnerAnimFrames[][3]; // [NUM_CHOOSABLE_CHARACTERS]
 extern FielderHitboxConstsEntry FielderHitboxConsts[]; // [NUM_CHOOSABLE_CHARACTERS + 1]
 extern u8 throwWindupReleaseFrames[0x110];
 extern u8 bodyCheckAnimFrames[][4]; // [NUM_CHOOSABLE_CHARACTERS]
+#if VERSION >= VERSION_JP
 extern u8 wallJumpAnimLeadFrames[VIDEO_RATES];
+#define WALL_JUMP_ANIM_LEAD_FRAMES(charID) wallJumpAnimLeadFrames[VIDEO_RATE]
+#else // the demos have one value for each character
+extern u8 wallJumpAnimLeadFrames[NUM_CHOOSABLE_CHARACTERS];
+#define WALL_JUMP_ANIM_LEAD_FRAMES(charID) wallJumpAnimLeadFrames[charID]
+#endif
 extern s16 characterHeightsCm[]; // [NUM_CHOOSABLE_CHARACTERS]
+// See celebrationVoiceFrames for the columns.
+#if VERSION >= VERSION_JP
 extern s16 celebrationVoiceFrames[0x82];
+#define CELEBRATION_VOICE_FRAME(row, column) celebrationVoiceFrames[(row) * 4 + (column)]
+#else // the demos have no championship column, and use bytes
+extern u8 celebrationVoiceFrames[0x60];
+#define CELEBRATION_VOICE_FRAME(row, column) celebrationVoiceFrames[(row) * 3 + (column)]
+#endif
 
 #endif // !__GAME_MATCH_SETUP_CHARACTER_CONSTANTS_H_

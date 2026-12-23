@@ -312,7 +312,9 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.pitcherOffCenter = 0;
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
+#if VERSION >= VERSION_JP // the demos don't clear this unused flag
     g_Pitcher.unused_pitcherIsFielder = 0;
+#endif
     windupFrames = &pitcherWindupFrames[VIDEO_RATE];
     // The regular value is overwritten a few lines down by the charge value.
     g_Pitcher.windupCountdownUntilBallReleased = windupFrames->regular;
@@ -783,10 +785,13 @@ void endAtBatNonHit(void) {
         transitionFrames = 120; // not scaled to the video rate
     }
     if (g_Pitcher.framesSinceAtBatEnded == 1) {
+#if VERSION >= VERSION_JP // the demos don't limit the length of the fade
         if (transitionFrames > AT_BAT_END_TRANSITION_FRAMES) {
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = AT_BAT_END_TRANSITION_FRAMES - 1;
-        } else {
+        } else
+#endif
+        {
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = transitionFrames - 1;
         }
@@ -814,9 +819,11 @@ void endAtBatNonHit(void) {
         } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
             advanceForcedRunners();
         }
+#if VERSION >= VERSION_JP // the demos don't stop the streamed music before a replay
         if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
             stopStreamedMusic();
         }
+#endif
     }
 }
 
@@ -1028,7 +1035,7 @@ void pitchBeingReleased(void) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {
-            rumblePlayer(g_GameLogic.teamFielding, 2);
+            rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamFielding), 2);
         }
     }
 }
@@ -1725,7 +1732,7 @@ void handleHitByPitch(void) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
         } else {
-            rumblePlayer(g_GameLogic.teamBatting, 2);
+            rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
         }
     }
     postPitchStatUpdating(0);

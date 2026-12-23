@@ -142,11 +142,15 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             obj->rotation.y = entry->direction;
             obj->displayState = 1;
         }
+#if VERSION >= VERSION_JP // the demos mirror the menu animations of left-handed fielders too
         if (entry->animId >= CHARACTER_ANIM_MENU_IDLE && entry->animId < CHARACTER_ANIM_COUNT) {
             animFlag = 0;
         } else {
             animFlag = g_Fielders[slot].throwingHandedness;
         }
+#else
+        animFlag = g_Fielders[slot].throwingHandedness;
+#endif
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
     } else if (slot <= HUGE_ANIM_OBJECT_COUNT - 1) {
@@ -207,6 +211,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
     AnimSetupEntry *entry;
     f32 direction;
     int i;
+    int animFlag;
     u8 slot;
 
     entry = &((AnimSetupEntry*)animSetupFielderEntries)[setupIndex];
@@ -221,8 +226,10 @@ void animSetup_applyFielderEntry(int setupIndex) {
             direction = entry->direction;
             g_pCutsceneState->walks[i].angle = direction;
             g_Fielders[i].desiredMovementDirection = direction;
+            animFlag = DEMO_VALUE(g_Fielders[i].throwingHandedness, 0); // the demos mirror left-handed fielders
             g_pCutsceneState->visibleInd[i] = 1;
-            AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->keepRootMotion, entry->startFrame, 0, 0);
+            AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->keepRootMotion, entry->startFrame,
+                             animFlag, 0);
         }
     }
 }

@@ -14,6 +14,7 @@
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
     if (g_d_GameSettings.minigamesEnabled) {
+#if VERSION >= VERSION_JP // the demos only listen to the port that pressed Start on the title screen
         int i;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
@@ -22,6 +23,11 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
             }
         }
         return 0;
+#else
+        if (g_System.titlePort != player) {
+            return 0;
+        }
+#endif
     } else {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && player == 1) {
             return 0;
@@ -30,7 +36,9 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
             return 0;
         }
     }
+#if VERSION >= VERSION_JP
 pressCheck:
+#endif
     if (inputKind == SKIP_INPUT_HELD) {
         if (g_Controls[player].buttonInput & mask) {
             return 1;
@@ -82,8 +90,10 @@ void rumblePlayer(int player, int strength) {
                     break;
                 }
             }
+#if VERSION >= VERSION_JP // the demos get the port from the caller
         } else {
             player = g_GameLogic.teamPort[player];
+#endif
         }
         startRumble(player, rumbleFramesByStrength[VIDEO_RATE][strength * 2], rumbleFramesByStrength[VIDEO_RATE][strength * 2 + 1]);
     }
