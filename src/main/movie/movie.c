@@ -1,6 +1,7 @@
 #include "main/movie/movie.h"
 #include "Dolphin/PPCArch.h"
 #include <string.h>
+#include "main/graphics/graphic.h"
 
 u16 movieVolumeCurve[0x80] = {
     0, 2, 8, 18, 32, 50, 73, 99, 130, 164, 203, 245,

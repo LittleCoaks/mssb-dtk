@@ -29,6 +29,7 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel);
 void fn_2_7664C(void);
 void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities);
 
+extern u8 captainStarIconFrames[16];
 extern UIRecordDescriptor menuBackgroundLayout[6];
 extern UIRecordDescriptor cssTeamPanelLayout[237];
 

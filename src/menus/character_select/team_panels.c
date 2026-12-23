@@ -17,6 +17,7 @@
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 #include "menus/character_select/menu_cursors.h"
+#include "main/frontend/game_set_up_step.h"
 
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */

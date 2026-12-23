@@ -6,6 +6,5 @@
 
 void updateMenuNumbers(void);
 extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 
 #endif // !__FRONTEND_MENU_NUMBERS_H_

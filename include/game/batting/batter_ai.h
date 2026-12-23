@@ -91,9 +91,6 @@ extern s16 perfectStealWindowFrames[VIDEO_RATES][4];
 #define MOUND_MOVE_OFF_CENTER_STEP 3
 extern f32 pitcherMoundMoveLimitsAndSteps[4];
 extern f32 warioStarPitchOffsetAndDistances[3];
-extern int toyField_getOnlyHitPanel(void);
-extern int batterAI_buntForPractice(void);
-extern void fieldingPracticeAISwingDecision(void);
 
 void batterAIRollSteal(void);
 BOOL batterAIBuntDecision(void);

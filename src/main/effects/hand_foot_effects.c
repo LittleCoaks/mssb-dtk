@@ -395,6 +395,7 @@ void setEffectTexture(void* texture) {
 
 void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c) {
     if (type != ANIM_EFFECT_NONE) {
+        // Cast: the table entries take a frame argument (HandEffectFn); this call passes only three values.
         ((void (*)(CharacterModel*, s32, s32))animEffectHandlers[type])(obj, b, c);
     }
 }

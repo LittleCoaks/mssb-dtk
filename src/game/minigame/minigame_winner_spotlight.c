@@ -18,6 +18,7 @@
 #include "game/stadium/sta_c5.h"
 #include "main/graphics/screen_size.h"
 #include "game/animation/scene_fx.h"
+#include "main/system/main.h"
 
 // One spotlight beam per player slot.
 #define SPOTLIGHT_PLAYER_COUNT 4

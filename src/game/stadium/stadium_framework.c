@@ -45,6 +45,8 @@
 #include "main/ui/ui_records.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/effects/ball_water.h"
+#include "game/stadium/stadium_scoreboard_digits.h"
 
 typedef struct _StadiumBounds {
     Vec min;

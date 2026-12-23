@@ -588,7 +588,9 @@ void wallBallUpdateWalls(void) {
 }
 
 // .text:0x001149B8 size:0x74 mapped:0x80753A4C
-int wallBallCompareWalls(const u8* first, const u8* second) {
+int wallBallCompareWalls(const void* firstPtr, const void* secondPtr) {
+    const u8* first = firstPtr;
+    const u8* second = secondPtr;
     WallBallWall* firstWall = &g_Minigame.wallBallWalls[*first];
     WallBallWall* secondWall = &g_Minigame.wallBallWalls[*second];
 
@@ -632,7 +634,7 @@ void wallBallCalculateNewWalls(void) {
         else desired = 4;
     }
 
-    insertionSort((int (*)(const void*, const void*))wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
+    insertionSort(wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
     {
         unsigned int rank = 0;
         do {

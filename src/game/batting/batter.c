@@ -28,6 +28,8 @@
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
 #include "main/system/video_rate.h"
+#include "main/system/sub.h"
+#include "main/model/model.h"
 
 
 /* MWCC emits .bss statics in reverse declaration order: 0x30, 0x34, 0x38. */

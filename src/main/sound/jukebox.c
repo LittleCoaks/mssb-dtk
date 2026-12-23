@@ -239,6 +239,7 @@ void jukeboxClearQueue(u32 callback) {
             jukeboxCurrentNode = NULL;
             jukeboxState = JUKEBOX_STATE_STOPPED;
             if (jukeboxClearCallback != 0) {
+                // Cast: jukeboxClearCallback is a u32 that holds the callback address.
                 ((void (*)(void))jukeboxClearCallback)();
                 jukeboxClearCallback = 0;
             }
@@ -466,6 +467,7 @@ void jukeboxClearQueueCallback(s32 result, DVDCommandBlock* block) {
     jukeboxCurrentNode = NULL;
     jukeboxState = JUKEBOX_STATE_STOPPED;
     if (jukeboxClearCallback != 0) {
+        // Cast: jukeboxClearCallback is a u32 that holds the callback address.
         ((void (*)(void))jukeboxClearCallback)();
         jukeboxClearCallback = 0;
     }
