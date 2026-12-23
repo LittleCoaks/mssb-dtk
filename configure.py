@@ -204,11 +204,11 @@ config.reconfig_deps = [Path("objects.py")]
 # Can be overridden in libraries or objects
 config.scratch_preset_id = None
 
-# Base flags, common to most GC/Wii games.
-# Generally leave untouched, with overrides added below.
 # Generated headers go here. The compiler warns about an include folder that doesn't exist.
 Path(f"build/{config.version}/include").mkdir(parents=True, exist_ok=True)
 
+# Base flags, common to most GC/Wii games.
+# Generally leave untouched, with overrides added below.
 cflags_base = [
     "-proc gekko",
     "-nodefaults",
