@@ -157,7 +157,7 @@ __declspec(section ".rodata") const char warioStreamPath[] = "snd/my_snd_h/wario
 __declspec(section ".rodata") const char yoshiStreamPath[] = "snd/my_snd_h/yoshi_h.adp";
 #endif
 __declspec(section ".rodata") const char peachStreamPath[] = "snd/my_snd_h/peach_h.adp";
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have only two stadiums
 __declspec(section ".rodata") const char donkeyStreamPath[] = "snd/my_snd_h/donkey_h.adp";
 #endif
 __declspec(section ".rodata") const char replayStreamPath[] = "snd/my_snd_h/replay_h.adp";

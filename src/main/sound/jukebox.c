@@ -475,7 +475,7 @@ void jukeboxNextCallback(s32 result, DVDCommandBlock* block) {
 void jukeboxStopCallback(s32 result, DVDCommandBlock* block) {
     JukeboxTrack* node;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos stop it when they ask for the stop
     AISetStreamPlayState(0);
 #endif
     node = jukeboxCurrentNode;

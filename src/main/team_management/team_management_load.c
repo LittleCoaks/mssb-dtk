@@ -33,7 +33,7 @@ static inline s32 playerNumberFrame(s8 port) {
     return Static_Stats_Tables.playerNumberByPort[port];
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no helpers for this
 static inline u8 isStarred(s32 team, s32 i) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return g_Challenge.charIsSuperstar[inMemRoster[team][i].stats.CharID];

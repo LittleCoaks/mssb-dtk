@@ -1185,7 +1185,7 @@ void updateSpecialCharacterParts(void) {
         case CHAR_ID_KINGBOO:
             updateBooFade(obj, entry);
             break;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos set this once, when the character is loaded
         case CHAR_ID_YOSHI:
         case CHAR_ID_WARIO:
         case CHAR_ID_KOOPA_GREEN:
@@ -4026,7 +4026,7 @@ void drawActorShadow(StadiumModel* model, Mtx camera) {
     color.a = toyFieldShadowAlpha;
     LITSetAmbientOverride(1, color);
     PSMTXConcat(camera, trans, world);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos call the function without an instance number
     drawActorEntry((ActorObjectEntry*)model, 0, world);
 #else
     drawActorObjectEntry(model, world);
@@ -5395,7 +5395,7 @@ void drawScene3D(void) {
             } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER) {
                 drawActorsOffCenter();
             } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't set where the depth is compared
                 GXSetZCompLoc(GX_FALSE);
 #endif
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);

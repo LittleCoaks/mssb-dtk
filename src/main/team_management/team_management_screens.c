@@ -39,7 +39,7 @@ static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
 
 /* A record of the star moves page that has one number in teamManagementUIRecords and another in
  * teamManagementInGameUIRecords. The finished game always uses the first one. */
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos use the number of the table in use
 #define STAR_MENU_RECORD(inGame, outside) (outside)
 #else
 #define STAR_MENU_RECORD(inGame, outside) \
@@ -348,7 +348,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 inMemRoster[port][selection].stats.FieldingArm = stance / 2;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, selection + port * PLAYERS_PER_TEAM)->frame = UI_FRAME(stance);
                 sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos play the denied sound while the cursor is on the confirm button
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
 #endif
@@ -499,7 +499,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                     }
                     TEAM_MANAGEMENT_RECORD(scene, 0x118)->playMode = UI_PLAY_BACKWARD;
                     TEAM_MANAGEMENT_RECORD(scene, 0x12F)->playMode = UI_PLAY_BACKWARD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have one more record to close
                     if (isGraphicsElementDone(scene, 0x12F, 0) == TRUE) {
 #else
                     TEAM_MANAGEMENT_RECORD(scene, 0x130)->playMode = UI_PLAY_BACKWARD;
@@ -968,7 +968,7 @@ void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 select
         s32 rosterIndex;
         CHAR_ID characterID = Static_Stats_Tables.highChemTeammates[port][selection][chemistryIndex];
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos stop at the first empty entry
         if (characterID == CHAR_ID_NONE) {
             break;
         }
@@ -1360,7 +1360,7 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
     gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
 }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have it only in this file
 static inline
 #endif
 void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
@@ -1388,16 +1388,16 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, position + port * PLAYERS_PER_TEAM)->frame = 0;
 #endif
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, position + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_FORWARD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos let the marks go on from their frame
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + port * PLAYERS_PER_TEAM)->frame = 0;
 #endif
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_FORWARD;
             } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos let the marks go on from their frame
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x23, position)->frame = 0;
 #endif
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x23, position)->playMode = UI_PLAY_FORWARD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos let the marks go on from their frame
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->frame = 0;
 #endif
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_FORWARD;
@@ -1411,7 +1411,7 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
 }
 
 void teamManagement_startEnterRoster(MenuScene* scene, s32 port) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the old marks on
     s32 i;
 #endif
 
@@ -1469,7 +1469,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
     s8 selectedPosition;
     s8 swapSelection;
     s8 swapPosition;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos set the star marks again here
     s8 lineupPosition;
 #endif
     s32 i;
@@ -1540,7 +1540,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, i + port * PLAYERS_PER_TEAM)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, i + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_STOP;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, i + port * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos set the star marks again here
                     lineupPosition = lineUpInfoStruct[port][i].fieldingPosition;
                     if (Static_Stats_Tables.charIsStarred[port][i] != 0) {
                         TEAM_MANAGEMENT_RECORD_C(scene, 0x140, lineupPosition + port * PLAYERS_PER_TEAM)->flags |= UI_FLAG_VISIBLE;
@@ -1940,7 +1940,7 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
 }
 
 static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have a function of their own for games
     s8 previousSelection;
     s8 position;
     s32 player;
@@ -2070,7 +2070,7 @@ static inline void teamManagementWaitForOtherTeam(MenuScene* scene, s32 port) {
         countElementDone_80042D68(scene, port, 0x1E, &completeCount, &requiredCount);
         countElementDone_80042D68(scene, port + 0x12, 0x14, &completeCount, &requiredCount);
         if (completeCount == requiredCount) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the flag set
             g_TeamManagement.waitingForOtherTeam[port] = FALSE;
 #endif
             makeCursorMovable(port);
@@ -2146,7 +2146,7 @@ static inline void teamManagementExit(MenuScene* scene, s32 port) {
 }
 
 static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also play back the marks of the character under the cursor
     s8 selection;
     s8 position;
 #endif
@@ -2154,7 +2154,7 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
     s8 swapPosition;
 
     if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also play back the marks of the character under the cursor
         selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
 #endif
         previousSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
@@ -2172,13 +2172,13 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x40, previousSelection + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_BACKWARD;
             }
         } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also play back the marks of the character under the cursor
             position = lineUpInfoStruct[port][selection].fieldingPosition;
 #endif
             swapPosition = lineUpInfoStruct[port][previousSelection].fieldingPosition;
             if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
                 if (previousSelection != CHAR_ID_NONE
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also play back the marks of the character under the cursor
                     && swapPosition != position
 #endif
                 ) {
@@ -2187,7 +2187,7 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
                 }
             } else {
                 if (previousSelection != CHAR_ID_NONE
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also play back the marks of the character under the cursor
                     && swapPosition != position
 #endif
                 ) {
@@ -2325,7 +2325,7 @@ void teamManagementGraphics_steadyState(void) {
     }
     if (g_TeamManagement.removeSceneRequested != 0) {
         g_TeamManagement.removeSceneRequested = FALSE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos clear them, but nothing reads them
         lbl_803C3B10 = 0;
         lbl_803C3B14 = 0;
 #endif

@@ -43,7 +43,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
 
     track = file->tracks;
     for (i = 0; i < file->numTracks; i++) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't read it here
         subType = track->subType;
 #endif
         type = track->type;
@@ -245,7 +245,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActMorphSet* set = setp;
     MorphTrackState* ctl = ctlp;
     MorphTrack* desc = ACT_DESC(ctl);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos write back one address range at the end
     MorphSource src;
     MorphRange range;
 #endif
@@ -364,7 +364,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
     wi = 1.0f - w;
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
     rangeStart = 0xFFFFFFFF;
     rangeEnd = 0;
 #endif
@@ -394,7 +394,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
             dst = ent->buf[ent->select];
             srcA = rec->keyData[slotA];
             srcB = rec->keyData[slotB];
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
             first = (u32)dst + comps * rec->spans[0].start;
 #endif
             off = 0;
@@ -404,7 +404,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                     n = rec->spans[k].count * (elemSize * comps);
                     memcpy(dst + start * (elemSize * comps), srcA + off, n);
                     off += n;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
                     end = (u32)dst + start * (elemSize * comps) + n;
 #endif
                 }
@@ -416,7 +416,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                         n = rec->spans[k].count * (elemSize * comps);
                         memcpy(dst + start * (elemSize * comps), srcB + off, n);
                         off += n;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
                         end = (u32)dst + start * (elemSize * comps) + n;
 #endif
                     }
@@ -435,7 +435,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                 ((u16*)dst)[comps * (start + j)] |= (s32)((*a & 0xF000) * wi + (*b & 0xF000) * w) & 0xF000;
                                 off += elemSize * comps;
                             }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
                             end = (u32)dst + (start + j) * (elemSize * comps);
 #endif
                         }
@@ -449,7 +449,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                     off += elemSize;
                                 }
                             }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
                             end = (u32)dst + (start + j) * (elemSize * comps);
 #endif
                         }
@@ -465,7 +465,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                     off += elemSize;
                                 }
                             }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
                             end = (u32)dst + (start + j) * (comps * elemSize);
 #endif
                         }
@@ -474,7 +474,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                 }
             }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos write back one address range at the end
             rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
             getMorphRange(ent, &src, &range);
             DCFlushRangeNoSync((void*)range.addr, range.size);
@@ -489,7 +489,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
 #endif
         }
     }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
     DCStoreRange((void*)(rangeStart & ~0x1F), ((rangeEnd + 0x1F) & ~0x1F) - (rangeStart & ~0x1F));
 #endif
 

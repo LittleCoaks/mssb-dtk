@@ -371,7 +371,7 @@ static inline void setMenuScreen(s16 id) {
 }
 
 void gameSetup_startControlsOpen(MenuScene* scene, int port) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos show the same header in Challenge mode
     s8 screen;
 #endif
     s8 previousRow;

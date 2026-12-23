@@ -26,7 +26,7 @@ enum {
     REC_TITLE = 5,              // the title; its texture comes from element 0xEF
     REC_LABEL = 7,              // frame: the current label
     REC_PREV_LABEL = 8,         // frame: the previous label
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos take the title's colour from a record
     REC_TITLE_COLOR = 9,        // invisible: its frames hold the title's colours
 #endif
     REC_TICKER_FRAME = 9 + DEMO_EXTRA_RECORD,       // the ticker window, hidden when the screen has no strings
@@ -435,11 +435,11 @@ void menuHeader_update(void) {
                 for (i = 0; i < TICKER_MAX; i++) {
                     if (i < menuNumber.tickerCount) {
                         UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         if (menuNumber.textBlocks[i] != -1) {
 #endif
                             text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         } else {
                             menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
                         }
@@ -539,7 +539,7 @@ void initMenuHeaderScene(void) {
     clearTextBlocks();
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't pick a title frame
     UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
 #endif
     overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);

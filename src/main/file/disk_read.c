@@ -64,7 +64,7 @@ void StartThreadForReadingFromDisk()
 
 void *ReadDataFromDisk(void *)
 {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do it for every file, below
     OSInitSemaphore(gDataDecompressorValues.s, 3);
 #endif
     while (1)

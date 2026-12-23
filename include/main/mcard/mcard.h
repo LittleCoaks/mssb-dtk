@@ -80,7 +80,7 @@ void mcardInit(void);
 void mcardStartProbe(void);
 void mcardStopProbe(void);
 void mcardCheckSpace(u8 chan, u8 async, s16 blocksNeeded, const char* fileName, u64 serialNo);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos take the values of the request one by one
 void mcardLoad(McardRequest* req, u64 serialNo);
 #else
 void mcardLoad(u8 chan, u8 async, void* buffer, s32 size, const char* fileName, u64 serialNo);
@@ -92,14 +92,14 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo);
 #endif
 void mcardFormat(u8 chan, u8 async, u64 serialNo);
 void mcardDelete(u8 chan, u8 async, u64 serialNo);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos take the values of the request one by one
 void mcardSave(McardRequest* req, u64 serialNo);
 #else
 void mcardSave(u8 chan, u8 async, void* buffer, s32 size, u8 attr, u64 serialNo);
 #endif
 void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no such function
 u16 mcardCrc16(u8* data, s32 length);
 #endif
 /* The banner formats mcardCalcBlocks sizes. The values are the game's own, not the SDK's CARD_STAT_BANNER_*:

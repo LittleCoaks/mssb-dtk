@@ -912,7 +912,7 @@ void mcardLoad(u8 chan, u8 async, void* buffer, s32 size, const char* fileName, 
 void mcardLoadTask(void) {
     McardLoadTask* task = (McardLoadTask*)currentDrawingItem;
     McardTask* child;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no callback
     McardCallbackFn callback;
     u32 result;
 #endif
@@ -999,7 +999,7 @@ void mcardLoadTask(void) {
         case MCARD_TASK_RUNNING:
             break;
         case MCARD_TASK_OK:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no callback
             callback = mcardCallback;
             if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
                 mcardState.status = result;
@@ -1037,7 +1037,7 @@ void mcardLoadTask(void) {
     }
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos take the values one by one, below
 void mcardSave(McardRequest* req, u64 serialNo) {
     McardSaveTask* task;
     u8 attr;
@@ -1135,7 +1135,7 @@ static void UnpackTexPalette(TEXPalettePtr pal) {
 void mcardSaveTask(void) {
     McardSaveTask* task = (McardSaveTask*)currentDrawingItem;
     McardTask* child;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no callback
     McardCallbackFn callback;
     u32 result;
 #endif
@@ -1212,7 +1212,7 @@ void mcardSaveTask(void) {
         }
         break;
     case SAVE_START:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no callback
         callback = mcardCallback;
         if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
             mcardState.status = result;
@@ -1428,7 +1428,7 @@ void mcardCheckSpaceTask(void) {
     }
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no such function
 u16 mcardCrc16(u8* data, s32 length) {
     u16 crc = 0xFFFF;
 
@@ -1551,7 +1551,7 @@ void mcardReadTask(void) {
         break;
 #endif
     case READ_DONE:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the other task's state to the next frame
         mcardEndTask(MCARD_TASK_OK);
 #else
         parent->hdr.state = MCARD_TASK_OK;
@@ -1737,13 +1737,13 @@ void mcardWriteTask(void) {
         }
         break;
     case WRITE_DONE:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos free the image here, not in the task that asked
         freeMemoryBlock(mcardSaveImage);
 #endif
         mcardEndTask(MCARD_TASK_OK);
         break;
     case WRITE_FAILED:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos free the image here, not in the task that asked
         freeMemoryBlock(mcardSaveImage);
 #endif
         mcardEndTask(MCARD_TASK_FAILED);

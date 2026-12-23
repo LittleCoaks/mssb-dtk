@@ -305,7 +305,7 @@ extern u64 cardSerials[4];
 extern ARQRequest saveBackupRequest;
 #endif
 u16 unused_cardTaskMessageIds[4] = {'$', '$', '$', 0};
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep no copy of the save image in ARAM
 u32 saveBackupAram;
 s32 saveBackupBusy;
 #endif
@@ -350,7 +350,7 @@ void memoryCardCheckTask(void);
 void checkCardTask(void);
 void readSaveTask(void);
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep no copy of the save image in ARAM
 void clearSaveBackupBusy(u32 task) {
     saveBackupBusy = SAVE_BACKUP_BUSY_NONE;
 }
@@ -627,7 +627,7 @@ void unused_loadSaveTask(void) {
 
 void writeSaveTask(void) {
     SceneNode* task = (SceneNode*)currentDrawingItem;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos pass the values one by one
     McardRequest req;
 #endif
     OSCalendarTime time;
@@ -676,7 +676,7 @@ void writeSaveTask(void) {
             case MCARD_STATUS_READY:
                 task->step = WRITE_SAVE_SHOW_SAVING;
                 return;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos handle an IO error like any other failure
             case MCARD_STATUS_IO_ERROR:
             case MCARD_STATUS_FORMAT_IO_ERROR:
                 task->step = WRITE_SAVE_IO_ERROR;
@@ -724,7 +724,7 @@ void writeSaveTask(void) {
             OSTicksToCalendarTime(OSGetTime(), &time);
             mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, CARD_STAT_SPEED_SLOW, CARD_STAT_ANIM_LOOP,
                                EU_US_JP(&sCardTitle[64], &sCardTitle[32], sCardTitle), EU_US_JP(&sCardComment[64], &sCardComment[32], sCardComment), saveFileBlocks);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos pass the values one by one
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
@@ -758,7 +758,7 @@ void writeSaveTask(void) {
             case MCARD_STATUS_OTHER_CARD:
                 task->step = WRITE_SAVE_SHOW_OTHER_CARD;
                 return;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos handle an IO error like any other failure
             case MCARD_STATUS_IO_ERROR:
             case MCARD_STATUS_FORMAT_IO_ERROR:
                 task->step = WRITE_SAVE_IO_ERROR;
@@ -862,7 +862,7 @@ void writeSaveTask(void) {
         }
 #endif
         break;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos handle an IO error like any other failure
     case WRITE_SAVE_IO_ERROR:
         if (task->operation) {
             task->step = WRITE_SAVE_FINISH;
@@ -2973,7 +2973,7 @@ void unused_loadSaveSlotTask(void) {
             return;
         }
         mcardStartProbe();
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos lock the reset while the card is in use
         g_System.resetAllowed = 0;
 #endif
         task->step = LOAD_SLOT_BEGIN;
@@ -3074,7 +3074,7 @@ void unused_loadSaveSlotTask(void) {
             child->operation = task->operation;
             child->cardRemoved = 0;
             child->challengeSlot = task->challengeSlot;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always read the whole save
             child->blockMask = task->blockMask;
 #endif
             ((SceneNode*)currentDrawingItem)->state = 0;
@@ -3220,7 +3220,7 @@ void unused_loadSaveSlotTask(void) {
         task->step++;
         return;
     case LOAD_SLOT_FINISH:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos allow a reset again
         g_System.resetAllowed = 1;
 #endif
         if (cardCheck.waitingMessageShown) {
@@ -3248,7 +3248,7 @@ void startMemoryCardCheck(void) {
     item->cardRemoved = 0;
     item->dialogKind = MCARD_DIALOG_SAVE;
     ((SceneNode*)currentDrawingItem)->state = 0;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos ask again at every check
     cardCheck.cardDeclined = 0;
 #endif
     cardSerials[1] = 0;
@@ -3573,7 +3573,7 @@ void memoryCardCheckTask(void) {
         if (node->cardRemoved != 0) {
             cardCheck.unk09 = 1;
             if (currentDrawingItem->state != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't close the message themselves
                 cardCheck.closeRequested = 1;
 #endif
                 cardCheck.unk09 = 0;
@@ -3587,7 +3587,7 @@ void memoryCardCheckTask(void) {
             switch (cardCheck.result) {
             case MCARD_ANSWER_A_BUTTON:
             case MCARD_ANSWER_YES:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos show no message here
                 mcardShowMessage(&cardCheck, node->slot, MCARD_MESSAGE_CHECKING_CARD, 0, 0);
 #endif
                 node->step = STARTUP_CHECK_CHECK_SPACE;
@@ -3598,7 +3598,7 @@ void memoryCardCheckTask(void) {
                 node->step = STARTUP_CHECK_ASK_WITHOUT_SAVE;
                 break;
             }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not look for a card here
         } else {
             cardCheck.closeRequested = 1;
             node->step = STARTUP_CHECK_SHOW_NO_CARD;
@@ -3696,7 +3696,7 @@ void memoryCardCheckTask(void) {
             newNode->operation = node->operation;
             newNode->cardRemoved = 0;
             newNode->challengeSlot = node->challengeSlot;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always read the whole save
             newNode->blockMask = node->blockMask;
 #endif
             currentDrawingItem->state = 0;
@@ -3769,7 +3769,7 @@ void memoryCardCheckTask(void) {
         node->step = STARTUP_CHECK_DELETE_ANSWER;
     case STARTUP_CHECK_DELETE_ANSWER:
         if (node->cardRemoved != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't close the message themselves
             cardCheck.closeRequested = 1;
 #endif
             node->step = STARTUP_CHECK_SHOW_NO_CARD;
@@ -3805,7 +3805,7 @@ void memoryCardCheckTask(void) {
 
     case STARTUP_CHECK_WAIT_DELETING:
         if (node->cardRemoved != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't close the message themselves
             cardCheck.closeRequested = 1;
 #endif
             node->step = STARTUP_CHECK_SHOW_NO_CARD;
@@ -3842,7 +3842,7 @@ void memoryCardCheckTask(void) {
         break;
 
 #endif
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos lack these steps
     case STARTUP_CHECK_UNUSED_26:
         mcardShowMessage(&cardCheck, node->slot, MCARD_MESSAGE_UNUSED_57, 0, 0);
         node->step = STARTUP_CHECK_UNUSED_27;
@@ -3982,7 +3982,7 @@ void memoryCardCheckTask(void) {
         break;
 
     case STARTUP_CHECK_FINISH:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos allow a reset again
         g_System.resetAllowed = 1;
 #endif
         if (cardCheck.waitingMessageShown != 0) {
@@ -4068,12 +4068,12 @@ void checkCardTask(void) {
         break;
     case CHECK_CARD_REPORT_REMOVED:
         if (node->cardInserted) {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos close the message that they showed
             cardCheck.closeRequested = 1;
 #endif
             node->step = CHECK_CARD_FINISH;
             node->result = MCARD_RESULT_RETRY;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for the player to close the message
         } else {
             node->step = CHECK_CARD_FINISH;
             node->result = MCARD_RESULT_CARD_REMOVED;
@@ -4235,7 +4235,7 @@ void checkCardTask(void) {
             switch (cardCheck.result) {
             case MCARD_ANSWER_A_BUTTON:
             case MCARD_ANSWER_YES:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for the message to close
                 if (((SceneNode*)currentDrawingItem)->state == 0) {
                     break;
                 }
@@ -4370,7 +4370,7 @@ static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
 
 void readSaveTask(void) {
     SceneNode* task = (SceneNode*)currentDrawingItem;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos pass the values one by one
     McardRequest req;
 #endif
     u64* slot;
@@ -4387,7 +4387,7 @@ void readSaveTask(void) {
     switch (task->step) {
     case READ_SAVE_START_LOAD:
         task->cardRemoved = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos pass the values one by one
         req.chan = task->chan;
         req.async = task->async;
         req.buffer = &g_SaveImage;
@@ -4457,6 +4457,6 @@ void readSaveTask(void) {
 
 SaveImage g_SaveImage;
 u64 cardSerials[4];
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep no copy of the save image in ARAM
 ARQRequest saveBackupRequest;
 #endif

@@ -53,11 +53,11 @@ u8 streamFadeOutRate;
 #endif
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 u8 streamFadeInFrame;
 #endif
 u8 streamFadeInActive;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 u16 lbl_803CBD1A;
 u8 streamFadeOutFrame;
 #endif
@@ -407,7 +407,7 @@ static inline void sortHighChemTeammates(int team, CharacterStats* roster) {
 }
 
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no helper for this
 static inline void tryAddRecruit(s8* avail, u8* count, s32 i) {
     int row;
 
@@ -444,7 +444,7 @@ void setupChallengeTeams(void) {
     s8 tmp;
     s16 charID;
     u8 captainIndex;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't save who bats or throws left-handed
     int handedness;
 #else
     int side;
@@ -459,7 +459,7 @@ void setupChallengeTeams(void) {
     count = 0;
     memset(avail, CHAR_ID_NONE, sizeof(avail));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no helper for this
         tryAddRecruit(avail, &count, i);
 #else
         if ((int)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
@@ -522,7 +522,7 @@ void setupChallengeTeams(void) {
             for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                 if (team == 0) {
                     charID = g_Challenge.savedLineup[slot].charID;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos set the player's own team here
                     lineUpInfoStruct[team][slot].rosterSlot = slot;
                     lineUpInfoStruct[team][slot].battingOrder = g_Challenge.savedLineup[slot].battingOrder;
                     lineUpInfoStruct[team][slot].fieldingPosition = g_Challenge.savedLineup[slot].signedFieldingPosition;
@@ -551,7 +551,7 @@ void setupChallengeTeams(void) {
                 statRow = charID / CHAR_STATS_PER_ROW;
                 statCol = charID % CHAR_STATS_PER_ROW;
                 copyCharacterStats(&inMemRoster[team][slot], &Static_Stats_Tables.characterStats[statRow][statCol]);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't save who bats or throws left-handed
                 if (team == 0) {
                     handedness = g_Challenge.savedLineup[slot].handedness;
                     lineUpInfoStruct[team][slot].rosterSlot = slot;
@@ -564,19 +564,19 @@ void setupChallengeTeams(void) {
                 cursorPositions.roster.rosterCharID[team][slot] = charID;
             }
             if (team != 0) {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos sort only the other team
                 sortCharactersByCaptainChemistry(1);
 #endif
                 assignFieldingPositions(1);
                 assignBattingOrder(1);
             }
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos sort only the other team
         sortCharactersByCaptainChemistry(0);
         sortCharactersByCaptainChemistry(1);
 #endif
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos sort the good teammates here
     sortHighChemTeammates(0, (CharacterStats*)inMemRoster);
     setCaptainLocInRoster();
 #else
@@ -638,7 +638,7 @@ void stopMenuStream(u8 index) {
     }
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 BOOL fadeOutStream(u32 frames, u8 target) {
     u8 volume = jukeboxGetVolume() >> 8;
 
@@ -860,7 +860,7 @@ u8 setVariantsSelected(u8 port, u8 charID, u8 flag) {
     int i;
     int k;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't check for an empty slot
     if (charID == -1) {
         return FALSE;
     }

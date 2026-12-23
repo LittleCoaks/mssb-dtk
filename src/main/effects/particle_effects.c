@@ -3284,7 +3284,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     MtxBlob mtx;
     static const MtxBlob identity = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}}};
     ParticleGroup* g = (ParticleGroup*)group;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
     RotatingNode** link;
     RotatingNode* removedHead;
     RotatingNode* removedTail;
@@ -3316,7 +3316,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     GXLoadPosMtxImm(mtx.m, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
     link = (RotatingNode**)&g->nodes;
     removedTail = NULL;
     removedHead = NULL;
@@ -3393,7 +3393,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             GXTexCoord2f32(1.0f, 0.0f);
 
             node->remaining -= (g_System.animationsFrozen == 0);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
         }
         if (node->remaining == 0) {
             *link = node->next;
@@ -3422,7 +3422,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
 
 #endif
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos count the finished particles
     return g->count == 0;
 #else
     return finished == g->count;

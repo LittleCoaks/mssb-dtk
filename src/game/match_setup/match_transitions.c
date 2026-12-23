@@ -216,7 +216,7 @@ BOOL loadMVPCharacter(void) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
     case 1:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always use the lineup's first entry
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0, 0) != 0) {
 #else
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0) != 0) {

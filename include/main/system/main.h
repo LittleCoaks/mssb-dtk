@@ -15,7 +15,7 @@ u8 isDiscErrorActive(void);
 void registerBaseSceneTasks(void);
 
 extern u8 challengeSelectState[8];
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos go back to the title screen after a match
 extern s32 returnToMenuAfterMatch;
 void setReturnToMenuAfterMatch(int value);
 #endif

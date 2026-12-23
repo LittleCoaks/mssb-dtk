@@ -95,7 +95,7 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     UI_RECORD(scene, DEMO_VALUE(309, 307))->flags |= UI_FLAG_VISIBLE;
     UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have one more record on this page
     UI_RECORD(scene, 304)->playMode = UI_PLAY_FORWARD;
 #endif
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
@@ -199,7 +199,7 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     UI_RECORD(scene, DEMO_VALUE(309, 307))->flags &= ~UI_FLAG_VISIBLE;
     UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_STOP;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have one more record on this page
     UI_RECORD(scene, 304)->playMode = UI_PLAY_BACKWARD;
 #endif
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
@@ -261,7 +261,7 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags |= UI_FLAG_VISIBLE;
     portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have one more record on this page
     portRecord(scene, port, 0x1CA)->playMode = UI_PLAY_FORWARD;
 #endif
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
@@ -364,7 +364,7 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags &= ~UI_FLAG_VISIBLE;
     portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_STOP;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have one more record on this page
     portRecord(scene, port, 0x1CA)->playMode = UI_PLAY_BACKWARD;
 #endif
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;

@@ -242,7 +242,7 @@ void diskStreamReadCallback(s32 result, DVDFileInfo* fileInfo) {
     }
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos can't load to ARAM without decompression
 #define LOADS_ARAM_RAW() (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW)
 #else
 #define LOADS_ARAM_RAW() FALSE
@@ -308,7 +308,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         destination = (s32)(g_DiskLoader.pendingBlock = allocateAlignedMemoryBlock(0x20, DVD_BUFFER_SIZE));
         g_DiskLoader.aramReqIndex = 0;
         SetReadParameters(file, g_DiskLoader.pendingBlock, g_DiskLoader.bufEnd, 2);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos can't load to ARAM without decompression
     } else if (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
         g_DiskLoader.aramBase = aram;
         g_DiskLoader.aramAddr = aram;

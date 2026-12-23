@@ -217,7 +217,7 @@ void flushSpriteLayers(void) {
                 DCStoreRangeNoSync(currentSpriteList->begin, len);
                 spriteLayerCallbacks[spriteBufferIndex][i].rec = currentSpriteList;
                 spriteLayerCallbacks[spriteBufferIndex][i].fn = drawSpriteLayer;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos note which layer is number 5; nothing reads it
                 spriteLayerCallbacks[spriteBufferIndex][i].isLayer5 = i == 5;
 #endif
                 addDrawCallback(spriteLayerDrawPhases[i], (void*)&spriteLayerCallbacks[spriteBufferIndex][i]);

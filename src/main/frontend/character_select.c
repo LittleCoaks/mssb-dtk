@@ -293,7 +293,7 @@ u8 mapCaptainCursorPositionToCharID[] = {
     0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
 };
 CHECK_ROWS(mapCaptainCursorPositionToCharID, NUM_CAPTAINS);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos offer only Mario and Wario
 /* The two entries of mapCaptainCursorPositionToCharID that the trial lets the players pick. */
 #define TRIAL_SLOT_MARIO  0
 #define TRIAL_SLOT_WARIO  10
@@ -1132,7 +1132,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
     s32 taken[NUM_CAPTAINS];
     s32 i;
     s32 k;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always go to the next free captain
     s32 count;
     s32 r;
     s32 row;

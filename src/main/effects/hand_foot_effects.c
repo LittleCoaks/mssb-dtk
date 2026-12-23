@@ -194,14 +194,14 @@ ParticleBurstParams knockbackDustParamsData = {
     NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
 BOOL animEffectsEnabled = TRUE;
 #endif
 ParticleBurstParams* knockbackDustParams = &knockbackDustParamsData;
 __declspec(section ".sdata") s32 lbl_803CB850[] = {
     45,
     0,
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
     0,
 #endif
     -1,
@@ -242,7 +242,7 @@ void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame)
     if (obj->charId == CHAR_ID_MARIO) {
         if (frame >= (f32)marioHandFireStartFrame && frame <= (f32)lbl_803CB850[0]) {
             setHandOnFireAsPitcher = TRUE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't note the first frame
             if (IS_ANIMATION_FRAME(frame, 0.5)) {
                 marioHandFireStarted = TRUE;
             } else {
@@ -418,19 +418,19 @@ void startKnockbackDust(s32 index) {
     CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos set the textures only when an effect is made
     knockbackDustParams->texture = effectTexture;
     skidMarkParams.texture = effectTexture;
 #endif
     if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos set the textures only when an effect is made
     knockbackDustParams->texture = effectTexture;
     skidMarkParams.texture = effectTexture;
 #endif
     footEffect(index);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look at which foot is down
     if (obj->footFlags & 2) {
         getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
@@ -462,7 +462,7 @@ void runAnimEffect(CharacterModel* obj, s32 index, s32 surface, f32 frame) {
     s32 type;
 
     if (
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
         animEffectsEnabled != 0 &&
 #endif
         index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {

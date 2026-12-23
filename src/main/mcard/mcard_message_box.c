@@ -345,7 +345,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
     owner->callerCursor = cursor;
     owner->boxState = MCARD_BOX_STATE_OPEN;
     if (mcardMessageBoxEntries[msgId].style == MESSAGE_BOX_STYLE_WAITING) {
-#if VERSION == VERSION_JP
+#if VERSION == VERSION_JP // only the Japanese release does this
         g_System.resetAllowed = 0;
 #endif
         if (cardCheck.waitingMessageShown != 0) {
@@ -521,7 +521,7 @@ void mcardMessageBox_yesNoTask(void) {
         task->step++;
         break;
     case YES_NO_BOX_WAIT_INPUT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos this box can't be asked to close
         if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
             cardCheck.closeRequested = 0;

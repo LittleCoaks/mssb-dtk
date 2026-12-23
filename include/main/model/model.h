@@ -42,7 +42,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
 
 struct _VecXYZ;
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have it, and nothing calls it
 s32 getCharacterPartMtx(int objIndex, int part, Mtx* out);
 #endif
 BOOL getCharacterPartPosition(int objIndex, int part, struct _VecXYZ* out);

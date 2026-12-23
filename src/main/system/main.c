@@ -40,7 +40,7 @@
 #define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
 #define RESET_COMBO_FRAMES 30
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos end after a time
 #define TRIAL_ENDED_FRAMES 180
 #define TRIAL_IDLE_FRAMES 3600 // one minute without input ends the trial
 #endif
@@ -229,7 +229,7 @@ void enableReset(void) {
 }
 #endif
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no active decoder
 void* setActiveDecoder(void* p) {
     void* old = activeDecoder;
 
@@ -270,7 +270,7 @@ static inline void stopMotors(void) {
 }
 
 void main(void) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep the disc error and the draw token in one variable
     void* sem;
     u32 mode = 0;
     s32 ret;
@@ -316,7 +316,7 @@ void main(void) {
 #else
     g_System.resetAllowed = 1;
 #endif
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos start with the reset after a minute without input switched on
     g_System.resetComboReleased = 1;
     g_System._24 = 1;
 #elif VERSION <= VERSION_US
@@ -344,7 +344,7 @@ void main(void) {
 #endif
     loadDefaultMinigameRecords();
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos name the semaphore where they wait for it
     sem = &g_Graphic.doneSemaphore;
 #endif
 
@@ -374,7 +374,7 @@ void main(void) {
         readControllers();
         initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos end after a time
         if (ret < 0) {
             showTrialEndedScreen();
         } else {
@@ -423,7 +423,7 @@ void main(void) {
             runSceneTasks();
             flushSpriteLayers();
         }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos end after a time
         }
 #endif
 
@@ -457,7 +457,7 @@ void main(void) {
         }
 
         blackScreenCallback = NULL;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos look for a reset at the start of the loop
     } while (!resetRequested(cur));
 #else
     }
@@ -471,7 +471,7 @@ void main(void) {
     DVDDumpWaitingQueue();
 #endif
     GXSetCurrentGXThread();
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos reuse cur for the token
     token = (u16)rand();
     GXSetDrawSync(token);
     GXFlush();

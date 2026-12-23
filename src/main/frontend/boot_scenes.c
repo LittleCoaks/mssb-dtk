@@ -79,7 +79,7 @@ static MatchFileDescriptor BootSequenceFiles[1];
 MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
 
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
 MatchFileDescriptor artworkTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK };
 #endif
 
@@ -101,7 +101,7 @@ UIRecordDescriptor demoOverlayUIRecords[2] = {
     { UI_DESC_END },
 };
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
 UIRecordDescriptor artworkUIRecords[2] = {
     UI_DESC(3, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 25, 0),
     { UI_DESC_END },
@@ -133,7 +133,7 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
 void bootScenes_updateLogos(void);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
 void bootScenes_updateArtwork(void);
 #endif
 void bootScenes_updateHealthWarning(void);
@@ -234,7 +234,7 @@ typedef enum _BOOT_HEALTH_STEP {
 typedef enum _BOOT_LOAD_STEP {
     BOOT_LOAD_START = 0,
     BOOT_LOAD_WAIT_TITLE = 1,
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
     BOOT_LOAD_WAIT_ARTWORK,
 #endif
     BOOT_LOAD_WAIT_BOOT,
@@ -260,7 +260,7 @@ typedef struct BootScene {
     /* 0x20 */ u8* movieStreamBuffer;
     /* 0x24 */ u8* movieWorkBuffer;
     /* 0x28 */ BootTextureFile* titleTextures;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // only the demos have the artwork screen
     /* 0x2C */ u8 _2C[4];
 #else
     /* 0x2C */ BootTextureFile* artworkTextures;
@@ -641,7 +641,7 @@ void initBootSequence(void) {
         }
     case BOOT_MOVIE_STEP_WAIT_STOP:
         if (movie_isStopped(scene->movie)) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos keep no active decoder
             setActiveDecoder(NULL);
 #endif
             movie_close(scene->movie);
@@ -675,7 +675,7 @@ void initBootSequence(void) {
     }
 }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
 void artworkUITask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     BootScene* scene = (BootScene*)item->currentDrawingItem;
@@ -752,7 +752,7 @@ void titleScreenUITask(void) {
     MenuScene* item = (MenuScene*)currentDrawingItem;
     BootScene* scene = (BootScene*)currentDrawingItem->currentDrawingItem;
     s32 i;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos take the artwork's colour from the fading record
     u32 color;
 #endif
 
@@ -761,7 +761,7 @@ void titleScreenUITask(void) {
         if (scene->timer != 0) {
             scene->timer = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos take the artwork's colour from the fading record
             UI_RECORD(item, REC_TITLE_FADE)->flags |= UI_FLAG_VISIBLE;
 #endif
             UI_RECORD(item, REC_TITLE_ARTWORK)->frame = 0;
@@ -811,7 +811,7 @@ void titleScreenUITask(void) {
             UI_RECORD(item, REC_TITLE_ARTWORK)->playMode = UI_PLAY_STOP;
             UI_RECORD(item, REC_TITLE_LOGO)->playMode = UI_PLAY_STOP;
             UI_RECORD(item, REC_TITLE_FADE)->frame = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos take the artwork's colour from the fading record
             UI_RECORD(item, REC_TITLE_FADE)->playMode = UI_PLAY_FORWARD;
 #else
             UI_RECORD(item, REC_TITLE_FADE)->flags |= UI_FLAG_VISIBLE;
@@ -844,7 +844,7 @@ void titleScreenUITask(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 freeAlignedMemoryBlock(scene->bootTextures);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos also free the artwork screen's data
                 unregisterUIContainer(0x19);
                 freeAlignedMemoryBlock(scene->artworkTextures);
 #endif
@@ -862,7 +862,7 @@ void titleScreenUITask(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x25);
                 freeAlignedMemoryBlock(scene->bootTextures);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos also free the artwork screen's data
                 unregisterUIContainer(0x19);
                 freeAlignedMemoryBlock(scene->artworkTextures);
 #endif
@@ -904,7 +904,7 @@ void bootScenes_updateTitleScreen(void) {
         }
         break;
     case TITLE_STEP_START:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // in the demos this switches on the reset after a minute without input
         g_System._24 = 1;
 #endif
     case TITLE_STEP_DEMO:
@@ -1065,7 +1065,7 @@ void bootScenes_load(void) {
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
             registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
             scene->artworkTextures = allocateAlignedMemoryBlock(0x20, artworkTexturesFileDescriptor.flagsAndSize & 0x0FFFFFFF);
             ARAMTransfer(&artworkTexturesFileDescriptor, (s32)scene->artworkTextures, 0, 0);
             scene->step++;
@@ -1110,7 +1110,7 @@ void bootScenes_load(void) {
         scene->promptFade = 0;
         switch (g_System.bootEntry) {
         case BOOT_ENTRY_COLD:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no health warning
             currentDrawingItem->func = bootScenes_updateHealthWarning;
             break;
 #endif
@@ -1120,7 +1120,7 @@ void bootScenes_load(void) {
         case BOOT_ENTRY_TITLE:
             currentDrawingItem->func = bootScenes_updateTitleScreen;
             break;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the artwork screen
         case BOOT_ENTRY_ARTWORK:
             currentDrawingItem->func = bootScenes_updateArtwork;
             break;

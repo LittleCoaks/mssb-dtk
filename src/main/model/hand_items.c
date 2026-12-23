@@ -145,7 +145,7 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
 #endif
 
     if ((a->animId >= CHARACTER_ANIM_MENU_IDLE && a->animId < CHARACTER_ANIM_COUNT) || a->animId == -1) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the special bat as it is
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][0], FALSE);
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][1], FALSE);
 #endif
@@ -169,7 +169,7 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
         flag = !a->fieldingArm;
     }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos pick the special bat here
     switch (a->charId) {
     case CHAR_ID_PETEY:
         i = 0;
