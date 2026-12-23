@@ -5,7 +5,7 @@
 
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"
 

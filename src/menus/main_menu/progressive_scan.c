@@ -2,7 +2,7 @@
 #include "main/mcard/mcard_message_box.h"
 #include "main/system/video_rate.h"
 #include "menus/system/menu_screen.h"
-#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_progressive_scan
 #include "header_rep_data.h"
 #include "menus/system/menu_boot.h"
 #include "menus/system/yd_step.h"

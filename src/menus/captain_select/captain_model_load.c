@@ -14,7 +14,7 @@
 #include "main/model/actor_object.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/model.h"
 #include "main/model/actor_array.h"
 #include "main/model/actor_draw_table.h"

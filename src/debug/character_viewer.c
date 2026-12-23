@@ -46,7 +46,7 @@
 #include "main/model/hand_items.h"
 #include "main/effects/dust.h"
 #include "main/graphics/screen_size.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/character_anims.h"
 #include "game/stadium/stadium_hazards.h"

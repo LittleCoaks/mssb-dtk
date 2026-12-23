@@ -152,7 +152,7 @@ The same engine as the Challenge dialogue: a `ScreenText` block pointed at a ban
 | the ticker, the help line that scrolls along the bottom of most menus | `menu_header.c` | `TEXT_BANK_MENUS`, a range per screen from `menuHeaderScreens` (below) |
 | the message box: quit prompts, MVP recorded, unlocks, memory card messages | `messageBox_open` opens it and `messageBox_draw` draws it (`main/frontend/character_select.c`, state `messageBox`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
 | the loading screen caption | `scene_transition.c`, `transition_portrait_draw.c` | `TEXT_MENUS_LOADING_CAPTION_BASE` + loading picture |
-| star menus: character name, star rank, mission text | `star_progression_menu.c`, `team_management_screens.c`, `challenge_star_menu1.c`/`2.c` | `TEXT_MENUS_CHARACTER_NAME_BASE` + `CHAR_ID`, `starRankTextIDs`, `starMissionDisplayRules[].textID`, `TEXT_MENUS_STAR_MISSION_*` |
+| star menus: character name, star rank, mission text | `star_progression_menu.c`, `team_management_screens.c`, `check_stars_exit_view.c`, `check_stars_move.c` | `TEXT_MENUS_CHARACTER_NAME_BASE` + `CHAR_ID`, `starRankTextIDs`, `starMissionDisplayRules[].textID`, `TEXT_MENUS_STAR_MISSION_*` |
 | the scout flag help panel | `scoutFlagHelp_open` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
 | Records: character profiles and the book's rows | `records_screen.c`, `dictionary.c` | `TEXT_BANK_RECORDS`, `TEXT_RECORDS_CHARACTER_PROFILE_BASE` + character |
 | practice menus | `practice_scene.c` | `TEXT_BANK_PRACTICE` tables |

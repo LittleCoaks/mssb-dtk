@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_character_select
 #include "menus/character_select/character_select.h"
 #include "menus/system/menu_sounds.h"
-#include "menus/character_select/position_labels.h"
 #include "game/match_setup/match_loading.h"
 #include "main/sound/sound_setup.h"
 #include "main/challenge/unlocks.h"
@@ -44,6 +44,16 @@
 #include "static/menu_control.h"
 #include "menus/character_select/menu_cursors.h"
 
+const char positionLabelP[] = "P";
+const char positionLabelC[] = "C";
+const char positionLabel1B[] = "1B";
+const char positionLabel2B[] = "2B";
+const char positionLabel3B[] = "3B";
+const char positionLabelSS[] = "SS";
+const char positionLabelLF[] = "LF";
+const char positionLabelCF[] = "CF";
+const char positionLabelRF[] = "RF";
+const char positionLabelUnknown[] = "  ?  ";
 
 // Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
 #define CSS_CONFIRM_WAIT_FRAMES 30

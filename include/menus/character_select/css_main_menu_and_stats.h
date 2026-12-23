@@ -1,5 +1,5 @@
-#ifndef __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
-#define __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
+#ifndef __MENUS_CHARACTER_SELECT_CSS_MAIN_MENU_AND_STATS_H_
+#define __MENUS_CHARACTER_SELECT_CSS_MAIN_MENU_AND_STATS_H_
 
 #include "mssbTypes.h"
 #include "main/ui/ui_records.h"
@@ -32,4 +32,4 @@ void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities);
 extern UIRecordDescriptor menuBackgroundLayout[6];
 extern UIRecordDescriptor cssTeamPanelLayout[237];
 
-#endif // !__MENUS_CHARACTER_SELECT_TEXT_744C8_H_
+#endif // !__MENUS_CHARACTER_SELECT_CSS_MAIN_MENU_AND_STATS_H_

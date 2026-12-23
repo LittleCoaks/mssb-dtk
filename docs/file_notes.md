@@ -373,7 +373,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## src/main/challenge/cap_application.c
 
-- g_Challenge + 0x42EC is a u32 with no name inside the untyped _40EE block of ChallengeState; menus increment it (challenge/challenge_results.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
+- g_Challenge + 0x42EC is a u32 with no name inside the untyped _40EE block of ChallengeState; menus increment it (challenge/challenge_common.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
 
 ## src/main/challenge/challenge_progress.c
 
@@ -553,7 +553,7 @@ dead ends:
 
 - The gameSettings struct (include/main/frontend/game_settings_screen.h) has no named fields for 0x36 (mode flag), 0x37+port (last direction), 0x3B/0x40 (slot counters and their copies), 0x45/0x55 (4x4 per-port tables and their copies), 0x65/0x69 (per-port value and its copy). The unit reads them through the local `GS(off)` byte macro.
 - Process code 0x30 (updateCharacterSelectProcessCode) is not in CHAR_SELECT_PROCESS; playMenuInputSound(0x2) is a sound id. Both stay literals.
-- Unit boundaries are by default rule (docs/splits.md). gameSettings_noOp's only caller is in frontend/game_settings_related (the next unit); resetGameSettingsToDefaults's callers are in menus/main_menu/title_screen. All three functions work on gameSettings, which frontend/game_settings_screen defines. Nothing here proves which unit either function belongs to.
+- Unit boundaries are by default rule (docs/splits.md). gameSettings_noOp's only caller is in frontend/game_settings_update (the next unit); resetGameSettingsToDefaults's callers are in menus/main_menu/title_screen. All three functions work on gameSettings, which frontend/game_settings_screen defines. Nothing here proves which unit either function belongs to.
 - gameSettings_noOp ends in a loop with no body (bound 4 in Toy Field, else 2); the body was presumably compiled out in the retail build.
 
 ## src/main/frontend/game_setup_screen.c
@@ -738,14 +738,14 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 - Which animation ids are 0x47, 0x48, 0x60 and 0x67 is unknown. There is no enum for them.
 
-## src/main/model/actor_util.c
+## src/main/model/morph_tracks.c
 
 **Data**
 
 - defaultMorphKeys is the default track's two keys (`MorphKey[2]`: times 0 and 100, weight 100), which defaultMorphTrack points to.
 - morphBias is a 4-byte `s32` and lbl_803CC5D0 a single 0.5f. symbols.txt had both at 8 bytes, with the padding; their splits now end at the last real byte (0x803CBC6C, 0x803CC5D4).
 
-- advanceMorphTrack, applyMorphTrack and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void advanceMorphTrack(u8*)` and `applyMorphTrack(StadiumModel*, void*, u8*, int)`. model/hand_items.h has getHandTrackFlags(void*). No prototypes were added to model/actor_util.h, and the definitions use void* params.
+- advanceMorphTrack, applyMorphTrack and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void advanceMorphTrack(u8*)` and `applyMorphTrack(StadiumModel*, void*, u8*, int)`. model/hand_items.h has getHandTrackFlags(void*). No prototypes were added to model/morph_tracks.h, and the definitions use void* params.
 - ActorBindTargets looks like the C3 DODisplayObj (a position, b colour, c texture, d lighting data) and ActorBindExtra like the skin header, whose lists give extraVal; the types are not shared yet.
 - applyMorphTrack blends an actor's vertex arrays between two keys. For a kind of 8 or more it flushes the previous record's range, as the target does.
 - morphBias is added to every integer blend, shifted to the fixed point; nothing writes it.
@@ -904,19 +904,19 @@ The eight functions match with either setting.
 
 - `VecRing` (sub.h) is a repo-invented name for the point ring buffer used by fn_80023D4C..fn_80023EEC; `advance` (0x18) is 0 until the first push.
 
-## src/main/team_management/challenge_star_menu1.c
+## src/main/team_management/check_stars_exit_view.c
 
 - Literals with no name: 0x31, 0x45, 35 (scene record handle offsets), 0x10000 (frame 1.0 in 16.16), text IDs 0x1C5 and 0x1C6.
 - The aiPosSwapInputs byte at 0xCF7C, passed as a text block index, has no field; it is kept as textBlocks[2] in the local view.
 
-## src/main/team_management/challenge_star_menu2.c
+## src/main/team_management/check_stars_move.c
 
-- The signature changed from void(void) to (MenuScene* scene), matching the sibling checkStarsMenu_exitCharView in team_management/challenge_star_menu1.c. Nothing else in the tree calls this function.
+- The signature changed from void(void) to (MenuScene* scene), matching the sibling checkStarsMenu_exitCharView in team_management/check_stars_exit_view.c. Nothing else in the tree calls this function.
 - No enum exists for the scene record handle offsets (35, starIndex + 0x27/0x31/0x45) or the text IDs 0x1C5 and 0x1C6.
 
 ## src/main/team_management/check_stars_menu.c
 
-- drawStarProgressionMenu and checkStarsMenu_moveInStarList are declared void(void) in their own headers (include/main/team_management/star_progression_menu.h and include/main/team_management/challenge_star_menu2.h). The compiler resolves them to a MenuScene* prototype from an included header. The target passes the scene in r3 at every call, so the MenuScene* form is right. The per-file headers need a decision from their owners.
+- drawStarProgressionMenu and checkStarsMenu_moveInStarList are declared void(void) in their own headers (include/main/team_management/star_progression_menu.h and include/main/team_management/check_stars_move.h). The compiler resolves them to a MenuScene* prototype from an included header. The target passes the scene in r3 at every call, so the MenuScene* form is right. The per-file headers need a decision from their owners.
 - In the aiPosSwapInputs local view, byte 0xCF94 is named unkCF94 here (set TRUE on scene exit, then the scene is removed). textBlocks[3] at 0xCF7A holds the three u8 values passed to text_freeBlock. Both names are local to this file's view.
 - Case enum names come from CHECK_STARS_SCENE in include/static/UnknownHomes_Static.h. Case 4 mapping to MOVE_IN_STAR_LIST and case 3 to MOVE_IN_CHAR_LIST are inferred, not confirmed.
 - Scene record indices (0, 1, 3, 30, 35, 69) and stopUIRecordAtFrame frame arguments (0x0A, 0x14) have no names.
@@ -1004,6 +1004,12 @@ The eight functions match with either setting.
 - captainSelect_handleInputs: the repeated `input.newInput == 0` test copies the target's second branch on one compare. The original condition behind it is unknown.
 - Readability pass not yet done: captainSelect_setupCameraProjection, captainSelect_loadLights, captainSelect_transformLights, captainSelect_updateCamera, onlySetPort1ToActiveOnInitialCapSSLoad, captainSelectScreenInputs, stepCursorLeftRight, captainSelect_requestModelLoadWhenCursorRests, captainSelect_requestModelLoad, captainSelect_randomizeCaptainForSlot, captainSelect_handleCursor, captainSelect_setModelAnim, captainSelect_debugMoveCamera. captainSelect_handleInputs was checked: the menu screen ID (0xA) and the sound IDs (0x1B7, 0x1B9) have no enum yet.
 
+## src/menus/challenge/challenge_common.c
+
+- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
+- Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask out of line (`#pragma dont_inline`, known debt) so the scan stays out of challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
+- `challenge_applyCaptainMatchResult` reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
+
 ## src/menus/challenge/challenge_message.c
 
 - `MenuScriptState::_1954AC` holds two `u16 *` glyph strings, one per window (menuMessage_countGlyphs counts their glyphs and fn_2_5135C copies them). No name yet.
@@ -1017,10 +1023,6 @@ The eight functions match with either setting.
 
 - The record screen reads a signed byte at 0x197843. Name this field when its writer is known.
 - challenge_playerGrowthTask traverses CHALLENGE_SHOP_ITEM_COUNT with an empty body before the item scan. The first loop has no observable work. Its original purpose is unknown.
-
-## src/menus/challenge/challenge_results.c
-
-- Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask out of line (`#pragma dont_inline`, known debt) so the scan stays out of challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
 
 ## src/menus/challenge/challenge_save_select.c
 
@@ -1040,18 +1042,10 @@ The eight functions match with either setting.
 
 - The per-message flags in FLAGS still need names.
 
-## src/menus/challenge/challenge_star_missions.c
-
-- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
-
 ## src/menus/challenge/challenge_map_warp.c
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
 - Values with no enum: ChallengeState targetNode/currentNode values 0x12, 0x30, 0x32; mapObject_setState arguments 0x19/0x1A; mapActor_setState arguments 0x13, 0x14, 4.
-
-## src/menus/challenge/rep_08E8.c
-
-- The target reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## src/menus/challenge/challenge_popups.c
 

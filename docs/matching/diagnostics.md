@@ -80,7 +80,7 @@ seen: game/game/fielding/fielder, game/pitching/pitcher, game/batting/batter_ai,
 
 ### Gap looks like registers but a store, constant or copy is wrong → check the target asm
 Compare each stored value, store target, copy argument order and branch constant with the target before tuning registers. The target stored `li 0` where the source stored a field (97.97 to 98.14). A `frame = 1` store should have been 0x10000. A copy had source and destination swapped. A branch checked frame 20 where the target checks frame 10, and the score did not separate them.
-seen: game/game/batting/batter, menus/menus/character_select/text_744C8, menus/menus/stadium_select/stadium_select_ui, debug/debug/character_viewer and 2 more
+seen: game/game/batting/batter, menus/menus/character_select/css_main_menu_and_stats, menus/menus/stadium_select/stadium_select_ui, debug/debug/character_viewer and 2 more
 
 ### Relocation name differences count against the score → check diff_kind
 stadiumView_fillEnvMap and stadiumView_fillEnvMapWindow had identical instructions and differed only in names (@NNN vs lbl_*_rodata_*, ...bss.0 vs lbl_1_bss_C0). The diff CLI penalises these, and report fuzzy does not. If every remaining line is a name, code changes cannot raise the score. Try extern const labels on their own. The report scores a literal relocation as matched when the literal's value is right, whatever its pool offset, so `match_families` windows and `match_survey relocs` rows that differ only in `lbl_3_rodata_*` against `@N` do not explain a function below 100 in the report. Look past them for the real difference.
@@ -96,7 +96,7 @@ seen: debug/debug/test_scenes, debug/debug/stadium_viewer/stadium_viewer, game/g
 
 ### Loop visits the wrong number of entries → count the entries the target scans
 A draft scanned 45 of 54 allocation descriptors, and another scanned 28 of 54 flags. The target audits show 54 each time. A do-while ran one element too many where the target uses `while (k-- != 0)`. ARRAY_COUNT divides by element value, not byte size, so a loop bounded by it scored 83.61 against 96.21 for a literal 15. Use a literal count until the macro is fixed.
-seen: menus/menus/challenge/rep_08E8, menus/menus/challenge/challenge_windows, game/game/minigame/barrel_batter, debug/debug/character_viewer
+seen: menus/menus/challenge/challenge_common, menus/menus/challenge/challenge_windows, game/game/minigame/barrel_batter, debug/debug/character_viewer
 
 ### Change lifts one function and lowers a neighbour → judge by the total, unless the neighbour was at 100
 A stub callee given a body moved its caller from 92.55% to 92.22% and the callee from 1.01% to 96.41%. The total rose, so it was kept. A helper that gained 0.05 on one function dropped two siblings already at 100% (to 89.8 and 99.9), so it was reverted. Score inlined copies in callers too. An enum-width temporary lowered its helper and raised its callers, so measure every inlined caller before reverting.
@@ -168,7 +168,7 @@ seen: game/game/fielding/fielder, main/main/model/model, debug/debug/test_scenes
 
 ### extab or extabindex stay 0% while .text is pending → check the unwind entry
 The target entry lists Large Frame, saved GPR r31 and no frame pointer. Once the frame and saved registers match, check the unwind entry against that description.
-seen: main/main/ui/match_transition, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
+seen: main/main/ui/match_transition, main/main/frontend/start_game, main/main/team_management/check_stars_exit_view
 
 ### Register colouring unexplained → micro TU, then the colouring simulator
 Cut the unit to the one function in a micro TU, and check that it reproduces our output (0 words different) before trusting it. The micro TU needs the `header_rep_data.h` weak local static. Break at `colorgraph` in GC/2.6 mwcceppc.exe (0x5089A9) to dump the GPR and FPR priority lists, then ask which node must survive to a later simplify pass.
@@ -236,7 +236,7 @@ seen: tooling (all units)
 
 ### Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 Before a merge, save object scores for each side and the merged result. All 14,872 named-symbol comparisons met or beat their own side's baseline. Without this check, a merge can lower a function with no sign in the total.
-seen: menus (origin merge audit), menus/character_select/text_7E380
+seen: menus (origin merge audit), menus/character_select/css_character_and_captain_anims
 
 ### Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.
@@ -314,4 +314,4 @@ seen: main/C3/anim/animPipe
 
 ### Only register numbers differ and declaration order stalls → compare which instruction defines each operand
 A register-only diff can hide a different expression. Walk both functions side by side and, inside each basic block, replace every register an instruction reads by the index of the instruction that last wrote it. Operand pairs whose defining instructions differ are source differences, whatever the colouring. For values that cross blocks, count which of our registers stands for each target register; a register with two answers is a swap in one place. In applyMorphTrack the whole diff was register numbers, and this found swapped operands in several expressions (registers.md, operand cost entry) and two weights exchanged in the integer blends. Fix these first, then read which values are locals and which are compiler temporaries off the spill slots and the saved registers, and only then order the declarations. The earlier declaration search had stalled at 97.39; with the structure right, a natural order needed one adjacent swap.
-seen: main/main/model/actor_util
+seen: main/main/model/morph_tracks

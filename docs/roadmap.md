@@ -61,8 +61,8 @@ To do:
 
 **Round 2, after naming.** Names for the functions and data show what is left.
 
-- **File names:** rename the remaining placeholders (11 in menus with code or data, 6 in `data_only/`, 3 elsewhere) and correct names that turned out wrong ([naming.md](naming.md)).
-- **File boundaries:** the `text_XXXXX.c` files were cut by address, so some are parts of one original file. [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
+- **File names:** rename the remaining placeholders (4 in `data_only/` in menus, which have no code to name them by) and correct names that turned out wrong ([naming.md](naming.md)).
+- **File boundaries:** some files were cut by address and are parts of one original file, such as the character select panels. [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 - **Headers:** some headers collect unrelated declarations (`UnknownHomes_Static.h`, `UnknownHomes_Game.h`). Move each declaration to the header of the file that defines it.
 
 Move files in their own pull request, with one commit per folder and no other changes in it, and update [file_map.md](file_map.md) in the same one.

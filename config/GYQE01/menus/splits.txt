@@ -50,27 +50,25 @@ menus/main_menu/main_menu.c:
 	.bss        start:0x00000020 end:0x000003A0
 	.bss        start:0x0000D988 end:0x0000DCE8 align:4 common
 
-menus/character_select/position_labels.c:
-	.rodata     start:0x00000318 end:0x00000398
-
-menus/data_only/rep_0398.c:
-	.rodata     start:0x00000398 end:0x000003E8
-
 menus/character_select/character_select.c:
 	.text       start:0x0000323C end:0x000112F4
+	.rodata     start:0x00000318 end:0x00000398
 	.data       start:0x00000720 end:0x00001000
 	.bss        start:0x000003A0 end:0x00000758
 	.bss        start:0x0000DCE8 end:0x0000F468 align:4 common
 
+menus/data_only/rep_0398.c:
+	.rodata     start:0x00000398 end:0x000003E8
+
 menus/stadium_select/stadium_select.c:
-	.text       start:0x000112F4 end:0x00012238
+	.text       start:0x000112F4 end:0x00011EA8
 	.rodata     start:0x000003E8 end:0x00000438
 	.data       start:0x00001000 end:0x000015C8
 	.bss        start:0x00000758 end:0x00000AE0
 	.bss        start:0x0000F468 end:0x000100B4 align:4 common
 
 menus/captain_select/teamselect.c:
-	.text       start:0x00012238 end:0x00014574
+	.text       start:0x00011EA8 end:0x00014574
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E4
 	.bss        start:0x00000AE0 end:0x00001220
@@ -166,30 +164,21 @@ menus/challenge/challenge_script.c:
 	.data       start:0x000124A8 end:0x00012EA8
 	.bss        start:0x000015B8 end:0x000055B8
 
-menus/challenge/challenge_star_missions.c:
-	.text       start:0x00042708 end:0x00044F14
-	.data       start:0x00012EA8 end:0x00013460
-
-menus/challenge/challenge_character_progress.c:
-	.text       start:0x00044F14 end:0x00046C88
-
-menus/challenge/rep_08E8.c:
-	.text       start:0x00046C88 end:0x0004B1AC
+menus/challenge/challenge_common.c:
+	.text       start:0x00042708 end:0x0004EB9C
 	.rodata     start:0x000008E8 end:0x000009B8
+	.data       start:0x00012EA8 end:0x00013460
 	.bss        start:0x000055B8 end:0x000055E8
 
-menus/challenge/challenge_results.c:
-	.text       start:0x0004B1AC end:0x0004D960
-	.rodata     start:0x000009B8 end:0x00000A08
-
 menus/challenge/challenge_message.c:
-	.text       start:0x0004D960 end:0x0005163C
-	.rodata     start:0x00000A08 end:0x00000A58
+	.text       start:0x0004EB9C end:0x0005163C
+	.rodata     start:0x000009B8 end:0x00000A08
 	.data       start:0x00013460 end:0x0001F4D8
 	.bss        start:0x000055E8 end:0x00009E08
 
 menus/challenge/challenge_save_select.c:
 	.text       start:0x0005163C end:0x00053408
+	.rodata     start:0x00000A08 end:0x00000A58
 	.data       start:0x0001F4D8 end:0x0001F8F0
 	.bss        start:0x00009E08 end:0x00009E10
 
@@ -202,18 +191,14 @@ menus/records/records_flags.c:
 	.bss        start:0x0033FBF0 end:0x0033FBF8 align:4 common
 
 menus/dictionary/dictionary.c:
-	.text       start:0x000549B4 end:0x000579B4
+	.text       start:0x000549B4 end:0x0005853C
 	.rodata     start:0x00000A58 end:0x00000AB0
 	.data       start:0x0001F8F0 end:0x00020BEC
 
-menus/records/text_579B4.c:
-	.text       start:0x000579B4 end:0x0005979C
-	.data       start:0x00020BF0 end:0x00029768
-
 menus/records/records_screen.c:
-	.text       start:0x0005979C end:0x0006832C
+	.text       start:0x0005853C end:0x0006832C
 	.rodata     start:0x00000AB0 end:0x00000B08
-	.data       start:0x00029768 end:0x0002A1E4
+	.data       start:0x00020BF0 end:0x0002A1E4
 	.bss        start:0x0000A168 end:0x0000A170
 
 menus/challenge/challenge_map_actors.c:
@@ -232,21 +217,22 @@ menus/captain_select/captain_select_overlay.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 	.data       start:0x0002AC60 end:0x0002B0EC
 
-menus/character_select/text_744C8.c:
+menus/character_select/css_main_menu_and_stats.c:
 	.text       start:0x00073994 end:0x00076874
+	.rodata     start:0x00000CF0 end:0x00000D40
 	.data       start:0x0002B0F0 end:0x0002D920
 	.bss        start:0x0000A840 end:0x0000ABC0
 
 menus/character_select/lineup_and_z_menu.c:
 	.text       start:0x00076874 end:0x00078F78
 
-menus/character_select/text_78F78.c:
+menus/character_select/css_roster_and_exit_anims.c:
 	.text       start:0x00078F78 end:0x0007BFF8
 
-menus/character_select/text_7BFF8.c:
+menus/character_select/css_cursor_and_load_anims.c:
 	.text       start:0x0007BFF8 end:0x0007E380
 
-menus/character_select/text_7E380.c:
+menus/character_select/css_character_and_captain_anims.c:
 	.text       start:0x0007E380 end:0x0008082C
 
 menus/character_select/team_panels.c:
@@ -255,19 +241,14 @@ menus/character_select/team_panels.c:
 
 menus/stadium_select/stadium_select_ui.c:
 	.text       start:0x00082CF0 end:0x000854B0
+	.rodata     start:0x00000D40 end:0x00000D90
 	.data       start:0x0002D998 end:0x0002E328
 	.bss        start:0x0000ABC0 end:0x0000B298
 
 menus/main_menu/progressive_scan.c:
 	.text       start:0x000854B0 end:0x0008563C
-	.rodata     start:0x00000CF0 end:0x00000D40
-	.data       start:0x0002E328 end:0x0002E608
-
-menus/data_only/rep_0D40.c:
-	.rodata     start:0x00000D40 end:0x00000D90
-
-menus/data_only/rep_0D90.c:
 	.rodata     start:0x00000D90 end:0x00000DE0
+	.data       start:0x0002E328 end:0x0002E608
 
 menus/records/records_trophy_scene.c:
 	.text       start:0x0008563C end:0x0008782C

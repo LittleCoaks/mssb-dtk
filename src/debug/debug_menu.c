@@ -26,7 +26,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "main/file/dvd_cancel.h"
 #include "main/sound/jukebox.h"
 #include "main/file/dvdsys.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "C3/actor/actorAnim.h"
 #include "C3/actor/act.h"
 #include "C3/geoPalette/geoPalette.h"

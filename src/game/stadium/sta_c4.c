@@ -21,7 +21,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/system/sub.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/effects/particle_effects.h"
 #include "main/ui/spani_default.h"
 #include "main/ui/ui_records.h"

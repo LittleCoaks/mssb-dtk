@@ -2,7 +2,7 @@
 #include "menus/character_select/lineup_and_z_menu.h"
 #include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "main/ui/ui_records.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"

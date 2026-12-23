@@ -5,7 +5,7 @@
 #include "C3/actor/act.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "main/file/character_files.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/dvdsys.h"
 #include "static/UnknownHomes_Static.h"

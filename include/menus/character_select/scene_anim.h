@@ -28,7 +28,7 @@ static inline BOOL isStepActive(u8 step) {
     return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
 }
 
-/* The same test as css_chemistryStarsDone (text_744C8.c). */
+/* The same test as css_chemistryStarsDone (css_main_menu_and_stats.c). */
 static inline E(u8, BOOL) chemistryStarsDone(MenuScene *scene, s32 channel) {
     s32 i;
     u8 count = Static_Stats_Tables.startingChemStars[channel];

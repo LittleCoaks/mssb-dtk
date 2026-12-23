@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/records/records_trophy_scene.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "main/graphics/graphic.h"
 #include "game/match_setup/match_loading.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0DE0

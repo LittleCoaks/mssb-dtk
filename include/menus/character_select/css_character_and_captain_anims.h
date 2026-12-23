@@ -1,5 +1,5 @@
-#ifndef __MENUS_CHARACTER_SELECT_TEXT_7E380_H_
-#define __MENUS_CHARACTER_SELECT_TEXT_7E380_H_
+#ifndef __MENUS_CHARACTER_SELECT_CSS_CHARACTER_AND_CAPTAIN_ANIMS_H_
+#define __MENUS_CHARACTER_SELECT_CSS_CHARACTER_AND_CAPTAIN_ANIMS_H_
 
 #include "mssbTypes.h"
 #include "main/ui/ui_records.h"
@@ -19,4 +19,4 @@ void captainSelect_updateChooseCpuAnim(MenuScene *scene);
 void captainSelect_updateCancelP1LockedAnim(MenuScene *scene, s32 channel);
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel);
 
-#endif // !__MENUS_CHARACTER_SELECT_TEXT_7E380_H_
+#endif // !__MENUS_CHARACTER_SELECT_CSS_CHARACTER_AND_CAPTAIN_ANIMS_H_

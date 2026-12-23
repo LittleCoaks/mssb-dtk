@@ -59,7 +59,7 @@ seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/run
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
-seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/rep_08E8, menus/menus/system/menu_boot and 8 more
+seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/challenge_common, menus/menus/system/menu_boot and 8 more
 
 ### Empty stub callee is inlined away with its call → implement the callee
 An empty `return;` or `return 0;` callee loses its call and test in the caller, and the caller's score falls. MWCC removes a same-file stub as having no effect. A cross-file stub keeps the call. A partial body of about 1.5 KB kept the call and took two callers from 23% and 59% to 100%. Judge callers only after their callees have bodies.
@@ -87,7 +87,7 @@ seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/minigame/
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. clearModelState split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: challenge/cap_application extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/text_744C8, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/css_main_menu_and_stats, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -164,11 +164,11 @@ seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
 The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and initMenuModelLights reached 100%.
-seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
+seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/challenge_common
 
 ### Unused call result looks redundant → keep the call
 The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
-seen: menus/menus/character_select/text_7E380
+seen: menus/menus/character_select/css_character_and_captain_anims
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch
 An inline helper for the challenge bonus predicate scored 47.19, and a lookup shared by both branches scored 33.39. Both drops were large, so the original most likely keeps each test inside its own branch.

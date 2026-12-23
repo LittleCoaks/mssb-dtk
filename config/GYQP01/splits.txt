@@ -176,7 +176,7 @@ main/system/sub.c:
 	.data       start:0x800F7F40 end:0x800F8090
 	.sdata2     start:0x803DBFC0 end:0x803DBFE8
 
-main/model/actor_util.c:
+main/model/morph_tracks.c:
 	extab       start:0x80005B90 end:0x80005BB0
 	extabindex  start:0x80007498 end:0x800074C8
 	.text       start:0x80024CAC end:0x800260B4
@@ -333,7 +333,7 @@ main/frontend/game_settings_values.c:
 	.text       start:0x80049D44 end:0x8004A1C4
 	.bss        start:0x803D5924 end:0x803D5994 align:4 common
 
-main/frontend/game_settings_related.c:
+main/frontend/game_settings_update.c:
 	extab       start:0x80006080 end:0x80006088
 	extabindex  start:0x80007C00 end:0x80007C0C
 	.text       start:0x8004A1C4 end:0x8004A2C4
@@ -444,12 +444,12 @@ main/team_management/star_progression_menu.c:
 	extabindex  start:0x80007EE8 end:0x80007EF4
 	.text       start:0x80056EC4 end:0x80057350
 
-main/team_management/challenge_star_menu1.c:
+main/team_management/check_stars_exit_view.c:
 	extab       start:0x80006278 end:0x80006280
 	extabindex  start:0x80007EF4 end:0x80007F00
 	.text       start:0x80057350 end:0x800576A0
 
-main/team_management/challenge_star_menu2.c:
+main/team_management/check_stars_move.c:
 	extab       start:0x80006280 end:0x80006288
 	extabindex  start:0x80007F00 end:0x80007F0C
 	.text       start:0x800576A0 end:0x80057AD0

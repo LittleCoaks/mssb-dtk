@@ -1,8 +1,13 @@
+/* The main menu's button scene, captain icons, stat bars, chemistry stars, fielding icons, and the original file's tables.
+ * One original file with the other css_*.c files, lineup_and_z_menu.c and team_panels.c. They stay apart because
+ * css_updateTeamPanels inlines some of these functions and calls others, which one file matches only with pragmas. */
+
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_css_main_menu_and_stats
 #include "static/UnknownHomes_Static.h"
 #include "main/challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"
@@ -26,6 +31,7 @@
 #include "menus/character_select/character_select.h"
 #include "static/menu_control.h"
 #include "menus/character_select/menu_cursors.h"
+#include "header_rep_data.h"
 
 
 /* The Japanese release has the dictionary on the main menu, as option 5. */
@@ -41,26 +47,26 @@ s32 lbl_2_bss_A844_GYQJ01;
 s32 mainMenuCursorShown;
 
 
-static char debugBatOrder_text744C8[2][0x20] = { "BAT FIRST", "BAT LAST" };
-static char debugFlPc_text744C8[2][0x20] = { "FL", "PC" };
-static char debugHands_text744C8[4][4] = { "RR", "RL", "LR", "LL" };
-static char debugOffOn_text744C8[2][0x20] = { "OFF", "ON" };
-static char debugMenuItems_text744C8[5][0x20] = {
+static char debugBatOrder_cssMainMenu[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char debugFlPc_cssMainMenu[2][0x20] = { "FL", "PC" };
+static char debugHands_cssMainMenu[4][4] = { "RR", "RL", "LR", "LL" };
+static char debugOffOn_cssMainMenu[2][0x20] = { "OFF", "ON" };
+static char debugMenuItems_cssMainMenu[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-static char debugPortLabels_text744C8[8][0x20] = {
+static char debugPortLabels_cssMainMenu[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-static u32 debugColors_text744C8[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 captainCharIDs_text744C8[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 captainIconIndexes_text744C8[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static u32 debugColors_cssMainMenu[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 captainCharIDs_cssMainMenu[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 captainIconIndexes_cssMainMenu[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
 u8 captainStarIconFrames[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 static u8 lbl_2_data_2B3B4[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
+static MatchFileDescriptor MenuCommonTexFiles_cssMainMenu[16] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

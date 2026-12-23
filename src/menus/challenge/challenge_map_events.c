@@ -9,7 +9,7 @@
 #include "menus/system/menu_camera.h"
 #include "menus/challenge/challenge_map_objects.h"
 #include "menus/challenge/challenge_map_object_states.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "static/UnknownHomes_Static.h"

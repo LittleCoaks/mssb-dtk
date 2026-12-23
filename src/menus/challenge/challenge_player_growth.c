@@ -8,7 +8,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/ui/scene_transition.h"
 #include "main/challenge/challenge_progress.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/challenge/challenge_work.h"
 #include "main/frontend/menu_header.h"
@@ -17,8 +17,7 @@
 #include "main/sound/sound_setup.h"
 #include "main/team_management/character_tables.h"
 #include "menus/challenge/challenge_map_object_states.h"
-#include "menus/challenge/rep_08E8.h"
-#include "menus/records/text_579B4.h"
+#include "menus/records/records_screen.h"
 #include "musyx/musyx.h"
 
 typedef enum ChallengeGrowthPhase {

@@ -284,23 +284,6 @@ void debugUnlocks_updateDifficultyPage(controllerInputStruct *input) {
     }
 }
 
-static inline void initCaptainGridCursors(void) {
-    s8 controllers[4];
-    memset(controllers, 2, sizeof(controllers));
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
-        if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
-            controllers[1] = 2;
-        } else {
-            controllers[0] = 2;
-        }
-    } else {
-        controllers[Static_Stats_Tables.playerNumberByPort[1]] = 1;
-        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
-    }
-    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
-}
-
 void captainSelectScreen_manager(void) {
     s32 team;
     s32 player;
@@ -475,18 +458,7 @@ void captainSelectScreen_manager(void) {
         } else {
             menuNumber.removeNow = 1;
             fn_80021AC4();
-            Static_Stats_Tables._48AD = 1;
-            Static_Stats_Tables._4744[0x11] = 3;
-            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
-            gameSetUpStep.portCaptainSlot[1] = 0;
-            gameSetUpStep.portCaptainSlot[0] = 0;
-            Static_Stats_Tables.sceneAlive = 0xFF;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
-            memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            menuNumber.removeNow = 1;
-            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-            g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
+            captainSelect_resetForMainMenu();
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
@@ -690,7 +662,7 @@ void captainSelect_initState(void) {
         menuCursors.captain[1] = 1;
         captainSelect_setShowModelOnLoad(0, 1);
         captainSelect_setShowModelOnLoad(1, 0);
-        initCaptainGridCursors();
+        captainSelect_initGridCursors();
     } else {
         s32 slot;
         s32 cursor;
@@ -716,7 +688,7 @@ void captainSelect_initState(void) {
             }
         }
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            initCaptainGridCursors();
+            captainSelect_initGridCursors();
         }
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -757,4 +729,107 @@ void captainSelect_loadChallengeCaptainRoster(void) {
         cursorPositions.roster.positionSwapMapping[0][i] = i;
     }
     teamLogoDetermination(0);
+}
+
+// .text:0x0001216C size:0xCC mapped:0x80651200
+void captainSelect_initGridCursors(void) {
+    s8 controllers[4];
+
+    memset(controllers, 2, sizeof(controllers));
+
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
+        if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
+            controllers[1] = 2;
+        } else {
+            controllers[0] = 2;
+        }
+    } else {
+        controllers[Static_Stats_Tables.playerNumberByPort[1]] = 1;
+        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
+    }
+
+    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
+}
+
+// .text:0x000120D0 size:0x9C mapped:0x80651164
+void captainSelect_resetForMainMenu(void) {
+    Static_Stats_Tables._48AD = 1;
+    Static_Stats_Tables._4744[0x11] = 3;
+    gameSetUpStep.screen = SET_UP_SCREEN_NONE;
+    gameSetUpStep.portCaptainSlot[1] = 0;
+    gameSetUpStep.portCaptainSlot[0] = 0;
+    Static_Stats_Tables.sceneAlive = 0xFF;
+    Static_Stats_Tables._48AF[0] = 1;
+    Static_Stats_Tables._48AF[2] = 1;
+    memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
+    menuNumber.removeNow = 1;
+    setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+    g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
+}
+
+// .text:0x00011EA8 size:0x228 mapped:0x80650F3C
+void copyTeam0RosterToInMemRoster(void) {
+    CharacterStats* dst;
+    CharacterStats* src;
+    int i;
+    s8 id;
+
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        id = cursorPositions.roster.rosterCharID[0][i];
+        src = &Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW];
+        dst = &inMemRoster[0][i];
+
+        memcpy(&dst->stats, &src->stats, 0x1E);
+
+        dst->stats.CharID = src->stats.CharID;
+        dst->stats.FieldingArm = src->stats.FieldingArm;
+        dst->stats.BattingStance = src->stats.BattingStance;
+
+        memcpy(&dst->stats.SlapContactSize, &src->stats.SlapContactSize, 2);
+        memcpy(&dst->stats.SlapHitPower, &src->stats.SlapHitPower, 2);
+
+        dst->stats.BuntingContactSize = src->stats.BuntingContactSize;
+        dst->stats.HitTrajectoryPushPull = src->stats.HitTrajectoryPushPull;
+        dst->stats.HitTrajectoryHighLow = src->stats.HitTrajectoryHighLow;
+        dst->stats.Speed = src->stats.Speed;
+        dst->stats.ThrowingArm = src->stats.ThrowingArm;
+        dst->stats.CharacterClass = src->stats.CharacterClass;
+        dst->stats.Weight = src->stats.Weight;
+        dst->stats.Captain = src->stats.Captain;
+        dst->stats.CaptainStarHitPitch = src->stats.CaptainStarHitPitch;
+
+        memcpy(&dst->stats.NonCaptainStarSwing, &src->stats.NonCaptainStarSwing, 2);
+
+        dst->stats.FieldingStats = src->stats.FieldingStats;
+
+        memcpy(&dst->stats.BattingStatBar, &src->stats.BattingStatBar, 4);
+        memcpy(&dst->chemistry, &src->chemistry, sizeof(ChemistryTable));
+
+        dst->BytesAfterChemistry[0] = src->BytesAfterChemistry[0];
+
+        dst->UnusedShorts[0] = src->UnusedShorts[0];
+        dst->UnusedShorts[1] = src->UnusedShorts[1];
+        dst->UnusedShorts[2] = src->UnusedShorts[2];
+        dst->UnusedShorts[3] = src->UnusedShorts[3];
+        dst->UnusedShorts[4] = src->UnusedShorts[4];
+        dst->UnusedShorts[5] = src->UnusedShorts[5];
+        dst->UnusedShorts[6] = src->UnusedShorts[6];
+        dst->UnusedShorts[7] = src->UnusedShorts[7];
+        dst->UnusedShorts[8] = src->UnusedShorts[8];
+        dst->UnusedShorts[9] = src->UnusedShorts[9];
+        dst->UnusedShorts[10] = src->UnusedShorts[10];
+        dst->UnusedShorts[11] = src->UnusedShorts[11];
+        dst->UnusedShorts[12] = src->UnusedShorts[12];
+        dst->UnusedShorts[13] = src->UnusedShorts[13];
+        dst->UnusedShorts[14] = src->UnusedShorts[14];
+        dst->UnusedShorts[15] = src->UnusedShorts[15];
+        dst->UnusedShorts[16] = src->UnusedShorts[16];
+        dst->UnusedShorts[17] = src->UnusedShorts[17];
+        dst->UnusedShorts[18] = src->UnusedShorts[18];
+        dst->UnusedShorts[19] = src->UnusedShorts[19];
+        dst->UnusedShorts[20] = src->UnusedShorts[20];
+
+        ((u8*)lineUpInfoStruct)[i * 4 + 0] = ((u8*)lineUpInfoStruct)[i * 4 + 1] = ((u8*)lineUpInfoStruct)[i * 4 + 2] = i;
+    }
 }

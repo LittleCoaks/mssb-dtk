@@ -5,7 +5,7 @@
 #include "main/ui/scene_transition.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/challenge/challenge_work.h"
 #include "main/text/text.h"

@@ -1,10 +1,10 @@
 #define SQRT2_LINKAGE static
 #include "menus/character_select/team_panels.h"
 #include "main/challenge/unlocks.h"
-#include "menus/character_select/text_7E380.h"
-#include "menus/character_select/text_7BFF8.h"
-#include "menus/character_select/text_744C8.h"
-#include "menus/character_select/text_78F78.h"
+#include "menus/character_select/css_character_and_captain_anims.h"
+#include "menus/character_select/css_cursor_and_load_anims.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
+#include "menus/character_select/css_roster_and_exit_anims.h"
 #include "menus/character_select/lineup_and_z_menu.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -99,7 +99,8 @@ void css_initTeamPanelsTask(void) {
 }
 
 /* css_updateTeamPanels inlines these. Each is the body of the css_ function of the same name in
- * text_78F78.c, text_7BFF8.c or text_7E380.c; those do not match when they call the inline. */
+ * css_roster_and_exit_anims.c, css_cursor_and_load_anims.c or css_character_and_captain_anims.c; those do not match when
+ * they call the inline. */
 static inline void showLineupCursor(MenuScene *scene, s32 channel) {
     s32 i;
 
@@ -241,7 +242,8 @@ static inline void endLeaveAnim(MenuScene *scene, s32 channel) {
 }
 
 #if VERSION <= VERSION_JP
-// css_endExitAnim again. It is in text_78F78.c, but the Japanese release inlines it here, so these files were one.
+// css_endExitAnim again. It is in css_roster_and_exit_anims.c, but the Japanese release inlines it here, so these files
+// were one.
 static inline void finishExit(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         s32 ready = isAnimationDone(scene, channel, 0);

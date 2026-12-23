@@ -1,4 +1,4 @@
-#include "main/frontend/game_settings_related.h"
+#include "main/frontend/game_settings_update.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/ui/spani_default.h"
 #include "main/frontend/start_game.h"

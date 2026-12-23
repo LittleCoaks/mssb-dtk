@@ -24,7 +24,7 @@ seen: game/game/stadium/sta_c2, menus/menus/main_menu/main_menu, menus/menus/cha
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
 Check every caller before changing a header. `setSpriteZPreset` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
-seen: debug/debug/stadium_viewer/stadium_viewer, main/main/model/actor_util, main/main/graphics/sprt, game/game/pitching/pitcher and 2 more
+seen: debug/debug/stadium_viewer/stadium_viewer, main/main/model/morph_tracks, main/main/graphics/sprt, game/game/pitching/pitcher and 2 more
 
 ### Partial body scores low → decode the asm block by block and draft every branch first
 Score rises with branch coverage. `salBuildCommandList` went from 0.04% as a stub to 16.04% with the top-level flow, then to 23.86% with every branch drafted. A block-by-block decode of the asm scored 42 to 68%, and approximate drafts scored 8 to 34%. For a large body, run a dedicated decode pass before the writer.

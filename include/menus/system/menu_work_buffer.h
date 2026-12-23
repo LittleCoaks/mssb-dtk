@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/frontend/menu_header.h"
-#include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_map_actors.h"
 
 /*

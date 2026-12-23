@@ -15,7 +15,7 @@
 #include "main/model/stadium_lights.h"
 #include "menus/system/menu_actor.h"
 #include "menus/challenge/challenge_save_select_ui.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"

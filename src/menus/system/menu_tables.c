@@ -24,7 +24,7 @@
 #include "main/team_management/orderchange.h"
 #include "menus/challenge/challenge_board.h"
 #include "menus/challenge/challenge_message.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/menu_cursors.h"
 
 static u8 dictionaryDebugDrawEnabled[0x358];

@@ -1,5 +1,5 @@
-#ifndef __MENUS_CHARACTER_SELECT_TEXT_78F78_H_
-#define __MENUS_CHARACTER_SELECT_TEXT_78F78_H_
+#ifndef __MENUS_CHARACTER_SELECT_CSS_ROSTER_AND_EXIT_ANIMS_H_
+#define __MENUS_CHARACTER_SELECT_CSS_ROSTER_AND_EXIT_ANIMS_H_
 
 #include "mssbTypes.h"
 #include "main/ui/ui_records.h"
@@ -22,4 +22,4 @@ void css_startExitAnim(MenuScene *scene, s32 channel);
 void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel);
 void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel);
 
-#endif // !__MENUS_CHARACTER_SELECT_TEXT_78F78_H_
+#endif // !__MENUS_CHARACTER_SELECT_CSS_ROSTER_AND_EXIT_ANIMS_H_

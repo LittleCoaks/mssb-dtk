@@ -30,7 +30,13 @@ void dictionary_updateCategoryTab(TextScene *scene, MenuEntry *entry);
 void dictionary_updateListCursor(TextScene *scene, MenuEntry *entry);
 void dictionary_updateScrollArrows2(TextScene *scene, MenuEntry *entry);
 void dictionary_updateScrollArrows(TextScene *scene, MenuEntry *entry);
-
-extern s16 dictionaryEntryPageCounts[232];
+void dictionary_updateNextPageButton(TextScene *scene, MenuEntry *entry);
+void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry);
+void dictionary_updateBook(TextScene *scene, MenuEntry *entry);
+void dictionary_updateTitleBar(TextScene *scene, MenuEntry *entry);
+void dictionary_updateBottomPanel(TextScene *scene, MenuEntry *entry);
+void dictionary_updateWindow(TextScene *scene, MenuEntry *entry);
+void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry);
+void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry);
 
 #endif // !__MENUS_DICTIONARY_DICTIONARY_H_

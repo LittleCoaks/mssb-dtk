@@ -1,5 +1,7 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_save_select
 #include "menus/challenge/challenge_save_select.h"
+#include "header_rep_data.h"
 #include "menus/system/menu_sounds.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/challenge/unlocks.h"
@@ -30,7 +32,7 @@
 #include "main/frontend/menu_header.h"
 #include "main/team_management/team_management.h"
 #include "main/ui/spani_default.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_save_select_ui.h"
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "menus/system/menu_tables.h"

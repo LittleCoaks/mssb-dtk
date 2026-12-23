@@ -2,7 +2,6 @@
 #include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/debug_menu_text.h"
-#include "menus/records/text_579B4.h"
 #include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "main/file/dvdsys.h"
@@ -37,7 +36,7 @@
 #include "main/sound/menu_music.h"
 #include "main/sound/menu_sound.h"
 #include "menus/challenge/challenge_message.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/system/menu_camera.h"
 #include "static/menu_control.h"
@@ -263,6 +262,217 @@ enum {
 
 static inline s16 dictionaryPageCount(void) {
     return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
+}
+
+// .text:0x00058510 size:0x2C mapped:0x806975A4
+void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
+    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+}
+
+// .text:0x00058470 size:0xA0 mapped:0x80697504
+void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    }
+}
+
+// .text:0x00058328 size:0x148 mapped:0x806973BC
+void dictionary_updateWindow(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x000581E0 size:0x148 mapped:0x80697274
+void dictionary_updateBottomPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00058098 size:0x148 mapped:0x8069712C
+void dictionary_updateTitleBar(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00057F50 size:0x148 mapped:0x80696FE4
+void dictionary_updateBook(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00057BF8 size:0x358 mapped:0x80696C8C
+void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        moveUIRecordToPart(scene, 0x1E, entry->row, entry->row + 5);
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
+            }
+        } else {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
+            }
+        }
+        break;
+    }
+    case ENTRY_STATE_SHOWN: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
+            }
+        } else {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
+            }
+        }
+        break;
+    }
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
+        break;
+    case ENTRY_STATE_HIDING:
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
+            ENTRY_RECORD(scene, entry)->frame = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x000579B4 size:0x244 mapped:0x80696A48
+void dictionary_updateNextPageButton(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        if (dictionaryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        if (dictionaryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
 }
 
 // .text:0x0005786C size:0x148 mapped:0x80696900

@@ -6,10 +6,10 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/menu_cursors.h"
 #include "menus/character_select/scene_anim.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 
 /* Bodies of team panel animation steps. css_updateTeamPanels inlines them, although each one
- * also exists as a function in text_78F78.c, text_7BFF8.c or text_7E380.c. */
+ * also exists as a function in css_roster_and_exit_anims.c, css_cursor_and_load_anims.c or css_character_and_captain_anims.c. */
 
 extern GameSetUpStep gameSetUpStep;
 extern u8 captainStarIconFrames[];

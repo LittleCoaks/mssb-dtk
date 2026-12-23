@@ -93,7 +93,12 @@ void records_updateMenuOption(TextScene *scene, MenuEntry *entry);
 void records_updateMenuPanel(TextScene *scene, MenuEntry *entry);
 void records_updateStaticRecord(TextScene *scene, MenuEntry *entry);
 void records_hideLayoutRecord(TextScene *scene, MenuEntry *entry);
+void records_debugMenuTask(void);
+void records_loadSelectedGrandPrixRecord(void);
 void challengeMap_playCaptainStepSound(MapActor *slot);
 void challengeMap_resetBowserJr(void);
+
+extern s16 recordsGridToRecordsCharacter[36];
+extern s16 growthGridToRecordsCharacter[36];
 
 #endif // !__MENUS_RECORDS_RECORDS_SCREEN_H_

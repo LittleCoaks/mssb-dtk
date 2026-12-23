@@ -1,5 +1,9 @@
+/* Animation steps for the cursor's moves, the screen's load and the end of unready.
+ * One original file with the other css_*.c files, lineup_and_z_menu.c and team_panels.c. They stay apart because
+ * css_updateTeamPanels inlines some of these functions and calls others, which one file matches only with pragmas. */
+
 #define SQRT2_LINKAGE static
-#include "menus/character_select/text_7BFF8.h"
+#include "menus/character_select/css_cursor_and_load_anims.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
@@ -10,7 +14,7 @@
 #include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "menus/system/menu_screen.h"
 #include "main/frontend/mb_subfunc.h"
 #include "static/menu_control.h"

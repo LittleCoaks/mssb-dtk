@@ -21,7 +21,7 @@
 #include "main/team_management/team_management.h"
 #include "menus/captain_select/teamselect.h"
 #include "menus/character_select/character_select.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"

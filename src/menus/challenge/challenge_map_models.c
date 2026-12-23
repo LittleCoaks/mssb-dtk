@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_map_models.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -32,7 +32,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/texture_header.h"
 #include "main/model/actor_draw_table.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/bone_callbacks.h"
 #include "main/model/hand_items.h"
 #include "main/model/model.h"
@@ -187,7 +187,7 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
-/* Unreferenced; model.c and challenge_star_missions.c have the same pair of pointers. */
+/* Unreferenced; model.c and challenge_common.c have the same pair of pointers. */
 MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;
 MatchFileDescriptor *handPoseFiles_mapModels = HandPoseEventSetFiles;
 

@@ -6,7 +6,7 @@
 #include "main/system/scene_task_list.h"
 #include "static/menu_control.h"
 #include "game/challenge/challenge_state.h"
-#include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/system/menu_work_buffer.h"
 
 // Shared by the Challenge mode menu files: the task node and the menu group flags.

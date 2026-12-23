@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 
 struct ANIMBank;
 

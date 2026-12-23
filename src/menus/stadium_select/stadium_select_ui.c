@@ -1,4 +1,6 @@
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select_ui
 #include "menus/stadium_select/stadium_select_ui.h"
+#include "header_rep_data.h"
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_work_buffer.h"
@@ -27,7 +29,7 @@
 #include "main/system/progressive_mode.h"
 #include "main/team_management/team_management.h"
 #include "menus/character_select/team_panels.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "static/menu_control.h"
 #include "musyx/musyx.h"
 

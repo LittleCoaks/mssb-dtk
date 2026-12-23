@@ -1,6 +1,10 @@
+/* Animation steps for lineup edit, filling and clearing the roster, Done, Random, roster complete, leave and exit.
+ * One original file with the other css_*.c files, lineup_and_z_menu.c and team_panels.c. They stay apart because
+ * css_updateTeamPanels inlines some of these functions and calls others, which one file matches only with pragmas. */
+
 #define SQRT2_LINKAGE static
-#include "menus/character_select/text_78F78.h"
-#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/css_roster_and_exit_anims.h"
+#include "menus/character_select/css_main_menu_and_stats.h"
 #include "menus/character_select/character_select.h"
 #include "menus/system/yd_step.h"
 #include "game/UnknownHomes_Game.h"
