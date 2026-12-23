@@ -673,6 +673,7 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
     case 13:
     case 14:
     case 15:
+        // Cast: onHit returns int and takes three arguments; toyField_onPanelTouched returns void and takes only the panel index.
         obj->onHit = (int (*)(int, int, void*))toyField_onPanelTouched;
         obj->preDraw = toyField_drawPanel;
         placedPropCount++;
@@ -684,22 +685,22 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
     case 20:
     case 21:
     case 22:
-        obj->update = (void (*)(StadiumObject*))toyField_updateProp;
+        obj->update = toyField_updateProp;
         obj->preDraw = toyField_drawPropOverlay;
         break;
     case TOY_TYPE_WALL_LIGHTS:
-        obj->preDraw = (void (*)(StadiumObject*))toyField_hideUnhitPanelLightNodes;
-        obj->postDraw = (void (*)(StadiumObject*))toyField_restorePanelLightNodes;
+        obj->preDraw = toyField_hideUnhitPanelLightNodes;
+        obj->postDraw = toyField_restorePanelLightNodes;
         break;
     case TOY_TYPE_BASE_LIGHTS:
-        obj->preDraw = (void (*)(StadiumObject*))toyField_hideEmptyBaseNodes;
-        obj->postDraw = (void (*)(StadiumObject*))toyField_restoreBaseNodes;
+        obj->preDraw = toyField_hideEmptyBaseNodes;
+        obj->postDraw = toyField_restoreBaseNodes;
         break;
     case TOY_TYPE_ANIM_20_TO_340:
-        obj->update = (void (*)(StadiumObject*))toyField_loopAnim20To340;
+        obj->update = toyField_loopAnim20To340;
         break;
     case TOY_TYPE_ANIM_60_TO_420:
-        obj->update = (void (*)(StadiumObject*))toyField_loopAnim60To420;
+        obj->update = toyField_loopAnim60To420;
         break;
     }
 }
@@ -942,7 +943,8 @@ void toyField_drawPanel_unused(StadiumObject* object) {
 }
 
 // .text:0x000E698C size:0xBC mapped:0x80725A20
-void toyField_updateProp(ToyFieldObj* obj) {
+void toyField_updateProp(StadiumObject* stadiumObj) {
+    ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
     void* actor = obj->model->actor;
     f32 frame = ACTGetAnimTime(obj->model->actor);
     u8 prop = obj->type - TOY_TYPE_PROP;
@@ -990,7 +992,8 @@ void toyField_resetHitPanels(void) {
 }
 
 // .text:0x000E6798 size:0x5C mapped:0x8072582C
-void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
+void toyField_hideUnhitPanelLightNodes(StadiumObject* stadiumObj) {
+    ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
     Actor* actor = obj->model->actor;
     int i;
 
@@ -1004,7 +1007,8 @@ void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
 }
 
 // .text:0x000E671C size:0x7C mapped:0x807257B0
-void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
+void toyField_restorePanelLightNodes(StadiumObject* stadiumObj) {
+    ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
     Actor* actor = obj->model->actor;
     int i;
 
@@ -1014,7 +1018,8 @@ void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
 }
 
 // .text:0x000E6684 size:0x98 mapped:0x80725718
-void toyField_hideEmptyBaseNodes(ToyFieldObj* obj) {
+void toyField_hideEmptyBaseNodes(StadiumObject* stadiumObj) {
+    ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
     sBone* bone;
     int i;
 
@@ -1029,7 +1034,8 @@ void toyField_hideEmptyBaseNodes(ToyFieldObj* obj) {
 }
 
 // .text:0x000E6638 size:0x4C mapped:0x807256CC
-void toyField_restoreBaseNodes(ToyFieldObj* obj) {
+void toyField_restoreBaseNodes(StadiumObject* stadiumObj) {
+    ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
     obj->model->actor->boneArray[0]->dispObj = obj->model->actor->boneArray[0]->unk18;
     obj->model->actor->boneArray[1]->dispObj = obj->model->actor->boneArray[1]->unk18;
     obj->model->actor->boneArray[2]->dispObj = obj->model->actor->boneArray[2]->unk18;

@@ -6,8 +6,8 @@
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"
 #include "menus/character_select/scene_anim.h"
+#include "menus/character_select/text_744C8.h"
 
-extern u8 captainStarIconFrames[];
 
 static inline void animateChallengeCaptainStars(MenuScene *scene, E(u8, CAPTAIN_STAR_TYPE) currentStar,
                                                 E(u8, CAPTAIN_STAR_TYPE) previousStar) {

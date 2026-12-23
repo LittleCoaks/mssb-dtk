@@ -11,6 +11,7 @@
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/data_only/gameplay_tables.h"
+#include "main/system/sub.h"
 
 
 // Star pitch effect. Values are multiplied by 100000, and target[0] is the z the pitch is followed to.

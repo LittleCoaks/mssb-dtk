@@ -67,6 +67,7 @@ typedef struct SaveMirror {
 } SaveMirror; // size: 0xCF64
 
 extern SaveImage g_SaveImage;
+// Owner of lbl_80354768. Other modules also declare it with their own view type.
 extern SaveMirror lbl_80354768;
 
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);

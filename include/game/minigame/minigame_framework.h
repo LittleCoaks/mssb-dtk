@@ -142,6 +142,7 @@ typedef struct {
     s8 grandPrixBestPlace[32];
     u8 _420[0x34];
 } MinigameRecords;
+// Typed view of the same block that save.h declares as a byte array; keep both.
 extern MinigameRecords g_MinigameRecords;
 
 void minigameSimulation(void);

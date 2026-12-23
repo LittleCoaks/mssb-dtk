@@ -57,6 +57,7 @@
 #include "main/system/video_rate.h"
 #include "game/match_setup/character_constants.h"
 #include "main/effects/terrain_effects.h"
+#include "main/system/sub.h"
 
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };

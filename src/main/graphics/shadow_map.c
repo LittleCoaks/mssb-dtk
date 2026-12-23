@@ -21,6 +21,7 @@ void copyShadowTexture(void) {
 
     if (drawShadows.enabled) {
         if (drawShadows.copyCallback) {
+            // Cast: copyCallback is declared void(void); the call passes the view matrix and a flag, which the registered callbacks ignore.
             ((void (*)(Mtx, int))drawShadows.copyCallback)(drawShadows.camera->viewMtx, 0);
         }
         GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, 448);

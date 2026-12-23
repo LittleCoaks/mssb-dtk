@@ -45,6 +45,7 @@ typedef struct PracticeProgressView {
     /* 0x0000 */ u8 _00[0xCF4E];
     /* 0xCF4E */ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
 } PracticeProgressView;
+// Same address as save.h lbl_80354768 (SaveMirror); this module reads it as PracticeProgressView.
 extern PracticeProgressView lbl_80354768;
 
 typedef struct _PracticeSubMenu {

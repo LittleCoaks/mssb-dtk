@@ -286,9 +286,11 @@ void main(void) {
         if (mode != cur) {
 #if VERSION >= VERSION_US
             if (cur == 0) {
+                // Cast: checkResetRequested returns s32 with no arguments; restoreMasterVolume takes a void(void) callback.
                 ret = restoreMasterVolume((void (*)(void))checkResetRequested);
                 mutedForDiscError = 0;
             } else {
+                // Cast: checkResetRequested returns s32 with no arguments; muteMasterVolume takes a void(void) callback.
                 ret = muteMasterVolume((void (*)(void))checkResetRequested);
                 mutedForDiscError = 1;
             }
@@ -339,6 +341,7 @@ void main(void) {
             VIFlush();
             VIWaitForRetrace();
 #if VERSION >= VERSION_EU
+            // Cast: blackScreenCallback is declared void(void), but the code passes an s32 flag to it.
             ((void (*)(s32))blackScreenCallback)(videoIs50Hz != 1);
 #else
             getProgressiveMode();

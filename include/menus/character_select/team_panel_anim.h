@@ -7,15 +7,14 @@
 #include "menus/character_select/menu_cursors.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/character_select/text_744C8.h"
+#include "menus/character_select/character_select.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/game_set_up_step.h"
 
 /* Bodies of team panel animation steps. css_updateTeamPanels inlines them, although each one
  * also exists as a function in text_78F78.c, text_7BFF8.c or text_7E380.c. */
 
-extern GameSetUpStep gameSetUpStep;
-extern u8 captainStarIconFrames[];
 
-void css_moveToNextEmptySlot(u8 channel);
-void updateCharacterSelectProcessCode(int port, u8 process);
 
 static inline void setCaptainIcons(MenuScene *scene, s32 channel) {
     E(s32, CHAR_ID) current;

@@ -11,6 +11,7 @@
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/menu_numbers.h"
+#include "main/frontend/process_code_update.h"
 
 /* The stepFlags row of the game settings screen (rows 0 to 13). Stadium select also writes it, through
  * updateCharacterSelectProcessCode, which clears every row. */
