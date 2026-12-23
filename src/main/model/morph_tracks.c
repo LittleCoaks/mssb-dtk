@@ -4,6 +4,7 @@
 #include <string.h>
 #include "main/system/main.h"
 
+#if VERSION >= VERSION_JP // the demos have this in bindMorphTracksToActor itself
 static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
     u32* ptr;
     int i;
@@ -43,9 +44,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
 
     track = file->tracks;
     for (i = 0; i < file->numTracks; i++) {
-#if VERSION >= VERSION_JP // the demos don't read it here
         subType = track->subType;
-#endif
         type = track->type;
         switch (type) {
         case BIND_TARGET_NODE:
@@ -53,7 +52,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
             val = *ptr;
             break;
         case BIND_TARGET_A:
-            if (DEMO_VALUE(track->subType, subType) == 6) {
+            if (subType == 6) {
                 ptr = extraPtr;
                 val = extraVal;
             } else {
@@ -83,6 +82,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
         track++;
     }
 }
+#endif
 
 #define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->trackIndex * 8))
 
@@ -501,9 +501,98 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
 }
 
+#if VERSION >= VERSION_JP
 void bindMorphTracksToActor(void* file, void* actor) {
     bindTracks(file, actor);
 }
+#else // the demos do the work here, not in a helper
+void bindMorphTracksToActor(void* filep, void* actorp) {
+    MorphFile* file = filep;
+    u32* ptr;
+    int type;
+    ActorBindTrack* track;
+    u32 extraVal;
+    u32* extraPtr;
+    u32* data;
+    ActorBindActor* actor = actorp;
+    u32* source;
+    ActorBindNode* nodes;
+    ActorBindSkeleton* skel;
+    u32 val;
+    int i;
+    ActorBindExtra* extra;
+
+    if (file->tracks == NULL) {
+        return;
+    }
+
+    file->actor = actor;
+    extra = actor->data->extra;
+    skel = actor->data->skeleton;
+    if (extra == NULL) {
+        extraVal = 0;
+        nodes = NULL;
+    } else {
+        if ((data = extra->ptrA) != NULL) {
+            source = &data[0x30 / 4];
+            extraVal = *source;
+            extraPtr = source;
+        } else if ((data = extra->ptrB) != NULL) {
+            source = &data[0x60 / 4];
+            extraVal = *source;
+            extraPtr = source;
+        } else {
+            extraPtr = NULL;
+            extraVal = 0;
+        }
+        nodes = extra->nodes;
+    }
+
+    track = file->tracks;
+    for (i = 0; i < file->numTracks; i++) {
+        type = track->type;
+        switch (type) {
+        case BIND_TARGET_NODE:
+            source = &nodes[track->index].value;
+            val = *source;
+            ptr = source;
+            break;
+        case BIND_TARGET_A:
+            if (track->subType == 6) {
+                ptr = extraPtr;
+                val = extraVal;
+            } else {
+                source = &skel->entries[track->index].targets->a->value;
+                val = *source;
+                ptr = source;
+            }
+            break;
+        case BIND_TARGET_D:
+            source = &skel->entries[track->index].targets->d->value;
+            val = *source;
+            ptr = source;
+            break;
+        case BIND_TARGET_B:
+            source = &skel->entries[track->index].targets->b->value;
+            val = *source;
+            ptr = source;
+            break;
+        /* 4 to 7 index targets->c[type - 4]. */
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            source = &skel->entries[track->index].targets->c[type - 4].value;
+            val = *source;
+            ptr = source;
+            break;
+        }
+        track->ptr = ptr;
+        track->value = val;
+        track++;
+    }
+}
+#endif
 
 /* Default track: two keys, at times 0 and 100, both at full weight. */
 MorphKey defaultMorphKeys[2] = {
