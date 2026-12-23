@@ -278,3 +278,20 @@ symbol main artworkUIRecords = .data:0x80104668; // type:object size:0x40
 symbol main unused_bootColor = .sdata:0x803C3704; // type:object size:0x4
 symbol main artworkUITask = .text:0x80066FA4; // type:function size:0x250 scope:global
 symbol main bootScenes_updateArtwork = .text:0x800671F4; // type:function size:0xB8 scope:global
+
+# character_select.c: the word after the message box tables is padding.
+nopair main messageBoxAutoConfirmTimer
+size   main messageBoxLayoutAnchors 0x14
+
+# hand_foot_effects.c: no flag for the first frame of Mario's hand fire; the tables are one word and three bytes shorter.
+nopair main marioHandFireStarted
+size   main animEffectTypes 0x75
+size   main lbl_803CB850 0xC
+
+split  main main/frontend/mb_subfunc.c .sdata 0x803C3700 0x803C3704
+split  main main/frontend/boot_scenes.c .sdata 0x803C3704 0x803C3710
+
+# mb_subfunc.c: the fade out has one step for each channel.
+nopair main streamFadeOutRate
+symbol main streamFadeOutRateRight = .sbss:0x803C3B1C; // type:object size:0x1 data:byte
+symbol main streamFadeOutRateLeft = .sbss:0x803C3B1D; // type:object size:0x1 data:byte

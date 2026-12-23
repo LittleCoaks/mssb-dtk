@@ -516,7 +516,7 @@ main/frontend/mb_subfunc.c:
 	.rodata     start:0x800E1DA0 end:0x800E1DE8
 	.data       start:0x80103B78 end:0x8010405C
 	.bss        start:0x802DD0A8 end:0x802DD5A8
-	.sdata      start:0x803C3260 end:0x803C3268
+	.sdata      start:0x803C3260 end:0x803C3264
 	.sbss       start:0x803C3678 end:0x803C3688
 
 main/frontend/end_demo.c:
@@ -530,7 +530,7 @@ main/frontend/boot_scenes.c:
 	.text       start:0x800658C0 end:0x80067F80
 	.data       start:0x80104060 end:0x80104238
 	.bss        start:0x802DD5A8 end:0x802DD5C0
-	.sdata      start:0x803C3268 end:0x803C3270
+	.sdata      start:0x803C3264 end:0x803C3270
 	.sbss       start:0x803C3688 end:0x803C3690
 	.sdata2     start:0x803C4250 end:0x803C4290
 
