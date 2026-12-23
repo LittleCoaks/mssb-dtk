@@ -54,18 +54,18 @@ static u8 lbl_2_data_2AF24[40] = {
 };
 
 UIRecordDescriptor captainSelectOverlayLayout[13] = {
-    { 0, 44, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
-    { 0, 43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 0, 9, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 15, 0.0f, 0, 1, 10 },
-    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 15, 0.0f, 0, 1, 9 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 8 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 7 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 6 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 5 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 4 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 3 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 2 },
-    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 1 },
+    UI_DESC(44, UI_DESC_PLAYING, 20, UI_NO_PARENT, 9, 0),
+    UI_DESC(43, UI_DESC_STOPPED, 8, 0, 9, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 6, 0, 15, 10),
+    UI_DESC(1, UI_DESC_STOPPED, 6, 0, 15, 9),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 8),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 7),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 6),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 5),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 4),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 3),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 2),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 1),
     { UI_DESC_END },
 };
 

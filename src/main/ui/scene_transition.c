@@ -89,16 +89,16 @@ MatchFileDescriptor CommonUIFiles_main[62] = {
 };
 
 UIRecordDescriptor transitionRecordDescs[6] = {
-    { 0, 0x14, { 0.0f, 0.0f }, 0x00000000, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 0, 0x14, { 0.0f, 0.0f }, 0x00000000, UI_DESC_STOPPED, 1, UI_NO_PARENT, 0, 0.0f, FALSE, 1, 0 },
+    UI_DESC(0x15, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),
+    UI_DESC(0x10, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),
+    UI_DESC(0xD, UI_DESC_PLAYING, 1, UI_NO_PARENT, 0, 0),
     { UI_DESC_TEXT, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
 UIRecordDescriptor transitionOverlayRecordDescs[2] = {
-    { 0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 13, 0.0f, 0, 1, 0 },
+    UI_DESC(0x1, UI_DESC_STOPPED, 1, UI_NO_PARENT, 13, 0),
     { UI_DESC_END },
 };
 

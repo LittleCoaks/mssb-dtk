@@ -305,17 +305,17 @@ static SceneStarFn effectFileReadyCallbacks[55] = {
 };
 
 static UIRecordDescriptor contactWordRecords[12] = {
-    { 0, 0x14, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0xA, UI_NO_PARENT, 4, 0.015f, 1, 1, 0 },
-    { 0, 0x14, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0xA, UI_NO_PARENT, 4, 0.015f, 1, 1, 0 },
-    { 0, 0x13, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0xA, UI_NO_PARENT, 4, 0.015f, 1, 1, 0 },
-    { 0, 0x12, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0xA, UI_NO_PARENT, 4, 0.015f, 1, 1, 0 },
-    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0x4, UI_NO_PARENT, 4, 0.0f, 0, 0, 0 },
-    { 0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 0xA, UI_NO_PARENT, 4, 0.05f, 1, 0, 0 },
+    { 0, 0x14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 4, 0.015f, TRUE, 1, 0 },
+    { 0, 0x14, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 4, 0.015f, TRUE, 1, 0 },
+    { 0, 0x13, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 4, 0.015f, TRUE, 1, 0 },
+    { 0, 0x12, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 4, 0.015f, TRUE, 1, 0 },
+    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 4, 0.0f, FALSE, 0, 0 },
+    { 0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 10, UI_NO_PARENT, 4, 0.05f, TRUE, 0, 0 },
     { UI_DESC_END },
 };
 
