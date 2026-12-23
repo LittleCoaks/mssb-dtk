@@ -765,7 +765,9 @@ void setDefaultInMemFielder(void) {
             }
         }
 
+#if VERSION >= VERSION_JP
         g_Pitcher.unused_pitcherIsFielder = FALSE;
+#endif
     }
 }
 
@@ -805,14 +807,13 @@ void fielderResetAndStoreValuesEachFrame(void) {
         }
     }
 
-    g_FieldingLogic.specialActionChecks[0].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
-    g_FieldingLogic.specialActionChecks[1].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
-    g_FieldingLogic.specialActionChecks[2].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
-    g_FieldingLogic.specialActionChecks[3].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
+    for (i = 0; i < (int)ARRAY_COUNT(g_FieldingLogic.specialActionChecks); i++) {
+        g_FieldingLogic.specialActionChecks[i].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
+    }
     g_FieldingLogic.fielderAtLandingSpotInd = 0;
     g_Ball.fielderActionOccuring = 0;
-    g_Pitcher.unused_pitcherIsFielder = 0;
 #if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
+    g_Pitcher.unused_pitcherIsFielder = 0;
     if (g_FieldingLogic.FrameCycleCounter_20 != 0) {
         g_FieldingLogic.FrameCycleCounter_20--;
     }
@@ -1005,6 +1006,7 @@ void processFielderJumpAI(int fielderIndex) {
             return;
         }
 
+#if VERSION >= VERSION_JP // the CPU dives in the demos even if the fielder gets there in time
         if (fielder->framesRemainingToGetToLandingSpot > 0 &&
             fielder->distanceFromAutoLocation < 1.0f) {
             if (g_Ball.physicsSubstruct
@@ -1013,6 +1015,7 @@ void processFielderJumpAI(int fielderIndex) {
                 return;
             }
         }
+#endif
 
         if (fielderIndex <= FIELDING_POSITION_SHORTSTOP) {
             g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
@@ -1264,7 +1267,9 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
                 fielder->pos.x = g_Pitcher.pitcherCoord.x;
                 fielder->pos.z = g_Pitcher.pitcherCoord.z;
                 g_FieldingLogic.pitcher_inPitchingState = 0;
+#if VERSION >= VERSION_JP // the demos never set or clear this flag
                 g_Pitcher.unused_pitcherIsFielder = 1;
+#endif
             }
         }
     }
@@ -1616,8 +1621,9 @@ void handleBodyCheck2(int fielderIndex) {
             g_FieldingLogic.bodyCheckResultThisPlay = BODY_CHECK_RESULT_RUNNER_WON;
             fielder->bodyCheckRunnerNumber = i;
 
-            if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
-                rumblePlayer(g_GameLogic.teamFielding, 2);
+            // BUG: the demos rumble the batting team's controller
+            if (!g_GameLogic.teamIsCPU[DEMO_VALUE(g_GameLogic.teamBatting, g_GameLogic.teamFielding)]) {
+                rumblePlayer(DEMO_VALUE(g_GameLogic.teamBatting, g_GameLogic.teamFielding), 2);
             }
         } else if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_FAILED) {
             fielder->bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
@@ -1886,7 +1892,10 @@ void updateFielderDirectionFacing(int fielderIndex) {
                     fielder->wallActionFacingAngleInd = TRUE;
                     return;
                 }
-                if (fielder->hitKnockbackCountdown == 0) {
+#if VERSION >= VERSION_JP // the demos also turn a fielder who is knocked back
+                if (fielder->hitKnockbackCountdown == 0)
+#endif
+                {
                     fielder->desiredMovementDirection = angle2;
                 }
                 return;
@@ -2181,9 +2190,11 @@ void minigame_handleFielderCollisions(void) {
     int outerIdx;
     int innerIdx;
     int currentTeam;
+#if VERSION >= VERSION_JP // the demos don't check for walls after pushing the fielders apart
     int collided;
     VecXYZ scratch;
-#if VERSION <= VERSION_JP
+#endif
+#if VERSION == VERSION_JP
     f32 outerX;
     f32 outerZ;
     f32 innerX;
@@ -2208,7 +2219,7 @@ void minigame_handleFielderCollisions(void) {
             dzSq = dz * dz;
             dist = dolsqrtf2(dxSq + dzSq);
 
-#if VERSION <= VERSION_JP
+#if VERSION == VERSION_JP
             outerX = outer->pos.x;
             outerZ = outer->pos.z;
             innerX = inner->pos.x;
@@ -2276,6 +2287,7 @@ void minigame_handleFielderCollisions(void) {
                 inner->pos.z = cz + nz * fielderCollisionRadius_ByWeight[inner->Weight];
             }
 
+#if VERSION >= VERSION_JP
             collided = updateFielderPosition_checkFielderCollision(i, &scratch);
             if (collided != 0) {
                 outer->pos.x = US_JP(outer->posXLastFrame, outerX);
@@ -2286,6 +2298,7 @@ void minigame_handleFielderCollisions(void) {
                 inner->pos.x = US_JP(inner->posXLastFrame, innerX);
                 inner->pos.z = US_JP(inner->posZLastFrame, innerZ);
             }
+#endif
         }
     }
 }
@@ -2333,6 +2346,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
             }
         }
 
+#if VERSION >= VERSION_JP // in the demos the fielder with the ball keeps a base that someone else covers
         if (g_Ball.fielderWBallIndex == fielderIndex) {
             if (g_FieldingLogic.fielderAssignedLocationIndex[fielder->locationResponsibleForCovering] != fielderIndex &&
                 g_FieldingLogic.fielderAssignedLocationIndex[fielder->locationResponsibleForCovering] >= 0 &&
@@ -2340,6 +2354,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
                 releaseCoverAssignment(fielderIndex);
             }
         }
+#endif
     } else {
         if (g_Ball.fielderWBallIndex == fielderIndex) {
             s32 i;
@@ -2984,8 +2999,12 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
     }
 
     if (foul_checkIfFoul(fielder->pos.x, fielder->pos.z) != 0 ||
+#if VERSION >= VERSION_JP // the demos don't look for walls in Toy Field
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+#else
+        g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
+#endif
         inVec.dst.x = fielder->pos.x + fielder->velocityX;
         inVec.src.x = inVec.dst.x;
         inVec.dst.z = fielder->pos.z + fielder->velocityZ;
@@ -2995,14 +3014,18 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         type = checkCollision(&inVec, &collision, 0, 0);
         type &= BALL_COLLISION_KIND_MASK;
         if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_STRUCTURE ||
+#if VERSION >= VERSION_JP // the demos leave out walls that can't be climbed
             type == BALL_COLLISION_TYPE_PIT_WALL || type == BALL_COLLISION_TYPE_PIT ||
             type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
+#else
+            type == BALL_COLLISION_TYPE_PIT_WALL || type == BALL_COLLISION_TYPE_PIT) {
+#endif
             return FIELDER_COLLISION_BLOCKED;
         }
 
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && (u8)sD_IsBlockedByThwomp(fielderIndex)) {
             memcpy(out, fielder, sizeof(VecXYZ));
-            return FIELDER_COLLISION_BLOCKED;
+            return DEMO_VALUE(FIELDER_COLLISION_PUSHED, FIELDER_COLLISION_BLOCKED);
         }
     }
 
@@ -4531,6 +4554,10 @@ void setInitialFielderMovements_CoverBases(void) {
         g_Fielders[FIELDING_POSITION_PITCHER].locationResponsibleForCovering = COVER_LOCATION_HOME;
         setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_COVER_BASE);
         g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_HOME] = FIELDING_POSITION_PITCHER;
+#if VERSION < VERSION_JP // in the demos the catcher keeps home when he goes for the ball
+    } else {
+        g_Fielders[FIELDING_POSITION_CATCHER].locationResponsibleForCovering = COVER_LOCATION_HOME;
+#endif
     }
 
     if (g_FieldingLogic.fielderAutoMovementCode[FIELDING_POSITION_FIRST_BASE] == FIELDER_MOVEMENT_CODE_NONE) {
@@ -5561,7 +5588,7 @@ void autoMovement5(int fielderIndex) {
         g_FieldingLogic.cutoffFielderIndex = FIELDING_POSITION_NONE;
     } else if (g_Ball.ballState == BALL_STATE_HELD &&
                g_Fielders[g_Ball.fielderWBallIndex].distanceToBases[fielder->baseCuttoffIsTargeting] <
-                   15.0f &&
+                   DEMO_VALUE(20.0f, 15.0f) &&
                g_FieldingLogic.locationThrownTo != COVER_LOCATION_CUTOFF) {
         demoteCutoffToInfieldSupport(fielderIndex);
 #if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
@@ -6043,8 +6070,13 @@ void fielding_assignCutoffFielder(void) {
             if (g_Fielders[pos].locationResponsibleForCovering == COVER_LOCATION_CUTOFF) {
                 if (!(g_Fielders[pos].autoMovementFunctionIndex == AUTO_MOVEMENT_GO_TO_BALL_PHASE2_AI ||
                       (u8)(g_Fielders[pos].autoMovementFunctionIndex - AUTO_MOVEMENT_GO_TO_BALL_HUMAN) <= 1 ||
+#if VERSION >= VERSION_JP // in the demos a cutoff man who stands still keeps the job
                       (u8)(g_Fielders[pos].autoMovementFunctionIndex - AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER) <= 2 || g_Fielders[pos].autoMovementFunctionIndex == AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS ||
                       g_Fielders[pos].autoMovementFunctionIndex == AUTO_MOVEMENT_STAY_STILL)) {
+#else
+                      (u8)(g_Fielders[pos].autoMovementFunctionIndex - AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER) <= 1 ||
+                      g_Fielders[pos].autoMovementFunctionIndex == AUTO_MOVEMENT_INITIAL_TERTIARY_FIELDER)) {
+#endif
                     return;
                 }
                 g_Fielders[pos].locationResponsibleForCovering = COVER_LOCATION_NONE;
@@ -6507,7 +6539,10 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
         }
     }
 
-    if (!g_Ball.warioWaluGarlicIsActive && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO &&
+    if (!g_Ball.warioWaluGarlicIsActive &&
+#if VERSION >= VERSION_JP // the demos make no exception for egg swings
+        g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO &&
+#endif
         g_Ball.hitStadiumObjectInd == 0 && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
         fielderMovement_updateWallBounceApproach(fielderIndex, &outX, &outZ, 0);
     }
@@ -8049,6 +8084,10 @@ void autoMovement17_runningOffField(int fielderIndex) {
     f32 outZ;
 
     if (fielder->onFire != 0) {
+#if VERSION < VERSION_JP // the demos also knock the ball loose from a fielder on fire
+        knockBallLoose(fielderIndex, 2);
+        g_FieldingLogic.knockoutFinished = 1;
+#endif
         g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
         return;
     }
@@ -8895,11 +8934,15 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
     int collided;
     VecXYZ scratch;
     BOOL performedJump;
+#if VERSION >= VERSION_JP
     BOOL needDashReset;
+#endif
     f32 velo;
     int movementAngle;
 
+#if VERSION >= VERSION_JP // in the demos a fielder who runs into something keeps the dash
     needDashReset = FALSE;
+#endif
 
     minigameIdx = fielderIndex;
     if (g_d_GameSettings.minigamesEnabled) {
@@ -8987,31 +9030,41 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
 
             collided = updateFielderPosition_checkFielderCollision(fielderIndex, &scratch);
             if (collided == 1) {
+#if VERSION >= VERSION_JP
                 needDashReset = TRUE;
+#endif
                 fielder->currentVelocity = 0.0f;
+#if VERSION >= VERSION_JP
                 fielder->velocityX = 0.0f;
                 fielder->velocityZ = 0.0f;
+#endif
             } else if (collided == 2) {
                 if (scratch.x > 55.0f || scratch.x < -55.0f) {
                     fielder->currentVelocity = 0.0f;
                 } else {
+#if VERSION >= VERSION_JP
                     fielder->velocityX = 0.0f;
                     fielder->velocityZ = 0.0f;
+#endif
                     fielder->pos.x = scratch.x;
                     fielder->pos.z = scratch.z;
                 }
+#if VERSION >= VERSION_JP
                 needDashReset = TRUE;
+#endif
             } else {
                 fielder->pos.x += fielder->velocityX;
                 fielder->pos.z += fielder->velocityZ;
             }
 
+#if VERSION >= VERSION_JP
             if (needDashReset) {
                 g_FieldingLogic.dashPtr->sprintLengthInFrames = 0;
                 g_FieldingLogic.dashPtr->chargeLevel = 0;
                 g_FieldingLogic.dashPtr->dashingFielderIndex = -1;
                 g_FieldingLogic.dashPtr->numberOfDashInputs = 0;
             }
+#endif
         }
     }
 
@@ -9443,7 +9496,7 @@ void updateBallLandedFielderSelection(void) {
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_LANDED && g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL && g_Ball.ballState != BALL_STATE_LOOSE) {
             return;
         }
-        if (!(g_Ball.ballVelocity < 0.25f)) {
+        if (!(g_Ball.ballVelocity < DEMO_VALUE(0.2f, 0.25f))) {
             return;
         }
         if (!(g_Fielders[g_FieldingLogic.selectedFielder].distanceFromBall > 8.0f)) {
@@ -10499,6 +10552,11 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
                         if (distA > threshold) {
                             distB = distA - bias;
                         }
+#if VERSION < VERSION_JP // only the demos treat fielder B like fielder A when A is near the ball
+                        else {
+                            distB = 0.0f;
+                        }
+#endif
                     }
                 }
             skipBiasAdjustment:;
@@ -11953,7 +12011,10 @@ void fielding_updateFacingAndCollisions(void) {
         }
 
         if (fielder->currentVelocity > 0.0f) {
-            if (pauseControl.isPaused == 0) {
+#if VERSION >= VERSION_JP // the demos don't check the pause here
+            if (pauseControl.isPaused == 0)
+#endif
+            {
                 fielder->desiredMovementDirection = ATAN2F(fielder->velocityZ, fielder->velocityX);
             }
         } else if (g_Pitcher.pitchTotalTimeCounter <= 0 && g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD &&
@@ -12459,11 +12520,14 @@ void wallSplat_setPosAndVelo(int fielderIndex) {
             fielder->wallSplatStatus = WALL_SPLAT_STATUS_AT_WALL;
             fielder->wallSplatStageCountDown = specialFielderActionConstants[VIDEO_RATE].wallSplatStage2Frames;
 
+#if VERSION >= VERSION_JP // the demos use the fielding team in minigames too
             if (g_d_GameSettings.minigamesEnabled) {
                 if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
                     rumblePlayer(g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot], 2);
                 }
-            } else {
+            } else
+#endif
+            {
                 if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
                     rumblePlayer(g_GameLogic.teamFielding, 2);
                 }
@@ -12552,9 +12616,11 @@ void jumpSetPosAndVelo(int fielderIndex) {
         if (collided != 0) {
             fielder->jumpVelocity.x = 0.0f;
             fielder->jumpVelocity.z = 0.0f;
+#if VERSION >= VERSION_JP // the demos only stop the jump
             fielder->velocityX = 0.0f;
             fielder->velocityZ = 0.0f;
             fielder->currentVelocity = 0.0f;
+#endif
         } else {
             fielder->pos.x += fielder->velocityX;
             fielder->pos.z += fielder->velocityZ;
@@ -13262,8 +13328,10 @@ void checkForCatchBallAction(int fielderIndex) {
     }
 
     if (g_GameLogic.secondaryGameMode <= SECONDARY_GAME_MODE_TOY_FIELD ||
+#if VERSION >= VERSION_JP // the demos make no check for fielding practice
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
          g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) ||
+#endif
         g_GameLogic.freeFieldingPracticeInd != 0) {
         if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
             return;
@@ -13384,7 +13452,9 @@ void checkForCatchBallAction(int fielderIndex) {
             if (fielder->hitKnockbackCountdown < 3) {
                 fielder->hitKnockbackCountdown = 3;
             }
+#if VERSION >= VERSION_JP // in the demos the knockback starts during the catch animation
             fielder->hitKnockbackCountdown += fielder->catchAnimationFramesCountDown;
+#endif
         }
     } else {
         fielder->hitKnockbackCountdown = 0;
@@ -14906,7 +14976,7 @@ void updateVariablesPostCatch(int fielderIndex) {
                         }
                     }
                 } else if (runner->runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
-                    if (fielder->locationResponsibleForCovering == COVER_LOCATION_HOME && runner->timeStandingOnBase < 0x3c) {
+                    if (fielder->locationResponsibleForCovering == COVER_LOCATION_HOME && runner->timeStandingOnBase < DEMO_VALUE(0x78, 0x3c)) {
                         QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 }
@@ -14985,6 +15055,9 @@ void updateVariablesPostCatch(int fielderIndex) {
         if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.numberOfThrowsDuringPlay == 0) {
             starMissionsQuantityBased(STAR_MISSION_EVENT_HANDLED_BALL_NO_THROW, fielder->rosterLocation);
         }
+#if VERSION < VERSION_JP // in the demos such a catch doesn't also count as a jump or clamber catch
+        else
+#endif
         if (fielder->catchAnimation == CATCH_ANIMATION_JUMP) {
             starMissionsQuantityBased(STAR_MISSION_EVENT_CATCH_ANIM_6, fielder->rosterLocation);
         } else if (fielder->catchAnimation == CATCH_ANIMATION_CLAMBER) {
@@ -15069,7 +15142,9 @@ void updateVariablesPostCatch(int fielderIndex) {
     g_FieldingLogic.laserThrowInFlight = 0;
     g_FieldingLogic._0142 = 0;
     g_FieldingLogic.birdoFarThrowInd_forAnimation = 0;
+#if VERSION >= VERSION_JP // the demos don't show Peach's hidden ball again on a catch
     g_Batter.invisibleBallForPeachStarHit = 0;
+#endif
 #if VERSION >= VERSION_EU
     if (g_Minigame.toyField_framesSinceTurnEndText == 0)
 #endif
@@ -15349,7 +15424,9 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
             g_Ball.catchAnimationTotalFrames = specialFielderActionConstants[VIDEO_RATE].suctionCatchDiveTotalFrames;
         }
 
+#if VERSION >= VERSION_JP // the demos don't show Peach's hidden ball again on a catch
         g_Batter.invisibleBallForPeachStarHit = 0;
+#endif
     } else {
         if (fielder->suctionCatchInd != 0) {
             getCharacterPartPosition(idx, 0x42, &coords);
@@ -15451,7 +15528,9 @@ void fielder_setOnFire(int fielderIndex, int fireballType) {
     fielder->isJump = 0;
     fielder->clamberStatus = CLAMBER_STATUS_NONE;
     fielder->wallSplatStatus = WALL_SPLAT_STATUS_NONE;
+#if VERSION >= VERSION_JP // in the demos a knockback goes on after the fire
     fielder->hitKnockbackCountdown = 0;
+#endif
 }
 
 // .text:0x00025648 size:0x1FC mapped:0x806646DC
@@ -15470,7 +15549,9 @@ void fielderOnFirePosAndVelo(int fielderIndex) {
         return;
     }
 
+#if VERSION >= VERSION_JP // the demos never count this up
     fielder->onFireCountUp++;
+#endif
     fielder->onFireFacingAngle = normalizeAngle(fielder->onFireFacingAngle + specialFielderActionConstants[VIDEO_RATE].onFireSpinPerFrame);
 
     fielder->currentVelocity = fielderActionConstants[VIDEO_RATE][33];
@@ -15559,7 +15640,9 @@ int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
     fielder->isJump = 0;
     fielder->onFire = 0;
     fielder->hitKnockbackCountdown = 0;
+#if VERSION >= VERSION_JP // not in the demos
     g_Ball.catchAnimationTotalFrames = 0;
+#endif
 
     return 1;
 }
