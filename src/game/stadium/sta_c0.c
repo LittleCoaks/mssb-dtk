@@ -3,7 +3,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c0
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/gx.h"
@@ -13,7 +15,6 @@
 #include "C3/control.h"
 #include "stl/math.h"
 #include "game/sound/m_sound.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/system/sub.h"
 #include "main/model/morph_tracks.h"
 #include "main/graphics/camera_projection.h"

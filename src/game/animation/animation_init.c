@@ -7,9 +7,10 @@
 #include "game/match_setup/versus_screens.h"
 #include "game/math/game_math.h"
 #include "Dolphin/stl.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/model/model.h"
 #include "game/camera/cutscene_state.h"
-#include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 #include "game/camera/camera_script.h"
 

@@ -3,6 +3,11 @@
 
 #include "mssbTypes.h"
 #include "game/character_stats.h"
+#include "main/frontend/game_settings_types.h"
+
+extern f32 charSizeMultipliers[][2]; // [NUM_CHOOSABLE_CHARACTERS]
+extern GameInitVariables g_d_GameSettings;
+extern InningSettings inningSetting;
 
 extern f32 ballScaleFactors[13][3];
 extern u8 captainCharIDs[]; // [NUM_CAPTAINS]

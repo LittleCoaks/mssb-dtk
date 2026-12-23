@@ -1,6 +1,8 @@
 #include "main/frontend/game_settings_init.h"
 #include "mssbTypes.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/rel_loader.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/game_settings_screen.h"
 

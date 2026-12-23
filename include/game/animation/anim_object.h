@@ -2,7 +2,8 @@
 #define __GAME_ANIMATION_ANIM_OBJECT_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/fielding/fielder_types.h"
+#include "game/math/vectors.h"
 
 /* AnimObject.footFlags, updated once per frame by updateFootFlags. The two feet are bones 0x1E and 0x22. */
 typedef enum FOOT_FLAG {

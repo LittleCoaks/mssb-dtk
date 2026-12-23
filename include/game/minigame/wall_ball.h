@@ -2,6 +2,46 @@
 #define __GAME_MINIGAME_WALL_BALL_H_
 
 #include "mssbTypes.h"
+#include "game/math/vectors.h"
+
+typedef enum _WALL_BALL_WALL_STATE {
+    WALL_BALL_WALL_STATE_NONE = 0,
+    WALL_BALL_WALL_STATE_DROPPING_IN = 1,
+    WALL_BALL_WALL_STATE_SLIDING_FORWARD = 2,
+    WALL_BALL_WALL_STATE_STANDING = 3,
+    WALL_BALL_WALL_STATE_BROKEN = 4,
+    WALL_BALL_WALL_STATE_BREAK_ANIM = 5
+} WALL_BALL_WALL_STATE;
+
+typedef enum _WALL_BALL_WALL_KIND {
+    WALL_BALL_WALL_KIND_NORMAL = 0,
+    WALL_BALL_WALL_KIND_BOWSER = 1,
+    WALL_BALL_WALL_KIND_NOTE_BLOCK = 2
+} WALL_BALL_WALL_KIND;
+
+typedef struct _WallBallWall {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ targetPos;
+    /*0x18*/ f32 tiltAngle; // wobble after a hit that does not break the wall
+    /*0x1C*/ f32 tiltVelocity;
+    /*0x20*/ f32 tiltAcceleration;
+    /*0x24*/ s16 strength; // pitch power still needed to break it
+    /*0x26*/ s16 _26;
+    /*0x28*/ E(u8, WALL_BALL_WALL_STATE) state;
+    /*0x29*/ E(u8, WALL_BALL_WALL_KIND) kind;
+    /*0x2A*/ u8 row; // 0 = nearest the pitcher
+    /*0x2B*/ u8 _2B;
+} WallBallWall; // size: 0x2C
+
+/*calculateNewWalls	0
+dropInNewWalls	1
+pitchOrWaitingForPitch	2	*/
+
+typedef enum _WALL_BALL_GAME_STATE {
+    WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS = 0,
+    WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS = 1,
+    WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH = 2
+} WALL_BALL_GAME_STATE;
 
 typedef enum _WALL_BALL_AI_STATE {
     WALL_BALL_AI_STATE_CALCULATE_PITCH = 0,

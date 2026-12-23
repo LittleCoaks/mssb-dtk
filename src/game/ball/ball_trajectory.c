@@ -2,8 +2,13 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_ballTrajectory
 #include "header_rep_data.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/ball/ball_types.h"
+#include "game/baserunning/runner.h"
+#include "game/baserunning/runner_types.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/at_bat_types.h"
+#include "main/team_management/character_tables.h"
 
 extern const f32 tagUpFromThirdMinBasesRan;
 

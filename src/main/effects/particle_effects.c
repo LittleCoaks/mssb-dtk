@@ -21,6 +21,7 @@
 #include "C3/geoPalette/DisplayObject.h"
 #include "Dolphin/OS/OSError.h"
 #include "main/system/merge_sort.h"
+#include "game/math/vec_math.h"
 
 // The counts here are ints. Passing them as the u32 of merge_sort.h gives different registers.
 // Cast: mergeSort takes u32 count and size; the macro passes int.

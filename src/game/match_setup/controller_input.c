@@ -2,8 +2,10 @@
 #include "game/match_setup/controller_input.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_controllerInput
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vec_math.h"
+#include "game/baserunning/runner.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "game/math/game_math.h"
 #include "main/system/controller_init.h"
 

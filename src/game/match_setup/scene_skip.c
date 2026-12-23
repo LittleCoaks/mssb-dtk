@@ -1,7 +1,10 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/scene_skip.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/baserunning/runner.h"
+#include "game/minigame/minigame_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/team_management/character_tables.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "game/data_only/gameplay_tables.h"

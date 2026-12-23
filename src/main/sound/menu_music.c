@@ -1,7 +1,7 @@
 #include "main/sound/menu_music.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/roster_data.h"
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
 

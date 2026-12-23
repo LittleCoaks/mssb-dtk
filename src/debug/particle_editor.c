@@ -1,14 +1,14 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7A28
 #include "debug/particle_editor.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/memory_stack.h"
 #include "main/graphics/texture_header.h"
 #include "debug/debug_menu.h"
 #include "main/file/dvd_cancel.h"
-#include "static/UnknownHomes_Static.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXPixel.h"

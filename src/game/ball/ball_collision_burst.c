@@ -1,8 +1,8 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_ballCollisionBurst
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "main/team_management/character_tables.h"
 #include "game/ball/collision_primitives.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/effects/dust.h"

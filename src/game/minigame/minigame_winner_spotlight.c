@@ -11,7 +11,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/ui_records.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 #include <stdarg.h>
 #include <string.h>
 #include "HugeAnimStruct.h"

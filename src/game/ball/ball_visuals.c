@@ -8,8 +8,13 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_ballVisuals
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/ball/ball_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"

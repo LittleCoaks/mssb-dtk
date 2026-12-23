@@ -2,8 +2,10 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_perfect_pitch_gfx
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/batting/charge_effects.h"
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/stadium/stadium_framework.h"

@@ -1,7 +1,8 @@
 #define SQRT2_LINKAGE static
 #include "game/hud/toyfield_score_update.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/hud/outs_indicator.h"
 #include "game/hud/hud_scoreboard.h"
 #include "game/hud/match_hud_state.h"

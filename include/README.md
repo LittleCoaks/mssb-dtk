@@ -30,9 +30,11 @@ gameplay category. If a mod is about actual gameplay, it starts here.
 | `stats/` | Match statistics. |
 | `data_only/` | Only `data_428C.c` is left: a code-less unit of shared `.data` tables (field, hit and fielding constants, challenge tables) with no code owner. |
 
-`UnknownHomes_Game.h` is the catch-all for match-REL globals whose **type** is
-known but whose owning file isn't — often the first place to check for game
-state you want to read or modify.
+The state of a match is in the `*_types.h` headers (`batter_types.h`,
+`ball_types.h`, `game_logic_types.h` and so on), often the first place to check
+for game state you want to read or modify. The variables themselves are declared
+in the header of the file that defines them, many of them in
+`replay/replay_inputs.h`.
 
 ## The other folders
 
@@ -41,7 +43,7 @@ state you want to read or modify.
 | `main/` | `main.dol`: the code shared by the menus and the match, and system code such as files, graphics, sound and memory cards. |
 | `menus/` | `menus.rel`: the menus and their scenes. |
 | `debug/` | `debug.rel`: the developer debug menu, which the game never loads. |
-| `static/` | `UnknownHomes_Static.h`: `main.dol` globals whose owning file isn't known. |
+| `static/` | `menu_control.h`: the menus' screen and state record. |
 
 ## Files here
 

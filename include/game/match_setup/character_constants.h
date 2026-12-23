@@ -2,9 +2,20 @@
 #define __GAME_MATCH_SETUP_CHARACTER_CONSTANTS_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
 #include "main/system/video_rate.h"
 #include "main/ui/ui_records.h"
+
+typedef struct _BatterReachStruct {
+    /*0x000*/ f32 HorizontalRangeNear;
+    /*0x004*/ f32 HorizontalRangeFar;
+    /*0x008*/ f32 VerticalRangeFront;
+    /*0x00C*/ f32 VerticalRangeBack;
+    /*0x010*/ f32 batOffsetFromBatterX;
+    /*0x014*/ f32 batOffsetFromBatterZ;
+    /*0x018*/ f32 BoxMoveSpeed;
+    /*0x01C*/ f32 PitchingHeight;
+    /*0x020*/ f32 TrimmedBat;
+} BatterReachStruct; // size: 0x24
 
 // Defined in character_constants.c.
 /* Per character, in cm; roster_init.c copies them (x0.01, size-scaled) into InMemFielder.hitbox[].

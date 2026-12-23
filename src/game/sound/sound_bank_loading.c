@@ -1,8 +1,11 @@
 #define SQRT2_LINKAGE static
 #include "game/sound/sound_bank_loading.h"
 #include "game/challenge/star_mission_data.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/spani_default.h"

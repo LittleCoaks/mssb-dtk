@@ -3,7 +3,11 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_staC3
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/math/vectors.h"
+#include "game/replay/replay_inputs.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/team_management/character_tables.h"
 #include "main/graphics/shadow_map.h"
 #include "main/graphics/shadow_blob.h"
 
@@ -20,7 +24,6 @@
 #include "game/sound/m_sound.h"
 #include "game/stadium/stadium_star.h"
 #include "musyx/musyx.h"
-#include "static/UnknownHomes_Static.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/actor_object.h"

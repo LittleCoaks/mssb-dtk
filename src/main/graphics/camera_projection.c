@@ -1,6 +1,5 @@
 #include "main/graphics/camera_projection.h"
 #include "main/ui/spani_default.h"
-#include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"

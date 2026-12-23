@@ -2,7 +2,7 @@
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/process_code_update.h"
 #include "main/team_management/orderchange.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
 

@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "main/challenge/unlocks.h"
-#include "game/UnknownHomes_Game.h"
 #include "menus/captain_select/captain_select_overlay.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/ui_records.h"

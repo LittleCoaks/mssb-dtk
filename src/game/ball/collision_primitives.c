@@ -3,8 +3,9 @@
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vec_math.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/graphics/look_at.h"
 

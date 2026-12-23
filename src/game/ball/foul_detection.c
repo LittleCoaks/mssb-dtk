@@ -3,7 +3,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_foulDetection
 #include "header_rep_data.h"
 
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/math/vectors.h"
 #include "game/ball/collision_primitives.h"
 
 

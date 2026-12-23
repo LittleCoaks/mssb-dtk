@@ -1,13 +1,24 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/ball/ball_types.h"
+#include "game/baserunning/runner.h"
+#include "game/baserunning/runner_types.h"
+#include "game/camera/camera_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/stats/at_bat_types.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/system/controller.h"
+#include "main/team_management/character_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_camera
 // Angle limits of the replay shot sectors, in SANG units (4096 to a turn). An angle below the low
 // limit, or above SANG_ANG_270, is the left sector; above the high limit it is the right sector.
 #define REPLAY_SHOT_SECTOR_LOW_ANG 0x240
 #define REPLAY_SHOT_SECTOR_HIGH_ANG 0x5c0
 #include "header_rep_data.h"
-#include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
 #include "game/camera/cutscene_state.h"
 #include "game/math/game_math.h"

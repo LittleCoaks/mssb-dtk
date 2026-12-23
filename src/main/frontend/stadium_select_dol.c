@@ -4,7 +4,9 @@
 #include "main/frontend/menu_numbers.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/process_code_update.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/frontend/start_game.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_management.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/frontend/game_set_up_step.h"
 

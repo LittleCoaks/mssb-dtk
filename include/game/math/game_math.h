@@ -2,7 +2,7 @@
 #define __GAME_MATH_GAME_MATH_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 
 #define SANG_MAX_ANGLE (0x1000)
 

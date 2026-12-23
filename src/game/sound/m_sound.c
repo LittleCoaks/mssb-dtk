@@ -8,8 +8,17 @@
 #include "musyx/seq.h"
 #include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
-#include "static/UnknownHomes_Static.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/baserunning/runner.h"
+#include "game/baserunning/runner_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/match_setup/match_flow.h"
+#include "game/minigame/minigame_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/at_bat_types.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/camera/camera_script.h"
 #include "Dolphin/mtx.h"
@@ -93,7 +102,7 @@ typedef enum STREAM_COMMAND {
     STREAM_COMMAND_STOP = 4
 } STREAM_COMMAND;
 
-// sound_crowd_EffectsStruct.musicFadeState. The field is declared in UnknownHomes_Game.h as u8.
+// sound_crowd_EffectsStruct.musicFadeState. The field is declared in m_sound.h as u8.
 // Pause menu and match_flow, among others, set MUSIC_FADE_OUT and MUSIC_FADE_IN; the fade-in ends at MUSIC_FADE_NONE.
 typedef enum MUSIC_FADE_STATE {
     MUSIC_FADE_NONE = 0,

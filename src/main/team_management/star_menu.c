@@ -4,7 +4,8 @@
 #include "main/team_management/check_stars_menu.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "main/team_management/roster_data.h"
 
 
 void starMenu(void) {

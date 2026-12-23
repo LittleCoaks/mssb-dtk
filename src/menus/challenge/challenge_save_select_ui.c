@@ -6,7 +6,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/ui/spani_default.h"
 #include "main/ui/ui_records.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/roster_data.h"
 #include "game/challenge/challenge_state.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/actor/act.h"

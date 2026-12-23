@@ -2,7 +2,6 @@
 #define __GAME_MATCH_SETUP_PAUSE_MENU_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
 
 /* PauseControl.screen. 2-8 belong to the fielding team's menu, 9-15 to the batting team's. */
 typedef enum PAUSE_SCREEN {

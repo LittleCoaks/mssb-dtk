@@ -2,7 +2,12 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep_1C68
 #include "header_rep_data.h"
 #include "game/practice/baserunning_practice.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/at_bat_types.h"
 #include "game/practice/guided_practice.h"
 #include "game/practice/practice_menu.h"
 #include "game/baserunning/runner.h"

@@ -2,6 +2,45 @@
 #define __GAME_MINIGAME_BARREL_BATTER_H_
 
 #include "mssbTypes.h"
+#include "game/math/vectors.h"
+
+typedef enum _BB_BARREL_STATE {
+    BB_BARREL_STATE_EMPTY = 0,
+    BB_BARREL_STATE_DROPPING = 1,
+    BB_BARREL_STATE_NEUTRAL = 2,
+    BB_BARREL_STATE_READY_TO_BLOW_UP = 3,
+    BB_BARREL_STATE_BLOWN_UP = 4
+} BB_BARREL_STATE;
+
+typedef enum _BB_BARREL_COLOUR {
+    BB_BARREL_COLOUR_RED = 0,
+    BB_BARREL_COLOUR_BLUE = 1,
+    BB_BARREL_COLOUR_YELLOW = 2,
+    BB_BARREL_COLOUR_BROWN = 3
+} BB_BARREL_COLOUR;
+
+typedef struct _BB_barrelStruct {
+    /*0x000*/ VecXYZ currentPos;
+    /*0x00C*/ VecXYZ desiredPos;
+    /*0x018*/ VecXYZ posAtStartOfTurn;
+    /*0x024*/ f32 bounceVelocityY;
+    /*0x028*/ f32 bounceFloorY; // where the bounce ends
+    /*0x02C*/ s16 animationCounter;
+    /*0x02E*/ s16 delayUntilBlownUp;
+    /*0x030*/ E(u8, BB_BARREL_STATE) barrelState;
+    /*0x031*/ E(u8, BB_BARREL_COLOUR) barrelColour;
+    /*0x032*/ E(u8, BOOL) bouncingInd;
+    /*0x033*/ u8 pad;
+} BB_barrelStruct; // size: 0x34
+
+// The barrel batter pitch values. The Bob-omb Derby roulette uses these values too.
+typedef enum _BARREL_BATTER_PITCH_NUM {
+    BARREL_BATTER_PITCH_NUM_MUSHROOM,
+    BARREL_BATTER_PITCH_NUM_FLOWER,
+    BARREL_BATTER_PITCH_NUM_STAR,
+    BARREL_BATTER_PITCH_NUM_KING,
+    BARREL_BATTER_PITCH_NUM_FIRE,
+} BARREL_BATTER_PITCH_NUM;
 
 typedef struct {
     E(u8, BB_BARREL_STATE) state;

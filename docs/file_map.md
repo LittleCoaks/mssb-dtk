@@ -851,7 +851,7 @@ What else is known about the menu REL:
 A consequence worth knowing when reading `src/game`: because no menu code is
 decompiled, anything in the match REL that sounds menu-ish
 (`versus_screens.c`, `pauseMenuCameraAngle`, the `PracticeStruct` pause/practice
-menu fields in `include/game/UnknownHomes_Game.h`) is genuinely match-REL code —
+menu fields in `include/game/practice/practice_types.h`) is genuinely match-REL code —
 in-match screens, the pause menu, practice mode — not menu-REL code that ended up
 in the wrong folder. The split config assigns every one of those units to the
 `game` module, and no split path is declared by two modules.

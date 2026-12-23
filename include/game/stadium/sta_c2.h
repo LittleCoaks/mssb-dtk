@@ -5,6 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/model/morph_tracks.h"
+#include "game/ball/ball_types.h"
 
 struct _HazardParticle;
 struct _HazardParticleGroup;

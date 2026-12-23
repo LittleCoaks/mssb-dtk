@@ -2,7 +2,7 @@
 #define __GAME_MINIGAME_MINIGAME_MODELS_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 
 /* One entry of the model table at hugeAnimStruct+0x2D94 (the other files call
  * it BallModel/bombModels); update is the per-frame callback and is passed the

@@ -3,7 +3,11 @@
 #include "game/challenge/star_mission_data.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceScene
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/practice_types.h"
+#include "game/replay/replay_inputs.h"
 #include "game/hud/hud_gauges.h"
 #include "game/hud/hud_scoreboard.h"
 #include "game/minigame/minigame_hud.h"

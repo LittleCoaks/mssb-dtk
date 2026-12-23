@@ -7,7 +7,8 @@
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "main/model/model.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/math/vectors.h"
+#include "main/team_management/character_tables.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "main/effects/dust_window_effect.h"

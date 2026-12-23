@@ -3,7 +3,6 @@
 // 2026-12-10).
 #include "mssbTypes.h"
 #include "Dolphin/pad.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/system/controller_init.h"
 #include "main/system/controller.h"
 

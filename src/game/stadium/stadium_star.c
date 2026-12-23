@@ -2,11 +2,11 @@
 #include "game/stadium/stadium_star.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumStar
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/animation/scene_effects.h"
 #include "game/animation/scene_fx.h"
 #include "game/sound/m_sound.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
 
 #define SCENE_FX_STADIUM_STAR 4 // bit in g_SceneEffects.flags

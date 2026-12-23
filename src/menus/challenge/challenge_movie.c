@@ -6,7 +6,7 @@
 #include "Dolphin/pad.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/controller.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"

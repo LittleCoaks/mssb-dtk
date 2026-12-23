@@ -11,7 +11,7 @@
 #include "C3/actor.h"
 #include "main/model/actor_object.h"
 #include "main/model/morph_tracks.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 #include "main/ui/ui_records.h"
 
 // StadiumModel is an ActorObjectEntry, and StadiumModelNode is an Actor or one of its sBones. The

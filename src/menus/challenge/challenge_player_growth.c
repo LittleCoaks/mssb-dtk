@@ -3,8 +3,9 @@
 #include "main/system/scene_task_list.h"
 #include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "game/challenge/star_mission_data.h"
 #include "main/ui/scene_transition.h"
 #include "main/challenge/challenge_progress.h"

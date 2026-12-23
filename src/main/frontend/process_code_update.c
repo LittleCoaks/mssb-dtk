@@ -1,5 +1,6 @@
 #include "main/frontend/process_code_update.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/team_management/character_tables.h"
 #include "Dolphin/os.h"
 #include "main/frontend/game_set_up_step.h"
 

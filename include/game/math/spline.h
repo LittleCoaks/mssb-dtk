@@ -2,7 +2,8 @@
 #define __GAME_MATH_SPLINE_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "Dolphin/vec.h"
+#include "game/math/vectors.h"
 
 struct VecRing;
 

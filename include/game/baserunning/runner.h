@@ -2,7 +2,14 @@
 #define __GAME_BASERUNNING_RUNNER_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/hud/match_hud_state.h"
+#include "game/math/vectors.h"
+#include "game/stats/at_bat_types.h"
+#include "main/system/input_types.h"
+
+extern InputStruct g_Controls[];
+extern HudEventQueue g_HudEventQueue;
+extern StoredInningInfo storedInningInfo;
 
 // Direction a runner AI asks for (runnerAI_setRunningDirection / runnerAI_requestRunningDirection).
 typedef enum _RUNNER_DIRECTION_REQUEST {

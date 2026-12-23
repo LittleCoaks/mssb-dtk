@@ -2,13 +2,12 @@
 #define __RUNNER_TYPES_H_
 
 /* Baserunner state: InMemRunnerType / g_Runners, g_RunningLogic and the runner
- * enums. Included from game/UnknownHomes_Game.h at the point the definitions
- * used to sit, so every existing include keeps working. RUNNER_STATUS,
- * TAG_UP_TYPE and RUNNER_RESTRICTION stay in mssbTypes.h with the other
- * shared enums. */
+ * enums. RUNNER_STATUS, TAG_UP_TYPE and RUNNER_RESTRICTION are in mssbTypes.h
+ * with the other shared enums. */
 
 #include "mssbTypes.h"
 #include "game/baserunning/runner_tables.h"
+#include "game/math/vectors.h"
 
 // InMemRunnerType running direction fields (runningDirectionCode etc.)
 typedef enum _RUNNER_MOVEMENT_TYPE {

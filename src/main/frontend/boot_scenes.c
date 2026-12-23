@@ -33,6 +33,7 @@
 #include "main/frontend/boot_scenes.h"
 #include "main/system/video_rate.h"
 #include "main/graphics/graphic.h"
+#include "main/system/controller.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.

@@ -2,7 +2,9 @@
 #include "main/team_management/team_management.h"
 #include "main/system/scene_task_list.h"
 #include "menus/system/yd_step.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/rel_loader.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_state.h"
 #include "main/frontend/game_set_up_step.h"
 
 

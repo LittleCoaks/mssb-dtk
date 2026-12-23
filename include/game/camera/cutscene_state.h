@@ -2,7 +2,7 @@
 #define __GAME_CAMERA_CUTSCENE_STATE_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 
 // Slots are the fielders 0-8 and the runners 9-12.
 #define CUTSCENE_SLOT_COUNT 13

@@ -2,8 +2,17 @@
 #define __GAME_REPLAY_REPLAY_STATE_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/ball/ball_types.h"
+#include "game/baserunning/runner_types.h"
+#include "game/batting/batter_types.h"
+#include "game/fielding/fielder_types.h"
+#include "game/match_setup/ai_types.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "game/replay/replay_inputs.h"
+#include "game/stats/at_bat_types.h"
+#include "game/stats/score_types.h"
+#include "main/team_management/roster_data.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/animation_dispatch.h"
 

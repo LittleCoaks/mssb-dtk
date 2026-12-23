@@ -1,9 +1,11 @@
 #include "game/hud/outs_indicator.h"
 #include "game/hud/hud_gauges.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/minigame/minigame_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/hud/match_hud_state.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"

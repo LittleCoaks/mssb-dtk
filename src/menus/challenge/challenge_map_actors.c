@@ -9,7 +9,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "C3/light/light.h"
 #include "main/model/stadium_lights.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/system/controller.h"
 #include "menus/challenge/challenge_map_models.h"
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"

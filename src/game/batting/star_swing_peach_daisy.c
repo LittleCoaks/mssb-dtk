@@ -3,13 +3,15 @@
 #include "game/batting/star_effect_stage.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingPeachDaisy
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/baserunning/runner.h"
+#include "game/math/vectors.h"
+#include "game/replay/replay_inputs.h"
+#include "main/system/input_types.h"
 #include "Dolphin/rand.h"
 #include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/video_rate.h"
 #include "Dolphin/stl.h"
-#include "static/UnknownHomes_Static.h"
 #include "game/data_only/gameplay_tables.h"
 #include "main/system/sub.h"
 

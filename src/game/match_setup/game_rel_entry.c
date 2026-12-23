@@ -1,6 +1,11 @@
 #include "game/match_setup/game_rel_entry.h"
 #include "Dolphin/stl.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_gameRelEntry
 #include "header_rep_data.h"
 #include "main/file/dvdsys.h"
@@ -10,7 +15,6 @@
 #include "game/animation/scene_effects.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_loading.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "main/team_management/team_management.h"
 

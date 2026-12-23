@@ -3,9 +3,82 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_powerup.h"
+#include "main/graphics/camera_projection.h"
 #include "game/ball/collision_primitives.h"
-#include "static/UnknownHomes_Static.h"
+
+typedef enum _SD_COIN_STATE {
+    SD_COIN_STATE_FREE = 0,
+    SD_COIN_STATE_LOOSE = 1,
+    SD_COIN_STATE_IN_BAG = 2,
+    SD_COIN_STATE_COLLECTED = 3
+} SD_COIN_STATE;
+
+typedef enum _SD_POWERUP {
+    SD_POWERUP_NONE = 0,
+    SD_POWERUP_SPEED_UP = 1,
+    SD_POWERUP_SLOW_DOWN = 2
+} SD_POWERUP;
+
+typedef enum _SD_THWOMP_STATE {
+    SD_THWOMP_STATE_WAIT = 0,
+    SD_THWOMP_STATE_HOVER = 1,
+    SD_THWOMP_STATE_FALL = 2,
+    SD_THWOMP_STATE_GROUNDED = 3,
+    SD_THWOMP_STATE_KICKED = 4,
+    SD_THWOMP_STATE_RISE = 5
+} SD_THWOMP_STATE;
+
+typedef struct _SDFireBarFlame {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ u8 _0C[0x22 - 0x0C];
+    /*0x22*/ s16 _22;
+    /*0x24*/ u8 _24[2];
+    /*0x26*/ E(u8, BOOL) active;
+    /*0x27*/ u8 _27;
+} SDFireBarFlame; // size: 0x28
+
+typedef struct _SDFireBar {
+    /*0x00*/ VecXYZ start;
+    /*0x0C*/ VecXYZ end;
+} SDFireBar; // size: 0x18
+
+typedef struct _SDCoinBag {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ vel;
+    /*0x18*/ s32 coin[10];
+    /*0x40*/ u8 active;
+    /*0x41*/ u8 _41[3];
+} SDCoinBag; // size: 0x44
+
+typedef struct _SDThwomp {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ vel;
+    /*0x18*/ VecXYZ rot;
+    /*0x24*/ VecXYZ rotVel;
+    /*0x30*/ f32 sectorStart; // degrees around the pillar this Thwomp may land in
+    /*0x34*/ f32 sectorEnd;
+    /*0x38*/ s16 timer;
+    /*0x3A*/ s16 frames;
+    /*0x3C*/ s8 owner;
+    /*0x3D*/ E(u8, SD_THWOMP_STATE) state;
+    /*0x3E*/ E(u8, BOOL) stunSfxPending;
+    /*0x3F*/ u8 stunSfxFrames;
+} SDThwomp; // size: 0x40
+
+typedef struct _SDAI {
+    /*0x0*/ f32 avoidMargin; // extra fire-bar clearance, 3.0 or 1.5
+    /*0x4*/ s16 angle;
+    /*0x6*/ u8 state;
+    /*0x7*/ s8 counter;
+} SDAI; // size: 0x8
+
+typedef struct _SDAIState {
+    /*0x00*/ SDAI ai[4];
+    /*0x20*/ f32 rotSin;
+    /*0x24*/ f32 rotCos;
+} SDAIState; // size: 0x28
 
 typedef struct {
     /*0x00*/ f32 score;
@@ -17,7 +90,7 @@ typedef struct {
     /*0x12*/ u8 _12[2];
 } SDCoinEntry; // size: 0x14
 
-// starDashStunType: where a player is in a star hit. The type is in UnknownHomes_Game.h.
+// starDashStunType: where a player is in a star hit. The field is in minigame_types.h.
 typedef enum _SD_STUN_STATE {
     SD_STUN_NONE = 0,
     SD_STUN_JUST_HIT = 1,

@@ -6,7 +6,6 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/menu_cursors.h"
 #include "main/text/text.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"

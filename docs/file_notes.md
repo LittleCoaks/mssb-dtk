@@ -304,7 +304,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - The wall state byte at +0x28 takes values 0 through 4. States 1 and 2 both lead to 3 (standing). A hit changes 3 to 4 (broken). These states lack an enum.
 - The sound IDs in `callSfx(0x2E1)` and `callSfx(0x2F4)` lack names.
 - The special wall positions at 0x1A7C and 0x1A7D behave as an array. The shared header still exposes two scalars. Check the other consumers before adding an array view.
-- The seven walls use a stride of 0x2C. They are `WallBallWall` in `UnknownHomes_Game.h`; nothing reads +0x2B.
+- The seven walls use a stride of 0x2C. They are `WallBallWall` in `wall_ball.h`; nothing reads +0x2B.
 
 ## src/game/practice/guided_practice.c
 
@@ -317,7 +317,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/sound/m_sound.c
 
-- include/game/UnknownHomes_Game.h, struct SoundCrowdEffects: `_0C` is commented `/* 0x08 */`. It should read `/* 0x0C */`.
+- include/game/sound/m_sound.h, struct SoundCrowdEffects: `_0C` is commented `/* 0x08 */`. It should read `/* 0x0C */`.
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
@@ -925,7 +925,7 @@ The eight functions match with either setting.
 
 - drawStarProgressionMenu and checkStarsMenu_moveInStarList are declared void(void) in their own headers (include/main/team_management/star_progression_menu.h and include/main/team_management/check_stars_move.h). The compiler resolves them to a MenuScene* prototype from an included header. The target passes the scene in r3 at every call, so the MenuScene* form is right. The per-file headers need a decision from their owners.
 - In the aiPosSwapInputs local view, byte 0xCF94 is named unkCF94 here (set TRUE on scene exit, then the scene is removed). textBlocks[3] at 0xCF7A holds the three u8 values passed to text_freeBlock. Both names are local to this file's view.
-- Case enum names come from CHECK_STARS_SCENE in include/static/UnknownHomes_Static.h. Case 4 mapping to MOVE_IN_STAR_LIST and case 3 to MOVE_IN_CHAR_LIST are inferred, not confirmed.
+- Case enum names come from CHECK_STARS_SCENE in include/main/team_management/team_state.h. Case 4 mapping to MOVE_IN_STAR_LIST and case 3 to MOVE_IN_CHAR_LIST are inferred, not confirmed.
 - Scene record indices (0, 1, 3, 30, 35, 69) and stopUIRecordAtFrame frame arguments (0x0A, 0x14) have no names.
 
 ## src/main/team_management/scout_flag_menu.c

@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/stadium_scoreboard_digits.h"
-#include "game/UnknownHomes_Game.h"
-#include "static/UnknownHomes_Static.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/replay/replay_inputs.h"
 #include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"

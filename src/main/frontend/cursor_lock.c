@@ -1,5 +1,8 @@
 #include "main/frontend/cursor_lock.h"
-#include "static/UnknownHomes_Static.h"
+#include "Dolphin/pad.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/team_management/character_tables.h"
 
 GameSetUpStep gameSetUpStep;
 s32 framesUntilCursorMovable[PAD_MAX_CONTROLLERS];

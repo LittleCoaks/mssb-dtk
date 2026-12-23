@@ -4,7 +4,11 @@
 #include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/frontend/game_settings_types.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
+#include "main/team_management/roster_data.h"
+#include "main/team_management/team_state.h"
 #include "menus/system/menu_screen.h"
 #include "menus/system/yd_step.h"
 #include "main/system/scene_task_list.h"
@@ -27,7 +31,6 @@
 #include "menus/character_select/menu_cursors.h"
 
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/ui/scene_transition.h"

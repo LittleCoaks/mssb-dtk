@@ -1,5 +1,5 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/team_state.h"
 
 struct {
     TeamManagementState_s state;

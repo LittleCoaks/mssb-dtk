@@ -2,7 +2,7 @@
 #define __MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_H_
 
 #include "mssbTypes.h"
-#include "static/UnknownHomes_Static.h"   // controllerInputStruct, Static_Stats_Tables
+#include "main/team_management/roster_data.h"
 #include "menus/captain_select/captain_state.h"
 
 void captainSelect_debugMoveCamera(controllerInputStruct *input);

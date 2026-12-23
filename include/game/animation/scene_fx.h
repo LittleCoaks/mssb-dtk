@@ -4,7 +4,7 @@
 // g_SceneEffects, the block of state shared by the in-game effects. scene_effects.c owns it.
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 #include "main/model/morph_tracks.h"
 #include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"

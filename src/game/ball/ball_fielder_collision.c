@@ -3,9 +3,10 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_ball_fielder_collision
 #include "header_rep_data.h"
 
-#include "game/UnknownHomes_Game.h"
+#include "game/fielding/fielder_types.h"
+#include "game/replay/replay_inputs.h"
+#include "main/team_management/character_tables.h"
 #include "game/ball/collision_primitives.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/model/model.h"
 #include "main/graphics/camera_projection.h"
 #include "main/effects/particle_effects.h"

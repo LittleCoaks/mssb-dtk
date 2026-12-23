@@ -2,7 +2,8 @@
 #include "game/math/spline.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_spline
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vec_math.h"
+#include "game/math/vectors.h"
 #include "main/system/sub.h"
 
 // Buffers in this file hold up to this many spline points.

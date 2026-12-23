@@ -1,11 +1,11 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7730
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/controller.h"
+#include "main/system/input_types.h"
 #include "debug/test_scenes.h"
 #include "main/file/dvd_cancel.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
-#include "static/UnknownHomes_Static.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXLight.h"
 #include "Dolphin/GX/GXTev.h"

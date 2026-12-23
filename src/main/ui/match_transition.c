@@ -2,7 +2,6 @@
 #include "main/ui/scene_transition.h"
 #include "main/system/memory_stack.h"
 #include "Dolphin/rand.h"
-#include "static/UnknownHomes_Static.h"
 #include "main/team_management/character_tables.h"
 
 /* The loading tip textures: CommonUIFiles_main entries 45 to 61. */

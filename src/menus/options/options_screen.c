@@ -14,8 +14,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
-#include "static/UnknownHomes_Static.h"
-#include "game/UnknownHomes_Game.h"
+#include "main/system/input_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/ui/scene_transition.h"

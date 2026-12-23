@@ -1,6 +1,6 @@
 #include "main/model/hand_items.h"
 #include "main/model/model.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 #include "main/model/actor_object.h"
 #include "C3/actor/act.h"
 #include "game/animation/character_anims.h"

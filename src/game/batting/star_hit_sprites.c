@@ -2,12 +2,15 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_star_hit_sprites
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/match_setup/game_logic_types.h"
+#include "game/math/vectors.h"
+#include "game/minigame/minigame_types.h"
+#include "game/pitching/pitcher_types.h"
+#include "main/team_management/character_tables.h"
 #include "game/animation/scene_effects.h"
 #include "game/animation/scene_fx.h"
 #include "game/ball/ball_visuals.h"
 #include "game/camera/camera.h"
-#include "static/UnknownHomes_Static.h"
 #include "game/batting/charge_effects.h"
 #include "game/math/game_math.h"
 #include "game/pitching/perfect_pitch_gfx.h"

@@ -2,6 +2,21 @@
 #define __FRONTEND_GAME_SET_UP_STEP_H_
 
 #include "mssbTypes.h"
+#include "main/frontend/process_code_update.h"
+
+/* One per-port step byte of gameSetUpStep's 14 x 6 step table
+ * (gameSetUpStep[1 + 6 * row + port]; updateCharacterSelectProcessCode
+ * clears every row). Each process starts its animation and locks the
+ * cursor (START), waits for it (PLAYING), then unlocks the cursor (DONE).
+ * Row 2 (gameSetUpStep[0xD + port]) is the captain-select and
+ * character-select action step (css_updateTeamPanels and its handlers), row 9
+ * (gameSetUpStep[0x37 + port]) the team-management one (GameSetUpStep,
+ * frontend/game_set_up_step.h). */
+typedef enum _SET_UP_STEP {
+    /* 0 */ SET_UP_STEP_START,
+    /* 1 */ SET_UP_STEP_PLAYING, // after makeCursorUnmovable
+    /* 2 */ SET_UP_STEP_DONE,    // after makeCursorMovable
+} SET_UP_STEP;
 
 /* Values of gameSetUpStep.screen. Set by the captain, character and stadium select screens. */
 typedef enum _SET_UP_SCREEN {
@@ -14,8 +29,7 @@ typedef enum _SET_UP_SCREEN {
 
 /* gameSetUpStep (DOL, 0x64 bytes): per-port state of the set-up screens
  * (captain select, character select, stadium select, team management).
- * The SET_UP_STEP and CHAR_SELECT_PROCESS enums are in
- * static/UnknownHomes_Static.h. */
+ * The CHAR_SELECT_PROCESS enum is in process_code_update.h. */
 typedef struct GameSetUpStep {
     /* 0x00 */ E(u8, SET_UP_SCREEN) screen;
     /* 0x01 */ E(u8, SET_UP_STEP) stepFlags[14][6]; // [row][port]; cleared by updateCharacterSelectProcessCode

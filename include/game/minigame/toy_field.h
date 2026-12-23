@@ -4,6 +4,39 @@
 #include "mssbTypes.h"
 #include "main/system/video_rate.h"
 
+typedef enum _TOY_FIELD_SLOT_EVENT {
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL = 0,
+    TOY_FIELD_SLOT_EVENT_1 = 1,
+    TOY_FIELD_SLOT_EVENT_BASES_LOADED = 2,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE = 3,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER = 4,
+    TOY_FIELD_SLOT_EVENT_SWAP_POINTS = 5,
+    TOY_FIELD_SLOT_EVENT_ALL_HITS = 6,
+    TOY_FIELD_SLOT_EVENT_LOSE_POINTS = 7,
+    TOY_FIELD_SLOT_EVENT_OUT = 8
+} TOY_FIELD_SLOT_EVENT;
+
+/*foul	1
+caught	2
+groundRuleDouble	4
+homerun	6	*/
+typedef enum _TOY_FIELD_RESULT {
+    TOY_FIELD_RESULT_NONE = 0, // no result yet (turnResult and ballResult start at 0)
+    TOY_FIELD_RESULT_FOUL = 1,
+
+    TOY_FIELD_RESULT_CAUGHT = 2,
+    TOY_FIELD_RESULT_SINGLE = 3, // 3..6 advance runners (result - 2) bases
+    TOY_FIELD_RESULT_GROUND_RULE_DOUBLE = 4,
+    TOY_FIELD_RESULT_TRIPLE = 5,
+    TOY_FIELD_RESULT_HOMERUN = 6,
+    TOY_FIELD_RESULT_WALK = 7,
+    TOY_FIELD_RESULT_HIT_BY_PITCH = 8,
+    TOY_FIELD_RESULT_COIN_PANEL_1 = 9,
+    TOY_FIELD_RESULT_COIN_PANEL_2 = 10,
+    TOY_FIELD_RESULT_SLOT_MACHINE = 11,
+    TOY_FIELD_RESULT_ALL_PANELS_HIT = 12
+} TOY_FIELD_RESULT;
+
 // toyField_allPanelsBonusState: the all-panels bonus, awarded when every panel is lit.
 typedef enum _TOY_FIELD_ALL_PANELS_BONUS {
     TOY_FIELD_ALL_PANELS_NONE = 0,

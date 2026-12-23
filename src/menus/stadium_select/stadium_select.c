@@ -5,7 +5,10 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/menu_cursors.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "main/system/input_types.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
+#include "main/team_management/team_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"

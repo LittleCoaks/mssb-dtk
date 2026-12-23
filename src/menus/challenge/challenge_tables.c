@@ -1,7 +1,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/system/menu_camera.h"
 #define SQRT2_LINKAGE static
-#include "game/UnknownHomes_Game.h"
+#include "game/minigame/minigame_types.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_tables
 #include "header_rep_data.h"
 

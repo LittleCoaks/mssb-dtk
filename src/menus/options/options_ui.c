@@ -1,4 +1,3 @@
-#include "static/UnknownHomes_Static.h"
 #include "menus/options/options_ui.h"
 #include "menus/options/options_screen.h"
 #include "menus/system/menu_screen.h"

@@ -2,7 +2,8 @@
 #define __GAME_BALL_FOUL_DETECTION_H_
 
 #include "mssbTypes.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/fielding/fielder_types.h"
+#include "game/math/vectors.h"
 
 f32 distanceFromPointToWall(f32 x, f32 z);
 BOOL checkFielderCollision(InMemFielder* fielder, VecXYZ* pos);

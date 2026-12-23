@@ -5,7 +5,7 @@
 #include "main/mcard/mcard.h"
 #include "main/sound/sound_setup.h"
 #include "main/mcard/save.h"
-#include "static/UnknownHomes_Static.h"
+#include "main/team_management/character_tables.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
 #include "Dolphin/card.h"

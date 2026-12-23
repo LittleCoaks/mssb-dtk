@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "game/animation/anim_object.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/math/vectors.h"
 
 // Which part of the swing animation the batter is in; set by animation_dispatch.c.
 typedef enum _BATTER_SWING_ANIM {
