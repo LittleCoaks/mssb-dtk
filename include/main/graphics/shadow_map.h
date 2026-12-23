@@ -41,7 +41,7 @@ typedef struct _ShadowState {
     /*0x26*/ u8 _26[2];
     /*0x28*/ f32 bounds[3][2];   // [axis][0] = min, [axis][1] = max of the accumulated points
     /*0x40*/ Vec pointSum;
-    /*0x4C*/ u8 drawFlags;
+    /*0x4C*/ u8 drawFlags; // the DO_TEV_SHADOW_* bits: objects with one of them get the shadow map
     /*0x4D*/ s8 upY; // 1 or -1
     /*0x4E*/ u8 _4E[0x50 - 0x4E];
 } ShadowState;
@@ -53,6 +53,7 @@ void setShadowBeginCallback(ShadowCallback func);
 void setShadowModelCallback(void (*func)(struct _StadiumModel* model, Mtx m));
 ShadowState* getShadowState(void);
 
+// 1 is DO_TEV_SHADOW_PLAY, 2 is DO_TEV_SHADOW_AT_BAT.
 void setShadowDrawFlags(int arg0);
 void copyShadowTexture(void);
 void drawModelShadow(struct _StadiumModel* model);

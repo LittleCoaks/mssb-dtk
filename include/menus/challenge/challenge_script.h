@@ -236,7 +236,7 @@ s32 challengeScript_step(void);
 void challengeScript_loadAlt(s32 index);
 void challengeScript_load(s32 index);
 void challengeScript_runTask(void);
-void fn_2_42474(void);
+void challengeScript_resetEventTimer(void);
 void challenge_listNewStarItems(void);
 void challenge_backupOwnedItems(void);
 

@@ -194,9 +194,9 @@ void animateShadows_nonBall(void) {
 
         actor = getAnimObjectActor((CharacterModel*)obj)->actor;
         if (shadowOn) {
-            actor->unk98 |= 4;
+            actor->drawFlags |= ACT_DRAW_CASTS_SHADOW;
         } else {
-            actor->unk98 &= 0xFB;
+            actor->drawFlags &= (u8)~ACT_DRAW_CASTS_SHADOW;
         }
     }
 }

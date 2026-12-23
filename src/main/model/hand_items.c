@@ -219,10 +219,10 @@ s32 initSpecialHandBones(CharacterModel* a, ActorObjectEntry* entry) {
     setHandModelAttached(a->objIndex, slot1, FALSE);
 
     if (bone0 != NO_BONE) {
-        callDSInsertListObject((UnkB2B4C*)entry->actor, bone0);
+        ACTAppendToDrawList(entry->actor, bone0);
     }
     if (bone1 != NO_BONE) {
-        callDSInsertListObject((UnkB2B4C*)entry->actor, bone1);
+        ACTAppendToDrawList(entry->actor, bone1);
     }
     return 0;
 }

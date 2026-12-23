@@ -798,7 +798,7 @@ void starSwingSpendStars(void) {
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
             }
-            getAnimRelatedCoordinates(actorIndex, 26, &effectPos);
+            getCharacterPartPosition(actorIndex, 26, &effectPos);
             queueStarHitEffect(g_Batter.captainStarHitPitch, effectPos.x, effectPos.y, effectPos.z);
         }
     }

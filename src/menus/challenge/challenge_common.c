@@ -357,7 +357,7 @@ void challenge_prepareBowserJrMatch(void) {
 }
 
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
-void fn_2_4DC24(void) {
+void challenge_prepareUnusedMatchA(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
     challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     challenge_backupScoutFlags();
@@ -365,7 +365,7 @@ void fn_2_4DC24(void) {
 }
 
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
-void fn_2_4D960(void) {
+void challenge_prepareUnusedMatchB(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
     challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     challenge_backupScoutFlags();
@@ -1782,9 +1782,9 @@ void updateMenuActorModels(ActorObjectTable *table) {
                 }
                 if (entry->loopAnim & 2) {
                     boneFlag = entry->loopAnim & 1;
-                    updateBoneParam(entry->actor, boneFlag);
+                    ACTSetLoop(entry->actor, boneFlag);
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)entry->actor, entry->mirrorBones);
+                ACTSetMirrorBoneMap(entry->actor, entry->mirrorBones);
                 if (entry->applyControl) {
                     applyActorControl(entry);
                 }
@@ -1794,7 +1794,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
                     PSMTXConcat(view, mtx, mtx);
                     actor = entry->actor;
                     // Two draw bits for each view.
-                    actor->unk98 = (actor->unk98 & (u8)~(3 << (k * 3))) | ((u8)fn_800B3C04(k, (struct _StadiumModelNode*)actor, (MtxPtr)mtx) << (k * 3));
+                    actor->drawFlags = (actor->drawFlags & (u8)~(ACT_DRAW_VISIBILITY_MASK << (k * 3))) | ((u8)ACTGetVisibility(k, actor, (MtxPtr)mtx) << (k * 3));
                 }
                 entry->animPending = FALSE;
                 entry->framePending = FALSE;

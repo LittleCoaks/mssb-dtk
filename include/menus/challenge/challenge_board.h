@@ -38,7 +38,7 @@ BOOL challenge_hasOpenMinigameAgainst(s32 entry);
 void challengeBoard_setup(void);
 s16 getCurrentTaskState(void);
 void setCurrentTaskState(s16 state);
-void fn_2_24EC4(TextScene *scene, MenuEntry *entry);
+void challengeMovie_updateUnusedScene(TextScene *scene, MenuEntry *entry);
 void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry);
 void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry);
 void challengeMovie_updateFadeOut(TextScene *scene, MenuEntry *entry);

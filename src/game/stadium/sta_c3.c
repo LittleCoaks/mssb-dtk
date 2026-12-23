@@ -562,7 +562,7 @@ void parkPlant_update(YoshiPlantObj* plant) {
             if (plant->curAnim != PLANT_ANIM_POP_UP) {
                 parkPlant_setAnim(plant, PLANT_ANIM_SHRINK);
             } else {
-                setAllBoneEventFlags(plant->actor->actor, FALSE);
+                ACTSetPlayForward(plant->actor->actor, FALSE);
             }
         }
         switch (plant->state) {
@@ -841,7 +841,7 @@ void parkPlant_updateAnim(YoshiPlantObj* plant) {
     if (plant->animBank == 0) {
         return;
     }
-    if (!(act->loopAnim & 1) && !scanBoneAttachmentData(act->actor)) {
+    if (!(act->loopAnim & 1) && !ACTGetAnimTimeLeft(act->actor)) {
         switch (plant->curAnim) {
         case PLANT_ANIM_POP_UP:
             if (plant->state == PLANT_SHRINK || plant->state == PLANT_IDLE) {
@@ -881,7 +881,7 @@ void parkPlant_setAnim(YoshiPlantObj* plant, u32 anim) {
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != PLANT_ANIM_IDLE && anim != PLANT_ANIM_SWAY_BITER && anim != PLANT_ANIM_SWAY_STAR) {
         plant->actor->loopAnim = 2;
-        updateBoneParam(plant->actor->actor, (u8)(plant->actor->loopAnim & 1));
+        ACTSetLoop(plant->actor->actor, (u8)(plant->actor->loopAnim & 1));
     }
     plant->animFrame = plant->actor->frame;
     plant->curAnim = anim;
@@ -1061,7 +1061,7 @@ void parkPlant_drawShadows(void) {
         obj = &stadiumObjectCollision.objects[i];
         setShadowedObject((s32)obj);
         if (obj->model != NULL) {
-            obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
+            obj->model->actor->drawFlags = obj->nodeDrawFlags | STADIUM_DRAW_SHADOW_VISIBLE | STADIUM_DRAW_CASTS_SHADOW;
             drawModelShadow((StadiumModel*)obj->model);
         }
     }

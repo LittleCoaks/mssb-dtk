@@ -17,30 +17,30 @@ void ACTSetBoneTrack(sBone* bone, struct ANIMAnimTrack* track, f32 time, BOOL bl
         bone->animPipe = (struct ANIMPipe*)_OSAllocFromHeap(0x20, sizeof(struct ANIMPipe));
         bone->animPipe->time = 0.0f;
         bone->animPipe->unk04 = 0.0f;
-        bone->animPipe->unk08 = 1.0f;
+        bone->animPipe->speed = 1.0f;
         bone->animPipe->currentTrack = NULL;
         bone->animPipe->control = NULL;
         bone->animPipe->replaceHierarchyCtrl = 0;
-        bone->animPipe->unk17 = 1;
-        bone->animPipe->unk18 = 1;
+        bone->animPipe->playForward = 1;
+        bone->animPipe->loop = 1;
     }
-    bone->animPipe->unk14 = 0;
+    bone->animPipe->cachedFrame = 0;
 
     if (blend != FALSE) {
         if (bone->animPipe->control != NULL) {
             if (bone->animPipe->control->type != 0) {
-                bone->unkA4 = bone->animationCtrl;
+                bone->blendFromCtrl = bone->animationCtrl;
             } else {
-                bone->unkA4 = bone->orientationCtrl;
+                bone->blendFromCtrl = bone->orientationCtrl;
             }
         } else {
-            bone->unkA4 = bone->animationCtrl;
+            bone->blendFromCtrl = bone->animationCtrl;
         }
     }
 
     ANIMBind(bone->animPipe, &bone->animationCtrl, track, time);
 
-    if (bone->unk136 != 0) {
+    if (bone->holdTranslation != 0) {
         bone->animPipe->currentTrack->interpolationType &= ~3;
     }
 
@@ -56,14 +56,14 @@ void ACTSetBoneTrack(sBone* bone, struct ANIMAnimTrack* track, f32 time, BOOL bl
         CTRLSetScale(&bone->animationCtrl, q.x, q.y, q.z);
 
         if ((flags & CTRL_SCALE_QUAT) && !(track->animType & 0x20)) {
-            CTRL_GetQuatUnk(&bone->orientationCtrl, &q.x, &q.y, &q.z, &q.w);
+            CTRLGetScaleQuat(&bone->orientationCtrl, &q.x, &q.y, &q.z, &q.w);
         } else {
             q.x = 0.0f;
             q.y = 0.0f;
             q.z = 0.0f;
             q.w = 1.0f;
         }
-        CTRL_SetQuatUnk(&bone->animationCtrl, q.x, q.y, q.z, q.w);
+        CTRLSetScaleQuat(&bone->animationCtrl, q.x, q.y, q.z, q.w);
     }
 
     if ((flags & CTRL_ROT_EULER) && !(track->animType & 4)) {
@@ -75,6 +75,6 @@ void ACTSetBoneTrack(sBone* bone, struct ANIMAnimTrack* track, f32 time, BOOL bl
     }
 
     if (blend == FALSE) {
-        bone->unkA4 = bone->animationCtrl;
+        bone->blendFromCtrl = bone->animationCtrl;
     }
 }

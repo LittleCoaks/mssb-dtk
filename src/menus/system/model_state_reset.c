@@ -41,7 +41,7 @@ void clearModelState(void) {
         hugeAnimStruct.animBanks[i] = NULL;
     }
 
-    hugeAnimStruct.starAnimRelated = NULL;
+    hugeAnimStruct.ballModels = NULL;
     hugeAnimStruct.actorEntries = NULL;
     hugeAnimStruct._2D98 = 0;
     hugeAnimStruct.hookA = NULL;

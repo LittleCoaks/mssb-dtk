@@ -42,7 +42,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
 
 struct _VecXYZ;
 
-BOOL getAnimRelatedCoordinates(int objIndex, int part, struct _VecXYZ* out);
+BOOL getCharacterPartPosition(int objIndex, int part, struct _VecXYZ* out);
 
 void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMotion, int startFrame, u8 mirrored, int blendFrames);
 void AnimateCharacter(int objIndex, int animId, int loop, int start, int keepRootMotion, s16 startFrame, u8 mirrored, int blendFrames);

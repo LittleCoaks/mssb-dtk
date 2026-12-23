@@ -300,8 +300,8 @@ void loadMarioStadium(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         stadiumObjectCollision.crowd->frameSequence = crowdFrameSequence;
         stadiumObjectCollision.crowd->frameTiles = crowdFrameTiles;
-        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
-        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
+        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails.textures + 3;
+        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails.textures + 2;
         stadiumObjectCollision.crowd->fanCount = MARIO_CROWD_SIZE;
         stadiumObjectCollision.crowd->framesPerLoop = MARIO_CROWD_FRAMES_PER_LOOP;
         stadiumObjectCollision.crowd->ticksPerFrame = MARIO_CROWD_TICKS_PER_FRAME;
@@ -322,8 +322,8 @@ void loadMarioStadium(void** files) {
 
         stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
         stadiumObjectCollision.crowdAlt->frameTiles = crowdAltFrameTiles;
-        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
-        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
+        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails.textures + 5;
+        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails.textures + 4;
         stadiumObjectCollision.crowdAlt->fanCount = MARIO_CROWD_ALT_SIZE;
         stadiumObjectCollision.crowdAlt->framesPerLoop = MARIO_CROWD_ALT_FRAMES_PER_LOOP;
         stadiumObjectCollision.crowdAlt->ticksPerFrame = MARIO_CROWD_ALT_TICKS_PER_FRAME;
@@ -345,7 +345,7 @@ void loadMarioStadium(void** files) {
 
         setCrowdTextureSwapFunc((int)marioStadium_updateCrowdForCamera);
         wave = stadiumObjectCollision.crowdTextureSwap;
-        wave->textureRecords = g_StadiumDetails._00;
+        wave->textureRecords = g_StadiumDetails.textures;
         wave->rowCount = 2;
         wave->cosAngle = cos(1.3962634801864624);
         object++;
@@ -534,8 +534,8 @@ void marioStadium_updateCrowdForCamera(void) {
     row = &wave->pattern[mode * 12];
     state = row + pose;
     for (i = 0; i < wave->rowCount; i++) {
-        ((TextureBody*)wave->textureRecords)[row[0]].unk1C = state[1];
-        ((TextureBody*)wave->textureRecords)[row[3]].unk1C = state[4];
+        ((TextureBody*)wave->textureRecords)[row[0]].redirectIndex = state[1];
+        ((TextureBody*)wave->textureRecords)[row[3]].redirectIndex = state[4];
         row += 6;
         state += 6;
     }

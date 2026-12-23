@@ -255,7 +255,7 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter);
 void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter);
 void dkBarrelSpawnSmoke(void);
 void dkCannonOnHitByBall(void);
-void fn_3_F469C(StadiumObject* obj);
+void dkCannonPreDraw(StadiumObject* obj);
 void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o);
 void dkCannonRecoilUpdate(DKJungleCannon* cannon);
 void dkCannonStartRecoil(DKJungleCannon* cannon);

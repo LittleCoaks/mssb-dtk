@@ -2605,9 +2605,9 @@ int camMotionTable_count(u32* table) {
 
 static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
     memset(pos, 0, sizeof(VecXYZ));
-    if (getAnimRelatedCoordinates(slot, CTX->targetBone, pos) == 0) {
+    if (getCharacterPartPosition(slot, CTX->targetBone, pos) == 0) {
         memset(pos, 0, sizeof(VecXYZ));
-        getAnimRelatedCoordinates(slot, 4, pos);
+        getCharacterPartPosition(slot, 4, pos);
     }
 }
 
@@ -2624,7 +2624,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
             if (ANIM_OBJ(targetId) != NULL) {
                 if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
                     memset(out, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(targetId, 4, out);
+                    getCharacterPartPosition(targetId, 4, out);
                 }
                 if (CTX->targetBone == -1) {
                     CTX->targetBone = cameraTargetBodyParts[g_Fielders[targetId].CharID];
@@ -2722,7 +2722,7 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    maybeTransformVectorByAnimationMatrix(getAnimObjectActor((CharacterModel*)actor)->actor, bone, &bonePos);
+    ACTGetBonePosition(getAnimObjectActor((CharacterModel*)actor)->actor, bone, &bonePos);
     out->x = bonePos.x;
     out->y = bonePos.y;
     out->z = bonePos.z;
@@ -2965,14 +2965,17 @@ typedef struct CamTrackKey {
             /* 0x10 */ Vec angles;
             /* 0x1C */ Vec scale;
             /* 0x28 */ f32 _28;
-            /* 0x2C */ f32 _2C;
+            /* 0x2C */ union {
+                f32 fov; // CAM_TRACK_CAMERA: fov in radians, copied to view->fov
+                f32 _2C; // CAM_TRACK_OBJECT: wrapped into -1 to 1 and copied to view->_44, which nothing reads
+            };
             /* 0x30 */ f32 _30;
         } transform;
         struct {
             /* 0x10 */ f32 roll;
             /* 0x14 */ Vec scale;
             /* 0x20 */ f32 _20;
-            /* 0x24 */ f32 _24;
+            /* 0x24 */ f32 fov; // CAM_TRACK_AIMED_CAMERA: fov in radians, copied to view->fov
             /* 0x28 */ f32 _28;
         } aim;
     } data;
@@ -3210,7 +3213,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* 
         vec.z = key->data.transform.angles.z;
         camChannelRotation(rot, rotX, rotY, &vec);
         camChannelScale(scale, view, &key->data.transform.scale);
-        view->fov = key->data.transform._2C;
+        view->fov = key->data.transform.fov;
         view->_50 = key->data.transform._30;
         view->_54 = key->data.transform._30;
         break;
@@ -3290,7 +3293,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* 
         PSMTX44Concat(identity, rotY, rollRot);
         PSMTX44Concat(rot, rollRot, rot);
         camChannelScale(scale, view, &key->data.aim.scale);
-        view->fov = key->data.aim._24;
+        view->fov = key->data.aim.fov;
         view->_50 = key->data.aim._28;
         view->_54 = key->data.aim._28;
         break;

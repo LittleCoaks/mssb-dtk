@@ -4,14 +4,14 @@
 #include "C3/anim.h"
 #include "C3/skinning.h"
 
-f32 getActorBoneAnimTime(void* obj, u16 bone) {
+f32 ACTGetBoneAnimTimeLeft(void* obj, u16 bone) {
     Actor* actor = obj;
 
     struct ANIMPipe* pipe = actor->boneArray[bone]->animPipe;
     struct ANIMAnimTrack* track;
 
     if (pipe != NULL) {
-        if (!pipe->unk17) {
+        if (!pipe->playForward) {
             return pipe->time;
         }
         track = pipe->currentTrack;
@@ -22,7 +22,7 @@ f32 getActorBoneAnimTime(void* obj, u16 bone) {
     return 0.0f;
 }
 
-f32 scanBoneAttachmentData(void* obj) {
+f32 ACTGetAnimTimeLeft(void* obj) {
     Actor* actor = obj;
     u32 i;
 
@@ -31,7 +31,7 @@ f32 scanBoneAttachmentData(void* obj) {
         struct ANIMAnimTrack* track;
 
         if (pipe != NULL) {
-            if (!pipe->unk17) {
+            if (!pipe->playForward) {
                 return pipe->time;
             }
             track = pipe->currentTrack;
@@ -43,13 +43,13 @@ f32 scanBoneAttachmentData(void* obj) {
     return 0.0f;
 }
 
-void updateBoneParam(void* obj, int flag) {
+void ACTSetLoop(void* obj, int loop) {
     Actor* actor = obj;
     u32 i;
 
     for (i = 0; i < actor->totalBones; i++) {
         if (actor->boneArray[i]->animPipe != NULL) {
-            actor->boneArray[i]->animPipe->unk18 = flag;
+            actor->boneArray[i]->animPipe->loop = loop;
         }
     }
 }
@@ -58,22 +58,22 @@ void AnimateActorBones(void* obj) {
     Actor* actor = obj;
     u32 i;
 
-    actor->unk8C += actor->unk90;
-    if (actor->unk8C > 1.0f) {
-        actor->unk8C = 1.0f;
+    actor->blendWeight += actor->blendStep;
+    if (actor->blendWeight > 1.0f) {
+        actor->blendWeight = 1.0f;
     }
     for (i = 0; i < actor->totalBones; i++) {
-        ANIMTick(actor->boneArray[i]->animPipe, actor->unk99);
+        ANIMTick(actor->boneArray[i]->animPipe, actor->blendScale);
     }
 }
 
-void setAllBoneEventFlags(void* obj, BOOL flag) {
+void ACTSetPlayForward(void* obj, BOOL forward) {
     Actor* actor = obj;
     u32 i;
 
     for (i = 0; i < actor->totalBones; i++) {
         if (actor->boneArray[i]->animPipe != NULL) {
-            actor->boneArray[i]->animPipe->unk17 = flag;
+            actor->boneArray[i]->animPipe->playForward = forward;
         }
     }
 }
@@ -83,7 +83,7 @@ void ACTSetSpeed(Actor* actor, f32 speed) {
 
     for (i = 0; i < actor->totalBones; i++) {
         if (actor->boneArray[i]->animPipe != NULL) {
-            actor->boneArray[i]->animPipe->unk08 = speed;
+            actor->boneArray[i]->animPipe->speed = speed;
         }
     }
 }
@@ -137,16 +137,16 @@ void ACTSetAnimation(Actor *actor, ANIMBank *animBank, char *sequenceName, u16 s
         }
         bone = actor->boneArray[i];
         blend = FALSE;
-        if (actor->unk8C < 1.0f && bone->unk134 != 0) {
+        if (actor->blendWeight < 1.0f && bone->blendFlags != 0) {
             blend = TRUE;
         }
         ACTSetBoneTrack(bone, track, startFrame, blend);
-        if (actor->boneArray[i]->unk134 & 0x1C) {
-            actor->boneArray[i]->unk134 |= 0x20;
+        if (actor->boneArray[i]->blendFlags & (BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y | BONE_BLEND_SNAP_Z)) {
+            actor->boneArray[i]->blendFlags |= BONE_BLEND_SNAP_ACTIVE;
         } else {
-            actor->boneArray[i]->unk134 &= 0xFFDF;
+            actor->boneArray[i]->blendFlags &= (u16)~BONE_BLEND_SNAP_ACTIVE;
         }
     }
-    actor->unk8C = time ? 0.0f : 1.0f;
-    actor->unk90 = time;
+    actor->blendWeight = time ? 0.0f : 1.0f;
+    actor->blendStep = time;
 }

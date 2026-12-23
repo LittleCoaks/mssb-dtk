@@ -95,7 +95,7 @@ void mapObject_hide_start(MapObject *obj) {
     mapObject_setVisible(obj->index, 0);
     ambient.a = 0xFF;
     color = ambient;
-    adjustLightingParams(FALSE, color);
+    LITSetAmbientOverride(FALSE, color);
 }
 
 // .text:0x000924A4 size:0xC mapped:0x806D1538

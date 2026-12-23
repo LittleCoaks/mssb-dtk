@@ -111,7 +111,7 @@ struct MapActor {
     /* 0x96 */ s16 _96;
     /* 0x98 */ s16 _98;
     /* 0x9A */ s16 moveSAngle; // -1 if none
-    /* 0x9C */ s16 _9C;
+    /* 0x9C */ s16 framesSinceStartedMoving; // turnKind is chosen while this is 0; nothing here counts it up
     /* 0x9E */ s16 walkFrames;
     /* 0xA0 */ s16 boostFrames;
     /* 0xA2 */ s16 timerFrames;
@@ -131,7 +131,7 @@ struct MapActor {
     /* 0xBA */ E(u8, MAP_ACTOR_MOVE) moveMode;
     /* 0xBB */ E(u8, BOOL) hasTarget;
     /* 0xBC */ E(u8, BOOL) isStanding;
-    /* 0xBD */ u8 _BD;
+    /* 0xBD */ u8 blocksStanding; // while set, speed 0 does not set isStanding; only ever cleared
     /* 0xBE */ u8 turnKind;
     /* 0xBF */ u8 _BF;
     /* 0xC0 */ E(u8, BOOL) isVisible;

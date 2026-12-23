@@ -18,13 +18,13 @@ struct ANIMAnimTrack {
 struct ANIMPipe {
     /* 0x00 */ f32 time;
     /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
+    /* 0x08 */ f32 speed; // added to time by each ANIMTick
     /* 0x0C */ struct ANIMAnimTrack * currentTrack;
     /* 0x10 */ struct Control * control;
-    /* 0x14 */ u16 unk14;
+    /* 0x14 */ u16 cachedFrame; // key frame index where ANIMGetKeyFrameFromTrack starts its search
     /* 0x16 */ u8 replaceHierarchyCtrl;
-    /* 0x17 */ u8 unk17;
-    /* 0x18 */ u8 unk18;
+    /* 0x17 */ u8 playForward; // 0 plays backwards
+    /* 0x18 */ u8 loop; // 0 stops at the end
 };
 
 typedef struct ANIMSequences {
@@ -58,9 +58,9 @@ char *ANIMGetUserData(ANIMBank *animBank);
 void ANIMBind(struct ANIMPipe *animPipe, Control *control, struct ANIMAnimTrack *animTrack, f32 time);
 void ANIMSetTime(struct ANIMPipe * animPipe, f32 time);
 void ANIMSetSpeed(struct ANIMPipe * animPipe, f32 speed);
-void ANIMTick(struct ANIMPipe * animPipe, u8 unk);
+void ANIMTick(struct ANIMPipe * animPipe, u8 blendScale);
 void DoTranslationAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame);
-void DoScaleAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame, u8 unk);
+void DoScaleAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame, u8 blendScale);
 void DoEulerAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame);
 void DoQuatAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame);
 

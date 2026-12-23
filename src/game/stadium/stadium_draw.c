@@ -41,7 +41,7 @@ static struct {
     void (*func)(void);
     u8 _04[20];
 } crowdTextureSwapFunc;
-UNK_StadiumCollision g_StadiumDetails;
+StadiumDetails g_StadiumDetails;
 // The call here tests the whole register, not the u8 that isDiscErrorActive returns.
 #define IS_DISC_ERROR_ACTIVE ((void* (*)(void))isDiscErrorActive)
 static const GXColor fogBlack = {0, 0, 0, 0};
@@ -412,7 +412,7 @@ void initStadiumFile(void* file) {
     AdjustActorPointers(actor);
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
     convertTextureHeader(texture);
-    UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
+    UpdateTexturePalettePointers((DODisplayDataPtr)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
     ProcessActorBonesForShadows((ActorLayoutFile*)actor);
     STADIUM_DRAW_STATE->texturePalette = texture;
@@ -433,7 +433,7 @@ void initStadiumFile(void* file) {
     geometry = bytes + header->skyGeometry;
     AdjustActorPointers(actor);
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
-    UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
+    UpdateTexturePalettePointers((DODisplayDataPtr)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
     STADIUM_DRAW_STATE->skyTasks[0].tag = 2;
     STADIUM_DRAW_STATE->skyTasks[0].draw = drawStadiumLayout;
@@ -668,7 +668,7 @@ void drawStadiumObjects(void) {
 // .text:0x00005518 size:0x164 mapped:0x806445AC
 void updateStadiumScoreboardTexture(void) {
     s16 offsets[NUM_STADIUMS] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
-    TextureBody* textures = g_StadiumDetails._00;
+    TextureBody* textures = g_StadiumDetails.textures;
     TextureBody* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
     void* texture;
 
@@ -1167,28 +1167,28 @@ void drawStadiumLayout(void* object) {
             Mtx modelView;
             Vec corners[8];
             PSMTXConcat(view, dispObj->worldMatrix, modelView);
-            corners[0].x = dispObj->unk58; corners[0].y = dispObj->unk60; corners[0].z = dispObj->unk64;
-            corners[1].x = dispObj->unk54; corners[1].y = dispObj->unk60; corners[1].z = dispObj->unk64;
-            corners[2].x = dispObj->unk54; corners[2].y = dispObj->unk60; corners[2].z = dispObj->unk68;
-            corners[3].x = dispObj->unk58; corners[3].y = dispObj->unk60; corners[3].z = dispObj->unk68;
-            corners[4].x = dispObj->unk58; corners[4].y = dispObj->unk5C; corners[4].z = dispObj->unk64;
-            corners[5].x = dispObj->unk54; corners[5].y = dispObj->unk5C; corners[5].z = dispObj->unk64;
-            corners[6].x = dispObj->unk54; corners[6].y = dispObj->unk5C; corners[6].z = dispObj->unk68;
-            corners[7].x = dispObj->unk58; corners[7].y = dispObj->unk5C; corners[7].z = dispObj->unk68;
+            corners[0].x = dispObj->maxX; corners[0].y = dispObj->maxY; corners[0].z = dispObj->minZ;
+            corners[1].x = dispObj->minX; corners[1].y = dispObj->maxY; corners[1].z = dispObj->minZ;
+            corners[2].x = dispObj->minX; corners[2].y = dispObj->maxY; corners[2].z = dispObj->maxZ;
+            corners[3].x = dispObj->maxX; corners[3].y = dispObj->maxY; corners[3].z = dispObj->maxZ;
+            corners[4].x = dispObj->maxX; corners[4].y = dispObj->minY; corners[4].z = dispObj->minZ;
+            corners[5].x = dispObj->minX; corners[5].y = dispObj->minY; corners[5].z = dispObj->minZ;
+            corners[6].x = dispObj->minX; corners[6].y = dispObj->minY; corners[6].z = dispObj->maxZ;
+            corners[7].x = dispObj->maxX; corners[7].y = dispObj->minY; corners[7].z = dispObj->maxZ;
             if (!checkObjectVisibility(task->viewIndex, corners, modelView)) {
                 continue;
             }
         }
-        if (entry->bones[0].pad16 & 1) {
+        if (entry->bones[0].drawFlags & ACT_BONE_Z_ALWAYS) {
             GXSetZMode(TRUE, GX_ALWAYS, TRUE);
         } else {
             GXSetZMode(TRUE, GX_LEQUAL, TRUE);
         }
-        switch (entry->bones[0].pad16 & 6) {
-        case 2:
+        switch (entry->bones[0].drawFlags & ACT_BONE_BLEND_MASK) {
+        case ACT_BONE_BLEND_ADD:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 4:
+        case ACT_BONE_BLEND_MULTIPLY:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCCOL, GX_BL_ZERO, GX_LO_CLEAR);
             break;
         default:

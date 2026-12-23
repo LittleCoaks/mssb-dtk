@@ -10,19 +10,19 @@
 #include "main/graphics/shadow_map.h"
 #include "C3/geoPalette/geoPalette.h"
 
-u32 lbl_803CBB58 = 1;
+u32 sphereMapEnabled = 1;
 
-static const GXColor lbl_803CCFF8 = {0, 0, 0, 0x80};
+static const GXColor embossTevColor = {0, 0, 0, 0x80};
 
 FogSettings fogSettings = {GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, {0, 0, 0, 0}};
 
-GXTlutObj lbl_803CB49C[8];
-GXTexObj lbl_803CB5FC[8];
+GXTlutObj doTlutObjs[8];
+GXTexObj doTexObjs[8];
 
 // mwld lays out a file's commons in first-use order. This unreferenced leaf
 // uses the TLUT array before any function uses the texture array; mwld
 // dead-strips it.
-static GXTlutObj* DOCommonOrder(void) { return lbl_803CB49C; }
+static GXTlutObj* DOCommonOrder(void) { return doTlutObjs; }
 
 void DOClearTevSetupCallback(void) {
     sTevSetupCallback = NULL;
@@ -32,12 +32,12 @@ void DOSetTevSetupCallback(DOTevSetupCallback callback) {
     sTevSetupCallback = callback;
 }
 
-void fn_800B9950(s32 mask, f32 arg1, f32 arg2) {
+void DOSetEnvMapOffset(s32 mask, f32 x, f32 y) {
     if (mask & 1) {
-        lbl_803CC1F8 = arg1;
+        envMapOffsetX = x;
     }
     if (mask & 2) {
-        lbl_803CC1FC = arg2;
+        envMapOffsetY = y;
     }
 }
 
@@ -72,16 +72,16 @@ void SetFogNoneAgain(void) {
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogSettings.color);
 }
 
-void fn_800B9A9C(void* arg0, f32 arg1) {
-    lbl_803CC21C = arg0;
-    lbl_803CC218 = arg1;
+void DOOverrideHighlightSize(void* enable, f32 size) {
+    overrideHighlightSize = enable;
+    highlightSize = size;
 }
 
 void setLITLightPtr(void* light) {
-    lbl_803CC1F0 = light;
+    highlightLight = light;
 }
 
-int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state, GXTevStageID* stage, GXTexCoordID* coord,
+int DOAddEnvMapStage(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state, GXTevStageID* stage, GXTexCoordID* coord,
                 GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
     GXTexGenSrc src = GX_TG_NRM;
     Mtx mvMtx;
@@ -96,7 +96,7 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     GXTevAlphaArg alphaD;
     GXTevColorArg colorC;
 
-    if (lbl_803CBB58 == 0) {
+    if (sphereMapEnabled == 0) {
         return -1;
     }
     if (dispObj == NULL || dispObj->lightingData == NULL || state == NULL) {
@@ -112,7 +112,7 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     PSMTXTrans(transMtx, half, half, 1.0f);
     PSMTXConcat(transMtx, scaleMtx, shiftMtx);
     PSMTXScale(scaleMtx, -half, half, 0.0f);
-    PSMTXTrans(transMtx, half + lbl_803CC1F8, half + lbl_803CC1FC, 1.0f);
+    PSMTXTrans(transMtx, half + envMapOffsetX, half + envMapOffsetY, 1.0f);
     PSMTXConcat(transMtx, scaleMtx, envMtx);
 
     if (mode == 5) {
@@ -125,9 +125,9 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
         alphaD = GX_CA_APREV;
     }
 
-    if (state->pad8 != 0) {
+    if (state->envMapIntensity != 0) {
         colorC = GX_CC_KONST;
-        kColor.r = kColor.g = kColor.b = kColor.a = state->pad8;
+        kColor.r = kColor.g = kColor.b = kColor.a = state->envMapIntensity;
         GXSetTevKColor(GX_KCOLOR0, kColor);
         GXSetTevKColorSel(*stage, GX_TEV_KCSEL_K0);
     } else {
@@ -143,10 +143,10 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, src, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
     GXSetTevOrder(*stage, *coord, *map, *chan);
 
-    if (lbl_803CC210[*map] == 1) {
+    if (texBlendModes[*map] == DO_TEX_BLEND_ADD) {
         GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, colorC, colorD);
         GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    } else if (lbl_803CC210[*map] == 0) {
+    } else if (texBlendModes[*map] == DO_TEX_BLEND_ALPHA) {
         GXSetTevColorIn(*stage, colorD, GX_CC_TEXC, colorC, GX_CC_ZERO);
         GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     } else {
@@ -172,7 +172,7 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     return 0;
 }
 
-int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state, GXTevStageID* stage,
+int DOAddHighlightStage(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state, GXTevStageID* stage,
                 GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
     Mtx mvMtx;
     Mtx rotMtx;
@@ -191,10 +191,10 @@ int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     GXTevColorArg colorC;
     GXTexMapID lutMap;
 
-    if (lbl_803CBB58 == 0) {
+    if (sphereMapEnabled == 0) {
         return -1;
     }
-    if (dispObj == NULL || dispObj->lightingData == NULL || lbl_803CC1F0 == NULL || state == NULL) {
+    if (dispObj == NULL || dispObj->lightingData == NULL || highlightLight == NULL || state == NULL) {
         return -1;
     }
 
@@ -203,7 +203,7 @@ int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     PSMTXConcat(camera, dispObj->worldMatrix, mvMtx);
     PSMTXInverse(mvMtx, rotMtx);
     PSMTXTranspose(rotMtx, mvMtx);
-    PSMTXMultVecSR(camera, &lbl_803CC1F0->direction, &dir);
+    PSMTXMultVecSR(camera, &highlightLight->direction, &dir);
     dot = PSVECDotProduct(&dir, &up);
     if (dot == -1.0f) {
         PSMTXScale(lightMtx, 0.0f, 0.0f, 0.0f);
@@ -227,10 +227,10 @@ int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
             }
         }
         PSMTXConcat(rotMtx, mvMtx, lightMtx);
-        if (lbl_803CC21C != NULL) {
-            size = lbl_803CC218;
+        if (overrideHighlightSize != NULL) {
+            size = highlightSize;
         } else {
-            size = (state->pad8 & 0x7F) / 100.0f;
+            size = (state->highlight & DO_HIGHLIGHT_SIZE_MASK) / 100.0f;
         }
         size = 0.5f * (0.5f - size) + 0.75f;
         PSMTXScale(rotMtx, size, -size, 0.0f);
@@ -248,9 +248,9 @@ int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
         alphaD = GX_CA_APREV;
     }
 
-    if (dispObj->pad8 != 0) {
+    if (dispObj->sphereMapIntensity != 0) {
         colorC = GX_CC_KONST;
-        kColor.r = kColor.g = kColor.b = kColor.a = dispObj->pad8;
+        kColor.r = kColor.g = kColor.b = kColor.a = dispObj->sphereMapIntensity;
         GXSetTevKColor(GX_KCOLOR0, kColor);
         GXSetTevKColorSel(*stage, GX_TEV_KCSEL_K0);
     } else {
@@ -264,7 +264,7 @@ int fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     GXLoadTexMtxImm(lightMtx, GX_TEXMTX0 + *map * 3, GX_MTX3x4);
     GXLoadTexMtxImm(projMtx, GX_PTTEXMTX0 + *map * 3, GX_MTX3x4);
 
-    if (state->pad16 == 0) {
+    if (state->tevFlags == 0) {
         GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, src, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
         GXSetTevOrder(*stage, *coord, *map, *chan);
         GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, colorC, colorD);
@@ -446,7 +446,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
             GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            if (lbl_803CC210[map] == 2) {
+            if (texBlendModes[map] == DO_TEX_BLEND_SUBTRACT) {
                 numStages++;
                 GXSetTevOrder(stage + 1, coord, map, chan);
                 GXSetTevColorIn(stage + 1, GX_CC_ZERO, GX_CC_CPREV, GX_CC_APREV, GX_CC_ZERO);
@@ -470,7 +470,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             GXSetTevOrder(stage, coord, map, chan);
             GXSetTexCoordGen2(coord, GX_TG_MTX2X4, GX_TG_TEX0 + texIndex, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
             GXSetTevOp(stage, mode - 1);
-            if (lbl_803CC210[map] == 2) {
+            if (texBlendModes[map] == DO_TEX_BLEND_SUBTRACT) {
                 numStages++;
                 GXSetTevOrder(stage + 1, coord, map, GX_COLOR_NULL);
                 GXSetTevColorIn(stage + 1, GX_CC_ZERO, GX_CC_CPREV, GX_CC_APREV, GX_CC_ZERO);
@@ -483,7 +483,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             numStages++;
             break;
         case 5:
-            if (dispObj->shaderFunc == NULL) {
+            if (dispObj->sphereMapTexObj == NULL) {
                 GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
                 GXSetTevOp(stage, GX_PASSCLR);
                 numStages++;
@@ -531,21 +531,21 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             texIndex++;
             numStages++;
             if (flag == 1) {
-                switch (lbl_803CC210[map]) {
-                case 0:
+                switch (texBlendModes[map]) {
+                case DO_TEX_BLEND_ALPHA:
                 default:
                     GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_C0, GX_CC_A0, GX_CC_ZERO);
                     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_A0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
                     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     break;
-                case 1:
+                case DO_TEX_BLEND_ADD:
                     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C0, GX_CC_C0, GX_CC_CPREV);
                     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
                     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     break;
-                case 2:
+                case DO_TEX_BLEND_SUBTRACT:
                     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C0, GX_CC_C0, GX_CC_CPREV);
                     GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
@@ -553,21 +553,21 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
                     break;
                 }
             } else {
-                switch (lbl_803CC210[map]) {
-                case 0:
+                switch (texBlendModes[map]) {
+                case DO_TEX_BLEND_ALPHA:
                 default:
                     GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_C0, GX_CC_TEXA, GX_CC_ZERO);
                     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
                     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     break;
-                case 1:
+                case DO_TEX_BLEND_ADD:
                     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C0, GX_CC_A0, GX_CC_CPREV);
                     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
                     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     break;
-                case 2:
+                case DO_TEX_BLEND_SUBTRACT:
                     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C0, GX_CC_A0, GX_CC_CPREV);
                     GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                     GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
@@ -579,7 +579,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             break;
         case 8:
             scale = state->listSize / 1000.0f;
-            tevColor = lbl_803CCFF8;
+            tevColor = embossTevColor;
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
             PSMTXConcat(m, dispObj->worldMatrix, mvMtx);
             GXLoadPosMtxImm(mvMtx, GX_PNMTX0);
@@ -643,17 +643,17 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         stage++;
     }
 
-    if (state->pad16 & 0x80) {
-        if (fn_800B9AB0(mode, dispObj, state, &stage, &coord, &map, &chan, m) == 0) {
+    if (state->tevFlags & DO_TEV_ENV_MAP) {
+        if (DOAddEnvMapStage(mode, dispObj, state, &stage, &coord, &map, &chan, m) == 0) {
             numTexGens++;
             numStages++;
             if (sTevStageCallback != NULL) {
                 numTexGens++;
             }
         }
-    } else if (state->pad8 & 0x80) {
-        if (fn_800B9EA8(mode, dispObj, state, &stage, &coord, &map, &chan, m) == 0) {
-            if (state->pad16 == 0) {
+    } else if (state->highlight & DO_HIGHLIGHT_ON) {
+        if (DOAddHighlightStage(mode, dispObj, state, &stage, &coord, &map, &chan, m) == 0) {
+            if (state->tevFlags == 0) {
                 numTexGens++;
                 numStages++;
             } else {
@@ -663,7 +663,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         }
     }
 
-    if (dispObj->shaderFunc != NULL && dispObj->lightingData != NULL) {
+    if (dispObj->sphereMapTexObj != NULL && dispObj->lightingData != NULL) {
         colorD = GX_CC_CPREV;
         alphaD = GX_CA_APREV;
         src = GX_TG_NRM;
@@ -676,9 +676,9 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             colorD = GX_CC_RASC;
             alphaD = GX_CA_RASA;
         }
-        if (dispObj->pad8 != 0) {
+        if (dispObj->sphereMapIntensity != 0) {
             colorC = GX_CC_KONST;
-            kColor.r = kColor.g = kColor.b = kColor.a = dispObj->pad8;
+            kColor.r = kColor.g = kColor.b = kColor.a = dispObj->sphereMapIntensity;
             GXSetTevKColor(GX_KCOLOR0, kColor);
             GXSetTevKColorSel(stage, GX_TEV_KCSEL_K0);
         } else {
@@ -695,7 +695,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         GXLoadTexMtxImm(texMtx, GX_PTTEXMTX0 + numStages * 3, GX_MTX3x4);
         GXSetTexCoordGen2(coord, GX_TG_MTX3X4, src, GX_TEXMTX0 + numStages * 3, GX_TRUE,
                           GX_PTTEXMTX0 + numStages * 3);
-        GXLoadTexObj(dispObj->shaderFunc, map);
+        GXLoadTexObj(dispObj->sphereMapTexObj, map);
         GXSetTevOrder(stage, coord, map, chan);
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_TEXC, colorC, colorD);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -708,10 +708,10 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         map++;
     }
 
-    if (dispObj->shaderData != NULL && isShadowMapEnabled() && (state->pad16 & getShadowState()->drawFlags)) {
+    if (dispObj->shadowTexObj != NULL && isShadowMapEnabled() && (state->tevFlags & getShadowState()->drawFlags)) {
         PSMTXConcat(getShadowTexMtx(isShadowMapEnabled() - 1), dispObj->worldMatrix, shadowMtx);
-        if (lbl_803CC20C != NULL) {
-            lbl_803CC20C(shadowMtx, &stage, &coord, &map, &numStages, &numTexGens);
+        if (shadowStageCallback != NULL) {
+            shadowStageCallback(shadowMtx, &stage, &coord, &map, &numStages, &numTexGens);
         } else {
             GXSetTevOrder(stage, coord, map, GX_COLOR0A0);
             GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_ZERO, GX_CC_TEXC, GX_CC_ZERO);
@@ -720,7 +720,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_POS, GX_TEXMTX0 + numStages * 3, GX_FALSE, GX_PTIDENTITY);
             loadShadowTlut();
-            GXLoadTexObj(dispObj->shaderData, map);
+            GXLoadTexObj(dispObj->shadowTexObj, map);
             GXLoadTexMtxImm(shadowMtx, GX_TEXMTX0 + numStages * 3, GX_MTX3x4);
             numTexGens++;
             numStages++;
@@ -730,7 +730,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         }
     }
 
-    if (state->pad16 & 0x10) {
+    if (state->tevFlags & DO_TEV_NO_FOG) {
         SetFogNone();
     } else {
         GXSetFog(fogSettings.type, fogSettings.startZ, fogSettings.endZ, fogSettings.nearZ, fogSettings.farZ,
@@ -813,7 +813,7 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr m) {
     case 1:
         channel = (state->setting >> 13) & 7;
         tex = DOTexGet(dispObj->textureData[channel].texturePalette, state->setting & 0x1FFF);
-        lbl_803CC210[channel] = state->pad16;
+        texBlendModes[channel] = state->texBlend;
         wrapS = (state->setting >> 16) & 0xF;
         switch (wrapS) {
         case 0:
@@ -845,17 +845,17 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr m) {
         magFilter = tex->magFilter;
         lodBias = tex->lodBias;
         if (tex->tlut != NULL) {
-            GXInitTexObjCI(&lbl_803CB5FC[channel], tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT,
+            GXInitTexObjCI(&doTexObjs[channel], tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT,
                            mipmap, channel);
-            GXInitTlutObj(&lbl_803CB49C[channel], tex->tlut, tex->tlutFormat, tex->tlutEntries);
-            GXLoadTlut(&lbl_803CB49C[channel], channel);
+            GXInitTlutObj(&doTlutObjs[channel], tex->tlut, tex->tlutFormat, tex->tlutEntries);
+            GXLoadTlut(&doTlutObjs[channel], channel);
         } else {
-            GXInitTexObj(&lbl_803CB5FC[channel], tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT,
+            GXInitTexObj(&doTexObjs[channel], tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT,
                          mipmap);
         }
-        GXInitTexObjLOD(&lbl_803CB5FC[channel], minFilter, magFilter, minLOD, maxLOD, lodBias, GX_FALSE, GX_FALSE,
+        GXInitTexObjLOD(&doTexObjs[channel], minFilter, magFilter, minLOD, maxLOD, lodBias, GX_FALSE, GX_FALSE,
                         GX_ANISO_1);
-        GXLoadTexObj(&lbl_803CB5FC[channel], channel);
+        GXLoadTexObj(&doTexObjs[channel], channel);
         break;
     case 2:
         DOSetVtxDesc(state->setting);
@@ -962,7 +962,7 @@ static void DOSetLights(f32 amb, u8 numLights, va_list* list, GXColorSrc colorSr
     u32 lightMask;
 
     lightMask = GX_LIGHT_NULL;
-    if (!lightingRelated(&color)) {
+    if (!LITGetAmbientOverride(&color)) {
         color.r = color.g = color.b = 255.0f * amb;
         color.a = 0xFF;
     }
@@ -1097,9 +1097,9 @@ void DOVARenderSkin(struct DODisplayObj* dispObj, MtxPtr camera, MtxPtr mtxArray
     SkinInverseArray = NULL;
 }
 
-void updateMemoryLocation(struct DODisplayObj* dispObj, void* data) {
+void DOSetShadowTexObj(struct DODisplayObj* dispObj, void* texObj) {
     if (dispObj != NULL) {
-        dispObj->shaderData = data;
+        dispObj->shadowTexObj = texObj;
     }
 }
 
@@ -1151,15 +1151,15 @@ void InitDisplayObjWithLayout(struct DODisplayObj* dispObj, DODisplayLayout* lay
 
     dispObj->visibility = TRUE;
     PSMTXIdentity(dispObj->worldMatrix);
-    dispObj->shaderFunc = NULL;
-    dispObj->shaderData = NULL;
-    dispObj->pad8 = layout->pad8;
-    memcpy(&dispObj->unk58, layout->unk20, sizeof(dispObj->unk58));
-    memcpy(&dispObj->unk54, layout->unk1C, sizeof(dispObj->unk54));
-    memcpy(&dispObj->unk60, layout->unk28, sizeof(dispObj->unk60));
-    memcpy(&dispObj->unk5C, layout->unk24, sizeof(dispObj->unk5C));
-    memcpy(&dispObj->unk68, layout->unk30, sizeof(dispObj->unk68));
-    memcpy(&dispObj->unk64, layout->unk2C, sizeof(dispObj->unk64));
+    dispObj->sphereMapTexObj = NULL;
+    dispObj->shadowTexObj = NULL;
+    dispObj->sphereMapIntensity = layout->sphereMapIntensity;
+    memcpy(&dispObj->maxX, layout->maxX, sizeof(dispObj->maxX));
+    memcpy(&dispObj->minX, layout->minX, sizeof(dispObj->minX));
+    memcpy(&dispObj->maxY, layout->maxY, sizeof(dispObj->maxY));
+    memcpy(&dispObj->minY, layout->minY, sizeof(dispObj->minY));
+    memcpy(&dispObj->maxZ, layout->maxZ, sizeof(dispObj->maxZ));
+    memcpy(&dispObj->minZ, layout->minZ, sizeof(dispObj->minZ));
 }
 
 void DOGet(struct DODisplayObj** dispObj, DODisplayDataPtr pal, u16 id) {
@@ -1175,14 +1175,14 @@ void DOGet(struct DODisplayObj** dispObj, DODisplayDataPtr pal, u16 id) {
     InitDisplayObjWithLayout(*dispObj, layout);
 }
 
-void* lbl_803CC21C;
-f32 lbl_803CC218;
-u8 lbl_803CC210[8];
-UnkShadowCallback lbl_803CC20C;
+void* overrideHighlightSize;
+f32 highlightSize;
+u8 texBlendModes[8];
+DOShadowStageCallback shadowStageCallback;
 Mtx* SkinInverseArray;
 Mtx* SkinForwardArray;
 DOTevSetupCallback sTevSetupCallback;
-f32 lbl_803CC1FC;
-f32 lbl_803CC1F8;
+f32 envMapOffsetY;
+f32 envMapOffsetX;
 DOTevStageCallback sTevStageCallback;
-struct Light* lbl_803CC1F0;
+struct Light* highlightLight;

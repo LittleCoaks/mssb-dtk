@@ -346,11 +346,11 @@ static inline void footEffect(s32 index) {
     spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
     if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
         if (obj->footFlags & 2) {
-            getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+            getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2);
         }
         if (obj->footFlags & 4) {
-            getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+            getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2 + 1);
         }
     }
@@ -375,11 +375,11 @@ void updateKnockbackDust(s32 index) {
         return;
     }
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2 + 1);
     }
 }
@@ -395,11 +395,11 @@ void startKnockbackDust(s32 index) {
     }
     footEffect(index);
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
 }

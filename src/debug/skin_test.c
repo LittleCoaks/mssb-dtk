@@ -296,11 +296,11 @@ void skinTest_setupModels(void) {
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
         entry->speed = ANIMATION_STEP;
         entry->speedPending = TRUE;
-        hugeAnimStruct.actorTables[0]->entries[i].actor->unk98 |= 4;
+        hugeAnimStruct.actorTables[0]->entries[i].actor->drawFlags |= ACT_DRAW_CASTS_SHADOW;
         if (i == 1) {
-            fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[i].actor, 0);
+            ACTSetBoundsBone(hugeAnimStruct.actorTables[0]->entries[i].actor, 0);
         } else {
-            fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[i].actor, 1);
+            ACTSetBoundsBone(hugeAnimStruct.actorTables[0]->entries[i].actor, 1);
         }
         DEBUG_MODEL_ACTOR(slot) = hugeAnimStruct.actorTables[0]->entries[i].actor;
         slot->pos.x = 0.0f;
@@ -519,7 +519,7 @@ void skinTest_resetCamera(void) {
     gSkinTestCamera.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x0001B424 size:0x298
@@ -759,7 +759,7 @@ void skinTest_drawBones(void) {
 void skinTest_drawTextures(void) {
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
     TextureHeader *header = gSkinTestTextures[DBG_SCENE()->slot];
-    TextureBody *entries = (TextureBody *)&header->records[((TextureBody *)header->records)->unk1C];
+    TextureBody *entries = (TextureBody *)&header->records[((TextureBody *)header->records)->redirectIndex];
     TextureBody *entry = entries;
     u32 count = header->count;
     GXTlutObj tlut;
@@ -838,7 +838,7 @@ void skinTest_drawActor(ActorObjectEntry *entry, Mtx cam) {
         entry->callback(entry);
     }
     if (actor->skinObject != NULL) {
-        fn_800B2D5C(actor);
+        ACTApplySkinning(actor);
         GXInvalidateVtxCache();
         skinTest_drawDisplayObject(actor->skinObject, cam);
     } else {

@@ -104,13 +104,13 @@ typedef struct {
     /*0xA4*/ f32 zoom; // unsure
 } camera_803c639c_s; // size: 0xA8
 
-typedef void (*fn_800528AC_parameter)(camera_803c639c_s*);
+typedef void (*CameraShakeCallback)(camera_803c639c_s*);
 
 /* The four camera blocks at 0x803C639C (0x2A0 bytes); cameras[2].proj
  * (0x803C64EC) is the projection the menus' 3D previews are drawn with. */
 extern camera_803c639c_s cameras[4];
 
-extern void setCameraShakeCallback(fn_800528AC_parameter);
+extern void setCameraShakeCallback(CameraShakeCallback);
 
 /* g_PadInput: the pad state readControllers fills each frame, one 0x20-byte
  * PadInput per port (0x80 bytes) from PADRead. bat_sim.c passes hold/trg/rep

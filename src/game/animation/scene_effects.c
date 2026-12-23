@@ -1820,7 +1820,7 @@ void contactWord_update(void) {
                     break;
                 }
             }
-            if (pitcherModel != NULL && (pitcherModel->list->drawFlags & 9) == 0) {
+            if (pitcherModel != NULL && (pitcherModel->list->drawFlags & ACT_DRAW_ANY_VIEW(ACT_DRAW_ON_SCREEN)) == 0) {
                 alpha = 0;
             } else {
                 alpha = 0xFF;
@@ -2020,7 +2020,7 @@ void contactBurst_startAtBatter(void) {
     ContactWordNode* node = (ContactWordNode*)insertSceneTask(contactBurst_update, 3);
     int i;
 
-    getAnimRelatedCoordinates(0, 7, &node->pos);
+    getCharacterPartPosition(0, 7, &node->pos);
     node->count = framesToSwitchCam[1] - 2;
     node->buf = &contactBurstBuffers[0];
     for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
@@ -2562,14 +2562,14 @@ void footprints_update(void) {
                 PSMTXMultVec(rot, &vel, &vel);
                 flags = actor->footFlags & (FOOT_FLAG_22_ON_GROUND | FOOT_FLAG_22_WAS_ON_GROUND);
                 if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
+                    getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, !actor->fieldingArm);
                 }
                 actor->footLanded = (flags == FOOT_FLAG_22_ON_GROUND);
                 flags = actor->footFlags & (FOOT_FLAG_1E_ON_GROUND | FOOT_FLAG_1E_WAS_ON_GROUND);
                 if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
+                    getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, actor->fieldingArm);
                 }
@@ -2617,9 +2617,9 @@ void updateFootFlags(void) {
         if (actor != NULL) {
             actor->footFlags >>= 1;
             actor->footFlags = (actor->footFlags & 0x1F) << 3;
-            getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
-            getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
         }
     }

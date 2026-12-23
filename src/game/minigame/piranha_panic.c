@@ -789,11 +789,11 @@ void pP_ReleaseThrow(int p) {
     VecXYZ pos;
 
     if (fielder->CharID == CHAR_ID_PETEY) {
-        getAnimRelatedCoordinates(character, 9, &pos);
+        getCharacterPartPosition(character, 9, &pos);
     } else if (fielder->throwingHandedness == 0) {
-        getAnimRelatedCoordinates(character, 0x19, &pos);
+        getCharacterPartPosition(character, 0x19, &pos);
     } else {
-        getAnimRelatedCoordinates(character, 0x13, &pos);
+        getCharacterPartPosition(character, 0x13, &pos);
     }
     g_Minigame.pP_ballPos[target].x = pos.x;
     g_Minigame.pP_ballPos[target].y = -pos.y;

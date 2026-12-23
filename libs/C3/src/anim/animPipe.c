@@ -38,10 +38,10 @@ static const Quaternion sIdentityQuat0 = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Quaternion sIdentityQuat1 = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Quaternion sIdentityQuat2 = {0.0f, 0.0f, 0.0f, 1.0f};
 
-f32 lbl_803CBB48 = 1.0f / 16384.0f;
-f32 lbl_803CBB4C = 1.0f / 16384.0f;
-u8 lbl_803CBB50 = GX_S16;
-u8 lbl_803CBB51 = GX_S16;
+f32 quatScale = 1.0f / 16384.0f;
+f32 easeScale = 1.0f / 16384.0f;
+u8 quatType = GX_S16;
+u8 easeType = GX_S16;
 
 static inline f32 sinF(f32 angle) {
     return sin(angle);
@@ -360,10 +360,10 @@ void DoTranslationAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* 
     case ANIM_HERMITE:
         payload = current->interpolation + offset + vectorSize;
         GetData(type, payload, outgoing, scale, 3);
-        GetData(lbl_803CBB51, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, lbl_803CBB4C, 1);
+        GetData(easeType, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, easeScale, 1);
         payload = &next->interpolation[offset];
         GetData(type, payload, incoming, scale, 3);
-        GetData(lbl_803CBB51, &payload[vectorSize * 2], &nextEase, lbl_803CBB4C, 1);
+        GetData(easeType, &payload[vectorSize * 2], &nextEase, easeScale, 1);
         time = EaseTime(time, currentEase, nextEase);
         HermiteVec(result, from, to, outgoing, incoming, time);
         break;
@@ -374,7 +374,7 @@ void DoTranslationAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* 
     CTRLSetTranslation(pipe->control, result[0], result[1], result[2]);
 }
 
-void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, u8 mode) {
+void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, u8 blendScale) {
     f32 from[3];
     f32 to[3];
     f32 result[3];
@@ -433,9 +433,9 @@ void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, 
     case ANIM_HERMITE:
         payload = &current->interpolation[vectorSize];
         GetData(type, payload, outgoing, scale, 3);
-        GetData(lbl_803CBB51, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, lbl_803CBB4C, 1);
+        GetData(easeType, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, easeScale, 1);
         GetData(type, next->interpolation, incoming, scale, 3);
-        GetData(lbl_803CBB51, &next->interpolation[vectorSize * 2], &nextEase, lbl_803CBB4C, 1);
+        GetData(easeType, &next->interpolation[vectorSize * 2], &nextEase, easeScale, 1);
         time = EaseTime(time, currentEase, nextEase);
         HermiteVec(result, from, to, outgoing, incoming, time);
         if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
@@ -447,7 +447,7 @@ void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, 
         break;
     }
     CTRLSetScale(pipe->control, result[0], result[1], result[2]);
-    CTRL_SetQuatUnk(pipe->control, resultQuat.x, resultQuat.y, resultQuat.z, resultQuat.w);
+    CTRLSetScaleQuat(pipe->control, resultQuat.x, resultQuat.y, resultQuat.z, resultQuat.w);
 }
 
 void DoEulerAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
@@ -525,19 +525,19 @@ void DoQuatAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
             settingOffset += GetTypeSize(type) * 4;
         }
     }
-    GetData(lbl_803CBB50, &current->setting[settingOffset], &from.x, lbl_803CBB48, 4);
-    GetData(lbl_803CBB50, &next->setting[settingOffset], &to.x, lbl_803CBB48, 4);
+    GetData(quatType, &current->setting[settingOffset], &from.x, quatScale, 4);
+    GetData(quatType, &next->setting[settingOffset], &to.x, quatScale, 4);
     time = GetFraction(pipe, current, next);
     auxiliaryOffset = GetScaleInterpolationSize(pipe->currentTrack, vectorSize);
     switch ((pipe->currentTrack->interpolationType >> 4) & 7) {
     case ANIM_SQUAD_EASE:
-        GetData(lbl_803CBB51, &((AnimationQuatAux*)&next->interpolation[auxiliaryOffset])->ease.incoming, &nextEase, lbl_803CBB4C, 1);
-        GetData(lbl_803CBB51, &((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->ease.outgoing, &currentEase, lbl_803CBB4C, 1);
+        GetData(easeType, &((AnimationQuatAux*)&next->interpolation[auxiliaryOffset])->ease.incoming, &nextEase, easeScale, 1);
+        GetData(easeType, &((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->ease.outgoing, &currentEase, easeScale, 1);
         time = EaseTime(time, currentEase, nextEase);
         /* fallthrough */
     case ANIM_SQUAD:
-        GetData(lbl_803CBB50, ((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->outgoing, &outgoing.x, lbl_803CBB48, 4);
-        GetData(lbl_803CBB50, &next->interpolation[auxiliaryOffset], &incoming.x, lbl_803CBB48, 4);
+        GetData(quatType, ((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->outgoing, &outgoing.x, quatScale, 4);
+        GetData(quatType, &next->interpolation[auxiliaryOffset], &incoming.x, quatScale, 4);
         Squad(&from, &outgoing, &incoming, &to, &result, time);
         break;
     case ANIM_SLERP:
@@ -556,7 +556,7 @@ void DoQuatAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
     CTRLSetQuat(pipe->control, result.x, result.y, result.z, result.w);
 }
 
-void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
+void ANIMTick(struct ANIMPipe* animPipe, u8 blendScale) {
     KeyFrame* currentFrame;
     KeyFrame* nextFrame;
     KeyFrame* frame;
@@ -566,7 +566,7 @@ void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
         return;
     }
 
-    ANIMGetKeyFrameFromTrack(animPipe->currentTrack, animPipe->time, &currentFrame, &nextFrame, &animPipe->unk14);
+    ANIMGetKeyFrameFromTrack(animPipe->currentTrack, animPipe->time, &currentFrame, &nextFrame, &animPipe->cachedFrame);
 
     if (animPipe->currentTrack->animType & ANIM_TYPE_MTX) {
         frame = currentFrame;
@@ -588,7 +588,7 @@ void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
     }
 
     if (animPipe->currentTrack->animType & ANIM_TYPE_SCALE) {
-        DoScaleAnimation(animPipe, currentFrame, nextFrame, unk);
+        DoScaleAnimation(animPipe, currentFrame, nextFrame, blendScale);
     }
     if (animPipe->currentTrack->animType & ANIM_TYPE_ROT_QUAT) {
         DoQuatAnimation(animPipe, currentFrame, nextFrame);
@@ -601,19 +601,19 @@ void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
 
     animPipe->unk04 = animPipe->time;
 
-    if (animPipe->unk17 == 1) {
-        animPipe->time += animPipe->unk08;
+    if (animPipe->playForward == 1) {
+        animPipe->time += animPipe->speed;
         if (animPipe->time > animPipe->currentTrack->animTime) {
-            if (animPipe->unk18 != 0) {
+            if (animPipe->loop != 0) {
                 animPipe->time -= animPipe->currentTrack->animTime;
             } else {
                 animPipe->time = animPipe->currentTrack->animTime;
             }
         }
     } else {
-        animPipe->time -= animPipe->unk08;
+        animPipe->time -= animPipe->speed;
         if (animPipe->time < 0.0f) {
-            if (animPipe->unk18 != 0) {
+            if (animPipe->loop != 0) {
                 animPipe->time += animPipe->currentTrack->animTime;
             } else {
                 animPipe->time = 0.0f;
@@ -632,5 +632,5 @@ void ANIMBind(struct ANIMPipe* animPipe, Control* control, struct ANIMAnimTrack*
     animPipe->time = time;
     animPipe->unk04 = time;
     animPipe->replaceHierarchyCtrl = animTrack->replaceHierarchyCtrl;
-    animPipe->unk14 = 0;
+    animPipe->cachedFrame = 0;
 }

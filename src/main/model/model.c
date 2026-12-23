@@ -373,10 +373,8 @@ typedef struct BallModelArchive {
 #define PROP_MORPH(i) ((MorphEffect*)HA(0x309C + (i) * sizeof(MorphEffect)))
 /* The address of one member, for the places where &PROP_MORPH(i)->member does not match. */
 #define PROP_MORPH_MEMBER(i, member) HA(0x309C + (i) * sizeof(MorphEffect) + (u32)&((MorphEffect*)0)->member)
-#define PROP_EFFECTS ((PMEffect*)hugeAnimStruct.starAnimRelated)
+#define PROP_EFFECTS ((PMEffect*)hugeAnimStruct.ballModels)
 #define HA_U32(off) (*(u32*)HA(off))
-#define MODEL_BONE_FLAGGED(actor, bone) \
-    (((Actor*)(actor))->boneArray[bone]->unk136)
 /* Size of one of the files of character `i`. */
 #define CHAR_FILE_SIZE(i, kind) (((MatchFileDescriptor*)characterFiles)[(i) * CHARACTER_FILE_COUNT + (kind)].flagsAndSize & 0x0FFFFFFF)
 #define ROUND_UP_32(v) (((v) + 0x1F) & ~0x1F)
@@ -560,7 +558,7 @@ static inline void applyStadiumLightParams(void) {
     LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
+        LITSetAmbientOverride(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 }
 static inline void initStadiumLights(StadiumLightInput* light) {
@@ -691,7 +689,7 @@ static inline Vec setActorBoneRange(u16 slot, u16 start, u16 end) {
     ActorObjectTable* table = hugeAnimStruct.actorTables[0];
     Actor* actor = table->entries[slot].actor;
 
-    maybeTransformVectorByAnimationMatrix(actor, actor->unk80, &offset);
+    ACTGetBonePosition(actor, actor->rootMotionStartBone, &offset);
     table->entries[slot].rootMotionStartBone = start;
     table->entries[slot].rootMotionEndBone = end;
     return offset;
@@ -978,7 +976,7 @@ static inline void applyActorControls(ActorObjectTable* table) {
             continue;
         }
         if (entry->applyControl != 0) {
-            fn_800B2D5C(entry->actor);
+            ACTApplySkinning(entry->actor);
         }
     }
 }
@@ -1172,7 +1170,7 @@ void updateSpecialCharacterParts(void) {
             updateGoombaBatAttach(obj);
             break;
         case CHAR_ID_PETEY:
-            entry->actor->unk99 = 1;
+            entry->actor->blendScale = 1;
         case CHAR_ID_MONTY:
             updateSpecialBatAttach(obj, entry);
             break;
@@ -1187,14 +1185,14 @@ void updateSpecialCharacterParts(void) {
         case CHAR_ID_NOKI_RED:
         case CHAR_ID_NOKI_GREEN:
         case CHAR_ID_KOOPA_RED:
-            entry->actor->unk99 = 1;
+            entry->actor->blendScale = 1;
             break;
         case CHAR_ID_PARATROOPA_RED:
         case CHAR_ID_PARATROOPA_GREEN:
             if (obj->animId == CHARACTER_ANIM_WINDUP) {
-                entry->actor->unk99 = 0;
+                entry->actor->blendScale = 0;
             } else {
-                entry->actor->unk99 = 1;
+                entry->actor->blendScale = 1;
             }
             break;
         }
@@ -2900,15 +2898,15 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 objIndex, void (*cal
         }
     }
     bone = obj->partBones[19];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[25];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[36];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     obj->actor = entry->actor;
     bone = obj->partBones[3];
     if (bone != NO_BONE) {
-        fn_800B2B54((UnkB2B4C*)obj->actor, bone, 13);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     storeActorDrawArgs(entry, 4, (u32)hugeAnimStruct.lights[0], (u32)hugeAnimStruct.lights[1], (u32)hugeAnimStruct.lights[2], (u32)hugeAnimStruct.lights[3]);
     CTRLSetTranslation(&entry->control, 0.0f, 0.0f, 0.0f);
@@ -2918,17 +2916,17 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 objIndex, void (*cal
     bone = obj->partBones[3];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[2];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[1];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[36];
     if (bone != NO_BONE) {
@@ -2937,9 +2935,9 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 objIndex, void (*cal
     bone = obj->partBones[46];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
-    fn_800B2C08(entry->actor, obj->partBones[4]);
+    ACTSetBoundsBone(entry->actor, obj->partBones[4]);
     initMirrorBoneMap((MirrorBoneOwner*)obj);
     entry->callback = callback;
 
@@ -2988,19 +2986,19 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 objIndex, void (*cal
     case CHAR_ID_PIANTA_RED:
     case CHAR_ID_PIANTA_YELLOW:
     case CHAR_ID_KOOPA_RED:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_NOKI_BLUE:
     case CHAR_ID_NOKI_RED:
     case CHAR_ID_NOKI_GREEN:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
         setParatroopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
@@ -3045,29 +3043,29 @@ void fn_80017DBC(CharacterModel* obj, int slot) {
     s32 bone;
 
     bone = obj->partBones[19];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[25];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[36];
-    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[3];
     if (bone != NO_BONE) {
-        fn_800B2B54((UnkB2B4C*)obj->actor, bone, 13);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     bone = obj->partBones[3];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[2];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[1];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
     bone = obj->partBones[36];
     if (bone != NO_BONE) {
@@ -3076,9 +3074,9 @@ void fn_80017DBC(CharacterModel* obj, int slot) {
     bone = obj->partBones[46];
     if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
+        entry->actor->boneArray[(u16)bone]->holdTranslation = 1;
     }
-    fn_800B2C08(entry->actor, obj->partBones[4]);
+    ACTSetBoundsBone(entry->actor, obj->partBones[4]);
 
     switch (obj->charId) {
     case CHAR_ID_DK:
@@ -3098,7 +3096,7 @@ void fn_80017DBC(CharacterModel* obj, int slot) {
         setParatroopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
@@ -3625,7 +3623,7 @@ void startMatchModelInit(void) {
     LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
+        LITSetAmbientOverride(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 
     initStadiumLights(light);
@@ -3765,7 +3763,7 @@ void startMinigameModelInit(void) {
     LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
+        LITSetAmbientOverride(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 
     initStadiumLights(light);
@@ -3974,7 +3972,7 @@ void drawActorShadow(StadiumModel* model, Mtx camera) {
 
     color.r = color.g = color.b = toyFieldShadowGrey;
     color.a = toyFieldShadowAlpha;
-    adjustLightingParams(1, color);
+    LITSetAmbientOverride(1, color);
     PSMTXConcat(camera, trans, world);
     drawActorEntry((ActorObjectEntry*)model, 0, world);
 }
@@ -4015,7 +4013,7 @@ void drawShadowMap(void) {
             setShadowLightDir(0, dir);
         }
     } else {
-        fn_800BD1E8(NULL);
+        DOSetShadowStageCallback(NULL);
     }
 
     if (GetDrawShadows()) {
@@ -4123,7 +4121,7 @@ s32 countHalfUnitStepsToGround(int index, int mode) {
         if (bone == NO_BONE) {
             diff = 0.0f;
         } else {
-            maybeTransformVectorByAnimationMatrix(*(void**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * 0x90 + 0x34), bone, &v);
+            ACTGetBonePosition(*(void**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * 0x90 + 0x34), bone, &v);
             diff = v.y;
             diff += obj->pos.y;
         }
@@ -4209,7 +4207,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     return TRUE;
 }
 
-BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
+BOOL getCharacterPartPosition(int objIndex, int part, VecXYZ* out) {
     CharacterModel* obj = ((CharacterModel*)hugeAnimStruct.objects[objIndex]);
     int bone;
     Vec v;
@@ -4224,7 +4222,7 @@ BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    maybeTransformVectorByAnimationMatrix(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + 0x34), bone, &v);
+    ACTGetBonePosition(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + 0x34), bone, &v);
     out->x = v.x;
     out->y = v.y;
     out->z = v.z;
@@ -4319,12 +4317,12 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMot
         blend = 1.0f / (f32)(u8)blendFrames;
     }
     if (obj->isBatOrPitch == 0) {
-        fn_800B2B54((UnkB2B4C*)obj->actor, getAnimBoneAt(index, 4), 13);
+        ACTSetBoneBlendFlags(obj->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     } else {
-        fn_800B2B54((UnkB2B4C*)obj->actor, getAnimBoneAt(index, 4), 1);
-        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
-        fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        entry->actor->unk8C = 0.0f;
+        ACTSetBoneBlendFlags(obj->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR);
+        ACTSetBoneBlendFlags(entry->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR);
+        ACTSetBlendStep(entry->actor, 0.125f);
+        entry->actor->blendWeight = 0.0f;
     }
 
     if (anim < 0) {
@@ -4434,12 +4432,12 @@ void applyCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMotion, s1
         blend = 1.0f / (f32)(u8)blendFrames;
     }
     if (obj->isBatOrPitch == 0) {
-        fn_800B2B54((UnkB2B4C*)obj->actor, getAnimBoneAt(index, 4), 13);
+        ACTSetBoneBlendFlags(obj->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     } else {
-        fn_800B2B54((UnkB2B4C*)obj->actor, getAnimBoneAt(index, 4), 1);
-        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
-        fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        entry->actor->unk8C = 0.0f;
+        ACTSetBoneBlendFlags(obj->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR);
+        ACTSetBoneBlendFlags(entry->actor, getAnimBoneAt(index, 4), BONE_BLEND_LINEAR);
+        ACTSetBlendStep(entry->actor, 0.125f);
+        entry->actor->blendWeight = 0.0f;
     }
 
     if (anim >= 0) {
@@ -4539,7 +4537,7 @@ void advanceCharacterAnimations(u32* changedMask) {
             bone = NO_BONE;
         }
         if (bone != NO_BONE) {
-            animTime = getActorBoneAnimTime(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
+            animTime = ACTGetBoneAnimTimeLeft(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
         }
         obj->animFrame = (s16)(animTime / obj->speed);
         next = obj->forcedAnimFrame;
@@ -4657,7 +4655,7 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
                 f32 threshold = 1.0f;
 
                 for (i = 0, offset = 0; i < actor->totalBones; offset += sizeof(*actor->boneArray), i++) {
-                    ACTSetBoneTrack(*(sBone**)((u8*)actor->boneArray + offset), NULL, 0.0f, actor->unk8C < threshold);
+                    ACTSetBoneTrack(*(sBone**)((u8*)actor->boneArray + offset), NULL, 0.0f, actor->blendWeight < threshold);
                 }
                 table->entries[4].animPending = 0;
                 table->entries[4].framePending = 0;
@@ -4803,9 +4801,9 @@ void setCharacterCastsShadow(int index, int enable) {
     }
     actor = hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor;
     if (enable != 0) {
-        actor->unk98 |= 4;
+        actor->drawFlags |= ACT_DRAW_CASTS_SHADOW;
     } else {
-        actor->unk98 &= 0xFB;
+        actor->drawFlags &= (u8)~ACT_DRAW_CASTS_SHADOW;
     }
 }
 
@@ -5029,12 +5027,12 @@ void updateModelAnimations(void) {
             }
             entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
             actor = entry->actor;
-            if ((actor->unk98 & 9) == 0) {
+            if ((actor->drawFlags & ACT_DRAW_ANY_VIEW(ACT_DRAW_ON_SCREEN)) == 0) {
                 continue;
             }
             if (actor != NULL) {
                 point.x = point.y = point.z = 0.0f;
-                ACTGetBoneMtx(actor, actor->unk84, mtx);
+                ACTGetBoneMtx(actor, actor->boundsBone, mtx);
                 PSMTXTransApply(mtx, mtx, obj->pos.x, obj->pos.y, obj->pos.z);
                 PSMTXMultVec(mtx, &point, &point);
                 transformed = point;
@@ -5048,7 +5046,7 @@ void updateModelAnimations(void) {
             return;
         }
         highLevelSimulationFlag[0] = 0;
-        if (hugeAnimStruct.starAnimRelated != 0) {
+        if (hugeAnimStruct.ballModels != 0) {
             if (PROP_EFFECTS[5].visible != 0) {
                 advanceMorphTrack(PROP_MORPH_MEMBER(0, ctl));
                 applyMorphTrack(&hugeAnimStruct.actorTables[1]->entries[5], PROP_MORPH(0)->file, PROP_MORPH_MEMBER(0, ctl), -1);
@@ -5120,9 +5118,9 @@ void updateCharacterActors(ActorObjectTable* table) {
                     ACTSetSpeed(entry->actor, entry->speed);
                 }
                 if (entry->loopAnim & LOOP_ANIM_APPLY) {
-                    updateBoneParam(entry->actor, (u8)(entry->loopAnim & LOOP_ANIM_LOOP));
+                    ACTSetLoop(entry->actor, (u8)(entry->loopAnim & LOOP_ANIM_LOOP));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C*)entry->actor, entry->mirrorBones);
+                ACTSetMirrorBoneMap(entry->actor, entry->mirrorBones);
                 if (entry->applyControl != 0) {
                     applyActorControl(entry);
                 }
@@ -5130,15 +5128,15 @@ void updateCharacterActors(ActorObjectTable* table) {
                     viewIndex = mode;
                     view = getDrawCamera(viewIndex)->view;
                     shift = mode * 3;
-                    mask = ~(3 << shift);
+                    mask = ~(ACT_DRAW_VISIBILITY_MASK << shift);
                     if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER) {
-                        entry->actor->unk98 = 1;
+                        entry->actor->drawFlags = ACT_DRAW_ON_SCREEN;
                     } else {
                         PSMTXTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
                         PSMTXConcat(view, trans, trans);
                         actor = entry->actor;
-                        actor->unk98 = (actor->unk98 & mask) |
-                                       ((u8)fn_800B3C04(viewIndex, (StadiumModelNode*)actor, trans) << shift);
+                        actor->drawFlags = (actor->drawFlags & mask) |
+                                       ((u8)ACTGetVisibility(viewIndex, actor, trans) << shift);
                     }
                 }
                 entry->animPending = 0;
@@ -5154,7 +5152,7 @@ void renderActorInView(Actor* actor, int group, MtxPtr camera, u8 numLights, ...
     va_list list;
     sBone* bone;
 
-    if (actor->unk98 & (1 << (group * 3))) {
+    if (actor->drawFlags & (ACT_DRAW_ON_SCREEN << (group * 3))) {
         if (actor->skinObject != NULL) {
             GXInvalidateVtxCache();
             va_start(list, numLights);
@@ -5215,9 +5213,9 @@ void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera) {
                 if (alpha == 0) {
                     continue;
                 }
-                adjustLightingParams(1, ambient);
+                LITSetAmbientOverride(1, ambient);
             } else {
-                adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
+                LITSetAmbientOverride(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
             }
         }
         PSMTXTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
@@ -5279,7 +5277,7 @@ static inline void applyStadiumLights(void) {
 
     light = sceneLights.lights;
     if (hugeAnimStruct.stadiumLightsActive != 0) {
-        adjustLightingParams(inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
+        LITSetAmbientOverride(inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
         for (i = 0; i < 4; i++) {
             LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f,
                         0.0f, 0.0f);
@@ -5402,7 +5400,7 @@ void resetGameStadiumStateOnExit(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        ((s32*)&hugeAnimStruct.starAnimRelated)[i] = 0;
+        ((s32*)&hugeAnimStruct.ballModels)[i] = 0;
     }
 
     hugeAnimStruct.modelsReady = 0;
@@ -5446,13 +5444,13 @@ void resetAnimObjects(void) {
         }
     }
     for (i = 0; i < BALL_MODEL_COUNT; i++) {
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].visible = FALSE;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].pos.x = 0.0f;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].pos.y = 0.0f;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].pos.z = 0.0f;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].rot.x = 0.0f;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].rot.y = 0.0f;
-        ((PMEffect*)hugeAnimStruct.starAnimRelated)[i].rot.z = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].visible = FALSE;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].pos.x = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].pos.y = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].pos.z = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].rot.x = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].rot.y = 0.0f;
+        ((PMEffect*)hugeAnimStruct.ballModels)[i].rot.z = 0.0f;
     }
     hugeAnimStruct.actorCount = 0;
 }
@@ -5563,7 +5561,7 @@ void initBallModels(void) {
             entry = &hugeAnimStruct.actorTables[1]->entries[i];
             setEntrySequence(entry, entry->anim, 0, 0.0f);
             ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, 0.0f, entry->blendTime);
-            updateBoneParam(entry->actor, 0);
+            ACTSetLoop(entry->actor, 0);
         }
         set = ballModelFileSets[i];
         if (set == 0 || set == 4 || (u8)(set - 7) <= 3 || (u8)(set - 12) <= 6 || set == 0x13) {
@@ -5583,7 +5581,7 @@ void initBallModels(void) {
         }
     }
 
-    hugeAnimStruct.starAnimRelated = _OSAllocFromHeap(0x20, BALL_MODEL_COUNT * 0x28);
+    hugeAnimStruct.ballModels = _OSAllocFromHeap(0x20, BALL_MODEL_COUNT * 0x28);
     zero = 0.0f;
     for (i = 0; i < BALL_MODEL_COUNT; i++) {
         PROP_EFFECTS[i].pos.x = zero;

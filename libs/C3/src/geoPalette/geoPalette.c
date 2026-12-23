@@ -171,36 +171,36 @@ void* AdjustGPLDataPointers(DODisplayLayout* layout, struct DODisplayObj* dispOb
         dispObj->displayData = NULL;
     }
 
-    dispObj->pad8 = layout->pad8;
+    dispObj->sphereMapIntensity = layout->sphereMapIntensity;
     dispObj->visibility = TRUE;
     dispObj->overrideTevMode = FALSE;
     dispObj->userTevModeFunc = DODefaultUserTevMode;
-    dispObj->shaderFunc = NULL;
-    dispObj->shaderData = NULL;
+    dispObj->sphereMapTexObj = NULL;
+    dispObj->shadowTexObj = NULL;
 
-    memcpy(&dispObj->unk58, layout->unk20, 4);
-    memcpy(&dispObj->unk54, layout->unk1C, 4);
-    memcpy(&dispObj->unk60, layout->unk28, 4);
-    memcpy(&dispObj->unk5C, layout->unk24, 4);
-    memcpy(&dispObj->unk68, layout->unk30, 4);
-    memcpy(&dispObj->unk64, layout->unk2C, 4);
+    memcpy(&dispObj->maxX, layout->maxX, 4);
+    memcpy(&dispObj->minX, layout->minX, 4);
+    memcpy(&dispObj->maxY, layout->maxY, 4);
+    memcpy(&dispObj->minY, layout->minY, 4);
+    memcpy(&dispObj->maxZ, layout->maxZ, 4);
+    memcpy(&dispObj->minZ, layout->minZ, 4);
 
     return result;
 }
 
-extern UnkShadowCallback lbl_803CC20C;
+extern DOShadowStageCallback shadowStageCallback;
 
-void UpdateTexturePalettePointers(UnkTexPalGeo* geo, void* tex) {
+void UpdateTexturePalettePointers(DODisplayDataPtr pal, void* tex) {
     u32 i;
     int j;
 
-    for (i = 0; i < geo->numEntries; i++) {
-        for (j = 0; j < geo->entries[i].obj->numSubs; j++) {
-            geo->entries[i].obj->subs[j].tex = tex;
+    for (i = 0; i < pal->numDescriptors; i++) {
+        for (j = 0; j < pal->descriptorArray[i].layout->numTextureChannels; j++) {
+            pal->descriptorArray[i].layout->textureData[j].texturePalette = tex;
         }
     }
 }
 
-void fn_800BD1E8(UnkShadowCallback cb) {
-    lbl_803CC20C = cb;
+void DOSetShadowStageCallback(DOShadowStageCallback cb) {
+    shadowStageCallback = cb;
 }

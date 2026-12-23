@@ -61,11 +61,6 @@ typedef struct StadiumViewScene {
 } StadiumViewScene;
 
 
-typedef struct DbgOffsetTable {
-    /*0x00*/ u16 count;
-    /*0x04*/ u32 offsets[1];
-} DbgOffsetTable;
-
 /* Rows of the fog tool. */
 enum {
     FOG_ROW_TYPE,
@@ -477,7 +472,7 @@ void stadiumView_setProjection(f32 zoom) {
 
     C_MTXFrustum(frustum, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x00007960 size:0x4A4
@@ -528,17 +523,17 @@ void stadiumView_updateCamera(void) {
     inv = 1.0f / inv;
     C_MTXFrustum(frustum, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 
     stadiumView_transformLights(gStadiumView.view);
     applyYScale14Over15(gStadiumView.view, gStadiumView.view);
 
     if (gEnvMapEnabled) {
-        fn_800B9950(3, (f32)(0xFFFF - gStadiumView.yaw) / 32768.0f,
-                    (f32)(s16)gStadiumView.pitch / 32768.0f);
+        DOSetEnvMapOffset(3, (f32)(0xFFFF - gStadiumView.yaw) / 32768.0f,
+                          (f32)(s16)gStadiumView.pitch / 32768.0f);
     } else {
-        fn_800B9950(3, 0.0f, 0.0f);
-    }
+        DOSetEnvMapOffset(3, 0.0f, 0.0f);
+                          }
 }
 
 // .text:0x000078E4 size:0x7C
@@ -572,32 +567,32 @@ void stadiumView_drawStadium(StadiumDrawNode *node) {
     stadiumView_drawActors(node, VIEWER_LIGHT_COUNT, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
 }
 
-// The corners of the object's box: unk54..unk68 are min x, max x, min y, max y, min z, max z.
+// The corners of the object's box.
 static inline void getBoxCorners(struct DODisplayObj *obj, Vec *box) {
-    box[0].x = obj->unk58;
-    box[0].y = obj->unk60;
-    box[0].z = obj->unk64;
-    box[1].x = obj->unk54;
-    box[1].y = obj->unk60;
-    box[1].z = obj->unk64;
-    box[2].x = obj->unk54;
-    box[2].y = obj->unk60;
-    box[2].z = obj->unk68;
-    box[3].x = obj->unk58;
-    box[3].y = obj->unk60;
-    box[3].z = obj->unk68;
-    box[4].x = obj->unk58;
-    box[4].y = obj->unk5C;
-    box[4].z = obj->unk64;
-    box[5].x = obj->unk54;
-    box[5].y = obj->unk5C;
-    box[5].z = obj->unk64;
-    box[6].x = obj->unk54;
-    box[6].y = obj->unk5C;
-    box[6].z = obj->unk68;
-    box[7].x = obj->unk58;
-    box[7].y = obj->unk5C;
-    box[7].z = obj->unk68;
+    box[0].x = obj->maxX;
+    box[0].y = obj->maxY;
+    box[0].z = obj->minZ;
+    box[1].x = obj->minX;
+    box[1].y = obj->maxY;
+    box[1].z = obj->minZ;
+    box[2].x = obj->minX;
+    box[2].y = obj->maxY;
+    box[2].z = obj->maxZ;
+    box[3].x = obj->maxX;
+    box[3].y = obj->maxY;
+    box[3].z = obj->maxZ;
+    box[4].x = obj->maxX;
+    box[4].y = obj->minY;
+    box[4].z = obj->minZ;
+    box[5].x = obj->minX;
+    box[5].y = obj->minY;
+    box[5].z = obj->minZ;
+    box[6].x = obj->minX;
+    box[6].y = obj->minY;
+    box[6].z = obj->maxZ;
+    box[7].x = obj->maxX;
+    box[7].y = obj->minY;
+    box[7].z = obj->maxZ;
 }
 
 // .text:0x000073B8 size:0x434
@@ -642,16 +637,16 @@ void stadiumView_drawActors(void *node, u8 lightCount, ...) {
             continue;
         }
 
-        if (set->bones[i].pad16 & 1) {
+        if (set->bones[i].drawFlags & ACT_BONE_Z_ALWAYS) {
             GXSetZMode(GX_FALSE, GX_ALWAYS, GX_TRUE);
         } else {
             GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
         }
-        switch (set->bones[i].pad16 & 6) {
-            case 2:
+        switch (set->bones[i].drawFlags & ACT_BONE_BLEND_MASK) {
+            case ACT_BONE_BLEND_ADD:
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
                 break;
-            case 4:
+            case ACT_BONE_BLEND_MULTIPLY:
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCOL, GX_BL_ZERO, GX_LO_CLEAR);
                 break;
             default:
@@ -951,8 +946,8 @@ void stadiumView_init(void) {
 
     gStadiumView.nodes[0].draw = stadiumView_drawStadium;
     gStadiumView.nodes[1] = gStadiumView.nodes[0];
-    // Cast: renderingRelated has no declaration in the headers; the cast gives it the draw callback type.
-    gStadiumView.backdropNodes[0].draw = (void (*)(StadiumDrawNode *))renderingRelated;
+    // Cast: ACTDrawLayout takes its own view of StadiumDrawNode.
+    gStadiumView.backdropNodes[0].draw = (void (*)(StadiumDrawNode *))ACTDrawLayout;
     gStadiumView.backdropNodes[1] = gStadiumView.backdropNodes[0];
 
     currentDrawingItem->func = stadiumView_selectStadium;
@@ -1577,19 +1572,3 @@ void stadiumView_drawNormals(void *dispObj, MtxPtr view) {
         }
     }
 }
-
-// .text:0x00004DD8 size:0xC0
-// Without this the relocation is inlined into its callers.
-#pragma dont_inline on
-void stadiumView_relocateCollision(DbgOffsetTable *table) {
-    u32 *p;
-    s32 i;
-
-    gStadiumView.boxCount = table->count;
-    gStadiumView.collision = (CollisionList *)table->offsets;
-    p = table->offsets;
-    for (i = (s16)table->count; i >= 0; i--) {
-        *p++ += (u32)table;
-    }
-}
-#pragma dont_inline reset

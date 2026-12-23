@@ -120,7 +120,7 @@ void captainSelect_setupCameraProjection(void) {
 
     C_MTXFrustum(frustum, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
     captainSelectCamera._54 = 0;
     captainSelectCamera.forwardSpeed = 0.0f;

@@ -2387,7 +2387,7 @@ void minigameHudResultBannerUpdate(void) {
         } else {
             for (i = 0, count = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.rank[i] == 1) {
-                    getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
+                    getCharacterPartPosition(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
                     id = g_Minigame.playerSlots.charID[i];
                     pos.y = (f32)((0.01f * -(f32)characterHeightsCm[id]) * charSizeMultipliers[id][0]) - 0.5f;
                     projectWorldToScreen(&x, &y, 0, pos.x, pos.y, pos.z);
