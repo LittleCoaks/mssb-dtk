@@ -88,8 +88,8 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->elementIndex = pitchIcon;
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->frame = 0;
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->playMode = UI_PLAY_FORWARD;
-    UI_RECORD(scene, 307)->flags |= UI_FLAG_VISIBLE;
-    UI_RECORD(scene, 307)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->flags |= UI_FLAG_VISIBLE;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
@@ -187,8 +187,8 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     UI_RECORD(scene, REC_INGAME_MAIN_PAGE)->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, 289)->frame = 0;
     UI_RECORD(scene, 289)->playMode = UI_PLAY_FORWARD;
-    UI_RECORD(scene, 307)->flags &= ~UI_FLAG_VISIBLE;
-    UI_RECORD(scene, 307)->playMode = UI_PLAY_STOP;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_STOP;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
@@ -242,8 +242,8 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->elementIndex = pitchIcon;
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->frame = 0;
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->playMode = UI_PLAY_FORWARD;
-    portRecord(scene, port, 0x1D0)->flags |= UI_FLAG_VISIBLE;
-    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags |= UI_FLAG_VISIBLE;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }
@@ -337,8 +337,8 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, REC_TEAM_MAIN_PAGE)->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, 0x1AC)->frame = 0;
     portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_FORWARD;
-    portRecord(scene, port, 0x1D0)->flags &= ~UI_FLAG_VISIBLE;
-    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_STOP;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags &= ~UI_FLAG_VISIBLE;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_STOP;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }

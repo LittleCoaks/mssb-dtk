@@ -13,7 +13,7 @@
 #include "main/system/system_state.h"
 #include "main/mcard/mcard.h"
 
-#define ROSTER_SLOT_EMPTY 0x36
+#define ROSTER_SLOT_EMPTY DEMO_VALUE(-1, 0x36)
 
 
 u16 memoryCardTimer;

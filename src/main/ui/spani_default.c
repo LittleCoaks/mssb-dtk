@@ -515,7 +515,7 @@ void unregisterTransientUIContainers(void) {
     int id;
     int slot;
 
-    for (id = 0; id < 0x19; id++) {
+    for (id = 0; id < DEMO_VALUE(0x1A, 0x19); id++) {
         if ((u32)id > 1) {
             slot = findTextureContainerSlot(id);
             if (slot != -1) {

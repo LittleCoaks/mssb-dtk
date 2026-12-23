@@ -912,7 +912,7 @@ UIRecordDescriptor piranhaPanicScoreboardRecords[38] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor minigameHudGrandPrixRouletteRecords[23] = {
+UIRecordDescriptor minigameHudGrandPrixRouletteRecords[DEMO_VALUE(24, 23)] = {
     UI_DESC(EU_VALUE(0x127, US_JP_DEMO(0x126, 0x122, 0x121)), UI_DESC_STOPPED, 22, UI_NO_PARENT, 1, 0),
     UI_DESC(EU_VALUE(0x12F, US_JP_DEMO(0x12E, 0x12A, 0x129)), UI_DESC_STOPPED, 21, UI_NO_PARENT, 1, 0),
     UI_DESC(US_JP_DEMOS(0xC3, 0xC1, 0xC2, 0xC0), UI_DESC_PLAYING, 7, UI_NO_PARENT, 3, 0),
@@ -935,6 +935,9 @@ UIRecordDescriptor minigameHudGrandPrixRouletteRecords[23] = {
     UI_DESC(LANG_US_JP(0x3B, 0x39), UI_DESC_PLAYING, 7, 13, 3, 0),
     UI_DESC(LANG_US_JP(0x3A, 0x38), UI_DESC_PLAYING, 7, 14, 3, 0),
     UI_DESC(LANG_US_JP(0x3C, 0x3A), UI_DESC_PLAYING, 7, 15, 3, 0),
+#if VERSION < VERSION_JP // only the demos have this record; its use is unknown
+    UI_DESC(LANG_US_JP(0xC3, 0xC1), UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+#endif
     { UI_DESC_END },
 };
 

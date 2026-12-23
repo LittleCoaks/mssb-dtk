@@ -180,3 +180,6 @@ size   main teamManagementInGameUIRecords 0x3420
 
 # team_select_ui.c: four more records.
 size   menus cssTeamPanelLayout 0x1E20
+
+# minigame_hud.c: one more record.
+size   game minigameHudGrandPrixRouletteRecords 0x300

@@ -77,9 +77,15 @@ MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
 UIRecordDescriptor titleScreenUIRecords[4] = {
-    UI_DESC(DEMO_VALUE(0, 1), UI_DESC_HIDDEN, 20, UI_NO_PARENT, 22, 0),
-    UI_DESC(DEMO_VALUE(1, 0), UI_DESC_HIDDEN_PLAYING, 20, 0, 22, 1),
+#if VERSION < VERSION_JP // in the demos no record has a parent, and the first two sprites are the other way round
+    UI_DESC(0, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 22, 0),
+    UI_DESC(1, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 22, 0),
+    UI_DESC(2, UI_DESC_HIDDEN_PLAYING, 2, UI_NO_PARENT, 22, 0),
+#else
+    UI_DESC(1, UI_DESC_HIDDEN, 20, UI_NO_PARENT, 22, 0),
+    UI_DESC(0, UI_DESC_HIDDEN_PLAYING, 20, 0, 22, 1),
     UI_DESC(2, UI_DESC_HIDDEN_PLAYING, 2, 0, 22, 1),
+#endif
     { UI_DESC_END },
 };
 

@@ -135,8 +135,8 @@ UIRecordDescriptor cssTeamPanelLayout[DEMO_VALUE(241, 237)] = {
     UI_DESC(EU_VALUE(310, US_JP_DEMO(309, 305, 304)), UI_DESC_STOPPED, 6, 1, 1, 0),
     UI_DESC(0, UI_DESC_STOPPED, 6, 18, 15, 0),
     UI_DESC(0, UI_DESC_STOPPED, 6, 19, 15, 0),
-    UI_DESC(DEMO_VALUE(68, 69), UI_DESC_STOPPED, 18, 2, 1, 1),
-    UI_DESC(DEMO_VALUE(68, 69), UI_DESC_STOPPED, 18, 3, 1, 0),
+    UI_DESC(DEMO_VALUE(68, 69), UI_DESC_STOPPED, 18, DEMO_VALUE(0, 2), 1, 1),
+    UI_DESC(DEMO_VALUE(68, 69), UI_DESC_STOPPED, 18, DEMO_VALUE(1, 3), 1, 0),
     UI_DESC(DEMO_VALUE(69, 70), UI_DESC_STOPPED, 6, 22, 1, 0),
     UI_DESC(DEMO_VALUE(69, 70), UI_DESC_STOPPED, 6, 23, 1, 0),
     UI_DESC(1, UI_DESC_STOPPED, 17, 0, 6, 1),
@@ -2927,8 +2927,8 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xB6)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xC6)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xC6)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0xEA)->flags &= ~UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xEA)->playMode = UI_PLAY_STOP;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->flags &= ~UI_FLAG_VISIBLE;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->playMode = UI_PLAY_STOP;
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_BACKWARD;
         cssWork.zMenuPageDrawn[channel] = 1;
     }
@@ -3007,14 +3007,14 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         }
         swingId = translateStarSwing(swing);
         pitchId = translateStarPitch(pitch);
-        CHANNEL_RECORD(scene, channel, 0xE6)->elementIndex = swingId;
-        CHANNEL_RECORD(scene, channel, 0xE6)->frame = 0;
-        CHANNEL_RECORD(scene, channel, 0xE6)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0xE8)->elementIndex = pitchId;
-        CHANNEL_RECORD(scene, channel, 0xE8)->frame = 0;
-        CHANNEL_RECORD(scene, channel, 0xE8)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0xEA)->flags |= UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xEA)->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xE8, 0xE6))->elementIndex = swingId;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xE8, 0xE6))->frame = 0;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xE8, 0xE6))->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEA, 0xE8))->elementIndex = pitchId;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEA, 0xE8))->frame = 0;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEA, 0xE8))->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->flags |= UI_FLAG_VISIBLE;
+        CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_FORWARD;
         cssWork.zMenuPageDrawn[channel] = 1;
     }
@@ -3670,9 +3670,9 @@ s32 mainMenu_getCursorStartFrame(s32 cursor) {
 
     if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         if (Static_Stats_Tables.mainMenuHoldEnded) {
-            frame = 54;
+            frame = DEMO_VALUE(8, 54);
         } else {
-            frame = 54;
+            frame = DEMO_VALUE(8, 54);
         }
     } else if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         if (Static_Stats_Tables.mainMenuHoldEnded) {

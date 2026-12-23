@@ -621,10 +621,10 @@ void saveSelect_insertSceneTasks(void) {
         insertSceneTask(menuBackground_initTask, 0x3000);
     }
     if (Static_Stats_Tables.saveSelectMode == SAVE_SELECT_MODE_START) {
-        screen = 0xB;
+        screen = DEMO_VALUE(0xA, 0xB);
     } else {
         menuNumber.challengeDifficulty = Static_Stats_Tables.challengeDifficulty;
-        screen = 0x10;
+        screen = DEMO_VALUE(0xF, 0x10);
     }
     menuNumber.screen = screen;
     menuNumber.prevLabel = menuNumber.label;

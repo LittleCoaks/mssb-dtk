@@ -1179,7 +1179,7 @@ void sceneFx_clearPaused(void) {
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void batterSwingTrail_start(void) {
-    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, PARTICLE_PRIORITY_DEFAULT, 0, 0, 0, 0x10) != NULL) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, DEMO_VALUE(1, PARTICLE_PRIORITY_DEFAULT), 0, 0, 0, 0x10) != NULL) {
         batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
     }
 }
