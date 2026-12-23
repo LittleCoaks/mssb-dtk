@@ -175,6 +175,7 @@ void titleScreen(void) {
 void title_checkMemoryCard(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->cardStep) {
+#if VERSION >= VERSION_JP // the demos don't check the memory card
     case TITLE_CARD_START:
         if (cardCheck._00[0] == 0) {
             g_System.rumbleOn = TRUE;
@@ -197,6 +198,9 @@ void title_checkMemoryCard(void) {
         }
         // Fall through.
     case TITLE_CARD_DONE:
+#else
+    case TITLE_CARD_START:
+#endif
         work->cardStep = TITLE_CARD_START;
         titleScreenWork.state = TITLE_STATE_LOAD;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);

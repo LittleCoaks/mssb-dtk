@@ -24,7 +24,9 @@
 typedef struct {
     /* 0x00 */ u8 _pad00[0xC];
     /* 0x0C */ DrawingSceneStruct *scene;
-    /* 0x10 */ u8 _pad10[0x28 - 0x10];
+    /* 0x10 */ u8 _pad10[0x14 - 0x10];
+    /* 0x14 */ s16 timer; // only the demos' fn_2_1A608 uses it
+    /* 0x16 */ u8 _pad16[0x28 - 0x16];
     /* 0x28 */ s8 step;
 } AfterMatchTask;
 
@@ -84,6 +86,31 @@ BOOL challenge_applyResultAndCheckCleared(void) {
     }
     return (u8)(cleared != 0);
 }
+
+#if VERSION < VERSION_JP // only the demos have this task: it waits ten seconds and ends. Nothing starts it
+void fn_2_1A608(void) {
+    AfterMatchTask *task = (AfterMatchTask *)currentDrawingItem;
+    s32 i;
+
+    switch (task->step) {
+    case 0:
+        task->step = 1;
+        task->timer = 600;
+        break;
+    case 1:
+        if (task->timer-- == 0) {
+            task->step = 2;
+        }
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        }
+        break;
+    case 2:
+        removeCurrentDrawingItem();
+        task->step = 0;
+        break;
+    }
+}
+#endif
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
 void afterMatch_drawTask(void) {

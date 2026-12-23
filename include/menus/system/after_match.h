@@ -5,6 +5,9 @@
 
 void afterMatchScreen(void);
 void afterMatch_drawTask(void);
+#if VERSION < VERSION_JP
+void fn_2_1A608(void);
+#endif
 BOOL challenge_applyResultAndCheckCleared(void);
 
 #endif // !__MENUS_SYSTEM_AFTER_MATCH_H_
