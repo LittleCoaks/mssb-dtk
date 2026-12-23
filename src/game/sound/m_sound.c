@@ -1527,7 +1527,7 @@ void handleGameSound(void) {
         }
 
         if (g_Ball.pitchHangtimeCounter > 0 && g_Pitcher.framesUntilUnhittable < 30 &&
-            hugeAnimStruct._307D == 0) {
+            hugeAnimStruct.pitchOnlyMode == 0) {
             actor = (AnimObject*)hugeAnimStruct.objects[9];
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
@@ -1539,7 +1539,7 @@ void handleGameSound(void) {
         }
     }
 
-    if (hugeAnimStruct._307D == 0) {
+    if (hugeAnimStruct.pitchOnlyMode == 0) {
         if (sound_crowd_EffectsStruct.hitSoundPending != 0 && g_Ball.framesSinceHit == 2) {
             sound_crowd_EffectsStruct.hitSoundPending = 0;
             sndFXKeyOff(starPitchVoice);

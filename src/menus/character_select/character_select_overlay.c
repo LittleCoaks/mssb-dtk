@@ -132,8 +132,8 @@ void css_startMenuHeader(void) {
     s32 i;
     s32 found = FALSE;
 
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
-        g_MatchInfo._06[0xB] = 1;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo.challengeHeaderStarted == 0) {
+        g_MatchInfo.challengeHeaderStarted = 1;
         insertSceneTask(initMenuHeaderScene, 0x3000);
         insertSceneTask(menuBackground_initTask, 0x3000);
     }

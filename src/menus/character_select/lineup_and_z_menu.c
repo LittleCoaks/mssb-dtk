@@ -435,7 +435,7 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         stance = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.BattingStance;
         CHANNEL_RECORD(scene, channel, 0xB4)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xCA)->frame = characterFrame;
-        CHANNEL_RECORD(scene, channel, 0xCC)->frame = fn_80064918(character) << 16;
+        CHANNEL_RECORD(scene, channel, 0xCC)->frame = zMenu_getIconFrame(character) << 16;
         CHANNEL_RECORD(scene, channel, 0xC6)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xDE)->frame = characterFrame;
         css_setFieldingAbilityIcons(scene, channel, abilities);

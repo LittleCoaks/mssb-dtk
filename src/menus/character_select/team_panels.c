@@ -20,9 +20,6 @@
 
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
-#define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])
-#define REMOVE_TEAM_PANELS (Static_Stats_Tables._48AF[2])
-#define REMOVE_TEAM_PANELS_AT_ONCE (Static_Stats_Tables._48AF[3])
 
 static inline u16 firstHandle(MenuScene *scene) {
     return scene->firstHandle;
@@ -38,7 +35,7 @@ void css_initTeamPanelsTask(void) {
     s32 i;
     int j;
 
-    TEAM_PANELS_SCENE = scene;
+    Static_Stats_Tables.teamPanelsScene = scene;
     addGraphicsElementToScene((DrawingSceneStruct *)scene, cssTeamPanelLayout);
     for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
@@ -92,8 +89,8 @@ void css_initTeamPanelsTask(void) {
     SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
-    REMOVE_TEAM_PANELS_AT_ONCE = 0;
-    REMOVE_TEAM_PANELS = 0;
+    Static_Stats_Tables.removeTeamPanelsAtOnce = 0;
+    Static_Stats_Tables.removeTeamPanels = 0;
     *(s16 *)&Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_BOWSER] /* and CHAR_ID_WARIO */ = 0;
     currentDrawingItem->func = css_updateTeamPanels;
 }
@@ -262,10 +259,10 @@ static inline void finishExit(MenuScene *scene, s32 channel) {
 
 #endif
 void css_updateTeamPanels(void) {
-    MenuScene *scene = TEAM_PANELS_SCENE;
+    MenuScene *scene = Static_Stats_Tables.teamPanelsScene;
     s32 channel;
 
-    if (REMOVE_TEAM_PANELS_AT_ONCE) {
+    if (Static_Stats_Tables.removeTeamPanelsAtOnce) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -396,7 +393,7 @@ void css_updateTeamPanels(void) {
             SCENE_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
         }
     }
-    if (REMOVE_TEAM_PANELS) {
+    if (Static_Stats_Tables.removeTeamPanels) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }

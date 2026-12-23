@@ -43,7 +43,7 @@ static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
-u8 lbl_803CBD24[8];
+MbSubfuncWork mbSubfuncWork;
 u8 streamFadeOutRate;
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
@@ -292,22 +292,22 @@ void setCaptainLocInRoster(void) {
     }
 }
 
-// lbl_803CBD24[0] in loadTestTextFile
+// mbSubfuncWork.loadTestTextStep
 enum {
     TEST_TEXT_LOAD_START = 0,
     TEST_TEXT_LOAD_WAIT = 1,
 };
 
 BOOL loadTestTextFile(void) {
-    switch (*(u16*)lbl_803CBD24) {
+    switch (mbSubfuncWork.loadTestTextStep) {
     case TEST_TEXT_LOAD_START:
         screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
-        (*(u16*)lbl_803CBD24)++;
+        mbSubfuncWork.loadTestTextStep++;
         break;
     case TEST_TEXT_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
-            *(u16*)lbl_803CBD24 = TEST_TEXT_LOAD_START;
+            mbSubfuncWork.loadTestTextStep = TEST_TEXT_LOAD_START;
             return FALSE;
         }
         break;
@@ -1460,7 +1460,7 @@ void setPortOfEachPlayer(void) {
     }
 }
 
-int fn_80064918(s16 charID) {
+int zMenu_getIconFrame(s16 charID) {
     switch (charID) {
     case CHAR_ID_MARIO:
     case CHAR_ID_LUIGI:

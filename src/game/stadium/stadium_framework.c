@@ -282,7 +282,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
     setCrowdTextureSwapFunc(0);
     if (stadiumData != NULL) {
         for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {
-            unpackLightParams(&inputParams[g_d_GameSettings._54].lights[i], &input);
+            unpackLightParams(&inputParams[g_d_GameSettings.stadiumLightsRow].lights[i], &input);
             LITAlloc(&light);
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
@@ -304,7 +304,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
         }
 #endif
         stadiumObjectCollision.rngState = rand();
-        hugeAnimStruct._3088 = 1;
+        hugeAnimStruct.stadiumLoaded = 1;
         stadiumCleanedUp = 0;
     }
 }
@@ -516,7 +516,7 @@ void cleanupStadium(void) {
         if (stadiumObjectCollision.stadiumData != NULL) {
             freeMemoryBlock(stadiumObjectCollision.stadiumData);
         }
-        hugeAnimStruct._3088 = 0;
+        hugeAnimStruct.stadiumLoaded = 0;
         castleLightning_stop();
         scoreboardDigits_stop();
         clearCameraShakeCallback();
@@ -557,7 +557,7 @@ void fn_3_B950C(void) {
 void updateStadiumObjects(void) {
     int i;
 
-    if (g_d_GameSettings._55 != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
@@ -915,10 +915,10 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
     StadiumObject* obj;
     StadiumLightInput* light;
 
-    ambient = inputParams[g_d_GameSettings._54].ambient;
+    ambient = inputParams[g_d_GameSettings.stadiumLightsRow].ambient;
     restore = ambient;
     light = sceneLights;
-    if (hugeAnimStruct._3088) {
+    if (hugeAnimStruct.stadiumLoaded) {
         GXSetCullMode(GX_CULL_BACK);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
         for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {

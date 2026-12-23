@@ -2702,7 +2702,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
     WaterSplashEmitter* splash;
     ParticleNode* tail;
 
-    if (g_d_GameSettings._55 != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0) {
         return;
     }
     found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_WATER_SPLASH);
@@ -3595,7 +3595,7 @@ void updateFireworkLight(void) {
 
     if (--light->framesLeft == 0) {
         fireworkLightTask = NULL;
-        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings.stadiumLightsRow].lights, sceneLights);
         removeCurrentDrawingItem();
     } else {
         light->light.r = light->color[0];

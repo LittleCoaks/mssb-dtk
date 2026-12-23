@@ -262,7 +262,7 @@ void kinoko_updateRibbons(void) {
     u32 count;
     u8 alpha;
 
-    if (g_d_GameSettings._55 != 0 || g_Minigame.minigameInactiveInd != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_Minigame.minigameInactiveInd != 0) {
         removeCurrentDrawingItem();
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;

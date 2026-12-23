@@ -23,7 +23,7 @@ void animateOffence(void) {
     int i;
     E(s8, CHAR_ID) charId;
 
-    if (HUGE_ANIM_HIDE_RUNNERS != FALSE) {
+    if (hugeAnimStruct.loadState != FALSE) {
         hideAllRunnerModels();
         return;
     }

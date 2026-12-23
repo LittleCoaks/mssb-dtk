@@ -14,6 +14,6 @@ void* setActiveDecoder(void* p);
 u8 isDiscErrorActive(void);
 void registerBaseSceneTasks(void);
 
-extern u8 lbl_803CBBC4[8];
+extern u8 challengeSelectState[8];
 
 #endif // !__MAIN_SYSTEM_MAIN_H_

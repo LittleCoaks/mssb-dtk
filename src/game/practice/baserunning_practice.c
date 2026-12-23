@@ -62,7 +62,7 @@ void baserunningPracticeSetup(void) {
     case PRACTICE_STATE_0:
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        hugeAnimStruct._307D = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
         for (i = 0; i < ARRAY_COUNT(g_Practice.baserunningActiveRunners); i++) {
             g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * BASERUNNING_PRACTICE_RUNNER_COUNT + i];
         }
@@ -232,7 +232,7 @@ BOOL baserunningPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
-            lbl_80354768.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
+            g_SaveMirror.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

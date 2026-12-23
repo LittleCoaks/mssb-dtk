@@ -29,7 +29,7 @@ typedef struct RecordCharacterFlags {
     u8 _CF4E[0xCF64 - 0xCF4E];
 } RecordCharacterFlags;
 
-extern RecordCharacterFlags lbl_80354768;
+extern RecordCharacterFlags g_SaveMirror;
 
 typedef struct SavedRecords {
     /* 0x000 */ RecordRankings rankings;

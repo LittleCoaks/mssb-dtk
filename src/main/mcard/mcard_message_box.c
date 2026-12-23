@@ -253,7 +253,7 @@ MessageBoxEntry mcardMessageBoxEntries[70] = {
 };
 #endif
 
-BOOL fn_8004A328(MessageBoxOwner* owner) {
+BOOL mcardClaimMessageBox(MessageBoxOwner* owner) {
     if (owner->boxState != MCARD_BOX_STATE_FREE) {
         return FALSE;
     }

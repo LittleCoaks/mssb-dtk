@@ -424,7 +424,7 @@ void mm_CleanupResources(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         hugeAnimStruct.actorCount = 0;
     }
-    hugeAnimStruct._307E = 0;
+    hugeAnimStruct.stadiumVisible = 0;
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();

@@ -2031,7 +2031,7 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1E6];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 8) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
@@ -2047,7 +2047,7 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1B0];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 2) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
@@ -2103,7 +2103,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     if (dest == NULL) {
         MatchFileDescriptor* fileA = &AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS];
         MatchFileDescriptor* fileB = &AramCharacterFiles[aramB + NUM_CHOOSABLE_CHARACTERS];
-        dest = _OSAllocFromHeap(0x20, alignedSize(fileA->_4) + alignedSize(fileB->_4));
+        dest = _OSAllocFromHeap(0x20, alignedSize(fileA->flagsAndSize) + alignedSize(fileB->flagsAndSize));
     }
 
     if (g_FileLoader.aramCachedTables & 2) {
@@ -2130,7 +2130,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[index];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
 
     q = &g_FileLoader;
@@ -2154,7 +2154,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
 
 void queueHandItemSecondPart(void* src, void* dest, u32 key) {
     MatchFileDescriptor* file = &AramCharacterFiles[((s32)key >> 16) + NUM_CHOOSABLE_CHARACTERS];
-    u32 size = alignedSize(file->_4);
+    u32 size = alignedSize(file->flagsAndSize);
     u32 idx = key & 0xFFFF;
 
     ((u32*)dest)[3] = size;
@@ -2205,7 +2205,7 @@ void initAramCharacterFileCache(void) {
         g_FileLoader.tables[k] = (u32*)cursor;
         cursor += aramCharacterFileCounts[k] * 4;
         for (j = 0; j < aramCharacterFileCounts[k]; j++, n++) {
-            g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n]._8;
+            g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n].diskLocation;
         }
     }
     queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, DISK_LOAD_TO_ARAM, 0, markAramCharacterFilesCached, 0);

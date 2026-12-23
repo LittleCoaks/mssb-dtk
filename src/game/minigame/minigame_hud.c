@@ -1300,12 +1300,12 @@ void minigameHudSelectInfoUpdate(void) {
             scene->_22 = 1;
         }
     } else {
-        if (g_d_GameSettings._12 < 1
+        if (g_d_GameSettings.minigameUnlockLevel < 1
             && (minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_STAR_DASH
                 || minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_MARIO_GRAND_PRIX)) {
             HUD_RECORD(scene, 3)->frame = minigameHudSelectInfoGameFrames[0][0] << 16;
             HUD_RECORD(scene, 4)->frame = minigameHudSelectInfoGameFrames[0][1] << 16;
-        } else if (g_d_GameSettings._12 < 2 && minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_MARIO_GRAND_PRIX) {
+        } else if (g_d_GameSettings.minigameUnlockLevel < 2 && minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor] == MINI_GAME_ID_MARIO_GRAND_PRIX) {
             HUD_RECORD(scene, 3)->frame = minigameHudSelectInfoGameFrames[0][0] << 16;
             HUD_RECORD(scene, 4)->frame = minigameHudSelectInfoGameFrames[0][1] << 16;
         } else {
@@ -1394,7 +1394,7 @@ void minigameHudCharSelectInit(void) {
     }
     if (g_Minigame.challengeModeInd != 0) {
         HUD_RECORD(scene, 0x48)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 0x48)->elementIndex = minigameHudCharSelectChallengeElements[g_d_GameSettings._33];
+        HUD_RECORD(scene, 0x48)->elementIndex = minigameHudCharSelectChallengeElements[g_d_GameSettings.minigameID];
         for (i = 2; i < 5; i++) {
             HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
             HUD_RECORD_AT(scene, 4, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -1533,7 +1533,7 @@ void minigameHudCharSelectUpdate(void) {
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
-            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
+            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings.humanMinigameSlot) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.selectSlots[i].charID >= 0) {
                         active = TRUE;
@@ -1562,7 +1562,7 @@ void minigameHudCharSelectUpdate(void) {
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
-            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
+            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings.humanMinigameSlot) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
                         active = TRUE;
@@ -1587,7 +1587,7 @@ void minigameHudCharSelectUpdate(void) {
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
-            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
+            if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings.humanMinigameSlot) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.selectSlots[i].charID >= 0) {
                         active = TRUE;
@@ -1752,7 +1752,7 @@ void minigameHudDifficultyInit(void) {
     int n;
     int i;
 
-    n = (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame];
+    n = g_d_GameSettings.minigameUnlockedDifficulty[g_Minigame.GameMode_MiniGame - 1];
     if (g_Minigame.challengeModeInd != 0) {
         n = 2;
     }
@@ -1917,9 +1917,9 @@ void minigameHudSelectMenuInit(void) {
     }
     for (i = 0, j = 0; i < 7; i++) {
         HUD_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[minigameSelectMenuGameIDs[i]];
-        if (g_d_GameSettings._12 < 1 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_STAR_DASH) {
+        if (g_d_GameSettings.minigameUnlockLevel < 1 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_STAR_DASH) {
             HUD_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[0];
-        } else if (g_d_GameSettings._12 < 2 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_MARIO_GRAND_PRIX) {
+        } else if (g_d_GameSettings.minigameUnlockLevel < 2 && minigameSelectMenuGameIDs[i] == MINI_GAME_ID_MARIO_GRAND_PRIX) {
             HUD_RECORD_AT(scene, 0xE, i)->elementIndex = minigameHudSelectMenuGameElements[0];
         }
         if (i < scene->state) {

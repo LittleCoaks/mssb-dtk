@@ -5352,7 +5352,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridCharacter]];
         flags = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].flags;
         textAlt = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].mode;
-        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex]._6[0];
+        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].minDifficulty;
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
@@ -8436,8 +8436,8 @@ void challenge_boardMain(void) {
     case BOARD_FIRST_CLEAR_NOTICE:
         if (superstarFlagsPtr->bowsersCastleUnlocked == 0) {
             superstarFlagsPtr->bowsersCastleUnlocked = 1;
-            if (settings->_12 < 1) {
-                settings->_12 = 1;
+            if (settings->minigameUnlockLevel < 1) {
+                settings->minigameUnlockLevel = 1;
             }
             START_CHILD(challenge_showFirstClearNoticeTask)
             SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
@@ -8805,7 +8805,7 @@ void challenge_initNewGame(void) {
     s32 i;
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
-    difficulty = Static_Stats_Tables._4711[0];
+    difficulty = Static_Stats_Tables.challengeDifficulty;
     challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
@@ -8892,7 +8892,7 @@ void challenge_initNewGameKeepItems(void) {
     s32 i;
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
-    difficulty = Static_Stats_Tables._4711[0];
+    difficulty = Static_Stats_Tables.challengeDifficulty;
     challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];

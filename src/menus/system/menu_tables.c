@@ -448,7 +448,7 @@ void challengeSaveSelectScreen(void) {
             saveSelectWork.shownFile = 0;
             if (menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
                 saveSelectWork.loadState = SAVE_SELECT_LOAD_SKY;
-                Static_Stats_Tables._4744[0x4756 - 0x4744] = 1;
+                Static_Stats_Tables.saveSelectMode = 1;
             } else {
                 saveSelectWork.loadState = SAVE_SELECT_START;
             }

@@ -576,7 +576,7 @@ void drawStadiumObjects(void) {
         blur = &STADIUM_DRAW_STATE->settings.blur[2];
         break;
     }
-    if (hugeAnimStruct._307E == 0) {
+    if (hugeAnimStruct.stadiumVisible == 0) {
         return;
     }
     g_SceneEffects.sunActive = g_GameLogic.sceneID != SCENE_ID_AT_BAT;

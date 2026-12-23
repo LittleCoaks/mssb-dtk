@@ -102,16 +102,16 @@ void challenge_applyOpponentMinigameResult(void) {
     challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
         menuWork->coinDeltaMinigameWin =
-            challengeMinigameWinCoins[challengeState->minigameOpponent][gs->_3A];
+            challengeMinigameWinCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         menuWork->coinDeltaMinigameScore =
-            (f32)gs->_20[gs->_35][0] *
-            challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->_3A];
+            (f32)gs->minigameResults[gs->humanMinigameSlot][0] *
+            challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         delta = menuWork->coinDeltaMinigameWin + menuWork->coinDeltaMinigameScore;
         addCoins(delta);
         menuWork->coinDeltaMinigameWinSum = delta;
         menuWork->coinDeltaTotal = delta;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-        delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->_3A];
+        delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         addCoins(delta);
         menuWork->coinDeltaMinigameLoss = delta;
         menuWork->coinDeltaTotal = delta;
@@ -153,8 +153,8 @@ void challenge_applyToyFieldResult(void) {
         challengeState->toyFieldLinesLeft--;
     }
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-        if (challengeState->_4429 == 0) {
-            challengeState->_4429 = 1;
+        if (challengeState->toyFieldWon == 0) {
+            challengeState->toyFieldWon = 1;
         }
     }
 }
@@ -377,14 +377,14 @@ void challenge_fillTestMatchStats(void) {
     }
 
     for (i = 0; i < 30; i++) {
-        StatsScreenScores._A0[i] = -1;
+        StatsScreenScores.homeRunHitters[i] = -1;
     }
 
     for (i = 0; i < 3; i++) {
         plateAppearanceLog[0][i].rosterID = 0;
         plateAppearanceLog[0][i].rbis = 1;
         plateAppearanceLog[0][i].result = 10;
-        StatsScreenScores._A0[i] = i;
+        StatsScreenScores.homeRunHitters[i] = i;
     }
 
     for (i = 0; i < TEAMS_PER_GAME; i++) {
@@ -935,8 +935,8 @@ static inline void resetSelectionSlots(void) {
     hugeAnimStruct.runnerCharId[2] = -1;
     hugeAnimStruct.runnerCharId[3] = -1;
     hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-    HUGE_ANIM_FLAG(0x2D7B) = 0;
-    HUGE_ANIM_FLAG(0x2D7C) = 0;
+    hugeAnimStruct.lineupLoadStep = 0;
+    hugeAnimStruct.endOfGameLineup = 0;
 }
 
 // .text:0x000481F4 size:0x5AC mapped:0x80687288
@@ -1057,9 +1057,9 @@ void updateMenuSceneActors(void) {
         if (model->handItems != NULL && model->handItems->blocks[0].effect.header != NULL &&
             model->handItems->blocks[1].effect.header != NULL && model->handItems->ready) {
             updateHandAnim(&model->handItems->blocks[0].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[0].slot]);
+                           &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[0].slot]);
             updateHandAnim(&model->handItems->blocks[1].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[1].slot]);
+                           &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[1].slot]);
         }
     }
     updateMenuActorModels(hugeAnimStruct.actorTables[0]);
@@ -1133,7 +1133,7 @@ void initMenuPreviewSlots(void) {
     allocMenuAnimBank();
     initActorArray(HUGE_ANIM_OBJECT_COUNT);
     allocHandItemSets(4);
-    hugeAnimStruct._013C = initHandItemActorBuffers();
+    hugeAnimStruct.handItemActors = initHandItemActorBuffers();
     for (i = 0; i < 4; i++) {
         hugeAnimStruct.poolObjects[i].actorSlot = i;
         hugeAnimStruct.objectPtrs[i] = NULL;
@@ -1141,7 +1141,7 @@ void initMenuPreviewSlots(void) {
         hugeAnimStruct.poolObjects[i].player = -1;
     }
     for (i = 0; i < 9; i++) {
-        ((s8 *)&hugeAnimStruct._2D7A[5])[i] = -1;
+        hugeAnimStruct.lineupBankCharId[i] = -1;
     }
     resetSelectionSlots();
 }
@@ -1158,7 +1158,7 @@ void allocMenuModelData(void) {
     /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         index = i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER;
-        size = CharacterCaptainSelectModelFiles_text42BE8[index]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[index].flagsAndSize & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
         }
@@ -1198,19 +1198,19 @@ void allocMenuAnimBank(void) {
     max2 = 0;
 
     for (i = 0; i < 4; i++) {
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4].flagsAndSize & 0x0FFFFFFF;
         if (max2 < size) {
             max2 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3].flagsAndSize & 0x0FFFFFFF;
         if (max1 < size) {
             max1 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5].flagsAndSize & 0x0FFFFFFF;
         if (max3 < size) {
             max3 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2].flagsAndSize & 0x0FFFFFFF;
         if (max0 < size) {
             max0 = size;
         }
@@ -1223,13 +1223,13 @@ void allocMenuAnimBank(void) {
     buf = _OSAllocFromHeap(0x20, (max2 + max1 + max3 + max0) * 4);
     hugeAnimStruct.animBank = buf;
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct._2CEC[i * 5] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5] = (s32)buf;
         buf += max2;
-        hugeAnimStruct._2CEC[i * 5 + 1] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 1] = (s32)buf;
         buf += max1;
-        hugeAnimStruct._2CEC[i * 5 + 2] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 2] = (s32)buf;
         buf += max3;
-        hugeAnimStruct._2CEC[i * 5 + 3] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 3] = (s32)buf;
         buf += max0;
         hugeAnimStruct.poolObjects[i].banks[0] = 0;
         hugeAnimStruct.poolObjects[i].banks[3] = 0;

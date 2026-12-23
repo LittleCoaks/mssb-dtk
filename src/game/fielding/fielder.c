@@ -15350,7 +15350,7 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
             dx = fielder->actionStartingCoordinate.x - fielder->pos.x;
             dz = fielder->actionStartingCoordinate.z - fielder->pos.z;
             dist = fielderSqrt(dx * dx + dz * dz);
-            ratio = (0.01f * (f32)FielderHitboxConsts[fielder->CharID]._08) / dist;
+            ratio = (0.01f * (f32)FielderHitboxConsts[fielder->CharID].diveCatchDistance) / dist;
             offset.x = dx * ratio;
             offset.z = dz * ratio;
             g_Ball.diveCatchLocationOffset.x = fielder->pos.x + offset.x;

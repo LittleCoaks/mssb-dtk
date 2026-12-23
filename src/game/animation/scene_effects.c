@@ -1770,7 +1770,7 @@ void contactWord_update(void) {
         return;
     }
     if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
             UI_REC(g_SceneEffects.contactHandle)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
@@ -1800,7 +1800,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
             UI_REC(8)->flags &= ~2;
@@ -1874,7 +1874,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
@@ -1914,7 +1914,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
@@ -1940,7 +1940,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
@@ -1991,7 +1991,7 @@ void contactBurst_startAtBall(void) {
     VecXYZ* ball;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (node->state != 0) {
         node->state--;
@@ -2034,7 +2034,7 @@ void contactBurst_startAtBatter(void) {
 void contactBurst_update(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         node->count -= (g_System.animationsFrozen != 2);

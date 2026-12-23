@@ -4702,7 +4702,7 @@ BOOL camScript_runCommands(void) {
                 break;
             }
             if (ctx->cmd[0] == CAM_CMD_SET_MOTION_BY_CAPTAIN) {
-                CTX->motionId = lbl_3_data_3B1C[idx];
+                CTX->motionId = captainCameraMotionIDs[idx];
             } else {
                 CTX->motionId = championshipCameraMotionIDs[idx];
             }

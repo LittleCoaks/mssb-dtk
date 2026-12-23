@@ -248,7 +248,7 @@ void challenge_playerGrowthTask(void) {
         menuWork->gridRow = 0;
         SHOW_GROUP(US_JP(49, 48)) = TRUE;
         SHOW_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
-        menuNumber.unk3 = challengeState->difficulty;
+        menuNumber.challengeDifficulty = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
         menuNumber.screen = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
         setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
@@ -533,7 +533,7 @@ void challenge_showPostGameGrowthTask(void) {
     case POST_GAME_PHASE_SHOW_HEADER:
         cur->timer = 40;
         if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
-            menuNumber.unk3 = challengeState->difficulty;
+            menuNumber.challengeDifficulty = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneJoined == TRUE) {
                 if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -553,7 +553,7 @@ void challenge_showPostGameGrowthTask(void) {
             }
             menuWork->growthPage = FALSE;
         } else {
-            menuNumber.unk3 = challengeState->difficulty;
+            menuNumber.challengeDifficulty = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneEarnedStar == TRUE) {
                 setMenu(43);

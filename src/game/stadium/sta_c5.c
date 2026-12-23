@@ -902,7 +902,7 @@ void dkCannonReset(DKJungleCannon* cannon) {
 
     emitter = cannon->emitter;
     if (emitter != NULL) {
-        if (emitter->_08 != 0) {
+        if (emitter->update != 0) {
             freeParticleEffect(emitter);
             cannon->emitter = NULL;
         } else {
@@ -2174,7 +2174,7 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
         axis.y = 1.0f;
         C_QUATRotAxisRad(&rotation, &axis, 0.0f);
     }
-    if (carrier->_25D != 1) {
+    if (carrier->drawMode != 1) {
         obj->isVisible = FALSE;
     } else {
         obj->isVisible = TRUE;
@@ -2408,9 +2408,9 @@ void dkJungle_disableZWrite(void) {
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
 void dkJungle_distortionTask(void) {
-    if (hugeAnimStruct._3088 == 0) {
+    if (hugeAnimStruct.stadiumLoaded == 0) {
         removeCurrentDrawingItem();
-    } else if (hugeAnimStruct._307E != 0) {
+    } else if (hugeAnimStruct.stadiumVisible != 0) {
         applyActorControl(distortionActor);
         dkJungle_updateDistortionSway();
         dkJungle_updateNoiseTexture();

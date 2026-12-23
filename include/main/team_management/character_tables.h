@@ -9,8 +9,8 @@ extern u8 captainCharIDs[NUM_CAPTAINS];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s8 loadingScreenWeights[17][3];
 extern SuperstarStatBonus superstarStatBonus;
-extern const char lbl_800E4DCC[];
-extern const char lbl_800E4DEC[];
+extern const char gotoIplMessage[];
+extern const char restartMessage[];
 extern const char motorsOffMessage[]; // Europe only
 extern u8 streamVolumes[];
 extern f32 toyFieldBallScales[2];

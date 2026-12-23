@@ -51,7 +51,7 @@ static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
 MenuControl* menuControlVariables;
-u8 lbl_803CBBC4[8];
+u8 challengeSelectState[8];
 u8 resetButtonPressed;
 u8 resetComboTriggered;
 u8 drawBufferIndex;
@@ -378,7 +378,7 @@ void main(void) {
 
     if (g_System.consoleMenuRequested != 0) {
 #if VERSION <= VERSION_JP
-        OSReport(lbl_800E4DCC);
+        OSReport(gotoIplMessage);
 #endif
         stopMotors();
         OSResetSystem(1, 0, 1);
@@ -394,7 +394,7 @@ void main(void) {
         }
         mode = (mode == 0);
 #else
-        OSReport(lbl_800E4DEC);
+        OSReport(restartMessage);
 #endif
         stopMotors();
 #if VERSION >= VERSION_EU

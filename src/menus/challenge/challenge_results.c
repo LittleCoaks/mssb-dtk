@@ -168,9 +168,9 @@ void challenge_setBowserJrMinigameSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_MINIGAMES;
     settings->exhibitionMatchInd = FALSE;
-    settings->_33 = 6;
-    settings->_35 = 0;
-    settings->_36 = challengeState->captainCharID;
+    settings->minigameID = 6;
+    settings->humanMinigameSlot = 0;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->challengeDifficulty = challengeState->difficulty;
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->bowserJrCounter;
@@ -184,7 +184,7 @@ void challenge_setBowserJrToyFieldSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
     settings->exhibitionMatchInd = FALSE;
-    settings->_36 = challengeState->captainCharID;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->bowserJrCounter;
 
@@ -197,12 +197,12 @@ void challenge_setMinigameSettings(void) {
 
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
     g_d_GameSettings.exhibitionMatchInd = FALSE;
-    g_d_GameSettings._33 = challengeMinigameIds[challenge->minigameOpponent];
-    g_d_GameSettings._35 = 0;
-    g_d_GameSettings._36 = challenge->captainCharID;
+    g_d_GameSettings.minigameID = challengeMinigameIds[challenge->minigameOpponent];
+    g_d_GameSettings.humanMinigameSlot = 0;
+    g_d_GameSettings.humanMinigameCharID = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
     g_d_GameSettings.bJMatchRelated = challenge->bowserJrCounter;
-    g_d_GameSettings._3A = menuWork->talkFacing;
+    g_d_GameSettings.minigameDifficulty = menuWork->talkFacing;
 
     challenge_activateShopItems();
 }
@@ -213,7 +213,7 @@ void challenge_setToyFieldSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
     settings->exhibitionMatchInd = FALSE;
-    settings->_36 = challengeState->captainCharID;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->bJMatchInd = FALSE;
     settings->home_AwaySetting = 0;
     settings->challengeDifficulty = challengeState->difficulty;
@@ -343,7 +343,7 @@ void challenge_readEventResult(void) {
     }
     kind = menuControlPtr->sceneMode;
     if (kind == CHALLENGE_SCENE_MATCH) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_LOSS;
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
@@ -366,14 +366,14 @@ void challenge_readEventResult(void) {
             challengeState->gamesPlayed++;
         }
     } else if (kind == CHALLENGE_SCENE_MINIGAME) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_LOSS;
             restoreScoutFlags();
             restoreMissionProgress();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else if (challengeState->minigameOpponent == 0 || challengeState->minigameOpponent == 3) {
-            if (settings->_38 == 1) {
+            if (settings->minigameResultRank == 1) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
@@ -383,11 +383,11 @@ void challenge_readEventResult(void) {
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
         } else {
-            if (settings->_38 == 1) {
+            if (settings->minigameResultRank == 1) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
-            } else if (settings->_38 == 0) {
+            } else if (settings->minigameResultRank == 0) {
                 menuWork->eventResult = CHALLENGE_RESULT_DRAW;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_DRAW;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
@@ -398,7 +398,7 @@ void challenge_readEventResult(void) {
             }
         }
     } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_LOSS;
             restoreScoutFlags();
@@ -421,17 +421,17 @@ void challenge_readEventResult(void) {
             challengeState->gamesPlayed++;
         }
     } else {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS;
             restoreScoutFlags();
             restoreMissionProgress();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
-        } else if (settings->_38 == 1) {
+        } else if (settings->minigameResultRank == 1) {
             menuWork->eventResult = CHALLENGE_RESULT_WIN;
             menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_WIN;
-        } else if (settings->_38 == 0) {
+        } else if (settings->minigameResultRank == 0) {
             menuWork->eventResult = CHALLENGE_RESULT_DRAW;
             menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW;

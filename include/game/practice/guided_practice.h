@@ -45,7 +45,7 @@ typedef struct PracticeProgressView {
     /* 0x0000 */ u8 _00[0xCF4E];
     /* 0xCF4E */ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
 } PracticeProgressView;
-extern PracticeProgressView lbl_80354768;
+extern PracticeProgressView g_SaveMirror;
 
 typedef struct _PracticeSubMenu {
     /*0x0*/ u8 count;

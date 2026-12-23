@@ -89,9 +89,9 @@ typedef enum _TICKER_STATE {
 typedef struct MenuNumber {
     /* 0x00 */ u8 screen;            // MenuHeaderScreen, index into menuHeaderScreens
     /* 0x01 */ u8 prevScreen;        // screen as of the header's last frame
-    /* 0x02 */ u8 prevUnk3;          // unk3 as of the header's last frame
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 unk4;              // set once record 0's open animation has been restarted
+    /* 0x02 */ u8 prevChallengeDifficulty; // challengeDifficulty as of the header's last frame
+    /* 0x03 */ u8 challengeDifficulty;
+    /* 0x04 */ u8 openAnimRestarted;       // set once record 0's open animation has been restarted
     /* 0x05 */ u8 closeRequest;      // set by other screens: play the header's close animation
     /* 0x06 */ E(u8, MENU_HEADER_ANIM) unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
     /* 0x07 */ u8 unk7;              // set once the unk6 animation has started
@@ -108,19 +108,19 @@ typedef struct MenuNumber {
     /* 0x24 */ u8 closing;           // the close animation is playing
     /* 0x25 */ u8 closed;            // the close animation has finished: remove the header
     /* 0x26 */ u8 removeNow;         // set by other screens to remove the header at once
-    /* 0x27 */ u8 unk27;             // set at creation: the first screen change shows label in both label records
+    /* 0x27 */ u8 isFirstLabel;       // set at creation: the first screen change shows label in both label records
 } MenuNumber; // size 0x28
 
 // One entry of menuHeaderScreens, indexed by MenuHeaderScreen.
 typedef struct MenuScreenInfo {
     /* 0x0 */ u16 category;    // 0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options; added to menuNumber.unk3 for record 6's frame
     /* 0x2 */ u16 titleFrame;  // frame of layout element 0xEF whose texture the title record (5) shows
-    /* 0x4 */ u16 unk4;        // record 4's frame (the title plate); equal to category in every entry
+    /* 0x4 */ u16 titlePlateFrame; // record 4's frame (the title plate); equal to category in every entry
     /* 0x6 */ u16 unk6;        // record 3's and record 5's frame; equal to category in every entry
     /* 0x8 */ u16 label;       // copied to menuNumber.label: records 7 and 8's frame
     /* 0xA */ u16 firstString; // first ticker string in TEXT_BANK_MENUS, NO_TICKER = none
     /* 0xC */ u16 endString;   // one past the last ticker string
-    /* 0xE */ u16 unkE;        // nonzero: the ticker box plays its open animation
+    /* 0xE */ u16 tickerOpens;     // nonzero: the ticker box plays its open animation
 } MenuScreenInfo; // size 0x10
 void initMenuHeaderScene(void);
 

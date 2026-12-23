@@ -327,7 +327,7 @@ void challenge_checkStarItemMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     entry = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_GET_STAR_ITEM && challengeState->itemOwned[entry] == TRUE &&
@@ -353,7 +353,7 @@ void challenge_checkShopPurchaseMissions(void) {
             if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_SHOP_PURCHASE && menuWork->boughtShopItem == TRUE &&
@@ -384,7 +384,7 @@ void challenge_checkClearMissions(void) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
                     requiredCaptain = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].flags;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type == STAR_MISSION_TYPE_NONE ||
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
@@ -471,7 +471,7 @@ void challenge_checkEventResultMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type == STAR_MISSION_TYPE_NONE ||
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
@@ -507,7 +507,7 @@ void challenge_checkEventResultMissions(void) {
                             break;
                         }
                     } else if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MINIGAME) {
-                        player = settings->_36;
+                        player = settings->humanMinigameCharID;
                         if (type == STAR_MISSION_TYPE_WIN_ALL_MINIGAMES && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
                             if (!(character->minigamesWonBits & (1 << challengeState->minigameOpponent))) {
@@ -561,8 +561,8 @@ void challenge_checkCoinMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
-                    coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[1];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
+                    coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].coinHundreds;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_COLLECT_COINS && challengeState->captain == target &&
@@ -738,7 +738,7 @@ void challenge_showRecruitAndCaptainMissions(void) {
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (mode != STAR_MISSION_SHOW_UNUSED && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case STAR_MISSION_SHOW_STAR_COUNT:
@@ -802,7 +802,7 @@ void challenge_showMinigameAndCoinMissions(void) {
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minScoutRow = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (mode != STAR_MISSION_SHOW_UNUSED && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case STAR_MISSION_SHOW_STAR_COUNT:

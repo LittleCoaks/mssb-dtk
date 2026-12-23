@@ -13,7 +13,7 @@
 #include "header_rep_data.h"
 
 
-static const f32 lbl_3_rodata_1660 = 56.0f;
+static const f32 toyFieldOutsIndicatorY = 56.0f;
 
 typedef struct OutIndicatorScene {
     u8 _00[0x14];
@@ -55,9 +55,9 @@ void outsIndicator_init(void) {
     scene->shownOuts = outs;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        OUT_RECORD(scene, 0)->pos.y = lbl_3_rodata_1660;
-        OUT_RECORD(scene, 1)->pos.y = lbl_3_rodata_1660;
-        OUT_RECORD(scene, 2)->pos.y = lbl_3_rodata_1660;
+        OUT_RECORD(scene, 0)->pos.y = toyFieldOutsIndicatorY;
+        OUT_RECORD(scene, 1)->pos.y = toyFieldOutsIndicatorY;
+        OUT_RECORD(scene, 2)->pos.y = toyFieldOutsIndicatorY;
     }
     scene->frameCount = 0;
     currentDrawingItem->func = outsIndicator_update;

@@ -1875,7 +1875,7 @@ void castleFlame_keepSpawned(void) {
             }
         }
     } else {
-        if (g_GameLogic.exitingToMenu != 0 || g_d_GameSettings._13 != 0) {
+        if (g_GameLogic.exitingToMenu != 0 || g_d_GameSettings.quitFromPause != 0) {
             removeCurrentDrawingItem();
         }
     }
@@ -1935,7 +1935,7 @@ void castleLightning_updateFlash(void) {
     currentDrawingItem->state--;
     if (currentDrawingItem->state == 0) {
         removeCurrentDrawingItem();
-        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings.stadiumLightsRow].lights, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = CASTLE_FLASH_TEXTURE_NORMAL;

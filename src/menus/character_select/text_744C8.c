@@ -385,9 +385,7 @@ UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * MAX_TEAM_STARS].object)
 
 /* Set while a held direction keeps moving the main menu cursor; those moves are not animated. */
-#define MAIN_MENU_MOVE_HELD (Static_Stats_Tables._4744[0xD])
 /* Set when the hold ends; the next move's animation then starts 8 frames in. */
-#define MAIN_MENU_HOLD_ENDED (Static_Stats_Tables._4744[0xE])
 
 static inline BOOL cursorLockStateIs(u8 state) {
     return (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == state) ? TRUE : FALSE;
@@ -799,13 +797,13 @@ void mainMenu_updateButtonScene(void) {
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
-            if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && MAIN_MENU_MOVE_HELD != 0) {
-                MAIN_MENU_HOLD_ENDED = 1;
+            if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && Static_Stats_Tables.mainMenuMoveHeld != 0) {
+                Static_Stats_Tables.mainMenuHoldEnded = 1;
                 if (menuCursors.mainMenu != menuCursors.mainMenuPrev) {
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE);
                 }
                 mainMenuCursorShown = mainMenuHeldCursor[0];
-                MAIN_MENU_MOVE_HELD = 0;
+                Static_Stats_Tables.mainMenuMoveHeld = 0;
             } else {
                 handle = cursor + US_JP(0x11, 0x13);
                 if (isAnimationDone(scene, handle, 55) == TRUE) {
@@ -915,7 +913,7 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
             if (Static_Stats_Tables.controllerInputs[0].newInput == 0 && Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
-                MAIN_MENU_MOVE_HELD = 1;
+                Static_Stats_Tables.mainMenuMoveHeld = 1;
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
                     CHANNEL_RECORD(scene, i, 3)->frame = 14 << 16;
@@ -933,7 +931,7 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 s32 frame;
                 s32 mode;
 
-                MAIN_MENU_MOVE_HELD = 0;
+                Static_Stats_Tables.mainMenuMoveHeld = 0;
                 frame = mainMenu_getCursorStartFrame(current);
                 mode = mainMenu_getCursorPlayMode(current);
                 if (current == i) {
@@ -964,14 +962,14 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
         CHANNEL_RECORD(scene, current, US_JP(0x18, 0x1B))->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, previous, US_JP(0x18, 0x1B))->frame = 0;
         CHANNEL_RECORD(scene, previous, US_JP(0x18, 0x1B))->playMode = UI_PLAY_STOP;
-        if (MAIN_MENU_MOVE_HELD == 0) {
+        if (Static_Stats_Tables.mainMenuMoveHeld == 0) {
             CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->frame = 0;
             CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
         } else {
             CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->frame = 0;
             CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->playMode = UI_PLAY_STOP;
         }
-        if (MAIN_MENU_MOVE_HELD == 0) {
+        if (Static_Stats_Tables.mainMenuMoveHeld == 0) {
             makeCursorUnmovable(0);
         }
         gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
@@ -995,7 +993,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
-        if (MAIN_MENU_MOVE_HELD == 0) {
+        if (Static_Stats_Tables.mainMenuMoveHeld == 0) {
             for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
                 s32 endFrame = mainMenu_getCursorEndFrame(current);
 
@@ -1016,15 +1014,15 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
             ready += isAnimationDone(scene, US_JP(0x20, 0x24), 10);
         }
         if (ready == expected) {
-            if (MAIN_MENU_MOVE_HELD) {
+            if (Static_Stats_Tables.mainMenuMoveHeld) {
                 mainMenuHeldCursor[0] = mainMenuCursorShown;
             }
             mainMenuCursorShown = current;
 #if VERSION <= VERSION_JP
             lbl_2_bss_A844_GYQJ01 = other;
 #endif
-            MAIN_MENU_HOLD_ENDED = 0;
-            if (MAIN_MENU_MOVE_HELD == 0) {
+            Static_Stats_Tables.mainMenuHoldEnded = 0;
+            if (Static_Stats_Tables.mainMenuMoveHeld == 0) {
                 makeCursorMovable(0);
             }
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
@@ -1038,25 +1036,25 @@ s32 mainMenu_getCursorStartFrame(s32 cursor) {
     s32 frame;
 
     if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
-        if (MAIN_MENU_HOLD_ENDED) {
+        if (Static_Stats_Tables.mainMenuHoldEnded) {
             frame = 54;
         } else {
             frame = 54;
         }
     } else if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
-        if (MAIN_MENU_HOLD_ENDED) {
+        if (Static_Stats_Tables.mainMenuHoldEnded) {
             frame = 8;
         } else {
             frame = 0;
         }
     } else if (mainMenuCursorShown <= cursor) {
-        if (MAIN_MENU_HOLD_ENDED) {
+        if (Static_Stats_Tables.mainMenuHoldEnded) {
             frame = 23;
         } else {
             frame = 15;
         }
     } else if (mainMenuCursorShown > cursor) {
-        if (MAIN_MENU_HOLD_ENDED) {
+        if (Static_Stats_Tables.mainMenuHoldEnded) {
             frame = 38;
         } else {
             frame = 30;

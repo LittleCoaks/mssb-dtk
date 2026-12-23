@@ -190,7 +190,7 @@ typedef struct _ChallengeState {
     /*0x4426*/ u8 captainsBeatenBits; // bit per CHALLENGE_CAPTAIN
     /*0x4427*/ u8 captainsMetBits;
     /*0x4428*/ u8 minigameOpponentsBeatenBits;
-    /*0x4429*/ u8 _4429; // Toy Field won
+    /*0x4429*/ u8 toyFieldWon;
     /*0x442A*/ E(u8, BOOL) secretMapUsed;
     /*0x442B*/ u8 bowserJrMeetings; // these four stop at 3
     /*0x442C*/ u8 bowserJrWins;

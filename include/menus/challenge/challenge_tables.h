@@ -26,7 +26,7 @@ typedef struct _ChallengeMapNode ChallengeMapNode;
 
 typedef struct ChallengeMapObjectPlacement {
     /* 0x00 */ Vec pos;
-    /* 0x0C */ f32 unkC;
+    /* 0x0C */ f32 rotationY;
     /* 0x10 */ s32 unk10; // never read
 } ChallengeMapObjectPlacement; // size: 0x14
 

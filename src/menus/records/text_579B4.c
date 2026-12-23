@@ -1578,7 +1578,7 @@ enum {
 void records_debugMenuTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
-    RecordCharacterFlags *characterFlags = &lbl_80354768;
+    RecordCharacterFlags *characterFlags = &g_SaveMirror;
     s32 i;
     u8 idx;
 
@@ -1647,10 +1647,10 @@ void records_debugMenuTask(void) {
             case 5:
                 if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
-                        settings->_12 = (settings->_12 + 2) % 3;
+                        settings->minigameUnlockLevel = (settings->minigameUnlockLevel + 2) % 3;
                         records_refreshTrophies();
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
-                        settings->_12 = (settings->_12 + 1) % 3;
+                        settings->minigameUnlockLevel = (settings->minigameUnlockLevel + 1) % 3;
                         records_refreshTrophies();
                     }
                 }

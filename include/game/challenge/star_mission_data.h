@@ -101,7 +101,8 @@ typedef struct _StarMissionRequirement {
     /*0x0*/ E(s16, STAR_MISSION_TYPE) type; // STAR_MISSION_TYPE_NONE marks an unused slot
     /*0x2*/ s16 target;
     /*0x4*/ E(s16, STAR_MISSION_FLAG) flags; // STAR_MISSION_FLAG bits
-    /*0x6*/ s16 _6[2];
+    /*0x6*/ s16 minDifficulty;
+    /*0x8*/ s16 coinHundreds; // the collect-coins missions need this many hundred coins
 } StarMissionRequirement; // size: 0xA
 
 // StarMissionDisplayRule.mode: what makes the mission appear on the mission list. Most modes also
@@ -142,7 +143,7 @@ typedef struct _StarMissionDisplayRule {
     /*0x2*/ E(s16, StarMissionShowMode) mode;
     /*0x4*/ s16 minStars;
     /*0x6*/ s16 minScoutRow;
-    /*0x8*/ s16 _8;
+    /*0x8*/ s16 minDifficulty;
 } StarMissionDisplayRule; // size: 0xA
 
 // Scout mission tuning, indexed by scout mission id (0 is unused).
