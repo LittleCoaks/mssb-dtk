@@ -43,7 +43,9 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
 
     track = file->tracks;
     for (i = 0; i < file->numTracks; i++) {
+#if VERSION >= VERSION_JP
         subType = track->subType;
+#endif
         type = track->type;
         switch (type) {
         case BIND_TARGET_NODE:
@@ -51,7 +53,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
             val = *ptr;
             break;
         case BIND_TARGET_A:
-            if (subType == 6) {
+            if (DEMO_VALUE(track->subType, subType) == 6) {
                 ptr = extraPtr;
                 val = extraVal;
             } else {
@@ -243,8 +245,10 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActMorphSet* set = setp;
     MorphTrackState* ctl = ctlp;
     MorphTrack* desc = ACT_DESC(ctl);
+#if VERSION >= VERSION_JP
     MorphSource src;
     MorphRange range;
+#endif
     ActMorphEntry* ent;
     ActMorphRecord* rec;
     u8* srcA;
@@ -256,6 +260,12 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     s32 r;
     s32 mode;
     ActMorphGroup* grp;
+#if VERSION < VERSION_JP // the demos write the buffers back once, at the end
+    u32 first;
+    u32 rangeStart;
+    u32 rangeEnd;
+    u32 end;
+#endif
     u8 hold = 0;
     f32 t0;
     f32 t1;
@@ -287,7 +297,14 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
         }
     }
 
+#if VERSION >= VERSION_JP
     getMorphSource(actor, &src);
+#else // the demos show the buffer that the last call wrote, and write the other one
+    for (i = 0, ent = set->entries; i < set->entryCount; i++, ent++) {
+        *ent->current = ent->buf[ent->select];
+        ent->select ^= 1;
+    }
+#endif
 
     t0 = (f32)desc->keys[ctl->keyIndex].time;
     if (ctl->keyIndex + 1 == desc->keyCount) {
@@ -347,6 +364,11 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
     wi = 1.0f - w;
 
+#if VERSION < VERSION_JP
+    rangeStart = 0xFFFFFFFF;
+    rangeEnd = 0;
+#endif
+
     for (g = 0; g < set->groupCount; g++) {
         grp = &set->groups[g];
         e = 0;
@@ -372,6 +394,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
             dst = ent->buf[ent->select];
             srcA = rec->keyData[slotA];
             srcB = rec->keyData[slotB];
+#if VERSION < VERSION_JP
+            first = (u32)dst + comps * rec->spans[0].start;
+#endif
             off = 0;
             if (rec->gated || hold || mode == 0) {
                 for (k = 0; rec->spans[k].count != 0; k++) {
@@ -379,6 +404,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                     n = rec->spans[k].count * (elemSize * comps);
                     memcpy(dst + start * (elemSize * comps), srcA + off, n);
                     off += n;
+#if VERSION < VERSION_JP
+                    end = (u32)dst + start * (elemSize * comps) + n;
+#endif
                 }
             } else {
                 switch (mode) {
@@ -388,6 +416,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                         n = rec->spans[k].count * (elemSize * comps);
                         memcpy(dst + start * (elemSize * comps), srcB + off, n);
                         off += n;
+#if VERSION < VERSION_JP
+                        end = (u32)dst + start * (elemSize * comps) + n;
+#endif
                     }
                     break;
                 case 2:
@@ -404,6 +435,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                 ((u16*)dst)[comps * (start + j)] |= (s32)((*a & 0xF000) * wi + (*b & 0xF000) * w) & 0xF000;
                                 off += elemSize * comps;
                             }
+#if VERSION < VERSION_JP
+                            end = (u32)dst + (start + j) * (elemSize * comps);
+#endif
                         }
                     } else if (elemSize == 1) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
@@ -415,6 +449,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                     off += elemSize;
                                 }
                             }
+#if VERSION < VERSION_JP
+                            end = (u32)dst + (start + j) * (elemSize * comps);
+#endif
                         }
                     } else if (elemSize == 2) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
@@ -428,17 +465,33 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                                     off += elemSize;
                                 }
                             }
+#if VERSION < VERSION_JP
+                            end = (u32)dst + (start + j) * (comps * elemSize);
+#endif
                         }
                     }
                     break;
                 }
             }
 
+#if VERSION >= VERSION_JP
             rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
             getMorphRange(ent, &src, &range);
             DCFlushRangeNoSync((void*)range.addr, range.size);
+#else
+            if (first < rangeStart) {
+                rangeStart = first;
+            }
+            if (end > rangeEnd) {
+                rangeEnd = end;
+            }
+            rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
+#endif
         }
     }
+#if VERSION < VERSION_JP
+    DCStoreRange((void*)(rangeStart & ~0x1F), ((rangeEnd + 0x1F) & ~0x1F) - (rangeStart & ~0x1F));
+#endif
 
     if (ctl != NULL) {
         ctl->dirtyBuffers = ctl->dirtyBuffers & (1 << (drawBufferIndex == 0));
