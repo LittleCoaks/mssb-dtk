@@ -1077,7 +1077,8 @@ void adjustPitchCurveSpeedCursedBall(void) {
     }
 }
 
-static inline void findFrameWhenUnhittable(f32 ballZ, f32 veloZ) {
+// Steps the pitch frame by frame until it passes the target. veloZ is slowed in place.
+static inline void findFrameWhenUnhittable(f32 ballZ, f32* veloZ) {
     int frame;
     for (frame = 1; frame < 0xFFFF; frame++) {
         f32 newVelo;
@@ -1088,13 +1089,13 @@ static inline void findFrameWhenUnhittable(f32 ballZ, f32 veloZ) {
             if (g_Pitcher.frameBallCanStartBeingControlled == 0) {
                 g_Pitcher.frameBallCanStartBeingControlled = frame;
             }
-            newVelo = veloZ - veloZ * g_Pitcher.airResistance_veloAdj;
+            newVelo = *veloZ - *veloZ * g_Pitcher.airResistance_veloAdj;
             if (newVelo < -0.05f) {
-                veloZ = newVelo;
+                *veloZ = newVelo;
             }
         }
-        veloZ = veloZ * g_Pitcher.decelerationFactor;
-        ballZ = ballZ + veloZ;
+        *veloZ = *veloZ * g_Pitcher.decelerationFactor;
+        ballZ = ballZ + *veloZ;
         if (ballZ <= g_Pitcher.pitchTarget.z) {
             g_Pitcher.frameWhenUnhittable = frame;
             break;
@@ -1103,17 +1104,13 @@ static inline void findFrameWhenUnhittable(f32 ballZ, f32 veloZ) {
 }
 
 // .text:0x00072768 size:0x540 mapped:0x806B17FC
-/* Identity helper: changes float register order (found by decomp-permuter). */
-static inline f32 floatIdentity(f32 x) { return x; }
-
 void pitchSetPhysicsConstants(void) {
     InputStruct* controls = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamFielding]];
     s16* pc;
-    f32 ballZ;
-    f32 veloZ;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 veloZ;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
         controls = &g_Practice.inputs[g_GameLogic.teamFielding];
     } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
@@ -1124,16 +1121,15 @@ void pitchSetPhysicsConstants(void) {
     pc = pitchConstantsArray[VIDEO_RATE][g_Pitcher.specialPitchTypeCode];
     dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
     dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;
-    dz = floatIdentity(g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z);
+    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z;
     g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
-    ballZ = g_Pitcher.ballCurrentPosition.z;
-    veloZ = g_Pitcher.ballVelocity.z;
-    g_Pitcher.ballVelocity.x = -(dx * veloZ / dz);
-    g_Pitcher.ballVelocity.y = -(dy * veloZ / dz);
+    g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / dz);
+    g_Pitcher.ballVelocity.y = -(dy * g_Pitcher.ballVelocity.z / dz);
     g_Pitcher.moundZ = 18.44f;
     g_Pitcher.pitchZ_whenAirResistanceStarts = g_Pitcher.moundZ * (100 - pc[4]) / 100.0f;
     g_Pitcher.airResistance_veloAdj = 0.001f * pc[3];
-    findFrameWhenUnhittable(ballZ, veloZ);
+    veloZ = g_Pitcher.ballVelocity.z;
+    findFrameWhenUnhittable(g_Pitcher.ballCurrentPosition.z, &veloZ);
     g_Pitcher.verticalGlobalParabolicVelo = (f32)pc[5];
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
         g_Pitcher.verticalGlobalParabolicVelo = (f32)RandomInt_Game_Range(yoshiBirdoStarPitchRanges[2], yoshiBirdoStarPitchRanges[3]);
