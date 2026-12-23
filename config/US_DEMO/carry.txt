@@ -198,3 +198,11 @@ symbol menus TeamSetupBackgroundTexFiles_characterSelect = .data:0x00000E5C; // 
 
 # stadium_select.c: its data ends before 4 bytes of padding.
 split  menus menus/stadium_select/stadium_select.c .data 0x1058 0x161C
+
+# character_viewer.c: one set of motion files, not two, and no hand models.
+pair   debug CharacterMotionFiles_debug 0x1F88
+size   debug CharacterMotionFiles_debug 0x4020
+pair   debug DebugBallFiles 0x5FA8
+pair   debug HandPoseEventSetFiles_debug 0x5FC8
+pair   debug DebugCharacterHandFiles 0x61A8
+size   debug DebugCharacterHandFiles 0x10

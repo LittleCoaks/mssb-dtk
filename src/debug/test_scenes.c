@@ -519,7 +519,11 @@ static u32 TexTestStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_YOSHI_PARK},
     {ASSET_STADIUM_PEACH_GARDEN},
     {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+#if VERSION >= VERSION_JP
     {ASSET_STADIUM_PEACH_GARDEN},
+#else // practice in the demos has the minigames' file
+    {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+#endif
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
@@ -548,7 +552,11 @@ static u32 TileAnimStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_YOSHI_PARK},
     {ASSET_STADIUM_PEACH_GARDEN},
     {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+#if VERSION >= VERSION_JP
     {ASSET_STADIUM_PEACH_GARDEN},
+#else // practice in the demos has the minigames' file
+    {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+#endif
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
