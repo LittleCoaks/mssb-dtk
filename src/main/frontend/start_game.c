@@ -100,8 +100,14 @@ void exitGameSettings(void) {
                 menuNumber.label = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
+#if VERSION >= VERSION_JP // the demos also take down the menu background here
                 gameSettings.unk32 = 0;
                 gameSetupScreenState.removeRequested = TRUE;
+#else
+                gameSetupScreenState.removeRequested = TRUE;
+                Static_Stats_Tables.removeMenuBackground = 1;
+                gameSettings.unk32 = 0;
+#endif
                 changeMenuScreen(MENU_SCREEN_TEAM_MANAGEMENT);
             }
         }

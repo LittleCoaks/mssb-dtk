@@ -106,7 +106,9 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
+#if VERSION >= VERSION_JP // the demos have no sound for the R trigger
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+#endif
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if (gameSettings.cursor[0] != 0) {
             return;
