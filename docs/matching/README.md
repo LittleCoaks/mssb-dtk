@@ -37,7 +37,7 @@ A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write suc
 
 These files already carry pragmas from earlier matching. Don't add new ones. When you work one of these files, try to find the source shape that matches without the pragma, and remove it if you can. Pragmas under `libs/Dolphin/src/` and the SDK runtime are original SDK source and are not debt.
 
-- `dont_inline` (12 uses, one in each file): main/effects/particle_effects.c, game/batting/batter.c, game/camera/camera.c, game/fielding/fielder.c, game/minigame/chain_chomp_sprint.c, game/minigame/minigame_models.c, game/minigame/star_dash.c, game/replay/replay_inputs.c, menus/challenge/challenge_map_models.c, menus/challenge/challenge_results.c, menus/character_select/character_select.c, menus/character_select/team_panels.c. [inlining.md](inlining.md), "How MWCC decides", has the rule, and [../file_notes.md](../file_notes.md) says what is short for each.
+- `dont_inline` (10 uses, one in each file): main/effects/particle_effects.c, game/batting/batter.c, game/camera/camera.c, game/fielding/fielder.c, game/minigame/chain_chomp_sprint.c, game/minigame/minigame_models.c, game/minigame/star_dash.c, game/replay/replay_inputs.c, menus/challenge/challenge_map_models.c, menus/character_select/character_select.c. [inlining.md](inlining.md), "How MWCC decides", has the rule, and [../file_notes.md](../file_notes.md) says what is short for each.
 - `opt_lifetimes` (with push/pop): debug/stadium_viewer/stadium_viewer.c
 
 ### Modding-priority pragmas

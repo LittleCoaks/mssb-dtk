@@ -26,9 +26,16 @@ typedef struct _MGParticle {
     /*0x10*/ f32 velX;
     /*0x14*/ f32 velY;
     /*0x18*/ f32 velZ;
-    /*0x1C*/ f32 _1C;
-    /*0x20*/ f32 _20;
-    /*0x24*/ f32 alpha;
+    /*0x1C*/ union {
+        /* Chain chomp item sparkles: the item's position. */
+        Vec itemPos;
+        /* Winner stars: the rotation, which spinX to spinZ add to every frame. */
+        Vec rot;
+        /* Wall ball note block burst, bounce particles: the angle in degrees. */
+        f32 bounceAngle;
+        /* Star dash dust: the size scale. */
+        f32 dustScale;
+    };
     /*0x28*/ f32 spinX;
     /*0x2C*/ f32 spinY;
     /*0x30*/ f32 spinZ;
@@ -38,17 +45,41 @@ typedef struct _MGParticle {
     /*0x40*/ u8 colorR;
     /*0x41*/ u8 colorG;
     /*0x42*/ u8 colorB;
-    /*0x43*/ u8 alphaByte;
-    /*0x44*/ u8 _44;
-    /*0x45*/ u8 _45;
-    /*0x46*/ u8 _46;
-    /*0x47*/ u8 _47;
+    /*0x43*/ u8 alpha;
+    /*0x44*/ union {
+        /* Winner stars: the back colour, RGBA. */
+        u32 backColor;
+        struct {
+            u8 backR;
+            u8 backG;
+            u8 backB;
+            u8 backA;
+        };
+        /* Chain chomp item sparkles: the score corner the sparkle flies to, and 1 when it adds the points. */
+        struct {
+            u8 scoreCorner;
+            u8 addsPoints;
+        };
+        /* Barrel batter explosion: the part kind (BARREL_EXPLOSION_PART), the barrel and the bone it sits on. */
+        struct {
+            u8 partKind;
+            u8 barrel;
+            u8 bone;
+        };
+    };
     /*0x48*/ s16 delay;
     /*0x4A*/ s16 life;
     /*0x4C*/ u8 kind;
     /*0x4D*/ u8 texIndex;
     /*0x4E*/ u8 _4E;
-    /*0x4F*/ u8 _4F;
+    /*0x4F*/ union {
+        /* Chain chomp item sparkles: the item the sparkle belongs to, 0xFF for none. */
+        u8 item;
+        /* Wall ball hit puff: nonzero for the dark puff. */
+        u8 darkPuff;
+        /* Star dash sparks: set to 0 and never read. */
+        u8 _4F;
+    };
     /*0x50*/ u8 _50;
 } MGParticle;
 
@@ -77,7 +108,7 @@ typedef struct _MGFollowParticle {
     /*0x40*/ u8 colorR;
     /*0x41*/ u8 colorG;
     /*0x42*/ u8 colorB;
-    /*0x43*/ u8 alphaByte;
+    /*0x43*/ u8 alpha;
     /*0x44*/ u8 _44[0x48 - 0x44];
     /*0x48*/ s16 delay;
     /*0x4A*/ s16 life;
