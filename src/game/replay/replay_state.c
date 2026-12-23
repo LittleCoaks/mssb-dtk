@@ -189,7 +189,9 @@ void initializeReplayState(void) {
     recordReplayInputs_init();
     copyAnimationStructures();
     if (BATTER_ANIM_OBJ != NULL) {
+#if VERSION >= VERSION_JP // the demos do not keep the batter animation time for replays
         g_Stats.batterAnimFramesLeft = BATTER_ANIM_OBJ->framesLeft;
+#endif
     }
     saveStadiumObjectsForReplay();
     camera_resetPlayMarks();

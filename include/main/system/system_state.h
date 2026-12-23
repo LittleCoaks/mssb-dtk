@@ -33,9 +33,11 @@ typedef struct SystemState {
     /* 0x1F */ u8 rumbleOn;
     /* 0x20 */ u8 resetAllowed;
     /* 0x21 */ u8 consoleMenuRequested; // reset to the GameCube menu
+#if VERSION >= VERSION_JP // the demos have one byte less here; purpose unknown
     /* 0x22 */ u8 _22;
+#endif
     /* 0x23 */ u8 resetComboReleased; // the reset buttons have been up for 5 frames
-    /* 0x24 */ u8 _24;
+    /* 0x24 */ u8 _24;            // in the demos, 1 lets the game reset itself after 3,600 frames without input
 #if VERSION <= VERSION_JP
     /* 0x21 in GYQJ01 */ u8 restartedByGame; // the reset code was 1
 #endif

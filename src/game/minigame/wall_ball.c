@@ -425,8 +425,10 @@ void wallBallCalculatePointsAndEndTurn(void) {
             starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_WALL_BALL_NOTE_BLOCKS, delta, g_Minigame.wallBall_hitNoteBlock);
         }
 
+#if VERSION >= VERSION_JP // the demos do not keep the last pitcher position
         g_Minigame.wallBall_lastPitcherX = g_Pitcher.pitcherCoord.x;
         g_Minigame.wallBall_lastPitcherZ = g_Pitcher.pitcherCoord.z;
+#endif
         g_Minigame.turnNumberWithinRound++;
 
         if (g_Minigame.turnNumberWithinRound >= g_Minigame.miniGameNumberOfParticipants) {
@@ -506,6 +508,7 @@ void wallBallRotatePitchers(int force) {
     MiniGameStruct* base;
     g_Minigame.wallBallPitcherRotationCounter++;
     if (g_Minigame.wallBallPitcherRotationCounter == 1 || force) {
+#if VERSION >= VERSION_JP // the demos do not keep the last pitcher position
         if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE || g_Minigame.multiPlayerInd) {
             int prior = (g_Minigame.turnNumberWithinRound + 3) % 4;
             s8 slot = g_Minigame.playerSlots.playOrder[prior];
@@ -513,6 +516,7 @@ void wallBallRotatePitchers(int force) {
             g_Fielders[fielderIndex].pos.x = g_Minigame.wallBall_lastPitcherX;
             g_Fielders[fielderIndex].pos.z = g_Minigame.wallBall_lastPitcherZ;
         }
+#endif
 
         base = &g_Minigame;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {

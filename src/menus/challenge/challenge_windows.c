@@ -306,7 +306,9 @@ void challenge_showDifficultyUnlockedTask(void) {
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
 void challenge_recordDifficultyCleared(void) {
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = challengeState->difficulty;
+#endif
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
     if (challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
         if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {

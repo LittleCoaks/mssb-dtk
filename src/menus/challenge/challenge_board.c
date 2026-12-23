@@ -8808,7 +8808,9 @@ void challenge_initNewGame(void) {
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables.challengeDifficulty;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = difficulty;
+#endif
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
@@ -8895,7 +8897,9 @@ void challenge_initNewGameKeepItems(void) {
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables.challengeDifficulty;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = difficulty;
+#endif
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));

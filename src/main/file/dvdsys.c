@@ -58,6 +58,7 @@ void manageFileReadingProcess(void) {
         OSSleepThread(&g_Graphic.retraceQueue);
         g_DiskLoader.driveStatus = DVDGetDriveStatus();
         g_DiskLoader.driveStatusHandlers[(s8)g_DiskLoader.driveStatus + 1]();
+#if VERSION >= VERSION_JP // the demos have no read timeout
         if (g_DiskLoader.timeoutOn && g_DiskLoader.loadStatus.flags[0] == DVD_READ_ACTIVE && g_DiskLoader.timeout != 0) {
             switch (US_JP(g_DiskLoader.driveStatus, (s8)g_DiskLoader.driveStatus)) {
 #if VERSION >= VERSION_US
@@ -75,6 +76,7 @@ void manageFileReadingProcess(void) {
 #endif
             }
         }
+#endif
         switch (g_DiskLoader.loadStatus.flags[0]) {
         case DVD_READ_IDLE:
             break;
@@ -84,9 +86,11 @@ void manageFileReadingProcess(void) {
                 g_DiskLoader.readOffset = 0;
                 g_DiskLoader.readPtr = g_DiskLoader.bufStart;
                 g_DiskLoader.remaining = g_DiskLoader.readSize;
+#if VERSION >= VERSION_JP // the demos have no read timeout
                 if (g_DiskLoader.timeoutOn) {
                     g_DiskLoader.timeout = g_DiskLoader.timeoutReset;
                 }
+#endif
                 DVDFastOpen(g_DiskLoader.entryNum, g_DiskLoader.fileInfo);
                 if (g_DiskLoader.loadType == DISK_LOAD_DECOMPRESS) {
                     SetReadParameters(g_DiskLoader.instr, g_DiskLoader.pendingBlock, g_DiskLoader.bufEnd, 1);
@@ -119,7 +123,11 @@ void manageFileReadingProcess(void) {
                         g_DiskLoader.pendingBlock = NULL;
                     }
                     g_DiskLoader.loadStatus.word = DISK_LOAD_IDLE_WORD;
+#if VERSION >= VERSION_JP // the demos have no read timeout
                 } else if (gDataDecompressorValues.error != 0 || (g_DiskLoader.timeoutOn && g_DiskLoader.timeout == 0)) {
+#else
+                } else if (gDataDecompressorValues.error != 0) {
+#endif
                     DVDCancel(&g_DiskLoader.fileInfo->cBlock);
                     OSCancelThread(&gDataDecompressorValues.t);
                     StartThreadForReadingFromDisk();
@@ -311,6 +319,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
     } else {
         DVDReadAsyncPrio(g_DiskLoader.fileInfo, (void*)destination, g_DiskLoader.chunk, g_DiskLoader.diskOffset, diskReadCallback, 2);
     }
+#if VERSION >= VERSION_JP // the demos have no read timeout
     if (g_DiskLoader.timeoutOn) {
 #if VERSION >= VERSION_US
         u32 t = size * 180;
@@ -319,6 +328,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         g_DiskLoader.timeout = g_DiskLoader.timeoutReset;
 #endif
     }
+#endif
     return result;
 }
 
@@ -399,7 +409,9 @@ void initializeDVDSystem(void) {
     OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL,
                    chunkThreadStack + sizeof(chunkThreadStack), sizeof(chunkThreadStack), 8, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&g_DiskLoader.chunkThread);
+#if VERSION >= VERSION_JP // the demos have no read timeout
     g_DiskLoader.timeoutOn = 0;
+#endif
 }
 
 void* diskChunkThread(void* param) {

@@ -317,14 +317,14 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos do not keep the batter animation time for replays
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
         if (ANIM_OBJ(ACTOR_SLOT_BATTER) != NULL && g_Stats.batterAnimFramesLeft != 0) {
             ANIM_OBJ(ACTOR_SLOT_BATTER)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
-#if VERSION >= VERSION_JP // the demos have no forced frame
             ANIM_OBJ(ACTOR_SLOT_BATTER)->forcedAnimFrame = g_Stats.batterAnimFramesLeft - 1;
-#endif
         }
     }
+#endif
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];

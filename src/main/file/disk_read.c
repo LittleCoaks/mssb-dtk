@@ -226,6 +226,7 @@ u32 ReadBits(u32 bits)
 
 /*================================================================================*/
 
+#if VERSION >= VERSION_JP // the demos have no read timeout
 s32 setDiskReadTimeout(u8 enable, s32 count)
 {
     s32 prev;
@@ -238,6 +239,7 @@ s32 setDiskReadTimeout(u8 enable, s32 count)
     }
     return prev;
 }
+#endif
 
 void aramWriteChunkCallback(u32 request)
 {

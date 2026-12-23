@@ -338,10 +338,18 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
             overrideUIPartTexture(node, i + REC_SAVE_FILE_NUMBER, 1, 5, i);
             if (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress == 0) {
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->flags |= UI_FLAG_VISIBLE;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
                 overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, g_SaveMirror.challenge[i].clearedDifficulty);
+#else
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, g_SaveMirror.challenge[i].difficulty - 1);
+#endif
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->frame = 0;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
                 overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, g_SaveMirror.challenge[i].clearedDifficulty);
+#else
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, g_SaveMirror.challenge[i].difficulty - 1);
+#endif
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD_AT((MenuScene*)node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->flags &= ~UI_FLAG_VISIBLE;

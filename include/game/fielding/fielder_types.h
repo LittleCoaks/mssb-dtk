@@ -67,7 +67,9 @@ typedef struct {
     /*0x00ba*/ s16 tertiaryFielderStored;
     /*0x00bc*/ s16 fielderSentAfterHitBall;
     /*0x00be*/ s16 cutoffFielderIndex;
+#if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
     /*0x00c0*/ s16 cutoffReassignCooldown; // 90 after demoteCutoffToInfieldSupport; no new cutoff while nonzero
+#endif
     /*0x00c2*/ s16 interceptThrowFielder;
     /*0x00c4*/ E(s16, COVER_LOCATION) locationThrownTo;          // COVER_LOCATION, or 8: hold the ball (throwWaitingInd)
     /*0x00c6*/ E(s16, COVER_LOCATION) humanSelectedPlaceToThrow; // as locationThrownTo

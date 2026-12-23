@@ -217,7 +217,9 @@ void main(void) {
     initDiscErrorTexture();
     initDebugFontTexture();
     initializeDVDSystem();
+#if VERSION >= VERSION_JP // the demos have no read timeout
     setDiskReadTimeout(1, 0x438);
+#endif
     StartThreadForReadingFromDisk();
     f_initSound();
     initInputDevices();

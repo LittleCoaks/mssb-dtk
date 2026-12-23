@@ -168,7 +168,9 @@ typedef struct _ChallengeState {
     /*0x43D6*/ u8 charIsSuperstar[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; challenge-mode counterpart of superstarUnlocked
     /*0x440C*/ u8 areaOpen[0x4415 - 0x440C]; // indexed by CHALLENGE_CAPTAIN
     /*0x4415*/ u8 difficulty; // row of the scout flag max tables and the CPU star buff tables
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     /*0x4416*/ u8 clearedDifficulty; // save select shows it on a cleared file; also set when a campaign starts
+#endif
     /*0x4417*/ u8 _4417;
     /*0x4418*/ u8 bowserJrCounter; // 0 to 5; a match against Bowser Jr. adds 1 when won, takes 1 when lost
     /*0x4419*/ u8 _4419;           // starts out equal to bowserJrCounter

@@ -729,7 +729,9 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.bigPlayFielderIndex = FIELDING_POSITION_NONE;
         g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
         g_FieldingLogic.FrameCycleCounter_20 = 0;
+#if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
         g_FieldingLogic.cutoffReassignCooldown = 0;
+#endif
 
         for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             g_FieldingLogic.fielderDashByPort[i].framesSinceLastDashInput = -1;
@@ -5558,7 +5560,9 @@ void autoMovement5(int fielderIndex) {
                    15.0f &&
                g_FieldingLogic.locationThrownTo != COVER_LOCATION_CUTOFF) {
         demoteCutoffToInfieldSupport(fielderIndex);
+#if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
         g_FieldingLogic.cutoffReassignCooldown = 90;
+#endif
     } else if (g_Ball.ballState == BALL_STATE_THROWN && g_FieldingLogic.locationThrownTo != COVER_LOCATION_CUTOFF) {
         demoteCutoffToInfieldSupport(fielderIndex);
     }
@@ -6011,9 +6015,11 @@ void fielding_assignCutoffFielder(void) {
     int j;
 
     needsCutoff = FALSE;
+#if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
     if (g_FieldingLogic.cutoffReassignCooldown != 0) {
         g_FieldingLogic.cutoffReassignCooldown--;
     }
+#endif
 
     if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_CUTOFF) {
         return;
@@ -6074,9 +6080,11 @@ void fielding_assignCutoffFielder(void) {
         if (needsCutoff == FALSE) {
             return;
         }
+#if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
         if (g_FieldingLogic.cutoffReassignCooldown != 0) {
             return;
         }
+#endif
 
         count = 0;
         candidates[2] = FIELDING_POSITION_NONE;
