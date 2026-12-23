@@ -211,7 +211,7 @@ void dkJungle_setupDistortionWarp(Vec* pos);
 void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
 void dkJungle_drawDistortion(void);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos draw the distortion just before the lower water surface, not in a task of its own
 void dkJungle_distortionTask(void);
 void dkJungle_disableZWrite(StadiumObject* obj);
 #else

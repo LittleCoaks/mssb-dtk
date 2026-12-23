@@ -218,7 +218,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         return;
     }
     slot = findChargeSlot(actorIndex);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always get a slot, and check if it is in use
     if (slot < 0) {
         return;
     }
@@ -261,7 +261,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
     AnimObject* actor;
     ChargeFadeNode* node;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos the search always gives a slot
     if (slot < 0) {
         return;
     }
@@ -288,7 +288,7 @@ void chargeEffect_updateFade(void) {
     AnimObject* actor = ANIM_OBJ(node->actorIndex);
     int slot = findChargeSlot(node->actorIndex);
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos the search always gives a slot
     if (slot < 0) {
         return;
     }
@@ -317,7 +317,7 @@ void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord
     Mtx texMtx;
     int slot = findChargeSlot(((CharacterModel*)getDrawingActorObject(model))->objIndex);
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos the search always gives a slot
     if (slot >= 0)
 #endif
     {

@@ -285,7 +285,7 @@ void animateStarHits_Pitches(void) {
                 break;
         }
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do this before they start the effect of a star hit
     if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)

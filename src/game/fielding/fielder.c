@@ -765,7 +765,7 @@ void setDefaultInMemFielder(void) {
             }
         }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos never clear this flag
         g_Pitcher.unused_pitcherIsFielder = FALSE;
 #endif
     }
@@ -2287,7 +2287,7 @@ void minigame_handleFielderCollisions(void) {
                 inner->pos.z = cz + nz * fielderCollisionRadius_ByWeight[inner->Weight];
             }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't check for walls after pushing the fielders apart
             collided = updateFielderPosition_checkFielderCollision(i, &scratch);
             if (collided != 0) {
                 outer->pos.x = US_JP(outer->posXLastFrame, outerX);
@@ -8934,7 +8934,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
     int collided;
     VecXYZ scratch;
     BOOL performedJump;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos a fielder who runs into something keeps the dash
     BOOL needDashReset;
 #endif
     f32 velo;
@@ -9030,11 +9030,11 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
 
             collided = updateFielderPosition_checkFielderCollision(fielderIndex, &scratch);
             if (collided == 1) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos a fielder who runs into something keeps the dash
                 needDashReset = TRUE;
 #endif
                 fielder->currentVelocity = 0.0f;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos only the fielder's speed becomes 0 here, not the movement of this frame
                 fielder->velocityX = 0.0f;
                 fielder->velocityZ = 0.0f;
 #endif
@@ -9042,14 +9042,14 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                 if (scratch.x > 55.0f || scratch.x < -55.0f) {
                     fielder->currentVelocity = 0.0f;
                 } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos only the position changes here, not the movement of this frame
                     fielder->velocityX = 0.0f;
                     fielder->velocityZ = 0.0f;
 #endif
                     fielder->pos.x = scratch.x;
                     fielder->pos.z = scratch.z;
                 }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos a fielder who runs into something keeps the dash
                 needDashReset = TRUE;
 #endif
             } else {
@@ -9057,7 +9057,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                 fielder->pos.z += fielder->velocityZ;
             }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos a fielder who runs into something keeps the dash
             if (needDashReset) {
                 g_FieldingLogic.dashPtr->sprintLengthInFrames = 0;
                 g_FieldingLogic.dashPtr->chargeLevel = 0;

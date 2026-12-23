@@ -101,7 +101,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case MVP_END_GAME_STEP_LOAD_MVP_CHARACTER:
         if (loadMVPCharacter() != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have already started the music
             queueSceneMusic(-1);
 #endif
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_START;
@@ -292,7 +292,7 @@ void startChallengeModeMatch(void) {
         } else {
             g_GameLogic.AIDifficulty0Special3Weak[1] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos clear the coins here, so only for Challenge matches
         g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
         g_d_GameSettings.bJMatchRelated = 0;
 #endif

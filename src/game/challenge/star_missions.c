@@ -1670,7 +1670,7 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_BODY_CHECKS)
         break;
     }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos stop at the first mission completed, see QUANTITY_ADVANCE
     return;
 
 completed:

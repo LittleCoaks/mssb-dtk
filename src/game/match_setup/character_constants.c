@@ -530,7 +530,7 @@ u8 celebrationVoiceFrames[0x60] = {
     CELEBRATION_VOICE(100, 0, 10, 60),
     CELEBRATION_VOICE(130, 0, 36, 60),
     CELEBRATION_VOICE(104, 0, 80, 60),
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos' table ends without these two bytes
     0, 0,
 #endif
 };

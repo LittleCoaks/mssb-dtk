@@ -507,7 +507,7 @@ void pauseMenu_updateBattingTeamMenu(void) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings.quitFromPause = TRUE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos only go back to the menus after a match that was quit
             setReturnToMenuAfterMatch(1);
 #endif
             freeUIContainer(0x13);
@@ -732,7 +732,7 @@ void pauseMenu_updateFieldingTeamMenu(void) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings.quitFromPause = TRUE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos only go back to the menus after a match that was quit
             setReturnToMenuAfterMatch(1);
 #endif
             freeUIContainer(0x13);

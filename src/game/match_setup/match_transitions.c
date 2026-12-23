@@ -20,7 +20,7 @@
 
 // .text:0x0006BD6C size:0x138
 BOOL loadFieldingTeamGraphics(void) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't change the Magikoopas' arms for the end of the game
     int slot;
     int team;
 #endif
@@ -135,7 +135,7 @@ void releaseRunnerActors(void) {
                 releaseAnimObject(ACTOR_SLOT_BATTER + i);
             }
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no exception for free batting and running in Practice
         if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
               g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING)) {
             releaseAnimObject(ACTOR_SLOT_BATTER);
@@ -146,7 +146,7 @@ void releaseRunnerActors(void) {
     }
 
     for (i = ACTOR_SLOT_BATTER; i < HUGE_ANIM_OBJECT_COUNT; i++) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no exception for free batting and running in Practice
         if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
               g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING && i == ACTOR_SLOT_BATTER)) {
             hugeAnimStruct.objects[i] = NULL;
@@ -236,7 +236,7 @@ BOOL loadMVPCharacter(void) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
     case 1:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos loadSingleCharacter has no fourth argument
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0, 0) != 0) {
 #else
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0) != 0) {

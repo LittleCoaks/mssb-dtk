@@ -1247,7 +1247,7 @@ int batterSwingTrail_draw(void) {
         }
         break;
     case BATTER_SWING_TRAIL_STATE_FADE_OUT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole
         if (g_System.animationsFrozen == 0)
 #endif
         {
@@ -1261,7 +1261,7 @@ int batterSwingTrail_draw(void) {
         }
         break;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole
     if (g_System.animationsFrozen == 0)
 #endif
     {
@@ -1785,7 +1785,7 @@ void contactWord_update(void) {
     Vec pos;
     SceneAnimModel* pitcherModel;
     AnimObject* actor;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos change the overlay's alpha at once
     u8 alpha;
 #endif
     int i;
@@ -1852,7 +1852,7 @@ void contactWord_update(void) {
                 UI_REC(9)->rgba &= 0xFFFFFF00;
 #endif
             } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos change the overlay's alpha at once
                 alpha = 0xFF;
 #else
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | 0xFF;
@@ -1880,7 +1880,7 @@ void contactWord_update(void) {
                 UI_REC(7)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
                 UI_REC(7)->z = 0.0f;
                 UI_REC(7)->flags |= 2;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have already set the alpha above
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
 #endif
                 playSoundEffect(SOUND_ID(0x1A5));
@@ -1896,7 +1896,7 @@ void contactWord_update(void) {
                     UI_REC(9)->z = 0.0f;
                     UI_REC(8)->flags |= 2;
                     UI_REC(9)->flags |= 2;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have already set the alpha above
                     UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | alpha;
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
 #endif

@@ -273,7 +273,7 @@ void mvpScoreboard_init(void) {
         UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_LOST;
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos show the same options in Challenge mode
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
     }

@@ -792,7 +792,7 @@ void pitcherAnimation(void) {
     int stage;
     AnimObject* obj;
     u8 flag = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't put the pitcher on the ground
     VecSrcDst probe;
     CollisionStruct hit;
 #endif
@@ -1834,7 +1834,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
                     setFielderRootMotion(fielderIdx, 0);
                 }
             }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't end the throw animation here
             slot->throwState = THROW_ANIM_STATE_NONE;
 #endif
             goto done;
@@ -1846,7 +1846,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             goto done;
         }
         if (fielder->onFire != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't reset the root motion when a fielder catches fire
             if (fielder->onFireCountUp == 0) {
                 setFielderRootMotion(fielderIdx, 0);
             }
@@ -1855,7 +1855,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             if (animId != CHARACTER_ANIM_ON_FIRE) {
                 playCharacterSound(fielder->CharID, 11);
             }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't end the throw animation here
             slot->throwState = THROW_ANIM_STATE_NONE;
 #endif
             goto done;

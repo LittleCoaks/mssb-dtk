@@ -36,7 +36,7 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
             return 0;
         }
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look for the player's port, see above
 pressCheck:
 #endif
     if (inputKind == SKIP_INPUT_HELD) {

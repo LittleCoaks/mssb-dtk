@@ -1201,7 +1201,7 @@ void running_beginFrame_updateTaggedStates(void) {
                 }
 #endif
             }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos only count the tag on a runner in an action, above
             if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                 starMissionsQuantityBased(STAR_MISSION_EVENT_TAG, g_Fielders[g_Ball.fielderWBallIndex].rosterLocation);
             }
@@ -1432,7 +1432,7 @@ void running_updateMovementRestrictions(void) {
 int runnerAI_gradeHitDropChance(void) {
     int bestTime = 9999;
     int bestFrame = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look at the reach of the fielder who gets there first
     int bestFielder = -1;
 #endif
     int frame;
@@ -1548,7 +1548,7 @@ int runnerAI_gradeHitDropChance(void) {
                         bestTime = time + 15;
                     }
                 }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look at the reach of the fielder who gets there first
                 bestFielder = i;
 #endif
             } else {
@@ -3810,7 +3810,7 @@ int running_getDirectionOverride(int runnerIdx) {
         if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
             return RUNNER_MOVEMENT_STOPPED;
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos hold back only a runner who has stopped
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_BACKWARDS) {
 #else
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_BACKWARDS && runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {

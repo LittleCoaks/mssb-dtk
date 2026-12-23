@@ -130,7 +130,7 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.pitchOnlyMode = 0;
     g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
     g_d_GameSettings.matchUnloaded = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't clear these here, only at the start of a Challenge match
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
 #endif

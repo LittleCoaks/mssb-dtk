@@ -113,7 +113,7 @@ void processBallFielderCollision(u8 source) {
 u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
     f32 lowY;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // for the demos' test in two steps
     f32 otherLowY;
 #endif
 

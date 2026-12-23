@@ -946,7 +946,7 @@ void adjustTotalBasesOnHit(void) {
 
 // .text:0x00079414 size:0x194 mapped:0x806B84A8
 void runnerResultCd_bunt(void) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos only look at the batter, not at force outs or advances
     int advanced;
     int nForced;
 #endif
@@ -2013,7 +2013,7 @@ void stats_recordHomeRunHitter(void) {
 // .text:0x00076A9C size:0x1DC mapped:0x806B5B30
 void steal_pickoff_incrementSteal_runsStats(void) {
     int i;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't count the runs scored on a steal or pickoff
     int runs;
 #endif
 

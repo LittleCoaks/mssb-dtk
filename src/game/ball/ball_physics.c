@@ -322,27 +322,27 @@ static inline void recordFoulBall(void) {
 
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
     g_Ball.ballInitialHitDoneInd = 1;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look at the foul bunt strikeout
     runnerWasOut = FALSE;
 #endif
     if (g_FieldingLogic.hasProcessedFoulBall != 1) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos show the foul text before they look for a strikeout
         QueueTextToDisplay(HUD_BANNER_FOUL, 0);
 #endif
         if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             if (g_Ball.buntInd != 0) {
                 g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't look at the foul bunt strikeout
                 runnerWasOut = TRUE;
 #endif
             } else {
                 g_BallsStrikesOuts.strikes = 2;
             }
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have already shown the foul text
         if (runnerWasOut == 0) {
             QueueTextToDisplay(HUD_BANNER_FOUL, 0);
         }

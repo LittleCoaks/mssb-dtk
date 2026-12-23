@@ -461,7 +461,7 @@ void practiceNewBatter(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     setDefaultAIValues();
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos never switch the animation effects off and on
     setAnimEffectsEnabled(1);
 #endif
     setPitcherStatsToInMemPitcher(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]);
@@ -1416,7 +1416,7 @@ void endOfMatch(void) {
             }
         }
         if (camScript_isFinished() != 0) {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos stop the camera before the fade, not when the screen is covered
             camScript_stop();
             camScript_releaseFov();
 #endif
@@ -1435,7 +1435,7 @@ void endOfMatch(void) {
         break;
     case END_OF_MATCH_STEP_WAIT_FOR_FADE:
         if (sceneTransition.covered != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have already stopped the camera
             camScript_stop();
             camScript_releaseFov();
 #endif
@@ -1677,7 +1677,7 @@ void demo_checkForExit(void) {
     if (g_SimulationControl.demoExitInd == 0) {
         if (g_PadInput[0].trg & INPUT_BUTTON_START) {
             g_SimulationControl.demoExitInd = 1;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos print this line
             OSReport("sNm_MatchDemoEndCont %d\n", g_GameLogic.gameStatus);
 #endif
         }

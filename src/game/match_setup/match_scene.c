@@ -666,7 +666,7 @@ void pauseControlsMenu_update(void) {
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos remove the header when the menu has closed
         menuNumber.removeNow = 1;
 #endif
     }

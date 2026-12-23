@@ -587,7 +587,7 @@ void postReplayBatterCelebration(void) {
         break;
 #endif
     case POST_REPLAY_CELEBRATION_STEP_START_CAMERA:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for the disc load here, not in a step of its own
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
@@ -740,7 +740,7 @@ void homeRunTrot(void) {
         break;
 #endif
     case HOME_RUN_TROT_STEP_START_CAMERA:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for the disc load here, not in a step of its own
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
@@ -864,7 +864,7 @@ void starChanceVsScreen(void) {
             }
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos finish in this step, not in one of its own
             g_GameLogic.gameStatusStep = STAR_CHANCE_VS_STEP_FINISH;
         }
         break;
@@ -1033,7 +1033,7 @@ void versusScreen_emptyLoop(void) {
 
 // .text:0x00022ABC size:0x154 mapped:0x80661B50
 int vsScreen_getTyingRunThreat(void) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't check which team leads
     GameScoresControlsStruct *scores = &g_Scores;
 #endif
     int runners;
@@ -1066,7 +1066,7 @@ int vsScreen_getTyingRunThreat(void) {
     if (g_Runners[3].rosterID != -1) {
         runners++;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't check which team leads, and a negative difference also passes
     if (__abs(scores->scoreDifference) <= runners && runners > 0 &&
         scores->scores[g_GameLogic.battingTeamIsHome].total <=
             scores->scores[g_GameLogic.fieldingTeamIsHome].total) {
