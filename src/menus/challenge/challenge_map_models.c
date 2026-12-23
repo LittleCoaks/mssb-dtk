@@ -499,7 +499,7 @@ void mapModels_allocActors(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        ((s8 *)hugeAnimStructPtr->flags)[0x2D7F - 0x2D6A + i] = -1;
+        ((s8 *)hugeAnimStructPtr->flags)[HUGE_ANIM_BANK_CHAR_INDEX + i] = -1;
     }
     for (i = 0; i < 4; i++) {
         hugeAnimStructPtr->runnerCharId[i] = -1;

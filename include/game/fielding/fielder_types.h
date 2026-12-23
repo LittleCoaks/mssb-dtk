@@ -162,8 +162,8 @@ typedef struct {
     /*0x0145*/ u8 smashThrow_framesDirectionHeld;
 #if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
     /*0x0146*/ u8 FrameCycleCounter_20;
-#endif
     /*0x0147*/ u8 _0147;
+#endif
     /*0x0148*/ E(u16, INPUT_BUTTON) fielderInputs;
     /*0x014a*/ E(u16, INPUT_BUTTON) fielderInputsLatestFrame;
     /*0x014c*/ E(u16, INPUT_BUTTON) fielderInputsRepeat;

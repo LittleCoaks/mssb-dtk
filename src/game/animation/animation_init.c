@@ -51,8 +51,10 @@ void animSetup_startScript(int scriptIndex) {
     g_pCutsceneState->_25F = 1;
     g_pCutsceneState->_27D = 0;
     g_pCutsceneState->shakeCameraInd = 0;
+#if VERSION >= VERSION_JP // the demos have no wait for the championship pose
     g_pCutsceneState->championshipPoseFrame = 0;
     g_pCutsceneState->skipAllowedInd = 1;
+#endif
 
     g_pCutsceneState->endFrame = *cursor * 10;
     if (*++cursor == CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL) {
@@ -100,13 +102,17 @@ void animSetup_resetState(int mode) {
     resetAndRunAnimations(0);
     g_pCutsceneState->activeInd = 1;
     g_pCutsceneState->frame = 0;
+#if VERSION >= VERSION_JP // the demos do not reset these
     g_pCutsceneState->skippedInd = 0;
+#endif
     g_pCutsceneState->kind = mode;
     g_pCutsceneState->_25F = 1;
+#if VERSION >= VERSION_JP // the demos do not reset these
     g_pCutsceneState->_27D = 0;
     g_pCutsceneState->shakeCameraInd = 0;
     g_pCutsceneState->championshipPoseFrame = 0;
     g_pCutsceneState->skipAllowedInd = 1;
+#endif
 }
 
 // .text:0x00024ADC size:0x2E0

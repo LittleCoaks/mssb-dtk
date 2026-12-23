@@ -4779,6 +4779,7 @@ BOOL camScript_runCommands(void) {
             }
             ctx->cmd += 2;
             continue;
+#if VERSION >= VERSION_JP // the demos do not have these two commands
         case CAM_CMD_WAIT_CHAMPIONSHIP_POSE:
             camScript_advanceTime();
             g_pCutsceneState->championshipPoseFrame += 1;
@@ -4791,6 +4792,7 @@ BOOL camScript_runCommands(void) {
             g_pCutsceneState->skipAllowedInd = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
+#endif
         case CAM_CMD_SET_STADIUM_LIGHTS:
             setLightsForStadium(ctx->cmd[1]);
             ctx->cmd += 2;

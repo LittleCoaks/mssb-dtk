@@ -132,5 +132,3 @@ pair   menus saveSelect_animateClose 0x87D88
 size   menus saveSelect_animateClose 0x2f4
 pair   menus title_checkMemoryCard 0x8DDF0
 size   menus title_checkMemoryCard 0x48
-
-size   game fn_3_7C190 0x174

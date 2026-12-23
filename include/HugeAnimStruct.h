@@ -87,6 +87,12 @@ typedef struct HugeAnimModelSource {
     /*0x8*/ void* texture;
 } HugeAnimModelSource; // size: 0xC
 
+#if VERSION >= VERSION_JP // one byte in front of it is not in the demos
+#define HUGE_ANIM_BANK_CHAR_INDEX (0x2D7F - 0x2D6A) // lineupBankCharId counted from slotOwner
+#else
+#define HUGE_ANIM_BANK_CHAR_INDEX (0x2D7F - 0x2D6A - 1)
+#endif
+
 typedef struct HugeAnimStruct {
     /*0x0000*/ s32 _0000;
     /*0x0004*/ void* stadiumFileHeader;

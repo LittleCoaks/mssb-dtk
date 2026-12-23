@@ -463,13 +463,17 @@ static inline void vsScreenBegin(int mode) {
     resetAndRunAnimations(0);
     g_pCutsceneState->activeInd = 1;
     g_pCutsceneState->frame = 0;
+#if VERSION >= VERSION_JP // the demos do not reset these
     g_pCutsceneState->skippedInd = 0;
+#endif
     g_pCutsceneState->kind = mode;
     g_pCutsceneState->_25F = 1;
+#if VERSION >= VERSION_JP // the demos do not reset these
     g_pCutsceneState->_27D = 0;
     g_pCutsceneState->shakeCameraInd = 0;
     g_pCutsceneState->championshipPoseFrame = 0;
     g_pCutsceneState->skipAllowedInd = 1;
+#endif
 }
 
 // .text:0x00024708 size:0x2E0 mapped:0x8066379C
@@ -933,7 +937,11 @@ void championshipScreen(void) {
         }
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CHAMPIONSHIP_FADE_FRAMES + 1) &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
+#if VERSION >= VERSION_JP // the demos can always skip the championship scene
             if (g_pCutsceneState->skipAllowedInd == 1 && g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
+#else
+            if (g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
+#endif
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CHAMPIONSHIP_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, CHAMPIONSHIP_FADE_FRAMES);
                 sound_crowd_EffectsStruct.musicFadeState = 1;

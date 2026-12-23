@@ -305,7 +305,7 @@ enum {
  * reads byte 0x2D7F + i.
  * The slot callers pass 9 and 12, which land on hugeAnimStruct.bankObject (0x2D88) and 0x2D8B (runnerCharId[2]). Kept as it is. */
 #define LINEUP_ANIM_BANK_FIRST 5
-#define BANK_CHAR_ID(i) (hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + (i)])
+#define BANK_CHAR_ID(i) (hugeAnimStruct.slotOwner[HUGE_ANIM_BANK_CHAR_INDEX + (i)])
 /* hugeAnimStruct.loadSlots[i].state. Other files test it against 0 for a load in progress. */
 enum LOAD_SLOT_STATE {
     LOAD_SLOT_IDLE,
@@ -704,7 +704,7 @@ static inline void clearBankFlags(void) {
     s32 i;
 
     for (i = 0; i < HUGE_ANIM_FIELDER_COUNT; i++) {
-        hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + i] = -1;
+        hugeAnimStruct.slotOwner[HUGE_ANIM_BANK_CHAR_INDEX + i] = -1;
     }
     hugeAnimStruct.runnerCharId[0] = -1;
     hugeAnimStruct.runnerCharId[1] = -1;
