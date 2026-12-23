@@ -2530,7 +2530,13 @@ ChallengeSituation challengeMatchSituations[2][4][2] = {
 
 s16 challengeAIDifficulty[4] = { 3, 2, 1, 0 };
 
-s16 challenge_baseCoinsAwarded[16] = { 0, 0, 0, 0, 0, 0, 10, 0, -10, 0, 0, -10, 1, 0, -1, DEMO_VALUE(100, -100) };
+s16 challenge_baseCoinsAwarded[] = {
+    0, 0, 0, 0, 0, 0, 10, 0, -10, 0, 0, -10, 1, 0, -1,
+#if VERSION < VERSION_JP // only the demos have this value
+    100,
+#endif
+    -100,
+};
 
 E(u8, CHAR_ID) challenge_minigames_opponentCharIDs[0x48] = {
     CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE, CHAR_ID_NONE, CHAR_ID_NONE,

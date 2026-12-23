@@ -225,3 +225,11 @@ symbol game camScene_demo103 = .data:0x0002084C; // type:object size:0x1F0
 symbol game camScene_demo104 = .data:0x00020A3C; // type:object size:0x258
 symbol game camScene_demo105 = .data:0x00020C94; // type:object size:0x258
 symbol game camScene_demo106 = .data:0x00020EEC; // type:object size:0x258
+
+# match_end.c: the whole jump table.
+nopair game jumptable_3_data_6510
+symbol game jumptable_3_data_6510 = .data:0x000064D8; // type:object size:0x30 scope:local
+split  game game/match_setup/match_end.c .data 0x64D8 0x6508
+
+# gameplay_tables.c: one more number than the finished game.
+size   game challenge_baseCoinsAwarded 0x22
