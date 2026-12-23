@@ -39,36 +39,11 @@
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/toy_field.h"
 
-
-/* The default inline size cap is too small for setFieldersAutoCoordsToStartingPositions, which
- * fielding_prePitchAutomovement inlines. The cap applies to the whole file, so a few hosts need
- * `#pragma dont_inline` to keep their bl's. Ideally this would go: the original build most likely
- * used the default cap, and a smaller helper body that inlines under it would be the real fix. */
-#pragma inline_max_size(600)
-
 static inline int minigameFielderAnimationIndex(int fielderIndex) {
     if (fielderIndex == FIELDING_POSITION_PITCHER) {
         return g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
     }
     return g_Minigame.playerSlots.participantSlot[fielderIndex - FIELDING_POSITION_FIRST_BASE];
-}
-
-static inline f32 fielderSqrt(f32 x) {
-    if (x > 0.0f) {
-        f64 half = 0.5;
-        f64 three = 3.0;
-        f64 xd = (f64)x;
-        f64 guess = __frsqrte(xd);
-        guess = half * guess * (three - guess * guess * xd);
-        guess = half * guess * (three - guess * guess * xd);
-        guess = half * guess * (three - guess * guess * xd);
-        return (f32)(xd * guess);
-    } else if (x < 0.0)
-        return NAN;
-    else if (isnan(x))
-        return NAN;
-    else
-        return x;
 }
 
 static inline CoordAndDist* getBallFuturePath(void) {
@@ -158,19 +133,13 @@ static inline void fielderTrackingBall_applyIntendedLocation(InMemFielder* field
         fielder->distanceFromAutoLocation = 0.0f;
     } else {
         fielder->desiredMovementDirection2 = ATAN2F(dz, dx);
-        fielder->distanceFromAutoLocation = fielderSqrt(dx * dx + dz * dz);
+        fielder->distanceFromAutoLocation = dolsqrtf2(dx * dx + dz * dz);
     }
 
     fielder->goingToAutoLocationInd = 1;
     if (resetMovementState) {
         fielder->ballTrackingTarget = BALL_TRACKING_TARGET_LANDING_SPOT;
     }
-}
-
-static inline void fielderAI_sendAfterBall(int fielderIndex) {
-    InMemFielder* f = &g_Fielders[fielderIndex];
-    setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_GO_TO_BALL_AI);
-    setIntendedLocToInterceptBall(fielderIndex);
 }
 
 static s16 fielderControlStick_continuousAngleHistory[72];
@@ -888,7 +857,7 @@ void updateFielderMovementAndPosition(void) {
     if (g_Ball.pauseBallMovementWhenInPlant) {
         x = g_Ball.ballPosition.x - fielder->pos.x;
         z = g_Ball.ballPosition.z - fielder->pos.z;
-        dist = fielderSqrt(x * x + z * z);
+        dist = dolsqrtf2(x * x + z * z);
 
         if (dist < fielderActionConstants[VIDEO_RATE][37]) {
             setFielderAutoCoords(fielderIndex, fielder->pos.x, fielder->pos.z);
@@ -909,7 +878,7 @@ void updateFielderMovementAndPosition(void) {
 
     x = fielder->ballTrackingTargetX - fielder->pos.x;
     z = fielder->ballTrackingTargetZ - fielder->pos.z;
-    dist = fielderSqrt(x * x + z * z);
+    dist = dolsqrtf2(x * x + z * z);
 
     if (!(dist < 0.5f)) {
         if (fielder->unused_keepVelocityFrames == 0) {
@@ -1067,7 +1036,6 @@ void processFielderJumpAI(int fielderIndex) {
 }
 
 // .text:0x00057488 size:0x22C mapped:0x8069651C
-#pragma dont_inline on
 void updateOutfielderPositionBasedOnBallState(void) {
     int fielderIndex = g_FieldingLogic.selectedFielder;
     int idx = g_FieldingLogic.selectedFielder;
@@ -1084,7 +1052,7 @@ void updateOutfielderPositionBasedOnBallState(void) {
         (g_Ball.ballState == BALL_STATE_HIT &&
          (g_Ball.hitWallInd != 0 || g_Ball.ballStoppingCode1ReallySlow2Stopped != BALL_STOPPING_CODE_MOVING ||
           ((fielderIndex >= FIELDING_POSITION_LEFT_FIELD || g_d_GameSettings.minigamesEnabled) &&
-           (dist = fielderSqrt(SQ(fielder->ballTrackingTargetX) + SQ(fielder->ballTrackingTargetZ))) > 10.0f &&
+           (dist = dolsqrtf2(SQ(fielder->ballTrackingTargetX) + SQ(fielder->ballTrackingTargetZ))) > 10.0f &&
            g_Ball.ballDistanceFromHome > dist))))) {
         if (fielder->ballTrackingTargetX > 1000.0f) {
             setIntendedLocToInterceptBall(g_FieldingLogic.selectedFielder);
@@ -1098,10 +1066,8 @@ void updateOutfielderPositionBasedOnBallState(void) {
     fielder->ballTrackingTargetX = g_Ball.physicsSubstruct.futureCoordsAndDist[15].pos.x;
     fielder->ballTrackingTargetZ = g_Ball.physicsSubstruct.futureCoordsAndDist[15].pos.z;
 }
-#pragma dont_inline reset
 
 // .text:0x00057144 size:0x344 mapped:0x806961D8
-#pragma dont_inline on
 void liveBallUpdateFieldingValues(void) {
     int i;
 
@@ -1141,7 +1107,6 @@ void liveBallUpdateFieldingValues(void) {
 
     fielder_endOfInning_deadball_updateCounters();
 }
-#pragma dont_inline reset
 
 /* Sets inBasePath to the base path (1-4, home to first through third to home)
  * the fielder is standing on, or 0. updateFielderInBasePath() is a standalone
@@ -2220,7 +2185,7 @@ void minigame_handleFielderCollisions(void) {
             dz = inner->pos.z - outer->pos.z;
             dxSq = dx * dx;
             dzSq = dz * dz;
-            dist = fielderSqrt(dxSq + dzSq);
+            dist = dolsqrtf2(dxSq + dzSq);
 
 #if VERSION <= VERSION_JP
             outerX = outer->pos.x;
@@ -2238,7 +2203,7 @@ void minigame_handleFielderCollisions(void) {
             cz = outer->pos.z + frac * (inner->pos.z - outer->pos.z);
             nx = cx - outer->pos.x;
             nz = cz - outer->pos.z;
-            dist = fielderSqrt(nx * nx + nz * nz);
+            dist = dolsqrtf2(nx * nx + nz * nz);
 #if VERSION >= VERSION_US
             if (!(dist > 0.0f)) {
                 continue;
@@ -2336,7 +2301,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
         f32 dz = base_MoundCoordinates[fielder->locationResponsibleForCovering].z - fielder->pos.z;
         f32 sqx = dx * dx;
         f32 sqz = dz * dz;
-        dist = fielderSqrt(sqx + sqz);
+        dist = dolsqrtf2(sqx + sqz);
 
         threshold = thresholdToBeConsideredCoveringBase_ByWeight[fielder->Weight];
         if (threshold > dist) {
@@ -2362,7 +2327,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
                 f32 dz = base_MoundCoordinates[i].z - fielder->pos.z;
                 f32 sqx = dx * dx;
                 f32 sqz = dz * dz;
-                dist = fielderSqrt(sqx + sqz);
+                dist = dolsqrtf2(sqx + sqz);
 
                 threshold = thresholdToBeConsideredCoveringBase_ByWeight[fielder->Weight];
                 if (!(threshold > dist)) {
@@ -2385,7 +2350,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
         f32 dz = base_MoundCoordinates[fielder->baseCurrentlyOn].z - fielder->pos.z;
         f32 sqx = dx * dx;
         f32 sqz = dz * dz;
-        dist = fielderSqrt(sqx + sqz);
+        dist = dolsqrtf2(sqx + sqz);
 
         if (g_Ball.fielderWBallIndex == fielderIndex) {
             threshold = thresholdToBeConsideredCoveringBase_ByWeight[fielder->Weight] + 0.4f;
@@ -2580,7 +2545,7 @@ void setFielderAutoCoords(int fielderIndex, f32 x, f32 z) {
         fielder->distanceFromAutoLocation = 0.0f;
     } else {
         fielder->desiredMovementDirection2 = ATAN2F(dz, dx);
-        fielder->distanceFromAutoLocation = fielderSqrt(dx * dx + dz * dz);
+        fielder->distanceFromAutoLocation = dolsqrtf2(dx * dx + dz * dz);
     }
 
     fielder->goingToAutoLocationInd = 1;
@@ -2639,7 +2604,7 @@ void setFielderVelocity(int fielderIndex) {
 
                 dx = g_Runners[g_FieldingLogic.runnerChasingAfter].position.x - fielder->pos.x;
                 dz = g_Runners[g_FieldingLogic.runnerChasingAfter].position.z - fielder->pos.z;
-                dist = fielderSqrt(dx * dx + dz * dz);
+                dist = dolsqrtf2(dx * dx + dz * dz);
 
                 dist -= 1.2f;
                 if (g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_4) {
@@ -2746,7 +2711,7 @@ afterSwitch:
     dz = fielder->pos.z - fielder->IntendedLocation.z;
     sqx = dx * dx;
     sqz = dz * dz;
-    dist = fielderSqrt(sqx + sqz);
+    dist = dolsqrtf2(sqx + sqz);
 
     if (dist < fielder->currentVelocity) {
         fielder->distanceFromAutoLocation = -1.0f;
@@ -2814,7 +2779,7 @@ static inline f32 fielderDistSqToPoint(InMemFielder* fielder, f32 x, f32 z) {
         if ((targetX) == (fielder)->pos.x && (targetZ) == (fielder)->pos.z) {             \
             (frames) = 1;                                                                 \
         } else {                                                                          \
-            dist = fielderSqrt(fielderDistSqToPoint(fielder, (targetX), (targetZ)));      \
+            dist = dolsqrtf2(fielderDistSqToPoint(fielder, (targetX), (targetZ)));        \
             halfAcc = (u32)(fielder)->maxAccLength_ConstF >> 1;                           \
             if (0.0f == (fielder)->joggingSpeed) {                                        \
                 speed = 1.0f;                                                             \
@@ -2863,7 +2828,7 @@ void calculateMinDiveDistAndEndingCoords(int fielderIndex, int numFrames, f32 di
         return;
     }
 
-    dirLength = fielderSqrt(dirX * dirX + dirZ * dirZ);
+    dirLength = dolsqrtf2(dirX * dirX + dirZ * dirZ);
 
     normDirX = dirX / dirLength;
     normDirZ = dirZ / dirLength;
@@ -2911,7 +2876,7 @@ f32 fielderPathDistanceToPoint(int fielderIndex, f32 x, f32 z) {
         z = fielder->pos.z - z;
         sqx = x * x;
         sqz = z * z;
-        return fielderSqrt(sqx + sqz);
+        return dolsqrtf2(sqx + sqz);
     }
 
     dx = x - fielder->pos.x;
@@ -2922,7 +2887,7 @@ f32 fielderPathDistanceToPoint(int fielderIndex, f32 x, f32 z) {
     if (perpDistSq < 0.0f) {
         return 0.0f;
     }
-    return fielderSqrt(perpDistSq);
+    return dolsqrtf2(perpDistSq);
 }
 
 // .text:0x00051DF0 size:0x294 mapped:0x80690E84
@@ -2935,12 +2900,12 @@ int setZoneAwayFromHome(f32 x, f32 z) {
         return BALL_ZONE_IF_GRASS;
     }
 
-    distFromHome = fielderSqrt(SQ(z) + SQ(x));
+    distFromHome = dolsqrtf2(SQ(z) + SQ(x));
     if (distFromHome < 38.8f) {
         return BALL_ZONE_IF_DIRT;
     }
 
-    dist = fielderSqrt(SQ(z - 18.4f) + SQ(x));
+    dist = dolsqrtf2(SQ(z - 18.4f) + SQ(x));
     if (dist < 28.0f) {
         return BALL_ZONE_IF_DIRT;
     }
@@ -3033,7 +2998,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         return FIELDER_COLLISION_NONE;
     }
 
-    magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
+    magnitude = dolsqrtf2(SQ(collision.normal.x) + SQ(collision.normal.z));
     unitNormalX = collision.normal.x / magnitude;
     unitNormalZ = collision.normal.z / magnitude;
     weightedNormalX = unitNormalX * fielderCollisionRadius_ByWeight[fielder->Weight];
@@ -3047,7 +3012,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         pushRadius = (f32)characterHeightsCm[fielder->CharID];
     }
 
-    collisionDist = fielderSqrt(SQ(fielder->pos.x - collision.position.x) + SQ(fielder->pos.z - collision.position.z));
+    collisionDist = dolsqrtf2(SQ(fielder->pos.x - collision.position.x) + SQ(fielder->pos.z - collision.position.z));
     if (collisionDist < pushRadius) {
         baseX = fielder->pos.x + fielder->velocityX;
         baseZ = fielder->pos.z + fielder->velocityZ;
@@ -3280,7 +3245,7 @@ int fielderMovement_updateWallBounceApproach(int fielderIndex, f32* outX, f32* o
         dz = fielder->pos.z - fielder->zPos5mAwayFromBallsCollisionSpotOnWall;
         sqx = dx * dx;
         sqz = dz * dz;
-        dist = fielderSqrt(sqx + sqz);
+        dist = dolsqrtf2(sqx + sqz);
 
         if (dist < fielderActionConstants[VIDEO_RATE][31]) {
             return 0;
@@ -3301,7 +3266,7 @@ int fielderMovement_updateWallBounceApproach(int fielderIndex, f32* outX, f32* o
             dz = fielder->ballTrackingTargetZ - fielder->pos.z;
             sqx = dx * dx;
             sqz = dz * dz;
-            dist = fielderSqrt(sqx + sqz);
+            dist = dolsqrtf2(sqx + sqz);
 
             if (dist < fielderActionConstants[VIDEO_RATE][32]) {
                 fielder->wallReboundApproachStarted = 1;
@@ -3603,7 +3568,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
         f32 ddz = g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
         f32 ddxSq = ddx * ddx;
         f32 ddzSq = ddz * ddz;
-        f32 landingDist = fielderSqrt(ddxSq + ddzSq);
+        f32 landingDist = dolsqrtf2(ddxSq + ddzSq);
 
         if (landingDist < 4.0f && resultCode == CATCH_STRATEGY_IN_REACH) {
             fielder->nonCatchFlyBallStratInd = FALSE;
@@ -3720,7 +3685,7 @@ void setCatcherCatchStrategy_distToLandingSpot(int fielderIndex) {
             }
         }
 
-        if (framesNeeded > lastFramesNeeded && !found && fielderSqrt(*x * *x + *z * *z) > 10.0f) {
+        if (framesNeeded > lastFramesNeeded && !found && dolsqrtf2(*x * *x + *z * *z) > 10.0f) {
             resultCode = CATCH_STRATEGY_AFTER_LANDING;
             break;
         }
@@ -3756,7 +3721,7 @@ void setCatcherCatchStrategy_distToLandingSpot(int fielderIndex) {
         f32 ddz = g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
         f32 ddxSq = ddx * ddx;
         f32 ddzSq = ddz * ddz;
-        f32 landingDist = fielderSqrt(ddxSq + ddzSq);
+        f32 landingDist = dolsqrtf2(ddxSq + ddzSq);
 
         if (landingDist < 3.0f && resultCode == CATCH_STRATEGY_IN_REACH) {
             fielder->nonCatchFlyBallStratInd = FALSE;
@@ -3880,7 +3845,7 @@ void calcKnockoutCatchStrategy(s32 fielderIndex, BOOL flag) {
         f32 ddz = g_Ball.landingSpotLocation.z - lz;
         f32 ddxSq = ddx * ddx;
         f32 ddzSq = ddz * ddz;
-        f32 landingDist = fielderSqrt(ddxSq + ddzSq);
+        f32 landingDist = dolsqrtf2(ddxSq + ddzSq);
 
         if (landingDist < 3.0f && resultCode == CATCH_STRATEGY_IN_REACH) {
             fielder->nonCatchFlyBallStratInd = FALSE;
@@ -4073,7 +4038,7 @@ void checkForAndHandleLooseBalls(void) {
         return;
     }
 
-    dist = fielderSqrt(SQ(g_Ball.throwStartingLocation.x - g_Ball.ballPosition.x) +
+    dist = dolsqrtf2(SQ(g_Ball.throwStartingLocation.x - g_Ball.ballPosition.x) +
                         SQ(g_Ball.throwStartingLocation.z - g_Ball.ballPosition.z));
 
     if (!((g_Ball.framesSinceThrowStarted > 5 && fielder->distanceFromBall > fielder->distanceFromBallLastFrame) ||
@@ -4093,9 +4058,9 @@ void checkForAndHandleLooseBalls(void) {
         return;
     }
 
-    throwDist = fielderSqrt(SQ(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x) +
+    throwDist = dolsqrtf2(SQ(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x) +
                              SQ(g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z));
-    distBallToThrowStart = fielderSqrt(SQ(g_Ball.throwStartingLocation.x - g_Ball.ballPosition.x) +
+    distBallToThrowStart = dolsqrtf2(SQ(g_Ball.throwStartingLocation.x - g_Ball.ballPosition.x) +
                                         SQ(g_Ball.throwStartingLocation.z - g_Ball.ballPosition.z));
 
     angleA = calculateAngleFromCoordinates(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x,
@@ -4420,7 +4385,7 @@ void autoMovement1_coverBase(int fielderIndex) {
         if (fielder->needToMoveToCatchThrownBall != 0) {
             f32 diffX = fielder->IntendedLocation.x - fielder->pos.x;
             f32 diffZ = fielder->IntendedLocation.z - fielder->pos.z;
-            f32 dist = fielderSqrt(diffX * diffX + diffZ * diffZ);
+            f32 dist = dolsqrtf2(diffX * diffX + diffZ * diffZ);
             f32 step;
 
             if (dist < fielder->joggingSpeed) {
@@ -4468,7 +4433,7 @@ void autoMovement1_coverBase(int fielderIndex) {
             } else {
                 f32 diffX = base_MoundCoordinates[loc].x - fielder->pos.x;
                 f32 diffZ = base_MoundCoordinates[loc].z - fielder->pos.z;
-                f32 dist = fielderSqrt(diffX * diffX + diffZ * diffZ);
+                f32 dist = dolsqrtf2(diffX * diffX + diffZ * diffZ);
 
                 if (dist < 0.1f) {
                     fielder->pos.x = base_MoundCoordinates[fielder->locationResponsibleForCovering].x;
@@ -4731,14 +4696,14 @@ void fielding_reassignBaseCoverage(void) {
             return;
         }
 
-        dist[0] = fielderSqrt(SQ(g_Fielders[slots[0]].pos.x - base_MoundCoordinates[openBase].x) +
+        dist[0] = dolsqrtf2(SQ(g_Fielders[slots[0]].pos.x - base_MoundCoordinates[openBase].x) +
                             SQ(g_Fielders[slots[0]].pos.z - base_MoundCoordinates[openBase].z));
         if (slots[1] >= 0) {
-            dist[1] = fielderSqrt(SQ(g_Fielders[slots[1]].pos.x - base_MoundCoordinates[openBase].x) +
+            dist[1] = dolsqrtf2(SQ(g_Fielders[slots[1]].pos.x - base_MoundCoordinates[openBase].x) +
                                 SQ(g_Fielders[slots[1]].pos.z - base_MoundCoordinates[openBase].z));
         }
         if (slots[2] >= 0) {
-            dist[2] = fielderSqrt(SQ(g_Fielders[slots[2]].pos.x - base_MoundCoordinates[openBase].x) +
+            dist[2] = dolsqrtf2(SQ(g_Fielders[slots[2]].pos.x - base_MoundCoordinates[openBase].x) +
                                 SQ(g_Fielders[slots[2]].pos.z - base_MoundCoordinates[openBase].z));
         }
 
@@ -5063,7 +5028,7 @@ void autoMovement13_GoTowardsBallAsBackUp(int fielderIndex) {
             dz = g_Ball.physicsSubstruct.futureCoordsAndDist[5].pos.z - fielder->pos.z;
             dxSq = dx * dx;
             dzSq = dz * dz;
-            dist = fielderSqrt(dxSq + dzSq);
+            dist = dolsqrtf2(dxSq + dzSq);
 
             if (dist < fielder->distanceFromBall && fielder->AI_Ind != 0) {
                 setIntendedLocToInterceptBall(fielderIndex);
@@ -5109,7 +5074,7 @@ void setIntendedLocationAheadOfBallPath(int fielderIndex, f32* outX, f32* outZ) 
             f32 vz = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;
             f32 vxSq = vx * vx;
             f32 vzSq = vz * vz;
-            f32 mag = fielderSqrt(vxSq + vzSq);
+            f32 mag = dolsqrtf2(vxSq + vzSq);
             f32 remaining = 60.0f - mag;
 
             if (remaining > 0.0f) {
@@ -5236,26 +5201,16 @@ void assignFielderToPresetLocation(int fielderIndex, int presetLocation) {
 
     if (presetLocation == PRESET_LOCATION_GO_TO_BALL) {
         if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0) {
-            if (fielderIndex == FIELDING_POSITION_NONE) {
-                return;
-            }
-            setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_GO_TO_HIT_BALL);
-            return;
+            setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_GO_TO_HIT_BALL);
+        } else if (fielderIndex != FIELDING_POSITION_NONE) {
+            setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
+            g_FieldingLogic.fielderSentAfterHitBall = fielderIndex;
         }
-
-        if (fielderIndex == FIELDING_POSITION_NONE) {
-            return;
-        }
-        setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN);
-        g_FieldingLogic.fielderSentAfterHitBall = fielderIndex;
         return;
     }
 
     if (presetLocation == PRESET_LOCATION_OUTFIELD_NO_CATCH_1) {
-        if (fielderIndex == FIELDING_POSITION_NONE) {
-            return;
-        }
-        setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1);
+        setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1);
         return;
     }
 
@@ -5382,8 +5337,8 @@ void setSecondaryFielderToBe12mFromDropSpotToSupport(int fielderIndex, VecXYZ* o
             frame = diff;
         }
 
-        dist = fielderSqrt(SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) +
-                           SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z));
+        dist = dolsqrtf2(SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) +
+                         SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z));
 
         x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x / dist;
         z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z / dist;
@@ -5411,7 +5366,7 @@ void secondaryOutfielderWhenToStopMoving(int fielderIndex) {
         if (g_Ball.pauseBallMovementWhenInPlant) {
             dx = g_Ball.ballPosition.x - fielder->pos.x;
             dz = g_Ball.ballPosition.z - fielder->pos.z;
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
 
             if (dist < fielderActionConstants[VIDEO_RATE][37]) {
                 break;
@@ -5436,7 +5391,7 @@ void secondaryOutfielderWhenToStopMoving(int fielderIndex) {
             dz = g_Ball.ballPosition.z - g_Ball.ballWillHitWallPos.z;
             dxSq = dx * dx;
             dzSq = dz * dz;
-            dist = fielderSqrt(dxSq + dzSq);
+            dist = dolsqrtf2(dxSq + dzSq);
 
             if (dist < fielderActionConstants[VIDEO_RATE][2] && fielder->groundDistanceFromBall < fielderActionConstants[VIDEO_RATE][3]) {
                 break;
@@ -5509,7 +5464,7 @@ void autoMovement11_cutoff_setInitialLocation(int fielderIndex) {
         dz = z - fielder->pos.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        candidateDist = fielderSqrt(dxSq + dzSq);
+        candidateDist = dolsqrtf2(dxSq + dzSq);
         oldCutoffIdx = g_FieldingLogic.cutoffFielderIndex;
 
         if (candidateDist < g_Fielders[oldCutoffIdx].distanceFromAutoLocation) {
@@ -5781,7 +5736,7 @@ static inline void estimateBallSpotForCutoff(f32* outX, f32* outZ) {
         dz = g_Ball.ballPosition.z - fielder->pos.z;
         sqx = dx * dx;
         sqz = dz * dz;
-        magnitude = fielderSqrt(sqx + sqz);
+        magnitude = dolsqrtf2(sqx + sqz);
 
         if (0.0f == magnitude) {
             *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
@@ -5828,7 +5783,7 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
         *outX = 4.0f * (x / 9.0f);
         *outZ = 4.0f * (z / 9.0f);
 
-        mag = fielderSqrt((*outX) * (*outX) + (*outZ) * (*outZ));
+        mag = dolsqrtf2((*outX) * (*outX) + (*outZ) * (*outZ));
         if (mag > 58.0f) {
             f32 ratio = mag / 58.0f;
             if (ratio > 1.0f) {
@@ -5902,7 +5857,7 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
         f32 sqX = deltaX * deltaX;
         f32 sqZ = deltaZ * deltaZ;
 
-        dist = fielderSqrt(sqX + sqZ);
+        dist = dolsqrtf2(sqX + sqZ);
         if (dist < 5.0f) {
             *outX = fielder->IntendedLocation.x;
             *outZ = fielder->IntendedLocation.z;
@@ -5923,7 +5878,7 @@ void checkIfCutoffIsntAtThrowDestination(int fielderIndex) {
         predX = g_Ball.physicsSubstruct.velocity.x * t + g_Ball.ballPosition.x;
         predZ = g_Ball.physicsSubstruct.velocity.z * t + g_Ball.ballPosition.z;
 
-        if (fielderSqrt((fielder->pos.x - predX) * (fielder->pos.x - predX) +
+        if (dolsqrtf2((fielder->pos.x - predX) * (fielder->pos.x - predX) +
                         (fielder->pos.z - predZ) * (fielder->pos.z - predZ)) > fielder->hitbox[0]) {
             fielder->playerNeedsToMoveToCatchThrowInd = 1;
             setFielderAutoCoords(fielderIndex, predX, predZ);
@@ -6011,7 +5966,7 @@ s32 estimateBallSpotForCutoff_outOfLine(f32* outX, f32* outZ) {
         dz = g_Ball.ballPosition.z - fielder->pos.z;
         sqx = dx * dx;
         sqz = dz * dz;
-        magnitude = fielderSqrt(sqx + sqz);
+        magnitude = dolsqrtf2(sqx + sqz);
 
         if (0.0f == magnitude) {
             *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
@@ -6143,7 +6098,7 @@ void fielding_assignCutoffFielder(void) {
                 dz = g_Fielders[cand].pos.z - projZ;
                 sqx = dx * dx;
                 sqz = dz * dz;
-                dist = fielderSqrt(sqx + sqz);
+                dist = dolsqrtf2(sqx + sqz);
                 if (j == 0) {
                     bestDist = dist;
                 } else if (dist < bestDist) {
@@ -6188,7 +6143,7 @@ void fielding_assignCutoffFielder(void) {
             dz = targetZ - cand->pos.z;
             sqx = dx * dx;
             sqz = dz * dz;
-            dist = fielderSqrt(sqx + sqz);
+            dist = dolsqrtf2(sqx + sqz);
             if (dist < g_Fielders[g_FieldingLogic.cutoffFielderIndex].distanceFromAutoLocation) {
                 setFielderAutoMovementIfValid(pos, AUTO_MOVEMENT_CUTOFF);
                 g_FieldingLogic.FrameCycleCounter_20 = specialFielderActionConstants[VIDEO_RATE].cutoffFrameCycleReset;
@@ -6311,7 +6266,7 @@ void autoMovement4_AI_goTowardsHitBall(int fielderIndex) {
 
     fielderTrackingBall_initialVariableSetting(fielderIndex);
 
-    dist = fielderSqrt(fielder->IntendedLocation.x * fielder->IntendedLocation.x +
+    dist = dolsqrtf2(fielder->IntendedLocation.x * fielder->IntendedLocation.x +
                         fielder->IntendedLocation.z * fielder->IntendedLocation.z);
     if (dist > 20.0f) {
         g_Fielders[FIELDING_POSITION_PITCHER].IntendedLocation.x = g_Fielders[FIELDING_POSITION_PITCHER].pos.x;
@@ -6443,17 +6398,17 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
     }
 
     if (fielderIndex >= FIELDING_POSITION_LEFT_FIELD || useLateGameOverride) {
-        dist = fielderSqrt(targetX * targetX + targetZ * targetZ);
+        dist = dolsqrtf2(targetX * targetX + targetZ * targetZ);
 
         if (g_Ball.always1_ballWillHitWallInd != 0 && g_Ball.hitStadiumObjectInd == 0) {
-            f32 distBallWillHit = fielderSqrt(g_Ball.ballWillHitWallPos.x * g_Ball.ballWillHitWallPos.x +
+            f32 distBallWillHit = dolsqrtf2(g_Ball.ballWillHitWallPos.x * g_Ball.ballWillHitWallPos.x +
                                                g_Ball.ballWillHitWallPos.z * g_Ball.ballWillHitWallPos.z);
 
             if (g_Ball.wallClearanceLevel >= WALL_CLEARANCE_CLEARS) {
                 f32 distFromWallSpot;
                 outX = fielder->pos.x - g_Ball.ballWillHitWallPos.x;
                 outZ = fielder->pos.z - g_Ball.ballWillHitWallPos.z;
-                distFromWallSpot = fielderSqrt(outX * outX + outZ * outZ);
+                distFromWallSpot = dolsqrtf2(outX * outX + outZ * outZ);
                 outX = outX * (5.0f / distFromWallSpot) + g_Ball.ballWillHitWallPos.x;
                 outZ = outZ * (5.0f / distFromWallSpot) + g_Ball.ballWillHitWallPos.z;
                 fielder->xPos5mAwayFromBallsCollisionSpotOnWall = outX;
@@ -6507,7 +6462,7 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
     }
 
     {
-        f32 distAlt = fielderSqrt(targetX * targetX + targetZ * targetZ);
+        f32 distAlt = dolsqrtf2(targetX * targetX + targetZ * targetZ);
         if (distAlt <= 0.1f) {
             outX = targetX;
             outZ = targetZ;
@@ -6562,7 +6517,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
 
         x = g_Ball.ballPosition.x - fielder->pos.x;
         z = g_Ball.ballPosition.z - fielder->pos.z;
-        dist = fielderSqrt(x * x + z * z);
+        dist = dolsqrtf2(x * x + z * z);
 
         if (dist < fielderActionConstants[VIDEO_RATE][36]) {
             setFielderAutoCoords(fielderIndex, fielder->pos.x, fielder->pos.z);
@@ -6573,7 +6528,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
         }
     } else if (g_FieldingLogic.letFoulBallDropIfWinningRunOn3rdInd) {
         if (fielder->framesRemainingToGetToLandingSpot > 1) {
-            f32 dist = fielderSqrt(g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x *
+            f32 dist = dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x *
                                        g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x +
                                    g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z *
                                        g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z);
@@ -6597,7 +6552,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
                 fielder->ballTrackingTargetX = x;
                 fielder->ballTrackingTargetZ = z;
             } else {
-                f32 dist = fielderSqrt(g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x *
+                f32 dist = dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x *
                                            g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.x +
                                        g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z *
                                            g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z);
@@ -6674,7 +6629,6 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
 }
 
 // .text:0x00043038 size:0x3A8 mapped:0x806820CC
-#pragma dont_inline on
 void setIntendedLocToInterceptBall(int fielderIndex) {
     // Kept goto: a break needs a second test of frame after the loop, and that test changed the code.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
@@ -6711,7 +6665,6 @@ found: // goto: see the note at the top of this function
         fielder->numFramesToGetToAutoLocation = total;
     }
 }
-#pragma dont_inline reset
 
 // .text:0x00042CDC size:0x35C mapped:0x80681D70
 void updateFielderPosition(int fielderIndex) {
@@ -6738,7 +6691,6 @@ void updateFielderPosition(int fielderIndex) {
 }
 
 // .text:0x00042BD0 size:0x10C mapped:0x80681C64
-#pragma dont_inline on
 void fielderTrackingBall_checkSwitchToIntercept(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     int other;
@@ -6765,7 +6717,6 @@ void fielderTrackingBall_checkSwitchToIntercept(int fielderIndex) {
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x00042A00 size:0x1D0 mapped:0x80681A94
 void fielderTrackingBall_goToFutureBallPos(int fielderIndex) {
@@ -6992,7 +6943,7 @@ void fielderAI_ensureSomeoneChasesBall(void) {
         dz = g_Ball.throwStartingLocation.z - g_Ball.ballPosition.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        dist = fielderSqrt(dxSq + dzSq);
+        dist = dolsqrtf2(dxSq + dzSq);
 
         if (!(dist > 5.0f + g_Ball.throwDistance)) {
             return;
@@ -7060,35 +7011,27 @@ void fielderAI_sendClosestToBall(int mode) {
     InMemFielder* fielder;
     int i;
     f32 bestDist = 999.9f;
-    f32 dx;
-    f32 dz;
-    f32 sqx;
-    f32 sqz;
     f32 dist;
     int bestFielder; /* never initialised in the original */
-    u8 movementCode;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
 
-        dx = g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x - fielder->pos.x;
-        dz = g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z - fielder->pos.z;
-        sqx = dx * dx;
-        sqz = dz * dz;
-        dist = dolsqrtf2(sqx + sqz);
+        dist = dolsqrtf2(fielderDistSqToPoint(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x,
+                                              g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z));
 
         if (mode == 1 && fielder->fielderReadiness != 0 && fielder->always0_ != 1 &&
             fielder->always0_ != 2 && dist < 3.0f) {
-            fielderAI_sendAfterBall(i);
+            setFielderAutoMovementIfValid(i, AUTO_MOVEMENT_GO_TO_BALL_AI);
+            setIntendedLocToInterceptBall(i);
             return;
         }
 
-        movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
-        if (movementCode == FIELDER_MOVEMENT_CODE_BACK_UP) {
+        if (g_FieldingLogic.fielderAutoMovementCode[i] == FIELDER_MOVEMENT_CODE_BACK_UP) {
             dist -= 3.0f;
         }
 
-        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL) {
+        if (g_FieldingLogic.fielderAutoMovementCode[i] == FIELDER_MOVEMENT_CODE_GO_TO_BALL) {
             if (bestDist > dist - 5.0f) {
                 bestDist = dist;
                 bestFielder = i;
@@ -7105,7 +7048,8 @@ void fielderAI_sendClosestToBall(int mode) {
         releaseCoverAssignment(bestFielder);
     }
 
-    fielderAI_sendAfterBall(bestFielder);
+    setFielderAutoMovementIfValid(bestFielder, AUTO_MOVEMENT_GO_TO_BALL_AI);
+    setIntendedLocToInterceptBall(bestFielder);
 }
 
 // .text:0x000417D4 size:0x1A8 mapped:0x80680868
@@ -7121,7 +7065,7 @@ void stopUnderBallAboveReach(int fielderIndex) {
     dz = g_Ball.physicsSubstruct.futureCoordsAndDist[10].pos.z - fielder->pos.z;
     dxSq = dx * dx;
     dzSq = dz * dz;
-    dist = fielderSqrt(dxSq + dzSq);
+    dist = dolsqrtf2(dxSq + dzSq);
 
     if (dist < 0.7f && fielder->catchStrategy == CATCH_STRATEGY_ABOVE_REACH
         && g_Ball.physicsSubstruct.futureCoordsAndDist[10].pos.y > fielder->hitbox[3]) {
@@ -7173,13 +7117,13 @@ void aITeamFieldingFirstFrameAfterHit(void) {
         }
 
         g_Fielders[i].distanceFromHomePlate =
-            fielderSqrt(SQ(g_Fielders[i].pos.x) + SQ(g_Fielders[i].pos.z));
+            dolsqrtf2(SQ(g_Fielders[i].pos.x) + SQ(g_Fielders[i].pos.z));
 
         dx = g_Ball.landingSpotLocation.x - g_Fielders[i].pos.x;
         dz = g_Ball.landingSpotLocation.z - g_Fielders[i].pos.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        g_Fielders[i].distanceFromLandingSpot = fielderSqrt(dxSq + dzSq);
+        g_Fielders[i].distanceFromLandingSpot = dolsqrtf2(dxSq + dzSq);
 
         if (i == FIELDING_POSITION_CATCHER) {
             setCatcherCatchStrategy_distToLandingSpot(FIELDING_POSITION_CATCHER);
@@ -7279,12 +7223,10 @@ void aITeam_selectInitialFielders_outfield(void) {
 }
 
 // .text:0x00040D54 size:0x34 mapped:0x8067FDE8
-#pragma dont_inline on
 void aITeam_sendCornerOutfieldersToPresets(void) {
     assignFielderToPresetLocation(FIELDING_POSITION_LEFT_FIELD, 7);
     assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, 6);
 }
-#pragma dont_inline reset
 
 // .text:0x00040C04 size:0x150 mapped:0x8067FC98
 void aITeam_selectInitialFielders_infielderThenOutfield(void) {
@@ -7334,7 +7276,7 @@ static inline f32 distanceToBallLandingSpot(s32 fielderIndex) {
     f32 dz = g_Fielders[fielderIndex].pos.z - g_Ball.landingSpotLocation.z;
     f32 sqx = dx * dx;
     f32 sqz = dz * dz;
-    return fielderSqrt(sqx + sqz);
+    return dolsqrtf2(sqx + sqz);
 }
 
 // .text:0x000402A8 size:0x95C mapped:0x8067F33C
@@ -7513,7 +7455,7 @@ void selectFieldersForShallowPopUp(void) {
             g_Runners[3].fractionalBasesRan >= 3.25f &&
             g_Fielders[FIELDING_POSITION_CATCHER].framesToGetToBallLandingSpot > 0) {
             CoordAndDist* future = &g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[FIELDING_POSITION_CATCHER].framesToGetToBallLandingSpot];
-            f32 dist = fielderSqrt(future->pos.x * future->pos.x + future->pos.z * future->pos.z);
+            f32 dist = dolsqrtf2(future->pos.x * future->pos.x + future->pos.z * future->pos.z);
 
             if (dist < 5.0f) {
                 setFielderAutoMovement(FIELDING_POSITION_CATCHER, AUTO_MOVEMENT_GO_TO_HIT_BALL);
@@ -8418,7 +8360,7 @@ void checkIfPlayerNeedsToMoveToCatchBall(int fielderIndex) {
         predX = g_Ball.physicsSubstruct.velocity.x * t + g_Ball.ballPosition.x;
         predZ = g_Ball.physicsSubstruct.velocity.z * t + g_Ball.ballPosition.z;
 
-        if (fielderSqrt((fielder->pos.x - predX) * (fielder->pos.x - predX) +
+        if (dolsqrtf2((fielder->pos.x - predX) * (fielder->pos.x - predX) +
                         (fielder->pos.z - predZ) * (fielder->pos.z - predZ)) > fielder->hitbox[0]) {
             fielder->playerNeedsToMoveToCatchThrowInd = 1;
             setFielderAutoCoords(fielderIndex, predX, predZ);
@@ -8560,7 +8502,7 @@ void humanSetFielderWithBallIndex(void) {
         dz = fielder->pos.z - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.z;
         sqx = dx * dx;
         sqz = dz * dz;
-        dist = fielderSqrt(sqx + sqz);
+        dist = dolsqrtf2(sqx + sqz);
 
         if (dist <= fielder->distanceFromBall) {
             f32 result = ballDistCalculator(fielder->pos.x, fielder->pos.z);
@@ -10188,7 +10130,7 @@ void selectClosestFielderBasedOnFutureCoord(int frame) {
         f32 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - g_Fielders[bestIndex].pos.z;
         f32 sqx = dx * dx;
         f32 sqz = dz * dz;
-        if (fielderSqrt(sqx + sqz) > 5.0f) {
+        if (dolsqrtf2(sqx + sqz) > 5.0f) {
             bestIndex = FIELDING_POSITION_NONE;
         }
     }
@@ -10308,12 +10250,12 @@ int SelectBetterFielder(int fielderIndexA, int fielderIndexB, int stickZonesOnly
 
     dx = x - fielderA->pos.x;
     dz = z - fielderA->pos.z;
-    dist = fielderSqrt(dx * dx + dz * dz);
+    dist = dolsqrtf2(dx * dx + dz * dz);
     angleA = calculateAngleFromCoordinates(dx, dz);
 
     dx = x - fielderB->pos.x;
     dz = z - fielderB->pos.z;
-    dist = fielderSqrt(dx * dx + dz * dz);
+    dist = dolsqrtf2(dx * dx + dz * dz);
     angleB = calculateAngleFromCoordinates(dx, dz);
 
     if (stickZonesOnlyInd != 0) {
@@ -10418,10 +10360,10 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
     {
         f32 sqx = dx * dx;
         f32 sqz = dz * dz;
-        distA = fielderSqrt(sqx + sqz);
+        distA = dolsqrtf2(sqx + sqz);
     }
 
-    distB = fielderSqrt((g_Fielders[fielderIndexB].pos.x - x) * (g_Fielders[fielderIndexB].pos.x - x) +
+    distB = dolsqrtf2((g_Fielders[fielderIndexB].pos.x - x) * (g_Fielders[fielderIndexB].pos.x - x) +
                         (g_Fielders[fielderIndexB].pos.z - z) * (g_Fielders[fielderIndexB].pos.z - z));
 
     if (angleDiff <= 0x100) {
@@ -10467,7 +10409,7 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
                     {
                         f32 sqx = dx * dx;
                         f32 sqz = dz * dz;
-                        distIdx = fielderSqrt(sqx + sqz);
+                        distIdx = dolsqrtf2(sqx + sqz);
                     }
 
                     dx = g_Fielders[biasedIdx].posXLastFrame - x;
@@ -10475,7 +10417,7 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
                     {
                         f32 sqx = dx * dx;
                         f32 sqz = dz * dz;
-                        distLastFrame = fielderSqrt(sqx + sqz);
+                        distLastFrame = dolsqrtf2(sqx + sqz);
                     }
 
                     if (distIdx > distLastFrame) {
@@ -10485,7 +10427,7 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
 
                 {
                     f32 bias = 7.0f;
-                    f32 distHome = fielderSqrt(x * x + z * z);
+                    f32 distHome = dolsqrtf2(x * x + z * z);
                     f32 threshold;
 
                     if (distHome < 30.0f) {
@@ -10645,7 +10587,7 @@ int SelectClosestFielder2(f32 x, f32 z) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         f32 dx = g_Fielders[i].pos.x - x;
         f32 dz = g_Fielders[i].pos.z - z;
-        f32 dist = fielderSqrt(dx * dx + dz * dz);
+        f32 dist = dolsqrtf2(dx * dx + dz * dz);
         int angle = calculateAngleFromCoordinates(dx, dz);
 
         if (rankDist[0] > dist) {
@@ -10747,7 +10689,7 @@ void setPlayerWhoCanInterceptThrow(void) {
         dz = g_Ball.throwTarget.z - g_Ball.ballPosition.z;
         sqx = dx * dx;
         sqz = dz * dz;
-        dist = fielderSqrt(sqx + sqz);
+        dist = dolsqrtf2(sqx + sqz);
 
         for (i = 0; i < 2; i++) {
             if (dist < g_Fielders[candidate[i]].distanceFromBall) {
@@ -10841,7 +10783,7 @@ void decideHowToTrackFoulBall(int fielderIndex) {
                 f32 dz = g_Ball.ballWillHitWallPos.z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
                 f32 sqx = dx * dx;
                 f32 sqz = dz * dz;
-                f32 dist = fielderSqrt(sqx + sqz);
+                f32 dist = dolsqrtf2(sqx + sqz);
 
                 if (g_Ball.ballVelocity > 0.0f || dist > 20.0f) {
                     if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 3.0f) {
@@ -10993,13 +10935,13 @@ void humanTeamFieldingFirstFrameAfterHit(void) {
         }
 
         g_Fielders[i].distanceFromHomePlate =
-            fielderSqrt(SQ(g_Fielders[i].pos.x) + SQ(g_Fielders[i].pos.z));
+            dolsqrtf2(SQ(g_Fielders[i].pos.x) + SQ(g_Fielders[i].pos.z));
 
         dx = g_Ball.landingSpotLocation.x - g_Fielders[i].pos.x;
         dz = g_Ball.landingSpotLocation.z - g_Fielders[i].pos.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        g_Fielders[i].distanceFromLandingSpot = fielderSqrt(dxSq + dzSq);
+        g_Fielders[i].distanceFromLandingSpot = dolsqrtf2(dxSq + dzSq);
 
         if (i == FIELDING_POSITION_CATCHER) {
             setCatcherCatchStrategy_distToLandingSpot(FIELDING_POSITION_CATCHER);
@@ -11254,12 +11196,10 @@ void determinePrimaryAndSecondaryOutFielders(int *primaryFielder, int *secondary
 }
 
 // .text:0x00033D9C size:0x34 mapped:0x80672E30
-#pragma dont_inline on
 void setDeepFlyCornerOutfielderPresets(void) {
     assignFielderToPresetLocation(FIELDING_POSITION_LEFT_FIELD, 7);
     assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, 6);
 }
-#pragma dont_inline reset
 
 // .text:0x000334EC size:0x8B0 mapped:0x80672580
 void setInitialFielderMovements_generalCase(int noSecondaryFielderLogic) {
@@ -11276,7 +11216,7 @@ void setInitialFielderMovements_generalCase(int noSecondaryFielderLogic) {
         dz = g_Fielders[FIELDING_POSITION_PITCHER].pos.z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
         sqx = dx * dx;
         sqz = dz * dz;
-        bestDist = fielderSqrt(sqx + sqz);
+        bestDist = dolsqrtf2(sqx + sqz);
         bestDist += 3.0f;
         bestIdx = FIELDING_POSITION_PITCHER;
 
@@ -11287,7 +11227,7 @@ void setInitialFielderMovements_generalCase(int noSecondaryFielderLogic) {
             dz = g_Fielders[i].pos.z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
             sqx = dx * dx;
             sqz = dz * dz;
-            dist = fielderSqrt(sqx + sqz);
+            dist = dolsqrtf2(sqx + sqz);
             if (i == FIELDING_POSITION_SECOND_BASE || i == FIELDING_POSITION_SHORTSTOP) {
                 dist -= 3.0f;
             }
@@ -11427,10 +11367,10 @@ void chooseSecondaryFielderFromClosestOutfielder(void) {
     if (center->catchStrategy == CATCH_STRATEGY_IN_REACH && other->catchStrategy == CATCH_STRATEGY_IN_REACH) {
         if (center->nonCatchFlyBallStratInd == 0 && other->nonCatchFlyBallStratInd == 0 &&
             center->framesToGetToBallLandingSpot == other->framesToGetToBallLandingSpot) {
-            distCenter = fielderSqrt(
+            distCenter = dolsqrtf2(
                 SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[center->framesToGetToBallLandingSpot].pos.x - center->pos.x) +
                 SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[center->framesToGetToBallLandingSpot].pos.z - center->pos.z));
-            distSide = fielderSqrt(
+            distSide = dolsqrtf2(
                 SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[other->framesToGetToBallLandingSpot].pos.x - other->pos.x) +
                 SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[other->framesToGetToBallLandingSpot].pos.z - other->pos.z));
             if (distCenter < distSide) {
@@ -11683,7 +11623,7 @@ void determineSelectedfielderOnIFHit_Dribbler(void) {
             g_Runners[3].fractionalBasesRan >= 3.25f &&
             g_Fielders[FIELDING_POSITION_CATCHER].framesToGetToBallLandingSpot > 0) {
             CoordAndDist* future = &g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[FIELDING_POSITION_CATCHER].framesToGetToBallLandingSpot];
-            f32 dist = fielderSqrt(future->pos.x * future->pos.x + future->pos.z * future->pos.z);
+            f32 dist = dolsqrtf2(future->pos.x * future->pos.x + future->pos.z * future->pos.z);
 
             if (dist < 5.0f) {
                 g_FieldingLogic.selectedFielder = FIELDING_POSITION_CATCHER;
@@ -11742,7 +11682,7 @@ void stealSetFielders(void) {
             }
             fielder->angleOfFieldersStartingPosition = angle;
         }
-        fielder->distanceFromHomePlate = fielderSqrt(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
+        fielder->distanceFromHomePlate = dolsqrtf2(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
     }
 
     fielderActionsOnSteal();
@@ -11857,7 +11797,7 @@ void wildPitchSetFielders(void) {
             }
             fielder->angleOfFieldersStartingPosition = angle;
         }
-        fielder->distanceFromHomePlate = fielderSqrt(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
+        fielder->distanceFromHomePlate = dolsqrtf2(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
     }
 
     fielderActionsOnWildPitch();
@@ -12096,22 +12036,22 @@ void setFieldersAutoCoordsToStartingPositions(void) {
     f32 outZ;
     f32 dx;
     f32 dz;
-    f32 dist;
     f32 dxSq;
     f32 dzSq;
+    InMemFielder* fielder;
 
     for (i = 2; i < PLAYERS_PER_TEAM; i++) {
         fielding_setStartingCoordinates(i, &outX, &outZ);
 
-        dx = g_Fielders[i].pos.x - outX;
-        dz = g_Fielders[i].pos.z - outZ;
+        fielder = &g_Fielders[i];
+        dx = fielder->pos.x - outX;
+        dz = fielder->pos.z - outZ;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        dist = fielderSqrt(dxSq + dzSq);
 
-        if (dist < 0.1f) {
-            outX = g_Fielders[i].pos.x;
-            outZ = g_Fielders[i].pos.z;
+        if (dolsqrtf2(dxSq + dzSq) < 0.1f) {
+            outX = fielder->pos.x;
+            outZ = fielder->pos.z;
         }
 
         setFielderAutoCoords_onlyFlagIfMoving(i, outX, outZ);
@@ -12135,7 +12075,7 @@ void setFielderAutoCoords_onlyFlagIfMoving(int fielderIndex, f32 x, f32 z) {
         fielder->distanceFromAutoLocation = 0.0f;
     } else {
         fielder->desiredMovementDirection2 = ATAN2F(dz, dx);
-        fielder->distanceFromAutoLocation = fielderSqrt(dx * dx + dz * dz);
+        fielder->distanceFromAutoLocation = dolsqrtf2(dx * dx + dz * dz);
         fielder->goingToAutoLocationInd = 1;
     }
 }
@@ -12164,7 +12104,7 @@ void moveFieldersFromDugoutToStartingPositions(void) {
 
         dx = fielder->IntendedLocation.x - fielder->pos.x;
         dz = fielder->IntendedLocation.z - fielder->pos.z;
-        dist = fielderSqrt(dx * dx + dz * dz);
+        dist = dolsqrtf2(dx * dx + dz * dz);
 
         if (dist < 0.3f ||
             fielder->dugoutExitDelayFrames > g_GameLogic.framesInGameStatus) {
@@ -12244,7 +12184,7 @@ int clamberInitialization(int fielderIndex) {
 
     dx = inVec.dst.x - fielder->pos.x;
     dz = inVec.dst.z - fielder->pos.z;
-    dist = fielderSqrt(dx * dx + dz * dz);
+    dist = dolsqrtf2(dx * dx + dz * dz);
 
     fielder->specialActionCountdown = (int)(dist / fielderActionConstants[VIDEO_RATE][16]) + 1;
     fielder->wallActionLocationX = collision.normal.x * fielderActionConstants[VIDEO_RATE][27] + collision.position.x;
@@ -12252,7 +12192,7 @@ int clamberInitialization(int fielderIndex) {
     fielder->wallActionVelo.y = fielderActionConstants[VIDEO_RATE][17];
     fielder->wallActionCurrentHeight = 0.0f;
 
-    magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
+    magnitude = dolsqrtf2(SQ(collision.normal.x) + SQ(collision.normal.z));
     fielder->actionDirectionRadians = collision.normal.x / magnitude;
     fielder->wallActionFacingAngle = collision.normal.z / magnitude;
     fielder->currentVelocity = 0.0f;
@@ -12440,7 +12380,7 @@ horizontal:
 
 finish:
     if (collided) {
-        magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
+        magnitude = dolsqrtf2(SQ(collision.normal.x) + SQ(collision.normal.z));
         fielder->actionDirectionRadians = collision.normal.x / magnitude;
         fielder->wallActionFacingAngle = collision.normal.z / magnitude;
     }
@@ -12563,7 +12503,7 @@ void jumpSetPosAndVelo(int fielderIndex) {
     if (fielder->jumpVelocity.x != 0.0f || fielder->jumpVelocity.z != 0.0f) {
         fielder->velocityX = fielder->jumpVelocity.x;
         fielder->velocityZ = fielder->jumpVelocity.z;
-        fielder->currentVelocity = fielderSqrt(fielder->velocityX * fielder->velocityX + fielder->velocityZ * fielder->velocityZ);
+        fielder->currentVelocity = dolsqrtf2(fielder->velocityX * fielder->velocityX + fielder->velocityZ * fielder->velocityZ);
 
         collided = updateFielderPosition_checkFielderCollision(fielderIndex, &scratch);
         if (collided != 0) {
@@ -12940,7 +12880,7 @@ void toyFieldCpuWanderInput(void) {
             f32 pushDist;
 
             pushDist = toyFieldCpuWanderPushDist[g_Batter.characterClass];
-            dist = fielderSqrt(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
+            dist = dolsqrtf2(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
             dir.x = fielder->pos.x / dist;
             dir.z = fielder->pos.z / dist;
 
@@ -12961,7 +12901,7 @@ void toyFieldCpuWanderInput(void) {
     } else if (g_AiLogic.toyFieldCpuWanderMode[playerIndex] == 1 && g_AiLogic.toyFieldCpuWanderPhase[playerIndex] == 0) {
         dir.x = fielder->pos.x * fielder->pos.x;
         dir.z = fielder->pos.z * fielder->pos.z;
-        dist = fielderSqrt(dir.x + dir.z);
+        dist = dolsqrtf2(dir.x + dir.z);
 
         if (fielder->pos.x < -15.0f) {
             g_AiLogic.toyFieldCpuWanderAngle[(u8)playerIndex] = fielder->playerAngleFromHome - ANGLE4K(135) + RandomInt_Game(ANGLE4K(90));
@@ -12992,7 +12932,7 @@ void toyFieldCpuWanderInput(void) {
         } else {
             f32 diffZ = g_AiLogic.toyFieldCpuWanderTarget[playerIndex].z - fielder->pos.z;
             f32 diffX = g_AiLogic.toyFieldCpuWanderTarget[playerIndex].x - fielder->pos.x;
-            f32 dist = fielderSqrt(diffX * diffX + diffZ * diffZ);
+            f32 dist = dolsqrtf2(diffX * diffX + diffZ * diffZ);
 
             if (dist < 0.5f) {
                 g_AiLogic.toyFieldCpuWanderPhase[playerIndex] = 2;
@@ -13114,7 +13054,7 @@ void updateFielderPositionBasedOnBallState(int fielderIndex) {
                 dz = fielder->pos.z - g_Minigame.coinPos[i].z;
                 sqx = dx * dx;
                 sqz = dz * dz;
-                dist = fielderSqrt(sqx + sqz);
+                dist = dolsqrtf2(sqx + sqz);
                 if (dist < best) {
                     bestIdx = i;
                     best = dist;
@@ -13139,7 +13079,7 @@ void setFielderMovementAngleTowardsIntendedLocation(int fielderIndex) {
 
     diffZ = fielder->IntendedLocation.z - fielder->pos.z;
     diffX = fielder->IntendedLocation.x - fielder->pos.x;
-    dist = fielderSqrt(diffX * diffX + diffZ * diffZ);
+    dist = dolsqrtf2(diffX * diffX + diffZ * diffZ);
 
     if (dist < 0.5f) {
         fielder->distanceFromAutoLocation = dist;
@@ -13216,7 +13156,6 @@ void moveFielderTowardsIntendedLocation(int fielderIndex) {
 }
 
 // .text:0x0002CBE0 size:0x314 mapped:0x8066BC74
-#pragma dont_inline on
 BOOL minigameDashUpdateFieldingVals(int minigameFielderSlot) {
     InMemFielder* fielder;
     int i;
@@ -13253,7 +13192,6 @@ BOOL minigameDashUpdateFieldingVals(int minigameFielderSlot) {
 
     return 1;
 }
-#pragma dont_inline reset
 
 /* ============================================================================
  * Catching
@@ -13450,8 +13388,8 @@ void evaluateFlyBallCatch(int fielderIndex) {
 
     if (frame < 0x14) {
         fielder->distToWhereFlyBallWillBeAtHalfFielderHeight =
-            fielderSqrt(SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[futureIndex].pos.x - fielder->pos.x) +
-                        SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[futureIndex].pos.z - fielder->pos.z));
+            dolsqrtf2(SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[futureIndex].pos.x - fielder->pos.x) +
+                      SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[futureIndex].pos.z - fielder->pos.z));
 
         if (fielder->distToWhereFlyBallWillBeAtHalfFielderHeight < 5.0f) {
             if (fielder->always0 == 0 && g_Ball.framesUntilBallHitsGround < 45) {
@@ -13547,7 +13485,7 @@ int checkIfCatchOccurs(int fielderIndex) {
     f32 dirZ = fielder->velocityZPrev;
     int canAttempt = 1;
     int isRunningApproach = 0;
-    f32 speed = fielderSqrt(dirX * dirX + dirZ * dirZ);
+    f32 speed = dolsqrtf2(dirX * dirX + dirZ * dirZ);
     int i;
     f32 interceptDist;
     f32 xDist, zDist;
@@ -13585,7 +13523,7 @@ int checkIfCatchOccurs(int fielderIndex) {
 
             dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - ((f32)i * dirX + fielder->pos.x);
             dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - ((f32)i * dirZ + fielder->pos.z);
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
 
             if (!(dist < fielder->hitbox[0])) {
                 continue;
@@ -13615,7 +13553,7 @@ int checkIfCatchOccurs(int fielderIndex) {
 
             dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - ((f32)i * dirX + fielder->pos.x);
             dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - ((f32)i * dirZ + fielder->pos.z);
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
 
             if (dist < fielder->hitbox[1]) {
                 goto found;
@@ -13715,7 +13653,7 @@ int checkIfRunningCatchOccurs(int fielderIndex) {
             continue;
         }
 
-        dist = fielderSqrt(dx * dx + dz * dz);
+        dist = dolsqrtf2(dx * dx + dz * dz);
 
         overshootDistance = dist - runningCatch_CatchThrowDistances[fielder->Weight];
         framesNeeded = (int)(overshootDistance / (speed * fielderActionConstants[VIDEO_RATE][30]));
@@ -13810,7 +13748,7 @@ int catchThrownBallFun(int fielderIndex) {
             dz = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.z - fielder->pos.z;
             dxSq = dx * dx;
             dzSq = dz * dz;
-            if (fielderSqrt(dxSq + dzSq) < fielder->hitbox[0]) {
+            if (dolsqrtf2(dxSq + dzSq) < fielder->hitbox[0]) {
                 break;
             }
         }
@@ -13848,7 +13786,7 @@ int catchThrownBallFun(int fielderIndex) {
                     dz = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.z - fielder->pos.z;
                     dxSq = dx * dx;
                     dzSq = dz * dz;
-                    if (fielderSqrt(dxSq + dzSq) > runningCatch_CatchThrowDistances[fielder->Weight]) {
+                    if (dolsqrtf2(dxSq + dzSq) > runningCatch_CatchThrowDistances[fielder->Weight]) {
                         idx++;
                         break;
                     }
@@ -13873,7 +13811,7 @@ int catchThrownBallFun(int fielderIndex) {
                 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.z - fielder->pos.z;
                 dxSq = dx * dx;
                 dzSq = dz * dz;
-                if (fielderSqrt(dxSq + dzSq) < fielder->hitbox[0]) {
+                if (dolsqrtf2(dxSq + dzSq) < fielder->hitbox[0]) {
                     break;
                 }
             }
@@ -13999,7 +13937,7 @@ int ballThrownToEmptyBaseCatchAttempt(int fielderIndex) {
 
             dx = fielder->actionEndingCoordinateX - fielder->pos.x;
             dz = fielder->actionEndingCoordinateZ - fielder->pos.z;
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
 
             remainingDist = dist - modWeightBasedFactors[fielder->ModifiedWeightForMag].baseCoveringRangeModifier;
 
@@ -14019,7 +13957,7 @@ int ballThrownToEmptyBaseCatchAttempt(int fielderIndex) {
 
             dx = base_MoundCoordinates[locationThrownTo].x - fielder->pos.x;
             dz = base_MoundCoordinates[locationThrownTo].z - fielder->pos.z;
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
 
             velZ = fielder->joggingSpeed;
             jogX = velZ * (dx / dist);
@@ -14166,7 +14104,7 @@ int divingCatch(int fielderIndex) {
 
         dx = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - fielder->pos.x;
         dz = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z - fielder->pos.z;
-        dist = fielderSqrt(dx * dx + dz * dz);
+        dist = dolsqrtf2(dx * dx + dz * dz);
         calculateMinDiveDistAndEndingCoords(fielderIndex, diveFrame, dx, dz, &outX, &outZ, &outDist);
         if (fielderIndex == g_FieldingLogic.dashPtr->dashingFielderIndex) {
             outDist *= g_FieldingLogic.dashPtr->sprintSpeedMultiplier;
@@ -14224,7 +14162,7 @@ int divingCatch(int fielderIndex) {
 
                 dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - fielder->pos.x;
                 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - fielder->pos.z;
-                dist = fielderSqrt(dx * dx + dz * dz);
+                dist = dolsqrtf2(dx * dx + dz * dz);
                 calculateMinDiveDistAndEndingCoords(fielderIndex, frame, dx, dz, &outX, &outZ, &outDist);
                 if (fielderIndex == g_FieldingLogic.dashPtr->dashingFielderIndex) {
                     outDist *= g_FieldingLogic.dashPtr->sprintSpeedMultiplier;
@@ -14259,7 +14197,7 @@ int divingCatch(int fielderIndex) {
 
                 dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - fielder->pos.x;
                 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - fielder->pos.z;
-                dist = fielderSqrt(dx * dx + dz * dz);
+                dist = dolsqrtf2(dx * dx + dz * dz);
                 calculateMinDiveDistAndEndingCoords(fielderIndex, frame, dx, dz, &outX, &outZ, &outDist);
                 if (fielderIndex == g_FieldingLogic.dashPtr->dashingFielderIndex) {
                     outDist *= g_FieldingLogic.dashPtr->sprintSpeedMultiplier;
@@ -14303,7 +14241,7 @@ diveAtFrame:
 
     dx = fielder->actionEndingCoordinateX - fielder->pos.x;
     dz = fielder->actionEndingCoordinateZ - fielder->pos.z;
-    magnitude = fielderSqrt(dx * dx + dz * dz);
+    magnitude = dolsqrtf2(dx * dx + dz * dz);
     outDist = magnitude - fielder->hitbox[7];
     t = outDist / magnitude;
     if (t <= 0.05f) {
@@ -14362,7 +14300,7 @@ lungeDive:
     if (diveFrame <= 0) {
         dx = fielder->xMovementDir;
         dz = fielder->zMovementDir;
-        magnitude = fielderSqrt(dx * dx + dz * dz);
+        magnitude = dolsqrtf2(dx * dx + dz * dz);
         if (magnitude <= 0.0f) {
             return 0;
         }
@@ -14375,7 +14313,7 @@ lungeDive:
         initCatchAnimationState(fielderIndex, CATCH_ANIMATION_DIVE, diveFrame, TRUE, FALSE);
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.x - fielder->pos.x;
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.z - fielder->pos.z;
-        magnitude = fielderSqrt(dx * dx + dz * dz);
+        magnitude = dolsqrtf2(dx * dx + dz * dz);
     }
 
     dx = dx / magnitude;
@@ -14404,7 +14342,7 @@ searchBackward:
 
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - fielder->pos.x;
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - fielder->pos.z;
-        dist = fielderSqrt(dx * dx + dz * dz);
+        dist = dolsqrtf2(dx * dx + dz * dz);
         calculateMinDiveDistAndEndingCoords(fielderIndex, frame, dx, dz, &outX, &outZ, &outDist);
         if (fielderIndex == g_FieldingLogic.dashPtr->dashingFielderIndex) {
             outDist *= g_FieldingLogic.dashPtr->sprintSpeedMultiplier;
@@ -14426,7 +14364,7 @@ runningCatch:
 
     dx = fielder->actionEndingCoordinateX - fielder->pos.x;
     dz = fielder->actionEndingCoordinateZ - fielder->pos.z;
-    magnitude = fielderSqrt(dx * dx + dz * dz);
+    magnitude = dolsqrtf2(dx * dx + dz * dz);
     outDist = magnitude - modWeightBasedFactors[fielder->ModifiedWeightForMag].diveStartOffset;
     t = outDist / magnitude;
     fielder->actionStartingCoordinate.x = dx * t + fielder->pos.x;
@@ -14489,7 +14427,7 @@ int wallJumpInitialization(int fielderIndex) {
             dz = fielder->pos.z - fielder->wallactionLocationZ;
             dxSq = dx * dx;
             dzSq = dz * dz;
-            magnitude = fielderSqrt(dxSq + dzSq);
+            magnitude = dolsqrtf2(dxSq + dzSq);
 
             if (!(magnitude > fielderActionConstants[VIDEO_RATE][4])) {
                 inVec.dst.y = -fielderActionConstants[VIDEO_RATE][5];
@@ -14498,7 +14436,7 @@ int wallJumpInitialization(int fielderIndex) {
                 inVec.src.z = fielder->pos.z;
                 dx = fielder->wallActionLocationX - fielder->pos.x;
                 dz = fielder->wallactionLocationZ - fielder->pos.z;
-                magnitude = fielderSqrt(dx * dx + dz * dz);
+                magnitude = dolsqrtf2(dx * dx + dz * dz);
                 dx = dx / magnitude;
                 dz = dz / magnitude;
                 inVec.dst.x = dx * fielderActionConstants[VIDEO_RATE][4] + fielder->pos.x;
@@ -14588,7 +14526,7 @@ int wallJumpInitialization(int fielderIndex) {
     fielder->wallactionLocationZ = collision.position.z;
     fielder->wallActionLocationY = fielderActionConstants[VIDEO_RATE][5];
 
-    magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
+    magnitude = dolsqrtf2(SQ(collision.normal.x) + SQ(collision.normal.z));
     normOffX = collision.normal.x / magnitude;
     normOffZ = collision.normal.z / magnitude;
     normOffX *= fielderActionConstants[VIDEO_RATE][6];
@@ -14641,7 +14579,7 @@ int wallSplatInitialization(int fielderIndex) {
     fielder->wallactionLocationZ = collision.position.z;
     fielder->wallActionCurrentHeight = 0.0f;
 
-    magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
+    magnitude = dolsqrtf2(SQ(collision.normal.x) + SQ(collision.normal.z));
     fielder->actionDirectionRadians = collision.normal.x / magnitude;
     fielder->wallActionFacingAngle = collision.normal.z / magnitude;
     fielder->currentVelocity = 0.0f;
@@ -14674,7 +14612,7 @@ int clamberCheckCatch(int fielderIndex) {
             sqx = dx * dx;
             sqz = dz * dz;
 
-            if (fielderSqrt(sqx + sqz) < fielder->hitbox[0]) {
+            if (dolsqrtf2(sqx + sqz) < fielder->hitbox[0]) {
                 goto found;
             }
         }
@@ -14745,7 +14683,7 @@ void catchAnimationProgression(int fielderIndex) {
         dz = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z - fielder->pos.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
-        dist = fielderSqrt(dxSq + dzSq);
+        dist = dolsqrtf2(dxSq + dzSq);
         if (dist < 5.0f) {
             g_FieldingLogic.fielderAtLandingSpotInd = 1;
         }
@@ -15284,7 +15222,7 @@ void fielderMovement_VelocityDuringCatchAnimations(int fielderIndex) {
         fielder->pos.z += fielder->fielderVelocityDuringAction.z;
         fielder->velocityX = fielder->fielderVelocityDuringAction.x;
         fielder->velocityZ = fielder->fielderVelocityDuringAction.z;
-        fielder->currentVelocity = fielderSqrt(fielder->velocityX * fielder->velocityX +
+        fielder->currentVelocity = dolsqrtf2(fielder->velocityX * fielder->velocityX +
                                                 fielder->velocityZ * fielder->velocityZ);
     }
 
@@ -15333,8 +15271,8 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
 
             dx = fielder->actionStartingCoordinate.x - fielder->pos.x;
             dz = fielder->actionStartingCoordinate.z - fielder->pos.z;
-            dist = fielderSqrt(dx * dx + dz * dz);
-            ratio = (0.01f * (f32)FielderHitboxConsts[fielder->CharID]._08) / dist;
+            dist = dolsqrtf2(dx * dx + dz * dz);
+            ratio = (0.01f * (f32)FielderHitboxConsts[fielder->CharID].diveCatchDistance) / dist;
             offset.x = dx * ratio;
             offset.z = dz * ratio;
             g_Ball.diveCatchLocationOffset.x = fielder->pos.x + offset.x;
@@ -15347,7 +15285,7 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
 
             dx = fielder->actionStartingCoordinate.x - fielder->pos.x;
             dz = fielder->actionStartingCoordinate.z - fielder->pos.z;
-            dist = fielderSqrt(dx * dx + dz * dz);
+            dist = dolsqrtf2(dx * dx + dz * dz);
             ratio = (0.01f * (f32)FielderHitboxConsts[fielder->CharID].airOrFastRadius) / dist;
             offset.x = dx * ratio;
             offset.z = dz * ratio;
@@ -15369,16 +15307,16 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
         g_Batter.invisibleBallForPeachStarHit = 0;
     } else {
         if (fielder->suctionCatchInd != 0) {
-            getAnimRelatedCoordinates(idx, 0x42, &coords);
+            getCharacterPartPosition(idx, 0x42, &coords);
             coords.y = -coords.y;
         } else if (fielder->catchAnimation == CATCH_ANIMATION_DIVE) {
             coords.x = g_Ball.diveCatchLocationOffset.x;
             coords.y = g_Ball.diveCatchLocationOffset.y;
             coords.z = g_Ball.diveCatchLocationOffset.z;
         } else if (fielder->throwingHandedness == 0) {
-            getAnimRelatedCoordinates(idx, 0x4f, &coords);
+            getCharacterPartPosition(idx, 0x4f, &coords);
         } else {
-            getAnimRelatedCoordinates(idx, 0x4e, &coords);
+            getCharacterPartPosition(idx, 0x4e, &coords);
         }
 
         ratio = (f32)fielder->catchAnimationFramesCountDown / (f32)g_Ball.catchAnimationTotalFrames;
@@ -15410,7 +15348,7 @@ void runningCatch_updatePositionAndVelocity(int fielderIndex) {
     fielder->fielderVelocityDuringAction.z *= 0.95f;
     fielder->velocityX = fielder->fielderVelocityDuringAction.x;
     fielder->velocityZ = fielder->fielderVelocityDuringAction.z;
-    fielder->currentVelocity = fielderSqrt(fielder->velocityX * fielder->velocityX +
+    fielder->currentVelocity = dolsqrtf2(fielder->velocityX * fielder->velocityX +
                                             fielder->velocityZ * fielder->velocityZ);
 
     collided = updateFielderPosition_checkFielderCollision(fielderIndex, &scratch);

@@ -310,7 +310,7 @@ void bodyHoldTask(void) {
     mtx[1][3] = 0.0f;
     mtx[0][3] = 0.0f;
     C_QUATMtx(&quat, mtx);
-    getAnimRelatedCoordinates(task->objectIndex, task->bone, (struct _VecXYZ*)&pos);
+    getCharacterPartPosition(task->objectIndex, task->bone, (struct _VecXYZ*)&pos);
     if (getHandTrackFlags(task->handTrack) & HAND_TRACK_RELEASE) {
         rodPlaceOnBone(task->body, &pos, &quat, &task->pos, &task->quat);
         currentDrawingItem->func = endBodyHoldTask;

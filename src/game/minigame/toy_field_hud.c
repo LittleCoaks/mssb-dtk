@@ -71,7 +71,7 @@ typedef enum _TOY_FIELD_SLOT_MACHINE_STATE {
     TOY_FIELD_SLOT_MACHINE_STATE_OTHER_EVENT,
 } TOY_FIELD_SLOT_MACHINE_STATE;
 
-// Panel sub-states for minigameHud_atBatScores (scene->_20).
+// Panel sub-states for minigameHud_atBatScores (panelState).
 typedef enum _TOY_FIELD_AT_BAT_PANEL_STATE {
     TOY_FIELD_AT_BAT_PANEL_STATE_SEEK,
     TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE,
@@ -103,6 +103,136 @@ typedef enum _TOY_FIELD_POINTS_TALLY_STATE {
     TOY_FIELD_POINTS_TALLY_STATE_TALLY = 6,
     TOY_FIELD_POINTS_TALLY_STATE_PASS_DONE = 7,
 } TOY_FIELD_POINTS_TALLY_STATE;
+
+// Per-screen scene structs. Each one keeps the handles of MinigameHudScene and names its own state.
+
+// The ball result banner, the turn counter and the all-panels bonus. They only use the handles.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+} ToyFieldBannerScene;
+
+// toyFieldHud_coinsX2Init and toyFieldHud_coinsX2Update. state is TOY_FIELD_COINS_X2_STATE.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+} ToyFieldCoinsX2Scene;
+
+// toyFieldHud_runsScoredBannerInit and toyFieldHud_runsScoredBannerUpdate.
+// framesShown counts up on every update.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 framesShown;
+} ToyFieldRunsScoredScene;
+
+// toyFieldHud_stealFromAll. state is TOY_FIELD_STEAL_FROM_ALL_STATE.
+// arrowFrames counts frames while the player arrows run.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+    /*0x1E*/ u16 arrowFrames;
+} ToyFieldStealFromAllScene;
+
+// toyFieldHud_swapPoints. state is TOY_FIELD_SWAP_POINTS_STATE.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+} ToyFieldSwapPointsScene;
+
+// toyFieldHud_stealFromOne. state is TOY_FIELD_STEAL_FROM_ONE_STATE.
+// fromLeader is set by the slot machine: 1 for a steal from the leader, 0 for a steal from one player.
+// soundFrame is the banner frame that plays the hazard sound; endFrame is the frame that ends the event.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 fromLeader;
+    /*0x1A*/ u8 _1A[0x2];
+    /*0x1C*/ u16 state;
+    /*0x1E*/ u16 soundFrame;
+    /*0x20*/ u16 endFrame;
+} ToyFieldStealFromOneScene;
+
+// toyFieldHud_slotMachine. state is TOY_FIELD_SLOT_MACHINE_STATE. sndHandle is the reel sound.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+    /*0x1E*/ u8 _1E[0x6];
+    /*0x24*/ u32 sndHandle;
+} ToyFieldSlotMachineScene;
+
+// minigameHud_atBatScores. state is TOY_FIELD_SCORE_HUD_STATE and panelState is
+// TOY_FIELD_AT_BAT_PANEL_STATE. orderRotation is the turn number that offsets playOrder.
+// countingUp has one flag per slot; it is read as bytes from the node at 0x24.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+    /*0x1E*/ u16 orderRotation;
+    /*0x20*/ u16 panelState;
+    /*0x22*/ u8 _22[0x2];
+    /*0x24*/ u8 countingUp[0x1C];
+} ToyFieldAtBatScoresScene;
+
+// toyField_updateScoreHud. state is TOY_FIELD_SCORE_HUD_STATE. playForward is set once HUD event 5
+// fires; after that the panel plays forward instead of seeking to frame 10.
+// countingUp has one flag per player while that player's score counts up.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+    /*0x1E*/ u8 _1E[0x4];
+    /*0x22*/ u16 playForward;
+    /*0x24*/ u8 countingUp[0x1C];
+} ToyFieldScoreHudScene;
+
+// toyFieldHud_pointsChange. fromPanelHit is 1 for points from a panel hit, 0 for points at the
+// start of an at-bat. state is MINIGAME_HUD_STATE.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 fromPanelHit;
+    /*0x1A*/ u8 _1A[0x2];
+    /*0x1C*/ u16 state;
+} ToyFieldPointsChangeScene;
+
+// minigameHud_finalScores. state is TOY_FIELD_FINAL_SCORES_STATE.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state;
+} ToyFieldFinalScoresScene;
+
+// toyFieldHud_offScreenCharactersInit and toyFieldHud_offScreenCharactersUpdate.
+// _18 is cleared in Init and never read.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 _18;
+} ToyFieldOffScreenScene;
 
 #define SET_MENU(id)               \
     menuNumber.screen = (id);          \
@@ -513,7 +643,7 @@ void toyfield_drawHud(void) {
         insertSceneTask(toyFieldHud_ballResultBannerInit, 2);
     }
     if (g_Minigame.panelHitInd != 0 && g_MatchHudState[MATCH_HUD_TOY_FIELD_SCORE_SHOWN] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        ((MinigameHudScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->_18 = 1;
+        ((ToyFieldPointsChangeScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->fromPanelHit = 1;
         insertSceneTask(toyField_updateScoreHud, 2);
     }
     if (g_Minigame.toyField_allPanelsBonusState != 0 && g_Minigame.toyField_allPanelsBonusFrames == 1) {
@@ -533,7 +663,7 @@ void toyfield_drawHud(void) {
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0 && g_GameLogic.framesInGameStatus_copy == 0) {
-            ((MinigameHudScene*)insertSceneTask(minigame_pointsTally, 2))->_18 = 0;
+            ((ToyFieldPointsTallyScene*)insertSceneTask(minigame_pointsTally, 2))->isGrandPrix = 0;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5 && g_GameLogic.framesInGameStatus_copy == 0) {
@@ -608,7 +738,7 @@ void toyField_hud_scores_BallsStrikesOuts(void) {
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] = 0;
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xFF;
         insertSceneTask(init_BallStrikeOutHud, 2);
-        ((MinigameHudScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->_18 = 0;
+        ((ToyFieldPointsChangeScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->fromPanelHit = 0;
         insertSceneTask(minigameHud_atBatScores, 2);
     }
     if (g_Ball.totalFramesAtPlay == 0xF && g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd == 0 &&
@@ -668,7 +798,7 @@ void toyFieldHud_ballResultBannerInit(void) {
 
 // .text:0x000ED6E0 size:0xA4
 void toyFieldHud_ballResultBannerUpdate(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldBannerScene* scene = (ToyFieldBannerScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, 0)->animResult == 2 ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -682,7 +812,7 @@ void toyFieldHud_ballResultBannerUpdate(void) {
 
 // .text:0x000ED574 size:0x16C
 void toyFieldHud_turnCounterInit(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldBannerScene* scene = (ToyFieldBannerScene*)currentDrawingItem;
     int turn;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldMiniMapRecords);
@@ -715,7 +845,7 @@ void toyFieldHud_turnCounterUpdate(void) {
 
 // .text:0x000ED490 size:0x6C
 void toyFieldHud_coinsX2Init(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldCoinsX2Scene* scene = (ToyFieldCoinsX2Scene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldCoinsX2Records);
     g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd = 1;
@@ -725,7 +855,7 @@ void toyFieldHud_coinsX2Init(void) {
 
 // .text:0x000ED2F4 size:0x19C
 void toyFieldHud_coinsX2Update(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldCoinsX2Scene* scene = (ToyFieldCoinsX2Scene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
         if (g_HudEventQueue.currentEvent == 0) {
@@ -756,7 +886,7 @@ void toyFieldHud_allPanelsBonusInit(void) {
 
 // .text:0x000ED244 size:0x64
 void toyFieldHud_allPanelsBonusUpdate(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldBannerScene* scene = (ToyFieldBannerScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -766,21 +896,21 @@ void toyFieldHud_allPanelsBonusUpdate(void) {
 
 // .text:0x000ED0F4 size:0x150
 void toyFieldHud_runsScoredBannerInit(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldRunsScoredScene* scene = (ToyFieldRunsScoredScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldRunsScoredBannerRecords);
     UI_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
     toyFieldPlayHazardSound(0x1C, 0x38);
-    scene->_18 = 0;
+    scene->framesShown = 0;
     g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_START;
     currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
 }
 
 // .text:0x000ED058 size:0x9C
 void toyFieldHud_runsScoredBannerUpdate(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldRunsScoredScene* scene = (ToyFieldRunsScoredScene*)currentDrawingItem;
 
-    scene->_18++;
+    scene->framesShown++;
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 ||
         (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) ||
         UI_RECORD(scene, 0)->animResult == 2) {
@@ -792,7 +922,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
 
 // .text:0x000ECD48 size:0x310
 void toyFieldHud_stealFromAll(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldStealFromAllScene* scene = (ToyFieldStealFromAllScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
@@ -808,7 +938,7 @@ void toyFieldHud_stealFromAll(void) {
                 addGraphicsElementToScene((DrawingSceneStruct*)scene, stealFromAllRecords);
                 toyFieldPlayHazardSound(0x11, 0x22);
                 scene->state = TOY_FIELD_STEAL_FROM_ALL_STATE_PLAYER_ARROWS;
-                scene->_1E = 0;
+                scene->arrowFrames = 0;
                 break;
             case TOY_FIELD_STEAL_FROM_ALL_STATE_PLAYER_ARROWS:
                 if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ALL_BANNER)->frame) == 0xA0) {
@@ -819,8 +949,8 @@ void toyFieldHud_stealFromAll(void) {
                     } while (i < g_Minigame.miniGameNumberOfParticipants - 1);
                     scene->state = TOY_FIELD_STEAL_FROM_ALL_STATE_VICTIM_WAIT;
                 }
-                scene->_1E++;
-                if (scene->_1E == 0x3C) {
+                scene->arrowFrames++;
+                if (scene->arrowFrames == 0x3C) {
                     toyFieldPlayHazardSound(0x12, 0x24);
                 }
                 break;
@@ -843,7 +973,7 @@ void toyFieldHud_stealFromAll(void) {
 
 // .text:0x000ECBB0 size:0x198
 void toyFieldHud_swapPoints(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldSwapPointsScene* scene = (ToyFieldSwapPointsScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
@@ -881,7 +1011,7 @@ void toyFieldHud_swapPoints(void) {
 
 // .text:0x000EC804 size:0x3AC
 void toyFieldHud_stealFromOne(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldStealFromOneScene* scene = (ToyFieldStealFromOneScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
@@ -895,21 +1025,21 @@ void toyFieldHud_stealFromOne(void) {
             case TOY_FIELD_STEAL_FROM_ONE_STATE_SETUP:
                 addGraphicsElementToScene((DrawingSceneStruct*)scene, stealFromOneRecords);
                 UI_RECORD(scene, REC_STEAL_ONE_BANNER)->elementIndex = stealFromOneElements[(s8)g_Minigame.toyField_eventVictim];
-                UI_RECORD(scene, 1)->elementIndex = (scene->_18 != 0) + 0xF;
-                scene->_1E = stealFromOneSoundFrames[(s8)g_Minigame.toyField_eventVictim];
-                scene->_20 = stealFromOneEndFrames[(s8)g_Minigame.toyField_eventVictim];
+                UI_RECORD(scene, 1)->elementIndex = (scene->fromLeader != 0) + 0xF;
+                scene->soundFrame = stealFromOneSoundFrames[(s8)g_Minigame.toyField_eventVictim];
+                scene->endFrame = stealFromOneEndFrames[(s8)g_Minigame.toyField_eventVictim];
                 toyFieldPlayHazardSound(0x10, 0x20);
                 scene->state = TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING;
                 break;
             case TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING:
-                if (scene->_1E == UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame)) {
-                    if (scene->_18 != 0) {
+                if (scene->soundFrame == UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame)) {
+                    if (scene->fromLeader != 0) {
                         toyFieldPlayHazardSound(7, 0xE);
                     } else {
                         toyFieldPlayHazardSound(6, 0xC);
                     }
                 }
-                if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame) >= scene->_20) {
+                if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame) >= scene->endFrame) {
                     flags[(s8)g_Minigame.toyField_eventVictim] = 2;
                     g_Minigame.toyField_slotStage = TOY_FIELD_SLOT_APPLY_EVENT;
                     scene->state = TOY_FIELD_STEAL_FROM_ONE_STATE_DONE;
@@ -923,8 +1053,8 @@ void toyFieldHud_stealFromOne(void) {
 
 // .text:0x000EC014 size:0x7F0
 void toyFieldHud_slotMachine(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
-    u32* sound = &((MinigameHudScene*)currentDrawingItem)->sndHandle;
+    ToyFieldSlotMachineScene* scene = (ToyFieldSlotMachineScene*)currentDrawingItem;
+    u32* sound = &((ToyFieldSlotMachineScene*)currentDrawingItem)->sndHandle;
     u32 i;
     u32 count;
 
@@ -1064,10 +1194,10 @@ void toyFieldHud_slotMachine(void) {
                         insertSceneTask(toyFieldHud_stealFromAll, 2);
                         break;
                     case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE:
-                        ((MinigameHudScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->_18 = 0;
+                        ((ToyFieldStealFromOneScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->fromLeader = 0;
                         break;
                     case TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER:
-                        ((MinigameHudScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->_18 = 1;
+                        ((ToyFieldStealFromOneScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->fromLeader = 1;
                         break;
                     case TOY_FIELD_SLOT_EVENT_SWAP_POINTS:
                         insertSceneTask(toyFieldHud_swapPoints, 2);
@@ -1106,7 +1236,7 @@ u32 minigameHud_shouldHideAtBatScores(void) {
 // .text:0x000EB6E0 size:0x8F4
 void minigameHud_atBatScores(void) {
     DrawingSceneStruct* node = currentDrawingItem;
-    MinigameHudScene* scene = (MinigameHudScene*)node;
+    ToyFieldAtBatScoresScene* scene = (ToyFieldAtBatScoresScene*)node;
     u32 changed = FALSE;
     u32 i;
     int leader;
@@ -1144,15 +1274,15 @@ void minigameHud_atBatScores(void) {
                 UI_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
                 i++;
             } while (i < MINIGAME_PLAYER_COUNT);
-            scene->_1E = g_Minigame.turnNumberWithinRound;
+            scene->orderRotation = g_Minigame.turnNumberWithinRound;
             UI_RECORD(scene, 0)->elementIndex =
                 atBatScorePanelElements[g_Batter.batterHand + (g_Minigame.miniGameNumberOfParticipants - 1) * 2];
-            scene->_20 = TOY_FIELD_AT_BAT_PANEL_STATE_SEEK;
+            scene->panelState = TOY_FIELD_AT_BAT_PANEL_STATE_SEEK;
             if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE &&
                 (g_Scores.Inning != 1 || g_Minigame.turnNumberWithinRound != 0)) {
-                scene->_1E--;
+                scene->orderRotation--;
                 UI_RECORD(scene, 0)->frame = UI_FRAME(10);
-                scene->_20 = TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE;
+                scene->panelState = TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE;
             }
             scene->state = TOY_FIELD_SCORE_HUD_STATE_COUNT_DOWN;
             break;
@@ -1160,7 +1290,7 @@ void minigameHud_atBatScores(void) {
             g_Minigame.toyField_pointsCountingInd = 0;
             i = 0;
             do {
-                int slot = g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
+                int slot = g_Minigame.playerSlots.playOrder[(scene->orderRotation + i) % g_Minigame.miniGameNumberOfParticipants];
                 int diff = g_Minigame.miniGameCurrentPoints[slot] - g_Minigame.minigamePoints_current_Latest[slot][0];
                 if (diff < 0) {
                     int step;
@@ -1190,7 +1320,7 @@ void minigameHud_atBatScores(void) {
             g_Minigame.toyField_pointsCountingInd = 0;
             i = 0;
             do {
-                int slot = g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
+                int slot = g_Minigame.playerSlots.playOrder[(scene->orderRotation + i) % g_Minigame.miniGameNumberOfParticipants];
                 int diff = g_Minigame.miniGameCurrentPoints[slot] - g_Minigame.minigamePoints_current_Latest[slot][0];
                 if (diff > 0) {
                     int step;
@@ -1229,10 +1359,10 @@ void minigameHud_atBatScores(void) {
             }
             break;
     }
-    switch (scene->_20) {
+    switch (scene->panelState) {
         case TOY_FIELD_AT_BAT_PANEL_STATE_SEEK:
             if (minigameHudSeekRecordFrame(scene, 0, 10)) {
-                scene->_20 = TOY_FIELD_AT_BAT_PANEL_STATE_SETTLED;
+                scene->panelState = TOY_FIELD_AT_BAT_PANEL_STATE_SETTLED;
             }
             break;
         case TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE:
@@ -1241,8 +1371,8 @@ void minigameHud_atBatScores(void) {
                 if (toyFieldRecordDone(UI_RECORD(scene, 0))) {
                     UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, 0)->frame = UI_FRAME(10);
-                    scene->_1E++;
-                    scene->_20 = TOY_FIELD_AT_BAT_PANEL_STATE_SETTLED;
+                    scene->orderRotation++;
+                    scene->panelState = TOY_FIELD_AT_BAT_PANEL_STATE_SETTLED;
                 }
             }
             break;
@@ -1261,7 +1391,7 @@ void minigameHud_atBatScores(void) {
     i = 0;
     do {
         int slot =
-            g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
+            g_Minigame.playerSlots.playOrder[(scene->orderRotation + i) % g_Minigame.miniGameNumberOfParticipants];
         int character = g_Minigame.playerSlots.characterIndex[slot];
         u32 points;
 
@@ -1306,9 +1436,9 @@ u32 toyFieldHud_shouldHideScore(void) {
 
 // .text:0x000EAEF4 size:0x790
 void toyField_updateScoreHud(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldScoreHudScene* scene = (ToyFieldScoreHudScene*)currentDrawingItem;
     u32 changed = FALSE;
-    MinigameHudScene* node = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldScoreHudScene* node = (ToyFieldScoreHudScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
     s32 leader;
     u32 tied;
@@ -1381,7 +1511,7 @@ void toyField_updateScoreHud(void) {
                 diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
                 if (diff > 0) {
                     g_Minigame.toyField_pointsCountingInd = 1;
-                    node->scratch[i] = 1;
+                    node->countingUp[i] = 1;
                     if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= 10) {
                         step = diff / 8;
                         if (step != 0) {
@@ -1391,8 +1521,8 @@ void toyField_updateScoreHud(void) {
                         }
                     }
                     changed = TRUE;
-                } else if (diff == 0 && node->scratch[i] != 0) {
-                    node->scratch[i] = 0;
+                } else if (diff == 0 && node->countingUp[i] != 0) {
+                    node->countingUp[i] = 0;
                     UI_RECORD_AT(scene, 0x19, i)->frame = 0;
                     UI_RECORD_AT(scene, 0x19, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT(scene, REC_TOY_SCORE, i * 3)->frame = 0;
@@ -1412,10 +1542,10 @@ void toyField_updateScoreHud(void) {
             break;
     }
     if (g_HudEventQueue.currentEvent == 5) {
-        scene->_22 = 1;
+        scene->playForward = 1;
     }
     UI_RECORD(scene, 0)->elementIndex = scorePanelElements[(s8)g_Minigame.toyField_turnPlayer];
-    if (scene->_22 != 0) {
+    if (scene->playForward != 0) {
         UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
     } else {
         minigameHudSeekRecordFrame(scene, 0, 10);
@@ -1462,13 +1592,13 @@ void toyField_updateScoreHud(void) {
 
 // .text:0x000EA8FC size:0x5F8
 void toyFieldHud_pointsChange(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldPointsChangeScene* scene = (ToyFieldPointsChangeScene*)currentDrawingItem;
     int slot;
     int points;
     int icon;
     u32 i;
 
-    if (scene->_18 != 0) {
+    if (scene->fromPanelHit != 0) {
         if (toyFieldHud_shouldHideScore()) {
             g_MatchHudState[MATCH_HUD_TOY_FIELD_SCORE_SHOWN] = 0;
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1484,7 +1614,7 @@ void toyFieldHud_pointsChange(void) {
     switch (scene->state) {
         case MINIGAME_HUD_STATE_SETUP:
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsChangeRecords);
-            if (scene->_18 != 0) {
+            if (scene->fromPanelHit != 0) {
                 UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->frame = UI_FRAME(10);
             } else {
                 UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->elementIndex =
@@ -1500,7 +1630,7 @@ void toyFieldHud_pointsChange(void) {
         case MINIGAME_HUD_STATE_UPDATE:
             i = 0;
             do {
-                if (scene->_18 != 0) {
+                if (scene->fromPanelHit != 0) {
                     slot = i;
                 } else {
                     slot = g_Minigame.playerSlots
@@ -1517,7 +1647,7 @@ void toyFieldHud_pointsChange(void) {
                     if (points > 999) {
                         points = 999;
                     }
-                    if (scene->_18 != 0) {
+                    if (scene->fromPanelHit != 0) {
                         if (points >= 100) {
                             UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame = UI_FRAME(2);
                         } else if (points >= 10) {
@@ -1558,7 +1688,7 @@ void toyFieldHud_pointsChange(void) {
 
 // .text:0x000EA454 size:0x4A8
 void minigameHud_finalScores(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldFinalScoresScene* scene = (ToyFieldFinalScoresScene*)currentDrawingItem;
     u8 order[4][2];
     u32 i;
     u32 j;
@@ -1635,7 +1765,7 @@ void minigameHud_finalScores(void) {
 
 // .text:0x000EA340 size:0x114
 void toyFieldHud_offScreenCharactersInit(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldOffScreenScene* scene = (ToyFieldOffScreenScene*)currentDrawingItem;
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldOffScreenCharacterRecords);
@@ -1657,7 +1787,7 @@ void toyFieldHud_offScreenCharactersInit(void) {
 
 // .text:0x000E9D30 size:0x610 mapped:0x80728DC4
 void toyFieldHud_offScreenCharactersUpdate(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldOffScreenScene* scene = (ToyFieldOffScreenScene*)currentDrawingItem;
     VecXYZ pos;
     int sx;
     int sy;
@@ -1684,7 +1814,7 @@ void toyFieldHud_offScreenCharactersUpdate(void) {
             dir = -1;
             alphaX = 0xFF;
             alphaY = 0xFF;
-            getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
+            getCharacterPartPosition(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
             if (!projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
                     dx = g_pCamera->target.x - pos.x;
@@ -1770,7 +1900,7 @@ typedef struct {
 
 // .text:0x000E911C size:0xC14
 void minigame_pointsTally(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    ToyFieldPointsTallyScene* scene = (ToyFieldPointsTallyScene*)currentDrawingItem;
     MinigamePointsTally* tally = (MinigamePointsTally*)currentDrawingItem;
     u32 tick = FALSE;
     u8 order[4][2];
@@ -1779,7 +1909,7 @@ void minigame_pointsTally(void) {
     s32 slot;
     u32 i;
 
-    if (scene->_18 != 0) {
+    if (scene->isGrandPrix != 0) {
         if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
             removeCurrentDrawingItem();
@@ -1793,7 +1923,7 @@ void minigame_pointsTally(void) {
     switch (scene->state) {
         case TOY_FIELD_POINTS_TALLY_STATE_SETUP:
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsTallyRecords);
-            if (scene->_18 != 0) {
+            if (scene->isGrandPrix != 0) {
                 if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
                     UI_RECORD(scene, 0)->elementIndex = US_JP(0x170, 0x172);
                     callSfx(minigameSoundIDs[0x36]);
@@ -1809,17 +1939,17 @@ void minigame_pointsTally(void) {
                 }
                 toyFieldPlayHazardSound(0xE, 0x1C);
             }
-            if (scene->_18 != 0) {
-                scene->_1E = 0;
+            if (scene->isGrandPrix != 0) {
+                scene->tallyPhase = 0;
             } else {
-                scene->_1E = 2;
+                scene->tallyPhase = 2;
             }
             i = 0;
             do {
                 UI_RECORD_AT(scene, 0x38, i)->flags &= ~UI_FLAG_VISIBLE;
                 i++;
             } while (i < MINIGAME_PLAYER_COUNT);
-            if (scene->_1E == 2 && g_Minigame.toyField_turnNumber == 0) {
+            if (scene->tallyPhase == 2 && g_Minigame.toyField_turnNumber == 0) {
                 UI_RECORD(scene, 0x1B)->flags &= ~UI_FLAG_VISIBLE;
                 i = 0;
                 do {
@@ -1830,8 +1960,8 @@ void minigame_pointsTally(void) {
             scene->state = TOY_FIELD_POINTS_TALLY_STATE_ROWS;
             break;
         case TOY_FIELD_POINTS_TALLY_STATE_ROWS:
-            if (scene->_18 != 0) {
-                if (scene->_20 != 0) {
+            if (scene->isGrandPrix != 0) {
+                if (scene->totalsApplied != 0) {
                     minigame_rankPlayers(order, MINIGAME_RANK_BY_GRAND_PRIX_TOTAL);
                 } else {
                     minigame_rankPlayers(order, MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL);
@@ -1839,7 +1969,7 @@ void minigame_pointsTally(void) {
             } else {
                 minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
             }
-            if (scene->_18 == 0 && g_Minigame.toyField_turnNumber == 0) {
+            if (scene->isGrandPrix == 0 && g_Minigame.toyField_turnNumber == 0) {
                 UI_RECORD(scene, 2)->elementIndex = US_JP(0x183, 0x185);
             } else {
                 UI_RECORD(scene, 2)->elementIndex = US_JP(0x184, 0x186);
@@ -1851,14 +1981,14 @@ void minigame_pointsTally(void) {
                 player = order[i][0];
                 slot = g_Minigame.playerSlots.characterIndex[player];
 
-                UI_RECORD_AT(scene, 3, i)->frame = UI_FRAME(scene->_1E);
+                UI_RECORD_AT(scene, 3, i)->frame = UI_FRAME(scene->tallyPhase);
                 UI_RECORD_AT(scene, 7, i)->frame = UI_FRAME(slot);
                 UI_RECORD_AT(scene, REC_TALLY_CHARACTER, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
                 UI_RECORD_AT(scene, REC_TALLY_CHARACTER + 1, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
                 UI_RECORD_AT(scene, REC_TALLY_RANK_TEXT, i)->elementIndex = pointsTallyRankElements[order[i][1]];
                 UI_RECORD_AT(scene, REC_TALLY_RANK, i)->elementIndex = rankElements[order[i][1]];
-                if (scene->_18 != 0) {
-                    if (scene->_20 != 0) {
+                if (scene->isGrandPrix != 0) {
+                    if (scene->totalsApplied != 0) {
                         tally->shown[i] = g_Minigame.grandPrixTotals[player];
                     } else {
                         tally->shown[i] = g_Minigame.grandPrixPrevTotals[player];
@@ -1872,7 +2002,7 @@ void minigame_pointsTally(void) {
                 UI_RECORD_AT(scene, REC_TALLY_SCORE, i * 3)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, REC_TALLY_SCORE + 1, i * 3)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, REC_TALLY_SCORE + 2, i * 3)->playMode = UI_PLAY_FORWARD;
-                if (scene->_18 != 0 && scene->_20 == 0) {
+                if (scene->isGrandPrix != 0 && scene->totalsApplied == 0) {
                     tally->pending[i] = g_Minigame.grandPrixTotals[player] - g_Minigame.grandPrixPrevTotals[player];
                     count = tally->pending[i];
                     if (count > 99) {
@@ -1896,10 +2026,10 @@ void minigame_pointsTally(void) {
             } while (i < g_Minigame.miniGameNumberOfParticipants);
             scene->state = TOY_FIELD_POINTS_TALLY_STATE_WAIT;
         case TOY_FIELD_POINTS_TALLY_STATE_WAIT:
-            switch (scene->_1E) {
+            switch (scene->tallyPhase) {
                 case 0:
                 case 1:
-                    if (scene->_20 != 0) {
+                    if (scene->totalsApplied != 0) {
                         if (g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_5) {
                             scene->state = TOY_FIELD_POINTS_TALLY_STATE_PASS_DONE;
                         }
@@ -1910,7 +2040,7 @@ void minigame_pointsTally(void) {
                 case 2:
                     if (g_Minigame.toyField_turnNumber == 0) {
                         if (UI_RECORD(scene, 2)->animResult == 2) {
-                            scene->_22 = 0;
+                            scene->stepFrames = 0;
                             scene->state = TOY_FIELD_POINTS_TALLY_STATE_HIGHLIGHT;
                         }
                     }
@@ -1918,9 +2048,9 @@ void minigame_pointsTally(void) {
             }
             break;
         case TOY_FIELD_POINTS_TALLY_STATE_HIGHLIGHT:
-            scene->_22++;
-            if (scene->_22 >= 4) {
-                scene->_22 = 0;
+            scene->stepFrames++;
+            if (scene->stepFrames >= 4) {
+                scene->stepFrames = 0;
                 tally->highlight++;
                 if (tally->highlight >= 4) {
                     tally->highlight = 0;
@@ -1952,7 +2082,7 @@ void minigame_pointsTally(void) {
 
                     if (UI_FRAME_NUMBER(rec->frame) >= 9) {
                         rec->playMode = UI_PLAY_STOP;
-                        scene->_22 = 0;
+                        scene->stepFrames = 0;
                         scene->state = TOY_FIELD_POINTS_TALLY_STATE_TALLY;
                     } else {
                         rec->playMode = UI_PLAY_FORWARD;
@@ -1962,8 +2092,8 @@ void minigame_pointsTally(void) {
             } while (i < g_Minigame.miniGameNumberOfParticipants);
             break;
         case TOY_FIELD_POINTS_TALLY_STATE_TALLY:
-            scene->_22++;
-            if (scene->_22 >= 4) {
+            scene->stepFrames++;
+            if (scene->stepFrames >= 4) {
                 i = 0;
                 do {
                     if (tally->pending[i] != 0) {
@@ -1973,7 +2103,7 @@ void minigame_pointsTally(void) {
                     }
                     i++;
                 } while (i < g_Minigame.miniGameNumberOfParticipants);
-                scene->_22 = 0;
+                scene->stepFrames = 0;
             }
             i = 0;
             do {
@@ -1990,13 +2120,13 @@ void minigame_pointsTally(void) {
             break;
         case TOY_FIELD_POINTS_TALLY_STATE_PASS_DONE:
             if (minigameHudSeekRecordFrame(scene, 2, 0)) {
-                switch (scene->_1E) {
+                switch (scene->tallyPhase) {
                     case 0:
-                        if (scene->_20 == 0) {
+                        if (scene->totalsApplied == 0) {
                             if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
-                                scene->_1E = 1;
+                                scene->tallyPhase = 1;
                             }
-                            scene->_20 = 1;
+                            scene->totalsApplied = 1;
                             scene->state = TOY_FIELD_POINTS_TALLY_STATE_ROWS;
                         }
                         break;
@@ -2011,7 +2141,7 @@ void minigame_pointsTally(void) {
         i = 0;
         do {
             count = tally->shown[i];
-            if (scene->_18 != 0) {
+            if (scene->isGrandPrix != 0) {
                 if (count > 99) {
                     count = 99;
                 }

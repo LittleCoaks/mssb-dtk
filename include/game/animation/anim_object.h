@@ -32,7 +32,7 @@ typedef struct AnimObject {
     /*0x068*/ s16 framesLeft;
     /*0x06A*/ s16 frame; // frames the current animation has played
     /*0x06C*/ u8 _06C[0x70 - 0x6C];
-    /*0x070*/ s16 _70;
+    /*0x070*/ s16 forcedAnimFrame;
     /*0x072*/ u8 _072[0x162 - 0x72];
     /*0x162*/ u16 partBones[(0x252 - 0x162) / 2];
     /*0x252*/ E(s8, CHAR_ID) charId;
@@ -51,7 +51,7 @@ typedef struct AnimObject {
     /*0x26F*/ E(u8, BOOL) holdFrame; // keep the current pose for this update
     /*0x270*/ u8 _270[0x273 - 0x270];
     /*0x273*/ u8 _273;
-    /*0x274*/ u8 _274;
+    /*0x274*/ u8 isHoldingBall;
     /*0x275*/ u8 terrain;     // low 7 bits: ground type under the character
     /*0x276*/ u8 footFlags;   // enum FOOT_FLAG
     /*0x277*/ u8 _277;

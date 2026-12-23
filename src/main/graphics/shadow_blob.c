@@ -60,7 +60,7 @@ void captureShadowTexture(void) {
         GXCopyTex(GetUITexture(), GX_TRUE);
         GXPixModeSync();
         resetShadowBounds();
-        fn_800BD1E8((UnkShadowCallback)appendShadowCaptureStage);
+        DOSetShadowStageCallback((DOShadowStageCallback)appendShadowCaptureStage);
     }
 }
 

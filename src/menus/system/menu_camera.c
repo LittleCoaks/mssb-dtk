@@ -11,7 +11,7 @@
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"
 #include "main/graphics/camera_projection.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 
 
 static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {
@@ -190,7 +190,7 @@ void menuCamera_snapToPreset(Mtx view) {
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
 
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
     camera->_58 = 0;
     camera->forwardSpeed = 0.0f;

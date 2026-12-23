@@ -19,7 +19,7 @@
 #include "game/fielding/fielder.h"
 #include "C3/actor/actorAnim.h"
 #include "main/text/text.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
 #include "main/ui/spani_default.h"
@@ -124,7 +124,7 @@ typedef struct _StadiumModelFile {
     /*0x14*/ u32 texturesOffset; // from the start of the file
 } StadiumModelFile;
 
-// Texture `index` of the file. Its unk1C is the texture that models asking for `index` are drawn with.
+// Texture `index` of the file. Its redirectIndex is the texture that models asking for `index` are drawn with.
 #define STADIUM_TEXTURE(file, index) (&((TextureBody*)((u8*)(file) + (file)->texturesOffset + 4))[index])
 
 typedef struct _CastlePlacement {
@@ -171,7 +171,7 @@ typedef struct _CastleLightningPos {
 #define LIGHTNING_STRIKE_FRAME_1 300
 #define LIGHTNING_STRIKE_FRAME_2 310
 #define LIGHTNING_STRIKE_FRAME_3 1200
-// unk1C of the stadium texture 2 while the lightning flash is off and on.
+// redirectIndex of the stadium texture 2 while the lightning flash is off and on.
 #define CASTLE_FLASH_TEXTURE_NORMAL 2
 #define CASTLE_FLASH_TEXTURE_LIT 3
 
@@ -1877,7 +1877,7 @@ void castleFlame_keepSpawned(void) {
             }
         }
     } else {
-        if (g_GameLogic.exitingToMenu != 0 || g_d_GameSettings._13 != 0) {
+        if (g_GameLogic.exitingToMenu != 0 || g_d_GameSettings.quitFromPause != 0) {
             removeCurrentDrawingItem();
         }
     }
@@ -1937,10 +1937,10 @@ void castleLightning_updateFlash(void) {
     currentDrawingItem->state--;
     if (currentDrawingItem->state == 0) {
         removeCurrentDrawingItem();
-        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings.stadiumLightsRow].lights, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE(file, 2)->unk1C = CASTLE_FLASH_TEXTURE_NORMAL;
+            STADIUM_TEXTURE(file, 2)->redirectIndex = CASTLE_FLASH_TEXTURE_NORMAL;
         }
     } else {
         if (currentDrawingItem->state < LIGHTNING_FADE_FRAMES) {
@@ -1951,7 +1951,7 @@ void castleLightning_updateFlash(void) {
         unpackLightParams(castleLightningLight, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE(file, 2)->unk1C = CASTLE_FLASH_TEXTURE_LIT;
+            STADIUM_TEXTURE(file, 2)->redirectIndex = CASTLE_FLASH_TEXTURE_LIT;
         }
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
@@ -1980,7 +1980,7 @@ void bowserCastle_drawShadows(void) {
         setShadowedObject((s32)obj);
         if (i >= 1 && i < 11) {
             if (obj->isVisible && obj->model != NULL) {
-                obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
+                obj->model->actor->drawFlags = obj->nodeDrawFlags | STADIUM_DRAW_SHADOW_VISIBLE | STADIUM_DRAW_CASTS_SHADOW;
                 drawModelShadow((StadiumModel*)obj->model);
             }
         }

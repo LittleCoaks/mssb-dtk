@@ -931,7 +931,7 @@ void loadParticleTexture(void* file, int idx, int wrapS, int wrapT) {
         return;
     }
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
-    tex = &base->entries[base->entries[idx].unk1C];
+    tex = &base->entries[base->entries[idx].redirectIndex];
     if (tex->tlut != NULL) {
         GXInitTexObjCI(&texObj, tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT, GX_FALSE, GX_TLUT0);
         GXInitTlutObj(&tlutObj, tex->tlut, tex->tlutFormat, tex->tlutEntries);
@@ -1360,9 +1360,9 @@ void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* 
     if (player < 0 || player >= HUGE_ANIM_OBJECT_COUNT || hugeAnimStruct.objects[player] == NULL) {
         return;
     }
-    getAnimRelatedCoordinates(player, id, (struct _VecXYZ*)&pos);
+    getCharacterPartPosition(player, id, (struct _VecXYZ*)&pos);
     if (other >= 0 && other < HUGE_ANIM_OBJECT_COUNT && hugeAnimStruct.objects[other] != NULL) {
-        getAnimRelatedCoordinates(other, id, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(other, id, (struct _VecXYZ*)&v);
         PSVECSubtract(&v, &pos, &v);
         PSVECScale(&v, 0.5f, &v);
         PSVECAdd(&pos, &v, &pos);
@@ -2703,7 +2703,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
     WaterSplashEmitter* splash;
     ParticleNode* tail;
 
-    if (g_d_GameSettings._55 != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0) {
         return;
     }
     found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_WATER_SPLASH);
@@ -3596,7 +3596,7 @@ void updateFireworkLight(void) {
 
     if (--light->framesLeft == 0) {
         fireworkLightTask = NULL;
-        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings.stadiumLightsRow].lights, sceneLights);
         removeCurrentDrawingItem();
     } else {
         light->light.r = light->color[0];

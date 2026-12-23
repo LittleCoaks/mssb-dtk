@@ -65,25 +65,25 @@ u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* 
             cursor = getDisplayObj(&bone->dispObj, actor->pal, node->geoFileID, cursor);
         }
 
-        bone->unk18 = bone->dispObj;
+        bone->ownDispObj = bone->dispObj;
         bone->animPipe = NULL;
         bone->animationCtrl.type = 0;
-        bone->unkA4.type = 0;
+        bone->blendFromCtrl.type = 0;
         bone->animPipe = (struct ANIMPipe*)cursor;
         cursor += 0x20;
         bone->animPipe->time = 0.0f;
         bone->animPipe->unk04 = 0.0f;
-        bone->animPipe->unk08 = 1.0f;
+        bone->animPipe->speed = 1.0f;
         bone->animPipe->currentTrack = NULL;
         bone->animPipe->control = NULL;
         bone->animPipe->replaceHierarchyCtrl = 0;
-        bone->animPipe->unk17 = 1;
-        bone->animPipe->unk18 = 1;
-        bone->animPipe->unk14 = 0;
+        bone->animPipe->playForward = 1;
+        bone->animPipe->loop = 1;
+        bone->animPipe->cachedFrame = 0;
 
-        bone->unk134 = 1;
-        bone->unk136 = 0;
-        bone->unk137 = 0;
+        bone->blendFlags = BONE_BLEND_LINEAR;
+        bone->holdTranslation = 0;
+        bone->mirrorTurnAxis = BONE_MIRROR_TURN_NONE;
 
         bone->forwardMtx = (MtxPtr)((u8*)actor->forwardMtxArray + *index * sizeof(Mtx));
         PSMTXIdentity(bone->forwardMtx);
@@ -156,15 +156,15 @@ u8* f_InitDisplayObj(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* 
     }
     dispObj->visibility = TRUE;
     PSMTXIdentity(dispObj->worldMatrix);
-    dispObj->shaderFunc = NULL;
-    dispObj->shaderData = NULL;
-    dispObj->pad8 = layout->pad8;
-    memcpy(&dispObj->unk58, layout->unk20, 4);
-    memcpy(&dispObj->unk54, layout->unk1C, 4);
-    memcpy(&dispObj->unk60, layout->unk28, 4);
-    memcpy(&dispObj->unk5C, layout->unk24, 4);
-    memcpy(&dispObj->unk68, layout->unk30, 4);
-    memcpy(&dispObj->unk64, layout->unk2C, 4);
+    dispObj->sphereMapTexObj = NULL;
+    dispObj->shadowTexObj = NULL;
+    dispObj->sphereMapIntensity = layout->sphereMapIntensity;
+    memcpy(&dispObj->maxX, layout->maxX, 4);
+    memcpy(&dispObj->minX, layout->minX, 4);
+    memcpy(&dispObj->maxY, layout->maxY, 4);
+    memcpy(&dispObj->minY, layout->minY, 4);
+    memcpy(&dispObj->maxZ, layout->maxZ, 4);
+    memcpy(&dispObj->minZ, layout->minZ, 4);
     return cursor;
 }
 
@@ -265,15 +265,15 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* mem) {
     }
 
     ACTSort(actor);
-    actor->unk80 = 0;
-    actor->unk82 = 0;
-    actor->unk84 = 0;
-    actor->unk88 = NULL;
-    actor->unk8C = 1.0f;
-    actor->unk90 = 0.0f;
-    actor->unk99 = 0;
-    actor->unk98 = 0;
-    actor->unk94 = NULL;
+    actor->rootMotionStartBone = 0;
+    actor->rootMotionEndBone = 0;
+    actor->boundsBone = 0;
+    actor->mirrorBoneMap = NULL;
+    actor->blendWeight = 1.0f;
+    actor->blendStep = 0.0f;
+    actor->blendScale = 0;
+    actor->drawFlags = 0;
+    actor->mirrorBoneCallback = NULL;
     return actor;
 }
 
@@ -348,7 +348,7 @@ void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, Acto
         entry->framePending = TRUE;
         entry->blendTime = 0.0f;
         if (entry->actor != NULL) {
-            entry->actor->unk99 = 0;
+            entry->actor->blendScale = 0;
         }
     }
     entry->callback = NULL;

@@ -27,125 +27,140 @@ typedef void (*HandEffectFn)(CharacterModel* obj, s32 a, s32 b, f32 frame);
 
 void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame);
 
-s16 baseSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 baseSlideDustStartFrames[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0,
 };
+CHECK_ROWS(baseSlideDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 baseSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 baseSlideDustEndFrames[] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
     30, 30, 20, 26, 30, 26, 29, 30, 26, 26, 26, 26,
     26, 26, 26, 26, 20, 20,
 };
+CHECK_ROWS(baseSlideDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 bodyCheckSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 bodyCheckSlideDustStartFrames[] = {
     20, 20, 20, 25, 5, 6, 14, 14, 14, 21, 8, 14,
     20, 22, 99, 22, 22, 17, 13, 20, 16, 6, 6, 6,
     9, 9, 9, 4, 31, 22, 22, 22, 22, 14, 14, 14,
     14, 99, 8, 23, 20, 32, 20, 16, 22, 22, 22, 22,
     20, 20, 20, 20, 4, 4,
 };
+CHECK_ROWS(bodyCheckSlideDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 bodyCheckSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 bodyCheckSlideDustEndFrames[] = {
     32, 32, 27, 30, 13, 13, 32, 19, 19, 35, 29, 20,
     40, 33, 99, 40, 39, 27, 28, 33, 23, 22, 22, 22,
     26, 26, 26, 20, 47, 33, 33, 33, 33, 25, 25, 25,
     25, 99, 14, 30, 35, 34, 40, 23, 39, 39, 39, 39,
     32, 32, 32, 32, 20, 20,
 };
+CHECK_ROWS(bodyCheckSlideDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 homeOrBackSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 homeOrBackSlideDustStartFrames[] = {
     18, 12, 30, 20, 7, 7, 20, 3, 3, 21, 4, 12,
     21, 21, 10, 23, 20, 20, 18, 1, 21, 9, 9, 9,
     9, 9, 9, 5, 29, 21, 21, 21, 21, 21, 21, 21,
     21, 9, 8, 20, 24, 22, 21, 21, 20, 20, 20, 20,
     20, 20, 20, 20, 5, 5,
 };
+CHECK_ROWS(homeOrBackSlideDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 homeOrBackSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 homeOrBackSlideDustEndFrames[] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
     30, 30, 20, 26, 30, 26, 29, 30, 26, 26, 26, 26,
     26, 26, 26, 26, 20, 20,
 };
+CHECK_ROWS(homeOrBackSlideDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 slidingCatchThrowDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 slidingCatchThrowDustStartFrames[] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99,
 };
+CHECK_ROWS(slidingCatchThrowDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 slidingCatchThrowDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 slidingCatchThrowDustEndFrames[] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99,
 };
+CHECK_ROWS(slidingCatchThrowDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 slidingCatchDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 slidingCatchDustStartFrames[] = {
     10, 10, 14, 13, 13, 13, 99, 10, 10, 3, 10, 10,
     11, 9, 99, 9, 10, 10, 10, 10, 11, 10, 10, 10,
     10, 10, 10, 10, 9, 9, 9, 9, 9, 99, 99, 99,
     99, 99, 10, 10, 10, 99, 11, 11, 14, 14, 14, 14,
     10, 10, 10, 10, 10, 10,
 };
+CHECK_ROWS(slidingCatchDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 slidingCatchDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 slidingCatchDustEndFrames[] = {
     30, 30, 28, 30, 30, 28, 25, 27, 27, 30, 28, 28,
     20, 25, 99, 25, 28, 23, 28, 28, 25, 30, 30, 30,
     30, 30, 30, 22, 25, 25, 25, 25, 25, 99, 99, 99,
     99, 99, 19, 29, 34, 99, 20, 25, 17, 17, 17, 17,
     30, 30, 30, 30, 22, 22,
 };
+CHECK_ROWS(slidingCatchDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 skidDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 skidDustStartFrames[] = {
     12, 14, 8, 9, 9, 14, 12, 15, 15, 13, 12, 10,
     17, 99, 21, 22, 21, 14, 13, 13, 15, 9, 9, 9,
     9, 9, 9, 6, 27, 21, 21, 21, 21, 13, 13, 13,
     13, 7, 15, 9, 13, 15, 17, 15, 21, 21, 21, 21,
     12, 12, 12, 12, 6, 6,
 };
+CHECK_ROWS(skidDustStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 skidDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 skidDustEndFrames[] = {
     15, 22, 13, 12, 13, 22, 15, 22, 22, 16, 19, 13,
     45, 99, 28, 22, 25, 27, 22, 21, 20, 10, 10, 10,
     14, 14, 14, 11, 30, 28, 28, 28, 28, 25, 25, 25,
     25, 11, 16, 13, 18, 18, 45, 20, 25, 25, 25, 25,
     15, 15, 15, 15, 11, 11,
 };
+CHECK_ROWS(skidDustEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 onFireStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 onFireStartFrames[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0,
 };
+CHECK_ROWS(onFireStartFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 onFireEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 onFireEndFrames[] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99,
 };
+CHECK_ROWS(onFireEndFrames, NUM_CHOOSABLE_CHARACTERS);
 
-s16 hitByPitchFallFrames[NUM_CHOOSABLE_CHARACTERS] = {
+s16 hitByPitchFallFrames[] = {
     22, 56, 99, 55, 28, 17, 50, 16, 29, 99, 35, 65,
     30, 41, 47, 19, 15, 35, 38, 16, 40, 12, 12, 12,
     13, 13, 13, 16, 18, 41, 41, 41, 41, 36, 36, 36,
     36, 46, 94, 20, 22, 52, 30, 40, 15, 15, 15, 15,
     6, 6, 6, 6, 16, 16,
 };
+CHECK_ROWS(hitByPitchFallFrames, NUM_CHOOSABLE_CHARACTERS);
 
 u8 animEffectTypes[0x75] = {
     11, 11, 11, 11, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -331,11 +346,11 @@ static inline void footEffect(s32 index) {
     spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
     if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
         if (obj->footFlags & 2) {
-            getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+            getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2);
         }
         if (obj->footFlags & 4) {
-            getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+            getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2 + 1);
         }
     }
@@ -360,11 +375,11 @@ void updateKnockbackDust(s32 index) {
         return;
     }
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2 + 1);
     }
 }
@@ -380,11 +395,11 @@ void startKnockbackDust(s32 index) {
     }
     footEffect(index);
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+        getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
 }

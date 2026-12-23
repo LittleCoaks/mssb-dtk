@@ -21,16 +21,36 @@ typedef struct {
     /* 0x08 */ u8 * weights;
 } sAccBuffers;
 
+// How a bone goes from its old pose to a new animation.
+typedef enum BONE_BLEND_FLAG {
+    BONE_BLEND_CURVE_MASK = 0x3,
+    BONE_BLEND_NONE = 0,      // takes the new pose at once
+    BONE_BLEND_LINEAR = 1,    // by the actor's blendWeight
+    BONE_BLEND_QUADRATIC = 2, // by its square
+    BONE_BLEND_SNAP_X = 0x4,  // this axis of the translation is not blended
+    BONE_BLEND_SNAP_Y = 0x8,
+    BONE_BLEND_SNAP_Z = 0x10,
+    BONE_BLEND_SNAP_ACTIVE = 0x20, // set by ACTSetAnimation when an axis has its flag set
+} BONE_BLEND_FLAG;
+
+// Half turn added to a bone's local matrix when the actor is mirrored.
+typedef enum BONE_MIRROR_TURN {
+    BONE_MIRROR_TURN_NONE = 0,
+    BONE_MIRROR_TURN_X = 1,
+    BONE_MIRROR_TURN_Y = 2,
+    BONE_MIRROR_TURN_Z = 3,
+} BONE_MIRROR_TURN;
+
 typedef struct sBone {
     /* 0x00 */ u16 boneID;
     /* 0x02 */ u8 inheritanceFlag;
     /* 0x03 */ u8 drawingPriority;
     /* 0x04 */ DSBranch branch;
     /* 0x14 */ struct DODisplayObj * dispObj;
-    /* 0x18 */ void * unk18;
+    /* 0x18 */ void * ownDispObj; // the bone's own dispObj, to restore after dispObj was swapped or cleared
     /* 0x1C */ Control orientationCtrl;
     /* 0x60 */ Control animationCtrl;
-    /* 0xA4 */ Control unkA4; // MSSB carries a third control per bone
+    /* 0xA4 */ Control blendFromCtrl; // the pose the bone blends from (MSSB's addition to the SDK bone)
     /* 0xE8 */ struct ANIMPipe * animPipe;
     /* 0xEC */ MtxPtr forwardMtx;
     /* 0xF0 */ MtxPtr skinMtx;
@@ -38,9 +58,9 @@ typedef struct sBone {
     /* 0xF8 */ MtxPtr orientationInvMtx;
     /* 0xFC */ DSLink drawPriorityLink;
     /* 0x104 */ u8 unk104[0x134 - 0x104];
-    /* 0x134 */ u16 unk134; // bits 2-4 mirrored into bit 5 by ACTSetAnimation
-    /* 0x136 */ u8 unk136;
-    /* 0x137 */ u8 unk137;
+    /* 0x134 */ u16 blendFlags; // BONE_BLEND_FLAG
+    /* 0x136 */ u8 holdTranslation; // ACTSetBoneTrack turns off the interpolation of the track's translation keys
+    /* 0x137 */ u8 mirrorTurnAxis; // BONE_MIRROR_TURN
     /* 0x138 */ u8 unk138[0x140 - 0x138];
 } sBone; // size: 0x140
 
@@ -123,11 +143,13 @@ void SKNPrintStats(void);
 // unsorted externs
 extern void GQRSetup7(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 extern void GQRSetup6(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
+// The kernels with GQR6 in their name load and store s16 vertices through GQR6. The others use GQR7,
+// which SKNIt sets up for f32.
 extern void SKN1Vecs16Norms16(Mtx34 m, s16 * srcBase, s16 * dstBase, u32 count);
 extern void SKN2Vecs16Norms16(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s16 * dstBase, u32 count);
 extern void SKN2Vecs16Norms16NoTouch(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s16 * dstBase, u32 count);
-extern void fn_800BFF9C(Mtx34 m, s16 * srcBase, s16 * dstBase, u32 count);
-extern void fn_800C02C8(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s16 * dstBase, u32 count);
+extern void SKN1Vecs16Norms16GQR6(Mtx34 m, s16 * srcBase, s16 * dstBase, u32 count);
+extern void SKN2Vecs16Norms16NoTouchGQR6(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s16 * dstBase, u32 count);
 extern void SKNAccVecs16Norms16Iu161(Mtx34 m, u16 count, s16 * srcBase, s16 * dstBase, u16 * indices, u8 * weights);
 extern void SKNAccVecs16Norms16Iu162(Mtx34 m, u16 count, s16 * srcBase, s16 * dstBase, u16 * indices, u8 * weights);
 extern void SKNAccVecs16Norms16Iu16(Mtx34 m, u16 count, s16 * srcBase, s16 * dstBase, u16 * indices, u8 * weights);

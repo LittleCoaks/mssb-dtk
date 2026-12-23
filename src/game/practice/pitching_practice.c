@@ -155,10 +155,10 @@ void pitchingPracticeSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        hugeAnimStruct._307D = 1;
+        hugeAnimStruct.pitchOnlyMode = 1;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
-        HUGE_ANIM_FLAG(0x2D77) = 0;
-        HUGE_ANIM_FLAG(0x2D7B) = 0;
+        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
         g_Practice.characterLoadStarted = FALSE;
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             updatePracticeTransitionState(PRACTICE_STATE_1);
@@ -263,7 +263,7 @@ BOOL pitchingPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
-            lbl_80354768.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
+            g_SaveMirror.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

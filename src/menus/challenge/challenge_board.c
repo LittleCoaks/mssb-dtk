@@ -4,7 +4,7 @@
 #include "main/sound/jukebox.h"
 #include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
@@ -37,18 +37,15 @@
 #include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_player_growth.h"
-#include "menus/challenge/challenge_results.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_screen.h"
 #include "menus/challenge/challenge_script.h"
-#include "menus/challenge/challenge_star_missions.h"
 #include "menus/challenge/challenge_windows.h"
-#include "menus/challenge/rep_08E8.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/options/options_ui.h"
 #include "menus/records/records_screen.h"
 #include "menus/system/menu_camera.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/system/yd_step.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/stl.h"
@@ -5354,7 +5351,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridCharacter]];
         flags = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].flags;
         textAlt = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].mode;
-        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex]._6[0];
+        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].minDifficulty;
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
@@ -7020,7 +7017,7 @@ void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
-void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
+void challengeMovie_updateUnusedScene(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -7131,7 +7128,6 @@ void challengeBoard_setup(void) {
         menuWork->opponentOnMap[i] = 1;
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
             mapActor_placeAtNode(i + MAP_ACTOR_HOST_FIRST, challengeMapOpponentNodes[i]);
-            // currentNode of the map actor, which the structs here do not cover
             challengeState->mapActors[MAP_ACTOR_HOST_FIRST + i].currentNode = challengeMapOpponentNodes[i];
         }
         if (menuWork->opponentOnMap[i] == 1) {
@@ -7216,7 +7212,7 @@ BOOL challenge_hasOpenMinigameAgainst(s32 opponent) {
     s32 i;
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         ChallengeMapNode *node = &challenge->mapNodes[i];
-        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
+        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->minigameOpponent == opponent &&
             challenge->minigameOpponentMet[opponent] == 1) {
             return TRUE;
         }
@@ -8440,8 +8436,8 @@ void challenge_boardMain(void) {
     case BOARD_FIRST_CLEAR_NOTICE:
         if (superstarFlagsPtr->bowsersCastleUnlocked == 0) {
             superstarFlagsPtr->bowsersCastleUnlocked = 1;
-            if (settings->_12 < 1) {
-                settings->_12 = 1;
+            if (settings->minigameUnlockLevel < 1) {
+                settings->minigameUnlockLevel = 1;
             }
             START_CHILD(challenge_showFirstClearNoticeTask)
             SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
@@ -8809,7 +8805,7 @@ void challenge_initNewGame(void) {
     s32 i;
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
-    difficulty = Static_Stats_Tables._4711[0];
+    difficulty = Static_Stats_Tables.challengeDifficulty;
     challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
@@ -8896,7 +8892,7 @@ void challenge_initNewGameKeepItems(void) {
     s32 i;
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
-    difficulty = Static_Stats_Tables._4711[0];
+    difficulty = Static_Stats_Tables.challengeDifficulty;
     challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];

@@ -15,7 +15,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/system/model_state_reset.h"
 #include "menus/system/yd_step.h"
 

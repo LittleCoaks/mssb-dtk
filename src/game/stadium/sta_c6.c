@@ -112,7 +112,7 @@ typedef struct _ToyFieldObj {
 
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
-u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
+u8 ACTGetVisibility(s32 slot, StadiumModelNode* bone, Mtx camera);
 
 // What each file of the stadium's archive holds. The European release puts the table first in .data.
 #define TOY_FIELD_FILE_TYPES \
@@ -921,7 +921,7 @@ void toyField_drawPanel(StadiumObject* object) {
     toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
         drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
-        obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->unk18;
+        obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->ownDispObj;
     }
 }
 
@@ -971,8 +971,8 @@ void toyField_drawPropOverlay(StadiumObject* object) {
         memcpy(&obj->extraModel->control, obj, sizeof(obj->extraModel->control));
         setActorAnimFrame(overlay, frame);
         applyActorControl(obj->extraModel);
-        obj->extraModel->actor->unk98 =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
+        obj->extraModel->actor->drawFlags =
+            ACTGetVisibility(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
         drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
 }
@@ -999,7 +999,7 @@ void toyField_hideUnhitPanelLightNodes(StadiumObject* stadiumObj) {
 
     for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelHit[i]) {
-            actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
+            actor->boneArray[i]->dispObj = actor->boneArray[i]->ownDispObj;
         } else {
             actor->boneArray[i]->dispObj = NULL;
         }
@@ -1013,7 +1013,7 @@ void toyField_restorePanelLightNodes(StadiumObject* stadiumObj) {
     int i;
 
     for (i = 0; i < TOY_PANEL_COUNT; i++) {
-        actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
+        actor->boneArray[i]->dispObj = actor->boneArray[i]->ownDispObj;
     }
 }
 
@@ -1026,7 +1026,7 @@ void toyField_hideEmptyBaseNodes(StadiumObject* stadiumObj) {
     for (i = 0; i < 3; i++) {
         bone = obj->model->actor->boneArray[i];
         if (baseOccupied[i + 1]) {
-            bone->dispObj = bone->unk18;
+            bone->dispObj = bone->ownDispObj;
         } else {
             bone->dispObj = NULL;
         }
@@ -1036,9 +1036,9 @@ void toyField_hideEmptyBaseNodes(StadiumObject* stadiumObj) {
 // .text:0x000E6638 size:0x4C mapped:0x807256CC
 void toyField_restoreBaseNodes(StadiumObject* stadiumObj) {
     ToyFieldObj* obj = (ToyFieldObj*)stadiumObj;
-    obj->model->actor->boneArray[0]->dispObj = obj->model->actor->boneArray[0]->unk18;
-    obj->model->actor->boneArray[1]->dispObj = obj->model->actor->boneArray[1]->unk18;
-    obj->model->actor->boneArray[2]->dispObj = obj->model->actor->boneArray[2]->unk18;
+    obj->model->actor->boneArray[0]->dispObj = obj->model->actor->boneArray[0]->ownDispObj;
+    obj->model->actor->boneArray[1]->dispObj = obj->model->actor->boneArray[1]->ownDispObj;
+    obj->model->actor->boneArray[2]->dispObj = obj->model->actor->boneArray[2]->ownDispObj;
 }
 
 // .text:0x000E6578 size:0xC0 mapped:0x8072560C
@@ -1140,7 +1140,7 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
     }
     if (panelMarkersEnabled) {
         if (obj->showMarker) {
-            obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->unk18;
+            obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->ownDispObj;
         } else {
             obj->extraModel->actor->boneArray[2]->dispObj = NULL;
         }
@@ -1299,11 +1299,11 @@ void toyField_updatePanelMatrices(ToyFieldObj* obj) {
                 PSMTXCopy(bone->forwardMtx, bone->dispObj->worldMatrix);
             }
         }
-        obj->extraModel->actor->unk98 =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
+        obj->extraModel->actor->drawFlags =
+            ACTGetVisibility(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
     }
-    obj->model->actor->unk98 =
-        fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, getDrawCamera(getCurrentDrawView())->view);
+    obj->model->actor->drawFlags =
+        ACTGetVisibility(0, (StadiumModelNode*)obj->model->actor, getDrawCamera(getCurrentDrawView())->view);
 }
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0

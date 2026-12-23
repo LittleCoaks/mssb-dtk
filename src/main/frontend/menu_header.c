@@ -20,7 +20,7 @@ enum {
     REC_LABEL_IN = 1,           // plays forward when the screen changes; parent of REC_LABEL
     REC_LABEL_OUT = 2,          // plays back when the screen changes; parent of REC_PREV_LABEL
     REC_SCREEN_ICON = 3,        // frame: the screen category; hidden with the header
-    REC_TITLE_PLATE = 4,        // the title plate; frame: unk4 of the screen
+    REC_TITLE_PLATE = 4,        // the title plate; frame: titlePlateFrame of the screen
     REC_TITLE = 5,              // the title; its texture comes from element 0xEF
     REC_LABEL = 7,              // frame: the current label
     REC_PREV_LABEL = 8,         // frame: the previous label
@@ -187,7 +187,7 @@ void menuHeader_updateTicker(DrawingSceneStruct *node) {
                     UI_RECORD((MenuScene*)node, REC_TICKER_SCROLL)->playMode = UI_PLAY_STOP;
                     UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->frame = 0;
                     UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->flags |= UI_FLAG_VISIBLE;
-                    if (menuHeaderScreens[menuNumber.screen].unkE != 0) {
+                    if (menuHeaderScreens[menuNumber.screen].tickerOpens != 0) {
                         UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->playMode = UI_PLAY_FORWARD;
                         menuNumber.tickerOpening = 1;
                     } else {
@@ -273,8 +273,8 @@ void menuHeader_update(void) {
     } else {
         switch (menuNumber.unk6) {
         case MENU_HEADER_ANIM_IDLE:
-            if (menuNumber.unk4 == 0) {
-                menuNumber.unk4 = 1;
+            if (menuNumber.openAnimRestarted == 0) {
+                menuNumber.openAnimRestarted = 1;
                 UI_RECORD((MenuScene*)node, REC_HEADER_ANIM)->frame = 0;
             }
             if (menuNumber.closeRequest != 0) {
@@ -293,24 +293,24 @@ void menuHeader_update(void) {
                 done += stopAtStart(UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)) != FALSE;
                 if (done == 2) {
                     menuNumber.closing = 0;
-                    menuNumber.unk4 = 0;
+                    menuNumber.openAnimRestarted = 0;
                     menuNumber.closed = 1;
                 }
             }
-            if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
+            if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevChallengeDifficulty != menuNumber.challengeDifficulty) {
                 UI_RECORD((MenuScene*)node, 6)->frame =
-                    UI_FRAME(menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category);
+                    UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
                 overrideUIPartTexture(node, REC_TITLE, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
                 UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
-                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk4);
+                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
                 UI_RECORD((MenuScene*)node, REC_LABEL_IN)->frame = 0;
                 UI_RECORD((MenuScene*)node, REC_LABEL_OUT)->frame = UI_FRAME(10);
                 UI_RECORD((MenuScene*)node, REC_LABEL_IN)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD((MenuScene*)node, REC_LABEL_OUT)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD((MenuScene*)node, REC_LABEL)->frame = UI_FRAME(menuNumber.label);
-                if (menuNumber.unk27 != 0) {
+                if (menuNumber.isFirstLabel != 0) {
                     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.label);
-                    menuNumber.unk27 = 0;
+                    menuNumber.isFirstLabel = 0;
                 } else {
                     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.prevLabel);
                 }
@@ -376,7 +376,7 @@ void menuHeader_update(void) {
             break;
         }
         menuNumber.prevScreen = menuNumber.screen;
-        menuNumber.prevUnk3 = menuNumber.unk3;
+        menuNumber.prevChallengeDifficulty = menuNumber.challengeDifficulty;
         if (menuNumber.closed == 0) {
             return;
         }
@@ -387,9 +387,9 @@ void menuHeader_update(void) {
     menuNumber.tickerState = TICKER_STATE_OPENING;
     menuNumber.unk21 = 0;
     menuNumber.unk22 = 0;
-    menuNumber.unk3 = 0;
+    menuNumber.challengeDifficulty = 0;
 #else
-    menuNumber.unk3 = 0;
+    menuNumber.challengeDifficulty = 0;
     menuNumber.unk22 = 0;
     menuNumber.unk21 = 0;
     menuNumber.tickerState = TICKER_STATE_OPENING;
@@ -417,15 +417,15 @@ void initMenuHeaderScene(void) {
     menuNumber.closed = 0;
     menuNumber.closing = 0;
     menuNumber.closeRequest = 0;
-    menuNumber.unk4 = 0;
+    menuNumber.openAnimRestarted = 0;
     clearTextBlocks();
     addGraphicsElementToScene(node, menuHeaderUIRecords);
-    UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category);
+    UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
     UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
     overrideUIPartTexture(node, REC_TITLE, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
-    UI_RECORD((MenuScene*)node, REC_TITLE_PLATE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk4);
+    UI_RECORD((MenuScene*)node, REC_TITLE_PLATE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
     UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
-    menuNumber.unk27 = 1;
+    menuNumber.isFirstLabel = 1;
     UI_RECORD((MenuScene*)node, REC_LABEL)->frame = UI_FRAME(menuNumber.label);
     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.prevLabel);
     if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {

@@ -59,7 +59,7 @@ typedef struct _ScoutFlagTable {
     /*0x04*/ s8 flagsRequired[4][6]; // [difficulty][CHALLENGE_CAPTAIN]
 } ScoutFlagTable; // size: 0x1C
 
-extern ScoutFlagTable scoutFlagTables[55];
+extern ScoutFlagTable scoutFlagTables[]; // [(NUM_CHOOSABLE_CHARACTERS + 1)]
 
 // This is pack disabled in ghidra.
 typedef struct _ChallengeTrackingStruct {
@@ -128,7 +128,7 @@ struct _ChallengeMapNode {
     /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
     /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
     /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
-    /* 0x7 */ u8 _7;                            // 0xFF in every initial node
+    /* 0x7 */ u8 minigameOpponent;              // 0xFF in every initial node
     /* 0x8 */ E(u8, BOOL) walkThrough;          // the player keeps walking the way he came
     /* 0x9 */ u8 _9;
 }; // size: 0xA
@@ -190,7 +190,7 @@ typedef struct _ChallengeState {
     /*0x4426*/ u8 captainsBeatenBits; // bit per CHALLENGE_CAPTAIN
     /*0x4427*/ u8 captainsMetBits;
     /*0x4428*/ u8 minigameOpponentsBeatenBits;
-    /*0x4429*/ u8 _4429; // Toy Field won
+    /*0x4429*/ u8 toyFieldWon;
     /*0x442A*/ E(u8, BOOL) secretMapUsed;
     /*0x442B*/ u8 bowserJrMeetings; // these four stop at 3
     /*0x442C*/ u8 bowserJrWins;
@@ -223,7 +223,7 @@ typedef struct _ChallengeState {
     /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // CHALLENGE_SHOP_ITEM_NONE if none
     /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
     /*0x444D*/ E(u8, BOOL) recruitedChar[NUM_CHOOSABLE_CHARACTERS];
-    /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match
+    /*0x4483*/ u8 newSuperstar[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; every mission done in the last match
     /*0x44B9*/ s8 starEarned[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; a mission done in the last match
     /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
     /*0x44F0*/ s8 finalBowserMatchPlayed;

@@ -20,7 +20,13 @@ ScoutState scoutState;
 #define ACTOR_ENTRIES ((BallModel*)hugeAnimStruct.actorEntries)
 
 
+// The macro stays where the inline getScoutFlagMax changes registers.
 #define SCOUT_FLAG_MAX(t, difficulty_, captain_) ((t)->scoutFlagPointer->flagsRequired[difficulty_][captain_])
+
+// How many scout flags the character needs, for this difficulty and captain.
+static inline s8 getScoutFlagMax(ChallengeTrackingStruct* t, u8 difficulty, u8 captain) {
+    return t->scoutFlagPointer->flagsRequired[difficulty][captain];
+}
 
 #define MISSION_STATUS(tracker, i) g_Challenge.characters[tracker].inGameMissionTracker[i].starMissionStatus
 #define MISSION_REQS(ci) (starMissionRequirementsTable[(ci)->requirementRow])
@@ -154,7 +160,7 @@ BOOL decideScoutFlagMission(void) {
             idx = pitcher->charIDForScoutFlagMission;
             if (idx != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[idx];
-                s8 max = SCOUT_FLAG_MAX(t, difficulty, captain);
+                s8 max = getScoutFlagMax(t, difficulty, captain);
                 if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
                     if (shouldScoutMissionBeEnabled(SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER)) {
                         scout->scoutMissionID = SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER;
@@ -183,7 +189,7 @@ BOOL decideScoutFlagMission(void) {
             idx = batter->charIDForScoutFlagMission;
             if (idx != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[idx];
-                s8 max = SCOUT_FLAG_MAX(t, difficulty, captain);
+                s8 max = getScoutFlagMax(t, difficulty, captain);
                 if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
                     if (shouldScoutMissionBeEnabled(SCOUT_MISSION_RETIRE_FLAGGED_BATTER)) {
                         scout->scoutMissionID = SCOUT_MISSION_RETIRE_FLAGGED_BATTER;
@@ -225,8 +231,6 @@ chosen:
     return FALSE;
 }
 
-// Needed to match: without it decideScoutFlagMission inlines this function at every call.
-#pragma dont_inline on
 // .text:0x001659A0 size:0x384 mapped:0x807A4A34
 BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission) {
     ChallengeState* cs = &g_Challenge;
@@ -256,7 +260,6 @@ BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission) {
     }
     return FALSE;
 }
-#pragma dont_inline reset
 
 // .text:0x0016598C size:0x14 mapped:0x807A4A20
 void resetScoutChanceTier(void) {
@@ -601,8 +604,8 @@ void scoutFlag_checkMissionSuccess(void) {
                 }
             }
             t->scoutFlagsAchieved += reward;
-            if ((s8)t->scoutFlagsAchieved > SCOUT_FLAG_MAX(t, difficulty, captain)) {
-                t->scoutFlagsAchieved = SCOUT_FLAG_MAX(t, difficulty, captain);
+            if ((s8)t->scoutFlagsAchieved > getScoutFlagMax(t, difficulty, captain)) {
+                t->scoutFlagsAchieved = getScoutFlagMax(t, difficulty, captain);
             }
         } else {
             applyScoutFlagRewards();
@@ -683,9 +686,7 @@ void assignScoutFlagRewardToTarget(void) {
     ChallengeTrackingStruct* t;
 
     amount = missions[scout->scoutMissionID].reward[0];
-    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-        ids[i] = inMemRoster[1][i].stats.CharID;
-    }
+    fillRosterCharIDs(ids);
     if (scout->scoutMissionID == SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER) {
         cid = pitcher->charID;
     } else if (scout->scoutMissionID == SCOUT_MISSION_RETIRE_FLAGGED_BATTER) {
@@ -730,7 +731,7 @@ void assignScoutFlagRewardRandom(void) {
                 ScoutPair* pair = &scout->pairs[k];
                 ChallengeTrackingStruct* t = &cs->characters[ids[k]];
                 if (pair->max != 0 && pair->cur < pair->max) {
-                    scout->entries[k].max = SCOUT_FLAG_MAX(t, difficulty, captain);
+                    scout->entries[k].max = getScoutFlagMax(t, difficulty, captain);
                     scout->entries[k].achieved = t->scoutFlagsAchieved;
                     scout->entries[k].amount++;
                     scout->entries[k].active = 1;
@@ -762,9 +763,9 @@ void snapshotScoutFlagProgress(void) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (ids[i] != -1) {
             ChallengeTrackingStruct* t = &cs->characters[ids[i]];
-            if (SCOUT_FLAG_MAX(t, difficulty, captain) != 0) {
+            if (getScoutFlagMax(t, difficulty, captain) != 0) {
                 scout->pairs[i].cur = t->scoutFlagsAchieved;
-                scout->pairs[i].max = SCOUT_FLAG_MAX(t, difficulty, captain);
+                scout->pairs[i].max = getScoutFlagMax(t, difficulty, captain);
             }
         }
     }
@@ -787,8 +788,8 @@ BOOL anyScoutFlagIncomplete(void) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (ids[i] != -1) {
             t = &cs->characters[ids[i]];
-            if (SCOUT_FLAG_MAX(t, difficulty, captain) != 0 &&
-                (s8)t->scoutFlagsAchieved < SCOUT_FLAG_MAX(t, difficulty, captain)) {
+            if (getScoutFlagMax(t, difficulty, captain) != 0 &&
+                (s8)t->scoutFlagsAchieved < getScoutFlagMax(t, difficulty, captain)) {
                 found = TRUE;
             }
         }
@@ -818,7 +819,7 @@ BOOL isScoutTargetFlagAvailable(void) {
         cid = batter->charID;
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-        if (cid == ids[i] && SCOUT_FLAG_MAX(&cs->characters[ids[i]], difficulty, captain) != 0) {
+        if (cid == ids[i] && getScoutFlagMax(&cs->characters[ids[i]], difficulty, captain) != 0) {
             found = TRUE;
         }
     }
@@ -896,7 +897,7 @@ void starMissionsWholeGame(void) {
                             MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     } else if (type == STAR_MISSION_TYPE_SHUTOUT || type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
-                        if (PitcherStats_P1_P2[scoutState.humanTeam][starter]._13[5] != 0) {
+                        if (PitcherStats_P1_P2[scoutState.humanTeam][starter].shutouts != 0) {
                             if (type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
                                 if (req[p].target ==
                                     characterStaticIndexes[Static_Stats_Tables.captainSelectedID[1]].requirementRow) {
@@ -1496,7 +1497,7 @@ void starMissionsMinigamesTotalPoints(void) {
     s32 slot;
 
     difficulty = g_d_GameSettings.challengeDifficulty;
-    slot = g_d_GameSettings._35;
+    slot = g_d_GameSettings.humanMinigameSlot;
     charID = g_Minigame.playerSlots.charID[slot];
     trackerIdx = characterStaticIndexes[charID].trackerIdx;
     requirementRow = characterStaticIndexes[charID].requirementRow;
@@ -1613,7 +1614,7 @@ void starMissionsMinigamesTotalPoints(void) {
 // .text:0x001608F0 size:0x788
 void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) missionType, int points, int barrelsHit) {
     BOOL found = FALSE;
-    u8 charID = g_Minigame.playerSlots.charID[g_d_GameSettings._35];
+    u8 charID = g_Minigame.playerSlots.charID[g_d_GameSettings.humanMinigameSlot];
     u8 requirementRow;
     u8 trackerIdx;
     int i;

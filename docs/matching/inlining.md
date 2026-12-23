@@ -2,6 +2,7 @@
 Matches where MWCC does or does not inline a same-file helper, and the source shape that gives the target's call or copy.
 
 ## Index
+- How MWCC decides: the 30-statement test, the cost limit and the 7,000 budget, with examples
 - Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 - Hand-copied helper body scores low at its call sites → call the real helper
 - Empty stub callee is inlined away with its call → implement the callee
@@ -53,13 +54,41 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Getter's pointer still coloured after the induction pointer when the loop starts right after it → take the address of the embedded struct, or cast the getter's return value
 - One block's order differs only by a post-allocation reschedule → pass the inlined helper's argument through a typed local
 
+## How MWCC decides
+Read from the compiler (GC/2.6, `CInline.c` in mwcc-tools' source) and checked against the tracer in game, menus, debug and DOL units. For each call to a function whose body it has, the compiler makes three tests.
+
+1. **Candidate.** A plain or `static` function is a candidate if it has at most 30 statements and at most 1,024 bytes of locals. The `inline` keyword skips the 30-statement test. A variadic function is never a candidate.
+   - Empty statements and labels don't count. The return at the end of the function counts, written or not.
+   - Each `&&` or `||` term of an `if` is one statement, so nested ifs and `&&` count the same. An `if` with an `else` has one more. A `for` counts its parts; two parts joined by a comma are one.
+   - `x = c ? a : b;` is one statement. The same thing as an `if` is two.
+   - `default: break;` counts one, though it emits nothing.
+2. **Cost.** About 1 for each expression node and 1 for each statement, plus the cost of every candidate called inside. The call is inlined when the cost is at most the limit, 512. This applies to `static inline` too.
+   - A nested candidate counts even when it is itself over the limit and stays a call. So a two-line function that calls a 719-cost candidate stays a call. If the nested function has over 30 statements it is no candidate, and adds nothing.
+3. **Budget.** The compiler adds up the caller with everything it would inline. While the sum is over 7,000 it halves the limit (512, 256, 128, ...) and starts again. The lower limit applies to every call in that caller.
+
+Under `-inline deferred` the order of the definitions makes no difference. Under plain `-inline auto` only functions defined above the caller can be inlined.
+
+**Seeing the numbers.** `python tools/match_inline.py SRC` lists the callers whose calls differ from the target. `SRC CALLER` prints the cost of each callee, our decision, the target's and the limit. Add `--total` for the caller's expanded size. `--statements FUNCTION` counts one function as the first test does; the count in the tracer's own output includes labels and empty statements, so it can be higher. `--drop-pragmas` shows what happens without the file's `dont_inline` brackets, and `--variant FILE` measures an edited copy. The cost table needs the mwcc-tools tracer; the rest only needs the compiler.
+
+**Reading the target.** Sort the callees of one caller by cost. The target's limit lies between its most expensive inlined callee and its cheapest call. That gives one of these:
+
+- A call that is cheaper than an inlined callee is no candidate: the original has over 30 statements, or is in another file. `stadiumView_relocateCollision` has 9 statements and a cost of 60, so it had to be another file's: it is now in `collision_draw.c`.
+- A limit of 256 means that the original caller's expanded size is over 7,000. Look for a helper written out by hand or a macro that was a helper.
+- A callee that is a few statements or nodes off had a slightly different source. Look for the sibling function that does the same job, a repeated block that has a helper, and a difference between the versions.
+
+**Example: 30 statements.** `practiceMenuLogic` (guided_practice.c) is inlined in the Japanese version and a call in the others. Our source had 29 statements for Japan and 30 for the USA, where the function has one more `if`. The original therefore has 30 and 31. The function's `switch` lacked the `default: break;` that the file's other switches have, and adding it gave both results.
+
+**Example: the budget.** `decideScoutFlagMission` (star_missions.c) calls `shouldScoutMissionBeEnabled` (cost 461) twelve times and the target keeps every call, while it inlines a 189-cost callee. So the limit was 256. Our expanded size was 6,623. The file read one table through a macro in ten functions. As a `static inline` in six of them, each use costs more: the size became 7,187 and the limit 256.
+
+**What not to do.** Don't add a statement that only raises the count, such as a local used once or an assignment without effect. If no plausible source reaches the number, leave the bracket and write in [../file_notes.md](../file_notes.md) what is short and by how much. A prototype inside the caller's body (`void f(void);`) also stops the inline, but nothing in the target can confirm it, so treat it like a pragma.
+
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
-A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In HVQM4/hvqm4dec the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
+A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Run `tools/match_inline.py` on the caller and find which of the three tests above gives the target's result. Things that raised the count or the cost with the same code: an early `return` or `continue` in place of a nested `if`, the same code written with a helper the file already has, a loop written out, `if` in place of `?:`, one more nested candidate. In HVQM4/hvqm4dec the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;`, and two accumulate helpers stayed a bl once their 16-step loop was written out as 16 statements. The number of callers makes no difference, and neither do `static`, a cast or an extra argument.
 seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/character_viewer and 21 more
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
-seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/rep_08E8, menus/menus/system/menu_boot and 8 more
+seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/challenge_common, menus/menus/system/menu_boot and 8 more
 
 ### Empty stub callee is inlined away with its call → implement the callee
 An empty `return;` or `return 0;` callee loses its call and test in the caller, and the caller's score falls. MWCC removes a same-file stub as having no effect. A cross-file stub keeps the call. A partial body of about 1.5 KB kept the call and took two callers from 23% and 59% to 100%. Judge callers only after their callees have bodies.
@@ -87,7 +116,7 @@ seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/minigame/
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. clearModelState split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: challenge/cap_application extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/text_744C8, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/team_select_ui, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -99,12 +128,12 @@ A store through `g_Fielders[idx]` matched where a local pointer did not. Passing
 seen: game/game/fielding/fielder, debug/debug/hand_track, game/game/minigame/barrel_batter, debug/debug/test_scenes, main/main/graphics/sprt and 4 more
 
 ### Callee over the auto-inline size limit stays a bl → split it or copy the body
-Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. A callee can start inlining after its own source shrinks, so retest after each rewrite. Splitting a body into `static inline` pieces let the outer function inline (fielder_ai, bobomb_derby). A large helper the target inlines matched as a `static inline` (footEffect). Mark a hand copy in the checkpoint.
+The limits are 30 statements and a cost of 512 (or 256, see "How MWCC decides"), so the size in bytes only hints at the result. Splitting a body into `static inline` pieces lowers the statement count, not the cost (fielder_ai, bobomb_derby). A helper with over 30 statements that the target inlines was a `static inline` (footEffect). A callee can start inlining after its own source shrinks, so retest after each rewrite. Mark a hand copy in the checkpoint.
 A debug macro defined as empty without parameters (`#define MUSY_DEBUG`) leaves its arguments behind as a comma expression, which emits nothing but still counts towards the limit; define it as `MUSY_DEBUG(...)`. In s_data.c, seqPlaySong (340 bytes) inlined into sndSeqPlayEx only with that fix and with `if (id == sgid) { ... }` in place of `if (id != sgid) continue;`.
 seen: main/Musyx/s_data, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, game/game/fielding/fielder_ai, main/main/effects/hand_foot_effects and 2 more
 
 ### Helper inlines or stays a bl by its place in the file → move it above or below its caller
-Auto-inline only sees functions defined earlier. Moving initMirrorBoneMap below its caller stopped an inline the target lacks (setupCharacterModel, 56.21 to 86.51). Defining helpers first let them inline at every call site (sound_test). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped drawActorShadow from 94.64 to 53.79 until drawActorEntryInView's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
+This applies to units built with plain `-inline auto`. Under `-inline deferred` the order makes no difference. Auto-inline only sees functions defined earlier. Moving initMirrorBoneMap below its caller stopped an inline the target lacks (setupCharacterModel, 56.21 to 86.51). Defining helpers first let them inline at every call site (sound_test). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped drawActorShadow from 94.64 to 53.79 until drawActorEntryInView's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
 seen: main/main/model/model, debug/debug/sound_test, game/game/fielding/fielder, main/main/frontend/mb_subfunc and 2 more
 
 ### No bl to a function anywhere in the target → call it from the caller that inlines it
@@ -164,11 +193,11 @@ seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
 The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and initMenuModelLights reached 100%.
-seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
+seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/challenge_common
 
 ### Unused call result looks redundant → keep the call
 The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
-seen: menus/menus/character_select/text_7E380
+seen: menus/menus/character_select/team_select_ui
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch
 An inline helper for the challenge bonus predicate scored 47.19, and a lookup shared by both branches scored 33.39. Both drops were large, so the original most likely keeps each test inside its own branch.

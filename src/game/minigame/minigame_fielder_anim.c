@@ -80,7 +80,7 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 void graphicsFunction_minigames(void) {
     int i;
 
-    hugeAnimStruct._3087 = TRUE;
+    hugeAnimStruct.shadowMapOn = TRUE;
     if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == MINIGAME_START_STEP_INTRO_BEGIN) {
         mm_LoadModels();
     }
@@ -105,7 +105,7 @@ void graphicsFunction_minigames(void) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME || g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU ||
                g_GameLogic.gameStatus == GAME_STATUS_0x24 || g_GameLogic.gameStatus == GAME_STATUS_0x26 ||
                g_GameLogic.gameStatus == GAME_STATUS_0x27) {
-        hugeAnimStruct._3087 = g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD;
+        hugeAnimStruct.shadowMapOn = g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD;
         minigameUpdateResultsScene();
         mm_ResetModels();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_LOAD_GAME) {
@@ -264,7 +264,7 @@ void updateMinigameFielderAnimations(void) {
             runnerObj = (struct AnimObject*)selectToyFieldActor((CharacterModel*)runnerObj, FALSE);
 
             if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
-                u8 field33 = g_d_GameSettings._33;
+                u8 field33 = g_d_GameSettings.minigameID;
                 if (field33 == 0) {
                     continue;
                 }

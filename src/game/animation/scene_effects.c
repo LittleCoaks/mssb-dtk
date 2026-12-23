@@ -23,7 +23,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_loading.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/ui/ui_records.h"
 #include "main/model/actor_object.h"
 #include "static/UnknownHomes_Static.h"
@@ -273,7 +273,7 @@ static u8 stadiumFootprintColors[24] = {
     0, 0, 0,
 };
 
-static f32 footprintSizes[NUM_CHOOSABLE_CHARACTERS][2] = {
+static f32 footprintSizes[][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.5f, 1.5f }, { 0.6f, 0.6f }, { 0.5f, 0.5f }, { 0.5f, 0.5f },
     { 1.4f, 1.4f }, { 0.5f, 0.5f }, { 0.5f, 0.5f }, { 1.5f, 1.5f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.0f, 1.0f }, { 1.2f, 1.2f }, { 1.3f, 1.3f }, { 1.3f, 1.3f },
@@ -284,6 +284,7 @@ static f32 footprintSizes[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.3f, 1.3f }, { 1.3f, 1.3f }, { 1.3f, 1.3f }, { 1.3f, 1.3f },
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
 };
+CHECK_ROWS(footprintSizes, NUM_CHOOSABLE_CHARACTERS);
 
 static u8 effectFileObjectTypes[6] = {
     1, 0, 0, 1, 2, 1,
@@ -1139,7 +1140,7 @@ static ParticleBurstParams fireworkSparkParams = {
 
 static f32 lbl_3_data_16FFC = 0.5f;
 
-static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
+static s32 footGroundedHeights[] = {
     55000, 50000, 50000, 50000, 50000, 25000,
     52999, 24000, 24000, 50000, 50000, 120000,
     50000, 24000, -10010000, 35000, 50000, 50000,
@@ -1150,6 +1151,7 @@ static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
     50000, 50000, 52999, 52999, 52999, 52999,
     50000, 50000, 50000, 50000, 50000, 50000,
 };
+CHECK_ROWS(footGroundedHeights, NUM_CHOOSABLE_CHARACTERS);
 
 static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
@@ -1770,7 +1772,7 @@ void contactWord_update(void) {
         return;
     }
     if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
             UI_REC(g_SceneEffects.contactHandle)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
@@ -1800,7 +1802,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
             UI_REC(8)->flags &= ~2;
@@ -1818,7 +1820,7 @@ void contactWord_update(void) {
                     break;
                 }
             }
-            if (pitcherModel != NULL && (pitcherModel->list->drawFlags & 9) == 0) {
+            if (pitcherModel != NULL && (pitcherModel->list->drawFlags & ACT_DRAW_ANY_VIEW(ACT_DRAW_ON_SCREEN)) == 0) {
                 alpha = 0;
             } else {
                 alpha = 0xFF;
@@ -1874,7 +1876,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
@@ -1914,7 +1916,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
@@ -1940,7 +1942,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
@@ -1991,7 +1993,7 @@ void contactBurst_startAtBall(void) {
     VecXYZ* ball;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (node->state != 0) {
         node->state--;
@@ -2018,7 +2020,7 @@ void contactBurst_startAtBatter(void) {
     ContactWordNode* node = (ContactWordNode*)insertSceneTask(contactBurst_update, 3);
     int i;
 
-    getAnimRelatedCoordinates(0, 7, &node->pos);
+    getCharacterPartPosition(0, 7, &node->pos);
     node->count = framesToSwitchCam[1] - 2;
     node->buf = &contactBurstBuffers[0];
     for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
@@ -2034,7 +2036,7 @@ void contactBurst_startAtBatter(void) {
 void contactBurst_update(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         node->count -= (g_System.animationsFrozen != 2);
@@ -2560,14 +2562,14 @@ void footprints_update(void) {
                 PSMTXMultVec(rot, &vel, &vel);
                 flags = actor->footFlags & (FOOT_FLAG_22_ON_GROUND | FOOT_FLAG_22_WAS_ON_GROUND);
                 if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
+                    getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, !actor->fieldingArm);
                 }
                 actor->footLanded = (flags == FOOT_FLAG_22_ON_GROUND);
                 flags = actor->footFlags & (FOOT_FLAG_1E_ON_GROUND | FOOT_FLAG_1E_WAS_ON_GROUND);
                 if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
+                    getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, actor->fieldingArm);
                 }
@@ -2615,9 +2617,9 @@ void updateFootFlags(void) {
         if (actor != NULL) {
             actor->footFlags >>= 1;
             actor->footFlags = (actor->footFlags & 0x1F) << 3;
-            getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
-            getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
         }
     }

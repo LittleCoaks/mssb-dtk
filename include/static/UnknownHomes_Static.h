@@ -24,7 +24,7 @@ typedef enum _ACTIVE_REL {
 } ACTIVE_REL;
 
 typedef struct _GameInitVariables {
-    /*0x00*/ u32 _00;
+    /*0x00*/ u32 loadingTipsShown; // bit i: loading tip i has been shown
     /*0x04*/ u16 FrameCountWhileNotAtMainMenu;
     /*0x06*/ E(u8, ACTIVE_REL) activeRel;
     /*0x07*/ E(u8, GAME_TYPE) GameModeSelected;
@@ -37,28 +37,28 @@ typedef struct _GameInitVariables {
     /*0x0F*/ u8 _0F;
     /*0x10*/ E(u8, P2_CPU_CODE) p2_CPU_match_code;
     /*0x11*/ bool minigamesEnabled;
-    /*0x12*/ u8 _12;
-    /*0x13*/ u8 _13;
-    /*0x14*/ u8 _14[6]; // minigame code reads these as (&_13)[mode]
+    /*0x12*/ u8 minigameUnlockLevel; // 0 none, 1 Star Dash, 2 also the Grand Prix
+    /*0x13*/ u8 quitFromPause;
+    /*0x14*/ u8 minigameUnlockedDifficulty[6]; // [MINI_GAME_ID - 1]: the highest difficulty open
     /*0x1A*/ u8 characterUnlocked[6]; // indexed like unlockableCharacter_noDupeNoGapCharID
-    /*0x20*/ s16 _20[4][2];
+    /*0x20*/ s16 minigameResults[4][2]; // [player slot]: points, then rank
     /*0x30*/ s16 challengeMinigame_baseCoinsEarned;
     /*0x32*/ s8 bJMatchRelated;
-    /*0x33*/ u8 _33;
+    /*0x33*/ u8 minigameID;
     /*0x34*/ u8 humanTeamNumber;
-    /*0x35*/ u8 _35;
-    /*0x36*/ u8 _36;
+    /*0x35*/ u8 humanMinigameSlot;
+    /*0x36*/ u8 humanMinigameCharID;
     /*0x37*/ u8 challengeDifficulty; // unsure
-    /*0x38*/ u8 _38;
+    /*0x38*/ u8 minigameResultRank; // 1 won, 0 a draw or no win, else the rank
     /*0x39*/ u8 bJMatchInd;
-    /*0x3A*/ u8 _3A;
+    /*0x3A*/ u8 minigameDifficulty;
     /*0x3B*/ u8 someChallengeModeFlag;
     /*0x3C*/ E(s8, BOOL) challengeShopItemActive[CHALLENGE_SHOP_ITEM_COUNT];
     /*0x50*/ u8 PlayerPorts[2];
     /*0x52*/ u8 _52;
     /*0x53*/ u8 _53;
-    /*0x54*/ E(u8, STADIUM_ID) _54;
-    /*0x55*/ u8 _55;
+    /*0x54*/ u8 stadiumLightsRow; // StadiumID, plus 7 for minigames
+    /*0x55*/ u8 matchUnloaded; // the match has been torn down
     /*0x56*/ u8 _56;
     /*0x57*/ u8 _57;
 } GameInitVariables; // size: 0x58
@@ -70,8 +70,8 @@ extern GameInitVariables g_d_GameSettings;
 // addresses (see ProjectRio-ASM docs/rename_map.md): 0x800E8758 -> +0x04,
 // 0x800E8759 -> +0x05.
 typedef struct _GameControlOptions {
-    /*0x000*/ bool _0;
-    /*0x001*/ bool _1;
+    /*0x000*/ bool autoBatting;
+    /*0x001*/ bool autoPitching;
     /*0x002*/ bool autoRunning;
     /*0x003*/ bool autoFielding;
     /*0x004*/ bool dropSpot;
@@ -104,13 +104,13 @@ typedef struct {
     /*0xA4*/ f32 zoom; // unsure
 } camera_803c639c_s; // size: 0xA8
 
-typedef void (*fn_800528AC_parameter)(camera_803c639c_s*);
+typedef void (*CameraShakeCallback)(camera_803c639c_s*);
 
 /* The four camera blocks at 0x803C639C (0x2A0 bytes); cameras[2].proj
  * (0x803C64EC) is the projection the menus' 3D previews are drawn with. */
 extern camera_803c639c_s cameras[4];
 
-extern void setCameraShakeCallback(fn_800528AC_parameter);
+extern void setCameraShakeCallback(CameraShakeCallback);
 
 /* g_PadInput: the pad state readControllers fills each frame, one 0x20-byte
  * PadInput per port (0x80 bytes) from PADRead. bat_sim.c passes hold/trg/rep
@@ -224,7 +224,13 @@ typedef struct {
     /* 0x0E */ u16 pitchesThrown;
     /* 0x10 */ u16 stamina;
     /* 0x12 */ u8 wasPitcher;
-    /* 0x13 */ u8 _13[7];
+    /* 0x13 */ u8 wins;
+    /* 0x14 */ u8 losses;
+    /* 0x15 */ u8 saves;
+    /* 0x16 */ u8 reliefWins;
+    /* 0x17 */ u8 completeGames;
+    /* 0x18 */ u8 shutouts;
+    /* 0x19 */ u8 holds;
     /* 0x1A */ u8 outsAsPitcher;
     /* 0x1B */ u8 maxPitchSpeed;
     /* 0x1C */ u8 strikeouts;
@@ -274,25 +280,40 @@ typedef struct {
     /* 0x21C0 */ u8 _21C0[0x4380 - 0x21C0];
     /* 0x4380 */ ChallengeRoster challengeRosters[NUM_CAPTAINS]; // captain-select order; [11] is Bowser Jr.'s (Ghidra: bjChallengeRoster)
     /* 0x46E0 */ int captainSelectedID[TEAMS_PER_GAME];
-    /* 0x46E8 */ void* _46E8[4];
+    /* 0x46E8 */ void* captainSelectStackLo; // g_MemoryStack when captain select started, to go back to
+    /* 0x46EC */ void* _46EC;
+    /* 0x46F0 */ void* menuStackLo; // the same for the menus
+    /* 0x46F4 */ void* menuStackHi;
     /* 0x46F8 */ s8 playerNumberByPort[PAD_MAX_CONTROLLERS];
     /* 0x46FC */ s8 portsActiveInMatch[PAD_MAX_CONTROLLERS];
-    /* 0x4700 */ u8 _4700[4];
+    /* 0x4700 */ u8 screenVisited[4]; // main menu, captain, character and stadium select
     /* 0x4704 */ u8 gameSettingsInitialized;
     /* 0x4705 */ u8 _4705[3];
     /* 0x4708 */ u8 mainMenuOptionSelectedIndex;
     /* 0x4709 */ u8 capLocationInOrder[TEAMS_PER_GAME];
-    /* 0x470B */ u8 _470B[2];
+    /* 0x470B */ u8 captainRosterIndex[2];
     /* 0x470D */ u8 teamName[TEAMS_PER_GAME];
     /* 0x470F */ u8 startingChemStars[TEAMS_PER_GAME];
-    /* 0x4711 */ u8 _4711[0x4720 - 0x4711];
+    /* 0x4711 */ u8 challengeDifficulty; // chosen for a new Challenge game
+    /* 0x4712 */ u8 savedMainMenuCursor;
+    /* 0x4713 */ u8 savedMainMenuPrevCursor;
+    /* 0x4714 */ u8 _4714[0x4720 - 0x4714];
     /* 0x4720 */ int unk4720[2];
     /* 0x4728 */ u8 mode;
     /* 0x4729 */ u8 player2Ind;
     /* 0x472A */ u8 sceneAlive;     // 0x803530CA: nonzero while a menu scene is up
     /* 0x472B */ u8 _472B;
     /* 0x472C */ controllerInputStruct controllerInputs[PAD_MAX_CONTROLLERS];
-    /* 0x4744 */ u8 _4744[0x4757 - 0x4744];
+    /* 0x4744 */ u8 _4744[4];
+    /* 0x4748 */ struct DrawingSceneStruct* menuBackgroundScene;
+    /* 0x474C */ struct MenuScene* teamPanelsScene;
+    /* 0x4750 */ u8 _4750;
+    /* 0x4751 */ u8 mainMenuMoveHeld;  // a held direction keeps the main menu cursor moving
+    /* 0x4752 */ u8 mainMenuHoldEnded; // it was let go; the next animation starts part way in
+    /* 0x4753 */ u8 _4753;
+    /* 0x4754 */ u8 selectedChallengeFile;
+    /* 0x4755 */ u8 captainModelSource; // CAP_LOAD_SOURCE_*
+    /* 0x4756 */ u8 saveSelectMode;     // SAVE_SELECT_MODE_*
     /* 0x4757 */ u8 charOnCharacterGridSelected[NUM_CHOOSABLE_CHARACTERS]; // "taken" table, one byte per CHAR_ID (0x803530F7)
     /* 0x478D */ u8 captainChemistryOrder[TEAMS_PER_GAME][NUM_CHOOSABLE_CHARACTERS]; // every CHAR_ID, sorted by chemistry with the team's captain (Ghidra: battingOrderIndex[9])
     /* 0x47F9 */ s8 highChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM][PLAYERS_PER_TEAM]; // per roster slot: teammates whose chemistry with it is >= 90 (100 excluded), -1 elsewhere, sorted ascending
@@ -301,7 +322,10 @@ typedef struct {
 #if VERSION >= VERSION_US
     /* 0x48AE */ u8 useAltVoiceIndex; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
 #endif
-    /* 0x48AF */ u8 _48AF[0x48B3 - 0x48AF];
+    /* 0x48AF */ u8 removeMenuBackground;
+    /* 0x48B0 */ u8 _48B0;
+    /* 0x48B1 */ u8 removeTeamPanels;
+    /* 0x48B2 */ u8 removeTeamPanelsAtOnce; // without the closing animation
     /* 0x48B3 */ u8 menuMusicStopRequested; // set by stopMenuMusic; no reader found
     /* 0x48B4 */ u8 _48B4[0x48C0 - 0x48B4];
 } Static_MSSB_Data; // size: 0x48C0
@@ -333,7 +357,7 @@ typedef struct {
     /* 0x00 */ u8 _00[8];
     /* 0x08 */ StatsScreenScore scores[TEAMS_PER_GAME];
     /* 0x54 */ StatsScreenScore hits[TEAMS_PER_GAME];
-    /* 0xA0 */ s8 _A0[0xBE - 0xA0];
+    /* 0xA0 */ s8 homeRunHitters[0xBE - 0xA0];
     /* 0xBE */ struct {
         s8 pitcher;
         u8 inning;
@@ -390,7 +414,7 @@ typedef struct {
 extern LineUpInfoUnsignedSlot lbl_80353B98[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
-extern u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS];
+extern u8 mapCaptainCursorPositionToCharID[]; // [NUM_CAPTAINS]
 
 /* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
  * Two per-port cursor bytes, then the drafted rosters. */
@@ -416,7 +440,9 @@ extern CursorPositions_s cursorPositions;
 typedef struct {
     /* 0x00 */ u8 _00[5];
     /* 0x05 */ u8 player2Ind2;
-    /* 0x06 */ u8 _06[0x36 - 0x06];
+    /* 0x06 */ u8 _06[0x11 - 0x06];
+    /* 0x11 */ u8 challengeHeaderStarted; // the Challenge menu header is up
+    /* 0x12 */ u8 _12[0x36 - 0x12];
     /* 0x36 */ u8 menuBackgroundChangeRequested; // asks the menu background to change; cleared once the change starts
     /* 0x37 */ u8 prevMenuBackground;    // element 0x123 + n, the background being replaced
     /* 0x38 */ u8 menuBackground;        // element 0x123 + n
@@ -508,7 +534,7 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
 } SCOUT_FLAG_MENU_STATE;
 
 /* Per-port process codes passed to updateCharacterSelectProcessCode and
- * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_panels.c)
+ * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_select_ui.c)
  * for captain select (gameSetUpStep[0] == 1) and character select
  * (gameSetUpStep[0] == 2), and by teamManagementGraphics_steadyState for
  * team management. The value space is shared by all of these screens (and

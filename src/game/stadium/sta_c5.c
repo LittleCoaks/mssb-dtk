@@ -22,7 +22,7 @@
 #include "game/fielding/fielder.h"
 #include "C3/actor/actorAnim.h"
 #include "main/text/text.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
 #include "main/ui/spani_default.h"
@@ -308,7 +308,7 @@ void loadDKJungle(void** files) {
     breakingBarrel = getJungleActor(actorIdx);
     actorSetAnimBank(breakingBarrel, (u32)files[ids[2] + 2]);
     getJungleActor(actorIdx)->loopAnim = 2;
-    updateBoneParam(getJungleActor(actorIdx)->actor, getJungleActor(actorIdx)->loopAnim & 1);
+    ACTSetLoop(getJungleActor(actorIdx)->actor, getJungleActor(actorIdx)->loopAnim & 1);
     cannonActor = actorIdx + 1;
     initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 1), (u8)(actorIdx + 1), files[ids[3]], 0, 0);
     actorIdx += 2;
@@ -419,7 +419,7 @@ void loadDKJungle(void** files) {
         obj->fadeByDepth = 1;
         obj->alpha = 0xFF;
         obj->effect = NULL;
-        obj->preDraw = fn_3_F469C;
+        obj->preDraw = dkCannonPreDraw;
         obj->facesCamera = 0;
         obj->cameraBone = -1;
         obj->drawPass = 1;
@@ -906,7 +906,7 @@ void dkCannonReset(DKJungleCannon* cannon) {
 
     emitter = cannon->emitter;
     if (emitter != NULL) {
-        if (emitter->_08 != 0) {
+        if (emitter->update != 0) {
             freeParticleEffect(emitter);
             cannon->emitter = NULL;
         } else {
@@ -1221,7 +1221,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
 }
 
 // .text:0x000F469C size:0x4 mapped:0x80733730
-void fn_3_F469C(StadiumObject* obj) {
+void dkCannonPreDraw(StadiumObject* obj) {
     return;
 }
 
@@ -1759,7 +1759,7 @@ void dkBarrelStartBreak(DKJungleBarrel* obj) {
 void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
     ActorObjectEntry* model = obj->model;
 
-    if (!scanBoneAttachmentData(model->actor)) {
+    if (!ACTGetAnimTimeLeft(model->actor)) {
         dkBarrelReset(obj);
     } else {
         AnimateActorBones(model->actor);
@@ -1817,7 +1817,7 @@ void dkKlaptrapStopAnimation(StadiumObject* obj) {
     for (i = 0; i < actor->totalBones; i++) {
         sBone* bone = actor->boneArray[i];
         bone->animationCtrl.type = 0;
-        bone->unkA4.type = 0;
+        bone->blendFromCtrl.type = 0;
     }
     obj->model->animPending = 0;
 }
@@ -2178,7 +2178,7 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
         axis.y = 1.0f;
         C_QUATRotAxisRad(&rotation, &axis, 0.0f);
     }
-    if (carrier->_25D != 1) {
+    if (carrier->drawMode != 1) {
         obj->isVisible = FALSE;
     } else {
         obj->isVisible = TRUE;
@@ -2412,9 +2412,9 @@ void dkJungle_disableZWrite(StadiumObject* obj) {
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
 void dkJungle_distortionTask(void) {
-    if (hugeAnimStruct._3088 == 0) {
+    if (hugeAnimStruct.stadiumLoaded == 0) {
         removeCurrentDrawingItem();
-    } else if (hugeAnimStruct._307E != 0) {
+    } else if (hugeAnimStruct.stadiumVisible != 0) {
         applyActorControl(distortionActor);
         dkJungle_updateDistortionSway();
         dkJungle_updateNoiseTexture();

@@ -13,14 +13,14 @@ static inline void applyEntryControl(ActorObjectEntry* entry) {
     Actor* actor = entry->actor;
 
     memcpy(dst, &entry->control, sizeof(Control));
-    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
+    ACTSetRootMotionBones(entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
     AnimateActorBones(actor);
-    fn_800B3F20((StadiumModelNode*)actor);
-    fn_800B313C((StadiumModelNode*)actor);
+    ACTCancelRootMotion(actor);
+    ACTBuildMatrices(actor);
 }
 
 static inline void updateDrawFlags(Actor* actor, Mtx m) {
-    actor->unk98 = (actor->unk98 & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)actor, m);
+    actor->drawFlags = (actor->drawFlags & (u8)~ACT_DRAW_VISIBILITY_MASK) | ACTGetVisibility(0, actor, m);
 }
 
 void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
@@ -39,9 +39,9 @@ void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
                 ACTSetSpeed(table->entries[i].actor, table->entries[i].speed);
             }
             if (table->entries[i].loopAnim & LOOP_ANIM_APPLY) {
-                updateBoneParam(table->entries[i].actor, (table->entries[i].loopAnim & LOOP_ANIM_LOOP) != 0);
+                ACTSetLoop(table->entries[i].actor, (table->entries[i].loopAnim & LOOP_ANIM_LOOP) != 0);
             }
-            Set_FUN_800b2b6c((UnkB2B4C*)table->entries[i].actor, table->entries[i].mirrorBones);
+            ACTSetMirrorBoneMap(table->entries[i].actor, table->entries[i].mirrorBones);
             if (table->entries[i].applyControl) {
                 applyEntryControl(&table->entries[i]);
             }
@@ -59,10 +59,10 @@ void applyActorControl(ActorObjectEntry* entry) {
     Actor* actor = entry->actor;
 
     memcpy(dst, &entry->control, sizeof(Control));
-    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
+    ACTSetRootMotionBones(entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
     AnimateActorBones(actor);
-    fn_800B3F20((StadiumModelNode*)actor);
-    fn_800B313C((StadiumModelNode*)actor);
+    ACTCancelRootMotion(actor);
+    ACTBuildMatrices(actor);
 }
 
 void drawActorObjectEntry(void* model, Mtx m) {
@@ -110,7 +110,7 @@ void drawActorObjectEntry(void* model, Mtx m) {
 void initActorObjectEntry(void* table, u16 index, u16 slot, void* data, int anim, int arg5) {
     ActorObjectTable* t = table;
 
-    maybeBallRelated(&t->entries[index].actor, data, (u16)index);
+    ACTCreateWithID(&t->entries[index].actor, data, (u16)index);
     ACTSetSkinHeader(t->entries[index].actor, arg5);
     t->entries[index].seqNum = 0;
     t->entries[index].speed = 1.0f;
@@ -135,7 +135,7 @@ void initActorObjectEntry(void* table, u16 index, u16 slot, void* data, int anim
         t->entries[index].framePending = 1;
         t->entries[index].blendTime = 0.0f;
         if (t->entries[index].actor != NULL) {
-            t->entries[index].actor->unk99 = 0;
+            t->entries[index].actor->blendScale = 0;
         }
     }
     t->entries[index].callback = NULL;

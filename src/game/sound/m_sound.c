@@ -176,12 +176,13 @@ typedef struct StadiumEmitterDef {
 } StadiumEmitterDef; // size 0x3C
 
 // .data tables of this unit, in address order.
-u8 characterSoundGroupIds[NUM_BASE_CHARACTERS] = {
+u8 characterSoundGroupIds[] = {
     27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12,
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
+CHECK_ROWS(characterSoundGroupIds, NUM_BASE_CHARACTERS);
 
-u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
+u16 characterSoundIDBases[] = {
     324, 311, 298, 285, 272, 259, 246, 233, 220,
     207, 194, 181, 168, 155, 142, 129, 116, 103,
     513, 64, 90, 487, 487, 487, 500, 500, 500,
@@ -189,6 +190,7 @@ u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
     605, 565, 618, 713, 539, 526, 168, 90, 116,
     116, 116, 116, 552, 552, 552, 552, 77, 77,
 };
+CHECK_ROWS(characterSoundIDBases, NUM_CHOOSABLE_CHARACTERS);
 
 u8 stadiumSoundGroupIds[8] = {42, 43, 44, 52, 2, 1, 6, 0};
 
@@ -247,7 +249,7 @@ SoundEffectMix soundEffectMixes[SOUND_EFFECT_MIX_COUNT] = {
 };
 
 // One row per stadium except Toy Field, which has none: NUM_STADIUMS - 1 rows.
-u8 stadiumHazardSoundMix[(NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM] = {
+u8 stadiumHazardSoundMix[] = {
     60, 0, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 127, 0, 127, 0, 127, 0,
@@ -264,6 +266,7 @@ u8 stadiumHazardSoundMix[(NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM] = {
     100, 0, 127, 0, 127, 0, 60, 0, 60, 0, 105, 0,
     127, 0, 110, 0, 127, 0, 110, 0, 127, 0, 127, 0,
 };
+CHECK_ROWS(stadiumHazardSoundMix, (NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM);
 
 u8 toyFieldHazardSoundMix[60] = {
     127, 0, 107, 0, 100, 0, 95, 0, 117, 0, 112, 0,
@@ -1522,7 +1525,7 @@ void handleGameSound(void) {
         }
 
         if (g_Ball.pitchHangtimeCounter > 0 && g_Pitcher.framesUntilUnhittable < 30 &&
-            hugeAnimStruct._307D == 0) {
+            hugeAnimStruct.pitchOnlyMode == 0) {
             actor = (AnimObject*)hugeAnimStruct.objects[9];
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
@@ -1534,7 +1537,7 @@ void handleGameSound(void) {
         }
     }
 
-    if (hugeAnimStruct._307D == 0) {
+    if (hugeAnimStruct.pitchOnlyMode == 0) {
         if (sound_crowd_EffectsStruct.hitSoundPending != 0 && g_Ball.framesSinceHit == 2) {
             sound_crowd_EffectsStruct.hitSoundPending = 0;
             sndFXKeyOff(starPitchVoice);

@@ -1404,20 +1404,20 @@ void fielding_setHeldBallOffset(void) {
         }
 
         if (fielder->CharID == CHAR_ID_BIRDO && g_FieldingLogic.birdoFarThrowInd_forAnimation != 0) {
-            getAnimRelatedCoordinates(character, 0x42, &throwReleaseOffset);
+            getCharacterPartPosition(character, 0x42, &throwReleaseOffset);
         } else if (fielder->CharID == CHAR_ID_PETEY) {
-            getAnimRelatedCoordinates(character, 9, &throwReleaseOffset);
+            getCharacterPartPosition(character, 9, &throwReleaseOffset);
         } else if (characterStaticIndexes[fielder->CharID].trackerIdx == CHAR_ID_MAGIKOOPA_BLUE) {
             if (fielder->throwingHandedness == 0) {
-                getAnimRelatedCoordinates(character, 0x4F, &throwReleaseOffset);
+                getCharacterPartPosition(character, 0x4F, &throwReleaseOffset);
             } else {
-                getAnimRelatedCoordinates(character, 0x4E, &throwReleaseOffset);
+                getCharacterPartPosition(character, 0x4E, &throwReleaseOffset);
             }
             isMagikoopa = TRUE;
         } else if (fielder->throwingHandedness == 0) {
-            getAnimRelatedCoordinates(character, 0x19, &throwReleaseOffset);
+            getCharacterPartPosition(character, 0x19, &throwReleaseOffset);
         } else {
-            getAnimRelatedCoordinates(character, 0x13, &throwReleaseOffset);
+            getCharacterPartPosition(character, 0x13, &throwReleaseOffset);
         }
 
         if (isMagikoopa) {

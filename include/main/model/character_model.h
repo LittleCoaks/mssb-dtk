@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 
 struct ANIMBank;
 
@@ -139,7 +139,7 @@ typedef struct CharacterModel {
     /* 0x26F */ u8 freezeFrame; // holds the animation for one update
     /* 0x270 */ u8 _270[3];
     /* 0x273 */ u8 _273;
-    /* 0x274 */ u8 _274;
+    /* 0x274 */ u8 isHoldingBall;
     /* 0x275 */ u8 surfaceType; // ground under the feet
     /* 0x276 */ u8 footFlags;
     /* 0x277 */ u8 alpha; // of the body and its shadow; 0 draws neither

@@ -21,7 +21,7 @@
 #include "game/fielding/fielder.h"
 #include "C3/actor/actorAnim.h"
 #include "main/text/text.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
 #include "main/ui/spani_default.h"

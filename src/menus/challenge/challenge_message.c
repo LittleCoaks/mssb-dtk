@@ -8,20 +8,13 @@
 #include "Dolphin/pad.h"
 #include "musyx/musyx.h"
 #include "menus/challenge/challenge_windows.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_tables.h"
-#include "main/mcard/mcard_scene.h"
-#include "game/match_setup/match_loading.h"
 #include "menus/system/menu_work_buffer.h"
-#include "main/challenge/challenge_progress.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
-#include "main/ui/spani_default.h"
-#include "main/ui/ui_records.h"
-#include "menus/challenge/challenge_results.h"
-#include "menus/challenge/challenge_star_missions.h"
 #include "Dolphin/stl.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
@@ -7107,30 +7100,6 @@ u32 lbl_2_data_1F3E8[2] = {
 };
 
 
-static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
-    return &challengeState->characters[index];
-}
-
-static inline void backupScoutFlags(void) {
-    s32 i;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *record = getChallengeRecord(i);
-        record->savedScoutFlagsAchieved = record->scoutFlagsAchieved;
-    }
-}
-
-static inline void backupMissionRecords(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *record = getChallengeRecord(i);
-        for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-            record->saveFileMissionTracker[j].starMissionStatus = record->inGameMissionTracker[j].starMissionStatus;
-            record->saveFileMissionTracker[j].shownOnPauseMenu = record->inGameMissionTracker[j].shownOnPauseMenu;
-        }
-    }
-}
-
 static inline void reloadMenuScript(void) {
     memcpy(menuMessageScriptBuffer, menuMessageScriptTable[menuWork->messageScriptID], sizeof(menuMessageScriptBuffer));
     menuWork->messagePc = menuMessageScriptBuffer;
@@ -7265,11 +7234,11 @@ void fn_2_5135C(u8 *arg0, s32 idx) {
     }
     lbl_2_bss_55F0[idx] = lbl_2_data_1F3E0[idx];
     lbl_2_bss_55F8[idx] = lbl_2_data_1F3E8[idx];
-    lbl_2_bss_55E8[idx] = menuWork->_1954AC[idx];
+    lbl_2_bss_55E8[idx] = menuWork->glyphStrings[idx];
 }
 
 void menuMessage_countGlyphs(s32 idx) {
-    u16 *p = menuWork->_1954AC[idx];
+    u16 *p = menuWork->glyphStrings[idx];
     u16 c;
 
     for (;;) {
@@ -7301,7 +7270,7 @@ void fn_2_512B4(void) {
 }
 
 // .text:0x00051190 size:0x124
-void fn_2_51190(u32 arg0, u32 arg1) {
+void menuMessage_resetWindow0WithText(u32 arg0, u32 arg1) {
     s32 i;
 
     menuWork->_196FE0 = 1;
@@ -7491,7 +7460,7 @@ void menuMessage_runTask(void) {
 }
 
 // .text:0x00050898 size:0x10C
-void fn_2_50898(u32 arg0) {
+void menuMessage_setWindow0Text(u32 arg0) {
     s32 i;
 
     menuWork->windowTextIDs[0] = arg0;
@@ -7941,178 +7910,4 @@ s16 menuMessage_step(void) {
         }
         return 0;
     }
-}
-
-// .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
-BOOL loadChallengeMapTextures(void) {
-    return loadUIContainer(&challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
-}
-
-// .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
-BOOL loadMenuBars(void) {
-    return loadUIContainer(&menuBarsFileDescriptor, 0x15) != 0;
-}
-
-// .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
-BOOL loadStadiumPreviews(void) {
-    return loadUIContainer(&stadiumPreviewsFileDescriptor, 0xC) != 0;
-}
-
-// .text:0x0004EABC size:0x38 mapped:0x8068DB50
-BOOL loadChallengeTextures(void) {
-    return loadUIContainer(ChallengeTexFiles, 0x17) != 0;
-}
-
-// .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
-// ChallengeTexFiles[1 + captain], the captain's artwork. The code reaches the table from menuActorScale, 0x3C4 bytes
-// before it in the same data section; using the table's own name gives other code.
-#define ARTWORK_FILE(captain) (scale + (0x3C4 + sizeof(MatchFileDescriptor) * (1 + (captain))))
-BOOL loadChallengeCaptainFiles(void) {
-    u8 *scale = (u8 *)&menuActorScale;
-
-    switch (challengeState->captain) {
-        case CHALLENGE_CAPTAIN_MARIO:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_MARIO), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_PEACH:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_PEACH), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_WARIO:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_WARIO), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_DK:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_DK), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_YOSHI:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_YOSHI), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_BOWSER:
-            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_BOWSER), 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        default:
-            break;
-    }
-    return TRUE;
-}
-
-// .text:0x0004E970 size:0x38 mapped:0x8068DA04
-BOOL loadMenuFont(void) {
-    return loadUIContainer(&menuFontFileDescriptor, 0x17) != 0;
-}
-
-// .text:0x0004E94C size:0x24 mapped:0x8068D9E0
-void freeChallengeMapTextures(void) {
-    freeUIContainer(0x8);
-}
-
-// .text:0x0004E928 size:0x24 mapped:0x8068D9BC
-void freeMenuBars(void) {
-    freeUIContainer(0x15);
-}
-
-// .text:0x0004E904 size:0x24 mapped:0x8068D998
-void freeStadiumPreviews(void) {
-    freeUIContainer(0xC);
-}
-
-// .text:0x0004E8E0 size:0x24 mapped:0x8068D974
-void freeChallengeTextures(void) {
-    freeUIContainer(0x17);
-}
-
-// .text:0x0004E8BC size:0x24 mapped:0x8068D950
-void freeChallengeCaptainFiles(void) {
-    freeUIContainer(0x18);
-}
-
-// .text:0x0004E898 size:0x24 mapped:0x8068D92C
-void freeMenuFont(void) {
-    freeUIContainer(0x17);
-}
-
-// .text:0x0004E878 size:0x20 mapped:0x8068D90C
-void addSceneElements(void *node, const void *descriptors) {
-    addGraphicsElementToScene(node, (UIRecordDescriptor*)descriptors);
-}
-
-// .text:0x0004E858 size:0x20 mapped:0x8068D8EC
-void removeSceneElements(void *node) {
-    removeGraphicsElementFromScene(node);
-}
-
-// .text:0x0004E824 size:0x34 mapped:0x8068D8B8
-void saveMenuHeapMarks(void) {
-    menuWork->memoryLow = (u32)g_MemoryStack.lo;
-    menuWork->memoryHigh = (u32)g_MemoryStack.hi;
-}
-
-// .text:0x0004E7EC size:0x38 mapped:0x8068D880
-void restoreMenuHeapMarks(void) {
-    setMemoryStackRange(menuWork->memoryLow, menuWork->memoryHigh);
-}
-
-// .text:0x0004E7A4 size:0x48 mapped:0x8068D838
-void startSaveOptionsCardTask(void) {
-    startMemoryCardTask(0, 0, 0, 1, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 3, MCARD_DIALOG_SAVE);
-}
-
-// .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
-void challenge_prepareCaptainMatch(void) {
-    if (challengeState->finalBowserMatch == 0) {
-        menuWork->eventResult = CHALLENGE_RESULT_NONE;
-        challengeState->opponentCaptain =
-            challengeState->mapNodes[challengeState->currentNode].captain;
-        challengeState->opponentCaptainCharID =
-            challengeCaptainCharIDs[challengeState->opponentCaptain];
-        challenge_buildRecruitMask();
-        challengeState->itemEquipped = 0;
-        backupScoutFlags();
-        backupMissionRecords();
-    } else {
-        menuWork->eventResult = CHALLENGE_RESULT_NONE;
-        challengeState->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
-        challengeState->opponentCaptainCharID = CHAR_ID_MARIO;
-        challenge_buildRecruitMask();
-        challengeState->itemEquipped = 0;
-        backupScoutFlags();
-        backupMissionRecords();
-    }
-}
-
-// .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
-void challenge_prepareBowserJrMatch(void) {
-    menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    challengeState->opponentCaptainCharID = CHAR_ID_BOWSERJR;
-    challengeState->itemEquipped = 0;
-    backupScoutFlags();
-    backupMissionRecords();
-}
-
-// .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
-void fn_2_4DC24(void) {
-    menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    backupScoutFlags();
-    backupMissionRecords();
-}
-
-// .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
-void fn_2_4D960(void) {
-    menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    backupScoutFlags();
-    backupMissionRecords();
 }

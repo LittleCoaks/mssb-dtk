@@ -6,19 +6,19 @@ Remove a note when it is settled. Add one when you find something you can't reso
 
 ## libs/C3/src/actor/act.c
 
-- `void*` parameters of actorBoneRelated (all three) and fn_800B2DD0 (the second) come from code generation; the original parameter types are unknown.
-- fn_800B2DD0 uses `parentMtx` without setting it when the bone has no parent or does not inherit. The target does the same.
-- Enum-shaped values with no enum: the `sBone.unk134` flags (0x3 weight curve, 0x4/0x8/0x10 copy translation x/y/z, 0x20 enables the copy), `Actor.unk98` bits 0x24, the 0xFFFF "no file" value of `geoFileID` and `skinFileID`, and the 0/2/3 result of fn_800B3C04.
+- `void*` parameters of ACTBuildBoneChainMatrices (all three) and ACTBuildBoneMatrices (the second) come from code generation; the original parameter types are unknown.
+- ACTBuildBoneMatrices uses `parentMtx` without setting it when the bone has no parent or does not inherit. The target does the same.
+- The 0xFFFF "no file" value of `geoFileID` and `skinFileID` has no enum or constant.
 
 ## libs/C3/src/anim/animPipe.c
 
 - The target has one 48-byte sIdentityQuat0 symbol covering the three identity quaternions. objdiff marks about eight `lwz 0x10-0x2c(r31)` rows in DoScaleAnimation because of it. The report and the sha1 check are unaffected. A symbols.txt split for sIdentityQuat1 and sIdentityQuat2 would clear those rows.
-- DoScaleAnimation never reads `mode`, its fourth parameter. ANIMTick passes its own second parameter there and uses it nowhere else.
+- DoScaleAnimation never reads `blendScale`, its fourth parameter. ANIMTick passes its own second parameter there (`Actor.blendScale`) and uses it nowhere else.
 - github.com/doldecomp/dolcp-apr2001 has the April 2001 version of this file. It has no licence, so it was not opened or used here.
 
 ## libs/C3/src/control/frustum.c
 
-- frustum.h declares fn_800B806C with generic argument names (arg1..arg7). The body uses bottom, top, left, right, nearZ, farZ and dist (it builds an off-centre perspective matrix); proposals only, header not changed. fn_800B806C (setFrustum-like) and lbl_803CB1FC are still placeholder names.
+- setCullFrustum builds an off-centre perspective matrix. minZ and maxZ are view-space z, so callers pass negative numbers and minZ is the far plane.
 - checkPlaneIntersection takes `face` as Vec*, but the body indexes it as a four-element array. That matches the target, so it is left as is.
 
 ## libs/Dolphin/src/os/OSExec.c
@@ -164,7 +164,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 ## src/game/baserunning/runner.c
 
 - Identify baseRoundingState values 1 and 2. The overrun stage uses a separate enum.
-- The `#pragma dont_inline on`/`reset` bracket around the chain-chomp and force-out helpers (old names running_chainChompSprintRelated, running_ForceOutStateRelated) is kept by measurement. Without it MWCC inlines both into their callers. The original source shape is unknown.
+- running_updateForceStatus and ccs_updateRunnerAngles stay calls because they are just over the inlining limit of 30 statements. A shorter form of either is inlined into its caller.
 - Identify the signed byte at g_RunningLogic +0x1F. The runner sets it to -1 at the start of a play.
 - GameScoresControlsStruct 0x9C is an s16 RBI counter, reached through `_pad_50[0x4C]`. Not modelled.
 - tagUpInd is compared against 3 in four places, but TAG_UP_TYPE defines only 0..2. The enum is incomplete. No value invented.
@@ -179,7 +179,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 **Forms that stay**
 
-- `#pragma dont_inline` on calculateIfHitBall: without it `-inline auto` inlines the function into ifSwing and ifBunt. Tried with it removed: a single-expression interpolation, a helper for the interpolation, one test for bunt and hittable frame, and a positive reach test. All stay under the inline limit.
+- `#pragma dont_inline` on calculateIfHitBall: without it `-inline auto` inlines the function into ifSwing and ifBunt. It has 27 statements and needs 31, so it is short by 4 (cost 219). Tried with the pragma removed: a single-expression interpolation, a helper for the interpolation, one test for bunt and hittable frame, a positive reach test, and locals for the offset and for the charged swing.
 - `goto haveLaunchAngle` in calculateVerticalAngle: a second Barrel Batter test in place of the jump makes the function longer.
 - `goto buttonHeld` / `buttonReleased` in batterHumanControlled: two conditions share each block.
 - calculateVerticalAngle, batterInBoxMovement and batterHumanControlled write out selectBattingInput: the inline changes the registers (22 lines in calculateVerticalAngle in every declaration order tried) or the order of the code.
@@ -207,18 +207,18 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 **Forms that stay**
 
-- `#pragma dont_inline` on updatePitcherChargeEffect: without it updateAtBatEffects inlines it. Tried with it removed: helpers for the actor index and the hand position, two calls in place of the part index, a switch, and if/else or ?: for the part.
+- updatePitcherChargeEffect stays a call because it is just over the inlining limit of 30 statements. The two early returns at its end count towards it.
 
 - The end of updateAtBatEffects is spawnContactWordSprite from ball_visuals.c. If the two files were one, a call would inline there.
 
 ## src/game/camera/camera.c
 
 - Enum-shaped values with no enum: `_0015` (0 or 1) and camera_getViewPathAngles's first argument, which picks the view angle (0 the yaw, unwrapped across the half turn; 1 the pitch).
+- `#pragma dont_inline` on bOD_Cam_liveBall: without it the function is inlined. It has 30 statements and needs 31. Only a repeated `return;` or a local used once adds one, so the pragma stays.
 
 ## src/game/camera/camera_script.c
 
 - Check camera tracking in a replay with cloned Bowser or Petey. The table at game.rel .data+0x3B4C holds 54 part IDs. Character 9 uses part 78. Character 38 uses part 52. The other 52 slots use part 9. Slots 0 through 8 use the fielder ID at +0x17A. Slots 9 through 12 use the runner ID at +0xE2. If the model has no bone for the selected part, the camera retries with part 4.
-- `#pragma dont_inline` still guards camDebug_drawRect. Check the translation unit boundary first.
 - CamSpline is embedded in CamScript at 0x1C. camSpline_sampleCurve builds its samples: control points from the script keys at CamScript +0x9C, steps per segment from the table at +0x128, B-spline weights when curveType is 0 and Catmull-Rom weights otherwise. The meanings of its fields at 0x08, 0x24 and 0x2C to 0x44 are unknown. Nothing in this file sets curveType to anything but 0.
 - The readability pass was not recorded per function. Check each function before relying on it.
 
@@ -234,6 +234,8 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Position codes in battingOrderAndPositionMapping carry +10 and +20 offsets (resetInMemFielders, line ~840 too); enum-shaped, no enum exists.
 - Header types read by initFielders were checked against the target (full-build report per change): lockoutDuration u8 (s8 drops 18 matched fielder/fielder_ai functions), teamAIInd u8 (s8 drops 11 across 3 units), home/awayTeamBattingInd int (u32 drops ~20 per field), aiLockoutExtraFramesRange u8 (s8 adds extsb); fielderLockout s8, rosterLoc_skippingCap s8 and range as u8[4], u8[2][2] or a {min,max} struct all compile identically, so they stay as declared.
 - fielderAutoMovementCode values (0, 1, 2, 7, 8, 9, 10, 11 in fielding_reassignBaseCoverage) are enum-shaped; no enum exists.
+- `#pragma dont_inline` on updateFielderValuesSubFunction3_empty: the function is empty in the target, so nothing shows what kept it a call. The original body probably compiled to nothing but had over 30 statements or a cost over 512.
+- Several functions here are close to an inlining limit (docs/matching/inlining.md, "How MWCC decides"). setFieldersAutoCoordsToStartingPositions has to cost at most 512 and minigameDashUpdateFieldingVals more. fielderAI_sendClosestToBall and assignFielderToPresetLocation have to keep at most 30 statements and cost more than 512, which keeps liveBallUpdateFieldingValues, aITeam_sendCornerOutfieldersToPresets and setDeepFlyCornerOutfielderPresets calls.
 
 ## src/game/hud/hud_scoreboard.c
 
@@ -263,6 +265,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 - Confirm names for the Chomp states and the runner hit states in `ChainChompSprintStruct`. The item-selection code uses item states 2 through 4.
 - Identify the 14 cases of `ccsAI[i].state` before assigning names to the AI states.
+- `#pragma dont_inline` on ccs_updatePowerupOnField: without it the function is inlined. It has 26 statements and needs 31 (cost 229).
 
 ## src/game/minigame/minigame_effects.c
 
@@ -278,13 +281,14 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Star Dash dispatches Thwomp states 1 and 5 to Hover and Rise. The shared header has no corresponding enum.
 - The machine recoil float uses .bss 0xB6BC. The word at 0xB6B8 and the 64 bytes at 0xB6C0 have no direct references.
 - The .rodata split ends at 0x3448, but the last 4 bytes are zero padding that the object does not emit, so objdiff scores `[.rodata-0]` 99.35 while the section is 100%. The linked build passes the sha1 check. Ending the split at 0x3444 would clear the row.
-- The loader functions still need the `#pragma dont_inline` block (known debt). Without it the unit drops to 99.03%.
+- `#pragma dont_inline` on mm_LoadBobombDerbyModels: the function costs 420 and needs 513, or 31 for each of its three calls to mm_LoadModelAsset (cost 115). The other loaders cost more than 512. An inline for the three allocation lines and PM_ENTRY(i) in mm_LoadModelAsset gave 443.
 
 ## src/game/minigame/star_dash.c
 
 - sD_UpdateStar reads the sweep start's Z (`probe.src.z`) through `hit`, past its end. The compiler gives such a read no alias, so it is scheduled after the reflection's stores, as in the target; `probe.src.z` itself is tracked and scheduled early. The developers' exact spelling is unknown.
 - sD_UpdateStar passes STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT (3), the same event chain_chomp_sprint.c sends, so the enum name may cover more than one minigame.
 - The unreferenced `.bss` block at `0xB784` reaches chain_chomp_sprint.c's start at `0xB790`. Its last 8 bytes could be the start of that unit instead (docs/splits.md, fifth pass).
+- `#pragma dont_inline` on sD_FireBarZone: without it the function is inlined. It has 23 statements and needs 31 (cost 95). An else-if chain is still inlined, and a result local changes the code.
 
 ## src/game/minigame/toy_field.c
 
@@ -292,7 +296,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/minigame/toy_field_hud.c
 
-- The direction codes in `dir` (-1 none, 2/5 + 1/2) and the `4` argument to getAnimRelatedCoordinates have no enum.
+- The direction codes in `dir` (-1 none, 2/5 + 1/2) and the `4` argument to getCharacterPartPosition have no enum.
 
 ## src/game/minigame/wall_ball.c
 
@@ -307,10 +311,13 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - `practiceCompletionMenu_actions` is two 5-byte rows (entry count, then four action codes) and is typed that way. symbols.txt sizes it 0xC, which includes two bytes of padding before `guidedPracticeThresholds`; `.data` stays 100%.
 - Enum-shaped values with no enum: the pause-menu states written to `pauseControl.state` (4, 6, 0xA, 0xC) and the action codes 0..3 in `practiceCompletionMenu_actions`.
 
+## src/game/replay/replay_inputs.c
+
+- `#pragma dont_inline` on useReplayInputs: without it the function is inlined. It has 23 statements and needs 31, or a cost of 513 (now 488, so 25 short). A helper for the stick magnitude changes the code. A helper for the restore makes replaceGameStructs_postReplay inline where the target calls it.
+
 ## src/game/sound/m_sound.c
 
 - include/game/UnknownHomes_Game.h, struct SoundCrowdEffects: `_0C` is commented `/* 0x08 */`. It should read `/* 0x0C */`.
-- src/game/sound/m_sound.c wraps handleGameSound in `#pragma dont_inline on` / `reset` (known debt, listed in docs/matching/README.md). Not checked whether it is still needed.
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
@@ -373,7 +380,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## src/main/challenge/cap_application.c
 
-- g_Challenge + 0x42EC is a u32 with no name inside the untyped _40EE block of ChallengeState; menus increment it (challenge/challenge_results.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
+- `ChallengeState.gamesPlayed` (0x42EC): menus increment it (challenge/challenge_common.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
 
 ## src/main/challenge/challenge_progress.c
 
@@ -413,6 +420,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - screenBlurState (updateFireworkLight) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
 - spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers.
+- `#pragma dont_inline` on randomDirectionInRange: without it the function is inlined. It has 29 statements and needs 31, or a cost of 513 (now 400). An `if` in place of the `?:` for the elevation changes the code, and so does particleCos.
 
 ## src/main/effects/slide_effect.c
 
@@ -425,7 +433,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - flareBurstEffect is spawnActorFlareBurst inlined: it repeats the flag test, and spawnActorFlareBurst's counter is its own local while flareBurstEffect's comes from an inline. At `-inline auto` a later function is not inlined, so `spawnBoneBurst` repeats the body. With `-inline deferred` (the flag mb_subfunc.c, sound.c and particle_effects.c use), the functions in reverse address order and flareBurstEffect simply calling spawnActorFlareBurst, the whole object is byte-identical to this one (.text, .data, .sdata2, extab, extabindex), and `findBurstBone`, `spawnBurstAtBone` and `spawnBoneBurst` are not needed. That is strong evidence for the flag but not proof, since the flag-free source also matches, so the flag was not changed. User to decide.
 - The 0x27C-byte animation object still has a private struct in each file that uses it.
 - The first argument of runAnimEffectOfType (the characterAnimEffectTypes byte) is a particle-type index, where 0xB means none.
-- 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.unk94` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.unk137` on the same actor. No evidence against the split.
+- 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.mirrorBoneCallback` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.mirrorTurnAxis` on the same actor. No evidence against the split.
 
 ## src/main/file/aram_stack.c
 
@@ -546,14 +554,14 @@ dead ends:
 
 - `MenuLabel` (menuHeaderScreens entries, label at +8, size 0x10) is declared locally here and in frontend/control_options_screen.c; it belongs in a shared header once the table is named.
 - The gameSettings byte at 0x65 is read signed (s8) everywhere; a typed `s8` field would replace the `((s8 *)&gameSettings)[0x65]` view, but frontend/game_settings_values and menus/main_menu/title_screen index `unk33[...]` across those offsets, so the header was not changed (frontend/control_options_screen matches either way).
-- The Static_Stats_Tables 0x48B0 write is a raw byte store into the _48AF[4] padding of Static_MSSB_Data. It needs a named field if one is found.
+- Static_Stats_Tables._48B0 is only written here, so its purpose isn't known.
 - Enum-shaped values left as literals: updateCharacterSelectProcessCode codes 0x2A, 0x2B, 0x30, 0x31; playMenuInputSound and sndFXStartEx ids; changeScene(0xF, 6); menuNumber 0x7 and 0x15; gs[0x34], gs[0x35], gs[0x36], gs[0x65] and gs[0x69] are unnamed.
 
 ## src/main/frontend/game_settings_values.c
 
 - The gameSettings struct (include/main/frontend/game_settings_screen.h) has no named fields for 0x36 (mode flag), 0x37+port (last direction), 0x3B/0x40 (slot counters and their copies), 0x45/0x55 (4x4 per-port tables and their copies), 0x65/0x69 (per-port value and its copy). The unit reads them through the local `GS(off)` byte macro.
 - Process code 0x30 (updateCharacterSelectProcessCode) is not in CHAR_SELECT_PROCESS; playMenuInputSound(0x2) is a sound id. Both stay literals.
-- Unit boundaries are by default rule (docs/splits.md). gameSettings_noOp's only caller is in frontend/game_settings_related (the next unit); resetGameSettingsToDefaults's callers are in menus/main_menu/title_screen. All three functions work on gameSettings, which frontend/game_settings_screen defines. Nothing here proves which unit either function belongs to.
+- Unit boundaries are by default rule (docs/splits.md). gameSettings_noOp's only caller is in frontend/game_settings_update (the next unit); resetGameSettingsToDefaults's callers are in menus/main_menu/title_screen. All three functions work on gameSettings, which frontend/game_settings_screen defines. Nothing here proves which unit either function belongs to.
 - gameSettings_noOp ends in a loop with no body (bound 4 in Toy Field, else 2); the body was presumably compiled out in the retail build.
 
 ## src/main/frontend/game_setup_screen.c
@@ -591,7 +599,7 @@ dead ends:
 ## src/main/frontend/start_game.c
 
 - gameSettings bytes 0x34, 0x35 (step), 0x3C..0x3F (read as s8) and the per-player option block at 0x45 + 4*i are unnamed; they go through the `GS` byte view. Naming them needs a GameSettingsScreenState layout shared with frontend/control_options_screen and frontend/game_settings_input.
-- g_MatchInfo bytes 0x0F and 0x11, and Static_Stats_Tables._48AF[0], have no named fields.
+- g_MatchInfo byte 0x0F has no named field.
 - Enum-shaped literals with no enum: currentCharacterSelectProcess code 0x31, unregisterUIContainer ids 0xF/0x12/0x9/0x6, changeScene(0xF, 6), fn_80042D38 screens 4/0xB/0xC, menuNumber indices and the menu id 5.
 - MenuLabel is declared locally here and in two sibling units.
 
@@ -693,7 +701,7 @@ case.
 - Flip to Matching pending: needs `Object(Matching, ...)` in configure.py (kept `-cpp_exceptions on`: the unit has extab/extabindex). The target .data split ends at 0x800FB798 but the table is 0x1D4 bytes (78 six-byte entries) plus 4 bytes of alignment padding; if the sha1 check fails after the flip, end the .data split at 0x800FB794.
 - lbl_800FB5C0 entry fields: `style` 10 shows the message without a box task; `type` 0..3 picks the task (mcardMessageBox_buttonTask / mcardMessageBox_yesNoTask / mcardMessageBox_okTask / mcardMessageBox_yesNoTask at priority 1). Both are enum-shaped with no enum in the repo.
 - cardCheck is declared as `u8[0x5C]` in the menus units; this unit uses a field view (MessageBoxOwner). Fields 0x3E..0x50 and the owner's `port` at 0x03 are named from this unit only.
-- MessageBoxOwner.unk3E states 0/1/2 are enum-shaped (idle / open / claimed by fn_8004A328) with no enum.
+- MessageBoxOwner.unk3E states 0/1/2 are enum-shaped (idle / open / claimed by mcardClaimMessageBox) with no enum.
 
 ## src/main/mcard/mcard_scene.c
 
@@ -726,26 +734,25 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 - mcard callback status 0x11 (ok) / 0xB (bad CRC) have no enum; the same values appear in mcard.c and mcard/mcard_scene.c
 - fn_80041150 `mode` bits (0/2 options, 1 Challenge slot) and fn_80041348 limits (difficulty >= 4, captain >= 6, _43BC 0..1000) have no enum or named count
-- SaveOptions _000 (0x36 bytes, per character), _036 (0x10), _148 (= g_MinigameRecords, 0x454) have no known meaning
+- SaveOptions _000 (0x36 bytes, per character) and _148 (= g_MinigameRecords, 0x454) have no known meaning
 - recruitVariantGroups [10][5] s8 table: rows 0-6 map to a variant family base, rows 7-9 are characters used as-is
 
 ## src/main/model/actor_draw_table.c
 
-- fn_800BD478 (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same pad16 & 0x18 test, same geoFileID 0xFFFF sentinel, same updateMemoryLocation(.., getShadowState()->unk08) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
-- ActorBone.pad16 & 0x18 is a shadow flag mask with no enum (also used in act.c).
+- attachShadowDisplayObjects (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same drawFlags & ACT_BONE_SHADOW_MASK test, same geoFileID 0xFFFF sentinel, same DOSetShadowTexObj(.., getShadowState()->texObjs) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
 
 ## src/main/model/actor_fade.c
 
 - Which animation ids are 0x47, 0x48, 0x60 and 0x67 is unknown. There is no enum for them.
 
-## src/main/model/actor_util.c
+## src/main/model/morph_tracks.c
 
 **Data**
 
 - defaultMorphKeys is the default track's two keys (`MorphKey[2]`: times 0 and 100, weight 100), which defaultMorphTrack points to.
 - morphBias is a 4-byte `s32` and lbl_803CC5D0 a single 0.5f. symbols.txt had both at 8 bytes, with the padding; their splits now end at the last real byte (0x803CBC6C, 0x803CC5D4).
 
-- advanceMorphTrack, applyMorphTrack and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void advanceMorphTrack(u8*)` and `applyMorphTrack(StadiumModel*, void*, u8*, int)`. model/hand_items.h has getHandTrackFlags(void*). No prototypes were added to model/actor_util.h, and the definitions use void* params.
+- advanceMorphTrack, applyMorphTrack and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void advanceMorphTrack(u8*)` and `applyMorphTrack(StadiumModel*, void*, u8*, int)`. model/hand_items.h has getHandTrackFlags(void*). No prototypes were added to model/morph_tracks.h, and the definitions use void* params.
 - ActorBindTargets looks like the C3 DODisplayObj (a position, b colour, c texture, d lighting data) and ActorBindExtra like the skin header, whose lists give extraVal; the types are not shared yet.
 - applyMorphTrack blends an actor's vertex arrays between two keys. For a kind of 8 or more it flushes the previous record's range, as the target does.
 - morphBias is added to every integer blend, shifted to the fixed point; nothing writes it.
@@ -904,19 +911,19 @@ The eight functions match with either setting.
 
 - `VecRing` (sub.h) is a repo-invented name for the point ring buffer used by fn_80023D4C..fn_80023EEC; `advance` (0x18) is 0 until the first push.
 
-## src/main/team_management/challenge_star_menu1.c
+## src/main/team_management/check_stars_exit_view.c
 
 - Literals with no name: 0x31, 0x45, 35 (scene record handle offsets), 0x10000 (frame 1.0 in 16.16), text IDs 0x1C5 and 0x1C6.
 - The aiPosSwapInputs byte at 0xCF7C, passed as a text block index, has no field; it is kept as textBlocks[2] in the local view.
 
-## src/main/team_management/challenge_star_menu2.c
+## src/main/team_management/check_stars_move.c
 
-- The signature changed from void(void) to (MenuScene* scene), matching the sibling checkStarsMenu_exitCharView in team_management/challenge_star_menu1.c. Nothing else in the tree calls this function.
+- The signature changed from void(void) to (MenuScene* scene), matching the sibling checkStarsMenu_exitCharView in team_management/check_stars_exit_view.c. Nothing else in the tree calls this function.
 - No enum exists for the scene record handle offsets (35, starIndex + 0x27/0x31/0x45) or the text IDs 0x1C5 and 0x1C6.
 
 ## src/main/team_management/check_stars_menu.c
 
-- drawStarProgressionMenu and checkStarsMenu_moveInStarList are declared void(void) in their own headers (include/main/team_management/star_progression_menu.h and include/main/team_management/challenge_star_menu2.h). The compiler resolves them to a MenuScene* prototype from an included header. The target passes the scene in r3 at every call, so the MenuScene* form is right. The per-file headers need a decision from their owners.
+- drawStarProgressionMenu and checkStarsMenu_moveInStarList are declared void(void) in their own headers (include/main/team_management/star_progression_menu.h and include/main/team_management/check_stars_move.h). The compiler resolves them to a MenuScene* prototype from an included header. The target passes the scene in r3 at every call, so the MenuScene* form is right. The per-file headers need a decision from their owners.
 - In the aiPosSwapInputs local view, byte 0xCF94 is named unkCF94 here (set TRUE on scene exit, then the scene is removed). textBlocks[3] at 0xCF7A holds the three u8 values passed to text_freeBlock. Both names are local to this file's view.
 - Case enum names come from CHECK_STARS_SCENE in include/static/UnknownHomes_Static.h. Case 4 mapping to MOVE_IN_STAR_LIST and case 3 to MOVE_IN_CHAR_LIST are inferred, not confirmed.
 - Scene record indices (0, 1, 3, 30, 35, 69) and stopUIRecordAtFrame frame arguments (0x0A, 0x14) have no names.
@@ -1004,9 +1011,15 @@ The eight functions match with either setting.
 - captainSelect_handleInputs: the repeated `input.newInput == 0` test copies the target's second branch on one compare. The original condition behind it is unknown.
 - Readability pass not yet done: captainSelect_setupCameraProjection, captainSelect_loadLights, captainSelect_transformLights, captainSelect_updateCamera, onlySetPort1ToActiveOnInitialCapSSLoad, captainSelectScreenInputs, stepCursorLeftRight, captainSelect_requestModelLoadWhenCursorRests, captainSelect_requestModelLoad, captainSelect_randomizeCaptainForSlot, captainSelect_handleCursor, captainSelect_setModelAnim, captainSelect_debugMoveCamera. captainSelect_handleInputs was checked: the menu screen ID (0xA) and the sound IDs (0x1B7, 0x1B9) have no enum yet.
 
+## src/menus/challenge/challenge_common.c
+
+- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets `ChallengeState.playedWithoutKoopaGreen` when the lineup has no green Koopa.
+- Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask above 30 statements, or the compiler inlines it into challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
+- `challenge_applyCaptainMatchResult` reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
+
 ## src/menus/challenge/challenge_message.c
 
-- `MenuScriptState::_1954AC` holds two `u16 *` glyph strings, one per window (menuMessage_countGlyphs counts their glyphs and fn_2_5135C copies them). No name yet.
+- `menuWork->glyphStrings` holds two `u16 *` glyph strings, one per window (menuMessage_countGlyphs counts their glyphs and fn_2_5135C copies them). Nothing found writes them.
 - The three statics at `.bss 0x55E8` (`lbl_2_bss_55E8` text pointers, `lbl_2_bss_55F0`/`lbl_2_bss_55F8` from the `1F3E0`/`1F3E8` tables) are written only by fn_2_5135C. No name yet.
 
 ## src/menus/challenge/challenge_movie.c
@@ -1017,10 +1030,6 @@ The eight functions match with either setting.
 
 - The record screen reads a signed byte at 0x197843. Name this field when its writer is known.
 - challenge_playerGrowthTask traverses CHALLENGE_SHOP_ITEM_COUNT with an empty body before the item scan. The first loop has no observable work. Its original purpose is unknown.
-
-## src/menus/challenge/challenge_results.c
-
-- Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask out of line (`#pragma dont_inline`, known debt) so the scan stays out of challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
 
 ## src/menus/challenge/challenge_save_select.c
 
@@ -1040,18 +1049,14 @@ The eight functions match with either setting.
 
 - The per-message flags in FLAGS still need names.
 
-## src/menus/challenge/challenge_star_missions.c
+## src/menus/challenge/challenge_map_models.c
 
-- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
+- `#pragma dont_inline` on mapModels_allocActors: without it the function is inlined. It has 26 statements and needs 31, or a cost of 513 (now 440). Writing out the four runnerCharId lines as rep_08E8.c does gives the same code and 25 statements, cost 444.
 
 ## src/menus/challenge/challenge_map_warp.c
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
 - Values with no enum: ChallengeState targetNode/currentNode values 0x12, 0x30, 0x32; mapObject_setState arguments 0x19/0x1A; mapActor_setState arguments 0x13, 0x14, 4.
-
-## src/menus/challenge/rep_08E8.c
-
-- The target reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## src/menus/challenge/challenge_popups.c
 
@@ -1059,12 +1064,12 @@ The eight functions match with either setting.
 
 ## src/menus/challenge/challenge_map_object_states.c
 
-- `lbl_2_bss_1A8248[0x44F2]` is a mode byte compared against 1, 2, 3 in `mapObjects_updateTask`; enum-shaped, no enum or struct field found for it.
+- `mapObjects_updateTask` returns early in three values of `ChallengeState.screenMode` (enum ChallengeScreenMode).
 
 ## src/menus/character_select/character_select.c
 
 - `lbl_80353B98` (a second lineup table, fully written here) has no name yet. Only css_fillSlotRandomly shows that its roster slot is unsigned; the menus never read the table.
-- `#pragma dont_inline` still guards css_updateStartMatchConfirm. Without it that function inlines into teamSelectScreenMain (39.69%). Check the translation unit boundary first.
+- `#pragma dont_inline` guards css_updateStartMatchConfirm. Without it that function inlines into teamSelectScreenMain (39.69%). It has 27 statements and needs 31 (cost 119). It may belong to another unit: it is at the start of this unit's `.text`, it alone uses cssStartMatchConfirmStep, which is one byte at the start of the unit's `.bss` with a gap to the next multiple of 8, and there are two header tables (`.rodata` 0x318 and 0x398) and only one unit. Against it: this unit's `.data` uses the strings after the first table, so the second table is the spare one, and a unit in front of this one would have the first.
 
 **Challenge presets and saved lineup**
 
@@ -1086,7 +1091,7 @@ The eight functions match with either setting.
 
 ## src/menus/stadium_select/stadium_select.c
 
-- lbl_803CBCD8[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
+- stadiumSelectFlags[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
 - Not flipped yet. `Object(Matching)` alone links with all four hashes passing. Folding the placeholder `.bss 0x758-0xAE0` into this unit also needs `.bss start:0x00000758 end:0x00000AE0` in its splits.txt entry and `u8 stadiumSelectLoadingMatch[0x388];` defined here in place of the `extern` (docs/splits.md, round 6 menus).
 
 ## src/menus/system/menu_camera.c

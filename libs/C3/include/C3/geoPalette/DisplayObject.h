@@ -1,5 +1,5 @@
-#ifndef __UNKNOWN_DISPLAYOBJECT_H_
-#define __UNKNOWN_DISPLAYOBJECT_H_
+#ifndef _C3_GEOPALETTE_DISPLAYOBJECT_H_
+#define _C3_GEOPALETTE_DISPLAYOBJECT_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/GX/GXPixel.h"
@@ -19,37 +19,37 @@ typedef struct FogSettings {
 
 extern FogSettings fogSettings;
 
-extern struct Light* lbl_803CC1F0;
+extern struct Light* highlightLight;
 typedef void (*DOTevStageCallback)(GXTevStageID stage, int arg1, int arg2, GXTexCoordID coord, GXTexMapID map);
 
-extern u32 lbl_803CBB58;
+extern u32 sphereMapEnabled; // allows the environment map and highlight stages; nothing clears it
 extern DOTevStageCallback sTevStageCallback;
-extern f32 lbl_803CC1F8;
-extern f32 lbl_803CC1FC;
+extern f32 envMapOffsetX;
+extern f32 envMapOffsetY;
 typedef void (*DOTevSetupCallback)(struct DODisplayObj* dispObj, GXTevStageID* stage, GXTexCoordID* coord,
                                    GXTexMapID* map, u8* numTevStages, u8* numTexGens, MtxPtr camera);
 
 extern DOTevSetupCallback sTevSetupCallback;
 extern Mtx* SkinForwardArray;
 extern Mtx* SkinInverseArray;
-extern GXTlutObj lbl_803CB49C[8];
-extern GXTexObj lbl_803CB5FC[8];
-extern UnkShadowCallback lbl_803CC20C;
-extern u8 lbl_803CC210[8];
-extern f32 lbl_803CC218;
-extern void* lbl_803CC21C;
+extern GXTlutObj doTlutObjs[8];
+extern GXTexObj doTexObjs[8];
+extern DOShadowStageCallback shadowStageCallback;
+extern u8 texBlendModes[8]; // DO_TEX_BLEND of each texture map
+extern f32 highlightSize;
+extern void* overrideHighlightSize;
 
 void DOClearTevSetupCallback(void);
 void DOSetTevSetupCallback(DOTevSetupCallback callback);
-void fn_800B9950(s32 mask, f32 arg1, f32 arg2);
+void DOSetEnvMapOffset(s32 mask, f32 x, f32 y);
 void DOSetTevStageCallback(DOTevStageCallback callback);
 void SetFogNone(void);
 void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 void SetFogNoneAgain(void);
-void fn_800B9A9C(void* arg0, f32 arg1);
+void DOOverrideHighlightSize(void* enable, f32 size);
 void setLITLightPtr(void* light);
 void GetColorFromQuant(void* src, u32 format, u8* r, u8* g, u8* b, u8* a);
-void updateMemoryLocation(struct DODisplayObj* dispObj, void* data);
+void DOSetShadowTexObj(struct DODisplayObj* dispObj, void* texObj);
 void InitDisplayObjWithLayout(struct DODisplayObj* dispObj, DODisplayLayout* layout);
 
-#endif // !__UNKNOWN_DISPLAYOBJECT_H_
+#endif // !_C3_GEOPALETTE_DISPLAYOBJECT_H_

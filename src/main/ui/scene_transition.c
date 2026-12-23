@@ -128,7 +128,7 @@ BOOL loadSceneTransitionTexture(s32 file) {
 
     if (sceneTransition.textureStage == 0) {
         desc = &CommonUIFiles_main[file + LOADING_TIP_TEXTURE_BASE];
-        sceneTransition.texture = allocateAlignedMemoryBlock(0x20, desc->_4 & 0x0FFFFFFF);
+        sceneTransition.texture = allocateAlignedMemoryBlock(0x20, desc->flagsAndSize & 0x0FFFFFFF);
         ARAMTransfer(desc, (s32)sceneTransition.texture, 1, 0);
         sceneTransition.textureFile = file;
         sceneTransition.textureAlpha = 0;

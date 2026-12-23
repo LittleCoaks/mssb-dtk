@@ -27,7 +27,7 @@ typedef struct SaveBlockHeader {
 // Options and unlock block of the save image.
 typedef struct SaveOptions {
     /* 0x000 */ u8 _000[NUM_CHOOSABLE_CHARACTERS]; // one byte per character tracker (characterStaticIndexes trackerIdx)
-    /* 0x036 */ u8 _036[0x10];
+    /* 0x036 */ u8 practiceLevelCompleted[0x10];
     /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0x049 */ u8 _049[3];
     /* 0x04C */ u8 soundMode;
@@ -36,11 +36,11 @@ typedef struct SaveOptions {
     /* 0x04F */ u8 superstarUnlocked[0xF7];
     /* 0x146 */ u8 _146[2];
     /* 0x148 */ u8 _148[0x454];
-    /* 0x59C */ u8 settings12;
-    /* 0x59D */ u8 settings14[6];
+    /* 0x59C */ u8 minigameUnlockLevel;
+    /* 0x59D */ u8 minigameUnlockedDifficulty[6];
     /* 0x5A3 */ u8 characterUnlocked[6];
     /* 0x5A9 */ u8 _5A9[3];
-    /* 0x5AC */ u32 settings00;
+    /* 0x5AC */ u32 loadingTipsShown;
 } SaveOptions; // size: 0x5B0
 
 typedef struct SaveChallengeSlot {
@@ -61,14 +61,14 @@ typedef struct SaveImage {
 typedef struct SaveMirror {
     /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
     /* 0xCF18 */ u8 _CF18[NUM_CHOOSABLE_CHARACTERS]; // same tracker bytes as SaveOptions._000
-    /* 0xCF4E */ u8 _CF4E[0x10];
+    /* 0xCF4E */ u8 practiceLevelCompleted[0x10];
     /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0xCF61 */ u8 _CF61[3];
 } SaveMirror; // size: 0xCF64
 
 extern SaveImage g_SaveImage;
-// Owner of lbl_80354768. Other modules also declare it with their own view type.
-extern SaveMirror lbl_80354768;
+// Owner of g_SaveMirror. Other modules also declare it with their own view type.
+extern SaveMirror g_SaveMirror;
 
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);
 u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg);

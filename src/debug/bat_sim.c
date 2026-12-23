@@ -131,7 +131,7 @@ void batSim_init(void) {
     gBatSimParams.mode = BAT_SIM_RESET;
     batSim_openMenu(&gBatSimMenu, 0, NULL);
 
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
     currentDrawingItem->func = batSim_update;
 }

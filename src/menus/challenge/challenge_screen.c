@@ -16,10 +16,9 @@
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_script.h"
-#include "menus/challenge/challenge_star_missions.h"
-#include "menus/system/menu_tables.h"
+#include "menus/challenge/challenge_common.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/challenge/challenge_map_actors.h"
-#include "menus/challenge/rep_08E8.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
@@ -37,7 +36,6 @@
 #include "main/sound/menu_sound.h"
 #include "main/system/memory_stack.h"
 #include "menus/challenge/challenge_board.h"
-#include "menus/challenge/challenge_character_progress.h"
 #include "menus/challenge/challenge_movie.h"
 #include "menus/challenge/challenge_save_select_ui.h"
 #include "menus/challenge/challenge_windows.h"
@@ -341,7 +339,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
 }
 
 // .text:0x0001C5C8 size:0x14C mapped:0x8065B65C
-void fn_2_1C5C8(s32 idx) {
+void challenge_setCaptainBeaten(s32 idx) {
     ChallengeState *challenge;
     ChallengeMapNode *record;
     s32 i;
@@ -477,7 +475,7 @@ typedef struct TextScanEntry {
     u8 _10[0x08];
 } TextScanEntry;
 
-void fn_2_1C244(void) {
+void challenge_scanUpperMenuGroups(void) {
     TextScanEntry (*banks)[864] = (TextScanEntry (*)[864])largeMenuTable;
     s32 bank;
     s32 slot;

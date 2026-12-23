@@ -189,9 +189,9 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
     }
 
     if (queueAnim == 0) {
-        AnimateCharacter(slot, entry->animId, entry->loop, entry->startMode, entry->_18, entry->startFrame, animFlag, 0);
+        AnimateCharacter(slot, entry->animId, entry->loop, entry->startMode, entry->keepRootMotion, entry->startFrame, animFlag, 0);
     } else {
-        QueueCharacterAnimation(slot, entry->animId, entry->loop, entry->_18, entry->startFrame, animFlag, 0);
+        QueueCharacterAnimation(slot, entry->animId, entry->loop, entry->keepRootMotion, entry->startFrame, animFlag, 0);
     }
 }
 
@@ -215,7 +215,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
             g_pCutsceneState->walks[i].angle = direction;
             g_Fielders[i].desiredMovementDirection = direction;
             g_pCutsceneState->visibleInd[i] = 1;
-            AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->_18, entry->startFrame, 0, 0);
+            AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->keepRootMotion, entry->startFrame, 0, 0);
         }
     }
 }

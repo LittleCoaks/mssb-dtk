@@ -100,7 +100,7 @@ static ChargeBurstParams chargeBurstParams = {
     0, 3, 30, 8000, {10, 20}, {1, 15}, {99000, 99800}, {-500, -899}, 255, 20, 10, -1
 };
 // Indexed by character id.
-static s32 chargeCharacterParams[NUM_CHOOSABLE_CHARACTERS][2] = {
+static s32 chargeCharacterParams[][2] = {
     {129999, 250000}, {129999, 250000}, {150000, 270000}, {80000, 250000},
     {150000, 250000}, {150000, 250000}, {129999, 250000}, {60000, 250000},
     {60000, 250000}, {150000, 280000}, {150000, 259999}, {150000, 259999},
@@ -116,6 +116,7 @@ static s32 chargeCharacterParams[NUM_CHOOSABLE_CHARACTERS][2] = {
     {100000, 250000}, {100000, 250000}, {100000, 250000}, {100000, 250000},
     {150000, 250000}, {150000, 250000},
 };
+CHECK_ROWS(chargeCharacterParams, NUM_CHOOSABLE_CHARACTERS);
 static f32 chargeThreshold = 95.0f;
 static ChargeGlowNode* chargeDrawItems[CHARGE_SLOT_COUNT] = {NULL, NULL};
 static ChargeGlowEntry chargeGlowEntries[2][2] = {
@@ -211,7 +212,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         return;
     }
 
-    getAnimRelatedCoordinates(actorIndex, 4, &chargeSlots[slot].pos);
+    getCharacterPartPosition(actorIndex, 4, &chargeSlots[slot].pos);
     if (charge > 0.0f && charge < chargeThreshold) {
         if (chargeSlots[slot].burstTimer-- == 0) {
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
@@ -395,11 +396,11 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
         advanceMorphTrack(states[i]);
         applyMorphTrack(model, handles[i], states[i], -1);
     } while (i-- != 0);
-    model->actor->unk99 = 1;
+    model->actor->blendScale = 1;
     setActorAnimFrame(model->actor, entry->frame);
     ACTSetSpeed(model->actor, 1.0f);
     applyActorControl(model);
-    model->actor->unk98 = 0xFF;
+    model->actor->drawFlags = 0xFF;
     drawActorObjectEntry(model, mtx);
 }
 

@@ -25,7 +25,7 @@ typedef struct BallModel {
     /*0x27*/ u8 _27;
 } BallModel; // size 0x28
 
-#define BALL_MODELS ((BallModel*)hugeAnimStruct.starAnimRelated)
+#define BALL_MODELS ((BallModel*)hugeAnimStruct.ballModels)
 
 void ballTrail_initTextures(TextureHeader* textures);
 void ballTrail_startFade(u16 frames);

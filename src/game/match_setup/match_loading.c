@@ -338,12 +338,12 @@ void loadMinigameFiles(void) {
         break;
     case MINIGAME_LOAD_STEP_START_MODEL_INIT:
         setupStadiumAndPropLights();
-        HUGE_ANIM_FLAG(0x2D7D) = 0;
+        hugeAnimStruct.modelInitDone = 0;
         startMinigameModelInit();
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_WAIT_FOR_MODEL_INIT:
-        if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
+        if (hugeAnimStruct.modelInitDone != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -484,12 +484,12 @@ void loadPracticeFiles(void) {
         setupStadiumAndPropLights();
         practice_loadCharacterData();
         initMatchModelMemory(MODEL_MEMORY_PRACTICE);
-        HUGE_ANIM_FLAG(0x2D7D) = 0;
+        hugeAnimStruct.modelInitDone = 0;
         startMatchModelInit();
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_MODEL_INIT:
-        if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
+        if (hugeAnimStruct.modelInitDone != 0) {
             g_SimulationControl.loadStep++;
         }
         break;

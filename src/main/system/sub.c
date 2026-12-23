@@ -439,7 +439,7 @@ BOOL isCharacterUnlocked(int charID) {
 // Which morph target of the hand model `arm` a fielder shows, or -1 to keep the animation's own.
 // `obj` is a character's model object: _252 charId, _254 its index (fielders are below 9), _25A fieldingArm.
 int getHandMorphTarget(CharacterModel* obj, int arm) {
-    if (!obj->_274) {
+    if (!obj->isHoldingBall) {
         return -1;
     }
     if (obj->objIndex >= 9) {

@@ -1804,7 +1804,7 @@ static inline void practiceResetForMenu(void) {
     int col;
     insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
-    hugeAnimStruct._307E = FALSE;
+    hugeAnimStruct.stadiumVisible = FALSE;
     g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
@@ -1823,7 +1823,7 @@ static inline void practiceResetForMenu(void) {
     g_Practice.guidedMessageSceneStarted = FALSE;
     for (row = 0; row < 4; row++) {
         for (col = 0; col < 4; col++) {
-            g_Practice.levelCompleted[row][col] = lbl_80354768.levelCompleted[row][col];
+            g_Practice.levelCompleted[row][col] = g_SaveMirror.levelCompleted[row][col];
         }
     }
 }
@@ -1877,9 +1877,9 @@ void loadPracticeScreen(void) {
         break;
     default:
         g_Practice.menuGraphicsLoaded = FALSE;
-        HUGE_ANIM_FLAG(0x2D77) = FALSE;
-        HUGE_ANIM_FLAG(0x2D7B) = FALSE;
-        HUGE_ANIM_FLAG(0x2D7C) = FALSE;
+        hugeAnimStruct.loadState = FALSE;
+        hugeAnimStruct.lineupLoadStep = FALSE;
+        hugeAnimStruct.endOfGameLineup = FALSE;
         loadLineupCharacters(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
         g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_FADE_START;
@@ -1949,7 +1949,7 @@ void practice_initMenuState(void) {
     int col;
     insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
-    hugeAnimStruct._307E = FALSE;
+    hugeAnimStruct.stadiumVisible = FALSE;
     g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
@@ -1968,7 +1968,7 @@ void practice_initMenuState(void) {
     g_Practice.guidedMessageSceneStarted = FALSE;
     for (row = 0; row < (int)ARRAY_COUNT(g_Practice.levelCompleted); row++) {
         for (col = 0; col < (int)ARRAY_COUNT(g_Practice.levelCompleted[0]); col++) {
-            g_Practice.levelCompleted[row][col] = lbl_80354768.levelCompleted[row][col];
+            g_Practice.levelCompleted[row][col] = g_SaveMirror.levelCompleted[row][col];
         }
     }
 }
@@ -2093,7 +2093,7 @@ void practice_finishLoading(void) {
     g_GameLogic.freeFieldingPracticeInd = FALSE;
     g_Practice.instructionNumber = -1;
     g_Practice.skipHandoverFadeInd = FALSE;
-    hugeAnimStruct._307E = TRUE;
+    hugeAnimStruct.stadiumVisible = TRUE;
     hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
     fn_3_6AEC0();
     sound_initMatchSound();
@@ -2225,7 +2225,7 @@ void practice_updateCompletionMenu(void) {
             g_Practice.guidedMessageActive = 0;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Practice.pauseMenuActive = 0;
-            hugeAnimStruct._307D = 0;
+            hugeAnimStruct.pitchOnlyMode = 0;
             if (pauseControl.state == PRACTICE_COMPLETION_STATE_NEXT_LEVEL) {
                 g_Practice.practiceLevel++;
                 enterTutorialState(TUTORIAL_STATE_LOADING);
@@ -2244,8 +2244,8 @@ void practice_updateCompletionMenu(void) {
             g_Practice.guidedMessageActive = 0;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Practice.pauseMenuActive = 0;
-            hugeAnimStruct._307D = 0;
-            hugeAnimStruct._307E = 0;
+            hugeAnimStruct.pitchOnlyMode = 0;
+            hugeAnimStruct.stadiumVisible = 0;
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
             practice_returnToMenu();
             stopStreamedMusic();
@@ -2286,9 +2286,6 @@ void practice_updateCompletionMenu(void) {
     }
 }
 
-#if VERSION >= VERSION_US
-#pragma dont_inline on
-#endif
 void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
@@ -2315,6 +2312,8 @@ void practiceMenuLogic(void) {
                 exitMenu_resetFrame();
                 pauseControl.state = PRACTICE_COMPLETION_STATE_QUIT_PROMPT;
                 break;
+            default:
+                break;
             }
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
 #if VERSION >= VERSION_US
@@ -2334,8 +2333,6 @@ void practiceMenuLogic(void) {
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
-
-#pragma dont_inline reset
 
 BOOL practice_checkForPause(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
@@ -2437,8 +2434,8 @@ void practice_updatePauseMenu(void) {
         }
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Practice.pauseMenuActive = 0;
-        hugeAnimStruct._307D = 0;
-        hugeAnimStruct._307E = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
+        hugeAnimStruct.stadiumVisible = 0;
         if (pauseControl.state == PRACTICE_PAUSE_STATE_CHARACTER_SELECT) {
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
         } else {
@@ -2464,7 +2461,7 @@ void practice_updatePauseMenu(void) {
     case PRACTICE_PAUSE_STATE_NEXT_LEVEL:
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Practice.pauseMenuActive = FALSE;
-        hugeAnimStruct._307D = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
         g_Practice.practiceLevel++;
         enterTutorialState(TUTORIAL_STATE_LOADING);
         break;

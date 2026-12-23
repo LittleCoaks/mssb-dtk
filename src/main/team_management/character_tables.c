@@ -8,7 +8,7 @@
 #include "Dolphin/pad.h"
 #include "main/graphics/screen_size.h"
 
-f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2] = {
+f32 charSizeMultipliers[][2] = {
     { 1.18f, 1.1f }, { 1.18f, 1.1f }, { 1.11f, 1.0f },
     { 1.18f, 1.15f }, { 1.18f, 1.08f }, { 1.18f, 1.1f },
     { 1.18f, 1.1f }, { 1.2f, 1.1f }, { 1.2f, 1.18f },
@@ -28,6 +28,7 @@ f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.2f, 1.12f }, { 1.2f, 1.12f }, { 1.2f, 1.12f },
     { 1.2f, 1.12f }, { 1.2f, 1.12f }, { 1.2f, 1.12f },
 };
+CHECK_ROWS(charSizeMultipliers, NUM_CHOOSABLE_CHARACTERS);
 
 f32 ballScaleFactors[13][3] = {
     { 1.5f, 2.0f, 1.5f },
@@ -45,9 +46,10 @@ f32 ballScaleFactors[13][3] = {
     { 1.5f, 2.5f, 1.5f },
 };
 
-u8 captainCharIDs[NUM_CAPTAINS] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
+u8 captainCharIDs[] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
+CHECK_ROWS(captainCharIDs, NUM_CAPTAINS);
 
-CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
+CharStaticIndex characterStaticIndexes[] = {
     { 0, CHAR_ID_MARIO, 0, 1, 1, 0 },
     { 0, CHAR_ID_LUIGI, 1, 1, 1, 0 },
     { 0, CHAR_ID_DK, 2, 1, 1, 0 },
@@ -103,8 +105,9 @@ CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
     { 7, CHAR_ID_BRO_HAMMER, 23, 0, 0, 1 },
     { 7, CHAR_ID_BRO_HAMMER, 23, 0, 0, 2 },
 };
+CHECK_ROWS(characterStaticIndexes, NUM_CHOOSABLE_CHARACTERS);
 
-E(u8, CHAR_ID) recordsCharacterToCharID[NUM_BASE_CHARACTERS] = {
+E(u8, CHAR_ID) recordsCharacterToCharID[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
     CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
@@ -114,6 +117,7 @@ E(u8, CHAR_ID) recordsCharacterToCharID[NUM_BASE_CHARACTERS] = {
     CHAR_ID_TOADSWORTH, CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_KINGBOO, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
+CHECK_ROWS(recordsCharacterToCharID, NUM_BASE_CHARACTERS);
 
 s8 loadingScreenWeights[17][3] = {
     { -1, 100, 0 }, { -1, 50, 10 }, { -1, 50, 10 }, { -1, 50, 10 },
@@ -161,8 +165,8 @@ __declspec(section ".rodata") const char challengeStaffRollStreamPath[] = "snd/m
 __declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
 #if VERSION <= VERSION_JP
 // main() in main/system/main.c reports these.
-__declspec(section ".rodata") const char lbl_800E4DCC[] = "########< Goto IPL!! >########\n";
-__declspec(section ".rodata") const char lbl_800E4DEC[] = "########< Restart!! >########\n";
+__declspec(section ".rodata") const char gotoIplMessage[] = "########< Goto IPL!! >########\n";
+__declspec(section ".rodata") const char restartMessage[] = "########< Restart!! >########\n";
 #elif VERSION >= VERSION_EU
 // main() in main/system/main.c reports this. It is Japanese (Shift JIS) for "controller vibration OFF".
 __declspec(section ".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";

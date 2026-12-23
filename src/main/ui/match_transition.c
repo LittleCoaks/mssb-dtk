@@ -16,8 +16,8 @@ int pickLoadingTip(void) {
     s32 i;
     int r;
 
-    if (g_d_GameSettings._00 == 0) {
-        g_d_GameSettings._00 |= 1;
+    if (g_d_GameSettings.loadingTipsShown == 0) {
+        g_d_GameSettings.loadingTipsShown |= 1;
         return 0;
     }
 
@@ -30,7 +30,7 @@ int pickLoadingTip(void) {
         s8 *entry = loadingScreenWeights[i];
 
         if ((entry[0] < 0 || g_d_GameSettings.StadiumID == entry[0]) && sceneTransition.textureFileLast != i) {
-            if (g_d_GameSettings._00 & (1 << i)) {
+            if (g_d_GameSettings.loadingTipsShown & (1 << i)) {
                 candidates[count][0] = entry[2];
             } else {
                 candidates[count][0] = entry[1];
@@ -45,7 +45,7 @@ int pickLoadingTip(void) {
     for (i = 0; i < count; i++) {
         r -= candidates[i][0];
         if (r < 0) {
-            g_d_GameSettings._00 |= 1 << candidates[i][1];
+            g_d_GameSettings.loadingTipsShown |= 1 << candidates[i][1];
             return candidates[i][1];
         }
     }

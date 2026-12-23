@@ -2,27 +2,27 @@
 #include "C3/charPipeline.h"
 #include "main/system/memory_stack.h"
 
-static GXColor lightingDataArray __attribute__((aligned(4)));
-static u8 maybeDoLighting;
+static GXColor ambientOverrideColor __attribute__((aligned(4)));
+static u8 ambientOverrideEnabled;
 
-u8 lightingRelated(GXColor* color) {
-    if (maybeDoLighting) {
-        *color = lightingDataArray;
+u8 LITGetAmbientOverride(GXColor* color) {
+    if (ambientOverrideEnabled) {
+        *color = ambientOverrideColor;
     }
-    return maybeDoLighting;
+    return ambientOverrideEnabled;
 }
 
-void adjustLightingParams(u8 enable, GXColor color) {
-    maybeDoLighting = enable;
-    lightingDataArray = color;
+void LITSetAmbientOverride(u8 enable, GXColor color) {
+    ambientOverrideEnabled = enable;
+    ambientOverrideColor = color;
 }
 
 void LITClearAmbientOverride(void) {
-    maybeDoLighting = 0;
-    lightingDataArray.r = 0;
-    lightingDataArray.b = 0;
-    lightingDataArray.g = 0;
-    lightingDataArray.a = 0xFF;
+    ambientOverrideEnabled = 0;
+    ambientOverrideColor.r = 0;
+    ambientOverrideColor.b = 0;
+    ambientOverrideColor.g = 0;
+    ambientOverrideColor.a = 0xFF;
 }
 
 void LITXForm(void* arg0, void* arg1) {

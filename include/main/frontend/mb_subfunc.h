@@ -12,7 +12,7 @@ static inline int regularStarIconIndex(u8 move) {
 int translateStarPitchHitIndex(u8 starHitType);
 int translateStarPitch(int starPitch);
 int translateStarSwing(int starSwing);
-int fn_80064918(s16 charID);
+int zMenu_getIconFrame(s16 charID);
 void setPortOfEachPlayer(void);
 void setDemoMatchSettings(void);
 void assignFieldingPositions(u8 team);
@@ -39,7 +39,7 @@ int findCharacterID(int charID);
 void pushTitleSoundGroup(void);
 extern E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP];
 extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
-extern u16 characterSelectedSounds[33];
+extern u16 characterSelectedSounds[]; // [NUM_BASE_CHARACTERS + 1], the last row is the Birdo alt voice
 extern u16 menuSoundIDs[69];
 
 #if VERSION >= VERSION_EU
@@ -50,11 +50,20 @@ s32 isHealthWarningShown(void);
 void setHealthWarningShown(s32 shown);
 #endif
 
-extern u8 lbl_803CBD24[8];
+// Small state of loadTestTextFile and of the character select screens.
+typedef struct {
+    /*0x0*/ u16 loadTestTextStep;
+    /*0x2*/ u8 randomFillMode;
+    /*0x3*/ u8 prevRandomFillMode;
+    /*0x4*/ u8 startMatchConfirmPort;
+    /*0x5*/ u8 _5[3];
+} MbSubfuncWork; // size: 0x8
+
+extern MbSubfuncWork mbSubfuncWork;
 extern u8 aiDifficultyOptions[3];
-extern u8 mainCharArray[NUM_BASE_CHARACTERS + 1];
-extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
-extern u8 captainIDMappings[NUM_CAPTAINS];
+extern u8 mainCharArray[]; // [NUM_BASE_CHARACTERS + 1]
+extern u8 captainIDOrderedOnCapSS[]; // [NUM_CAPTAINS]
+extern u8 captainIDMappings[]; // [NUM_CAPTAINS]
 extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
 
 #endif // !__FRONTEND_MB_SUBFUNC_H_

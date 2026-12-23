@@ -91,11 +91,10 @@ The Japanese release was built about a month before the USA one. Most difference
 
 | File | Difference |
 |---|---|
-| `main_menu.c`, `text_744C8.c` | The main menu has eight entries against seven. The extra one opens the dictionary |
-| `text_744C8.c` | The blue Dry Bones gives another colour index |
-| `lineup_and_z_menu.c` | Added: a check for captain stars on the captain select screen |
-| `text_78F78.c` | The panels change when the exit starts. In the USA release they change when it ends |
-| `team_panels.c` | Has its own copy of `css_endExitAnim`, which the compiler inlined there |
+| `main_menu.c`, `team_select_ui.c` | The main menu has eight entries against seven. The extra one opens the dictionary |
+| `team_select_ui.c` | The blue Dry Bones gives another colour index |
+| `team_select_ui.c` | Added: a check for captain stars on the captain select screen |
+| `team_select_ui.c` | The panels change when the exit starts. In the USA release they change when it ends |
 | `progressive_scan.c`, `stadium_select_ui.c` | The menus module sets progressive mode itself. The USA release moved that function to the DOL |
 | `challenge_board.c` | Added: four rows. The text ids differ in each row |
 | `challenge_windows.c` | The first two message box cases share a flag, so the flags after it are one lower |

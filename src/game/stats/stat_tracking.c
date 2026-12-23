@@ -96,13 +96,13 @@ void initializeStats(void) {
             PitcherStats_P1_P2[team][i].pitchesThrown = 0;
             PitcherStats_P1_P2[team][i].stamina = pitcherStaminaChangesAndPenalties[0];
             PitcherStats_P1_P2[team][i].wasPitcher = 0;
-            PitcherStats_P1_P2[team][i]._13[0] = 0;
-            PitcherStats_P1_P2[team][i]._13[1] = 0;
-            PitcherStats_P1_P2[team][i]._13[2] = 0;
-            PitcherStats_P1_P2[team][i]._13[3] = 0;
-            PitcherStats_P1_P2[team][i]._13[4] = 0;
-            PitcherStats_P1_P2[team][i]._13[5] = 0;
-            PitcherStats_P1_P2[team][i]._13[6] = 0;
+            PitcherStats_P1_P2[team][i].wins = 0;
+            PitcherStats_P1_P2[team][i].losses = 0;
+            PitcherStats_P1_P2[team][i].saves = 0;
+            PitcherStats_P1_P2[team][i].reliefWins = 0;
+            PitcherStats_P1_P2[team][i].completeGames = 0;
+            PitcherStats_P1_P2[team][i].shutouts = 0;
+            PitcherStats_P1_P2[team][i].holds = 0;
             PitcherStats_P1_P2[team][i].outsAsPitcher = 0;
             PitcherStats_P1_P2[team][i].maxPitchSpeed = 0;
             PitcherStats_P1_P2[team][i].strikeouts = 0;
@@ -144,8 +144,8 @@ void initializeStats(void) {
             StatsScreenScores.catcherLog[team][i] = -1;
         }
     }
-    for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores._A0); i++) {
-        StatsScreenScores._A0[i] = -1;
+    for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores.homeRunHitters); i++) {
+        StatsScreenScores.homeRunHitters[i] = -1;
     }
     StatsScreenScores.winningPitcher = -1;
     StatsScreenScores.losingPitcher = -1;

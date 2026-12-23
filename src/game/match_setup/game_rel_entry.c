@@ -17,7 +17,7 @@
 
 MatchFileDescriptor rosterFileDescriptorGame = {ASSET_DATA_CHARACTER_STATS_AND_LINEUPS};
 
-char lbl_3_data_10[12][22] = {
+char unusedBallparkNames[12][22] = {
     "Yokohama Stadium    ",
     "Tokyo Dome          ",
     "Nagoya Dome         ",
@@ -88,7 +88,7 @@ void _prolog(void) {
 }
 
 void _epilog(void) {
-    g_d_GameSettings._55 = 0;
+    g_d_GameSettings.matchUnloaded = 0;
     setShadowCopyCallback(NULL);
     sceneFx_clearAnimEventHooks();
 }

@@ -2089,7 +2089,7 @@ TexturePalette* discErrorTexturePalette;
 
 // The texture that the first entry points at.
 static inline TextureBody* getTexture(TexturePalette* palette) {
-    return &palette->textures[palette->textures[0].unk1C];
+    return &palette->textures[palette->textures[0].redirectIndex];
 }
 
 void drawDiscErrorScreen(TextRenderEntry* entry) {

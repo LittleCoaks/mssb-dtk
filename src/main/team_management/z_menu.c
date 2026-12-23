@@ -119,7 +119,7 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     highLow = inMemRoster[pw][slot].stats.HitTrajectoryHighLow;
     stance = inMemRoster[pw][slot].stats.BattingStance;
     UI_RECORD(scene, REC_INGAME_CHAR_PORTRAIT)->frame = UI_FRAME(charID);
-    UI_RECORD(scene, 292)->frame = UI_FRAME(fn_80064918(charID));
+    UI_RECORD(scene, 292)->frame = UI_FRAME(zMenu_getIconFrame(charID));
     UI_RECORD(scene, 301)->frame = UI_FRAME(charID);
     zMenu_setAbilityIcons(scene, g_TeamManagement.playerWhoPaused, abilities);
     UI_RECORD(scene, 295)->frame = 0;
@@ -267,7 +267,7 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     stance = inMemRoster[port][slot].stats.BattingStance;
     portRecord(scene, port, 0x19A)->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_CHAR_PORTRAIT)->frame = UI_FRAME(charID);
-    iconFrame = fn_80064918(charID);
+    iconFrame = zMenu_getIconFrame(charID);
     portRecord(scene, port, 0x1B2)->frame = UI_FRAME(iconFrame);
     portRecord(scene, port, 0x1AC)->frame = 0;
     portRecord(scene, port, 0x1C4)->frame = UI_FRAME(charID);

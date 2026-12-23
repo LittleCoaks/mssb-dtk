@@ -14,7 +14,7 @@
 #include "main/model/actor_object.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/model.h"
 #include "main/model/actor_array.h"
 #include "main/model/actor_draw_table.h"
@@ -88,7 +88,7 @@ enum {
     CAP_TRANSFER_STEP_WAIT_DISK,
 };
 
-// mode in captainSelectLoad_loadQueuedModelsTask (Static_Stats_Tables._4744[0x11])
+// mode in captainSelectLoad_loadQueuedModelsTask (Static_Stats_Tables.captainModelSource)
 enum {
     CAP_LOAD_SOURCE_CAPTAIN,
     // Ports 0 and 1 load from inMemRoster; ports 2 and 3 load from menuCursors.captain.
@@ -180,7 +180,7 @@ u32 lbl_2_data_2110[0xC3] = {
 };
 
 /* One Captain Select model per character, indexed by CHAR_ID. */
-ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
+ModelFileEntry CharacterCaptainSelectModelFiles[] = {
     { ASSET_PROP_CAPTAIN_SELECT_MARIO },
     { ASSET_PROP_CAPTAIN_SELECT_LUIGI },
     { ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG },
@@ -236,6 +236,7 @@ ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
     { ASSET_PROP_CAPTAIN_SELECT_FIRE_BRO },
     { ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO },
 };
+CHECK_ROWS(CharacterCaptainSelectModelFiles, NUM_CHOOSABLE_CHARACTERS);
 
 ModelFileEntry *captainHandModelFiles = (ModelFileEntry *)CharacterHandFiles;
 ModelFileEntry *captainHandPoseFiles[3] = { (ModelFileEntry *)HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
@@ -312,13 +313,13 @@ void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table) {
                 }
                 bp = e->loopAnim;
                 if (bp & 2) {
-                    updateBoneParam(e->actor, (u8)(bp & 1));
+                    ACTSetLoop(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
+                ACTSetMirrorBoneMap(e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
-                e->actor->unk98 = 1;
+                e->actor->drawFlags = ACT_DRAW_ON_SCREEN;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
@@ -350,13 +351,13 @@ void captainSelectLoad_applyActorAnims(ActorObjectTable *table, MtxPtr view) {
                 }
                 bp = e->loopAnim;
                 if (bp & 2) {
-                    updateBoneParam(e->actor, (u8)(bp & 1));
+                    ACTSetLoop(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
+                ACTSetMirrorBoneMap(e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
-                e->actor->unk98 = 1;
+                e->actor->drawFlags = ACT_DRAW_ON_SCREEN;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
@@ -378,7 +379,7 @@ void captainSelectLoadScreen(void) {
 
     capSelectState.initialModelsLoaded = 0;
     capSelectState.modelLoaderIdle = TRUE;
-    if (Static_Stats_Tables._4700[1] == 0) {
+    if (Static_Stats_Tables.screenVisited[1] == 0) {
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             capSelectState.loadingSlot[i] = -1;
         }
@@ -412,7 +413,7 @@ void captainSelectLoad_drawTask(void) {
     s32 i;
 
     hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
-    hugeAnimStruct._307C = 0;
+    hugeAnimStruct.modelsReady = 0;
     switch (task->stage) {
     case CAP_LOAD_STAGE_SETUP:
         captainSelect_loadLights();
@@ -542,7 +543,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         task->step = CAP_LOAD_STEP_TRANSFER;
         task->_10 = 0;
         gameMode = g_d_GameSettings.GameModeSelected;
-        mode = Static_Stats_Tables._4744[0x11];
+        mode = Static_Stats_Tables.captainModelSource;
         if (mode == CAP_LOAD_SOURCE_CAPTAIN) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
                 task->charIDs[task->index] = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[(u8)task->index]];
@@ -633,7 +634,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
 void captainSelectLoad_initModelBuffers(void) {
     captainSelectLoad_allocModelFileBuffers();
     allocHandItemSets(capSelectState.modelSlotCount);
-    hugeAnimStruct._013C = initHandItemActorBuffers();
+    hugeAnimStruct.handItemActors = initHandItemActorBuffers();
     initActorArray(4);
 }
 
@@ -800,7 +801,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
     e->speed = ANIMATION_STEP;
     e->speedPending = 1;
-    fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[idx].actor,
+    ACTSetBoundsBone(hugeAnimStruct.actorTables[0]->entries[idx].actor,
                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE);
     initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[idx]);
     pos = (VecXYZ *)captainModelScreenOffsets[idx];
@@ -812,28 +813,28 @@ void captainSelectLoad_setupModel(u8 idx) {
     captainActor(idx)->callback = captainSelectLoad_setActorLight;
     slot->actor = entry->actor;
     id = slot->partBones[19];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
+    ACTAppendToDrawList(entry->actor, id);
     id = slot->partBones[25];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
+    ACTAppendToDrawList(entry->actor, id);
 
     id = slot->partBones[3];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2B54((UnkB2B4C *)slot->actor, id, 13);
+        ACTSetBoneBlendFlags(slot->actor, id, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     id = slot->partBones[3];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[2];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[1];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[36];
     if (id != BONE_SLOT_NONE) {
@@ -842,7 +843,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     id = slot->partBones[46];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
 
     capEntry = &hugeAnimStruct.recordObjects[slot->actorSlot];
@@ -987,11 +988,12 @@ void captainSelectLoad_playModelAnim(s32 idx, s32 anim, u8 loop, s8 val, s16 fra
             speed = 1.0f / speedDiv;
         }
         if (obj->isBatOrPitch == 0) {
-            fn_800B2B54((UnkB2B4C *)obj->actor,
-                        hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, 13);
+            ACTSetBoneBlendFlags(obj->actor,
+                                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE,
+                        BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
         } else {
-            fn_800B2B54((UnkB2B4C *)obj->actor,
-                        hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, 1);
+            ACTSetBoneBlendFlags(obj->actor,
+                                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, BONE_BLEND_LINEAR);
         }
         if (anim < 3) {
             boneKind = 5;
@@ -1063,7 +1065,7 @@ void captainSelectLoad_updateModels(void) {
         }
     }
     hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF_CENTER;
-    hugeAnimStruct._307C = 1;
+    hugeAnimStruct.modelsReady = 1;
     captainSelect_updateCamera();
     PSMTXCopy(captainSelectCamera.viewMtx, getCameraByMode(0)->view);
     captainSelectLoad_checkModelAnimsSettled();

@@ -41,7 +41,7 @@ static struct {
     void (*func)(void);
     u8 _04[20];
 } crowdTextureSwapFunc;
-UNK_StadiumCollision g_StadiumDetails;
+StadiumDetails g_StadiumDetails;
 // The call here tests the whole register, not the u8 that isDiscErrorActive returns.
 #define IS_DISC_ERROR_ACTIVE ((void* (*)(void))isDiscErrorActive)
 static const GXColor fogBlack = {0, 0, 0, 0};
@@ -139,7 +139,7 @@ GameFrameCounters FrameCountOfEntireGame = {0};
 // variant only has a row for Mario Stadium.
 // BUG: the practice variant of any other stadium would read past the end of the table. The menus
 // set the practice variant together with Mario Stadium, so this doesn't happen in normal play.
-StadiumDrawSettings stadiumDrawSettings[2 * NUM_STADIUMS + 1] = {
+StadiumDrawSettings stadiumDrawSettings[] = {
     { // Mario Stadium
         {{{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
          {{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
@@ -306,10 +306,11 @@ StadiumDrawSettings stadiumDrawSettings[2 * NUM_STADIUMS + 1] = {
         8, 0x80, {0, 0},
     },
 };
+CHECK_ROWS(stadiumDrawSettings, 2 * NUM_STADIUMS + 1);
 
 static StadiumDrawCallback objectDrawTasks[2] = {{2, drawQueuedStadiumObjects}, {2, drawQueuedStadiumObjects}};
 
-u8 StadiumFiles_game[NUM_STADIUMS * STADIUM_VARIANT_COUNT][16] = {
+u8 StadiumFiles_game[][16] = {
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_MINIGAME) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_PRACTICE) },
@@ -332,6 +333,7 @@ u8 StadiumFiles_game[NUM_STADIUMS * STADIUM_VARIANT_COUNT][16] = {
     { ASSET_BYTES(ASSET_STADIUM_TOY_FIELD) },
     { ASSET_BYTES(ASSET_STADIUM_TOY_FIELD) },
 };
+CHECK_ROWS(StadiumFiles_game, NUM_STADIUMS * STADIUM_VARIANT_COUNT);
 
 StadiumCrowdDrawTask crowdDrawTasks[2] = {
     {2, updateStadiumCrowdTextures, {NULL, NULL}},
@@ -412,7 +414,7 @@ void initStadiumFile(void* file) {
     AdjustActorPointers(actor);
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
     convertTextureHeader(texture);
-    UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
+    UpdateTexturePalettePointers((DODisplayDataPtr)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
     ProcessActorBonesForShadows((ActorLayoutFile*)actor);
     STADIUM_DRAW_STATE->texturePalette = texture;
@@ -433,7 +435,7 @@ void initStadiumFile(void* file) {
     geometry = bytes + header->skyGeometry;
     AdjustActorPointers(actor);
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
-    UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
+    UpdateTexturePalettePointers((DODisplayDataPtr)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
     STADIUM_DRAW_STATE->skyTasks[0].tag = 2;
     STADIUM_DRAW_STATE->skyTasks[0].draw = drawStadiumLayout;
@@ -576,7 +578,7 @@ void drawStadiumObjects(void) {
         blur = &STADIUM_DRAW_STATE->settings.blur[2];
         break;
     }
-    if (hugeAnimStruct._307E == 0) {
+    if (hugeAnimStruct.stadiumVisible == 0) {
         return;
     }
     g_SceneEffects.sunActive = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
@@ -667,8 +669,8 @@ void drawStadiumObjects(void) {
 
 // .text:0x00005518 size:0x164 mapped:0x806445AC
 void updateStadiumScoreboardTexture(void) {
-    s16 offsets[7] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
-    TextureBody* textures = g_StadiumDetails._00;
+    s16 offsets[NUM_STADIUMS] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
+    TextureBody* textures = g_StadiumDetails.textures;
     TextureBody* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
     void* texture;
 
@@ -779,7 +781,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
 void drawInningScores(u8 stadium) {
     GXTexObj texture; // BUG: never given an image, so the digits are drawn from an uninitialised GXTexObj.
-    GXColor colors[7][2] = {
+    GXColor colors[NUM_STADIUMS][2] = {
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
@@ -795,12 +797,12 @@ void drawInningScores(u8 stadium) {
     s16 deadE[7][2] = {{6, 192}, {0, 138}};
     s16 deadF[7][2] = {{6, 214}, {0, 159}};
     s16 deadG[7][2] = {0};
-    s16 firstInning[7] = {10, 9};
-    s16 topInnings[7][2] = {{28, 192}, {18, 138}};
-    s16 bottomInnings[7][2] = {{28, 214}, {18, 159}};
+    s16 firstInning[NUM_STADIUMS] = {10, 9};
+    s16 topInnings[NUM_STADIUMS][2] = {{28, 192}, {18, 138}};
+    s16 bottomInnings[NUM_STADIUMS][2] = {{28, 214}, {18, 159}};
     s16 topTotal[7][2] = {{250, 192}, {180, 138}};
     s16 bottomTotal[7][2] = {{250, 214}, {180, 159}};
-    u8 digitSlots[7] = {1, 1};
+    u8 digitSlots[NUM_STADIUMS] = {1, 1};
     s16 inningStep[7][2] = {{22, 18}, {18, 18}};
     s16 deadH[7][2] = {0};
     s16 deadI[7][2] = {0};
@@ -1167,28 +1169,28 @@ void drawStadiumLayout(void* object) {
             Mtx modelView;
             Vec corners[8];
             PSMTXConcat(view, dispObj->worldMatrix, modelView);
-            corners[0].x = dispObj->unk58; corners[0].y = dispObj->unk60; corners[0].z = dispObj->unk64;
-            corners[1].x = dispObj->unk54; corners[1].y = dispObj->unk60; corners[1].z = dispObj->unk64;
-            corners[2].x = dispObj->unk54; corners[2].y = dispObj->unk60; corners[2].z = dispObj->unk68;
-            corners[3].x = dispObj->unk58; corners[3].y = dispObj->unk60; corners[3].z = dispObj->unk68;
-            corners[4].x = dispObj->unk58; corners[4].y = dispObj->unk5C; corners[4].z = dispObj->unk64;
-            corners[5].x = dispObj->unk54; corners[5].y = dispObj->unk5C; corners[5].z = dispObj->unk64;
-            corners[6].x = dispObj->unk54; corners[6].y = dispObj->unk5C; corners[6].z = dispObj->unk68;
-            corners[7].x = dispObj->unk58; corners[7].y = dispObj->unk5C; corners[7].z = dispObj->unk68;
+            corners[0].x = dispObj->maxX; corners[0].y = dispObj->maxY; corners[0].z = dispObj->minZ;
+            corners[1].x = dispObj->minX; corners[1].y = dispObj->maxY; corners[1].z = dispObj->minZ;
+            corners[2].x = dispObj->minX; corners[2].y = dispObj->maxY; corners[2].z = dispObj->maxZ;
+            corners[3].x = dispObj->maxX; corners[3].y = dispObj->maxY; corners[3].z = dispObj->maxZ;
+            corners[4].x = dispObj->maxX; corners[4].y = dispObj->minY; corners[4].z = dispObj->minZ;
+            corners[5].x = dispObj->minX; corners[5].y = dispObj->minY; corners[5].z = dispObj->minZ;
+            corners[6].x = dispObj->minX; corners[6].y = dispObj->minY; corners[6].z = dispObj->maxZ;
+            corners[7].x = dispObj->maxX; corners[7].y = dispObj->minY; corners[7].z = dispObj->maxZ;
             if (!checkObjectVisibility(task->viewIndex, corners, modelView)) {
                 continue;
             }
         }
-        if (entry->bones[0].pad16 & 1) {
+        if (entry->bones[0].drawFlags & ACT_BONE_Z_ALWAYS) {
             GXSetZMode(TRUE, GX_ALWAYS, TRUE);
         } else {
             GXSetZMode(TRUE, GX_LEQUAL, TRUE);
         }
-        switch (entry->bones[0].pad16 & 6) {
-        case 2:
+        switch (entry->bones[0].drawFlags & ACT_BONE_BLEND_MASK) {
+        case ACT_BONE_BLEND_ADD:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 4:
+        case ACT_BONE_BLEND_MULTIPLY:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCCOL, GX_BL_ZERO, GX_LO_CLEAR);
             break;
         default:

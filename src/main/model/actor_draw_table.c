@@ -19,7 +19,7 @@ void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout
     int i;
 
     for (i = 0; i < layout->header.totalBones; i++) {
-        if (!(layout->bones[i].pad16 & 0x18)) {
+        if (!(layout->bones[i].drawFlags & ACT_BONE_SHADOW_MASK)) {
             continue;
         }
         for (j = 0; j < entry->actor->totalBones; j++) {
@@ -31,7 +31,7 @@ void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout
                 }
                 dispObj = entry->actor->boneArray[j]->dispObj;
                 if (dispObj != NULL) {
-                    updateMemoryLocation(dispObj, getShadowState()->texObjs);
+                    DOSetShadowTexObj(dispObj, getShadowState()->texObjs);
                 }
                 break;
             }

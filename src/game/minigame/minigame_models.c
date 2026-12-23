@@ -15,7 +15,7 @@
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/ui/spani_default.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
@@ -408,7 +408,7 @@ void mm_UnloadModels(void) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
-            fn_800B4278(PM_MODEL(i)->model);
+            ACTFree(PM_MODEL(i)->model);
         }
         freeMemoryBlock(PM_MODEL_TABLE);
         freeMemoryBlock(PM_EFFECTS);
@@ -425,7 +425,7 @@ void mm_CleanupResources(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         hugeAnimStruct.actorCount = 0;
     }
-    hugeAnimStruct._307E = 0;
+    hugeAnimStruct.stadiumVisible = 0;
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();
@@ -450,6 +450,7 @@ void mm_LoadBobombDerbyModels(void) {
     PM_ASSETS.effects[0].ctl.speed = ANIMATION_STEP;
     bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
+#pragma dont_inline reset
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
 void mm_LoadWallBallModels(void) {
@@ -526,7 +527,6 @@ void mm_LoadPiranhaPanicModels(void) {
     mm_LoadModelAsset(19, 0xE9, 7, 0, 0);
     mm_LoadModelAsset(20, 0xF0, 4, 0, 0);
 }
-#pragma dont_inline reset
 
 // .text:0x0011AC6C size:0xAF0 mapped:0x80759D00
 void mm_UpdateModels(void) {
@@ -705,7 +705,7 @@ void mm_UpdateWallBallBlocks(void) {
             u8 t;
 
             idx = 0xFC + i + (wall->kind == WALL_BALL_WALL_KIND_NOTE_BLOCK) * 7;
-            t = (u32)scanBoneAttachmentData(PM_ENTRY((int)idx)->actor);
+            t = (u32)ACTGetAnimTimeLeft(PM_ENTRY((int)idx)->actor);
             if (t < mm_wallBreakFrames[wall->kind] / 2 && t % 2 == 0) {
                 Actor* actor = PM_ENTRY(idx)->actor;
                 u32 j;
@@ -714,7 +714,7 @@ void mm_UpdateWallBallBlocks(void) {
                     struct ANIMPipe* pipe = actor->boneArray[j]->animPipe;
 
                     if (pipe != NULL) {
-                        pipe->time += pipe->unk08;
+                        pipe->time += pipe->speed;
                     }
                 }
                 continue;
@@ -779,7 +779,7 @@ void mm_StartWallAnim(int idx, int kind) {
 
 // .text:0x0011A350 size:0x3C mapped:0x807593E4
 u32 mm_ScanModelBones(int idx) {
-    return (u32)scanBoneAttachmentData(PM_MODEL_AT(idx)->model);
+    return (u32)ACTGetAnimTimeLeft(PM_MODEL_AT(idx)->model);
 }
 
 // .text:0x0011A210 size:0x140 mapped:0x807592A4
@@ -848,7 +848,7 @@ void mm_UpdateBarrels(void) {
                     callSfx(0x2E3);
                 }
                 {
-                    u32 t = (u32)scanBoneAttachmentData(PM_MODEL(0x10 + i)->model);
+                    u32 t = (u32)ACTGetAnimTimeLeft(PM_MODEL(0x10 + i)->model);
 
                     if (t <= mm_barrelFastExplosionFrames) {
                         if ((t & 1) == 0) {
@@ -859,7 +859,7 @@ void mm_UpdateBarrels(void) {
                                 struct ANIMPipe* pipe = actor->boneArray[j]->animPipe;
 
                                 if (pipe != NULL) {
-                                    pipe->time = pipe->time + pipe->unk08;
+                                    pipe->time = pipe->time + pipe->speed;
                                 }
                             }
                             shadow->visible = FALSE;

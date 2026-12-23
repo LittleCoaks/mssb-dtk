@@ -1,15 +1,15 @@
 #include "C3/control/frustum.h"
 
-u8 lbl_80111670[12][2] = {
+u8 cullBoxEdges[12][2] = {
     {0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},
     {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7},
 };
 
-u8 lbl_80111688[6][4] = {
+u8 cullBoxFaces[6][4] = {
     {0, 3, 7, 4}, {2, 1, 5, 6}, {0, 1, 2, 3}, {7, 6, 5, 4}, {3, 2, 6, 7}, {0, 4, 5, 1},
 };
 
-Frustum lbl_803CB1FC[4];
+Frustum cullFrustums[4];
 
 // Tests the six faces of each box against the other's corners (frustum faces
 // against the object box, then the box's faces against the frustum).
@@ -40,7 +40,7 @@ static inline s32 testFaces(u8* table, Vec* frustumCorners, Vec* worldBox, Vec* 
     }
 
     j = 6;
-    worldIdx = lbl_80111688[0];
+    worldIdx = cullBoxFaces[0];
     hit = 0;
     for (; j != 0; j--) {
         face[0] = worldBox[worldIdx[0]];
@@ -70,7 +70,7 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
     u8 orFlags;
 
     PSMTXMultVecArray(mtx, box, worldBox, 8);
-    PSMTX44MultVecArray(lbl_803CB1FC[slot].proj, worldBox, clipBox, 8);
+    PSMTX44MultVecArray(cullFrustums[slot].proj, worldBox, clipBox, 8);
 
     andFlags = 0x3F;
     orFlags = 0;
@@ -79,8 +79,8 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         f = (clipBox[i].x < -1.0f) | ((clipBox[i].x > 1.0f) << 1);
         f |= (clipBox[i].y < -1.0f) << 2;
         f |= (clipBox[i].y > 1.0f) << 3;
-        f |= (worldBox[i].z < lbl_803CB1FC[slot].nearZ) << 4;
-        f |= (worldBox[i].z > lbl_803CB1FC[slot].farZ) << 5;
+        f |= (worldBox[i].z < cullFrustums[slot].minZ) << 4;
+        f |= (worldBox[i].z > cullFrustums[slot].maxZ) << 5;
         if (f == 0) {
             return 1;
         }
@@ -100,35 +100,35 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         }
     }
 
-    return testFaces(lbl_80111688[0], lbl_803CB1FC[slot].corners, worldBox, face);
+    return testFaces(cullBoxFaces[0], cullFrustums[slot].corners, worldBox, face);
 }
 
-void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, f32 farZ, f32 dist) {
+void setCullFrustum(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 minZ, f32 maxZ, f32 dist) {
     f32 invDist;
     f32 r;
     f32 l;
     f32 t;
     f32 b;
 
-    lbl_803CB1FC[slot].nearZ = nearZ;
-    lbl_803CB1FC[slot].farZ = farZ;
+    cullFrustums[slot].minZ = minZ;
+    cullFrustums[slot].maxZ = maxZ;
 
-    lbl_803CB1FC[slot].proj[0][0] = (2.0f * dist) / (right - left);
-    lbl_803CB1FC[slot].proj[0][1] = 0.0f;
-    lbl_803CB1FC[slot].proj[0][2] = 0.0f;
-    lbl_803CB1FC[slot].proj[0][3] = 0.0f;
-    lbl_803CB1FC[slot].proj[1][0] = 0.0f;
-    lbl_803CB1FC[slot].proj[1][1] = (2.0f * dist) / (top - bottom);
-    lbl_803CB1FC[slot].proj[1][2] = 0.0f;
-    lbl_803CB1FC[slot].proj[1][3] = 0.0f;
-    lbl_803CB1FC[slot].proj[2][0] = 0.0f;
-    lbl_803CB1FC[slot].proj[2][1] = 0.0f;
-    lbl_803CB1FC[slot].proj[2][2] = (farZ + nearZ) / (farZ - nearZ);
-    lbl_803CB1FC[slot].proj[2][3] = -2.0f * (farZ * nearZ) / (farZ - nearZ);
-    lbl_803CB1FC[slot].proj[3][0] = 0.0f;
-    lbl_803CB1FC[slot].proj[3][1] = 0.0f;
-    lbl_803CB1FC[slot].proj[3][2] = 1.0f;
-    lbl_803CB1FC[slot].proj[3][3] = 0.0f;
+    cullFrustums[slot].proj[0][0] = (2.0f * dist) / (right - left);
+    cullFrustums[slot].proj[0][1] = 0.0f;
+    cullFrustums[slot].proj[0][2] = 0.0f;
+    cullFrustums[slot].proj[0][3] = 0.0f;
+    cullFrustums[slot].proj[1][0] = 0.0f;
+    cullFrustums[slot].proj[1][1] = (2.0f * dist) / (top - bottom);
+    cullFrustums[slot].proj[1][2] = 0.0f;
+    cullFrustums[slot].proj[1][3] = 0.0f;
+    cullFrustums[slot].proj[2][0] = 0.0f;
+    cullFrustums[slot].proj[2][1] = 0.0f;
+    cullFrustums[slot].proj[2][2] = (maxZ + minZ) / (maxZ - minZ);
+    cullFrustums[slot].proj[2][3] = -2.0f * (maxZ * minZ) / (maxZ - minZ);
+    cullFrustums[slot].proj[3][0] = 0.0f;
+    cullFrustums[slot].proj[3][1] = 0.0f;
+    cullFrustums[slot].proj[3][2] = 1.0f;
+    cullFrustums[slot].proj[3][3] = 0.0f;
 
     invDist = 1.0f / dist;
     b = bottom * invDist;
@@ -136,16 +136,16 @@ void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, 
     l = left * invDist;
     r = right * invDist;
 
-    lbl_803CB1FC[slot].corners[0].x = lbl_803CB1FC[slot].corners[4].x = l * farZ;
-    lbl_803CB1FC[slot].corners[3].x = lbl_803CB1FC[slot].corners[7].x = l * nearZ;
-    lbl_803CB1FC[slot].corners[1].x = lbl_803CB1FC[slot].corners[5].x = r * farZ;
-    lbl_803CB1FC[slot].corners[2].x = lbl_803CB1FC[slot].corners[6].x = r * nearZ;
-    lbl_803CB1FC[slot].corners[0].y = lbl_803CB1FC[slot].corners[1].y = b * farZ;
-    lbl_803CB1FC[slot].corners[2].y = lbl_803CB1FC[slot].corners[3].y = b * nearZ;
-    lbl_803CB1FC[slot].corners[4].y = lbl_803CB1FC[slot].corners[5].y = t * farZ;
-    lbl_803CB1FC[slot].corners[6].y = lbl_803CB1FC[slot].corners[7].y = t * nearZ;
-    lbl_803CB1FC[slot].corners[0].z = lbl_803CB1FC[slot].corners[1].z = lbl_803CB1FC[slot].corners[4].z = lbl_803CB1FC[slot].corners[5].z = farZ;
-    lbl_803CB1FC[slot].corners[2].z = lbl_803CB1FC[slot].corners[3].z = lbl_803CB1FC[slot].corners[6].z = lbl_803CB1FC[slot].corners[7].z = nearZ;
+    cullFrustums[slot].corners[0].x = cullFrustums[slot].corners[4].x = l * maxZ;
+    cullFrustums[slot].corners[3].x = cullFrustums[slot].corners[7].x = l * minZ;
+    cullFrustums[slot].corners[1].x = cullFrustums[slot].corners[5].x = r * maxZ;
+    cullFrustums[slot].corners[2].x = cullFrustums[slot].corners[6].x = r * minZ;
+    cullFrustums[slot].corners[0].y = cullFrustums[slot].corners[1].y = b * maxZ;
+    cullFrustums[slot].corners[2].y = cullFrustums[slot].corners[3].y = b * minZ;
+    cullFrustums[slot].corners[4].y = cullFrustums[slot].corners[5].y = t * maxZ;
+    cullFrustums[slot].corners[6].y = cullFrustums[slot].corners[7].y = t * minZ;
+    cullFrustums[slot].corners[0].z = cullFrustums[slot].corners[1].z = cullFrustums[slot].corners[4].z = cullFrustums[slot].corners[5].z = maxZ;
+    cullFrustums[slot].corners[2].z = cullFrustums[slot].corners[3].z = cullFrustums[slot].corners[6].z = cullFrustums[slot].corners[7].z = minZ;
 }
 
 s32 checkPlaneIntersection(Vec* face, Vec* pts) {
@@ -184,7 +184,7 @@ s32 checkPlaneIntersection(Vec* face, Vec* pts) {
         return 0;
     }
 
-    edge = lbl_80111670[0];
+    edge = cullBoxEdges[0];
     i = 0;
     do {
         a = edge[0];

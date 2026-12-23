@@ -46,7 +46,7 @@ static inline u32 alignedSize(u32 word) {
 #define ARAM_HAND_POSE_FILE_START (ARAM_CHAR_SELECT_FILE_START + NUM_CHOOSABLE_CHARACTERS) // 0x1E6
 #define ARAM_FILE_COUNT (ARAM_HAND_POSE_FILE_START + HAND_POSE_EVENT_SET_COUNT) // 515
 
-MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT] = {
+MatchFileDescriptor StadiumFiles[] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -69,6 +69,7 @@ MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD},
 };
+CHECK_ROWS(StadiumFiles, NUM_STADIUMS * STADIUM_VARIANT_COUNT);
 MatchFileDescriptor AramCharacterFiles[ARAM_FILE_COUNT] = {
     {ARAM_ASSET_CHAR_MARIO_MODEL},
     {ARAM_ASSET_CHAR_LUIGI_MODEL},
@@ -587,7 +588,7 @@ MatchFileDescriptor AramCharacterFiles[ARAM_FILE_COUNT] = {
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
 };
 MatchFileDescriptor aramCharacterPackFile = {0x0, 0x4D6600, ASSET_ARAM_CHUNK_OFFSET, 0x4D6600};
-MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT] = {
+MatchFileDescriptor CharacterFiles[] = {
     {ASSET_CHAR_MARIO_MODEL},
     {ASSET_CHAR_MARIO_MODEL_LOD},
     {ASSET_CHAR_MARIO_ANIM_BATTING},
@@ -1615,7 +1616,8 @@ MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COU
     {ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_CHAMPIONSHIP},
     {ASSET_CHAR_HAMMER_BRO_ANIM_PITCHING_MINIGAME},
 };
-MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER] = {
+CHECK_ROWS(CharacterFiles, NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT);
+MatchFileDescriptor CharacterHandFiles[] = {
     {ASSET_CHAR_MARIO_HAND_L_BATTING},
     {ASSET_CHAR_MARIO_HAND_R_BATTING},
     {ASSET_CHAR_MARIO_GLOVE_L},
@@ -1941,6 +1943,7 @@ MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER
     {ASSET_CHAR_BOOMERANG_BRO_HAND_L_PITCHING},
     {ASSET_CHAR_BOOMERANG_BRO_HAND_R_PITCHING},
 };
+CHECK_ROWS(CharacterHandFiles, NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER_CHARACTER);
 MatchFileDescriptor HandPoseEventSetFiles[HAND_POSE_EVENT_SET_COUNT + 1] = {
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01},
@@ -1973,7 +1976,7 @@ MatchFileDescriptor HandPoseEventSetFiles[HAND_POSE_EVENT_SET_COUNT + 1] = {
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29},
 };
-s8 modelBaseAndVariantFiles[NUM_CHOOSABLE_CHARACTERS][2] = {
+s8 modelBaseAndVariantFiles[][2] = {
     {0, -1}, {1, -1}, {2, -1}, {3, -1}, {4, -1}, {5, -1}, {6, -1}, {7, -1},
     {8, -1}, {9, -1}, {10, -1}, {11, -1}, {12, -1}, {13, -1}, {14, -1}, {15, -1},
     {16, -1}, {17, -1}, {18, -1}, {19, -1}, {20, -1}, {21, -1}, {21, 43}, {21, 44},
@@ -1982,15 +1985,17 @@ s8 modelBaseAndVariantFiles[NUM_CHOOSABLE_CHARACTERS][2] = {
     {28, -1}, {29, -1}, {12, 33}, {20, 42}, {16, 38}, {16, 39}, {16, 40}, {16, 41},
     {30, -1}, {30, 52}, {31, -1}, {30, 53}, {32, -1}, {32, 48},
 };
+CHECK_ROWS(modelBaseAndVariantFiles, NUM_CHOOSABLE_CHARACTERS);
 s8 handItemPatterns[2][HAND_FILES_PER_CHARACTER][2] = {
     {{0, 4}, {1, 5}, {2, 6}, {3, 6}, {0, 5}, {1, 4}},
     {{0, 4}, {1, 5}, {0, 4}, {1, 4}, {0, 5}, {1, 4}},
 };
-s8 handItemPatternBySlot[NUM_CHOOSABLE_CHARACTERS] = {
+s8 handItemPatternBySlot[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1,
     1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
+CHECK_ROWS(handItemPatternBySlot, NUM_CHOOSABLE_CHARACTERS);
 
 u16 aramCharacterFileCounts[4] = {NUM_CHOOSABLE_CHARACTERS, NUM_CHOOSABLE_CHARACTERS * ARAM_HAND_FILES_PER_CHARACTER, NUM_CHOOSABLE_CHARACTERS, HAND_POSE_EVENT_SET_COUNT};
 static u8 aramCharacterFileAddrs[0x820];
@@ -2036,7 +2041,7 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 8) {
         ARAMTransfer(&AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
@@ -2052,7 +2057,7 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 2) {
         ARAMTransfer(&AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
@@ -2108,7 +2113,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     if (dest == NULL) {
         MatchFileDescriptor* fileA = &AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS];
         MatchFileDescriptor* fileB = &AramCharacterFiles[aramB + NUM_CHOOSABLE_CHARACTERS];
-        dest = _OSAllocFromHeap(0x20, alignedSize(fileA->_4) + alignedSize(fileB->_4));
+        dest = _OSAllocFromHeap(0x20, alignedSize(fileA->flagsAndSize) + alignedSize(fileB->flagsAndSize));
     }
 
     if (g_FileLoader.aramCachedTables & 2) {
@@ -2135,7 +2140,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
     }
     if (dest == NULL) {
         MatchFileDescriptor* file = &AramCharacterFiles[index];
-        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
+        dest = _OSAllocFromHeap(0x20, file->flagsAndSize & 0x0FFFFFFF);
     }
 
     q = &g_FileLoader;
@@ -2159,7 +2164,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
 
 void queueHandItemSecondPart(void* src, void* dest, u32 key) {
     MatchFileDescriptor* file = &AramCharacterFiles[((s32)key >> 16) + NUM_CHOOSABLE_CHARACTERS];
-    u32 size = alignedSize(file->_4);
+    u32 size = alignedSize(file->flagsAndSize);
     u32 idx = key & 0xFFFF;
 
     ((u32*)dest)[3] = size;
@@ -2210,7 +2215,7 @@ void initAramCharacterFileCache(void) {
         g_FileLoader.tables[k] = (u32*)cursor;
         cursor += aramCharacterFileCounts[k] * 4;
         for (j = 0; j < aramCharacterFileCounts[k]; j++, n++) {
-            g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n]._8;
+            g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n].diskLocation;
         }
     }
     queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, DISK_LOAD_TO_ARAM, 0, markAramCharacterFilesCached, 0);

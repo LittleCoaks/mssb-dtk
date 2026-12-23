@@ -1,9 +1,8 @@
+#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_dictionary
 #include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/debug_menu_text.h"
-#include "menus/records/text_579B4.h"
-#include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "main/file/dvdsys.h"
 #include "main/ui/spani_default.h"
@@ -11,6 +10,7 @@
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/UnknownHomes_Game.h"
 #include "main/text/text.h"
 #include "menus/system/yd_step.h"
 #include "menus/challenge/challenge_map_actors.h"
@@ -36,8 +36,9 @@
 #include "menus/system/menu_utils.h"
 #include "main/sound/menu_music.h"
 #include "main/sound/menu_sound.h"
+#include "menus/challenge/challenge_board.h"
 #include "menus/challenge/challenge_message.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/system/menu_camera.h"
 #include "static/menu_control.h"
@@ -58,10 +59,10 @@ enum {
     DICTIONARY_GROUP_PAGE_COUNTER = 6,    // the page counter of an entry
 };
 
-
 // menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
 
+static u8 dictionaryDebugDrawEnabled[0x358];
 
 DebugMenuText debugMenuText_dictionary = {
     { "BAT FIRST", "BAT LAST" },
@@ -263,6 +264,217 @@ enum {
 
 static inline s16 dictionaryPageCount(void) {
     return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
+}
+
+// .text:0x00058510 size:0x2C mapped:0x806975A4
+void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
+    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+}
+
+// .text:0x00058470 size:0xA0 mapped:0x80697504
+void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    }
+}
+
+// .text:0x00058328 size:0x148 mapped:0x806973BC
+void dictionary_updateWindow(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x000581E0 size:0x148 mapped:0x80697274
+void dictionary_updateBottomPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00058098 size:0x148 mapped:0x8069712C
+void dictionary_updateTitleBar(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00057F50 size:0x148 mapped:0x80696FE4
+void dictionary_updateBook(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_RELOAD:
+    case 0x24:
+    case ENTRY_STATE_SHOWN:
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
+}
+
+// .text:0x00057BF8 size:0x358 mapped:0x80696C8C
+void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        moveUIRecordToPart(scene, 0x1E, entry->row, entry->row + 5);
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
+            }
+        } else {
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
+            }
+        }
+        break;
+    }
+    case ENTRY_STATE_SHOWN: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(20);
+            }
+        } else {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) <= 10) {
+                ENTRY_RECORD(scene, entry)->frame = UI_FRAME(10);
+            }
+        }
+        break;
+    }
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
+        break;
+    case ENTRY_STATE_HIDING:
+        if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0) {
+            ENTRY_RECORD(scene, entry)->frame = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x000579B4 size:0x244 mapped:0x80696A48
+void dictionary_updateNextPageButton(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        if (dictionaryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        if (dictionaryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
+        break;
+    }
 }
 
 // .text:0x0005786C size:0x148 mapped:0x80696900
@@ -1262,6 +1474,402 @@ void dictionary_loadTask(void) {
             removeCurrentDrawingItem();
             item->phase = DICTIONARY_LOAD_START;
         }
+        break;
+    }
+}
+
+// .text:0x00054890 size:0x124 mapped:0x80693924
+void dictionary_openUI(void) {
+    MenuTableTask *item;
+
+    menuNumber.screen = MENU_HEADER_DICTIONARY;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
+    insertSceneTask(initMenuHeaderScene, 0);
+    item = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
+    item->state = 0;
+    item->_1E = 0;
+
+    largeMenuTable_addEntries(dictionaryRowLayout, ARRAY_COUNT(dictionaryRowLayout));
+
+    largeMenuTable->flags[MENU_REQUEST_INIT][0] = 1;
+    largeMenuTable->flags[MENU_REQUEST_INIT][1] = 1;
+    largeMenuTable->flags[MENU_REQUEST_INIT][2] = 1;
+    largeMenuTable->flags[MENU_REQUEST_INIT][3] = 1;
+    largeMenuTable->flags[MENU_REQUEST_INIT][6] = 1;
+}
+
+// .text:0x00054874 size:0x1C mapped:0x80693908
+void fn_2_54874(void) {
+    menuWork->_197754 = 0;
+}
+
+// .text:0x00054848 size:0x2C mapped:0x806938DC
+void fn_2_54848(void) {
+    menuWork->_197754 = 1;
+    menuWork->_197752 = 10;
+}
+
+// .text:0x00054844 size:0x4 mapped:0x806938D8
+void fn_2_54844(void) {
+    return;
+}
+
+// .text:0x00054474 size:0x3D0 mapped:0x80693508
+// Longer than the 30 statements the compiler allows in a function it inlines, so dictionaryScreen calls it.
+void menuTables_reset(void) {
+    MenuEntry *entry;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < LARGE_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            entry = &largeMenuTable->entries[i][j];
+            entry->update = NULL;
+            entry->state = 0;
+            entry->timer = 0;
+            entry->index = 0;
+            entry->slot = 0;
+            entry->row = 0;
+            entry->group = 0;
+            entry->handle = 0;
+            entry->alpha = 0;
+            entry->textChannel = 0;
+        }
+    }
+    for (i = 0; i < SMALL_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            entry = &smallMenuTable->entries[i][j];
+            entry->update = NULL;
+            entry->state = 0;
+            entry->timer = 0;
+            entry->index = 0;
+            entry->slot = 0;
+            entry->row = 0;
+            entry->group = 0;
+            entry->handle = 0;
+            entry->alpha = 0;
+            entry->textChannel = 0;
+        }
+    }
+}
+
+static inline void setTableEntry(MenuEntry *entry, MenuEntryDef *def) {
+    entry->update = def->update;
+    entry->slot = def->slot;
+    entry->row = def->row;
+    entry->group = def->group;
+    entry->handle = def->handle;
+    entry->index = def->index;
+}
+
+// .text:0x00054354 size:0x120 mapped:0x806933E8
+void largeMenuTable_addEntries(void *src, s32 count) {
+    MenuEntryDef *defs = src;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        MenuEntry *entry = &largeMenuTable->entries[defs[i].group][defs[i].slot];
+        setTableEntry(entry, &defs[i]);
+    }
+}
+
+// .text:0x00054234 size:0x120 mapped:0x806932C8
+void smallMenuTable_addEntries(void *src, s32 count) {
+    MenuEntryDef *defs = src;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        MenuEntry *entry = &smallMenuTable->entries[defs[i].group][defs[i].slot];
+        setTableEntry(entry, &defs[i]);
+    }
+}
+
+// .text:0x00054120 size:0x114 mapped:0x806931B4
+void largeMenuTable_clearFlags(void) {
+    s32 i;
+
+    for (i = 0; i < LARGE_MENU_GROUPS; i++) {
+        largeMenuTable->flags[MENU_REQUEST_INIT][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][i] = 0;
+        largeMenuTable->flags[2][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][i] = 0;
+        largeMenuTable->flags[4][i] = 0;
+        largeMenuTable->flags[5][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_REFRESH][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_DECREASE][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][i] = 0;
+        largeMenuTable->flags[9][i] = 0;
+        largeMenuTable->flags[10][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][i] = 0;
+        largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][i] = 0;
+    }
+}
+
+// .text:0x0005400C size:0x114 mapped:0x806930A0
+void smallMenuTable_clearFlags(void) {
+    s32 i;
+
+    for (i = 0; i < SMALL_MENU_GROUPS; i++) {
+        smallMenuTable->flags[MENU_REQUEST_INIT][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_SHOW][i] = 0;
+        smallMenuTable->flags[2][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_RELOAD][i] = 0;
+        smallMenuTable->flags[4][i] = 0;
+        smallMenuTable->flags[5][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_REFRESH][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_DECREASE][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_HIDE][i] = 0;
+        smallMenuTable->flags[9][i] = 0;
+        smallMenuTable->flags[10][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_PAGE_LEFT][i] = 0;
+        smallMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][i] = 0;
+    }
+}
+
+// .text:0x00053F88 size:0x84 mapped:0x8069301C
+void largeMenuTable_updateEntries(void *arg) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < LARGE_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            MenuEntry *entry = &largeMenuTable->entries[i][j];
+            if (entry->update != NULL) {
+                entry->update(arg, entry);
+            }
+        }
+    }
+}
+
+// .text:0x00053F04 size:0x84 mapped:0x80692F98
+void smallMenuTable_updateEntries(void *arg) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < SMALL_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            MenuEntry *entry = &smallMenuTable->entries[i][j];
+            if (entry->update != NULL) {
+                entry->update(arg, entry);
+            }
+        }
+    }
+}
+
+// .text:0x00053DF8 size:0x10C mapped:0x80692E8C
+void largeMenuTable_hideEntries(void *arg) {
+    MenuEntry *entry;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < LARGE_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            entry = &largeMenuTable->entries[i][j];
+            if (entry->update != NULL) {
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        }
+    }
+}
+
+// .text:0x00053CEC size:0x10C mapped:0x80692D80
+void smallMenuTable_hideEntries(void *arg) {
+    MenuEntry *entry;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < SMALL_MENU_GROUPS; i++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            entry = &smallMenuTable->entries[i][j];
+            if (entry->update != NULL) {
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD((MenuTableTask *)arg, entry)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        }
+    }
+}
+
+// .text:0x00053BC8 size:0x124 mapped:0x80692C5C
+s16 largeMenuTable_getRequestedState(MenuEntry *entry) {
+    s32 result = ENTRY_STATE_NONE;
+
+    if (largeMenuTable->flags[MENU_REQUEST_INIT][entry->group] != 0) {
+        result = ENTRY_STATE_INIT;
+    } else if (largeMenuTable->flags[MENU_REQUEST_SHOW][entry->group] != 0) {
+        result = ENTRY_STATE_SHOW;
+    } else if (largeMenuTable->flags[MENU_REQUEST_HIDE][entry->group] != 0) {
+        result = ENTRY_STATE_HIDE;
+    } else if (largeMenuTable->flags[2][entry->group] != 0) {
+        result = 0x17;
+    } else if (largeMenuTable->flags[MENU_REQUEST_RELOAD][entry->group] != 0) {
+        result = ENTRY_STATE_RELOAD;
+    } else if (largeMenuTable->flags[4][entry->group] != 0) {
+        result = 0xB;
+    } else if (largeMenuTable->flags[5][entry->group] != 0) {
+        result = 0xE;
+    } else if (largeMenuTable->flags[MENU_REQUEST_REFRESH][entry->group] != 0) {
+        result = ENTRY_STATE_REFRESH;
+    } else if (largeMenuTable->flags[MENU_REQUEST_DECREASE][entry->group] != 0) {
+        result = ENTRY_STATE_DECREASE;
+    } else if (largeMenuTable->flags[9][entry->group] != 0) {
+        result = 0x18;
+    } else if (largeMenuTable->flags[10][entry->group] != 0) {
+        result = 0x1B;
+    } else if (largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][entry->group] != 0) {
+        result = ENTRY_STATE_PAGE_LEFT;
+    } else if (largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][entry->group] != 0) {
+        result = ENTRY_STATE_PAGE_RIGHT;
+    }
+    return result;
+}
+
+// .text:0x00053AA4 size:0x124 mapped:0x80692B38
+s16 smallMenuTable_getRequestedState(MenuEntry *entry) {
+    s32 result = ENTRY_STATE_NONE;
+
+    if (smallMenuTable->flags[MENU_REQUEST_INIT][entry->group] != 0) {
+        result = ENTRY_STATE_INIT;
+    } else if (smallMenuTable->flags[MENU_REQUEST_SHOW][entry->group] != 0) {
+        result = ENTRY_STATE_SHOW;
+    } else if (smallMenuTable->flags[MENU_REQUEST_HIDE][entry->group] != 0) {
+        result = ENTRY_STATE_HIDE;
+    } else if (smallMenuTable->flags[2][entry->group] != 0) {
+        result = 0x17;
+    } else if (smallMenuTable->flags[MENU_REQUEST_RELOAD][entry->group] != 0) {
+        result = ENTRY_STATE_RELOAD;
+    } else if (smallMenuTable->flags[4][entry->group] != 0) {
+        result = 0xB;
+    } else if (smallMenuTable->flags[5][entry->group] != 0) {
+        result = 0xE;
+    } else if (smallMenuTable->flags[MENU_REQUEST_REFRESH][entry->group] != 0) {
+        result = ENTRY_STATE_REFRESH;
+    } else if (smallMenuTable->flags[MENU_REQUEST_DECREASE][entry->group] != 0) {
+        result = ENTRY_STATE_DECREASE;
+    } else if (smallMenuTable->flags[9][entry->group] != 0) {
+        result = 0x18;
+    } else if (smallMenuTable->flags[10][entry->group] != 0) {
+        result = 0x1B;
+    } else if (smallMenuTable->flags[MENU_REQUEST_PAGE_LEFT][entry->group] != 0) {
+        result = ENTRY_STATE_PAGE_LEFT;
+    } else if (smallMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][entry->group] != 0) {
+        result = ENTRY_STATE_PAGE_RIGHT;
+    }
+    return result;
+}
+
+// .text:0x0005389C size:0x208 mapped:0x80692930
+void dictionary_updateUITask(void) {
+    MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        addSceneElements(item, dictionaryUIRecords);
+        item->state = 1;
+        item->_18 = 0;
+        break;
+    case 1:
+        break;
+    }
+
+    largeMenuTable_updateEntries(item);
+
+    largeMenuTable_clearFlags();
+
+    if (largeMenuTable->closeRequested != FALSE) {
+        detachSceneText(item);
+        text_freeAllBlocks();
+        removeSceneElements(item);
+        removeCurrentDrawingItem();
+        item->state = 0;
+        item->_1E = 0;
+        largeMenuTable->closeRequested = FALSE;
+    }
+}
+
+#define ACTIVE_BUTTONS (g_PadInput[menuWork->activePort].trg)
+
+// MenuTableTask.phase of dictionary_debugMenuTask
+enum {
+    DICTIONARY_DEBUG_PHASE_START = 0,
+    DICTIONARY_DEBUG_PHASE_MENU = 1,
+    DICTIONARY_DEBUG_PHASE_CAMERA = 2,
+    DICTIONARY_DEBUG_PHASE_END = 3,
+};
+
+// .text:0x000535B0 size:0x2EC mapped:0x80692644
+void dictionary_debugMenuTask(void) {
+    MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
+    s32 i;
+
+    switch (item->phase) {
+    case DICTIONARY_DEBUG_PHASE_START:
+        menuWork->debugSubMenuCursor = 0;
+        menuWork->debugMenuCursor = 0;
+        item->phase = DICTIONARY_DEBUG_PHASE_MENU;
+        break;
+    case DICTIONARY_DEBUG_PHASE_MENU:
+        debugMenu_moveCursor(2);
+        for (i = 0; i < 2; i++) {
+            fn_2_1FF10(i);
+            switch (i) {
+            case 0:
+                if (menuWork->debugMenuCursor == i) {
+                    if ((ACTIVE_BUTTONS & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
+                        item->phase = DICTIONARY_DEBUG_PHASE_END;
+                    }
+                }
+                break;
+            case 1:
+                if (menuWork->debugMenuCursor == i) {
+                    if (ACTIVE_BUTTONS & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
+                        menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
+                        dictionaryDebugDrawEnabled[0] = 1;
+                        item->phase = DICTIONARY_DEBUG_PHASE_CAMERA;
+                    }
+                }
+                break;
+            }
+        }
+        if ((ACTIVE_BUTTONS & INPUT_BUTTON_B) || g_PadInput[0].substickY > 50) {
+            item->phase = DICTIONARY_DEBUG_PHASE_END;
+        }
+        break;
+    case DICTIONARY_DEBUG_PHASE_CAMERA:
+        debugMenu_moveSubCursor(1);
+        for (i = 0; i < 1; i++) {
+            fn_2_1FF0C(i);
+            switch (i) {
+            case 0:
+                if (menuWork->debugSubMenuCursor == i) {
+                    E(u16, INPUT_BUTTON) buttons = ACTIVE_BUTTONS;
+
+                    if (buttons & INPUT_BUTTON_B) {
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
+                        menuWork->debugSubMenuCursor = 0;
+                        menuWork->cameraMode = MENU_CAM_MODE_PRESET;
+                        item->phase = DICTIONARY_DEBUG_PHASE_MENU;
+                    } else if (buttons & INPUT_BUTTON_A) {
+                        dictionaryDebugDrawEnabled[0] ^= 1;
+                    } else if (buttons & INPUT_BUTTON_START) {
+                        menuCamera_snapToPreset();
+                    }
+                    if ((s8)dictionaryDebugDrawEnabled[0] != 0) {
+                        addMenuDebugGridDrawCallback();
+                    }
+                }
+                break;
+            }
+        }
+        break;
+    case DICTIONARY_DEBUG_PHASE_END:
+        item->parent->state = 1;
+        removeCurrentDrawingItem();
+        item->phase = DICTIONARY_DEBUG_PHASE_START;
         break;
     }
 }

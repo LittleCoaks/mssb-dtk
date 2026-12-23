@@ -24,7 +24,7 @@
 /* .sbss is laid out in reverse declaration order. The first two are read only
  * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
 u8 startupCardCheckDone;
-u8 lbl_803CBCD8[8];
+u8 stadiumSelectFlags[8];
 LineUpInfo swapLineUpInfo[TEAMS_PER_GAME];
 u8 swapRosterSlot[4];
 u8 startMatchConfirmStep;
@@ -682,7 +682,7 @@ void updateTeamManagementProcess(void) {
             break;
 
         case START_MATCH_CONFIRM_WAIT_INPUT:
-            switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
+            switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[mbSubfuncWork.startMatchConfirmPort]].newInput)) {
             case MESSAGE_BOX_INPUT_NONE:
                 break;
 
@@ -696,7 +696,7 @@ void updateTeamManagementProcess(void) {
                 selectRandomStadium();
                 menuNumber.removeNow = 1;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-                lbl_803CBD24[4] = 0;
+                mbSubfuncWork.startMatchConfirmPort = 0;
                 startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
                 break;
@@ -706,7 +706,7 @@ void updateTeamManagementProcess(void) {
                 break;
 
             case MESSAGE_BOX_INPUT_CLOSED_SECOND:
-                lbl_803CBD24[4] = 0;
+                mbSubfuncWork.startMatchConfirmPort = 0;
                 startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.loadMatchRelInd = 0;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_ON_SCREEN;
@@ -731,8 +731,8 @@ void updateTeamManagementProcess(void) {
             unregisterUIContainer(0x12);
             unregisterUIContainer(0x9);
             unregisterUIContainer(0x6);
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->previousScreen = menuControlVariables->currentScreen;
             menuControlVariables->previousState = menuControlVariables->currentState;

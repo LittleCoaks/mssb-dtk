@@ -43,7 +43,7 @@ static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
-u8 lbl_803CBD24[8];
+MbSubfuncWork mbSubfuncWork;
 u8 streamFadeOutRate;
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
@@ -57,7 +57,7 @@ u8 streamFadeOutActive;
 // aiDifficulty for each option of the difficulty menu, top to bottom.
 u8 aiDifficultyOptions[3] = { 3, 2, 1 };
 
-u8 mainCharArray[NUM_BASE_CHARACTERS + 1] = {
+u8 mainCharArray[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
     CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
@@ -68,6 +68,7 @@ u8 mainCharArray[NUM_BASE_CHARACTERS + 1] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
     CHAR_ID_BIRDO,
 };
+CHECK_ROWS(mainCharArray, NUM_BASE_CHARACTERS + 1);
 
 u8 secondaryCharacterArray[SECONDARY_CHARACTER_COUNT] = {
     CHAR_ID_PIANTA_RED, CHAR_ID_PIANTA_YELLOW, CHAR_ID_NOKI_RED, CHAR_ID_NOKI_GREEN,
@@ -78,11 +79,12 @@ u8 secondaryCharacterArray[SECONDARY_CHARACTER_COUNT] = {
     CHAR_ID_BRO_FIRE, CHAR_ID_BRO_BOOMERANG,
 };
 
-u16 characterSelectedSounds[33] = {
+u16 characterSelectedSounds[] = {
     0x01C4, 0x01C5, 0x01CA, 0x01CB, 0x01C6, 0x01C7, 0x01CC, 0x01DE, 0x01DF, 0x01CE, 0x01C8,
     0x01C9, 0x01DB, 0x01D4, 0x01D6, 0x01D5, 0x01DD, 0x01CD, 0x01D0, 0x01CF, 0x01DC, 0x01D1,
     0x01D2, 0x01E1, 0x01D3, 0x01E3, 0x01D7, 0x01D8, 0x01E2, 0x01D9, 0x01DA, 0x01E0, 0x01E5,
 };
+CHECK_ROWS(characterSelectedSounds, (NUM_BASE_CHARACTERS + 1));
 
 u16 menuSoundIDs[69] = {
     0x0284, 0x0285, 0x0286, 0x0287, 0x0288, 0x0289, 0x028A, 0x028B, 0x028C, 0x028D,
@@ -94,17 +96,19 @@ u16 menuSoundIDs[69] = {
     0x02C0, 0x02C1, 0x02C2, 0x02C3, 0x02C4, 0x02C5, 0x02C6, 0x02C7, 0x02C8,
 };
 
-u8 captainIDOrderedOnCapSS[NUM_CAPTAINS] = {
+u8 captainIDOrderedOnCapSS[] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK,
     CHAR_ID_YOSHI, CHAR_ID_BOWSER, CHAR_ID_LUIGI, CHAR_ID_DAISY,
     CHAR_ID_WALUIGI, CHAR_ID_DIDDY, CHAR_ID_BIRDO, CHAR_ID_BOWSERJR,
 };
+CHECK_ROWS(captainIDOrderedOnCapSS, NUM_CAPTAINS);
 
-u8 captainIDMappings[NUM_CAPTAINS] = {
+u8 captainIDMappings[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_PEACH, CHAR_ID_DAISY,
     CHAR_ID_YOSHI, CHAR_ID_BIRDO, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
     CHAR_ID_DK, CHAR_ID_DIDDY, CHAR_ID_BOWSER, CHAR_ID_BOWSERJR,
 };
+CHECK_ROWS(captainIDMappings, NUM_CAPTAINS);
 
 E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] = {
     { CHAR_ID_KOOPA_GREEN, CHAR_ID_KOOPA_RED, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
@@ -118,7 +122,7 @@ E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] = {
     { CHAR_ID_BRO_HAMMER, CHAR_ID_BRO_FIRE, CHAR_ID_BRO_BOOMERANG, CHAR_ID_NONE, CHAR_ID_NONE },
 };
 
-static u16 teamLogoCharacterSets[NUM_CAPTAINS * 2][TEAM_LOGO_CHARACTERS] = {
+static u16 teamLogoCharacterSets[][TEAM_LOGO_CHARACTERS] = {
     { CHAR_ID_LUIGI, CHAR_ID_MONTY, CHAR_ID_PIANTA_BLUE, CHAR_ID_NOKI_BLUE },
     { CHAR_ID_PEACH, CHAR_ID_YOSHI, CHAR_ID_BOWSER, CHAR_ID_DK },
     { CHAR_ID_DAISY, CHAR_ID_DIDDY, CHAR_ID_WALUIGI, CHAR_ID_BABYLUIGI },
@@ -144,6 +148,7 @@ static u16 teamLogoCharacterSets[NUM_CAPTAINS * 2][TEAM_LOGO_CHARACTERS] = {
     { CHAR_ID_DIDDY, CHAR_ID_GOOMBA, CHAR_ID_SHYGUY_RED, CHAR_ID_BOO },
     { CHAR_ID_DIDDY, CHAR_ID_DIXIE, CHAR_ID_BABYMARIO, CHAR_ID_BABYLUIGI },
 };
+CHECK_ROWS(teamLogoCharacterSets, NUM_CAPTAINS * 2);
 
 E(s8, CHAR_ID) recruitVariantGroups[10][5] = {
     { CHAR_ID_PIANTA_BLUE, CHAR_ID_PIANTA_RED, CHAR_ID_PIANTA_YELLOW, CHAR_ID_NONE, CHAR_ID_NONE },
@@ -158,11 +163,12 @@ E(s8, CHAR_ID) recruitVariantGroups[10][5] = {
     { CHAR_ID_PARAGOOMBA, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
 };
 
-E(u8, CHARACTER_CLASS) captainFavoredClasses[NUM_CAPTAINS] = {
+E(u8, CHARACTER_CLASS) captainFavoredClasses[] = {
     CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_TECHNIQUE, CHARACTER_CLASS_BALANCED,
     CHARACTER_CLASS_SPEED, CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_TECHNIQUE,
     CHARACTER_CLASS_POWER, CHARACTER_CLASS_SPEED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_POWER,
 };
+CHECK_ROWS(captainFavoredClasses, NUM_CAPTAINS);
 
 // css_loadMarioOpponentRoster picks the computer team from these.
 E(u8, CHAR_ID) marioOpponentCharIDs[10] = {
@@ -292,22 +298,22 @@ void setCaptainLocInRoster(void) {
     }
 }
 
-// lbl_803CBD24[0] in loadTestTextFile
+// mbSubfuncWork.loadTestTextStep
 enum {
     TEST_TEXT_LOAD_START = 0,
     TEST_TEXT_LOAD_WAIT = 1,
 };
 
 BOOL loadTestTextFile(void) {
-    switch (*(u16*)lbl_803CBD24) {
+    switch (mbSubfuncWork.loadTestTextStep) {
     case TEST_TEXT_LOAD_START:
         screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
-        (*(u16*)lbl_803CBD24)++;
+        mbSubfuncWork.loadTestTextStep++;
         break;
     case TEST_TEXT_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
-            *(u16*)lbl_803CBD24 = TEST_TEXT_LOAD_START;
+            mbSubfuncWork.loadTestTextStep = TEST_TEXT_LOAD_START;
             return FALSE;
         }
         break;
@@ -1460,7 +1466,7 @@ void setPortOfEachPlayer(void) {
     }
 }
 
-int fn_80064918(s16 charID) {
+int zMenu_getIconFrame(s16 charID) {
     switch (charID) {
     case CHAR_ID_MARIO:
     case CHAR_ID_LUIGI:

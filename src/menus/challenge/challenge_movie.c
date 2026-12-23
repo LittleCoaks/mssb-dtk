@@ -21,7 +21,7 @@
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_script.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "Dolphin/stl.h"
 
 
@@ -75,7 +75,7 @@ typedef struct MovieWork {
     /* 0x00 */ E(u8, BOOL) skipped;
     /* 0x04 */ u32 bufSize;
     /* 0x08 */ void *buf;
-    /* 0x0C */ void *unkC;
+    /* 0x0C */ void *workBuffer;
     /* 0x10 */ void *decoder;
     /* 0x14 */ u8 _14[4];
 } MovieWork;
@@ -299,8 +299,8 @@ void challenge_playMovie2Task(void) {
     case CHALLENGE_MOVIE_PHASE_START:
         if (movie_isOpen()) {
             u32 size = movie_getWorkSize(work->decoder);
-            work->unkC = _OSAllocFromHeap(0x20, size);
-            movie_setWorkBuffer(work->decoder, work->unkC);
+            work->workBuffer = _OSAllocFromHeap(0x20, size);
+            movie_setWorkBuffer(work->decoder, work->workBuffer);
             movie_play(work->decoder, 1);
             item->phase++;
         }
@@ -374,8 +374,8 @@ void challenge_playMovie3Task(void) {
     case CHALLENGE_MOVIE_PHASE_START:
         if (movie_isOpen()) {
             u32 size = movie_getWorkSize(work->decoder);
-            work->unkC = _OSAllocFromHeap(0x20, size);
-            movie_setWorkBuffer(work->decoder, work->unkC);
+            work->workBuffer = _OSAllocFromHeap(0x20, size);
+            movie_setWorkBuffer(work->decoder, work->workBuffer);
             movie_play(work->decoder, 1);
             item->phase++;
         }

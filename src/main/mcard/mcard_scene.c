@@ -1043,10 +1043,10 @@ static inline void fillSaveHeader(SaveImage* save) {
     save->options.rumble = g_System.rumbleOn;
     memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));
     memcpy(save->options._148, g_MinigameRecords, sizeof(save->options._148));
-    save->options.settings12 = g_d_GameSettings._12;
-    memcpy(save->options.settings14, g_d_GameSettings._14, sizeof(save->options.settings14));
+    save->options.minigameUnlockLevel = g_d_GameSettings.minigameUnlockLevel;
+    memcpy(save->options.minigameUnlockedDifficulty, g_d_GameSettings.minigameUnlockedDifficulty, sizeof(save->options.minigameUnlockedDifficulty));
     memcpy(save->options.characterUnlocked, g_d_GameSettings.characterUnlocked, sizeof(save->options.characterUnlocked));
-    save->options.settings00 = g_d_GameSettings._00;
+    save->options.loadingTipsShown = g_d_GameSettings.loadingTipsShown;
 }
 
 static inline void resetSaveImage(SaveImage* save) {
@@ -1073,23 +1073,23 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
     s32 i;
 
     fillSaveHeader(save);
-    memcpy(g_SaveImage.options._000, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
-    memcpy(g_SaveImage.options._036, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
+    memcpy(g_SaveImage.options._000, g_SaveMirror._CF18, sizeof(g_SaveMirror._CF18));
+    memcpy(g_SaveImage.options.practiceLevelCompleted, g_SaveMirror.practiceLevelCompleted, sizeof(g_SaveMirror.practiceLevelCompleted));
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
         if ((mask & SAVE_BLOCK_CHALLENGE) && i == slot) {
-            memcpy(&lbl_80354768.challenge[i], &g_Challenge, sizeof(g_Challenge));
-            lbl_80354768.challengeSlotUsed[slot] = 1;
+            memcpy(&g_SaveMirror.challenge[i], &g_Challenge, sizeof(g_Challenge));
+            g_SaveMirror.challengeSlotUsed[slot] = 1;
             challengeSlotUsed[slot] = 1;
         }
-        memcpy(&block[i].state, &lbl_80354768.challenge[i], sizeof(block[i].state));
+        memcpy(&block[i].state, &g_SaveMirror.challenge[i], sizeof(block[i].state));
         block[i].header.size = sizeof(SaveChallengeSlot);
     }
 #if VERSION <= VERSION_JP
     if (slot == SAVE_SLOT_ALL)
 #endif
     {
-        memcpy(challengeSlotUsed, lbl_80354768.challengeSlotUsed, sizeof(lbl_80354768.challengeSlotUsed));
+        memcpy(challengeSlotUsed, g_SaveMirror.challengeSlotUsed, sizeof(g_SaveMirror.challengeSlotUsed));
     }
 }
 
@@ -1117,10 +1117,10 @@ static inline void createSave(SceneNode* task) {
 }
 
 static inline void clearSaveBlock(u8 slot) {
-    memset(&lbl_80354768.challenge[slot], 0, sizeof(lbl_80354768.challenge[slot]));
-    memcpy(&g_SaveImage.challenge[slot].state, &lbl_80354768.challenge[slot],
+    memset(&g_SaveMirror.challenge[slot], 0, sizeof(g_SaveMirror.challenge[slot]));
+    memcpy(&g_SaveImage.challenge[slot].state, &g_SaveMirror.challenge[slot],
            sizeof(g_SaveImage.challenge[slot].state));
-    lbl_80354768.challengeSlotUsed[slot] = 0;
+    g_SaveMirror.challengeSlotUsed[slot] = 0;
     g_SaveImage.options.challengeSlotUsed[slot] = 0;
     g_SaveImage.challenge[slot].header.size = sizeof(SaveChallengeSlot);
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
@@ -3138,7 +3138,7 @@ void memoryCardCheckTask(void) {
 
 #endif
     case STARTUP_CHECK_STOP_PROBE:
-        fn_8004A328(&cardCheck);
+        mcardClaimMessageBox(&cardCheck);
         mcardStopProbe();
         node->step++;
         break;

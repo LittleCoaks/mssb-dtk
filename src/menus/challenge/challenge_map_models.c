@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_map_models.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -32,7 +32,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/texture_header.h"
 #include "main/model/actor_draw_table.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/bone_callbacks.h"
 #include "main/model/hand_items.h"
 #include "main/model/model.h"
@@ -114,7 +114,7 @@ MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUN
 };
 
 /* One challenge-map model per character, indexed by CHAR_ID. The records screen uses it too. */
-MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
+MatchFileDescriptor CharacterChallengeMapModelFiles[] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_LUIGI },
     { ASSET_PROP_CHALLENGE_MAP_DONKEY_KONG },
@@ -170,13 +170,14 @@ MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = 
     { ASSET_PROP_CHALLENGE_MAP_FIRE_BRO },
     { ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO },
 };
+CHECK_ROWS(CharacterChallengeMapModelFiles, NUM_CHOOSABLE_CHARACTERS);
 
 /*
  * Records screen character (menuWork->selectedCharacter, 0..31: one per
  * character, colour variants left out) -> CHAR_ID. Same values as the DOL's
  * recordsCharacterToCharID. mapModels_loadRecordsCharacterTask indexes CharacterChallengeMapModelFiles through it.
  */
-E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
+E(u32, CHAR_ID) recordsCharacterToCharID_menus[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
     CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
@@ -186,8 +187,9 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_TOADSWORTH, CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_KINGBOO, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
+CHECK_ROWS(recordsCharacterToCharID_menus, NUM_BASE_CHARACTERS);
 
-/* Unreferenced; model.c and challenge_star_missions.c have the same pair of pointers. */
+/* Unreferenced; model.c and challenge_common.c have the same pair of pointers. */
 MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;
 MatchFileDescriptor *handPoseFiles_mapModels = HandPoseEventSetFiles;
 
@@ -488,7 +490,7 @@ void mapModels_allocActors(void) {
 
     initActorArray(menuWork->actorCount);
     allocHandItemSets(menuWork->actorCount);
-    hugeAnimStructPtr->_013C = initHandItemActorBuffers();
+    hugeAnimStructPtr->handItemActors = initHandItemActorBuffers();
 
     for (i = 0; i < menuWork->actorCount; i++) {
         hugeAnimStructPtr->poolObjects[i].actorSlot = i;
@@ -504,7 +506,7 @@ void mapModels_allocActors(void) {
         hugeAnimStructPtr->runnerCharId[i] = -1;
     }
     hugeAnimStructPtr->loadState = CHAR_LOAD_IDLE;
-    hugeAnimStructPtr->_2D7A[1] = 0;
+    hugeAnimStructPtr->lineupLoadStep = 0;
 }
 #pragma dont_inline reset
 
@@ -515,7 +517,7 @@ void mapModels_allocArchives(void) {
     s32 stride;
 
     for (i = 0; i < CHALLENGE_MAP_CHARACTER_FILE_COUNT; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
@@ -535,7 +537,7 @@ void mapModels_allocAnimBanks(void) {
     u32 stride;
 
     for (i = 0; i < menuWork->actorCount; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
@@ -587,7 +589,7 @@ static inline void shareBone(CharacterModel *obj, ActorObjectEntry *entry, int b
 
     if (id != 0xFFFF) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
+        entry->actor->boneArray[(u16)id]->holdTranslation = 1;
     }
 }
 
@@ -647,15 +649,15 @@ void mapModels_setupActor(u8 idx) {
         }
     }
     bone = obj->partBones[19];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[25];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[36];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     obj->actor = entry->actor;
     id = obj->partBones[3];
     if (id != 0xFFFF) {
-        fn_800B2B54((UnkB2B4C *)obj->actor, id, 0xD);
+        ACTSetBoneBlendFlags(obj->actor, id, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     storeActorDrawArgs(entry, 4, hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1], hugeAnimStructPtr->lights[2],
                 hugeAnimStructPtr->lights[3]);
@@ -715,7 +717,7 @@ void mapModels_setupActor(u8 idx) {
     }
     obj->handItems->ready = TRUE;
     obj->handItems->blocks[0].effect.ctl.speed = obj->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
-    fn_800B2C08(entry->actor, obj->partBones[4]);
+    ACTSetBoundsBone(entry->actor, obj->partBones[4]);
     initMirrorBoneMap((MirrorBoneOwner*)obj);
     entry->callback = mapModels_setActorLight;
     obj->prevAnimId = -1;
@@ -757,7 +759,7 @@ void mapModels_setupActor(u8 idx) {
         break;
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_MAGIKOOPA_BLUE:
     case CHAR_ID_MAGIKOOPA_RED:
@@ -770,19 +772,19 @@ void mapModels_setupActor(u8 idx) {
         break;
     case CHAR_ID_KOOPA_GREEN:
     case CHAR_ID_KOOPA_RED:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_NOKI_BLUE:
     case CHAR_ID_NOKI_RED:
     case CHAR_ID_NOKI_GREEN:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
         setParatroopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
@@ -838,7 +840,7 @@ void mapModels_updateActorAnims(void) {
             boneIdx = 0xFFFF;
         }
         if (boneIdx != 0xFFFF) {
-            time = getActorBoneAnimTime(getAnimObjectActor(obj)->actor, boneIdx);
+            time = ACTGetBoneAnimTimeLeft(getAnimObjectActor(obj)->actor, boneIdx);
         }
         obj->animFrame = time / obj->speed;
 
@@ -898,14 +900,14 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
     }
     if (obj->isBatOrPitch == 0) {
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)obj->actor, bone, 13);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     } else {
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)obj->actor, bone, 1);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR);
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)entry->actor, bone, 1);
-        fn_800B2B4C((UnkB2B4C *)entry->actor, 0.125f);
-        entry->actor->unk8C = 0.0f;
+        ACTSetBoneBlendFlags(entry->actor, bone, BONE_BLEND_LINEAR);
+        ACTSetBlendStep(entry->actor, 0.125f);
+        entry->actor->blendWeight = 0.0f;
     }
     if (obj->handPose != NULL) {
         selectMorphTrack(&obj->handPose->effect, tableA, tableB);
@@ -1038,7 +1040,7 @@ void mapModels_initObjects(s32 slot, s32 start, s32 count, int animA, int animB)
     for (i = start; i < start + count; i++) {
         initActorObjectEntry(hugeAnimStructPtr->actorTables[2], (u16)i, (u16)i,
                            hugeAnimStructPtr->sources[slot].layout, animA, animB);
-        hugeAnimStructPtr->actorTables[2]->entries[i].actor->unk99 = 1;
+        hugeAnimStructPtr->actorTables[2]->entries[i].actor->blendScale = 1;
         storeActorDrawArgs(&hugeAnimStructPtr->actorTables[2]->entries[i], 4,
                     hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1],
                     hugeAnimStructPtr->lights[2], hugeAnimStructPtr->lights[3]);

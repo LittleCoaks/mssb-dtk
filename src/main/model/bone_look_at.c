@@ -96,5 +96,5 @@ void aimBoneAtTarget(s32 index, Vec* target) {
     t.w = c;
     PSQUATMultiply(&q, &t, &q);
     CTRLSetQuat(&bone->animationCtrl, q.x, q.y, q.z, q.w);
-    fn_800B2DD0(actor, bone);
+    ACTBuildBoneMatrices(actor, bone);
 }

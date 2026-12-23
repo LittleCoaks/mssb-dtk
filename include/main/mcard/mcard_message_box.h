@@ -97,7 +97,7 @@ typedef enum _MCARD_CONTEXT {
     MCARD_CONTEXT_COPY,
 } MCARD_CONTEXT;
 
-/* MessageBoxOwner.boxState. fn_8004A328 claims a free owner, so no box can open on it until a message is shown. */
+/* MessageBoxOwner.boxState. mcardClaimMessageBox claims a free owner, so no box can open on it until a message is shown. */
 typedef enum _MCARD_BOX_STATE {
     MCARD_BOX_STATE_FREE,
     MCARD_BOX_STATE_OPEN,    // set by mcardShowMessage; no code path sets the owner back to FREE
@@ -140,7 +140,7 @@ typedef struct MessageBoxOwner {
 
 extern MessageBoxOwner cardCheck;
 
-BOOL fn_8004A328(MessageBoxOwner* owner);
+BOOL mcardClaimMessageBox(MessageBoxOwner* owner);
 BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, u8 textBank);
 
 #endif // !__MCARD_MCARD_MESSAGE_BOX_H_

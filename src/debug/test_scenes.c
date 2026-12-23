@@ -504,7 +504,7 @@ static u32 chainModelFileDescriptorDebug[4] = {ASSET_PROP_CHAIN};
 static char lbl_1_data_10504[2] = ">";
 static void (*gTexTestInputFuncs[2])(TexTestScene *) = {texTest_editTiles, texTest_editFullScreen};
 static void (*gTexTestDrawFuncs[2])(TexTestScene *) = {texTest_drawTiles, texTest_drawFullScreen};
-static u32 TexTestStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
+static u32 TexTestStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -527,12 +527,13 @@ static u32 TexTestStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD}
 };
+CHECK_ROWS(TexTestStadiumFiles_debug, NUM_STADIUMS * 3);
 // Cast: bodySim_editForce takes four arguments; the table type passes one s16. See the BUG note where it is called.
 static s16 (*gBodySimEditFuncs[1])(s16) = {(s16 (*)(s16))bodySim_editForce};
 // Cast: bodySim_drawForceParams takes no arguments; the table type passes one s16.
 static void (*gBodySimDrawFuncs[1])(s16) = {(void (*)(s16))bodySim_drawForceParams};
 static s32 gBodySimParamCounts[1] = {BODY_SIM_FORCE_ROW_COUNT};
-static u32 TileAnimStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
+static u32 TileAnimStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -555,6 +556,7 @@ static u32 TileAnimStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD}
 };
+CHECK_ROWS(TileAnimStadiumFiles_debug, NUM_STADIUMS * 3);
 static u8 gTileAnimMap[0x20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
     0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A
@@ -2368,7 +2370,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
         PSMTXConcat(view, m, m);
 
-        link->actor->unk98 |= 3;
+        link->actor->drawFlags |= ACT_DRAW_ON_SCREEN | ACT_DRAW_SHADOW_VISIBLE;
     }
 
     drawActorObjectTable(gChainActors, view);
@@ -2713,7 +2715,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
 
     for (j = 0; j < CHAIN_ACTOR_COUNT; j++) {
         initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
-        fn_800B2C08(gChainActors->entries[j].actor, 0);
+        ACTSetBoundsBone(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
     }
 }
@@ -2820,7 +2822,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
         PSMTXConcat(view, m, m);
 
-        link->actor->unk98 |= 3;
+        link->actor->drawFlags |= ACT_DRAW_ON_SCREEN | ACT_DRAW_SHADOW_VISIBLE;
     }
 
     drawActorObjectTable(gChainActors, view);

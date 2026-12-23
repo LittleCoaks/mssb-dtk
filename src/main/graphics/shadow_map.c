@@ -41,8 +41,8 @@ void drawModelShadow(StadiumModel* model) {
     u8 flags;
 
     if (drawShadows.enabled && drawShadows.modelCallback && ((ActorObjectEntry*)model)->applyControl) {
-        flags = ((ActorObjectEntry*)model)->actor->unk98;
-        if ((flags & 0x24) && (flags & 0x12)) {
+        flags = ((ActorObjectEntry*)model)->actor->drawFlags;
+        if ((flags & ACT_DRAW_ANY_VIEW(ACT_DRAW_CASTS_SHADOW)) && (flags & ACT_DRAW_ANY_VIEW(ACT_DRAW_SHADOW_VISIBLE))) {
             drawShadows.modelCallback(model, drawShadows.camera->viewMtx);
         }
     }
@@ -55,9 +55,9 @@ void drawActorTableShadows(ActorObjectTable* table) {
     if (drawShadows.enabled && drawShadows.modelCallback) {
         for (i = 0; i < actorTable->count; i++) {
             if (actorTable->entries[i].applyControl) {
-                u8 flags = actorTable->entries[i].actor->unk98;
+                u8 flags = actorTable->entries[i].actor->drawFlags;
 
-                if ((flags & 0x24) && (flags & 0x12)) {
+                if ((flags & ACT_DRAW_ANY_VIEW(ACT_DRAW_CASTS_SHADOW)) && (flags & ACT_DRAW_ANY_VIEW(ACT_DRAW_SHADOW_VISIBLE))) {
                     drawShadows.modelCallback((StadiumModel*)&actorTable->entries[i], drawShadows.camera->viewMtx);
                 }
             }
@@ -151,7 +151,7 @@ void computeShadowBoundsFromFrustum(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     f32 farY;
     s32 i;
 
-    if (drawShadows.drawFlags & 0x40) {
+    if (drawShadows.drawFlags & DO_TEV_SHADOW_AT_BAT) {
         return;
     }
 

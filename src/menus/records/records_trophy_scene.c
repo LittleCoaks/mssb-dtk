@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/records/records_trophy_scene.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "main/graphics/graphic.h"
 #include "game/match_setup/match_loading.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0DE0
@@ -332,7 +332,7 @@ void recordsTrophy_resetCamera(void) {
     TROPHY_CAMERA.target.z = trophyCameraPoses[trophyModelLayout].target.z;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
     TROPHY_CAMERA._54 = 0;
     TROPHY_CAMERA.distance = 0.0f;
     TROPHY_CAMERA.pitch = TROPHY_CAMERA_PITCH;

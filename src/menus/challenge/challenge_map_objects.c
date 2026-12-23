@@ -15,7 +15,7 @@
 #include "main/model/stadium_lights.h"
 #include "menus/system/menu_actor.h"
 #include "menus/challenge/challenge_save_select_ui.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
@@ -146,7 +146,7 @@ void mapObject_loopAnim_checkStop(MapObject *obj) {
         }
     } else if (obj->stopAnim == MAP_OBJECT_ANIM_STOP_AT_START) {
         e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-        if (scanBoneAttachmentData(e->actor) == 0.0f) {
+        if (ACTGetAnimTimeLeft(e->actor) == 0.0f) {
             if (mapObjectAnimsPtr != NULL) {
                 stopAnim(idx);
                 obj->step = 2;
@@ -268,7 +268,7 @@ void mapObject_areaOpen_wait(MapObject *obj) {
 // .text:0x000916F8 size:0x84 mapped:0x806D078C
 void mapObject_areaOpen_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
-    if (scanBoneAttachmentData(e->actor) == 0.0f) {
+    if (ACTGetAnimTimeLeft(e->actor) == 0.0f) {
         setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
@@ -301,7 +301,7 @@ void mapObject_warpAppear_wait(MapObject *obj) {
 // .text:0x00091488 size:0x84 mapped:0x806D051C
 void mapObject_warpAppear_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
-    if (scanBoneAttachmentData(e->actor) == 0.0f) {
+    if (ACTGetAnimTimeLeft(e->actor) == 0.0f) {
         setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
@@ -334,7 +334,7 @@ void mapObject_warpUse_wait(MapObject *obj) {
 // .text:0x00091218 size:0x84 mapped:0x806D02AC
 void mapObject_warpUse_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
-    if (scanBoneAttachmentData(e->actor) == 0.0f) {
+    if (ACTGetAnimTimeLeft(e->actor) == 0.0f) {
         setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
@@ -472,7 +472,7 @@ void mapObject_markerAppear_wait(MapObject *obj) {
 // .text:0x00090A2C size:0x84 mapped:0x806CFAC0
 void mapObject_markerAppear_waitAnim(MapObject *obj) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[obj->index];
-    if (scanBoneAttachmentData(e->actor) == 0.0f) {
+    if (ACTGetAnimTimeLeft(e->actor) == 0.0f) {
         setState(obj->index, MAP_OBJECT_STATE_LOOP_ANIM);
     }
 }
@@ -592,7 +592,7 @@ void mapObjects_init(void) {
         obj->_80 = 0.0f;
         obj->drawStep = 0;
         obj->_B2 = 0xFF;
-        obj->_B4 = 0;
+        obj->coinsDropped = 0;
     } while (i < CHALLENGE_MAP_OBJECT_COUNT);
 }
 
@@ -619,7 +619,7 @@ void mapObjects_reset(void) {
         obj->_80 = 0.0f;
         obj->drawStep = 0;
         obj->_B2 = 0xFF;
-        obj->_B4 = 0;
+        obj->coinsDropped = 0;
     }
 }
 
@@ -628,7 +628,7 @@ void mapObject_placeOnMap(int idx) {
     MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
-    obj->rotationY = challengeMapObjectPlacements[idx].unkC;
+    obj->rotationY = challengeMapObjectPlacements[idx].rotationY;
 }
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
@@ -636,7 +636,7 @@ void mapObject_placeCup(int idx) {
     MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &recordsMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
-    obj->rotationY = recordsMapObjectPlacements[idx].unkC;
+    obj->rotationY = recordsMapObjectPlacements[idx].rotationY;
 }
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0
@@ -847,7 +847,7 @@ void mapObject_setCoinsAnim(int idx, s16 sequence) {
 // .text:0x0008F774 size:0x3C mapped:0x806CE808
 void mapObject_getAnimTime(int idx) {
     ActorObjectEntry *e = &hugeAnimStructPtr->actorTables[2]->entries[idx];
-    scanBoneAttachmentData(e->actor);
+    ACTGetAnimTimeLeft(e->actor);
 }
 
 // .text:0x0008F758 size:0x1C mapped:0x806CE7EC
@@ -856,13 +856,13 @@ void mapObject_setAnimStop(int idx, u8 val) {
 }
 
 // .text:0x0008F73C size:0x1C mapped:0x806CE7D0
-void fn_2_8F73C(int idx, u8 val) {
-    MAP->mapObjects[idx]._B4 = val;
+void mapObject_setCoinsDropped(int idx, u8 val) {
+    MAP->mapObjects[idx].coinsDropped = val;
 }
 
 // .text:0x0008F720 size:0x1C mapped:0x806CE7B4
-int fn_2_8F720(int idx) {
-    return MAP->mapObjects[idx]._B4;
+int mapObject_getCoinsDropped(int idx) {
+    return MAP->mapObjects[idx].coinsDropped;
 }
 
 static inline MenuActorEntry *getActorEntries(void) {
@@ -883,14 +883,14 @@ void mapObject_setDrawFn(s32 idx, s32 entryIdx) {
 void mapObject_drawOpaque(s32 idx) {
     GXColor c = inputParams[0].ambient;
     c.a = 0xFF;
-    adjustLightingParams(FALSE, c);
+    LITSetAmbientOverride(FALSE, c);
 }
 
 // .text:0x0008F640 size:0x48 mapped:0x806CE6D4
 void mapObject_drawBlended(s32 idx) {
     GXColor c = inputParams[0].ambient;
     c.a = 0xFF;
-    adjustLightingParams(TRUE, c);
+    LITSetAmbientOverride(TRUE, c);
 }
 
 // .text:0x0008F528 size:0x118 mapped:0x806CE5BC
@@ -908,10 +908,10 @@ void mapObject_drawFadeInFixed(s32 idx) {
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
         } else {
             color.a = 0xFF;
-            adjustLightingParams(FALSE, color);
+            LITSetAmbientOverride(FALSE, color);
             obj->drawStep = FADE_IN_FIXED_DONE;
         }
         break;
@@ -931,7 +931,7 @@ void mapObject_drawFadeOut(s32 idx) {
         obj->opacity = 1.0f;
         obj->drawStep = FADE_OUT_DRAW_BEGIN_FADE;
         color.a = 0xFF;
-        adjustLightingParams(TRUE, color);
+        LITSetAmbientOverride(TRUE, color);
     case FADE_OUT_DRAW_BEGIN_FADE:
         obj->drawStep = FADE_OUT_DRAW_FADING;
     case FADE_OUT_DRAW_FADING:
@@ -939,16 +939,16 @@ void mapObject_drawFadeOut(s32 idx) {
         v = (int)(255.0f * obj->opacity);
         if (v > 1) {
             color.a = v;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
         } else {
             color.a = 0;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
             obj->drawStep = FADE_OUT_DRAW_DONE;
         }
         break;
     case FADE_OUT_DRAW_DONE:
         color.a = 0;
-        adjustLightingParams(TRUE, color);
+        LITSetAmbientOverride(TRUE, color);
         obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
         obj->opacity = 0.0f;
         break;
@@ -966,7 +966,7 @@ void mapObject_drawFadeIn(s32 idx) {
         obj->opacity = 0.0f;
         v = (int)(256.0f * obj->opacity);
         color.a = v;
-        adjustLightingParams(TRUE, color);
+        LITSetAmbientOverride(TRUE, color);
         obj->drawStep = FADE_IN_DRAW_FADING;
         break;
     case FADE_IN_DRAW_FADING:
@@ -975,10 +975,10 @@ void mapObject_drawFadeIn(s32 idx) {
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
         } else {
             color.a = 0xFF;
-            adjustLightingParams(FALSE, color);
+            LITSetAmbientOverride(FALSE, color);
             obj->drawStep = FADE_IN_DRAW_DONE;
         }
         break;
@@ -998,22 +998,22 @@ void mapObject_drawFadeOutAndWait(s32 idx) {
         obj->opacity = 1.0f;
         obj->drawStep = FADE_OUT_WAIT_FADING;
         color.a = 0xFF;
-        adjustLightingParams(TRUE, color);
+        LITSetAmbientOverride(TRUE, color);
     case FADE_OUT_WAIT_FADING:
         obj->opacity = obj->opacity - obj->fadeStep;
         v = (int)(255.0f * obj->opacity);
         if (v > 1) {
             color.a = v;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
         } else {
             color.a = 0;
-            adjustLightingParams(TRUE, color);
+            LITSetAmbientOverride(TRUE, color);
             obj->drawStep = FADE_OUT_WAIT_FADE_FINISHED;
         }
         break;
     case FADE_OUT_WAIT_FADE_FINISHED:
         color.a = 0;
-        adjustLightingParams(TRUE, color);
+        LITSetAmbientOverride(TRUE, color);
         obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
         obj->opacity = 0.0f;
         obj->drawStep = FADE_OUT_WAIT_HIDDEN;
@@ -1021,7 +1021,7 @@ void mapObject_drawFadeOutAndWait(s32 idx) {
     case FADE_OUT_WAIT_HIDDEN:
         if (obj->fadeStatus == MAP_OBJECT_FADE_HIDDEN) {
             color.a = 0xFF;
-            adjustLightingParams(FALSE, color);
+            LITSetAmbientOverride(FALSE, color);
             obj->drawStep = FADE_OUT_WAIT_DONE;
         }
         break;

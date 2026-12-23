@@ -389,7 +389,7 @@ void minigameWinnerSpotlight_start(int count, s32* slots) {
 
 // .text:0x0015F9C0 size:0x98 mapped:0x8079EA54
 void minigameWinnerSpotlight_fadeIn(void) {
-    if (g_d_GameSettings._55 != 0 || sState.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || sState.paused != 0) {
         removeCurrentDrawingItem();
         return;
     }

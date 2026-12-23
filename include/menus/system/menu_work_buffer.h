@@ -6,7 +6,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/frontend/menu_header.h"
-#include "menus/challenge/challenge_star_missions.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_map_actors.h"
 
 /*
@@ -160,7 +160,7 @@ typedef struct MenuWorkBuffer {
     /* 0x195428 */ u32 memoryHigh;
     /* 0x19542C */ u16 *numberFonts[15]; // the glyph strings each number font draws with (initNumberFonts)
     /* 0x195468 */ u8 _195468[0x1954AC - 0x195468];
-    /* 0x1954AC */ u16 *_1954AC[2]; // glyph strings, one per message window
+    /* 0x1954AC */ u16 *glyphStrings[2]; // glyph strings, one per message window
     /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
     /* 0x196F1C */ s32 *messagePc; // message script: next instruction
     /* 0x196F20 */ s32 messageSavedOpcode; // opcode that a WAIT opcode replaced

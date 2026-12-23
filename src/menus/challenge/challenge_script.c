@@ -12,8 +12,7 @@
 #include "menus/challenge/challenge_shop.h"
 #include "menus/challenge/challenge_map_events.h"
 #include "menus/challenge/challenge_windows.h"
-#include "menus/challenge/challenge_star_missions.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_work.h"
 #include "HugeAnimStruct.h"
@@ -682,7 +681,7 @@ void challenge_listNewStarItems(void) {
 }
 
 // .text:0x00042474 size:0x1C mapped:0x80681508
-void fn_2_42474(void) {
+void challengeScript_resetEventTimer(void) {
     menuWork->eventTimer = 0x78;
 }
 

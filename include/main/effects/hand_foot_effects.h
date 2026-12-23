@@ -31,21 +31,21 @@ void setAnimEffectsEnabled(BOOL value);
 s32 getMarioHandFireStarted(void);
 BOOL marioHandOnFire_endFireAnimation(BOOL clear);
 
-extern s16 baseSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 baseSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 bodyCheckSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 bodyCheckSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 homeOrBackSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 homeOrBackSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 slidingCatchThrowDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 slidingCatchThrowDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 slidingCatchDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 slidingCatchDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 skidDustStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 skidDustEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 onFireStartFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 onFireEndFrames[NUM_CHOOSABLE_CHARACTERS];
-extern s16 hitByPitchFallFrames[NUM_CHOOSABLE_CHARACTERS];
+extern s16 baseSlideDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 baseSlideDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 bodyCheckSlideDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 bodyCheckSlideDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 homeOrBackSlideDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 homeOrBackSlideDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 slidingCatchThrowDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 slidingCatchThrowDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 slidingCatchDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 slidingCatchDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 skidDustStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 skidDustEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 onFireStartFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 onFireEndFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
+extern s16 hitByPitchFallFrames[]; // [NUM_CHOOSABLE_CHARACTERS]
 extern s32 lbl_803CB850[4];
 s32 takeDryBonesHitByPitch(BOOL clear);
 s32 takePeteyHitByPitch(BOOL clear);

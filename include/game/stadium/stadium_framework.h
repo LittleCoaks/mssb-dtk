@@ -10,7 +10,7 @@
 #include "C3/control.h"
 #include "C3/actor.h"
 #include "main/model/actor_object.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/ui_records.h"
 
@@ -96,10 +96,10 @@ typedef struct _StadiumLink {
     /*0x3C*/ u32 pinned;
 } StadiumLink; // size: 0x40
 
-// Bits of StadiumObject.nodeDrawFlags. Its model's Actor takes them as unk98.
-#define STADIUM_DRAW_ON_SCREEN 0x01
-#define STADIUM_DRAW_SHADOW_VISIBLE 0x02
-#define STADIUM_DRAW_CASTS_SHADOW 0x04
+// Bits of StadiumObject.nodeDrawFlags. Its model's Actor takes them as drawFlags.
+#define STADIUM_DRAW_ON_SCREEN ACT_DRAW_ON_SCREEN
+#define STADIUM_DRAW_SHADOW_VISIBLE ACT_DRAW_SHADOW_VISIBLE
+#define STADIUM_DRAW_CASTS_SHADOW ACT_DRAW_CASTS_SHADOW
 
 typedef struct _StadiumObject {
     /*0x00*/ u8 _00[0x44];
@@ -200,7 +200,7 @@ extern u16 stadiumHazardSoundIDBases[16];
 // Bytes per stadium in stadiumHazardSoundMix: 15 {volume, reverb} pairs.
 #define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
 
-extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
+extern u8 stadiumHazardSoundMix[]; // [(NUM_STADIUMS - 1) * HAZARD_SOUND_MIX_PER_STADIUM], {volume, reverb} per sound, 15 sounds per stadium
 extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
 extern u8 crowdFrameSequence[];
 extern u8 crowdAltFrameSequence[];
@@ -208,16 +208,12 @@ extern u8 crowdFrameTiles[];
 extern u8 crowdAltFrameTiles[];
 extern StadiumCrowdSeat gardenCrowdSeats[32];
 extern StadiumCrowdSeat gardenCrowdAltSeats[16];
-extern void (*stadiumLoadFuncs[NUM_STADIUMS])(void**);
+extern void (*stadiumLoadFuncs[])(void**); // [NUM_STADIUMS]
 
 void setCrowdTextureSwapFunc(int arg);
 void clearExtraShadowCallback(void);
 void setExtraShadowCallback(void (*func)(void));
-void fn_800B4278(void* arg);
 void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass));
-void fn_800B2BFC(StadiumModelNode* root, u16 a, u16 b);
-void fn_800B3F20(StadiumModelNode* root);
-void fn_800B313C(StadiumModelNode* root);
 void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
 void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
 void clearCameraShakeCallback(void);

@@ -25,7 +25,7 @@ void exitGameSettings(void) {
     switch (gameSettings.exitStep) {
     case GAME_SETTINGS_EXIT_BEGIN:
         gameSetupScreenState.removeRequested = TRUE;
-        Static_Stats_Tables._48AF[0] = 1;
+        Static_Stats_Tables.removeMenuBackground = 1;
         menuNumber.removeNow = 1;
         stopMenuMusic();
         popAllButCommonSoundGroup();
@@ -82,8 +82,8 @@ void exitGameSettings(void) {
                 g_TeamManagement.editingCpuTeam = 0;
                 g_MatchInfo._06[9] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-                g_MatchInfo._06[0xB] = 0;
-                Static_Stats_Tables._48AF[0] = 1;
+                g_MatchInfo.challengeHeaderStarted = 0;
+                Static_Stats_Tables.removeMenuBackground = 1;
                 menuNumber.removeNow = 1;
                 changeMenuScreen(MENU_SCREEN_EXIT);
             }

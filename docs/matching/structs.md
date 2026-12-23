@@ -57,7 +57,7 @@ seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/st
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
 Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fold a displacement into one lwz. Byte-offset forms (`*(T**)((u8*)base + ...)`) give `addi; lwzx` or `lbzx`. A 2-D table `table[a][b]` scored 42.26, a flat offset 84.35 and a byte view 92.90. A typed s16 index on a recruitment table gave 76.4 and the byte form stayed. Mixing the two forms in one function cost points. Pick per function from the target's instructions.
-seen: main/main/model/model, menus/menus/challenge/challenge_map_actors, menus/menus/records/records_screen, menus/menus/challenge/challenge_star_missions and 4 more
+seen: main/main/model/model, menus/menus/challenge/challenge_map_actors, menus/menus/records/records_screen, menus/menus/challenge/challenge_common and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 `(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
@@ -115,7 +115,7 @@ seen: game/game/stadium/sta_c1, main/main/model/body_physics, main/main/file/dvd
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
 A `hdr` local in bindMorphFile scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
-seen: main/main/model/actor_util, main/main/team_management/team_management_screens, main/main/team_management/challenge_star_menu1, main/main/frontend/start_game
+seen: main/main/model/morph_tracks, main/main/team_management/team_management_screens, main/main/team_management/check_stars_exit_view, main/main/frontend/start_game
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
 A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `castleFireball_initUpwardExplosion(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
@@ -159,7 +159,7 @@ seen: menus/challenge/challenge_map_events, menus/challenge/challenge_screen, me
 
 ### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
 `*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. records_loadSelectedGrandPrixRecord went from 88.2 to 99.66.
-seen: menus/records/text_579B4
+seen: menus/records/records_screen
 
 ### Object fields through void * are CSE'd into a saved register → use a typed struct pointer
 A `RigidBody` struct (size 0x154) with typed `RigidBody *` parameters recomputes member addresses per call, as the target does. `void *` with casts was CSE'd into saved registers.
@@ -183,7 +183,7 @@ The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (
 seen: main/main/effects/particle_effects, model/body_physics
 
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
-MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
+MWCC places smaller locals lower, and drops unused ones. In ACTCreate an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
 seen: main/C3/actor/act
 
 ### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
@@ -216,7 +216,7 @@ The retail menus REL stores 54 consecutive 0x10-byte asset descriptors at .data 
 The loop in allocMenuModelData reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
 
 The same allocation code appears inline in initMenuPreviewSlots and menuPreview_loadCharacterTask. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
-seen: menus/menus/challenge/rep_08E8
+seen: menus/menus/challenge/challenge_common
 
 ### Challenge Map model records and the animation set
 
@@ -239,5 +239,5 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 - mapModels_updateObjects negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in mapModels_drawObjects.
 
 #### Open questions
-- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (menu_tables.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
+- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (dictionary.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
 - characterHandFiles_mapModels and handPoseFiles_mapModels hold CharacterHandFiles and HandPoseEventSetFiles. Nothing in menus.rel references them; captain_model_load.c defines the same pair. Whether they are two pointers or one 2-element array is not known.

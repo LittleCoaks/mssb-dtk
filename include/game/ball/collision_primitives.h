@@ -22,15 +22,15 @@ typedef struct _CollisionBox {
     struct _TriangleGroup* triangleGroups[];
 } CollisionBox;
 
-typedef struct _UNK_StadiumCollision {
-    /*0x000*/ void* _00;
+typedef struct _StadiumDetails {
+    /*0x000*/ void* textures; // TextureBody array of the stadium file
     artificial_padding(0, 0x70a, void*);
     /*0x70A*/ s16 numCollisionBoxes;
     /*0x70C*/ CollisionBox* pCollisionBoxes;
     artificial_padding(0x70c, 0x778, CollisionBox*);
     /*0x778*/ CollisionBox* pCollisionBoxes_778;
     /*0x77C*/ s16 numCollisionBoxes_77C;
-} UNK_StadiumCollision; // size: 0x780
+} StadiumDetails; // size: 0x780
 
 typedef struct _TriangleCollisionStruct {
     /*0x00*/ Mtx mtx1;
@@ -54,7 +54,7 @@ typedef struct _TriangleGroup {
     /*0x04*/ CollisionTriangle tris[];
 } TriangleGroup; // size: at least 4, expandable
 
-extern UNK_StadiumCollision g_StadiumDetails; 
+extern StadiumDetails g_StadiumDetails; 
 
 typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_NONE,

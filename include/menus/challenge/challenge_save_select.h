@@ -83,7 +83,7 @@ typedef enum SaveSelectDeleteState {
     SAVE_DELETE_WAIT_CARD = 3, // memory card delete task running
 } SaveSelectDeleteState;
 
-// The save select's mode, stored in Static_Stats_Tables._4744[0x12].
+// The save select's mode, stored in Static_Stats_Tables.saveSelectMode.
 typedef enum SaveSelectMode {
     SAVE_SELECT_MODE_START = 0, // new game or continue, from the start screen
     SAVE_SELECT_MODE_SAVE = 1   // save or quit from inside Challenge mode
@@ -97,7 +97,7 @@ typedef enum SaveSelectExit {
 
 // saveSelectWork, the save select's work area.
 typedef struct SaveSelectWork {
-    /*0x00*/ u16 loadState; // the loader in menu_tables.c
+    /*0x00*/ u16 loadState; // steps of challengeSaveSelectScreen
     /*0x02*/ E(u16, FileMenuState) fileMenuState;
     /*0x04*/ u8 _04;
     /*0x05*/ E(u8, FileMenuKind) menuKind;
@@ -124,7 +124,8 @@ typedef struct SaveSelectWork {
     /*0x23*/ u8 _23;
 } SaveSelectWork; // size: 0x24
 
-void fn_2_50898(u32 arg0);
+void challengeSaveSelectScreen(void);
+void menuMessage_setWindow0Text(u32 arg0);
 void menuMessage_runTask(void);
 void menuMessage_setScript(s16 arg0, s16 arg1);
 void menuMessage_reload(s16 arg0);
@@ -136,7 +137,7 @@ void menuMessage_appendString(s32 idx, s32 arg1, u16 *src);
 void menuMessage_clearComposeBuffer(s32 idx);
 void menuMessage_clearComposeBuffers(void);
 void fn_2_5118C(void);
-void fn_2_51190(u32 arg0, u32 arg1);
+void menuMessage_resetWindow0WithText(u32 arg0, u32 arg1);
 void fn_2_512B4(void);
 u32 fn_2_512B8(void);
 void menuMessage_countGlyphs(s32 idx);
@@ -162,6 +163,6 @@ void saveSelect_update(void);
 
 extern MatchFileDescriptor challengeMapTexturesFileDescriptor[1];
 extern MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1];
-extern s16 saveSelectState;
+extern SaveSelectWork saveSelectWork;
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_SAVE_SELECT_H_

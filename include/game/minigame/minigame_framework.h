@@ -115,10 +115,15 @@ typedef enum _MINIGAME_END_STEP {
     MINIGAME_END_STEP_CHALLENGE_EXIT = 10,
 } MINIGAME_END_STEP;
 
+/* What the framework reads of the scene in g_Minigame.resultsScene: MinigameResultsHudScene after a game, MinigameGrandPrixRouletteScene
+ * between grand prix rounds. */
 typedef struct _MinigameResultsScene {
-    u8 _00[0x18];
-    u16 _18;
-    u16 _1A;
+    /*0x00*/ u8 _00[0x18];
+    /*0x18*/ u16 holdReached;        // results: 1 once the numbers have finished
+    union {
+        /*0x1A*/ u16 closeRequested; // results: set to 1 when the player continues
+        /*0x1A*/ u16 rouletteDone;   // roulette: 1 once it has finished
+    };
 } MinigameResultsScene;
 
 typedef struct {

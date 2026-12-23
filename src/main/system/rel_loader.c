@@ -267,7 +267,7 @@ void handleLoadingProcess(void) {
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, DISK_LOAD_DECOMPRESS, 0);
-        node->moduleSize = relFileTable[REL_FILE_MENU]._4 & FILE_SIZE_MASK;
+        node->moduleSize = relFileTable[REL_FILE_MENU].flagsAndSize & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
         node->loaderState = REL_LOADER_LINK_MENU;
         break;
@@ -295,7 +295,7 @@ void handleLoadingProcess(void) {
         g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[REL_FILE_GAME];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, DISK_LOAD_DECOMPRESS, 0);
-        node->moduleSize = entry->_4 & FILE_SIZE_MASK;
+        node->moduleSize = entry->flagsAndSize & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = REL_LOADER_LINK_GAME;
         g_System.matchExitCode = 0;

@@ -106,7 +106,7 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/st
 
 ### Field read through lhz, lha, lhax or an (s16) cast → the load's opcode sets the field's signedness
 `lhz` means u16 and `lha` means s16. Retyping InputStruct._08 to u16 took atBat_Fielders from 98.95% to 100%. An `(s16)` cast gave `lhax` on starRankTextIDs. An s16 array subscript did not give `lhax` on dictionary.
-seen: game/game/fielding/fielder, main/main/file/character_files, main/main/team_management/star_progression_menu, main/main/team_management/challenge_star_menu1, and 5 more
+seen: game/game/fielding/fielder, main/main/file/character_files, main/main/team_management/star_progression_menu, main/main/team_management/check_stars_exit_view, and 5 more
 
 ### clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
 Call-site `(u8)` casts made castleFireball_explode worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
@@ -187,11 +187,11 @@ seen: debug/debug/test_scenes, game/game/fielding/fielder, main/main/mcard/mcard
 
 ### Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 `t < 0` gave the target's sign-bit insert where a `& 0x8000` test did not. `(u32)x >> 31` gave extsb and srwi when the if body falls through. `*(s32 *)(S + 0x78)` gave one cmpwi for `< 0` and `== 0`. `x--; if ((s8)x < 0)` needs two statements.
-seen: main/main/model/actor_util, main/main/model/body_physics, captainSelectScreenInputs, debug REL
+seen: main/main/model/morph_tracks, main/main/model/body_physics, captainSelectScreenInputs, debug REL
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
 Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (challenge_applyOpponentMinigameResult to 99.94%). A cached local gets one extension, and each re-read gets its own.
-seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
+seen: game/game/batting/batter, menus/menus/challenge/challenge_common, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
 A table typed `s8` and read through an `s8 *` row matched runCharacterAnimEffect at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
@@ -203,7 +203,7 @@ seen: main/main/effects/terrain_effects, main/main/frontend/boot_scenes, menus/m
 
 ### Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
 The frame comparison promotes a signed threshold to unsigned, as the target does. Recruitment compares a sign-extended stored captain with an unsigned global. A u16 cast truncated negative limits, so the signed table load stayed.
-seen: main/main/team_management/scout_flag_menu, menus/challenge/challenge_character_progress, menus/challenge/challenge_window_ui, challenge/challenge_board
+seen: main/main/team_management/scout_flag_menu, menus/challenge/challenge_common, menus/challenge/challenge_window_ui, challenge/challenge_board
 
 ### Inlined helper leaves a clrlwi, or changes parameter registers → return BOOL, E(u8, BOOL), or u32 from a u8 local
 A `u8` return from an inlined callee left a clrlwi after the call. E(u8, BOOL) removed it (98.04% to 99.25%). An int return from an inlined helper matched a 16-bit compare before truncation (85.04% to 99.93%).
@@ -223,7 +223,7 @@ seen: main/main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
-The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 toyField_updatePanelMatrices only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
+The REL and the DOL can also disagree for real. ACTGetVisibility is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 toyField_updatePanelMatrices only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
 seen: debug REL, game, game/game/stadium/sta_c6
 
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
@@ -248,8 +248,8 @@ DrawText computes `col = cell % 46; t = cell / 46 * h; s = col * w;` in three bl
 seen: main/main/text/text
 
 ### Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
-A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion changes MWCC's scheduling. Two settings setters in challenge_results kept one lis or one stb a slot off through every statement order; declaring GameInitVariables.bJMatchRelated s8 (it is copied from a u8) took both from 96.69 and 94.70 to 100 and changed no other function in the project. An `(s8)` cast on any one byte copy in the block had the same effect, which pointed at a field type.
-seen: menus/menus/challenge/challenge_results
+A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion changes MWCC's scheduling. Two settings setters in challenge_common kept one lis or one stb a slot off through every statement order; declaring GameInitVariables.bJMatchRelated s8 (it is copied from a u8) took both from 96.69 and 94.70 to 100 and changed no other function in the project. An `(s8)` cast on any one byte copy in the block had the same effect, which pointed at a field type.
+seen: menus/menus/challenge/challenge_common
 
 ### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
 css_fillSlotRandomly compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.

@@ -92,7 +92,7 @@ typedef enum _CROWD_REACTION_STAGE {
     CROWD_REACTION_HOME_RUN_OR_FOUL = 9, // a home run, or a foul ball that stays foul
 } CROWD_REACTION_STAGE;
 
-extern u8 characterSoundGroupIds[NUM_BASE_CHARACTERS];
+extern u8 characterSoundGroupIds[]; // [NUM_BASE_CHARACTERS]
 extern u8 stadiumSoundGroupIds[8];
 extern u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1];
 extern u8 minigameSoundVolumes[60];

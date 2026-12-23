@@ -4,11 +4,11 @@
 #include "mssbTypes.h"
 #include "C3/actor.h"
 
-f32 getActorBoneAnimTime(void* actor, u16 bone);
-f32 scanBoneAttachmentData(void *ptr);
-void updateBoneParam(void* actor, int flag);
+f32 ACTGetBoneAnimTimeLeft(void* actor, u16 bone);
+f32 ACTGetAnimTimeLeft(void *ptr);
+void ACTSetLoop(void* actor, int loop);
 void AnimateActorBones(void* actor);
-void setAllBoneEventFlags(void* actor, BOOL flag);
+void ACTSetPlayForward(void* actor, BOOL forward);
 f32 ACTGetAnimTime(void* actor);
 void setActorAnimFrame(void* actor, f32 frame);
 void ACTFreeAnimPipes(void* actor);

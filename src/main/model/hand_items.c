@@ -170,7 +170,7 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
 
     for (i = 0; i < 2; i++) {
         u32 trackFlags = handPtrs[i] != NULL ? getHandTrackFlags(handPtrs[i]) : 0;
-        if ((trackFlags & 0x20000000) && (a->_274 != 0 || a->isBatter != 0)) {
+        if ((trackFlags & 0x20000000) && (a->isHoldingBall != 0 || a->isBatter != 0)) {
             setHandModelAttached(a->objIndex, slots[i], TRUE);
         } else {
             setHandModelAttached(a->objIndex, slots[i], FALSE);
@@ -219,10 +219,10 @@ s32 initSpecialHandBones(CharacterModel* a, ActorObjectEntry* entry) {
     setHandModelAttached(a->objIndex, slot1, FALSE);
 
     if (bone0 != NO_BONE) {
-        callDSInsertListObject((UnkB2B4C*)entry->actor, bone0);
+        ACTAppendToDrawList(entry->actor, bone0);
     }
     if (bone1 != NO_BONE) {
-        callDSInsertListObject((UnkB2B4C*)entry->actor, bone1);
+        ACTAppendToDrawList(entry->actor, bone1);
     }
     return 0;
 }

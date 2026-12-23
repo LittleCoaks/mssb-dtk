@@ -45,11 +45,8 @@ ninja
 - **Assets:** the editor puts the game's models, textures, sounds and other
   files in `assets/`. Git ignores the folder, because the files belong to the
   game: don't commit them.
-- **New characters or stadiums:** many tables have one row for each. Their sizes
-  use the counts in `include/mssbTypes.h`, such as `NUM_CHOOSABLE_CHARACTERS`,
-  `NUM_BASE_CHARACTERS`, `NUM_CAPTAINS` and `NUM_STADIUMS`, so search for the
-  count to find them. The compiler fills a missing row with zeros and gives no
-  warning.
+- **New characters or stadiums:** raise the counts and read the next
+  section, [Adding a character or a stadium](#adding-a-character-or-a-stadium-what-the-compiler-will-point-to).
 
 `--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
 still checks against the original. Build it with `ninja -f FILE`.
@@ -62,6 +59,41 @@ source always builds the same files.
 The code doesn't contain the game ID. The console copies it from the disc header,
 and the memory card library puts it in new saves. Code that needs it can call
 `DVDGetCurrentDiskID()`.
+
+## Adding a character or a stadium: what the compiler will point to
+
+Raise the counts in `include/mssbTypes.h` for what you add:
+
+- `NUM_CHOOSABLE_CHARACTERS` counts every `CHAR_ID`, colour variants included.
+- `NUM_BASE_CHARACTERS` counts characters without colour variants.
+- `NUM_CAPTAINS` counts captains. `NUM_STADIUMS` counts stadiums.
+
+`CHARACTER_TABLE_LENGTH` (in `versus_screens.h`) is `NUM_CHOOSABLE_CHARACTERS + 1`, so it follows the first count.
+
+Then build. Each table that has one row per character or stadium has a `CHECK_ROWS` line under it. If the table has too few rows, the compiler stops at that line with "illegal constant expression". Add the missing row and build again. It stops at the first such table in each file, so expect a few rounds. There are 96 checks, and they add no code. Without them, C fills the missing rows with zeros and gives no warning.
+
+When you add a table of your own, leave its size out in both the definition and the `extern`, and put a `CHECK_ROWS` line under it. If an `extern` gives the size, a missing row goes unnoticed.
+
+The check does not cover these, so look at them yourself:
+
+- `characterStats` is `[NUM_CHOOSABLE_CHARACTERS / 9][9]`. If the count isn't a multiple of 9, the last characters have no place in it.
+- `characterAnimEffectTypes` and `ballBounceConstants`, where the character or stadium is the second index.
+- `fielderHitFireOffsets_ByChar`, which is all zeros.
+- Tables inside functions, such as the scoreboard layouts in `stadium_draw.c`. They grow with the count, and the new row is zeros.
+- Arrays in structs, such as those in `ChallengeState`. They grow with the count, and the code that fills them decides what goes in.
+- Lists that aren't one row per character: the character select grid, the records grids and the lists in the debug menus.
+
+### Save data
+
+`NUM_CHOOSABLE_CHARACTERS` also sizes arrays in the save data, so raising it changes the save layout. Saves from before the change will not load correctly. The save image and the Challenge save slots are sized from these structs:
+
+- `ChallengeState` is 0x4508 bytes in the original. Its per-character arrays grow with the count, and its padding spans and offset comments do not. The comments after `characters[]` are for the original count of 54.
+- `SaveOptions` starts with `_000[NUM_CHOOSABLE_CHARACTERS]`, so its later fields move too. Its offset comments (0x036 and after) are for 54, and its size comment (0x5B0) is for 54.
+- `SaveImage` puts the Challenge slots at 0x5F8. Its comment is for the original `SaveOptions` size. Its three slots take 0xD51C bytes, and the image is 0x10000 bytes, so about 9.4 KB is free after them.
+- The CRC and the copies in `save_data.c`, `mcard_scene.c` and `challenge_save_select.c` use `sizeof`, so they follow the new size on their own.
+- `challengeRecruitMask` in `save_state.c` is a global, not part of the save image.
+
+Update the offset and size comments after you change the count, and check whether the new save still fits the 0x10000-byte image.
 
 ## Work on the decompilation
 

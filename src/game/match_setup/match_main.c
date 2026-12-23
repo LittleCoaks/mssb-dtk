@@ -114,16 +114,16 @@ void initMatchSettingsAndStartLoad(void) {
     g_GameLogic.framesOfExitingToMenu = 0;
     g_SimulationControl.loadStep = 0;
     g_SimulationControl.demoExitLoadCancelled = 0;
-    hugeAnimStruct._307E = 0;
+    hugeAnimStruct.stadiumVisible = 0;
     g_d_GameSettings.minigamesEnabled = 0;
-    g_d_GameSettings._13 = 0;
+    g_d_GameSettings.quitFromPause = 0;
     g_d_GameSettings.someChallengeModeFlag = 0;
     hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     hugeAnimStruct.actorTables[3] = NULL;
-    hugeAnimStruct._307C = 0;
-    hugeAnimStruct._307D = 0;
+    hugeAnimStruct.modelsReady = 0;
+    hugeAnimStruct.pitchOnlyMode = 0;
     g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
-    g_d_GameSettings._55 = 0;
+    g_d_GameSettings.matchUnloaded = 0;
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
     hugeAnimStruct.loadSlots[0].index = -1;
@@ -147,7 +147,7 @@ void initMatchSettingsAndStartLoad(void) {
     sndVolume(0x7F, 0xA, 0xFF);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        HUGE_ANIM_FLAG(0x2D7D) = 0;
+        hugeAnimStruct.modelInitDone = 0;
         g_MatchHudState[0xD7] = 0;
         currentDrawingItem->func = loadMinigameFiles;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -212,7 +212,7 @@ void simulate1FrameOfTheGame(void) {
         matchAnimations();
     }
     updateSceneEffects();
-    if (hugeAnimStruct._3088 != 0) {
+    if (hugeAnimStruct.stadiumLoaded != 0) {
         updateStadiumObjects();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && g_System.demoState == DEMO_STATE_NONE) {
@@ -317,10 +317,10 @@ void initGameState(void) {
     }
     for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_GameLogic.teamIsCPU[i] == 0) {
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]]._0 != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoBatting != 0) {
                 g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]]._1 != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoPitching != 0) {
                 g_GameLogic.pitcherAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
             if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning != 0) {
@@ -367,7 +367,7 @@ void exitToMenuControl(void) {
         sound_resetVolume();
         stopStreamedMusic();
         g_GameLogic.framesOfExitingToMenu++;
-        g_d_GameSettings._55 = 1;
+        g_d_GameSettings.matchUnloaded = 1;
         break;
     case 2:
         g_GameLogic.framesOfExitingToMenu++;

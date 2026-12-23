@@ -72,7 +72,7 @@ L_800BFF20:
 	blr
 }
 
-asm void fn_800BFF9C(register Mtx34 m, register s16* srcBase, register s16* dstBase, register u32 count) {
+asm void SKN1Vecs16Norms16GQR6(register Mtx34 m, register s16* srcBase, register s16* dstBase, register u32 count) {
     nofralloc
 	stwu r1, -0x40(r1)
 	stfd f14, 0x8(r1)
@@ -285,7 +285,7 @@ L_800C01D4:
 	blr
 }
 
-asm void fn_800C02C8(register Mtx34 m0, register Mtx34 m1, register u8* wtBase, register s16* srcBase, register s16* dstBase, register u32 count) {
+asm void SKN2Vecs16Norms16NoTouchGQR6(register Mtx34 m0, register Mtx34 m1, register u8* wtBase, register s16* srcBase, register s16* dstBase, register u32 count) {
     nofralloc
 	stwu r1, -0xa0(r1)
 	stfd f14, 0x8(r1)

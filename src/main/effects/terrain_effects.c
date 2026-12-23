@@ -136,7 +136,7 @@ int setShyGuyMirrorBones(void* obj, Actor** actor) {
         case 'G':
         case 'I':
         case 'K':
-            bone->unk137 = 2;
+            bone->mirrorTurnAxis = BONE_MIRROR_TURN_Y;
             break;
         }
     }
@@ -146,15 +146,15 @@ int setShyGuyMirrorBones(void* obj, Actor** actor) {
 s32 magikoopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'F':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
     case 'J':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
     case 'L':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
     }
@@ -162,6 +162,6 @@ s32 magikoopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f3
 }
 
 int setMagikoopaMirrorCallback(void* obj, Actor** actor) {
-    (*actor)->unk94 = magikoopaMirrorBoneCallback;
+    (*actor)->mirrorBoneCallback = magikoopaMirrorBoneCallback;
     return 0;
 }

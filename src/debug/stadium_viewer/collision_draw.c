@@ -122,6 +122,19 @@ static inline void copyVec(Vec *dst, const Vec *src) {
     *dst = *src;
 }
 
+// .text:0x00004DD8 size:0xC0
+void stadiumView_relocateCollision(DbgOffsetTable *table) {
+    u32 *p;
+    s32 i;
+
+    gStadiumView.boxCount = table->count;
+    gStadiumView.collision = (CollisionList *)table->offsets;
+    p = table->offsets;
+    for (i = (s16)table->count; i >= 0; i--) {
+        *p++ += (u32)table;
+    }
+}
+
 // .text:0x00004A24 size:0x3B4
 void collisionView_raycastPrims(PickState *st, DlPrim *prim) {
     Vec t[3];

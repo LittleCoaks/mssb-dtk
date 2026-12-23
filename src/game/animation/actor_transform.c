@@ -59,7 +59,7 @@ typedef struct _ActorTransformActorList {
     /*0x18*/ ActorTransformChild** children;
     /*0x1C*/ u8 _1C[0x98 - 0x1C];
     /*0x98*/ u8 drawFlags;
-    /*0x99*/ u8 _99;
+    /*0x99*/ u8 blendScale;
 } ActorTransformActorList;
 
 typedef struct _ActorTransformModel {
@@ -72,7 +72,7 @@ typedef struct _ActorTransformModel {
 } ActorTransformModel;
 
 // Per-character vertical offset of the effect, in 1/100000 units.
-static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
+static s32 sActorFxCharHeightOffsets[] = {
     -250000, -250000, -250000, -200000, -200000, -200000,
     -250000, -240000, -240000, -250000, -200000, -150000,
     -200000, -200000, -250000, -350000, -200000, -250000,
@@ -83,6 +83,7 @@ static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -200000, -200000, -200000, -200000,
     -250000, -250000, -250000, -250000, -250000, -250000,
 };
+CHECK_ROWS(sActorFxCharHeightOffsets, NUM_CHOOSABLE_CHARACTERS);
 
 // Indexes into actorFxParams that the anim event hooks read. Each value is in 1/100000 units.
 typedef enum _ACTOR_FX_PARAM {
@@ -132,7 +133,7 @@ void actorFx_resetFrameFlags(void) {
     int i;
 
     memset(sActorFxDrawnThisFrame, 0, sizeof(sActorFxDrawnThisFrame));
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         u8* flags = &sActorFxLoopFlags[8];
@@ -154,7 +155,7 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
         node->slot = fielder;
         node->frame = 0;
         node->scale = actorFxParams[13] / 100000.0f;
-        getAnimRelatedCoordinates(fielder, chemistryFxBodyPart, &node->pos);
+        getCharacterPartPosition(fielder, chemistryFxBodyPart, &node->pos);
         if (anti) {
             node->offsetIndex = 1;
             node->modelIndex = 3;
@@ -173,7 +174,7 @@ void actorFx_updateOneShot(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         removeCurrentDrawingItem();
@@ -210,7 +211,7 @@ void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
         node->slot = objIndex;
         node->frame = 0;
         node->scale = actorFxParams[ACTOR_FX_PARAM_ONE_SHOT_SCALE] / 100000.0f;
-        getAnimRelatedCoordinates(objIndex, actorFxOneShotBodyPart, &node->pos);
+        getCharacterPartPosition(objIndex, actorFxOneShotBodyPart, &node->pos);
         node->offsetIndex = 2;
         node->modelIndex = 4;
         node->slotA = 7;
@@ -249,7 +250,7 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     slot->speed = entry->frame;
     advanceMorphTrack(slot);
     applyMorphTrack(model, handle, slot, -1);
-    model->root->_99 = 1;
+    model->root->blendScale = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
@@ -288,7 +289,7 @@ void actorFx_updateLoop(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         if (g_System.animationsFrozen != 0) {
@@ -304,7 +305,7 @@ void actorFx_updateLoop(void) {
         entry = &sActorFxDrawEntries[node->slot][drawBufferIndex];
         entry->draw = actorFx_drawLoop;
         entry->frame = node->frame;
-        getAnimRelatedCoordinates(node->slot, actorFxLoopBodyPart, &entry->pos);
+        getCharacterPartPosition(node->slot, actorFxLoopBodyPart, &entry->pos);
         entry->pos.y += sActorFxCharHeightOffsets[actor->charId] / 100000.0f;
         entry->scale = actorFxParams[13] / 100000.0f;
         entry->modelIndex = node->modelIndex;
@@ -353,7 +354,7 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
         applyMorphTrack(model, handles[i], slots[i], -1);
     }
 
-    model->root->_99 = 1;
+    model->root->blendScale = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame + 15);
     ACTSetSpeed((Actor*)model->root, 1.0f);

@@ -115,7 +115,7 @@ struct MapObject {
     /* 0xAF */ u8 _AF[0xB2 - 0xAF];
     /* 0xB2 */ u8 _B2;
     /* 0xB3 */ u8 _B3;
-    /* 0xB4 */ u8 _B4;
+    /* 0xB4 */ u8 coinsDropped; // 1 once the coins are dropped for the player
     /* 0xB5 */ E(u8, BOOL) isHopping;
     /* 0xB6 */ u8 _B6[2];
     /* 0xB8 */ MapObjectFn handler;
@@ -143,8 +143,8 @@ void mapObject_drawFadeInFixed(s32 idx);
 void mapObject_drawBlended(s32 idx);
 void mapObject_drawOpaque(s32 idx);
 void mapObject_setDrawFn(s32 idx, s32 drawFn);
-int fn_2_8F720(int idx);
-void fn_2_8F73C(int idx, u8 val);
+int mapObject_getCoinsDropped(int idx);
+void mapObject_setCoinsDropped(int idx, u8 val);
 void mapObject_setAnimStop(int idx, u8 stop);
 void mapObject_getAnimTime(int idx);
 void mapObject_setCoinsAnim(int idx, s16 sequence);

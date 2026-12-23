@@ -26,7 +26,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "main/file/dvd_cancel.h"
 #include "main/sound/jukebox.h"
 #include "main/file/dvdsys.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "C3/actor/actorAnim.h"
 #include "C3/actor/act.h"
 #include "C3/geoPalette/geoPalette.h"
@@ -130,7 +130,7 @@ enum PRELOAD_STATE {
 };
 
 
-MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
+MatchFileDescriptor StadiumPropFiles_debug[] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
     {ASSET_STADIUM_PROPS_BOWSERS_CASTLE},
     {ASSET_STADIUM_PROPS_WARIO_PALACE},
@@ -139,6 +139,7 @@ MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_DK_JUNGLE},
     {ASSET_STADIUM_PROPS_TOY_FIELD},
 };
+CHECK_ROWS(StadiumPropFiles_debug, NUM_STADIUMS);
 
 static TextureQuadDraw gTextureQuadDraw[2] = {
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
