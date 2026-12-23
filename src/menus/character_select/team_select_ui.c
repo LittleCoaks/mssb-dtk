@@ -459,7 +459,11 @@ static inline BOOL cursorLockStateIs(u8 state) {
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
 void startTeamPanelTasks(void) {
     if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
-        g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE
+#if VERSION < VERSION_JP // the demos start the background only on the main menu
+        && menuControlVariables->currentScreen == MENU_SCREEN_MAIN_MENU
+#endif
+    ) {
         insertSceneTask(menuBackground_initTask, 0x3000);
     }
     insertSceneTask(css_initTeamPanelsTask, 0x3000);
@@ -469,7 +473,9 @@ void startTeamPanelTasks(void) {
 void menuBackground_initTask(void) {
     Static_Stats_Tables.menuBackgroundScene = currentDrawingItem;
     Static_Stats_Tables.removeMenuBackground = 0;
+#if VERSION >= VERSION_JP // the demos only reset the current picture
     g_MatchInfo.prevMenuBackground = 0;
+#endif
     g_MatchInfo.menuBackground = 0;
     addGraphicsElementToScene(currentDrawingItem, menuBackgroundLayout);
     currentDrawingItem->func = menuBackground_updateTask;
@@ -875,7 +881,7 @@ void captainSelect_endCursorMoveAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x000805DC size:0x250 mapped:0x806BF670
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {
-    u8 ready;
+    s32 ready;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         u8 cpuPort;
@@ -899,11 +905,15 @@ void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
-        ready = isAnimationDone(scene, 0x86, 0);
-        if (ready + isAnimationDone(scene, 0x8A, 0) == 2) {
+        ready = 0;
+        ready += isAnimationDone(scene, 0x86, 0);
+        ready += isAnimationDone(scene, 0x8A, 0);
+        if (ready == 2) {
+#if VERSION >= VERSION_JP // captainSelect_BPress hides the model in the demos
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME && capSelectState.captainLocked[0] == 0) {
                 captainSelect_setModelVisible(1, 0);
             }
+#endif
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
@@ -1424,14 +1434,21 @@ void css_startCursorMoveAnim(MenuScene *scene, s32 channel) {
                 CHANNEL_RECORD(scene, channel, 0x95)->frame = UI_FRAME(10);
                 CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_BACKWARD;
             }
-            if (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x91)->frame) > 10 || previous
-                == CSS_LINEUP_CURSOR_RANDOM) {
+#if VERSION < VERSION_JP // the demos don't restart the button's animation when the cursor leaves it early
+            if (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x91)->frame) > 10) {
+#else
+            if (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x91)->frame) > 10 || previous == CSS_LINEUP_CURSOR_RANDOM) {
+#endif
                 CHANNEL_RECORD(scene, channel, 0x91)->frame = UI_FRAME(10);
                 CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_BACKWARD;
             }
         }
         if (cssWork.swapSourceSelected[channel]) {
             if (previous == cssWork.swapSourceSlot[channel] || current == cssWork.swapSourceSlot[channel]) {
+#if VERSION < VERSION_JP // the demos use the field position as the roster slot
+                if (cursorPositions.roster.rosterCharID[channel][cssWork.swapSourceSlot[channel]] != CHAR_ID_NONE &&
+                    cursorPositions.roster.rosterCharID[channel][cssWork.swapSourceSlot[channel]] != NUM_CHOOSABLE_CHARACTERS) {
+#else
                 s32 sourceSlot;
 
                 for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -1440,6 +1457,7 @@ void css_startCursorMoveAnim(MenuScene *scene, s32 channel) {
                     }
                 }
                 if (cursorPositions.roster.rosterCharID[channel][sourceSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][sourceSlot] != NUM_CHOOSABLE_CHARACTERS) {
+#endif
                     ROSTER_RECORD(scene, REC_ROSTER_SLOT, cssWork.swapSourceSlot[channel], channel)->frame = UI_FRAME(10);
                     ROSTER_RECORD(scene, REC_ROSTER_SLOT, cssWork.swapSourceSlot[channel], channel)->playMode = UI_PLAY_STOP;
                 }
@@ -2447,6 +2465,7 @@ void css_updateLineupEditEnterAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x00078AC0 size:0x4B8 mapped:0x806B7B54
 void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
+#if VERSION >= VERSION_JP // the demos leave a character that was picked for a swap as it is
     E(s8, FIELDING_POSITION) previous;
     s8 previousSlot;
     E(s8, FIELDING_POSITION) current;
@@ -2461,6 +2480,8 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
             }
         }
     }
+#endif
+
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         CHANNEL_RECORD(scene, channel, 0xA)->frame = UI_FRAME(15);
         CHANNEL_RECORD(scene, channel, 0xA)->playMode = UI_PLAY_BACKWARD;
@@ -2474,6 +2495,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             CHANNEL_RECORD(scene, channel, 0x8F)->elementIndex = 7;
         }
+#if VERSION >= VERSION_JP
         if (previous != FIELDING_POSITION_NONE && previous != current) {
             ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -2481,6 +2503,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
                 ROSTER_RECORD(scene, REC_ROSTER_SLOT, previous, channel)->playMode = UI_PLAY_FORWARD;
             }
         }
+#endif
         makeCursorUnmovable(channel);
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
@@ -2491,14 +2514,18 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         ready = isAnimationDone(scene, channel + 0x89, 5);
         expected++;
         ready += isAnimationDone(scene, channel + 0x6A, 10);
+#if VERSION >= VERSION_JP
         if (previous != FIELDING_POSITION_NONE && cssWork.leavingScreen == 0 && previous != current && cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE &&
             cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS)
         {
             expected++;
             ready += isAnimationDone(scene, REC_ROSTER_SLOT + previous + channel * PLAYERS_PER_TEAM, 20);
         }
+#endif
         if (ready == expected) {
+#if VERSION >= VERSION_JP
             cssWork.swapSourceSlot[channel] = FIELDING_POSITION_NONE;
+#endif
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             if (cssWork.readyAfterLineupEdit[channel]) {
@@ -2536,7 +2563,10 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             }
         }
         if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-            if (previous != FIELDING_POSITION_NONE) {
+#if VERSION >= VERSION_JP // the demos don't check that a character was picked
+            if (previous != FIELDING_POSITION_NONE)
+#endif
+            {
                 ROSTER_RECORD(scene, 0x46, previous, channel)->frame = 0;
                 ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_FORWARD;
                 if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -2554,8 +2584,11 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
         if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
             ready = 0;
             expected = 0;
-            if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS &&
-                previous != FIELDING_POSITION_NONE)
+            if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS
+#if VERSION >= VERSION_JP
+                && previous != FIELDING_POSITION_NONE
+#endif
+            )
             {
                 expected++;
                 ready += isAnimationDone(scene, REC_ROSTER_SLOT + previous + channel * PLAYERS_PER_TEAM, 10);
@@ -2578,7 +2611,10 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             }
         }
         if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-            if (previous != FIELDING_POSITION_NONE) {
+#if VERSION >= VERSION_JP
+            if (previous != FIELDING_POSITION_NONE)
+#endif
+            {
                 if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
                     ROSTER_RECORD(scene, 0x58, previous, channel)->frame =
                         UI_FRAME(cursorPositions.roster.rosterCharID[channel][previousSlot]
@@ -2599,7 +2635,11 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             } else {
                 ROSTER_RECORD(scene, REC_ROSTER_SLOT, current, channel)->flags &= ~UI_FLAG_VISIBLE;
             }
-            if (previous != current && previous != FIELDING_POSITION_NONE) {
+            if (previous != current
+#if VERSION >= VERSION_JP
+                && previous != FIELDING_POSITION_NONE
+#endif
+            ) {
                 ROSTER_RECORD(scene, 0x46, previous, channel)->frame = UI_FRAME(15);
                 ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             }
@@ -2615,8 +2655,11 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
         if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
             ready = 0;
             expected = 0;
-            if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS &&
-                previous != FIELDING_POSITION_NONE && previous != current)
+            if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS
+#if VERSION >= VERSION_JP
+                && previous != FIELDING_POSITION_NONE
+#endif
+                && previous != current)
             {
                 expected++;
                 ready += isAnimationDone(scene, REC_ROSTER_SLOT + previous + channel * PLAYERS_PER_TEAM, 20);
@@ -2808,7 +2851,14 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
                 }
                 CHANNEL_RECORD(scene, channel, 0xB4)->playMode = UI_PLAY_BACKWARD;
                 CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_BACKWARD;
+#if VERSION < VERSION_JP // the demos also close the page's character panel
+                CHANNEL_RECORD(scene, channel, 0xE4)->playMode = UI_PLAY_BACKWARD;
+                ready = isAnimationDone(scene, channel + 0xE2, 0);
+                ready += isAnimationDone(scene, channel + 0xE4, 0);
+                if (ready == 2) {
+#else
                 if (isAnimationDone(scene, channel + 0xE2, 0) == TRUE) {
+#endif
                     cssWork.zMenuActive[channel] = 0;
                 }
             }
@@ -2858,6 +2908,9 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         pushPull = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.HitTrajectoryPushPull;
         highLow = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.HitTrajectoryHighLow;
         stance = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.BattingStance;
+#if VERSION < VERSION_JP // the demos restart the opening animation on every redraw
+        CHANNEL_RECORD(scene, channel, 0xB4)->frame = 0;
+#endif
         CHANNEL_RECORD(scene, channel, 0xB4)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xCA)->frame = characterFrame;
         CHANNEL_RECORD(scene, channel, 0xCC)->frame = UI_FRAME(zMenu_getIconFrame(character));
@@ -2925,11 +2978,16 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xE0)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xE0)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xB6)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP
         CHANNEL_RECORD(scene, channel, 0xC6)->frame = 0;
+#endif
         CHANNEL_RECORD(scene, channel, 0xC6)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->playMode = UI_PLAY_STOP;
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_BACKWARD;
+#if VERSION < VERSION_JP // the demos' star moves page has its own character panel (0xE4)
+        CHANNEL_RECORD(scene, channel, 0xE4)->playMode = UI_PLAY_BACKWARD;
+#endif
         cssWork.zMenuPageDrawn[channel] = 1;
     }
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
@@ -2981,6 +3039,10 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         }
         cssWork.zMenuCharID[channel] = character;
         starType = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.CaptainStarHitPitch;
+#if VERSION < VERSION_JP // the demos' star moves page has its own character panel (0xE4) with the character's picture (0xEC)
+        CHANNEL_RECORD(scene, channel, 0xE4)->frame = 0;
+        CHANNEL_RECORD(scene, channel, 0xEC)->frame = UI_FRAME(character);
+#endif
         if (starType == CAPTAIN_STAR_TYPE_NONE) {
             swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarSwing);
             pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarPitch);
@@ -3016,6 +3078,9 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_FORWARD;
+#if VERSION < VERSION_JP
+        CHANNEL_RECORD(scene, channel, 0xE4)->playMode = UI_PLAY_FORWARD;
+#endif
         cssWork.zMenuPageDrawn[channel] = 1;
     }
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
@@ -3483,9 +3548,11 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
                 CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
+#if VERSION >= VERSION_JP // the demos fade in elsewhere
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         }
+#endif
         UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
         UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);

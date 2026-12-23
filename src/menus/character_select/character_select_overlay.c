@@ -133,15 +133,18 @@ UIRecordDescriptor cssOverlayLayout[OVERLAY_RECORD(12)] = {
 
 // .text:0x0007265C size:0x1B8
 void css_startMenuHeader(void) {
+#if VERSION >= VERSION_JP
     s32 mode;
     s32 i;
     s32 found = FALSE;
+#endif
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo.challengeHeaderStarted == 0) {
         g_MatchInfo.challengeHeaderStarted = 1;
         insertSceneTask(initMenuHeaderScene, 0x3000);
         insertSceneTask(menuBackground_initTask, 0x3000);
     }
+#if VERSION >= VERSION_JP
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if (superstarUnlocked[i]) {
             found = TRUE;
@@ -160,6 +163,13 @@ void css_startMenuHeader(void) {
     menuNumber.screen = mode;
     menuNumber.prevLabel = menuNumber.label;
     menuNumber.label = menuHeaderScreens[mode].label;
+#else // the demos have no header of their own for unlocked superstars
+    menuNumber.screen = g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_CHARACTER_SELECT
+                                                                                : MENU_HEADER_CHARACTER_SELECT;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_CHARACTER_SELECT
+                                                                                                 : MENU_HEADER_CHARACTER_SELECT].label;
+#endif
     insertSceneTask(charGrid_init, 0x3000);
 }
 
