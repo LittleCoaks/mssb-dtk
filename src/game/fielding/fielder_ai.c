@@ -678,7 +678,7 @@ void autoMovement10_HasBall(int fielderIndex) {
         } else if (fielder->catchAnimLockInd != 0 &&
                    (g_FieldingLogic.quickThrowInd == 0 ||
                     (g_Ball.timeSinceBallPickedUp > 0 && g_Ball.timeSinceBallPickedUp < THROW_BUFFER_FRAMES))) {
-        humanInput:
+        humanInput: // goto: copying this 3-line block or testing again changed the code
             checkForBufferedThrow();
             tagOutRelated = TRUE;
             g_FieldingLogic.bufferedThrowFrames = 0;
@@ -1255,7 +1255,7 @@ BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
         }
         return TRUE;
     }
-prevBaseFrames:
+prevBaseFrames: // goto: an early return with a copied 2-line tail changed the code
     *outFrames = g_Runners[prevBase].framesToNextBase;
     return TRUE;
 }
@@ -1765,7 +1765,7 @@ void fielder_tryStartTag(int fielderIndex) {
         }
     }
     return;
-tagFound:
+tagFound: // goto: five exits leave nested loops and share this tail
     if (g_Runners[g_FieldingLogic.runnerBeingTargettedForOut].actionCode != RUNNER_ACTION_NONE) {
         if (g_Runners[g_FieldingLogic.runnerBeingTargettedForOut].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
             g_FieldingLogic.tagDirection.x =
@@ -3428,7 +3428,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             }
         } while (0);
     }
-checkOverrideReasons:
+checkOverrideReasons: // goto: leaves two nested loops
     if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_HOME &&
         g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
         s16 covering = g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.locationThrownTo];

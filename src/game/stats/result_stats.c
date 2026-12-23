@@ -646,10 +646,10 @@ void MVPCalculation(void) {
     }
     goto mvpChosen;
 
-found:
+found: // goto: leaves the loops; a helper for the highlight picks does not match
     StatsScreenScores.mvpKind = MVP_KIND_WON;
 
-mvpChosen:
+mvpChosen: // goto: skips the found path into the shared tail
     StatsScreenScores.mvpCharID = inMemRoster[mvpTeam][StatsScreenScores.mvpRosterLoc[mvpTeam]].stats.CharID;
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME ||
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER) {

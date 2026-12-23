@@ -854,6 +854,6 @@ void setInitialTotalBasesOnHit(void) {
             }
         }
     }
-end:
+end: // goto: leaves the second loop; an inline helper for the first loop does not match
     storedInningInfo.batterResultBase = base;
 }

@@ -43,7 +43,7 @@ void gameSettingsLeftRightPressed(u8 direction, int portArg) {
             if (row == GAME_SETTING_STAR_SKILLS || row == GAME_SETTING_MERCY) {
                 goto inc;
             }
-        dec:
+        dec: // goto: each toggle row jumps into the other branch. Merging the two branches does not match.
             gameSettings.prevValue[row] = gameSettings.value[row];
             gameSettings.value[row]--;
             switch (row) {
@@ -97,7 +97,7 @@ void gameSettingsLeftRightPressed(u8 direction, int portArg) {
             if (row == GAME_SETTING_STAR_SKILLS || row == GAME_SETTING_MERCY) {
                 goto dec;
             }
-        inc:
+        inc: // goto: each toggle row jumps into the other branch. Merging the two branches does not match.
             gameSettings.prevValue[row] = gameSettings.value[row];
             gameSettings.value[row]++;
             switch (row) {

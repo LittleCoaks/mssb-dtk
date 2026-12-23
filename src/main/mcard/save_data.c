@@ -290,7 +290,7 @@ void fillChallengeOpponentRoster(void) {
             }
         }
         if (rosterHasEmptySlot()) {
-        retry_on_team:
+        retry_on_team: // goto: jumped to from inside a nested loop
             col = 1;
             for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
@@ -317,7 +317,7 @@ void fillChallengeOpponentRoster(void) {
                         break;
                     }
                 }
-            next_char:;
+            next_char:; // goto: leaves the j loop
             }
             if (i == NUM_CHOOSABLE_CHARACTERS) {
                 start = 0;
@@ -334,7 +334,7 @@ void fillChallengeOpponentRoster(void) {
                 }
             }
 
-        retry_recruited:
+        retry_recruited: // goto: jumped to from inside a nested loop
             for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
                     !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
@@ -401,7 +401,7 @@ void fillChallengeOpponentRoster(void) {
         }
     }
 
-copy_roster:
+copy_roster: // goto: skips the rest of the function
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         charID = cursorPositions.roster.rosterCharID[1][i];
         copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW]);
