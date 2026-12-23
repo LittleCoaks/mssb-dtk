@@ -699,7 +699,7 @@ void* MovDecodeThread(void* arg) {
         movie->decoding = 0;
     }
 
-exitThread:
+exitThread: // goto: leaves the do loop. A return here does not match.
     movieDecodeThreadRunning = 0;
     return NULL;
 }
@@ -1325,7 +1325,7 @@ void movie_update(void) {
         }
     }
 
-draw:
+draw: // goto: skips the frame loop. Structured forms do not match.
     if (movieHasFrame) {
         if (movieFrameCallback != NULL) {
             movieFrameCallback(movie->currentFrame);

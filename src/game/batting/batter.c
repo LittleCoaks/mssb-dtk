@@ -373,9 +373,9 @@ void batterHumanControlled(void) {
                 if (g_Practice.scriptedSwingMode == SCRIPTED_SWING_MODE_CHARGED) {
                     if (scriptedSwingNow) {
                         g_Practice.scriptedSwingMode = 0;
-                        goto buttonReleased;
+                        goto buttonReleased; // needed to match
                     } else {
-                        goto buttonHeld;
+                        goto buttonHeld; // needed to match
                     }
                 }
             } else if ((inputs->buttonInput & INPUT_BUTTON_A)) {
@@ -1341,7 +1341,7 @@ void calculateVerticalAngle(void) {
         } else {
             launchAngle = bB_launchAngles[1][ang];
         }
-        goto haveLaunchAngle; // Fixed angles, so nothing to pick from a range.
+        goto haveLaunchAngle; // Fixed angles, so nothing to pick from a range. Needed to match.
     } else {
         u8 zoneWeights[TRAJ_ZONE_COUNT];
         int hudPopup;

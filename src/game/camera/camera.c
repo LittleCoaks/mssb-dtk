@@ -1249,6 +1249,7 @@ void camera_replay_pickShot(void) {
         z = g_Ball.physicsSubstruct.futureCoordsAndDist[300].pos.z;
         dist = g_Ball.physicsSubstruct.futureCoordsAndDist[300].dist;
     // The compiled code keeps this block inside the first branch. Moving it after the if/else moves the code too.
+    // The pick gotos are needed to match.
     pick:
         if (z < -5.0f) {
             if (x < 0.0f) {
