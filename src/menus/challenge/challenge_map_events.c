@@ -514,7 +514,11 @@ void mapEvent_playerWinAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos hold the pose for the time set above, not until the animation ends
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -555,7 +559,11 @@ void mapEvent_playerLoseAnim(void) {
             }
         } else
 #endif
+#if VERSION >= VERSION_JP
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -580,12 +588,17 @@ void mapEvent_playerTieAnim(void) {
     case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
-            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
+            // The demos use the losing pose for a tie.
+            mapActor_setState(MAP_ACTOR_PLAYER, DEMO_VALUE(MAP_ACTOR_STATE_LOSE, MAP_ACTOR_STATE_TIE));
             task->phase = ANIM_PHASE_WAIT;
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -703,7 +716,7 @@ void mapEvent_playerBeatsHostAnim(void) {
         break;
     case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
-            task->timer = 360;
+            task->timer = DEMO_VALUE(60, 360);
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
             // opponentCaptain is a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST) on the minigame path.
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
@@ -711,7 +724,11 @@ void mapEvent_playerBeatsHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -747,7 +764,11 @@ void mapEvent_playerTiesHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -780,7 +801,11 @@ void mapEvent_hostBeatsPlayerAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
