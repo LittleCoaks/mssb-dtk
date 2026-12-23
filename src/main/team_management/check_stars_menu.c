@@ -10,9 +10,10 @@
 #include "main/team_management/orderchange.h"
 #include "main/system/sub.h"
 #include "main/challenge/challenge_progress.h"
+#include "main/team_management/star_menu.h"
 
 // Records 3 onward are the character list, one per roster slot.
-#define CHAR_LIST_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + 3 + (slot)].object)
+#define CHAR_LIST_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + REC_CHAR_LIST + (slot)].object)
 
 static inline void freeTextBlocks(void) {
     int i;
@@ -28,23 +29,23 @@ void challengeCheckStarsMenuLoading(void) {
     switch (g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber) {
     case CHECK_STARS_SCENE_LOAD:
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
-            UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
-            UI_RECORD(scene, 30)->playMode = UI_PLAY_FORWARD;
-            UI_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_CHAR_PANEL)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_STAR_DETAIL_PANEL)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_CHAR_LIST)->playMode = UI_PLAY_FORWARD;
             challengeDrawStarsOnMissionMenu();
             drawStarProgressionMenu(scene);
             if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
-                UI_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
-                UI_RECORD(scene, 35)->frame = 0;
-                UI_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD(scene, 69)->frame = UI_FRAME(1);
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->frame = 0;
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, REC_STAR_CURSOR)->frame = UI_FRAME(1);
             }
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += stopUIRecordAtFrame(scene, 1, 0x0A) != FALSE;
+            n += stopUIRecordAtFrame(scene, REC_CHAR_PANEL, 0x0A) != FALSE;
             if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
@@ -54,15 +55,15 @@ void challengeCheckStarsMenuLoading(void) {
 
     case CHECK_STARS_SCENE_EXIT:
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
-            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            UI_RECORD(scene, 30)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, REC_CHAR_PANEL)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, REC_STAR_DETAIL_PANEL)->playMode = UI_PLAY_BACKWARD;
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += stopUIRecordAtFrame(scene, 1, 0) != FALSE;
-            n += stopUIRecordAtFrame(scene, 0x1E, 0) != FALSE;
+            n += stopUIRecordAtFrame(scene, REC_CHAR_PANEL, 0) != FALSE;
+            n += stopUIRecordAtFrame(scene, REC_STAR_DETAIL_PANEL, 0) != FALSE;
             if (n == 2) {
                 g_TeamManagement.checkStarsMenuRemoveRequested = TRUE;
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
@@ -81,13 +82,13 @@ void challengeCheckStarsMenuLoading(void) {
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->playMode = UI_PLAY_BACKWARD;
             drawStarProgressionMenu(scene);
             if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
-                UI_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
-                UI_RECORD(scene, 35)->frame = 0;
-                UI_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD(scene, 69)->frame = UI_FRAME(1);
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->frame = 0;
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, REC_STAR_CURSOR)->frame = UI_FRAME(1);
             } else {
-                UI_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
-                UI_RECORD(scene, 69)->frame = 0;
+                UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, REC_STAR_CURSOR)->frame = 0;
             }
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
@@ -107,16 +108,16 @@ void challengeCheckStarsMenuLoading(void) {
 
     case CHECK_STARS_SCENE_LOAD_CHAR_VIEW:
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
-            UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_CHAR_PANEL)->playMode = UI_PLAY_FORWARD;
             UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            UI_RECORD(scene, 69)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD(scene, 69)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_STAR_CURSOR)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_CURSOR)->playMode = UI_PLAY_FORWARD;
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += stopUIRecordAtFrame(scene, 1, 0x14) != FALSE;
+            n += stopUIRecordAtFrame(scene, REC_CHAR_PANEL, 0x14) != FALSE;
             if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
