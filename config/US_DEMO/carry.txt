@@ -192,3 +192,9 @@ size   main resetGameSettingsToDefaults 0x1B4
 
 # team_select_ui.c: the main menu keeps the dictionary row, as in Japan.
 size   menus mainMenuButtonLayout 0x4E0
+
+# character_select.c: a file record that USA dropped.
+symbol menus TeamSetupBackgroundTexFiles_characterSelect = .data:0x00000E5C; // type:object size:0x10
+
+# stadium_select.c: its data ends before 4 bytes of padding.
+split  menus menus/stadium_select/stadium_select.c .data 0x1058 0x161C

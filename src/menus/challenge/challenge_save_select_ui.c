@@ -761,7 +761,6 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
                         captainPortrait = j;
                     }
                 }
-                SAVE_SELECT_SLOTS[i].captainCharID = SAVE_SELECT_SLOTS[i].captainCharID;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = 0;
                 overrideUIPartTexture(node, i + REC_SAVE_FILE_CAPTAIN, 1, 84, captainPortrait);
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->rgba =

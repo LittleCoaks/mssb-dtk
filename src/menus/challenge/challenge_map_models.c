@@ -763,8 +763,8 @@ void mapModels_setupActor(u8 idx) {
     case CHAR_ID_DK:
         setDonkeyKongMirrorCallback(obj, (Actor**)entry);
         break;
+#if VERSION >= VERSION_JP // the demos have no case for Yoshi and Wario
     case CHAR_ID_YOSHI:
-#if VERSION >= VERSION_JP // the demos have no case for Wario
     case CHAR_ID_WARIO:
         entry->actor->blendScale = 1;
         break;

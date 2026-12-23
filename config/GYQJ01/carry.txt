@@ -48,3 +48,6 @@ extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
 extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
 extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
 extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
+
+# character_select.c: a file record that USA dropped.
+symbol menus TeamSetupBackgroundTexFiles_characterSelect = .data:0x00000E54; // type:object size:0x10

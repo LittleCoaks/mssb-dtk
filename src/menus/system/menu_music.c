@@ -10,8 +10,8 @@
 static u8 menuSoundEffectFadeActive;
 static f32 menuSoundEffectVolume;
 MenuSongEntry menuSongTable[] = {
-    { 0x1F, 0x13, 0 },
-    { 0x1F, 0x14, 1 },
+    { DEMO_VALUE(0x17, 0x1F), DEMO_VALUE(1, 0x13), 0 },
+    { DEMO_VALUE(0x17, 0x1F), DEMO_VALUE(2, 0x14), 1 },
 };
 SND_VOICEID currentMenuSoundEffectVoice = SND_ID_ERROR;
 void **menuMusicGroupData;
