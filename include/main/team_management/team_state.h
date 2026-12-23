@@ -6,6 +6,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/pad.h"
 #include "main/team_management/roster_data.h"
+#include "game/challenge/challenge_state.h"
 
 /* ---- g_TeamManagement (0x803297E0, 0x24C98 bytes) ---------------------------
  * State of the pre-game and pause-menu team-management screens (roster
@@ -89,7 +90,9 @@ typedef enum _ROSTER_VIEW {
 typedef struct {
     /* 0x0000 */ controllerInputStruct playerInputs[PAD_MAX_CONTROLLERS]; // indexed by Static_Stats_Tables.playerNumberByPort
     /* 0x0018 */ u8 swapSlots[2][2];
-    /* 0x001C */ u8 _001C[0xCF38 - 0x1C];
+    /* 0x001C */ ChallengeState saveSlots[3];     // a copy of g_SaveMirror's Challenge slots; only the demos are known to use it
+    /* 0xCF34 */ u8 saveSlotUsed[3];              // the same for challengeSlotUsed
+    /* 0xCF37 */ u8 _CF37;
     /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID; // 0x80336718
     /* 0xCF3A */ s8 teamThatPaused;                 // -1 before a team is chosen
     /* 0xCF3B */ u8 playerWhoPaused;

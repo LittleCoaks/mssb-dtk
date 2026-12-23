@@ -701,7 +701,7 @@ u8 fontYOffsets[FONT_GLYPH_COUNT][4] = {
 #else
 // The widths of the glyphs from glyphBase up to _7F8, in the two small fonts. All other glyphs fill a cell.
 u8 fontWidths[][2] = {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos have one more glyph at the start
     { 18, 18 },
 #endif
     { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
@@ -1614,7 +1614,7 @@ u16 discErrorTexCoords[][2] ATTRIBUTE_ALIGN(32) = {
     { 279, 18 }, { 288, 18 }, { 297, 18 }, { 306, 18 }, { 315, 18 }, { 324, 18 },
     { 333, 18 }, { 342, 18 }, { 351, 18 }, { 360, 18 }, { 369, 18 }, { 378, 18 },
     { 387, 18 }, { 396, 18 }, { 405, 18 }, { 414, 18 },
-#if VERSION == VERSION_US_DEMO
+#if VERSION == VERSION_US_DEMO // its texture has a third row of characters
     { 0, 36 }, { 9, 36 }, { 18, 36 }, { 27, 36 }, { 36, 36 }, { 45, 36 },
     { 54, 36 }, { 63, 36 }, { 72, 36 }, { 81, 36 }, { 90, 36 }, { 99, 36 },
     { 108, 36 }, { 117, 36 }, { 126, 36 }, { 135, 36 }, { 144, 36 }, { 153, 36 },
@@ -2079,7 +2079,7 @@ TextScreenLayout discErrorLayouts[12] = {
     { 0xE0, 17, 1 },
     { 0xE0, 17, 1 },
     { 0xE0, 18, 1 },
-#elif VERSION == VERSION_US_DEMO
+#elif VERSION == VERSION_US_DEMO // its messages have other lengths
     { 0x360, 33, 3 },
     { 0x1C0, 31, 2 },
     { 0x460, 32, 4 },

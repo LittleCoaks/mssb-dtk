@@ -91,7 +91,7 @@ AudioFileDescriptors audioFileDescriptors = {
 
 u8 menuFxVolumes[0x10] = {
     0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F,
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have other volumes from here on, see MENU_FX_VOLUME
     0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50,
 #else // the demos have five more entries here; no sound is known to use them
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F,

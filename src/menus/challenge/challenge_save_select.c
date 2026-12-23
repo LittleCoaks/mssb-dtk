@@ -24,6 +24,7 @@
 #include "main/file/assets.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "main/team_management/team_state.h"
 #include "main/mcard/mcard_scene.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
@@ -579,7 +580,7 @@ void saveSelect_chooseFile(void) {
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (mode == SAVE_SELECT_MODE_SAVE || saveSelectWork.copySource != -1) {
             if (saveSelectWork.copySource != -1) {
-                if (g_SaveMirror.challengeSlotUsed[idx] != 0) {
+                if (SAVE_SELECT_SLOT_USED[idx] != 0) {
                     mcardShowMessage(&saveSelectMessageBox, 0, 0x29, 0, 0);
                     sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                     saveSelectState = SAVE_SELECT_CONFIRM_START;
@@ -701,7 +702,7 @@ void saveSelect_chooseFileOption(void) {
             saveSelectState = SAVE_SELECT_CLOSE;
             break;
         case FILE_OPTION_STRONG_FIRST:
-            if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+            if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
                 mcardShowMessage(&cardCheck, 0, 0x38, 0, 0);
             } else {
                 mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
@@ -822,8 +823,8 @@ void saveSelect_insertFileMenuTask(void) {
 }
 
 void saveSelect_initFileMenu(void) {
-    if (g_SaveMirror.challenge[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
-        if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+    if (SAVE_SELECT_SLOTS[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
+        if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
@@ -843,7 +844,7 @@ void saveSelect_initFileMenu(void) {
             saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         }
     } else {
-        if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+        if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;

@@ -52,7 +52,7 @@ typedef struct SaveChallengeSlot {
 
 // Memory card save image (the 0x10000-byte card I/O buffer).
 typedef struct SaveImage {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have another order, below
     /* 0x000 */ u8 _000[0x44];
     /* 0x044 */ SaveBlockHeader header;
     /* 0x048 */ SaveOptions options;
@@ -81,6 +81,16 @@ typedef struct SaveMirror {
 extern SaveImage g_SaveImage;
 // Owner of g_SaveMirror. Other modules also declare it with their own view type.
 extern SaveMirror g_SaveMirror;
+
+// The Challenge slots that the save select screen shows. The demos keep a copy of them for it in g_TeamManagement
+// (main/team_management/team_state.h).
+#if VERSION >= VERSION_JP
+#define SAVE_SELECT_SLOTS g_SaveMirror.challenge
+#define SAVE_SELECT_SLOT_USED g_SaveMirror.challengeSlotUsed
+#else
+#define SAVE_SELECT_SLOTS g_TeamManagement.saveSlots
+#define SAVE_SELECT_SLOT_USED g_TeamManagement.saveSlotUsed
+#endif
 
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);
 u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg);

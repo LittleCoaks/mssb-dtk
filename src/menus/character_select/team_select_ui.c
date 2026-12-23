@@ -3672,7 +3672,7 @@ s32 mainMenu_getCursorStartFrame(s32 cursor) {
         if (Static_Stats_Tables.mainMenuHoldEnded) {
             frame = DEMO_VALUE(8, 54);
         } else {
-            frame = DEMO_VALUE(8, 54);
+            frame = 54;
         }
     } else if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         if (Static_Stats_Tables.mainMenuHoldEnded) {

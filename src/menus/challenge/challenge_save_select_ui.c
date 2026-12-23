@@ -20,6 +20,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "main/team_management/team_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "menus/character_select/menu_cursors.h"
@@ -293,11 +294,11 @@ void saveSelect_updateFileScene(void) {
             done = 0;
             total = 0;
             for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-                if (g_SaveMirror.challengeSlotUsed[i] != 0) {
-                    if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                if (SAVE_SELECT_SLOT_USED[i] != 0) {
+                    if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         total++;
                         done += isAnimDone(node, i + REC_SAVE_FILE_SHOP_ITEM, 10);
-                    } else if (g_SaveMirror.challenge[i].fileCleared == 0) {
+                    } else if (SAVE_SELECT_SLOTS[i].fileCleared == 0) {
                         total++;
                         done += isAnimDone(node, i + 53, 14);
                     }
@@ -338,22 +339,22 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
 
     memset(unused, 0, 3);
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-        if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+        if (SAVE_SELECT_SLOT_USED[i] != 0) {
             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, i)->elementIndex = 17;
             overrideUIPartTexture(node, i + REC_SAVE_FILE_NUMBER, 1, 5, i);
-            if (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress == 0) {
+            if (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress == 0) {
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->flags |= UI_FLAG_VISIBLE;
 #if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
-                overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, g_SaveMirror.challenge[i].clearedDifficulty);
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, SAVE_SELECT_SLOTS[i].clearedDifficulty);
 #else
-                overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, g_SaveMirror.challenge[i].difficulty - 1);
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_CLEARED_DIFFICULTY, 1, 4, SAVE_SELECT_SLOTS[i].difficulty - 1);
 #endif
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->frame = 0;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->playMode = UI_PLAY_FORWARD;
 #if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
-                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, g_SaveMirror.challenge[i].clearedDifficulty);
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, SAVE_SELECT_SLOTS[i].clearedDifficulty);
 #else
-                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, g_SaveMirror.challenge[i].difficulty - 1);
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, SAVE_SELECT_SLOTS[i].difficulty - 1);
 #endif
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD_AT((MenuScene*)node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -370,7 +371,7 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COIN_DIGITS + 1, i * 3)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COIN_DIGITS + 2, i * 3)->flags |= UI_FLAG_VISIBLE;
                 for (k = 0; k < CHALLENGE_CAPTAIN_COUNT; k++) {
-                    if (saveSelectCaptainCharIDs[k] == g_SaveMirror.challenge[i].captainCharID) {
+                    if (saveSelectCaptainCharIDs[k] == SAVE_SELECT_SLOTS[i].captainCharID) {
                         captainPortrait = k;
                     }
                 }
@@ -379,10 +380,10 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->rgba =
                     (UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->rgba & ~0xFF) | 0xFF;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_FORWARD;
-                if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->flags |= UI_FLAG_VISIBLE;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->frame = 0;
-                    overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, g_SaveMirror.challenge[i].currentShopItem);
+                    overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, SAVE_SELECT_SLOTS[i].currentShopItem);
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
                     UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_STOP;
@@ -391,10 +392,10 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, g_SaveMirror.challenge[i].difficulty);
+                overrideUIPartTexture(node, i + REC_SAVE_FILE_SLOT, 1, 6, SAVE_SELECT_SLOTS[i].difficulty);
                 for (k = 0, n = 0; k < PLAYERS_PER_TEAM; k++) {
-                    if (g_SaveMirror.challenge[i].savedLineup[k].charID != g_SaveMirror.challenge[i].captainCharID) {
-                        playerRecord(node, i, n)->frame = UI_FRAME(g_SaveMirror.challenge[i].savedLineup[k].charID);
+                    if (SAVE_SELECT_SLOTS[i].savedLineup[k].charID != SAVE_SELECT_SLOTS[i].captainCharID) {
+                        playerRecord(node, i, n)->frame = UI_FRAME(SAVE_SELECT_SLOTS[i].savedLineup[k].charID);
                         n++;
                     }
                 }
@@ -653,8 +654,8 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
 
     if (isEqual(saveSelectWork.animStarted, 0)) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
-                value = g_SaveMirror.challenge[i].coins;
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
+                value = SAVE_SELECT_SLOTS[i].coins;
                 digits[0] = value / 100;
                 digits[1] = (value - digits[0] * 100) / 10;
                 digits[2] = value - (u8)digits[0] * 100 - (u8)digits[1] * 10;
@@ -673,14 +674,14 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->elementIndex = 18;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->playMode = UI_PLAY_FORWARD;
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(26);
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_STOP;
-                        if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                        if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->flags |= UI_FLAG_VISIBLE;
                             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->frame = 0;
-                            overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, g_SaveMirror.challenge[i].currentShopItem);
+                            overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, SAVE_SELECT_SLOTS[i].currentShopItem);
                             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->playMode = UI_PLAY_FORWARD;
                         } else {
                             UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -703,18 +704,18 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
         done = 0;
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 for (j = 0; j < 3; j++) {
                     total++;
                     done += isAnimDone(node, REC_SAVE_FILE_COIN_DIGITS + i * 3 + j, 21);
                 }
-                if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                    (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                    (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                     if (menuCursors.challengeSaveFile == i) {
                         total++;
                         done += isAnimDone(node, i + REC_SAVE_FILE_CAPTAIN, 21);
                     }
-                    if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                    if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         total++;
                         done += isAnimDone(node, i + REC_SAVE_FILE_SHOP_ITEM, 10);
                     } else {
@@ -741,18 +742,18 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_ROOT, 0)->playMode = UI_PLAY_BACKWARD;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, i)->playMode = UI_PLAY_BACKWARD;
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COIN_DIGITS, 3 * i)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COIN_DIGITS + 1, 3 * i)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COIN_DIGITS + 2, 3 * i)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_NUMBER, i)->playMode = UI_PLAY_BACKWARD;
-                if (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress == 0) {
+                if (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress == 0) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CLEARED_DIFFICULTY, i)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     UI_RECORD_AT((MenuScene*)node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(22);
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_BACKWARD;
-                    if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                    if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->playMode = UI_PLAY_BACKWARD;
                     }
                 }
@@ -788,9 +789,9 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
     if (isEqual(saveSelectWork.animStarted, 0)) {
         saveSelect_setFileRecords(node);
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-                    value = g_SaveMirror.challenge[i].coins;
+                    value = SAVE_SELECT_SLOTS[i].coins;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
                     digits[2] = (value - digits[0] * 100) - digits[1] * 10;
@@ -811,10 +812,10 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(26);
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_STOP;
                 }
-                if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->flags |= UI_FLAG_VISIBLE;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->frame = 0;
-                    overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, g_SaveMirror.challenge[i].currentShopItem);
+                    overrideUIPartTexture(node, i + REC_SAVE_FILE_SHOP_ITEM, 4, 100, SAVE_SELECT_SLOTS[i].currentShopItem);
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SHOP_ITEM, i)->playMode = UI_PLAY_FORWARD;
                 } else {
                     UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -836,14 +837,14 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
         done = 0;
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
                     for (j = 0; j < 3; j++) {
                         total++;
                         done += isAnimDone(node, REC_SAVE_FILE_COIN_DIGITS + i * 3 + j, 21);
                     }
                 }
-                if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     done += isAnimDone(node, i + REC_SAVE_FILE_SHOP_ITEM, 10);
                 } else {
@@ -867,13 +868,13 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
 
     if (isEqual(saveSelectWork.animStarted, 0) && saveSelectWork.shownFile != menuCursors.challengeSaveFile) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->elementIndex = 0x13;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->playMode = UI_PLAY_FORWARD;
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(26);
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_BACKWARD;
                     }
@@ -881,8 +882,8 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, i)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->elementIndex = 0x12;
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, i)->playMode = UI_PLAY_FORWARD;
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(22);
                         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_FORWARD;
                     }
@@ -903,16 +904,16 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
         count = 0;
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         total++;
                         count += stopUIRecordAtFrame((MenuScene *)node, i + REC_SAVE_FILE_CAPTAIN, 0x16) != 0;
                     }
                 } else if (saveSelectWork.shownFile == i && i != saveSelectWork.copySource) {
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         total++;
                         count += stopUIRecordAtFrame((MenuScene *)node, i + REC_SAVE_FILE_CAPTAIN, 0x1A) != 0;
                     }
@@ -973,11 +974,11 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
         count = 0;
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
-                if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
+                if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     count += stopUIRecordAtFrame((MenuScene *)node, i + REC_SAVE_FILE_SHOP_ITEM, 10) != 0;
-                } else if (g_SaveMirror.challenge[i].fileCleared == 0) {
+                } else if (SAVE_SELECT_SLOTS[i].fileCleared == 0) {
                     total++;
                     count += stopUIRecordAtFrame((MenuScene *)node, i + 0x35, 0xE) != 0;
                 }
@@ -1004,11 +1005,11 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
     if (isEqual(saveSelectWork.animStarted, 0)) {
         saveSelect_setFileRecords(node);
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_NUMBER, i)->flags |= UI_FLAG_VISIBLE;
                     overrideUIPartTexture(node, i + REC_SAVE_FILE_NUMBER, 1, 5, i);
-                    value = g_SaveMirror.challenge[i].coins;
+                    value = SAVE_SELECT_SLOTS[i].coins;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
                     digits[2] = (value - digits[0] * 100) - digits[1] * 10;
@@ -1031,9 +1032,9 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->frame = UI_FRAME(26);
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_CAPTAIN, i)->playMode = UI_PLAY_STOP;
                 }
-                if ((g_SaveMirror.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && g_SaveMirror.challenge[i].fileCleared == 0) ||
-                    (g_SaveMirror.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && g_SaveMirror.challenge[i].fileCleared != 0 &&
-                     g_SaveMirror.challenge[i].inProgress != 0)) {
+                if ((SAVE_SELECT_SLOTS[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && SAVE_SELECT_SLOTS[i].fileCleared == 0) ||
+                    (SAVE_SELECT_SLOTS[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && SAVE_SELECT_SLOTS[i].fileCleared != 0 &&
+                     SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                     UI_RECORD_AT((MenuScene*)node, 53, i)->frame = 0;
                     UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
                 }
@@ -1052,10 +1053,10 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
         done = 0;
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            if (g_SaveMirror.challengeSlotUsed[i] != 0) {
+            if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-                    if (g_SaveMirror.challenge[i].fileCleared == 0 ||
-                        (g_SaveMirror.challenge[i].fileCleared != 0 && g_SaveMirror.challenge[i].inProgress != 0)) {
+                    if (SAVE_SELECT_SLOTS[i].fileCleared == 0 ||
+                        (SAVE_SELECT_SLOTS[i].fileCleared != 0 && SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                         total++;
                         done += isAnimDone(node, i + REC_SAVE_FILE_CAPTAIN, 21);
                     }
@@ -1064,13 +1065,13 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                         done += isAnimDone(node, REC_SAVE_FILE_COIN_DIGITS + i * 3 + j, 21);
                     }
                 }
-                if (g_SaveMirror.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
+                if (SAVE_SELECT_SLOTS[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     done += isAnimDone(node, i + REC_SAVE_FILE_SHOP_ITEM, 10);
                 }
-                if ((g_SaveMirror.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && g_SaveMirror.challenge[i].fileCleared == 0) ||
-                    (g_SaveMirror.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && g_SaveMirror.challenge[i].fileCleared != 0 &&
-                     g_SaveMirror.challenge[i].inProgress != 0)) {
+                if ((SAVE_SELECT_SLOTS[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && SAVE_SELECT_SLOTS[i].fileCleared == 0) ||
+                    (SAVE_SELECT_SLOTS[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && SAVE_SELECT_SLOTS[i].fileCleared != 0 &&
+                     SAVE_SELECT_SLOTS[i].inProgress != 0)) {
                     total++;
                     done += isAnimDone(node, i + 53, 14);
                 }

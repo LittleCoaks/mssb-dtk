@@ -77,7 +77,7 @@ UIRecordDescriptor menuHeaderUIRecords[34] = {
 #endif
 };
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have their own table, below
 MenuScreenInfo menuHeaderScreens[] = {
     { 0, 0, 0, 0, 2, US_JP(241, 231), US_JP(245, 236), 1 },
     { 0, 1, 0, 0, 3, US_JP(245, 236), US_JP(252, 242), 1 },
