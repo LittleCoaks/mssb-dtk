@@ -216,7 +216,11 @@ BOOL loadMVPCharacter(void) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
     case 1:
+#if VERSION >= VERSION_JP
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0, 0) != 0) {
+#else
+        if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0) != 0) {
+#endif
             return TRUE;
         }
         break;
@@ -224,6 +228,7 @@ BOOL loadMVPCharacter(void) {
     return FALSE;
 }
 
+#if VERSION >= VERSION_JP // the demos don't load the captain for the championship screen
 // .text:0x0006B4C8 size:0x110
 BOOL championshipScreen_loadCaptain(void) {
     int i;
@@ -248,3 +253,4 @@ BOOL championshipScreen_loadCaptain(void) {
     }
     return FALSE;
 }
+#endif
