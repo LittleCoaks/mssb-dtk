@@ -1603,10 +1603,8 @@ typedef struct HudDigitScene {
 #define SHOWN(scene, t) ((scene)->counts[(t)])
 #define TARGET(scene, t) ((scene)->counts[2 + (t)])
 
-#define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_PREV(scene, i) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i)])[-1].object)
 #define REC_PREV_AT(scene, i, off) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i) + (off)])[-1].object)
-#define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
     return rec->animResult == UI_ANIM_ENDED ? TRUE : FALSE;
@@ -1744,7 +1742,7 @@ void inGameEventBanner_init(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, hudEventBannerRecords);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        REC(scene, 0)->pos.y = hudEventTimings[scene->eventId].yOffset;
+        UI_RECORD(scene, 0)->pos.y = hudEventTimings[scene->eventId].yOffset;
     }
     scene->frameCount = 0;
     scene->holdFrames = 0;
@@ -1765,7 +1763,7 @@ void inGameEventBanner_update(void) {
         goto remove;
     }
     if (scene->eventId == HUD_BANNER_HOME_RUN) {
-        if (REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+        if (UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
@@ -1776,7 +1774,7 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_PLAYING_OUT) {
-        if (REC(scene, 0)->animResult == UI_ANIM_ENDED ||
+        if (UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED ||
             g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
@@ -1792,13 +1790,13 @@ void inGameEventBanner_update(void) {
         }
     }
     if (scene->phase == EVENT_BANNER_PHASE_PLAYING_IN) {
-        if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
+        if ((UI_RECORD(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
             scene->phase = EVENT_BANNER_PHASE_HOLD;
-            REC(scene, 0)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_HOLD) {
         if (g_HudEventQueue.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0)) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
         } else {
             if (scene->holdFrames < 0xFFFE) {
@@ -1807,7 +1805,7 @@ void inGameEventBanner_update(void) {
                 scene->holdFrames = 0xFFFF;
             }
             if (scene->holdFrames >= hudEventTimings[scene->eventId].holdFrames) {
-                REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
             }
         }
@@ -1852,25 +1850,25 @@ void drawDiamondMiniMap_init(void) {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldBasesMiniMapRecords);
         for (i = 1; i < 4; i++) {
             if ((&g_Minigame.toyField_runnerOnHome)[i] != 0) {
-                REC_AT(scene, 1, i)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, 1, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, 1, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_STOP;
                 scene->slots[i] = i;
             } else {
                 scene->slots[i] = TOY_MINIMAP_SLOT_EMPTY;
             }
-            REC_AT(scene, 1, i)->frame = (i - 1) << 16;
+            UI_RECORD_AT(scene, 1, i)->frame = (i - 1) << 16;
         }
         if (g_Minigame.toyField_basesLoadedTurns != 0) {
-            REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, diamondMiniMapRecords);
         for (i = 9; i < 12; i++) {
-            REC(scene, i)->frame = (i - 9) << 16;
+            UI_RECORD(scene, i)->frame = (i - 9) << 16;
         }
         for (i = 0; i < 4; i++) {
             if (g_Runners[i].charID >= 0) {
-                REC_AT(scene, 5, i)->frame = g_Runners[i].charID << 16;
+                UI_RECORD_AT(scene, 5, i)->frame = g_Runners[i].charID << 16;
             }
         }
     }
@@ -1887,11 +1885,11 @@ static inline void setMiniMapAlpha(MiniMapScene* scene, int alpha) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 1; i < 6; i++) {
-            REC(scene, i)->rgba = (REC(scene, i)->rgba & ~0xFF) | alpha;
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | alpha;
         }
     } else {
         for (i = 1; i < 14; i++) {
-            REC(scene, i)->rgba = (REC(scene, i)->rgba & ~0xFF) | alpha;
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | alpha;
         }
     }
 }
@@ -1940,7 +1938,7 @@ void drawDiamondMiniMap_ongoing(void) {
         }
         if (scene->phase != 0) {
             for (i = 0; i < 4; i++) {
-                REC_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
             }
             phase = (scene->phase - 1) % 45;
             // In the records below, % NUM_BASES maps home plate (4) to 0, the first base record.
@@ -1953,9 +1951,10 @@ void drawDiamondMiniMap_ongoing(void) {
                         scene->slots[i] = TOY_MINIMAP_SLOT_REACHED + BASE_HOME_SCORING;
                     } else if (state < (&g_Minigame.toyField_runnerBase0)[i]) {
                         scene->slots[i]++;
-                        REC(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES
+                            + 1)->flags |= UI_FLAG_VISIBLE;
                     } else if (state > 0 && state < BASE_HOME_SCORING && state == (&g_Minigame.toyField_runnerBase0)[i]) {
-                        REC(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
                         if (scene->slots[i] < TOY_MINIMAP_SLOT_REACHED) {
                             scene->slots[i] += TOY_MINIMAP_SLOT_REACHED;
                         }
@@ -1969,20 +1968,20 @@ void drawDiamondMiniMap_ongoing(void) {
 
                 if (slot <= (&g_Minigame.toyField_runnerBase0)[i]) {
                     if (bit == 1) {
-                        REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                     } else if (phase <= 15 || phase > 30) {
-                        REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                     }
                     g_Minigame._1925 |= 1 << (bit - 1);
                 } else if (slot >= TOY_MINIMAP_SLOT_REACHED) {
                     g_Minigame._1925 |= 1 << (bit - 1);
-                    REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                 }
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
-            REC_AT(scene, 9, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, 9, i)->flags &= ~UI_FLAG_VISIBLE;
         }
         for (i = 0; i < 4; i++) {
             InMemRunnerType* runner = &g_Runners[i];
@@ -1990,7 +1989,7 @@ void drawDiamondMiniMap_ongoing(void) {
             int base;
 
             if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING)) {
-                REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 if (i == 0) {
                     int sinceHit = g_Ball.framesSinceHit;
@@ -1999,27 +1998,27 @@ void drawDiamondMiniMap_ongoing(void) {
                         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD ||
                             runner->runnerStatus == RUNNER_STATUS_WALK_WHILE_STEALING) {
                             if (sinceHit < 16) {
-                                REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | (sinceHit << 4);
+                                UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | (sinceHit << 4);
                             } else {
-                                REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | 0xFF;
+                                UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | 0xFF;
                             }
                         }
                     } else {
-                        REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
                         continue;
                     }
                 } else {
-                    REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | 0xFF;
+                    UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | 0xFF;
                 }
-                REC(scene, idx)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, idx)->flags |= UI_FLAG_VISIBLE;
                 {
                     f32 mapX = diamondMiniMapTransform[2] * runner->position.x;
                     f32 mapY = diamondMiniMapTransform[3] * -runner->position.z;
 
                     mapX += diamondMiniMapTransform[0];
                     mapY += diamondMiniMapTransform[1];
-                    REC(scene, idx)->pos.x = mapX;
-                    REC(scene, idx)->pos.y = mapY;
+                    UI_RECORD(scene, idx)->pos.x = mapX;
+                    UI_RECORD(scene, idx)->pos.y = mapY;
                 }
                 base = runner->currentBase;
                 if (base >= BASE_FIRST && base <= BASE_THIRD) {
@@ -2027,30 +2026,30 @@ void drawDiamondMiniMap_ongoing(void) {
                 }
             }
         }
-        REC(scene, 12)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 12)->flags &= ~UI_FLAG_VISIBLE;
         if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
             for (i = 1; i < 4; i++) {
                 if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                    REC(scene, 12)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, 12)->flags |= UI_FLAG_VISIBLE;
                     for (j = i; j < 4; j++) {
                         if (g_Runners[j].stealingStatus == STEALING_STATUS_PERFECT_STEAL) {
                             break;
                         }
                     }
                     if (j < 4) {
-                        REC(scene, 12)->elementIndex = US_JP(0xA2, 0x9C);
+                        UI_RECORD(scene, 12)->elementIndex = US_JP(0xA2, 0x9C);
                     } else {
-                        REC(scene, 12)->elementIndex = US_JP(0xA6, 0xA0);
+                        UI_RECORD(scene, 12)->elementIndex = US_JP(0xA6, 0xA0);
                     }
                     break;
                 }
             }
         }
-        REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
             g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0 &&
             g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != 0) {
-            REC(scene, 13)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 13)->flags |= UI_FLAG_VISIBLE;
         }
     }
     if (scene->frameCount <= 0x10) {
@@ -2106,39 +2105,39 @@ void offscreenFielderIndicator_update(void) {
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING ||
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             if (g_Practice.frames_sincePracticeCompleted != 0) {
-                REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
                 return;
             }
         } else {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
             return;
         }
     }
     if (g_Stats.replayInd != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
                g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if ((selected = g_FieldingLogic.selectedFielder) < 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else {
         fielder = &g_Fielders[selected];
-        REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
         screenY = -2.0f - fielder->actionYOffset;
         projectWorldToScreen(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
         screenX = x;
         screenY = y;
-        REC(scene, 0)->pos.x = screenX;
-        REC(scene, 0)->pos.y = screenY;
-        REC(scene, 0)->rgba = (REC(scene, 0)->rgba & 0xFF) | 0xFFFFFF00;
+        UI_RECORD(scene, 0)->pos.x = screenX;
+        UI_RECORD(scene, 0)->pos.y = screenY;
+        UI_RECORD(scene, 0)->rgba = (UI_RECORD(scene, 0)->rgba & 0xFF) | 0xFFFFFF00;
     }
 }
 
@@ -2153,7 +2152,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2180,8 +2179,8 @@ void scoutMissionIntro_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionIntroDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
-    REC(scene, 3)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 3)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
     g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
     currentDrawingItem->func = scoutMissionIntro_update;
@@ -2207,7 +2206,7 @@ void scoutMissionCountdown_init(void) {
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionCountdownDescriptors.records);
         if (scoutState.scoutResult == SCOUT_RESULT_FAILED) {
-            REC(scene, 0)->elementIndex = US_JP(0x5A, 0x58);
+            UI_RECORD(scene, 0)->elementIndex = US_JP(0x5A, 0x58);
         }
         g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 1;
         currentDrawingItem->func = scoutMissionCountdown_update;
@@ -2220,14 +2219,14 @@ void scoutMissionCountdown_update(void) {
 
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP) {
             return;
         }
     } else {
         if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
         if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && scoutState.scoutCountdown != 0 &&
             (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL)) {
@@ -2244,7 +2243,7 @@ void scoutMissionStart_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionStartDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
     currentDrawingItem->func = scoutMissionStart_update;
 }
 
@@ -2252,7 +2251,7 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED) {
         insertSceneTask(scoutMissionBanner_init, 2);
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2265,7 +2264,7 @@ void scoutMissionBanner_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionBannerDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
     scene->missionId = scoutState.scoutMissionID;
     currentDrawingItem->func = scoutMissionBanner_update;
 }
@@ -2280,14 +2279,14 @@ void scoutMissionBanner_update(void) {
           (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION && scoutState.scoutResult != SCOUT_RESULT_PENDING) ||
           (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT && scoutState.scoutResult == SCOUT_RESULT_SUCCEEDED))) {
         if (g_Stats.replayInd != 0) {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
         } else if (g_GameLogic.gameStatus <= GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-            REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         } else {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2315,26 +2314,26 @@ void scoutMissionProgress_init(void) {
         if (scoutState.entries[i].active != 0) {
             int base = scoutMissionProgressRowBases[shown];
 
-            REC(scene, base)->frame = scoutState.entries[i].trackerIdx << 16;
+            UI_RECORD(scene, base)->frame = scoutState.entries[i].trackerIdx << 16;
             for (k = 0; k < 5; k++) {
                 int slot = base + k + 1;
 
                 if (k >= scoutState.entries[i].max) {
-                    REC(scene, slot)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, slot)->flags &= ~UI_FLAG_VISIBLE;
                 } else {
-                    REC(scene, slot)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, slot)->playMode = UI_PLAY_STOP;
-                    REC(scene, slot)->frame = 0;
+                    UI_RECORD(scene, slot)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, slot)->frame = 0;
                     achieved = *(const s8*)&scoutState.entries[i].achieved;
                     if (k < achieved) {
-                        REC(scene, slot)->frame = US_JP(1, 60) << 16;
+                        UI_RECORD(scene, slot)->frame = US_JP(1, 60) << 16;
                     } else if (k < scoutState.entries[i].amount + achieved) {
                         if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
-                            REC(scene, slot)->frame = 40 << 16;
+                            UI_RECORD(scene, slot)->frame = 40 << 16;
                         } else {
-                            REC(scene, slot)->frame = US_JP(60, 1) << 16;
+                            UI_RECORD(scene, slot)->frame = US_JP(60, 1) << 16;
                         }
-                        REC(scene, slot)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD(scene, slot)->playMode = UI_PLAY_FORWARD;
                     }
                 }
             }
@@ -2344,7 +2343,7 @@ void scoutMissionProgress_init(void) {
     if (shown < 0) {
         removeCurrentDrawingItem();
     } else {
-        REC(scene, 1)->frame = (shown - 1) << 16;
+        UI_RECORD(scene, 1)->frame = (shown - 1) << 16;
         scene->rowCount = shown;
         currentDrawingItem->func = scoutMissionProgress_update;
     }
@@ -2358,11 +2357,11 @@ void scoutMissionProgress_update(void) {
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
         if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 2)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 3)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 4)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 5)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
         }
         if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] == 0) {
@@ -2402,7 +2401,8 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP ||
+        UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2417,10 +2417,10 @@ void teamLogosHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, teamLogosHudRecords);
-    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
-    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    UI_RECORD(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
+    UI_RECORD(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
+    UI_RECORD(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
     overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
     overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
     currentDrawingItem->func = teamLogosHud_update;
@@ -2444,20 +2444,20 @@ void endOfGameHud_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, endOfGameRecords);
     if (g_Scores.scores[0].total == g_Scores.scores[1].total) {
-        REC(scene, 9)->elementIndex = US_JP(0xE6, 0xE0);
+        UI_RECORD(scene, 9)->elementIndex = US_JP(0xE6, 0xE0);
     }
     if (g_GameLogic.winType != WIN_TYPE_5 && g_GameLogic.winType != WIN_TYPE_6) {
-        REC(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     }
     for (i = 0; i < 3; i++) {
-        REC_AT(scene, 3, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-        REC_AT(scene, 6, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-        REC_AT(scene, 3, i)->frame = g_GameLogic.logo[0].variationID << 16;
-        REC_AT(scene, 6, i)->frame = g_GameLogic.logo[1].variationID << 16;
+        UI_RECORD_AT(scene, 3, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+        UI_RECORD_AT(scene, 6, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+        UI_RECORD_AT(scene, 3, i)->frame = g_GameLogic.logo[0].variationID << 16;
+        UI_RECORD_AT(scene, 6, i)->frame = g_GameLogic.logo[1].variationID << 16;
     }
 
     if (g_Scores.scores[0].total < 10) {
-        REC(scene, 10)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 10)->flags &= ~UI_FLAG_VISIBLE;
         overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
@@ -2474,7 +2474,7 @@ void endOfGameHud_init(void) {
             overrideUIPartTexture(scene, 0xD, 1, US_JP(0xF6, 0xF0), 10);
         } else {
             overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
-            REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
         score = g_Scores.scores[1].total;
@@ -2486,26 +2486,26 @@ void endOfGameHud_init(void) {
     }
 
     if (g_Scores.winnerCd == 0) {
-        REC(scene, 1)->elementIndex = US_JP(0xEC, 0xE6);
-        REC(scene, 2)->elementIndex = US_JP(0xE9, 0xE3);
-        REC(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 4)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 1)->elementIndex = US_JP(0xEC, 0xE6);
+        UI_RECORD(scene, 2)->elementIndex = US_JP(0xE9, 0xE3);
+        UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 4)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
     } else if (g_Scores.winnerCd == 1) {
-        REC(scene, 1)->elementIndex = US_JP(0xE8, 0xE2);
-        REC(scene, 2)->elementIndex = US_JP(0xED, 0xE7);
-        REC(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 7)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 1)->elementIndex = US_JP(0xE8, 0xE2);
+        UI_RECORD(scene, 2)->elementIndex = US_JP(0xED, 0xE7);
+        UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 7)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
     } else {
         for (i = 10; i < 14; i++) {
-            REC(scene, i)->elementIndex = US_JP(0xEA, 0xE4);
+            UI_RECORD(scene, i)->elementIndex = US_JP(0xEA, 0xE4);
         }
-        REC(scene, 1)->elementIndex = US_JP(0xE3, 0xDD);
-        REC(scene, 2)->elementIndex = US_JP(0xE4, 0xDE);
-        REC(scene, 14)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 1)->elementIndex = US_JP(0xE3, 0xDD);
+        UI_RECORD(scene, 2)->elementIndex = US_JP(0xE4, 0xDE);
+        UI_RECORD(scene, 14)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
     }
     currentDrawingItem->func = endOfGameHud_update;
 }
@@ -2525,16 +2525,16 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, rbiScoreUpdateRecords);
-    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    REC(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 3)->frame = g_GameLogic.logo[1].variationID << 16;
-    REC(scene, 4)->frame = 0 << 16;
-    REC(scene, 5)->frame = 1 << 16;
-    REC(scene, 6)->frame = 2 << 16;
-    REC(scene, 7)->frame = 3 << 16;
-    REC(scene, 8)->frame = 4 << 16;
-    REC(scene, 9)->frame = 5 << 16;
+    UI_RECORD(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    UI_RECORD(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+    UI_RECORD(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
+    UI_RECORD(scene, 3)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 4)->frame = 0 << 16;
+    UI_RECORD(scene, 5)->frame = 1 << 16;
+    UI_RECORD(scene, 6)->frame = 2 << 16;
+    UI_RECORD(scene, 7)->frame = 3 << 16;
+    UI_RECORD(scene, 8)->frame = 4 << 16;
+    UI_RECORD(scene, 9)->frame = 5 << 16;
 
     updateRBIScoreDigits(scene);
     g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 1;
@@ -2578,15 +2578,15 @@ void updateRBIScoreDigits(HudScene* scene) {
         if (score >= HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 6)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 5, 2, US_JP(0xF6, 0xF0), score / 10);
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 6, 3, US_JP(0xF6, 0xF0), score % 10);
     } else {
-        REC(scene, 4)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 4)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 4, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     }
 
@@ -2595,15 +2595,15 @@ void updateRBIScoreDigits(HudScene* scene) {
         if (score >= HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        REC(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 9)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, US_JP(0xF6, 0xF0), score / 10);
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 6, US_JP(0xF6, 0xF0), score % 10);
     } else {
-        REC(scene, 7)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 9)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 7)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 9)->flags &= ~UI_FLAG_VISIBLE;
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 4, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
     }
 }
@@ -2613,10 +2613,10 @@ void homeRunScoreTicker_init(void) {
     HudDigitScene* scene = (HudDigitScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, homeRunScoreTickerRecords);
-    REC(scene, 1)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    REC(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 1)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    UI_RECORD(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+    UI_RECORD(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
+    UI_RECORD(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
     if (g_GameLogic.battingTeamIsHome == 0) {
         SHOWN(scene, 0) = g_Scores.battingTeamScoreAtStartOfPlay;
         SHOWN(scene, 1) = g_Scores.scores[1].total;
@@ -2643,10 +2643,10 @@ void homeRunScoreTicker_update(void) {
     }
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
         scoreTicker_update(scene);
-        if (scene->settled == 0 && (REC(scene, 0)->frame >> 16) >= 21) {
-            REC(scene, 0)->playMode = UI_PLAY_STOP;
-            REC(scene, 3)->playMode = UI_PLAY_STOP;
-            REC(scene, 4)->playMode = UI_PLAY_STOP;
+        if (scene->settled == 0 && (UI_RECORD(scene, 0)->frame >> 16) >= 21) {
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 4)->playMode = UI_PLAY_STOP;
             scene->settled = 1;
         }
         if (scene->frameCount >= 30 && (scene->frameCount - 30) % 27 == 0) {
@@ -2678,10 +2678,10 @@ void scoreTicker_update(HudDigitScene* scene) {
         }
     }
     if (scene->settled == 0) {
-        if ((REC(scene, 11)->frame >> 16) >= 20 || (REC(scene, 12)->frame >> 16) >= 20) {
+        if ((UI_RECORD(scene, 11)->frame >> 16) >= 20 || (UI_RECORD(scene, 12)->frame >> 16) >= 20) {
             for (i = 0; i < 6; i++) {
-                REC_AT(scene, 11, i)->playMode = UI_PLAY_STOP;
-                REC_AT(scene, 11, i)->frame = 20 << 16;
+                UI_RECORD_AT(scene, 11, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, 11, i)->frame = 20 << 16;
             }
         }
     }
@@ -2695,59 +2695,59 @@ void scoreTicker_update(HudDigitScene* scene) {
         }
         if (TARGET(scene, t) == SHOWN(scene, t)) {
             if (SHOWN(scene, t) < 10) {
-                REC_AT(scene, firstDigit, 1)->flags &= ~UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 2)->flags &= ~UI_FLAG_VISIBLE;
-                REC(scene, firstDigit)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 1)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 2)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, firstDigit)->flags |= UI_FLAG_VISIBLE;
                 overrideUIPartTexture(scene, firstDigit, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t));
             } else {
-                REC(scene, firstDigit)->flags &= ~UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 1)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 2)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, firstDigit)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 1)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 2)->flags |= UI_FLAG_VISIBLE;
                 overrideUIPartTexture(scene, firstDigit + 1, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t) / 10);
                 overrideUIPartTexture(scene, firstDigit + 2, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t) % 10);
             }
             for (i = 0; i < 3; i++) {
-                REC_AT(scene, firstDigit, i)->frame = 20 << 16;
-                REC_AT(scene, secondDigit, i)->frame = 45 << 16;
-                REC_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, i)->frame = 20 << 16;
+                UI_RECORD_AT(scene, secondDigit, i)->frame = 45 << 16;
+                UI_RECORD_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
             done = 0;
             if (SHOWN(scene, t) < 10) {
-                REC(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
-                sprite = REC(scene, firstDigit);
+                UI_RECORD(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
+                sprite = UI_RECORD(scene, firstDigit);
                 if ((int)(sprite->frame >> 16) >= 45) {
                     done = 1;
                     sprite->playMode = UI_PLAY_STOP;
                 }
             } else {
-                REC_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
-                REC_AT(scene, firstDigit, 2)->playMode = UI_PLAY_FORWARD;
-                if ((REC_AT(scene, firstDigit, 1)->frame >> 16) >= 45) {
+                UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_FORWARD;
+                if ((UI_RECORD_AT(scene, firstDigit, 1)->frame >> 16) >= 45) {
                     done = 1;
-                    REC_AT(scene, firstDigit, 1)->playMode = UI_PLAY_STOP;
-                    REC_AT(scene, firstDigit, 2)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_STOP;
                 }
             }
             if (TARGET(scene, t) < 10) {
-                REC(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
-                REC(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit, 1, US_JP(0xF6, 0xF0), TARGET(scene, t));
-                if ((REC(scene, secondDigit)->frame >> 16) >= 70) {
-                    REC(scene, secondDigit)->playMode = UI_PLAY_STOP;
+                if ((UI_RECORD(scene, secondDigit)->frame >> 16) >= 70) {
+                    UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_STOP;
                     done++;
                 }
             } else {
-                REC_AT(scene, secondDigit, 1)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, secondDigit, 2)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_FORWARD;
-                REC_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, secondDigit, 1)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, secondDigit, 2)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, secondDigit, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit + 1, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) / 10);
                 overrideUIPartTexture(scene, secondDigit + 2, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) % 10);
-                if ((REC_AT(scene, secondDigit, 1)->frame >> 16) >= 70) {
+                if ((UI_RECORD_AT(scene, secondDigit, 1)->frame >> 16) >= 70) {
                     done++;
-                    REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
-                    REC_AT(scene, secondDigit, 2)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_STOP;
                 }
             }
             if (done >= 2) {
@@ -2829,26 +2829,26 @@ void manageScoreboardGraphic(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreboardRecords);
     if (wideBoard) {
-        REC(scene, 2)->anchorSub = wideScoreboardAnchorSubs[0];
-        REC(scene, 3)->anchorSub = wideScoreboardAnchorSubs[12];
+        UI_RECORD(scene, 2)->anchorSub = wideScoreboardAnchorSubs[0];
+        UI_RECORD(scene, 3)->anchorSub = wideScoreboardAnchorSubs[12];
         for (value = 0; value < 11; value++) {
-            REC_AT(scene, 6, value)->anchorSub = wideScoreboardAnchorSubs[value + 1];
-            REC_AT(scene, 0x11, value)->anchorSub = wideScoreboardAnchorSubs[value + 13];
+            UI_RECORD_AT(scene, 6, value)->anchorSub = wideScoreboardAnchorSubs[value + 1];
+            UI_RECORD_AT(scene, 0x11, value)->anchorSub = wideScoreboardAnchorSubs[value + 13];
         }
     }
-    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
-    REC(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    REC(scene, 4)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 5)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    UI_RECORD(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
+    UI_RECORD(scene, 4)->frame = g_GameLogic.logo[0].variationID << 16;
+    UI_RECORD(scene, 5)->frame = g_GameLogic.logo[1].variationID << 16;
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 1) {
-        REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 15)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 16)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[0].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
+            UI_RECORD(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0xF, 1, US_JP(0xC4, 0xBE), value);
         } else {
             overrideUIPartTexture(scene, 0xF, 2, US_JP(0xC4, 0xBE), value % 10);
@@ -2859,7 +2859,7 @@ void manageScoreboardGraphic(void) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
+            UI_RECORD(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x10, 1, US_JP(0xC4, 0xBE), value);
         } else {
             overrideUIPartTexture(scene, 0x10, 2, US_JP(0xC4, 0xBE), value % 10);
@@ -2867,14 +2867,14 @@ void manageScoreboardGraphic(void) {
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 2 || g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0) {
-        REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 26)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 27)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[1].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
+            UI_RECORD(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x1A, 1, US_JP(0xC4, 0xBE), value);
         } else {
             overrideUIPartTexture(scene, 0x1A, 2, US_JP(0xC4, 0xBE), value % 10);
@@ -2885,7 +2885,7 @@ void manageScoreboardGraphic(void) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
+            UI_RECORD(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x1B, 1, US_JP(0xC4, 0xBE), value);
         } else {
             overrideUIPartTexture(scene, 0x1B, 2, US_JP(0xC4, 0xBE), value % 10);
@@ -2930,17 +2930,17 @@ void scoreboardHud_update(void) {
             break;
         }
         if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
-            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            frame = REC(scene, 1)->frame >> 16;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            frame = UI_RECORD(scene, 1)->frame >> 16;
             for (i = 0; i < 11; i++) {
                 if (frame <= scoreboardColumnCloseFrames[i]) {
                     if (i == 0) {
-                        REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
-                        REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
                     }
-                    REC_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
-                    REC_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
             scene->holdFrames++;
@@ -2963,14 +2963,14 @@ void upcomingBattersHud_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, upcomingBattersHudRecords);
-    REC(scene, 3)->elementIndex = upcomingBattersStadiumElements[g_d_GameSettings.StadiumID];
+    UI_RECORD(scene, 3)->elementIndex = upcomingBattersStadiumElements[g_d_GameSettings.StadiumID];
     for (i = 0; i < 3; i++) {
         int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
         if (slot > PLAYERS_PER_TEAM) {
             slot -= PLAYERS_PER_TEAM;
         }
-        REC_AT(scene, 5, i)->frame =
+        UI_RECORD_AT(scene, 5, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]
                        [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][slot][0]]
                            .stats.CharID
@@ -3002,8 +3002,8 @@ void replayHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
-        if ((REC(scene, 0)->frame >> 16) >= 75) {
-            REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
+        if ((UI_RECORD(scene, 0)->frame >> 16) >= 75) {
+            UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
         if ((g_Stats.replayInd != 0 || g_Stats.replayPending != REPLAY_PENDING_NONE) && g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION &&
             g_GameLogic.gameStatus != GAME_STATUS_PAUSED && g_GameLogic.gameStatus != GAME_STATUS_MVP_END_GAME) {
@@ -3073,33 +3073,33 @@ void ballLandingMarker_update(void) {
             switch (g_HudEventQueue.hudPopupCode) {
             case HUD_POPUP_CODE_PERFECT_PITCH:
                 if (scene->markerShown[0] == 0) {
-                    REC(scene, 0)->frame = 0;
-                    REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 0)->pos.x = x;
-                    REC(scene, 0)->pos.y = y;
+                    UI_RECORD(scene, 0)->frame = 0;
+                    UI_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, 0)->pos.x = x;
+                    UI_RECORD(scene, 0)->pos.y = y;
                     scene->markerShown[0] = 1;
                 }
                 break;
             case HUD_POPUP_CODE_HIT_CONTACT:
                 if (scene->markerShown[1] == 0) {
-                    REC(scene, 1)->frame = 0;
-                    REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 1)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 1)->elementIndex = 1;
-                    REC(scene, 1)->pos.x = x;
-                    REC(scene, 1)->pos.y = y;
+                    UI_RECORD(scene, 1)->frame = 0;
+                    UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, 1)->elementIndex = 1;
+                    UI_RECORD(scene, 1)->pos.x = x;
+                    UI_RECORD(scene, 1)->pos.y = y;
                     scene->markerShown[1] = 1;
                 }
                 break;
             case HUD_POPUP_CODE_HIT_CONTACT_ALT:
                 if (scene->markerShown[1] == 0) {
-                    REC(scene, 1)->frame = 0;
-                    REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 1)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 1)->elementIndex = 2;
-                    REC(scene, 1)->pos.x = x;
-                    REC(scene, 1)->pos.y = y;
+                    UI_RECORD(scene, 1)->frame = 0;
+                    UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, 1)->elementIndex = 2;
+                    UI_RECORD(scene, 1)->pos.x = x;
+                    UI_RECORD(scene, 1)->pos.y = y;
                     scene->markerShown[1] = 1;
                 }
                 break;
@@ -3109,11 +3109,11 @@ void ballLandingMarker_update(void) {
                     return;
                 }
                 if (scene->markerShown[2] == 0) {
-                    REC(scene, 2)->frame = 0;
-                    REC(scene, 2)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 2)->playMode = UI_PLAY_STOP;
-                    REC(scene, 2)->pos.x = 0.0f;
-                    REC(scene, 2)->pos.y = 0.0f;
+                    UI_RECORD(scene, 2)->frame = 0;
+                    UI_RECORD(scene, 2)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, 2)->pos.x = 0.0f;
+                    UI_RECORD(scene, 2)->pos.y = 0.0f;
                     scene->markerShown[2] = 1;
                 }
                 break;
@@ -3121,23 +3121,23 @@ void ballLandingMarker_update(void) {
             scene->frameCount = 0;
             g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
         } else {
-            if (scene->markerShown[0] != 0 && hudRecordFinished(REC(scene, 0))) {
-                REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            if (scene->markerShown[0] != 0 && hudRecordFinished(UI_RECORD(scene, 0))) {
+                UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
                 scene->markerShown[0] = 0;
             }
             if (scene->markerShown[1] != 0) {
-                if (hudRecordFinished(REC(scene, 1))) {
-                    REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+                if (hudRecordFinished(UI_RECORD(scene, 1))) {
+                    UI_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
                     scene->markerShown[1] = 0;
                 }
             }
             if (scene->markerShown[2] != 0) {
                 if (scene->frameCount == 30) {
                     playSoundEffect(0x1AC);
-                    REC(scene, 2)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
                 }
-                if (hudRecordFinished(REC(scene, 2))) {
-                    REC(scene, 2)->flags &= ~UI_FLAG_VISIBLE;
+                if (hudRecordFinished(UI_RECORD(scene, 2))) {
+                    UI_RECORD(scene, 2)->flags &= ~UI_FLAG_VISIBLE;
                     scene->markerShown[2] = 0;
                 }
             }

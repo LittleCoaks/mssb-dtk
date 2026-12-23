@@ -27,7 +27,7 @@
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
 
 static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + handle].object;
+    return UI_RECORD(scene, handle);
 }
 
 #define TEAM_MANAGEMENT_RECORD_C(scene, base, ...) ((UIRecord*)graphicsRelatedArray[(base) + (scene)->firstHandle + __VA_ARGS__].object)
@@ -890,7 +890,7 @@ void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 select
 }
 
 static inline UIRecord* teamManagementPlayerRecord(MenuScene* scene, s32 offset, s32 base) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + base + offset].object;
+    return UI_RECORD_AT(scene, base, offset);
 }
 
 void teamManagement_animateSwap(MenuScene* scene, s32 port) {

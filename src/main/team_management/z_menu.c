@@ -7,8 +7,6 @@
 #include "main/team_management/team_management_screens.h"
 #include "main/frontend/mb_subfunc.h"
 
-#define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
-
 void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
@@ -28,10 +26,10 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
         return;
     }
 
-    MENU_RECORD(scene, 302)->flags &= ~UI_FLAG_VISIBLE;
-    MENU_RECORD(scene, 302)->playMode = UI_PLAY_STOP;
-    MENU_RECORD(scene, 281)->playMode = UI_PLAY_BACKWARD;
-    MENU_RECORD(scene, 289)->playMode = UI_PLAY_BACKWARD;
+    UI_RECORD(scene, 302)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(scene, 302)->playMode = UI_PLAY_STOP;
+    UI_RECORD(scene, 281)->playMode = UI_PLAY_BACKWARD;
+    UI_RECORD(scene, 289)->playMode = UI_PLAY_BACKWARD;
     pw = g_TeamManagement.playerWhoPaused;
     slot = g_TeamManagement.teamManagement_cursorPos[pw] - 1;
     charID = inMemRoster[pw][slot].stats.CharID;
@@ -56,15 +54,15 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     }
     swingIcon = translateStarSwing(swing);
     pitchIcon = translateStarPitch(pitch);
-    MENU_RECORD(scene, 305)->elementIndex = swingIcon;
-    MENU_RECORD(scene, 305)->frame = 0;
-    MENU_RECORD(scene, 305)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 306)->elementIndex = pitchIcon;
-    MENU_RECORD(scene, 306)->frame = 0;
-    MENU_RECORD(scene, 306)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 307)->flags |= UI_FLAG_VISIBLE;
-    MENU_RECORD(scene, 307)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 303)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 305)->elementIndex = swingIcon;
+    UI_RECORD(scene, 305)->frame = 0;
+    UI_RECORD(scene, 305)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 306)->elementIndex = pitchIcon;
+    UI_RECORD(scene, 306)->frame = 0;
+    UI_RECORD(scene, 306)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 307)->flags |= UI_FLAG_VISIBLE;
+    UI_RECORD(scene, 307)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 303)->playMode = UI_PLAY_FORWARD;
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
 
@@ -94,76 +92,76 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     pushPull = inMemRoster[pw][slot].stats.HitTrajectoryPushPull;
     highLow = inMemRoster[pw][slot].stats.HitTrajectoryHighLow;
     stance = inMemRoster[pw][slot].stats.BattingStance;
-    MENU_RECORD(scene, 291)->frame = charID << 16;
-    MENU_RECORD(scene, 292)->frame = fn_80064918(charID) << 16;
-    MENU_RECORD(scene, 301)->frame = charID << 16;
+    UI_RECORD(scene, 291)->frame = charID << 16;
+    UI_RECORD(scene, 292)->frame = fn_80064918(charID) << 16;
+    UI_RECORD(scene, 301)->frame = charID << 16;
     zMenu_setAbilityIcons(scene, g_TeamManagement.playerWhoPaused, abilities);
-    MENU_RECORD(scene, 295)->frame = 0;
-    MENU_RECORD(scene, 296)->frame = 1 << 16;
-    MENU_RECORD(scene, 297)->frame = 2 << 16;
-    MENU_RECORD(scene, 298)->frame = 3 << 16;
-    MENU_RECORD(scene, 299)->frame = 4 << 16;
-    MENU_RECORD(scene, 300)->frame = 5 << 16;
-    MENU_RECORD(scene, 283)->frame = 0;
-    MENU_RECORD(scene, 284)->frame = 0;
-    MENU_RECORD(scene, 285)->frame = 0;
-    MENU_RECORD(scene, 286)->frame = 0;
-    MENU_RECORD(scene, 287)->frame = 0;
-    MENU_RECORD(scene, 288)->frame = 0;
+    UI_RECORD(scene, 295)->frame = 0;
+    UI_RECORD(scene, 296)->frame = 1 << 16;
+    UI_RECORD(scene, 297)->frame = 2 << 16;
+    UI_RECORD(scene, 298)->frame = 3 << 16;
+    UI_RECORD(scene, 299)->frame = 4 << 16;
+    UI_RECORD(scene, 300)->frame = 5 << 16;
+    UI_RECORD(scene, 283)->frame = 0;
+    UI_RECORD(scene, 284)->frame = 0;
+    UI_RECORD(scene, 285)->frame = 0;
+    UI_RECORD(scene, 286)->frame = 0;
+    UI_RECORD(scene, 287)->frame = 0;
+    UI_RECORD(scene, 288)->frame = 0;
     switch (pushPull) {
     case TRAJ_PUSH_PULL_NEUTRAL:
-        MENU_RECORD(scene, 283)->playMode = UI_PLAY_FORWARD;
-        MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
-        MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 283)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
         break;
     case TRAJ_PUSH_PULL_PULL:
         if (stance == BATTING_HAND_RIGHT) {
-            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
-            MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
         } else {
-            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
         }
         break;
     case TRAJ_PUSH_PULL_PUSH:
         if (stance == BATTING_HAND_RIGHT) {
-            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
         } else {
-            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
-            MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
-            MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
         }
         break;
     }
     switch (highLow) {
     case TRAJ_HIGH_LOW_LEVEL:
-        MENU_RECORD(scene, 286)->playMode = UI_PLAY_FORWARD;
-        MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
-        MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 286)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
     case TRAJ_HIGH_LOW_HIGH:
-        MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
-        MENU_RECORD(scene, 287)->playMode = UI_PLAY_FORWARD;
-        MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 287)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
     case TRAJ_HIGH_LOW_LOW:
-        MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
-        MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
-        MENU_RECORD(scene, 288)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 288)->playMode = UI_PLAY_FORWARD;
         break;
     }
-    MENU_RECORD(scene, 302)->flags |= UI_FLAG_VISIBLE;
-    MENU_RECORD(scene, 302)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 281)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 289)->frame = 0;
-    MENU_RECORD(scene, 289)->playMode = UI_PLAY_FORWARD;
-    MENU_RECORD(scene, 307)->flags &= ~UI_FLAG_VISIBLE;
-    MENU_RECORD(scene, 307)->playMode = UI_PLAY_STOP;
-    MENU_RECORD(scene, 303)->playMode = UI_PLAY_BACKWARD;
+    UI_RECORD(scene, 302)->flags |= UI_FLAG_VISIBLE;
+    UI_RECORD(scene, 302)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 281)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 289)->frame = 0;
+    UI_RECORD(scene, 289)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, 307)->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(scene, 307)->playMode = UI_PLAY_STOP;
+    UI_RECORD(scene, 303)->playMode = UI_PLAY_BACKWARD;
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
 

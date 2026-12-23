@@ -1373,7 +1373,7 @@ void mm_AddFlameSprites(void) {
 
     addGraphicsElementToScene(node, flameSpriteRecords);
     for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
-        ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
+        UI_RECORD((MenuScene*)node, i)->frame = 0x20000;
     }
     currentDrawingItem->func = mm_UpdateFlameSprites;
 }
@@ -1389,12 +1389,12 @@ void mm_UpdateFlameSprites(void) {
     } else {
         for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
             if (g_Minigame.sD_fireBarFlames[i].active == 0) {
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, i)->flags &= ~UI_FLAG_VISIBLE;
             } else {
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags |= UI_FLAG_VISIBLE;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.x = g_Minigame.sD_fireBarFlames[i].pos.x;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.y = -g_Minigame.sD_fireBarFlames[i].pos.y;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.z = g_Minigame.sD_fireBarFlames[i].pos.z;
+                UI_RECORD((MenuScene*)node, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, i)->pos.x = g_Minigame.sD_fireBarFlames[i].pos.x;
+                UI_RECORD((MenuScene*)node, i)->pos.y = -g_Minigame.sD_fireBarFlames[i].pos.y;
+                UI_RECORD((MenuScene*)node, i)->pos.z = g_Minigame.sD_fireBarFlames[i].pos.z;
             }
         }
     }

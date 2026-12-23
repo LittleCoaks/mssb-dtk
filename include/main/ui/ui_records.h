@@ -171,6 +171,12 @@ typedef struct MenuScene {
     /* 0x16 */ u16 handleCount;
 } MenuScene;
 
+// The record behind a handle of the scene.
+#define UI_RECORD(scene, handle) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (handle)].object)
+// Record `i` of the group that starts at handle `base`. The compiler sees these additions in this order, which some
+// code needs in order to match, so UI_RECORD(scene, base + i) is not always the same.
+#define UI_RECORD_AT(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
+
 /* Builds the descriptor list's records on `node` (a DrawingSceneStruct whose
  * firstHandle/handleCount span in graphicsRelatedArray receives them). */
 void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* descriptors);

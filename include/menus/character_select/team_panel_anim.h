@@ -43,8 +43,8 @@ static inline void updateCancelP1LockedAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         u8 cpuPort = Static_Stats_Tables.playerNumberByPort[0] == 0;
 
-        SCENE_RECORD(scene, 0x7B)->frame = cpuPort << 16;
-        SCENE_RECORD(scene, 0x19)->frame = (cpuPort + 4) << 16;
+        UI_RECORD(scene, 0x7B)->frame = cpuPort << 16;
+        UI_RECORD(scene, 0x19)->frame = (cpuPort + 4) << 16;
         makeCursorUnmovable(channel);
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }

@@ -9,7 +9,7 @@
 #include "musyx/musyx.h"
 
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;
+    return UI_RECORD(scene, slot);
 }
 
 static inline UIRecord* scoutGridRecord(MenuScene* scene, s32 col, s32 row, s32 slot) {
@@ -17,7 +17,7 @@ static inline UIRecord* scoutGridRecord(MenuScene* scene, s32 col, s32 row, s32 
 }
 
 static inline UIRecord* scoutPlayerRecord(MenuScene* scene, s32 offset, s32 slot) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot + offset].object;
+    return UI_RECORD_AT(scene, slot, offset);
 }
 
 static inline void showScoutCaptain(MenuScene* scene, s32 slot) {

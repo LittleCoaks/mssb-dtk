@@ -24,30 +24,30 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
     s32 cpuPort;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x1C)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1D)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1E)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1F)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x78)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x79)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7C)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7D)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x80)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x1C)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1D)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1E)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1F)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x78)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x79)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7C)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7D)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x80)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;
         CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x76;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             ROSTER_RECORD(scene, 0x22, i, channel)->flags &= ~UI_FLAG_VISIBLE;
         }
-        SCENE_RECORD(scene, channel)->elementIndex = 0x48;
+        UI_RECORD(scene, channel)->elementIndex = 0x48;
         CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x48;
         CHANNEL_RECORD(scene, channel, 4)->elementIndex = 0x51;
-        SCENE_RECORD(scene, channel)->frame = 0;
+        UI_RECORD(scene, channel)->frame = 0;
         CHANNEL_RECORD(scene, channel, 2)->frame = 0;
         CHANNEL_RECORD(scene, channel, 4)->frame = 0;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0x12)->frame = 10 << 16;
@@ -138,9 +138,9 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x7A)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x7A)->playMode = UI_PLAY_STOP;
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;
-            SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x97)->frame = 0;
-            SCENE_RECORD(scene, 0x97)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x97)->frame = 0;
+            UI_RECORD(scene, 0x97)->flags &= ~UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0xB0)->flags &= ~UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0x89)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
@@ -254,21 +254,21 @@ void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
 void css_startExitAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
 #if VERSION <= VERSION_JP
-        SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
 #endif
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
+        UI_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 4)->frame = 30 << 16;
         CHANNEL_RECORD(scene, channel, 4)->playMode = UI_PLAY_BACKWARD;
@@ -301,22 +301,22 @@ void css_endExitAnim(MenuScene *scene, int channel) {
         ready += isAnimationDone(scene, channel + 0x85, 0);
         ready += isAnimationDone(scene, channel + 0x6A, 0);
         if (ready == 4) {
-            SCENE_RECORD(scene, channel)->elementIndex = 0x47;
+            UI_RECORD(scene, channel)->elementIndex = 0x47;
             CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x47;
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
             CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
 #if VERSION >= VERSION_US
-            SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
 #endif
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
@@ -327,9 +327,9 @@ void css_endExitAnim(MenuScene *scene, int channel) {
 // .text:0x0007A5B8 size:0x190 mapped:0x806B964C
 void css_startLeaveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
+        UI_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0x85)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 0x85)->playMode = UI_PLAY_FORWARD;

@@ -183,8 +183,6 @@ static inline BOOL isEqual(s32 a, s32 b) {
     return a == b ? TRUE : FALSE;
 }
 
-#define sceneRecord(node, base, slot) \
-    ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (slot)].object)
 #define digitRecord(node, slot, digit) \
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + 14 + (slot) * 3 + (digit)].object)
 #define playerRecord(node, slot, player) \
@@ -290,9 +288,9 @@ void saveSelect_updateFileScene(void) {
     }
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
         if (menuCursors.challengeSaveFile == i) {
-            sceneRecord(node, 63, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 63, i)->flags |= UI_FLAG_VISIBLE;
         } else {
-            sceneRecord(node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
     if (saveSelectWork.closeScene != 0) {
@@ -316,48 +314,49 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
     memset(unused, 0, 3);
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
         if (lbl_80354768.challengeSlotUsed[i] != 0) {
-            sceneRecord(node, 4, i)->elementIndex = 17;
+            UI_RECORD_AT((MenuScene*)node, 4, i)->elementIndex = 17;
             overrideUIPartTexture(node, i + 56, 1, 5, i);
             if (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress == 0) {
-                sceneRecord(node, 59, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 59, i)->flags |= UI_FLAG_VISIBLE;
                 overrideUIPartTexture(node, i + 59, 1, 4, lbl_80354768.challenge[i].clearedDifficulty);
-                sceneRecord(node, 59, i)->frame = 0;
-                sceneRecord(node, 59, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 59, i)->frame = 0;
+                UI_RECORD_AT((MenuScene*)node, 59, i)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(node, i + 4, 1, 6, lbl_80354768.challenge[i].clearedDifficulty);
-                sceneRecord(node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
-                sceneRecord(node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
-                sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
-                sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
             } else {
-                sceneRecord(node, 59, i)->flags &= ~UI_FLAG_VISIBLE;
-                sceneRecord(node, 11, i)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 23, i)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 56, i)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 53, i)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 14, i * 3)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 15, i * 3)->flags |= UI_FLAG_VISIBLE;
-                sceneRecord(node, 16, i * 3)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 59, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 11, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 23, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 56, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 50, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 53, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 14, i * 3)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 15, i * 3)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, 16, i * 3)->flags |= UI_FLAG_VISIBLE;
                 for (k = 0; k < CHALLENGE_CAPTAIN_COUNT; k++) {
                     if (saveSelectCaptainCharIDs[k] == lbl_80354768.challenge[i].captainCharID) {
                         captainPortrait = k;
                     }
                 }
-                sceneRecord(node, 11, i)->frame = 0;
+                UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0;
                 overrideUIPartTexture(node, i + 11, 1, 84, captainPortrait);
-                sceneRecord(node, 11, i)->rgba = (sceneRecord(node, 11, i)->rgba & ~0xFF) | 0xFF;
-                sceneRecord(node, 11, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 11, i)->rgba =
+                    (UI_RECORD_AT((MenuScene*)node, 11, i)->rgba & ~0xFF) | 0xFF;
+                UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_FORWARD;
                 if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
-                    sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
-                    sceneRecord(node, 50, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->frame = 0;
                     overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
-                    sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
-                    sceneRecord(node, 53, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_STOP;
                 } else {
-                    sceneRecord(node, 53, i)->flags |= UI_FLAG_VISIBLE;
-                    sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 overrideUIPartTexture(node, i + 4, 1, 6, lbl_80354768.challenge[i].difficulty);
                 for (k = 0, n = 0; k < PLAYERS_PER_TEAM; k++) {
@@ -368,24 +367,24 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                 }
             }
         } else {
-            sceneRecord(node, 4, i)->elementIndex = 1;
-            sceneRecord(node, 4, i)->frame = 0;
-            sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT((MenuScene*)node, 4, i)->elementIndex = 1;
+            UI_RECORD_AT((MenuScene*)node, 4, i)->frame = 0;
+            UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
             overrideUIPartTexture(node, i + 4, 1, 6, 4);
-            sceneRecord(node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 56, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 59, i)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 14, i * 3)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 15, i * 3)->flags &= ~UI_FLAG_VISIBLE;
-            sceneRecord(node, 16, i * 3)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 56, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 59, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 14, i * 3)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 15, i * 3)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 16, i * 3)->flags &= ~UI_FLAG_VISIBLE;
         }
         if (menuCursors.challengeSaveFile == i) {
-            sceneRecord(node, 63, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 63, i)->flags |= UI_FLAG_VISIBLE;
         } else {
-            sceneRecord(node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
 }
@@ -438,7 +437,7 @@ void saveSelect_updateFileMenuScene(void) {
     case FILE_MENU_ANIM_OPEN:
 
         if (saveSelectWork.menuAnimStarted == 0) {
-            sceneRecord(node, 1, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT((MenuScene*)node, 1, 0)->playMode = UI_PLAY_FORWARD;
             switch (saveSelectWork.menuKind) {
             case FILE_MENU_EMPTY_FILE:
                 overrideUIPartTexture(node, 3, 1, US_JP(0xCF, 0xCE), 0x13);
@@ -465,7 +464,7 @@ void saveSelect_updateFileMenuScene(void) {
                 break;
             }
             for (k = 0; k < n; k++) {
-                sceneRecord(node, 3, k)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 3, k)->playMode = UI_PLAY_FORWARD;
             }
             saveSelectWork.menuAnimStarted = TRUE;
             saveSelectWork.menuAnimRunning = TRUE;
@@ -492,11 +491,11 @@ void saveSelect_updateFileMenuScene(void) {
     case FILE_MENU_ANIM_CLOSE:
 
         if (saveSelectWork.menuAnimStarted == 0) {
-            sceneRecord(node, 0, 0)->playMode = UI_PLAY_BACKWARD;
-            sceneRecord(node, 1, 0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD_AT((MenuScene*)node, 0, 0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD_AT((MenuScene*)node, 1, 0)->playMode = UI_PLAY_BACKWARD;
             for (k = 0; k < n; k++) {
-                sceneRecord(node, 3, k)->frame = 0x30000;
-                sceneRecord(node, 3, k)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT((MenuScene*)node, 3, k)->frame = 0x30000;
+                UI_RECORD_AT((MenuScene*)node, 3, k)->playMode = UI_PLAY_BACKWARD;
             }
             saveSelectWork.menuAnimStarted = TRUE;
             saveSelectWork.menuAnimRunning = TRUE;
@@ -514,10 +513,10 @@ void saveSelect_updateFileMenuScene(void) {
         if (saveSelectWork.menuAnimStarted == 0) {
             ret1 = saveSelect_getOptionRow(FALSE);
             ret2 = saveSelect_getOptionRow(TRUE);
-            sceneRecord(node, 3, ret1)->frame = 0x80000;
-            sceneRecord(node, 3, ret1)->playMode = UI_PLAY_STOP;
-            sceneRecord(node, 3, ret2)->frame = 0x30000;
-            sceneRecord(node, 3, ret2)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)node, 3, ret1)->frame = 0x80000;
+            UI_RECORD_AT((MenuScene*)node, 3, ret1)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)node, 3, ret2)->frame = 0x30000;
+            UI_RECORD_AT((MenuScene*)node, 3, ret2)->playMode = UI_PLAY_STOP;
             saveSelectWork.menuAnimStarted = TRUE;
             saveSelectWork.menuAnimRunning = TRUE;
         }
@@ -633,35 +632,35 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
                     digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                 }
                 if (menuCursors.challengeSaveFile == i) {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 19;
-                    sceneRecord(node, 7, i)->frame = 0;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 19;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 18;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 18;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        sceneRecord(node, 11, i)->frame = 0x1A0000;
-                        sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
+                        UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                        UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                         if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
-                            sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
-                            sceneRecord(node, 50, i)->frame = 0;
+                            UI_RECORD_AT((MenuScene*)node, 50, i)->flags |= UI_FLAG_VISIBLE;
+                            UI_RECORD_AT((MenuScene*)node, 50, i)->frame = 0;
                             overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
-                            sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
+                            UI_RECORD_AT((MenuScene*)node, 50, i)->playMode = UI_PLAY_FORWARD;
                         } else {
-                            sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
-                            sceneRecord(node, 53, i)->playMode = UI_PLAY_STOP;
-                            sceneRecord(node, 53, i)->flags |= UI_FLAG_VISIBLE;
-                            sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
-                            sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
+                            UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
+                            UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_STOP;
+                            UI_RECORD_AT((MenuScene*)node, 53, i)->flags |= UI_FLAG_VISIBLE;
+                            UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
+                            UI_RECORD_AT((MenuScene*)node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
                         }
                     }
                 }
             } else if (menuCursors.challengeSaveFile == i) {
-                sceneRecord(node, 7, i)->elementIndex = 19;
-                sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 19;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
             }
         }
         saveSelectWork.animStarted = TRUE;
@@ -705,23 +704,23 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
     BOOL done;
 
     if (isEqual(saveSelectWork.animStarted, 0)) {
-        sceneRecord(node, 0, 0)->frame = 0x190000;
-        sceneRecord(node, 0, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD_AT((MenuScene*)node, 0, 0)->frame = 0x190000;
+        UI_RECORD_AT((MenuScene*)node, 0, 0)->playMode = UI_PLAY_BACKWARD;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-            sceneRecord(node, 4, i)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_BACKWARD;
             if (lbl_80354768.challengeSlotUsed[i] != 0) {
-                sceneRecord(node, 0xE, 3 * i)->playMode = UI_PLAY_BACKWARD;
-                sceneRecord(node, 0xF, 3 * i)->playMode = UI_PLAY_BACKWARD;
-                sceneRecord(node, 0x10, 3 * i)->playMode = UI_PLAY_BACKWARD;
-                sceneRecord(node, 0x38, i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT((MenuScene*)node, 0xE, 3 * i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT((MenuScene*)node, 0xF, 3 * i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT((MenuScene*)node, 0x10, 3 * i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT((MenuScene*)node, 0x38, i)->playMode = UI_PLAY_BACKWARD;
                 if (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress == 0) {
-                    sceneRecord(node, 0x3B, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT((MenuScene*)node, 0x3B, i)->playMode = UI_PLAY_BACKWARD;
                 } else {
-                    sceneRecord(node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
-                    sceneRecord(node, 0xB, i)->frame = 0x160000;
-                    sceneRecord(node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT((MenuScene*)node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x160000;
+                    UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
-                        sceneRecord(node, 0x32, i)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD_AT((MenuScene*)node, 0x32, i)->playMode = UI_PLAY_BACKWARD;
                     }
                 }
             }
@@ -732,7 +731,7 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
 
     if (isEqual(saveSelectWork.animRunning, 1)) {
         done = stopUIRecordAtFrame((MenuScene *)node, 0, 0) != 0;
-        if ((sceneRecord(node, 0, 0)->frame >> 16) == 3) {
+        if ((UI_RECORD_AT((MenuScene*)node, 0, 0)->frame >> 16) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == TRUE) {
@@ -768,35 +767,35 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
                         overrideUIPartTexture(node, 14 + i * 3 + j, 1, 13, digits[j]);
                         digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                     }
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 19;
-                    sceneRecord(node, 7, i)->frame = 0;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 19;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 18;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 11, i)->frame = 0x1A0000;
-                    sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 18;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                 }
                 if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
-                    sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
-                    sceneRecord(node, 50, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->frame = 0;
                     overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
-                    sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
-                    sceneRecord(node, 53, i)->playMode = UI_PLAY_STOP;
-                    sceneRecord(node, 53, i)->flags |= UI_FLAG_VISIBLE;
-                    sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
                 }
             }
         }
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->frame = 0;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, menuCursors.challengeSaveFile)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->frame = 0;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 4, menuCursors.challengeSaveFile)->flags |= UI_FLAG_VISIBLE;
         saveSelectWork.animStarted = TRUE;
         saveSelectWork.animRunning = TRUE;
     }
@@ -837,30 +836,30 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             if (lbl_80354768.challengeSlotUsed[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 0x13;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 0x13;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        sceneRecord(node, 0xB, i)->frame = 0x1A0000;
-                        sceneRecord(node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x1A0000;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     }
                 } else if (saveSelectWork.shownFile == i && i != saveSelectWork.copySource) {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 0x12;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 0x12;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                     if (lbl_80354768.challenge[i].fileCleared == 0 ||
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
-                        sceneRecord(node, 0xB, i)->frame = 0x160000;
-                        sceneRecord(node, 0xB, i)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->frame = 0x160000;
+                        UI_RECORD_AT((MenuScene*)node, 0xB, i)->playMode = UI_PLAY_FORWARD;
                     }
                 }
             } else if (menuCursors.challengeSaveFile == i) {
-                sceneRecord(node, 7, i)->elementIndex = 0x13;
-                sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 0x13;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
             } else {
-                sceneRecord(node, 7, i)->elementIndex = 0x12;
-                sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 0x12;
+                UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
             }
         }
         saveSelectWork.animStarted = TRUE;
@@ -898,14 +897,14 @@ void saveSelect_animateCursor(DrawingSceneStruct *node) {
 
 void saveSelect_animateCopyStart(DrawingSceneStruct *node) {
     if (isEqual(saveSelectWork.animStarted, 0)) {
-        sceneRecord(node, 7, saveSelectWork.copySource)->elementIndex = 0x14;
-        sceneRecord(node, 7, saveSelectWork.copySource)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, saveSelectWork.copySource)->frame = 0;
-        sceneRecord(node, 7, saveSelectWork.copySource)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x13;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 0x42, saveSelectWork.copySource)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 0x42, saveSelectWork.copySource)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.copySource)->elementIndex = 0x14;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.copySource)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.copySource)->frame = 0;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.copySource)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x13;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 0x42, saveSelectWork.copySource)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 0x42, saveSelectWork.copySource)->playMode = UI_PLAY_FORWARD;
         saveSelectWork.animStarted = TRUE;
         saveSelectWork.animRunning = TRUE;
     }
@@ -923,13 +922,13 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
 
     if (isEqual(saveSelectWork.animStarted, 0)) {
         saveSelect_setFileRecords(node);
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->elementIndex = 0x12;
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->frame = 0;
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x12;
-        sceneRecord(node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 0x42, saveSelectWork.endedCopySource)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->elementIndex = 0x12;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->frame = 0;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x12;
+        UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 4, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 0x42, saveSelectWork.endedCopySource)->flags &= ~UI_FLAG_VISIBLE;
         saveSelectWork.animStarted = TRUE;
         saveSelectWork.shownFile = saveSelectWork.endedCopySource;
         menuCursors.challengeSaveFile = saveSelectWork.endedCopySource;
@@ -952,8 +951,8 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
             }
         }
         if (count == total) {
-            sceneRecord(node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x13;
-            sceneRecord(node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->elementIndex = 0x13;
+            UI_RECORD_AT((MenuScene*)node, 7, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
             saveSelectWork.anim = SAVE_SELECT_ANIM_NONE;
             saveSelectWork.animStarted = FALSE;
             saveSelectWork.animRunning = FALSE;
@@ -974,7 +973,7 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             if (lbl_80354768.challengeSlotUsed[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-                    sceneRecord(node, 56, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)node, 56, i)->flags |= UI_FLAG_VISIBLE;
                     overrideUIPartTexture(node, i + 56, 1, 5, i);
                     value = lbl_80354768.challenge[i].coins;
                     digits[0] = value / 100;
@@ -986,32 +985,32 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                         overrideUIPartTexture(node, 14 + i * 3 + j, 1, 13, digits[j]);
                         digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                     }
-                    sceneRecord(node, 11, i)->frame = 0;
-                    sceneRecord(node, 11, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 19;
-                    sceneRecord(node, 7, i)->frame = 0;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 19;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 7, i)->elementIndex = 18;
-                    sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    sceneRecord(node, 11, i)->frame = 0x1A0000;
-                    sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, 4, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->elementIndex = 18;
+                    UI_RECORD_AT((MenuScene*)node, 7, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->frame = 0x1A0000;
+                    UI_RECORD_AT((MenuScene*)node, 11, i)->playMode = UI_PLAY_STOP;
                 }
                 if ((lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared == 0) ||
                     (lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared != 0 &&
                      lbl_80354768.challenge[i].inProgress != 0)) {
-                    sceneRecord(node, 53, i)->frame = 0;
-                    sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, 53, i)->playMode = UI_PLAY_FORWARD;
                 }
             }
         }
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->frame = 0;
-        sceneRecord(node, 7, saveSelectWork.endedCopySource)->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 66, saveSelectWork.endedCopySource)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->frame = 0;
+        UI_RECORD_AT((MenuScene*)node, 7, saveSelectWork.endedCopySource)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT((MenuScene*)node, 4, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)node, 66, saveSelectWork.endedCopySource)->flags &= ~UI_FLAG_VISIBLE;
         saveSelectWork.endedCopySource = -1;
         saveSelectWork.animStarted = TRUE;
         saveSelectWork.animRunning = TRUE;

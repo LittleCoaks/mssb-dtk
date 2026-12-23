@@ -239,8 +239,6 @@ typedef struct BootScene {
         GXSetCurrentMtx(0);                \
     } while (0)
 
-#define BOOT_REC(n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)item)->firstHandle + (n)].object)
-
 #define QUEUE_LOGO(m, texture)                                               \
     do {                                                                     \
         DRAW_ITEM(scene)->mode = (m);                                        \
@@ -628,16 +626,16 @@ void titleScreenUITask(void) {
         if (scene->timer != 0) {
             scene->timer = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            BOOT_REC(0)->flags |= UI_FLAG_VISIBLE;
-            BOOT_REC(1)->frame = 0;
-            BOOT_REC(2)->frame = 0;
-            BOOT_REC(1)->flags |= UI_FLAG_VISIBLE;
-            BOOT_REC(2)->flags |= UI_FLAG_VISIBLE;
-            BOOT_REC(1)->playMode = UI_PLAY_STOP;
-            BOOT_REC(2)->playMode = UI_PLAY_STOP;
+            UI_RECORD((MenuScene*)item, 0)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)item, 1)->frame = 0;
+            UI_RECORD((MenuScene*)item, 2)->frame = 0;
+            UI_RECORD((MenuScene*)item, 1)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)item, 2)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_STOP;
+            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_STOP;
         } else if (sceneTransition.done != 0) {
-            BOOT_REC(1)->playMode = UI_PLAY_FORWARD;
-            BOOT_REC(2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
             scene->titleVoice = sndFXStartEx(0x318, 0x6E, 0xFF, 0);
             scene->timer = 0x12C;
@@ -645,7 +643,7 @@ void titleScreenUITask(void) {
         }
         break;
     case TITLE_STEP_LOGO:
-        if ((BOOT_REC(2)->frame >> 16) == 0x64) {
+        if ((UI_RECORD((MenuScene*)item, 2)->frame >> 16) == 0x64) {
             scene->step++;
         }
         break;
@@ -668,10 +666,10 @@ void titleScreenUITask(void) {
             attractPlaysDemoNext = attractPlaysDemoNext ^ 1;
         }
         if (scene->step != TITLE_STEP_PRESS) {
-            BOOT_REC(1)->playMode = UI_PLAY_STOP;
-            BOOT_REC(2)->playMode = UI_PLAY_STOP;
-            BOOT_REC(0)->frame = 0;
-            BOOT_REC(0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_STOP;
+            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_STOP;
+            UI_RECORD((MenuScene*)item, 0)->frame = 0;
+            UI_RECORD((MenuScene*)item, 0)->playMode = UI_PLAY_FORWARD;
         }
         break;
     case TITLE_STEP_START:
@@ -688,7 +686,7 @@ void titleScreenUITask(void) {
                 sndFXKeyOff(scene->titleVoice);
             }
         }
-        if ((BOOT_REC(0)->frame >> 16) == 0x14) {
+        if ((UI_RECORD((MenuScene*)item, 0)->frame >> 16) == 0x14) {
             removeGraphicsElementFromScene(item);
             switch (scene->step) {
             case TITLE_STEP_START:

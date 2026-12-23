@@ -115,11 +115,11 @@ UIRecordDescriptor gameSetupUIRecords[90] = {
 #define MENU_REC_AT(scene, base, ...) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + __VA_ARGS__].object)
 
 static inline UIRecord* setupRecord(MenuScene* scene, s32 index) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + index].object;
+    return UI_RECORD(scene, index);
 }
 
 static inline UIRecord* rowRecord(MenuScene* scene, s32 offset, s32 base) {
-    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + base + offset].object;
+    return UI_RECORD_AT(scene, base, offset);
 }
 
 void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {

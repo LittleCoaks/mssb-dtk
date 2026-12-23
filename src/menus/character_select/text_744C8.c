@@ -794,8 +794,8 @@ void mainMenu_updateButtonScene(void) {
     case CHAR_SELECT_PROCESS_MAIN_MENU_IDLE:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             handle = cursor + US_JP(0x11, 0x13);
-            SCENE_RECORD(scene, handle)->frame = 14 << 16;
-            SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, handle)->frame = 14 << 16;
+            UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
@@ -809,8 +809,8 @@ void mainMenu_updateButtonScene(void) {
             } else {
                 handle = cursor + US_JP(0x11, 0x13);
                 if (isAnimationDone(scene, handle, 55) == TRUE) {
-                    SCENE_RECORD(scene, handle)->frame = 14 << 16;
-                    SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, handle)->frame = 14 << 16;
+                    UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
                 }
             }
         }
@@ -855,8 +855,8 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         }
-        SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
-        SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+        UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
@@ -923,12 +923,12 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 10 << 16;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 10 << 16;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_STOP;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_STOP;
             } else {
                 s32 frame;
                 s32 mode;
@@ -952,12 +952,12 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                     CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
                 }
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 10 << 16;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = 10 << 16;
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_FORWARD;
             }
         }
         CHANNEL_RECORD(scene, current, US_JP(0x18, 0x1B))->frame = 0;

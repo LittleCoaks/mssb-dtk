@@ -22,9 +22,6 @@
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
 
-#define REC(node, h) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (h)].object)
-#define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)
-
 UIRecordDescriptor menuHeaderUIRecords[34] = {
     UI_DESC(EU_US_JP(0xED, 0xEC, 0xE8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),
     UI_DESC(0xB8, UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),
@@ -165,66 +162,68 @@ void menuHeader_updateTicker(DrawingSceneStruct *node) {
     if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {
         if (menuNumber.tickerState == TICKER_STATE_OPENING) {
             for (i = 0; i < menuNumber.tickerCount; i++) {
-                REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
             }
-            REC(node, REC_TICKER_FRAME)->flags |= UI_FLAG_VISIBLE;
-            if ((REC(node, REC_TICKER_FRAME)->frame >> 16) == 15) {
+            UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags |= UI_FLAG_VISIBLE;
+            if ((UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->frame >> 16) == 15) {
                 if (menuNumber.tickerOpening == 0) {
                     width = calculateTextBlockWidth(menuNumber.textBlocks[0]);
                     for (i = 0; i < TICKER_MAX; i++) {
                         menuNumber.tickerSlots[i] = TICKER_SLOT_FREE;
                     }
                     menuNumber.tickerCurrent = 0;
-                    REC(node, REC_TICKER_SCROLL)->frame = width << 16;
-                    REC(node, REC_TICKER_SCROLL)->playMode = UI_PLAY_STOP;
-                    REC(node, REC_TICKER_OPEN)->frame = 0;
-                    REC(node, REC_TICKER_OPEN)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD((MenuScene*)node, REC_TICKER_SCROLL)->frame = width << 16;
+                    UI_RECORD((MenuScene*)node, REC_TICKER_SCROLL)->playMode = UI_PLAY_STOP;
+                    UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->frame = 0;
+                    UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->flags |= UI_FLAG_VISIBLE;
                     if (menuHeaderScreens[menuNumber.screen].unkE != 0) {
-                        REC(node, REC_TICKER_OPEN)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->playMode = UI_PLAY_FORWARD;
                         menuNumber.tickerOpening = 1;
                     } else {
-                        REC(node, REC_TICKER_OPEN)->playMode = UI_PLAY_STOP;
+                        UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->playMode = UI_PLAY_STOP;
                     }
                 }
-                if ((REC(node, REC_TICKER_OPEN)->frame >> 16) > 15 && menuNumber.tickerOpening != 0) {
+                if ((UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->frame >> 16) > 15 && menuNumber.tickerOpening != 0) {
                     menuNumber.tickerState = TICKER_STATE_WAITING;
                     menuNumber.tickerOpening = 0;
                 }
             }
         } else if (menuNumber.tickerState == TICKER_STATE_WAITING) {
-            if ((REC(node, REC_TICKER_OPEN)->frame >> 16) == 0x73) {
+            if ((UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->frame >> 16) == 0x73) {
                 menuNumber.tickerState = TICKER_STATE_SCROLLING;
-                REC(node, REC_TICKER_SCROLL)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, REC_TICKER_SCROLL)->playMode = UI_PLAY_FORWARD;
             }
         } else if (menuNumber.tickerState == TICKER_STATE_SCROLLING) {
             calculateTextBlockWidth(menuNumber.textBlocks[menuNumber.tickerCurrent]);
             width = calculateTextBlockWidth(menuNumber.textBlocks[menuNumber.tickerCurrent]);
-            if ((REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->frame >> 16) > width) {
+            if ((UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->frame >> 16) > width) {
                 menuNumber.tickerSlots[menuNumber.tickerCurrent] = menuNumber.tickerCurrent;
                 if (++menuNumber.tickerCurrent == menuNumber.tickerCount) {
                     menuNumber.tickerCurrent = 0;
                 }
-                REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->frame = 0;
-                REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->frame = 0;
+                UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->playMode = UI_PLAY_FORWARD;
             }
             for (i = 0; i < TICKER_MAX; i++) {
-                if (menuNumber.tickerSlots[i] != TICKER_SLOT_FREE && (REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->frame >> 16) == 0x500) {
-                    REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->frame = 0;
-                    REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->playMode = UI_PLAY_STOP;
-                    REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->flags &= ~UI_FLAG_VISIBLE;
+                if (menuNumber.tickerSlots[i] != TICKER_SLOT_FREE &&
+                    (UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->frame >> 16) == 0x500) {
+                    UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->playMode =
+                        UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, menuNumber.tickerSlots[i])->flags &= ~UI_FLAG_VISIBLE;
                 }
             }
         }
     } else if (menuNumber.tickerState != 0) {
         for (i = 0; i < TICKER_MAX; i++) {
-            REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
-            REC_AT(node, REC_TICKER_SCROLL, i)->frame = 0;
-            REC_AT(node, REC_TICKER_SCROLL, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->frame = 0;
+            UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->playMode = UI_PLAY_STOP;
         }
-        REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
-        REC(node, REC_TICKER_OPEN)->frame = 0;
-        REC(node, REC_TICKER_OPEN)->playMode = UI_PLAY_STOP;
+        UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->frame = 0;
+        UI_RECORD((MenuScene*)node, REC_TICKER_OPEN)->playMode = UI_PLAY_STOP;
         menuNumber.tickerState = TICKER_STATE_OPENING;
     }
 }
@@ -263,22 +262,22 @@ void menuHeader_update(void) {
         case MENU_HEADER_ANIM_IDLE:
             if (menuNumber.unk4 == 0) {
                 menuNumber.unk4 = 1;
-                REC(node, 0)->frame = 0;
+                UI_RECORD((MenuScene*)node, 0)->frame = 0;
             }
             if (menuNumber.closeRequest != 0) {
-                REC(node, 0)->playMode = UI_PLAY_FORWARD;
-                REC(node, REC_TICKER_FRAME)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD((MenuScene*)node, 0)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->playMode = UI_PLAY_BACKWARD;
                 menuNumber.closeRequest = 0;
                 menuNumber.closing = 1;
             }
             if (menuNumber.closing == 0) {
-                if ((s32)(REC(node, 0)->frame >> 16) >= 20) {
-                    REC(node, 0)->playMode = UI_PLAY_STOP;
+                if ((s32)(UI_RECORD((MenuScene*)node, 0)->frame >> 16) >= 20) {
+                    UI_RECORD((MenuScene*)node, 0)->playMode = UI_PLAY_STOP;
                 }
             } else if (menuNumber.closing != 0) {
                 done = 0;
-                done += stopAtFrame(REC(node, 0), 40) != FALSE;
-                done += stopAtStart(REC(node, REC_TICKER_FRAME)) != FALSE;
+                done += stopAtFrame(UI_RECORD((MenuScene*)node, 0), 40) != FALSE;
+                done += stopAtStart(UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)) != FALSE;
                 if (done == 2) {
                     menuNumber.closing = 0;
                     menuNumber.unk4 = 0;
@@ -286,46 +285,47 @@ void menuHeader_update(void) {
                 }
             }
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
-                REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
+                UI_RECORD((MenuScene*)node, 6)->frame =
+                    (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
                 overrideUIPartTexture(node, 5, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
-                REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
-                REC(node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
-                REC(node, 1)->frame = 0;
-                REC(node, 2)->frame = 10 << 16;
-                REC(node, 1)->playMode = UI_PLAY_FORWARD;
-                REC(node, 2)->playMode = UI_PLAY_BACKWARD;
-                REC(node, 7)->frame = menuNumber.label << 16;
+                UI_RECORD((MenuScene*)node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
+                UI_RECORD((MenuScene*)node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
+                UI_RECORD((MenuScene*)node, 1)->frame = 0;
+                UI_RECORD((MenuScene*)node, 2)->frame = 10 << 16;
+                UI_RECORD((MenuScene*)node, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, 2)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD((MenuScene*)node, 7)->frame = menuNumber.label << 16;
                 if (menuNumber.unk27 != 0) {
-                    REC(node, 8)->frame = menuNumber.label << 16;
+                    UI_RECORD((MenuScene*)node, 8)->frame = menuNumber.label << 16;
                     menuNumber.unk27 = 0;
                 } else {
-                    REC(node, 8)->frame = menuNumber.prevLabel << 16;
+                    UI_RECORD((MenuScene*)node, 8)->frame = menuNumber.prevLabel << 16;
                 }
                 menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
                 if (menuNumber.tickerCount == 0) {
-                    REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 for (i = 0; i < TICKER_MAX; i++) {
                     if (i < menuNumber.tickerCount) {
-                        REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
                         if (menuNumber.textBlocks[i] != -1) {
                             text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString);
                         } else {
                             menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
                         }
                     } else {
-                        REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
                     if (i == 0) {
-                        REC_AT(node, REC_TICKER_SCROLL, i)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->flags |= UI_FLAG_VISIBLE;
                     }
-                    REC_AT(node, REC_TICKER_SCROLL, i)->frame = 0;
-                    REC_AT(node, REC_TICKER_SCROLL, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->frame = 0;
+                    UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->playMode = UI_PLAY_STOP;
                     if (i != 0) {
-                        REC_AT(node, REC_TICKER_SCROLL, i)->frame = 0;
-                        REC_AT(node, REC_TICKER_SCROLL, i)->flags &= ~UI_FLAG_VISIBLE;
-                        REC_AT(node, REC_TICKER_TEXT, i)->frame = 0;
-                        REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->frame = 0;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_SCROLL, i)->flags &= ~UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->frame = 0;
+                        UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
                 }
                 menuNumber.tickerState = TICKER_STATE_OPENING;
@@ -335,12 +335,12 @@ void menuHeader_update(void) {
             break;
         case MENU_HEADER_ANIM_HIDE:
             if (menuNumber.unk7 == 0) {
-                REC(node, 0)->playMode = UI_PLAY_BACKWARD;
-                REC(node, 3)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, 0)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD((MenuScene*)node, 3)->flags &= ~UI_FLAG_VISIBLE;
                 menuNumber.unk7 = 1;
             } else {
                 done = 0;
-                done += stopAtStart(REC(node, 0)) != FALSE;
+                done += stopAtStart(UI_RECORD((MenuScene*)node, 0)) != FALSE;
                 if (done == 1) {
                     menuNumber.unk7 = 0;
                     menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
@@ -349,12 +349,12 @@ void menuHeader_update(void) {
             break;
         case MENU_HEADER_ANIM_SHOW:
             if (menuNumber.unk7 == 0) {
-                REC(node, 0)->playMode = UI_PLAY_FORWARD;
-                REC(node, 3)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, 0)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, 3)->flags |= UI_FLAG_VISIBLE;
                 menuNumber.unk7 = 1;
             } else {
                 done = 0;
-                done += stopAtFrame(REC(node, 0), 20) != FALSE;
+                done += stopAtFrame(UI_RECORD((MenuScene*)node, 0), 20) != FALSE;
                 if (done == 1) {
                     menuNumber.unk7 = 0;
                     menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
@@ -407,14 +407,14 @@ void initMenuHeaderScene(void) {
     menuNumber.unk4 = 0;
     clearTextBlocks();
     addGraphicsElementToScene(node, menuHeaderUIRecords);
-    REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
-    REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
+    UI_RECORD((MenuScene*)node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
+    UI_RECORD((MenuScene*)node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     overrideUIPartTexture(node, 5, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
-    REC(node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
-    REC(node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
+    UI_RECORD((MenuScene*)node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
+    UI_RECORD((MenuScene*)node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     menuNumber.unk27 = 1;
-    REC(node, 7)->frame = menuNumber.label << 16;
-    REC(node, 8)->frame = menuNumber.prevLabel << 16;
+    UI_RECORD((MenuScene*)node, 7)->frame = menuNumber.label << 16;
+    UI_RECORD((MenuScene*)node, 8)->frame = menuNumber.prevLabel << 16;
     if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {
         menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
         for (i = 0; i < TICKER_MAX; i++) {
@@ -425,7 +425,7 @@ void initMenuHeaderScene(void) {
             }
         }
     } else {
-        REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
     }
     menuNumber.removeNow = 0;
     currentDrawingItem->func = menuHeader_update;

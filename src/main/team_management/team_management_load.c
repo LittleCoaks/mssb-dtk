@@ -11,7 +11,6 @@
 
 
 // The scene's records are graphicsRelatedArray[firstHandle + k].
-#define RECORD(k) ((UIRecord*)graphicsRelatedArray[((MenuScene*)scene)->firstHandle + (k)].object)
 // Record `n` of a block of records starting at `base`.
 #define RECORD_AT(base, n) ((UIRecord*)graphicsRelatedArray[(base) + ((MenuScene*)scene)->firstHandle + (n)].object)
 
@@ -97,63 +96,63 @@ void teamManagementGraphics_initialLoad(void) {
     if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         addGraphicsElementToScene(scene, teamManagementUIRecords);
         frame = Static_Stats_Tables.playerNumberByPort[0];
-        RECORD(16)->frame = frame << 16;
+        UI_RECORD((MenuScene*)scene, 16)->frame = frame << 16;
 
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
             frame = (s8)(Static_Stats_Tables.playerNumberByPort[0] == 0) + 4;
-            RECORD(17)->frame = frame << 16;
+            UI_RECORD((MenuScene*)scene, 17)->frame = frame << 16;
         } else {
             frame = playerNumberFrame(1);
-            RECORD(17)->frame = frame << 16;
+            UI_RECORD((MenuScene*)scene, 17)->frame = frame << 16;
         }
 
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 RECORD_AT(0x164, i)->flags &= ~UI_FLAG_VISIBLE;
             }
-            RECORD(0x1D2)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 0x1D2)->flags &= ~UI_FLAG_VISIBLE;
             teamManagementGraphics_battingOrderInfo((MenuScene*)scene);
             teamManagementGraphics_fieldingAlignmentInfo((MenuScene*)scene);
         } else {
-            RECORD(0x1D2)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 0x1D2)->flags &= ~UI_FLAG_VISIBLE;
             teamManagementGraphics_challengeInfo((MenuScene*)scene);
 
             challengeFieldingAlignmentInfo(scene);
         }
 
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            RECORD(23)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 23)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
         addGraphicsElementToScene(scene, teamManagementInGameUIRecords);
 
         if (isSecondTeamPanel(playerWho)) {
-            RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
-            RECORD(9)->flags &= ~UI_FLAG_VISIBLE;
-            RECORD(7)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
-            RECORD(10)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
+            UI_RECORD((MenuScene*)scene, 6)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 9)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 7)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
+            UI_RECORD((MenuScene*)scene, 10)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
         } else {
-            RECORD(7)->flags &= ~UI_FLAG_VISIBLE;
-            RECORD(10)->flags &= ~UI_FLAG_VISIBLE;
-            RECORD(6)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
-            RECORD(9)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
+            UI_RECORD((MenuScene*)scene, 7)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 10)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, 6)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
+            UI_RECORD((MenuScene*)scene, 9)->frame = (Static_Stats_Tables.teamName[playerWho] % 4) << 16;
         }
 
-        RECORD(12)->frame = playerNumberFrame(playerWho) << 16;
-        RECORD(2)->frame = 20 << 16;
-        RECORD(2)->playMode = UI_PLAY_STOP;
-        RECORD(4)->frame = 20 << 16;
-        RECORD(5)->frame = 24 << 16;
-        RECORD(4)->playMode = UI_PLAY_STOP;
-        RECORD(5)->playMode = UI_PLAY_STOP;
-        RECORD(8)->frame = 10 << 16;
-        RECORD(8)->playMode = UI_PLAY_STOP;
+        UI_RECORD((MenuScene*)scene, 12)->frame = playerNumberFrame(playerWho) << 16;
+        UI_RECORD((MenuScene*)scene, 2)->frame = 20 << 16;
+        UI_RECORD((MenuScene*)scene, 2)->playMode = UI_PLAY_STOP;
+        UI_RECORD((MenuScene*)scene, 4)->frame = 20 << 16;
+        UI_RECORD((MenuScene*)scene, 5)->frame = 24 << 16;
+        UI_RECORD((MenuScene*)scene, 4)->playMode = UI_PLAY_STOP;
+        UI_RECORD((MenuScene*)scene, 5)->playMode = UI_PLAY_STOP;
+        UI_RECORD((MenuScene*)scene, 8)->frame = 10 << 16;
+        UI_RECORD((MenuScene*)scene, 8)->playMode = UI_PLAY_STOP;
 
         if (g_TeamManagement.teamMenuType[playerWho] == TEAM_MENU_TYPE_BATTER_SWAP) {
-            RECORD(80)->elementIndex = 0x28;
-            RECORD(1)->elementIndex = 0x47;
-            RECORD(1)->frame = 20 << 16;
-            RECORD(1)->playMode = UI_PLAY_STOP;
+            UI_RECORD((MenuScene*)scene, 80)->elementIndex = 0x28;
+            UI_RECORD((MenuScene*)scene, 1)->elementIndex = 0x47;
+            UI_RECORD((MenuScene*)scene, 1)->frame = 20 << 16;
+            UI_RECORD((MenuScene*)scene, 1)->playMode = UI_PLAY_STOP;
         }
 
         teamManagementGraphics_battingOrderScreen((MenuScene*)scene);

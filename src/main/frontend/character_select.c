@@ -491,10 +491,6 @@ void messageBox_open(int layout, int hasBackground, int cursor, int textBank, in
     }
 }
 
-#define CSS_TEXT_SCENE_RECORD(n) ((UIRecord *)graphicsRelatedArray[((MenuScene *)item)->firstHandle + (n)].object)
-/* Record `base + off` of the scene, with the index added in that order. */
-#define CSS_SCENE_RECORD_AT(base, off) ((UIRecord *)graphicsRelatedArray[((MenuScene *)item)->firstHandle + (base) + (off)].object)
-
 void messageBox_draw(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     int flags;
@@ -522,20 +518,20 @@ void messageBox_draw(void) {
     } else if (messageBox.state == MESSAGE_BOX_STATE_OPENING) {
         flags = 0;
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9)) {
-            frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
+            frame = UI_RECORD((MenuScene*)item, 1)->frame >> 16;
             if (frame >= 3) {
                 flags |= 1;
             }
         } else {
-            frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
+            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
             if (messageBox.cursor == 0) {
                 if (frame >= 5) {
                     flags |= 1;
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
+                    UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_STOP;
                 }
             } else if (frame <= 10) {
                 flags |= 1;
-                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
+                UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_STOP;
             }
         }
         if (flags == 1) {
@@ -543,41 +539,41 @@ void messageBox_draw(void) {
         }
     } else if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
         if (messageBox.layout != 7 && US_JP(messageBox.layout != 8, TRUE) && messageBox.layout != US_JP(10, 9)) {
-            frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
+            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
             if (messageBox.cursor == 0) {
                 if (frame <= 5) {
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
+                    UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_STOP;
                 } else {
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_BACKWARD;
                 }
             } else if (frame >= 10) {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
+                UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_STOP;
             } else {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_FORWARD;
             }
         }
     } else if (messageBox.state == MESSAGE_BOX_STATE_CLOSING) {
         if (messageBox.hasBackground != 0) {
-            CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD((MenuScene*)item, 0)->playMode = UI_PLAY_BACKWARD;
         }
-        CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_BACKWARD;
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9) ||
             messageBox.layout == US_JP(9, 8)) {
             flags = 0;
-            frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
+            frame = UI_RECORD((MenuScene*)item, 1)->frame >> 16;
             if (frame <= 0) {
                 flags |= 1;
             }
         } else {
             flags = 0;
-            frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
+            frame = UI_RECORD((MenuScene*)item, 3)->frame >> 16;
             if (messageBox.cursor == 0) {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_BACKWARD;
                 if (frame <= 0) {
                     flags |= 1;
                 }
             } else {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)item, 3)->playMode = UI_PLAY_FORWARD;
                 if (frame >= 15) {
                     flags |= 1;
                 }
@@ -591,10 +587,10 @@ void messageBox_draw(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        CSS_TEXT_SCENE_RECORD(6)->flags |= UI_FLAG_VISIBLE;
-        CSS_TEXT_SCENE_RECORD(6)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD((MenuScene*)item, 6)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 6)->playMode = UI_PLAY_FORWARD;
     } else {
-        CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 6)->flags &= ~UI_FLAG_VISIBLE;
     }
     return;
 
@@ -624,44 +620,44 @@ void messageBox_init(void) {
     messageBox.isOpen = 1;
     addGraphicsElementToScene(item, messageBoxUIRecords);
     if (messageBox.hasBackground == 0) {
-        CSS_TEXT_SCENE_RECORD(0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][0];
-    CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][1];
-    CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][2] << 16;
-    CSS_TEXT_SCENE_RECORD(2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
-    CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2 + 1];
-    CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
+    UI_RECORD((MenuScene*)item, 1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][0];
+    UI_RECORD((MenuScene*)item, 2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][1];
+    UI_RECORD((MenuScene*)item, 8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][2] << 16;
+    UI_RECORD((MenuScene*)item, 2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
+    UI_RECORD((MenuScene*)item, 3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2 + 1];
+    UI_RECORD((MenuScene*)item, 8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
 
 #if VERSION >= VERSION_US
     if (messageBox.altChoiceElement == 1) {
-        CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
+        UI_RECORD((MenuScene*)item, 3)->elementIndex = 0xE3;
     }
 #endif
 #if VERSION >= VERSION_EU
     if (messageBox.altChoiceElement == 2) {
-        CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE4;
+        UI_RECORD((MenuScene*)item, 3)->elementIndex = 0xE4;
     }
 #endif
     if (messageBox.cursor == 1) {
-        CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
-        CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
+        UI_RECORD((MenuScene*)item, 3)->frame = 15 << 16;
+        UI_RECORD((MenuScene*)item, 3)->playMode = 4;
     }
     if (messageBox.layout == 7 || messageBox.layout == US_JP(10, 9)) {
-        CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     if (messageBox.layout != US_JP(9, 8)) {
-        CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 4)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
         overrideUIPartTexture(item, 4, 1, US_JP(0xCD, 0xCC), messageBox.cursor);
-        CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     if (messageBox.layout != US_JP(10, 9)) {
-        CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 6)->flags &= ~UI_FLAG_VISIBLE;
         messageBox.waitingStyle = 0;
     } else {
         messageBox.waitingStyle = 1;
@@ -863,7 +859,7 @@ typedef enum _CSS_GRID_PHASE {
 } CSS_GRID_PHASE;
 
 #define CSS_CAPTAIN_SCENE_PHASE (*(u16 *)((u8 *)item + 0x1C))
-#define CSS_CAPTAIN_RECORD(n)   CSS_TEXT_SCENE_RECORD(n)
+#define CSS_CAPTAIN_RECORD(n)   UI_RECORD((MenuScene*)item, n)
 
 void challengeCaptainGrid_update(void) {
     DrawingSceneStruct *item;
@@ -918,7 +914,8 @@ void challengeCaptainGrid_update(void) {
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
                 color = getUIPartColor(item, 0, 0, charSelectStruct.activePort);
-                CSS_SCENE_RECORD_AT(3, i)->rgba = (color & 0xFFFFFF00) | (CSS_SCENE_RECORD_AT(3, i)->rgba & 0xFF);
+                UI_RECORD_AT((MenuScene*)item, 3, i)->rgba =
+                    (color & 0xFFFFFF00) | (UI_RECORD_AT((MenuScene*)item, 3, i)->rgba & 0xFF);
                 CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(r17)->flags |= UI_FLAG_VISIBLE;
                 if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) <= 12) {
@@ -926,7 +923,7 @@ void challengeCaptainGrid_update(void) {
                     CSS_CAPTAIN_RECORD(r17)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && charSelectStruct.cursorPos[k] == i) {
-                            CSS_SCENE_RECORD_AT(k, 23)->frame = 0;
+                            UI_RECORD_AT((MenuScene*)item, k, 23)->frame = 0;
                         }
                     }
                 }
@@ -1018,11 +1015,11 @@ void challengeCaptainGrid_init(void) {
             continue;
         }
         overrideUIPartTexture(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * CAPTAINS_PER_PAGE)[i]);
-        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
-        CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
+        UI_RECORD_AT((MenuScene*)item, 11, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
+        UI_RECORD_AT((MenuScene*)item, 17, i)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)item, 17, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
         overrideUIPartTexture(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
-        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
+        UI_RECORD_AT((MenuScene*)item, 3, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = charSelectStruct.activePort << 16;
     overrideUIPartTexture(item, 23, 1, 0x1A, charSelectStruct.activePort);
@@ -1343,7 +1340,7 @@ void captainGrid_update(void) {
                     CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                            CSS_SCENE_RECORD_AT(k, 47)->frame = 0;
+                            UI_RECORD_AT((MenuScene*)item, k, 47)->frame = 0;
                         }
                     }
                 }
@@ -1399,23 +1396,23 @@ void captainGrid_update(void) {
             } else {
                 overrideUIPartTexture(item, 47 + i, 1, 0x1A, i);
             }
-            CSS_SCENE_RECORD_AT(i, 19)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 15)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 47)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 19)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 15)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 47)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
-            if ((CSS_SCENE_RECORD_AT(i, 47)->frame >> 16) < 12) {
-                CSS_SCENE_RECORD_AT(i, 47)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT((MenuScene*)item, i, 19)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 15)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 47)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 19)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
+            UI_RECORD_AT((MenuScene*)item, i, 15)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
+            UI_RECORD_AT((MenuScene*)item, i, 47)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
+            if ((UI_RECORD_AT((MenuScene*)item, i, 47)->frame >> 16) < 12) {
+                UI_RECORD_AT((MenuScene*)item, i, 47)->playMode = UI_PLAY_FORWARD;
             } else {
-                CSS_SCENE_RECORD_AT(i, 47)->playMode = UI_PLAY_STOP;
-                CSS_SCENE_RECORD_AT(i, 47)->frame = 12 << 16;
+                UI_RECORD_AT((MenuScene*)item, i, 47)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT((MenuScene*)item, i, 47)->frame = 12 << 16;
             }
         } else {
-            CSS_SCENE_RECORD_AT(i, 19)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 15)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 47)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 47)->frame = 0;
+            UI_RECORD_AT((MenuScene*)item, i, 19)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 15)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 47)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 47)->frame = 0;
         }
     }
 
@@ -1454,27 +1451,27 @@ void captainGrid_init(void) {
 
     for (i = 0; i < NUM_CAPTAINS; i++) {
         overrideUIPartTexture(item, 23 + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
-        CSS_SCENE_RECORD_AT(23, i)->anchorSub = captainGridAnchors[i];
+        UI_RECORD_AT((MenuScene*)item, 23, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.captainGridFromCharacters != 0) {
             for (j = 0; j < NUM_CAPTAINS; j++) {
                 if (captainCharIDs[j] == mapCaptainCursorPositionToCharID[i]) {
-                    CSS_SCENE_RECORD_AT(23, i)->frame = 5 << 16;
-                    CSS_SCENE_RECORD_AT(23, i)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT((MenuScene*)item, 23, i)->frame = 5 << 16;
+                    UI_RECORD_AT((MenuScene*)item, 23, i)->playMode = UI_PLAY_STOP;
                     break;
                 }
             }
         }
-        CSS_SCENE_RECORD_AT(35, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(35, i)->anchorSub = captainGridAnchors[i];
-        CSS_SCENE_RECORD_AT(3, i)->anchorSub = captainGridAnchors[i];
+        UI_RECORD_AT((MenuScene*)item, 35, i)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)item, 35, i)->anchorSub = captainGridAnchors[i];
+        UI_RECORD_AT((MenuScene*)item, 3, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
-            CSS_SCENE_RECORD_AT(23, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(23, i)->playMode = UI_PLAY_STOP;
-            CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(3, i)->playMode = UI_PLAY_STOP;
-            CSS_SCENE_RECORD_AT(35, i)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(35, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(35, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 23, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 23, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 35, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, 35, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 35, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
                 overrideUIPartTexture(item, 35 + i, 1, 0x1A, team + 4);
@@ -1485,7 +1482,7 @@ void captainGrid_init(void) {
     }
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
-        CSS_SCENE_RECORD_AT(19, i)->frame = i << 16;
+        UI_RECORD_AT((MenuScene*)item, 19, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
         } else {
@@ -2013,7 +2010,7 @@ void charGrid_update(void) {
                     CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                            CSS_SCENE_RECORD_AT(k, 155)->frame = 0;
+                            UI_RECORD_AT((MenuScene*)item, k, 155)->frame = 0;
                         }
                     }
                 }
@@ -2075,23 +2072,23 @@ void charGrid_update(void) {
             } else {
                 overrideUIPartTexture(item, 155 + i, 1, 0x1A, i);
             }
-            CSS_SCENE_RECORD_AT(i, 43)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 39)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 155)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 43)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 39)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 155)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
-            if ((CSS_SCENE_RECORD_AT(i, 155)->frame >> 16) < 12) {
-                CSS_SCENE_RECORD_AT(i, 155)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT((MenuScene*)item, i, 43)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 39)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 155)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 43)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
+            UI_RECORD_AT((MenuScene*)item, i, 39)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
+            UI_RECORD_AT((MenuScene*)item, i, 155)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
+            if ((UI_RECORD_AT((MenuScene*)item, i, 155)->frame >> 16) < 12) {
+                UI_RECORD_AT((MenuScene*)item, i, 155)->playMode = UI_PLAY_FORWARD;
             } else {
-                CSS_SCENE_RECORD_AT(i, 155)->playMode = UI_PLAY_STOP;
-                CSS_SCENE_RECORD_AT(i, 155)->frame = 12 << 16;
+                UI_RECORD_AT((MenuScene*)item, i, 155)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT((MenuScene*)item, i, 155)->frame = 12 << 16;
             }
         } else {
-            CSS_SCENE_RECORD_AT(i, 43)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 39)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 155)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 155)->frame = 0;
+            UI_RECORD_AT((MenuScene*)item, i, 43)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 39)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 155)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, i, 155)->frame = 0;
         }
     }
 
@@ -2128,20 +2125,20 @@ void charGrid_init(void) {
 
     for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         if (characterIconsOnCSS[i] == (u8)CHAR_ID_NONE) {
-            CSS_SCENE_RECORD_AT(47, i)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(3, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, 47, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->flags &= ~UI_FLAG_VISIBLE;
         } else {
             icon = characterIconsOnCSS[i];
             if (charSelectStruct.slotUnavailable[i] != 0) {
                 icon = 0x36;
             }
             overrideUIPartTexture(item, 47 + i, 1, 0x19, icon);
-            CSS_SCENE_RECORD_AT(47, i)->anchorSub = charGridAnchors[i];
+            UI_RECORD_AT((MenuScene*)item, 47, i)->anchorSub = charGridAnchors[i];
             if (charSelectStruct.charGridFromCaptains == 1) {
                 for (j = 0; j < NUM_CAPTAINS; j++) {
                     if (captainCharIDs[j] == icon) {
-                        CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
-                        CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
+                        UI_RECORD_AT((MenuScene*)item, 47, i)->frame = 5 << 16;
+                        UI_RECORD_AT((MenuScene*)item, 47, i)->playMode = UI_PLAY_STOP;
                         break;
                     }
                 }
@@ -2149,23 +2146,23 @@ void charGrid_init(void) {
             if (icon < NUM_CHOOSABLE_CHARACTERS) {
                 if (g_d_GameSettings.exhibitionMatchInd == 0) {
                     if (g_Challenge.charIsSuperstar[icon] != 0) {
-                        CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD_AT((MenuScene*)item, 83, i)->flags |= UI_FLAG_VISIBLE;
                     }
                 } else if (superstarUnlocked[icon] != 0) {
-                    CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD_AT((MenuScene*)item, 83, i)->flags |= UI_FLAG_VISIBLE;
                 }
             }
         }
-        CSS_SCENE_RECORD_AT(119, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(119, i)->anchorSub = charGridAnchors[i];
+        UI_RECORD_AT((MenuScene*)item, 119, i)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD_AT((MenuScene*)item, 119, i)->anchorSub = charGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
-            CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
-            CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(3, i)->playMode = UI_PLAY_STOP;
-            CSS_SCENE_RECORD_AT(119, i)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(119, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(119, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 47, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 47, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 3, i)->playMode = UI_PLAY_STOP;
+            UI_RECORD_AT((MenuScene*)item, 119, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT((MenuScene*)item, 119, i)->frame = 25 << 16;
+            UI_RECORD_AT((MenuScene*)item, 119, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
                 overrideUIPartTexture(item, 119 + i, 1, 0x1A, team + 4);
@@ -2176,7 +2173,7 @@ void charGrid_init(void) {
     }
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
-        CSS_SCENE_RECORD_AT(43, i)->frame = i << 16;
+        UI_RECORD_AT((MenuScene*)item, 43, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
         } else {

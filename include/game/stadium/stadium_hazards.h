@@ -114,9 +114,6 @@ typedef enum _HIT_MARKER_STATE {
 // else endAction + 1).
 #define UI_RECORD_ANIM_DONE 2
 
-#define HIT_MARKER_RECORD(scene, marker) \
-    ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (marker)].object)
-
 // An entry of hugeAnimStruct.objects, the animated characters (0 to 8 are the fielders).
 typedef struct _StadiumCharacter {
     /*0x00*/ u8 _00[0x34];

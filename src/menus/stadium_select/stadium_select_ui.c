@@ -378,14 +378,14 @@ void stadiumSelect_updateScene(void) {
                     } else {
                         icon = base;
                     }
-                    SCENE_RECORD(scene, 0)->frame = 0;
-                    SCENE_RECORD(scene, 1)->frame = 10 << 16;
+                    UI_RECORD(scene, 0)->frame = 0;
+                    UI_RECORD(scene, 1)->frame = 10 << 16;
                     overrideUIPartTexture(scene, 0, 1, 0x20, first);
                     overrideUIPartTexture(scene, 1, 1, 0x20, icon);
-                    SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
-                    SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
-                    SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD(scene, 0)->rgba = (UI_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+                    UI_RECORD(scene, 1)->rgba = (UI_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+                    UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
                 }
             }
             stopUIRecordAtFrame(scene, 0, 10);
@@ -406,13 +406,13 @@ void stadiumSelect_updateEnterAnim(MenuScene *scene) {
     s32 cursor;
 
     if (isStepClear(gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0])) {
-        SCENE_RECORD(scene, 0)->frame = 0;
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0)->frame = 0;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         cursor = menuCursors.stadium;
-        SCENE_RECORD(scene, 4)->frame = 0;
-        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 4)->frame = 0;
+        UI_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         for (i = 6; i < 12; i++) {
-            SCENE_RECORD(scene, i)->rgba = (SCENE_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
         }
         CHANNEL_RECORD(scene, cursor, 6)->frame = 1 << 16;
         CHANNEL_RECORD(scene, cursor, 6)->playMode = UI_PLAY_FORWARD;
@@ -436,14 +436,14 @@ void stadiumSelect_updateExitAnim(MenuScene *scene) {
     s32 count;
 
     if (isStepClear(gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0])) {
-        SCENE_RECORD(scene, 0)->frame = 10 << 16;
-        SCENE_RECORD(scene, 1)->frame = 10 << 16;
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 5)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0)->frame = 10 << 16;
+        UI_RECORD(scene, 1)->frame = 10 << 16;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 5)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
@@ -485,25 +485,25 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
         }
         if (lbl_803CBCD8[STADIUM_SELECT_ROULETTE] != 0) {
             if (*(s8 *)&lbl_803CBCD8[STADIUM_SELECT_ROULETTE_MOVES] == 0) {
-                SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
-                SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
-                SCENE_RECORD(scene, 0)->frame = 0;
-                SCENE_RECORD(scene, 1)->frame = 10 << 16;
+                UI_RECORD(scene, 0)->rgba = (UI_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_RECORD(scene, 1)->rgba = (UI_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_RECORD(scene, 0)->frame = 0;
+                UI_RECORD(scene, 1)->frame = 10 << 16;
                 overrideUIPartTexture(scene, 0, 1, 0x20, stadiumCursorToStadiumID[current]);
                 if (stadiumCursorShown == -1) {
                     overrideUIPartTexture(scene, 1, 1, 0x20, stadiumCursorToStadiumID[current]);
                 } else {
                     overrideUIPartTexture(scene, 1, 1, 0x20, stadiumCursorToStadiumID[stadiumCursorShown]);
                 }
-                SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
                 current = stadiumCursorShown;
             }
         } else {
-            SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
-            SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
-            SCENE_RECORD(scene, 0)->frame = 0;
-            SCENE_RECORD(scene, 1)->frame = 10 << 16;
+            UI_RECORD(scene, 0)->rgba = (UI_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+            UI_RECORD(scene, 1)->rgba = (UI_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+            UI_RECORD(scene, 0)->frame = 0;
+            UI_RECORD(scene, 1)->frame = 10 << 16;
             overrideUIPartTexture(scene, 0, 1, 0x20, stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_PREVIEW));
             if (stadiumCursorShown == -1) {
                 overrideUIPartTexture(scene, 1, 1, 0x20, stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_PREVIEW));
@@ -516,19 +516,19 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
                 }
                 overrideUIPartTexture(scene, 1, 1, 0x20, icon);
             }
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         }
         CHANNEL_RECORD(scene, current, 6)->frame = 1 << 16;
         CHANNEL_RECORD(scene, current, 6)->playMode = UI_PLAY_FORWARD;
         icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
-        SCENE_RECORD(scene, 2)->frame = 0;
+        UI_RECORD(scene, 2)->frame = 0;
         overrideUIPartTexture(scene, 2, 1, 0x22, icon);
         icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
-        SCENE_RECORD(scene, 3)->frame = 0;
+        UI_RECORD(scene, 3)->frame = 0;
         overrideUIPartTexture(scene, 3, 1, 0x25, icon);
         overrideUIPartTexture(scene, 3, 3, 0x24, icon);
-        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
@@ -559,14 +559,14 @@ void stadiumSelect_updateConfirmAnim(MenuScene *scene) {
     s32 count;
 
     if (isStepClear(gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0])) {
-        SCENE_RECORD(scene, 0)->frame = 10 << 16;
-        SCENE_RECORD(scene, 1)->frame = 0;
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
-        SCENE_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 5)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0)->frame = 10 << 16;
+        UI_RECORD(scene, 1)->frame = 0;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 5)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
@@ -590,14 +590,14 @@ void stadiumSelect_updateReturnAnim(MenuScene *scene) {
     s32 count;
 
     if (isStepClear(gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0])) {
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 1)->frame = 0;
-        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
-        SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 4)->frame = 40 << 16;
-        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 1)->frame = 0;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 4)->frame = 40 << 16;
+        UI_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
@@ -662,17 +662,17 @@ void challengeDifficulty_initScene(void) {
         }
     }
 
-    SCENE_RECORD(scene, 12)->frame = 0;
+    UI_RECORD(scene, 12)->frame = 0;
     if (superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] != 0) {
-        SCENE_RECORD(scene, 1)->elementIndex = 0x22;
-        SCENE_RECORD(scene, 11)->frame = 4 << 16;
+        UI_RECORD(scene, 1)->elementIndex = 0x22;
+        UI_RECORD(scene, 11)->frame = 4 << 16;
     } else {
-        SCENE_RECORD(scene, 1)->elementIndex = 0x21;
-        SCENE_RECORD(scene, 11)->frame = 0;
+        UI_RECORD(scene, 1)->elementIndex = 0x21;
+        UI_RECORD(scene, 11)->frame = 0;
     }
     if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED] != 0) {
-        SCENE_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
         overrideUIPartTexture(node, 9, 1, 0x27, 0);
     }
     currentDrawingItem->func = challengeDifficulty_updateScene;
@@ -689,9 +689,9 @@ void challengeDifficulty_updateScene(void) {
     switch (lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX]) {
     case CHALLENGE_DIFFICULTY_ENTER:
         if (isStepClear(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED])) {
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
             CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
@@ -708,24 +708,24 @@ void challengeDifficulty_updateScene(void) {
             CHANNEL_RECORD(scene, cursor, 3)->frame = 5 << 16;
             CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
         }
-        if ((SCENE_RECORD(scene, 0)->frame >> 16) >= 0x23) {
-            SCENE_RECORD(scene, 0)->frame = 35 << 16;
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
+        if ((UI_RECORD(scene, 0)->frame >> 16) >= 0x23) {
+            UI_RECORD(scene, 0)->frame = 35 << 16;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
         }
         break;
     case CHALLENGE_DIFFICULTY_CURSOR_MOVE:
         if (isStepClear(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED])) {
             CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
             if (cssWork.challengeMaxDifficulty >= cursor) {
-                SCENE_RECORD(scene, 12)->frame = cursor << 16;
+                UI_RECORD(scene, 12)->frame = cursor << 16;
                 if (superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] != 0) {
-                    SCENE_RECORD(scene, 11)->frame = (cursor + 4) << 16;
+                    UI_RECORD(scene, 11)->frame = (cursor + 4) << 16;
                 } else {
-                    SCENE_RECORD(scene, 11)->frame = cursor << 16;
+                    UI_RECORD(scene, 11)->frame = cursor << 16;
                 }
             } else {
-                SCENE_RECORD(scene, 12)->frame = 8 << 16;
-                SCENE_RECORD(scene, 11)->frame = 8 << 16;
+                UI_RECORD(scene, 12)->frame = 8 << 16;
+                UI_RECORD(scene, 11)->frame = 8 << 16;
             }
             if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED + cursor] != 0) {
                 overrideUIPartTexture(scene, 9, 1, 0x27, cursor);
@@ -748,15 +748,15 @@ void challengeDifficulty_updateScene(void) {
         break;
     case CHALLENGE_DIFFICULTY_CLOSE:
         if (isStepClear(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED])) {
-            SCENE_RECORD(scene, 0)->frame = 35 << 16;
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0)->frame = 35 << 16;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
             CHANNEL_RECORD(scene, cursor, 3)->frame = 55 << 16;
             CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 7)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 8)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 10)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 9)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 7)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 8)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 10)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 9)->playMode = UI_PLAY_BACKWARD;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
         }
@@ -769,10 +769,10 @@ void challengeDifficulty_updateScene(void) {
         break;
     case CHALLENGE_DIFFICULTY_SLIDE_OUT:
         if (isStepClear(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED])) {
-            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
             for (i = 3; i < 7; i++) {
-                SCENE_RECORD(scene, i)->frame = 0;
-                SCENE_RECORD(scene, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, i)->frame = 0;
+                UI_RECORD(scene, i)->playMode = UI_PLAY_STOP;
             }
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
@@ -818,12 +818,12 @@ void menuBackground_updateTask(void) {
     MenuScene *scene = (MenuScene *)node;
 
     if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
-        SCENE_RECORD(scene, 0)->frame = 0;
-        SCENE_RECORD(scene, 1)->frame = 40 << 16;
-        SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + EU_US_JP(0x124, 0x123, 0x11F);
-        SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + EU_US_JP(0x124, 0x123, 0x11F);
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0)->frame = 0;
+        UI_RECORD(scene, 1)->frame = 40 << 16;
+        UI_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + EU_US_JP(0x124, 0x123, 0x11F);
+        UI_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + EU_US_JP(0x124, 0x123, 0x11F);
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         g_MatchInfo.menuBackgroundChangeRequested = 0;
     }
     if (Static_Stats_Tables._48AF[0] != 0) {

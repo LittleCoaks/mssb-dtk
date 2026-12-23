@@ -20,21 +20,21 @@ void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         u8 cpuPort;
 
-        SCENE_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x84)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x84)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x86)->frame = 10 << 16;
-        SCENE_RECORD(scene, 0x86)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 0x8A)->frame = 5 << 16;
-        SCENE_RECORD(scene, 0x8A)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 0x79)->frame = 20 << 16;
-        SCENE_RECORD(scene, 0x79)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 0x7D)->frame = 20 << 16;
-        SCENE_RECORD(scene, 0x7D)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x84)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x84)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x86)->frame = 10 << 16;
+        UI_RECORD(scene, 0x86)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0x8A)->frame = 5 << 16;
+        UI_RECORD(scene, 0x8A)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0x79)->frame = 20 << 16;
+        UI_RECORD(scene, 0x79)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0x7D)->frame = 20 << 16;
+        UI_RECORD(scene, 0x7D)->playMode = UI_PLAY_BACKWARD;
         cpuPort = Static_Stats_Tables.playerNumberByPort[0] == 0;
-        SCENE_RECORD(scene, 0x7B)->frame = cpuPort << 16;
-        SCENE_RECORD(scene, 0x19)->frame = (cpuPort + 4) << 16;
+        UI_RECORD(scene, 0x7B)->frame = cpuPort << 16;
+        UI_RECORD(scene, 0x19)->frame = (cpuPort + 4) << 16;
         makeCursorUnmovable(channel);
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
@@ -61,18 +61,18 @@ void captainSelect_updateChooseCpuAnim(MenuScene *scene) {
     s32 ready;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][1])) {
-        SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x81)->frame = 0;
-        SCENE_RECORD(scene, 0x81)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x84)->playMode = UI_PLAY_STOP;
-        SCENE_RECORD(scene, 0x7D)->frame = 0;
-        SCENE_RECORD(scene, 0x7D)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x98)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x86)->frame = 0;
-        SCENE_RECORD(scene, 0x86)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x8A)->frame = 0;
-        SCENE_RECORD(scene, 0x8A)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x81)->frame = 0;
+        UI_RECORD(scene, 0x81)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x84)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 0x7D)->frame = 0;
+        UI_RECORD(scene, 0x7D)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x98)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x86)->frame = 0;
+        UI_RECORD(scene, 0x86)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x8A)->frame = 0;
+        UI_RECORD(scene, 0x8A)->playMode = UI_PLAY_FORWARD;
         captainSelect_animateCaptainIcons(scene, 1);
         css_showCharacterStats(scene, 1);
         makeCursorUnmovable(1);
@@ -95,9 +95,9 @@ void captainSelect_updateLeaveAnim(MenuScene *scene, s32 channel) {
     s32 ready;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
+        UI_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0x80)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 0x80)->playMode = UI_PLAY_BACKWARD;
@@ -126,9 +126,9 @@ void captainSelect_updateReturnAnim(MenuScene *scene, s32 channel) {
     s32 ready;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, channel)->frame = 30 << 16;
+        UI_RECORD(scene, channel)->frame = 30 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 30 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 4)->elementIndex = 0x50;
         CHANNEL_RECORD(scene, channel, 4)->frame = 0;
@@ -362,7 +362,7 @@ void css_startReadyAnim(MenuScene *scene, s32 channel) {
                 cpuPort = 0;
             }
             if (cssWork.rosterComplete[1] != 0) {
-                SCENE_RECORD(scene, 0x98)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, 0x98)->playMode = UI_PLAY_BACKWARD;
             }
         }
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && cssWork.rosterComplete[0] != 0 && channel == 0) {
@@ -432,12 +432,12 @@ void css_startUnreadyAnim(MenuScene *scene, s32 channel) {
                 }
                 ROSTER_RECORD(scene, 0x22, i, 1)->flags &= ~UI_FLAG_VISIBLE;
             }
-            SCENE_RECORD(scene, 0x94)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 0x96)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 0x90)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 0x92)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0xAD)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x94)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0x96)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0x90)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0x92)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0xAD)->flags &= ~UI_FLAG_VISIBLE;
         }
         makeCursorUnmovable(channel);
         gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;

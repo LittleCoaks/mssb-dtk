@@ -8,9 +8,6 @@
 #include "main/team_management/orderchange.h"
 #include "main/system/sub.h"
 
-#define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
-#define SCENE_RECORD_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
-
 void checkStarsMenu_exitCharView(MenuScene* scene) {
     s16 requirementRow;
     s16 textID;
@@ -20,26 +17,26 @@ void checkStarsMenu_exitCharView(MenuScene* scene) {
     if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
         requirementRow = characterStaticIndexes[g_TeamManagement.playerIndexNoVariants].requirementRow;
 
-        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
 
         for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
-            SCENE_RECORD_IN(scene, 0x31, i)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD_IN(scene, 0x45, i)->frame = 0;
-            SCENE_RECORD_IN(scene, 0x45, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, 0x31, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, 0x45, i)->frame = 0;
+            UI_RECORD_AT(scene, 0x45, i)->flags &= ~UI_FLAG_VISIBLE;
         }
 
-        SCENE_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
         if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
-            SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 35)->frame = 0;
-            SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 35)->frame = 0;
+            UI_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
 
-            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0;
-            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0;
+            UI_RECORD_AT(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->playMode = UI_PLAY_FORWARD;
 
-            SCENE_RECORD_IN(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0x10000;
+            UI_RECORD_AT(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0x10000;
         }
 
         starIndex = g_TeamManagement.checkStarsMenuStarIndex;
