@@ -310,7 +310,7 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
         return FALSE;
     }
     if (!movie_read(&movie->blockHeader, sizeof(movie->blockHeader))) {
-        OSPanic("movie.c", 0x355, "sNp_MovDecodeThread()::ERR!! broken file.\n");
+        OSPanic("movie.c", DEMO_VALUE(0x347, 0x355), "sNp_MovDecodeThread()::ERR!! broken file.\n");
         return FALSE;
     }
     if ((movie->mode & MOVIE_MODE_AUDIO) && movie->audioMode == AUDIO_MODE_NONE) {
@@ -653,12 +653,16 @@ void* MovDecodeThread(void* arg) {
             continue;
         }
         movie->decoding = 1;
+#if VERSION >= VERSION_JP
         movieDecodeResult = movie_decodePacket(movie);
         switch (movieDecodeResult) {
+#else // the demos do not keep the result
+        switch (movie_decodePacket(movie)) {
+#endif
         case MOVIE_DECODE_WAIT:
             break;
         case MOVIE_DECODE_FAILED:
-            OSPanic("movie.c", 0x27D, "sNp_MovDecodeThread()::ERR!! broken file.\n");
+            OSPanic("movie.c", DEMO_VALUE(0x27C, 0x27D), "sNp_MovDecodeThread()::ERR!! broken file.\n");
             movie->flags = MOVIE_STOPPED;
             movie->decoding = 0;
             break;
@@ -704,9 +708,11 @@ exitThread: // goto: leaves the do loop. A return here does not match.
     return NULL;
 }
 
+#if VERSION >= VERSION_JP // the demos do not have this function
 BOOL movie_lastDecodeOk(void) {
     return movieDecodeResult == MOVIE_DECODE_OK;
 }
+#endif
 
 BOOL MovStreamThread(MovieDecoder* movie) {
     u32 i;
@@ -719,37 +725,37 @@ BOOL MovStreamThread(MovieDecoder* movie) {
         movieStreamBufSize = movieRamBuffer.size;
     }
     if (!movie_read(movie, MOVIE_HEADER_SIZE)) {
-        OSPanic("movie.c", 0x2ED, "sNp_MovStreamThread()::ERR!! broken file.\n");
+        OSPanic("movie.c", DEMO_VALUE(0x2DF, 0x2ED), "sNp_MovStreamThread()::ERR!! broken file.\n");
         return FALSE;
     }
     if (strncmp("HVQM4 1.3", movie->signature, strlen("HVQM4 1.3")) != 0) {
         for (i = 0; i != MOVIE_HEADER_SIZE; ++i) {
         }
-        OSPanic("movie.c", 0x300, "sNp_MovStreamThread()::ERR!! Invalid version.\n");
+        OSPanic("movie.c", DEMO_VALUE(0x2F2, 0x300), "sNp_MovStreamThread()::ERR!! Invalid version.\n");
         return FALSE;
     }
     movie->audioMode = AUDIO_MODE_NONE;
     if (movie->sampleRate != 0) {
         if (movie->sampleRate == MOVIE_SAMPLE_RATE_48KHZ) {
             if (AIGetDSPSampleRate() != AUDIO_MODE_48KHZ) {
-                OSPanic("movie.c", 0x30B, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
+                OSPanic("movie.c", DEMO_VALUE(0x2FD, 0x30B), "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
             movie->audioMode = AUDIO_MODE_48KHZ;
         } else if (movie->sampleRate == MOVIE_SAMPLE_RATE_32KHZ) {
             if (AIGetDSPSampleRate() != AUDIO_MODE_32KHZ) {
-                OSPanic("movie.c", 0x313, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
+                OSPanic("movie.c", DEMO_VALUE(0x305, 0x313), "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
             movie->audioMode = AUDIO_MODE_32KHZ;
         } else {
-            OSPanic("movie.c", 0x31A, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
+            OSPanic("movie.c", DEMO_VALUE(0x30C, 0x31A), "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
             return FALSE;
         }
     }
     HVQM4InitSeqObj(&movie->video, movie->videoHeader);
     if (HVQM4BuffSize(&movie->video) == 0) {
-        OSPanic("movie.c", 0x324, "sNp_MovStreamThread()::ERR!! failed to allocate the working buffer\n");
+        OSPanic("movie.c", DEMO_VALUE(0x316, 0x324), "sNp_MovStreamThread()::ERR!! failed to allocate the working buffer\n");
         return FALSE;
     }
     movie->width = movie->video.width;
@@ -1130,7 +1136,10 @@ BOOL movie_isOpen(void) {
 void movie_close(MovieDecoder* movie) {
     if (movie != NULL) {
         if (movie->flags & (MOVIE_PLAYING | MOVIE_PAUSED)) {
-            if (!movie_isStopped(movie)) {
+#if VERSION >= VERSION_JP // the demos do not check first
+            if (!movie_isStopped(movie))
+#endif
+            {
                 OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_STOP, OS_MESSAGE_NOBLOCK);
             }
         }
@@ -1142,12 +1151,17 @@ void movie_play(MovieDecoder* movie, u8 mode) {
     resumeMovie(movie, mode);
 }
 
+#if VERSION >= VERSION_JP // the demos do not have this function
 void movie_pause(MovieDecoder* movie) {
     pauseMovie(movie);
 }
+#endif
 
 void movie_stop(MovieDecoder* movie) {
-    if (!movie_isStopped(movie)) {
+#if VERSION >= VERSION_JP // the demos do not check first
+    if (!movie_isStopped(movie))
+#endif
+    {
         OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_STOP, OS_MESSAGE_NOBLOCK);
     }
 }

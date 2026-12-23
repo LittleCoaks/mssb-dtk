@@ -329,11 +329,7 @@ void challenge_playMovie2Task(void) {
 #endif
         if (moviePressedButtons() & PAD_BUTTON_START) {
             work->skipped = TRUE;
-#if VERSION >= VERSION_JP // the demos pause a skipped movie
             movie_stop(work->decoder);
-#else
-            movie_pause(work->decoder);
-#endif
             item->phase++;
         } else {
 #if VERSION >= VERSION_JP // the demos do not count ticks

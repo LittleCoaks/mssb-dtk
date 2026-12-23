@@ -33,7 +33,7 @@ volatile u32 jukeboxMode;
 volatile s32 jukeboxPlayAddr;
 u32 jukeboxTriggerSamples;
 u8 jukeboxVolumeLeft;
-u8 jukeboxVolumeRight;
+volatile u8 jukeboxVolumeRight;
 u32 lbl_803CC130;
 volatile u32 jukeboxTrackEnded;
 u32 jukeboxClearCallback;
@@ -135,7 +135,7 @@ u16 jukeboxGetVolume(void) {
 
 void jukeboxSetVolume(u8 left, u8 right) {
     *(volatile u8*)&jukeboxVolumeLeft = left;
-    *(volatile u8*)&jukeboxVolumeRight = right;
+    jukeboxVolumeRight = right;
     if (jukeboxState == JUKEBOX_STATE_PLAYING) {
         AISetStreamVolLeft(left);
         AISetStreamVolRight(right);
@@ -154,6 +154,31 @@ u32 jukeboxGetMode(void) {
     return jukeboxMode;
 }
 
+#if VERSION < VERSION_JP // the demos have this as a function of its own too; nothing calls it
+void jukeboxNext(void) {
+    JukeboxTrack* node;
+    BOOL enabled;
+
+    if (jukeboxState != JUKEBOX_STATE_BUSY && jukeboxCurrentNode != NULL) {
+        jukeboxStateBeforeSkip = jukeboxState;
+        jukeboxState = JUKEBOX_STATE_BUSY;
+        if (jukeboxStateBeforeSkip == JUKEBOX_STATE_PLAYING) {
+            AISetStreamVolLeft(0);
+            AISetStreamVolRight(0);
+            DVDCancelStreamAsync(&jukeboxNextBlock, jukeboxNextCallback);
+        } else {
+            enabled = OSDisableInterrupts();
+            node = jukeboxCurrentNode;
+            if (node != NULL && node->next != NULL) {
+                jukeboxCurrentNode = node->next;
+            }
+            OSRestoreInterrupts(enabled);
+            jukeboxState = jukeboxStateBeforeSkip;
+        }
+    }
+}
+#endif
+
 void jukeboxSetTransport(u32 cmd) {
     JukeboxTrack* node;
 
@@ -166,6 +191,9 @@ void jukeboxSetTransport(u32 cmd) {
             jukeboxState = JUKEBOX_STATE_BUSY;
             AISetStreamVolLeft(0);
             AISetStreamVolRight(0);
+#if VERSION < VERSION_JP // the demos stop playing at once, not when the disc is done
+            AISetStreamPlayState(0);
+#endif
             DVDCancelStreamAsync(&jukeboxStopBlock, jukeboxStopCallback);
         }
         break;
@@ -401,7 +429,7 @@ void jukeboxInit(void) {
     jukeboxState = JUKEBOX_STATE_STOPPED;
     jukeboxMode = JUKEBOX_MODE_STOP_AT_END;
     jukeboxPlayAddr = 0;
-    jukeboxTriggerSamples = 0x2EE0;
+    jukeboxTriggerSamples = DEMO_VALUE(48000, 12000);
     jukeboxVolumeLeft = 0xFF;
     jukeboxCurrentNode = NULL;
     jukeboxQueueHead = NULL;
@@ -447,7 +475,9 @@ void jukeboxNextCallback(s32 result, DVDCommandBlock* block) {
 void jukeboxStopCallback(s32 result, DVDCommandBlock* block) {
     JukeboxTrack* node;
 
+#if VERSION >= VERSION_JP
     AISetStreamPlayState(0);
+#endif
     node = jukeboxCurrentNode;
     if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_STOPPED)) {
         node->callback(node->flags & JUKEBOX_EVENT_STOPPED);
