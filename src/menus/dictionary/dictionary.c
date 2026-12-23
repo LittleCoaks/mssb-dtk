@@ -1127,7 +1127,9 @@ static inline void finishDictionaryFrame(void) {
             updateMenuSceneActors();
         }
     }
+#if VERSION >= VERSION_JP // the demos don't set this after drawing the models
     GXSetZCompLoc(FALSE);
+#endif
 }
 
 void dictionaryScreen(void) {

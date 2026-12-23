@@ -130,6 +130,9 @@ void optionsScreen(void) {
             case MCARD_RESULT_DECLINED:
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
+#if VERSION < VERSION_JP
+                optionsWork.closeOverlay = TRUE;
+#endif
                 break;
             default:
                 optionsWork.screen = OPTIONS_SCREEN_SAVE;
@@ -140,7 +143,9 @@ void optionsScreen(void) {
     }
     case OPTIONS_SCREEN_EXIT:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
+#if VERSION >= VERSION_JP
             optionsWork.closeOverlay = TRUE;
+#endif
             optionsWork.screen = US_JP(OPTIONS_SCREEN_ENTER, OPTIONS_SCREEN_SETUP);
             menuNumber.removeNow = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
@@ -177,6 +182,9 @@ void options_handleInput(u8 port) {
             options_revertSettings();
         } else if (cardCheck.cardDeclined != 0) {
             options_saveSettings();
+#if VERSION < VERSION_JP // the demos remove the options overlay as soon as the screen starts to close
+            optionsWork.closeOverlay = TRUE;
+#endif
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
 #if VERSION >= VERSION_US
@@ -187,6 +195,9 @@ void options_handleInput(u8 port) {
             if (optionsDiffer()) {
                 optionsWork.screen = OPTIONS_SCREEN_SAVE;
             } else {
+#if VERSION < VERSION_JP
+                optionsWork.closeOverlay = TRUE;
+#endif
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
             }
