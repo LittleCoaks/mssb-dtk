@@ -239,5 +239,5 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 - mapModels_updateObjects negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in mapModels_drawObjects.
 
 #### Open questions
-- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (menu_tables.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
+- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (dictionary.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
 - characterHandFiles_mapModels and handPoseFiles_mapModels hold CharacterHandFiles and HandPoseEventSetFiles. Nothing in menus.rel references them; captain_model_load.c defines the same pair. Whether they are two pointers or one 2-element array is not known.

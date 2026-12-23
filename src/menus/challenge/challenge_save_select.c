@@ -34,8 +34,7 @@
 #include "main/ui/spani_default.h"
 #include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_save_select_ui.h"
-#include "menus/stadium_select/stadium_select_ui.h"
-#include "menus/system/menu_tables.h"
+#include "menus/character_select/team_select_ui.h"
 #include "Dolphin/stl.h"
 #include "menus/character_select/menu_cursors.h"
 
@@ -73,7 +72,9 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
-s16 saveSelectState;
+static s16 saveSelectState;
+SaveSelectWork saveSelectWork;
+MessageBoxOwner saveSelectMessageBox;
 
 extern void saveSelect_initFileMenu(void);
 extern void saveSelect_chooseFileOption(void);
@@ -144,6 +145,55 @@ static inline void saveSelect_finish(void) {
     saveSelectState = SAVE_SELECT_INIT;
     cardCheck.menuContext = MCARD_CONTEXT_NONE;
     removeCurrentDrawingItem();
+}
+
+// saveSelectWork.loadState
+enum {
+    SAVE_SELECT_LOAD_MAP = 0,
+    SAVE_SELECT_LOAD_SKY = 1, // only when coming back from Challenge mode
+    SAVE_SELECT_START = 2,
+    SAVE_SELECT_RUN = 3,
+};
+
+// .text:0x00053408 size:0x1A8 mapped:0x8069249C
+void challengeSaveSelectScreen(void) {
+    switch (saveSelectWork.loadState) {
+    case SAVE_SELECT_LOAD_MAP:
+        if (loadUIContainer(challengeMapTexturesFileDescriptor, 8) != 0) {
+            saveSelectWork.shownFile = 0;
+            if (menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
+                saveSelectWork.loadState = SAVE_SELECT_LOAD_SKY;
+                Static_Stats_Tables._4744[0x4756 - 0x4744] = 1;
+            } else {
+                saveSelectWork.loadState = SAVE_SELECT_START;
+            }
+            if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING && cardCheck.cardDeclined != 0) {
+                changeScene(SCENE_TRANSITION_RANDOM_IN, MENU_SCENE_DURATION);
+                changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+                freeUIContainer(8);
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
+                g_MenuControl.sceneState = 0;
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
+                saveSelectWork.loadState = SAVE_SELECT_LOAD_MAP;
+                menuCursors.challengeSaveFile = 0;
+                saveSelectState = 0;
+                cardCheck.menuContext = 0;
+            }
+        }
+        break;
+    case SAVE_SELECT_LOAD_SKY:
+        if (loadUIContainer(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
+            saveSelectWork.loadState = SAVE_SELECT_START;
+        }
+        break;
+    case SAVE_SELECT_START:
+        insertSceneTask(saveSelect_update, 0x2000);
+        Static_Stats_Tables._472B = g_d_GameSettings.activeRel;
+        saveSelectWork.loadState++;
+        break;
+    case SAVE_SELECT_RUN:
+        break;
+    }
 }
 
 void saveSelect_update(void) {

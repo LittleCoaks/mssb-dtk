@@ -2734,10 +2734,10 @@ number of participants and the player slot. Both units remain `NonMatching`.
 | `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | `fn_2_42270` copies the script selected through `0x12CE8` to a `0x4000`-byte buffer. The script runner's jump table at `0x12CEC` ends at `0x12EA4`. Four padding bytes precede the next unit. |
 | `challenge_common.c` | `.text 0x42708-0x4EB9C`, `.rodata 0x8E8-0x9B8`, `.data 0x12EA8-0x13460`, `.bss 0x55B8-0x55E8` | See [2026-12-22](#2026-12-22-menusrel-files-put-back-together). The two angles at `0x55B8` precede the number formatter's state. The 16 halfwords of `numberGlyphs` at `0x55C8` end at the next script buffer. |
 | `challenge_save_select.c` | `.data 0x1F8A4-0x1F8F0` | The `0x48`-byte jump table ends at `0x1F8EC`. The last four bytes align the dictionary data. |
-| `menu_tables.c` and `dictionary.c` | `.text` boundary `0x549B4`, dictionary `.data 0x1F8F0-0x20BEC` | `fn_2_54BB0` schedules `fn_2_549B4`. Keep this callback and its table at `0x20884` with the dictionary's debug labels and other tables. `menu_tables.c` has no `.data`. |
+| `dictionary.c` | `.text 0x535B0-0x5853C`, `.data 0x1F8F0-0x20BEC` | `fn_2_54BB0` schedules `fn_2_549B4`. Keep this callback and its table at `0x20884` with the dictionary's debug labels and other tables. |
 | `records_screen.c` | `.text 0x5853C-0x6832C`, `.data 0x20BF0-0x2A1E4` | The records callbacks share a sequence of `0x98`-byte tables. The former cuts at `0x29994`, `0x29DBC` and `0x2A01C` would require padding at each separate eight-byte-aligned start. Merge the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c` into this unit. All 89 functions link together. |
-| `css_main_menu_and_stats.c` | `.data 0x2B0F0-0x2D920` | The selection labels and file descriptors precede the icon tables and the first jump table at `0x2D79C`. |
-| `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
+| `team_select_ui.c` | `.data 0x2B0F0-0x2D998` | The selection labels and file descriptors precede the icon tables and the first jump table at `0x2D79C`. |
+| `stadium_select/stadium_select_ui.c` | `.text 0x82EC0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
 | `progressive_scan.c` | `.text 0x854B0-0x8563C`, `.rodata 0xD90-0xDE0`, `.data 0x2E328-0x2E608` | `fn_2_854B0` checks the memory card. Its jump table at `0x2E5EC` follows a separate set of debug labels. |
 
 The units named above that were `NonMatching` here are now `Matching`.
@@ -2762,7 +2762,7 @@ The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
 
 Merged with PR 112's re-splits: its layout wins where the two overlap.
 `challenge/challenge_script` keeps PR 112's `0x12CE8-0x12EA8` (so `0x124A8-0x12CE8` is
-unowned again), `menu_tables`'s range went to `dictionary`, `css_main_menu_and_stats`
+unowned again), `menu_tables`'s range went to `dictionary`, `team_select_ui`
 starts at `0x2B0F0`, `stadium_select/stadium_select_ui` ends at `0x2E328` (`progressive_scan` has the
 rest), `character_select/character_select_overlay` has no `.data` (it is `Matching`, so `0x2A3C0-0x2B0F0`
 stays unowned), and `challenge_save_select` ends at `0x1F8F0`. The rows below are
@@ -2781,11 +2781,11 @@ the objects, plus link order:
 | `0x124A8-0x133CC` | `challenge/challenge_script` (start moved) | reached only through `12C0C`/`12CE8` |
 | `0x13460-0x1F4D8` | `challenge/challenge_message` | 641 scripts reached only through its table `1E99C` |
 | `0x1F4D8-0x1F8EC` | `challenge_save_select` | debug-menu table opens a TU at `1F4D8` |
-| `0x1F8F0-0x208A0` | `menu_tables` | debug-menu table opens a TU at `1F8F0`; `dictionary`'s `fn_2_54BB0` uses it as a pooled base, so the two are likely one TU |
+| `0x1F8F0-0x208A0` | `menu_tables` (now in `dictionary`) | debug-menu table opens a TU at `1F8F0`; `dictionary`'s `fn_2_54BB0` uses it as a pooled base, so the two are likely one TU |
 | `0x20BF0-0x29768` | `records/records_screen` | only its functions and `challenge_player_growth` read it |
 | `0x2A1E8-0x2A3C0` | `challenge/challenge_map_actors` | its state-function tables |
 | `0x2A3C0-0x2D33C` | `character_select/character_select_overlay` | debug-menu table opens a TU (data not yet in C) |
-| `0x2D33C-0x2D920` | `css_main_menu_and_stats` (start moved) | `2D33C` read only by it |
+| `0x2D33C-0x2D920` | `team_select_ui` (start moved) | `2D33C` read only by it |
 | `0x2D998-0x2E608` | `stadium_select/stadium_select_ui` (start moved) | pooled base reaching `2DC84`/`2E2EC` (data not yet in C) |
 | `0x2F990-0x2FFF8` | `challenge/challenge_map_models` (start moved) | every object read by it |
 | `0x2FFF8-0x307EC` | `title_screen` | same layout as main_menu's header block; `rep_0FD8` would link the same (medium confidence) |
@@ -2820,7 +2820,7 @@ no unit, section or function score dropped).
 |---|---|---|
 | `character_select/character_select_overlay` | `0x71EC4-0x72814` (was `-0x744C8`) | `0x2A3C0-0x2AC5C` (unchanged) |
 | `captain_select/captain_select_overlay` (new) | `0x72814-0x73994` | `0x2AC60-0x2B0EC` |
-| `css_main_menu_and_stats` | `0x73994-0x76874` (start moved from `0x744C8`) | `0x2B0F0-0x2D920` (unchanged) |
+| `team_select_ui` | `0x73994-0x76874` (start moved from `0x744C8`) | `0x2B0F0-0x2D920` (unchanged) |
 
 Evidence:
 
@@ -2842,9 +2842,9 @@ Evidence:
   a start at `0x7265C` also gave `4 files OK` with every score unchanged. The
   boundary went to `0x72814` because of the matching shape.
 - `0x73994` start: `captainSelect_setCaptainIcons` reads `0x2B3A4`, the `+0x2B4` array of
-  `css_main_menu_and_stats`'s own table copy, as `captainSelect_animateChallengeCaptainIcons` and `captainSelect_animateCaptainIcons` do. Each TU reads
+  `team_select_ui`'s own table copy, as `captainSelect_animateChallengeCaptainIcons` and `captainSelect_animateCaptainIcons` do. Each TU reads
   its own copy, as `captain_select/captain_select_overlay` reads `0x2AF08`. `fn_2_73CBC` and `fn_2_73EFC`
-  are called only from `css_main_menu_and_stats`'s `fn_2_747FC`, and `fn_2_73CBC` and
+  are called only from `team_select_ui`'s `fn_2_747FC`, and `fn_2_73CBC` and
   `fn_2_747FC` both write `.bss 0xA844`. `mainMenu_getCursorPlayMode`, `mainMenu_getCursorEndFrame` and
   `mainMenu_getCursorStartFrame` are called only by `fn_2_73CBC` and `fn_2_73EFC`. Nothing from
   `captainSelect_setCaptainIcons` on reads `captain_select/captain_select_overlay`'s data.
@@ -2852,12 +2852,12 @@ Evidence:
 Source changes, needed to keep every function at 100%:
 
 - `captain_select/captain_select_overlay` defines its table copy as separate `static` arrays, the same as
-  `css_main_menu_and_stats`, and its functions index `captainIconIndexes_captainSelectOverlay` directly. With a
+  `team_select_ui`, and its functions index `captainIconIndexes_captainSelectOverlay` directly. With a
   `DebugMenuText` at `0x2AC60`, the `.unk2A8[found]` reads dropped
   `captainSelect_startOverlayShowAnim` to 79.32%, `captainSelect_startOverlayCaptainChangeAnim` to 90.07% and `fn_2_7308C` to 91.05%.
   `symbols.txt` now has the eleven arrays (`scope:local`) instead of
   `captainIconIndexes_captainSelectOverlay` (`0x44`).
-- `css_main_menu_and_stats.c` declared `extern int mainMenuCursorShown`. With that
+- `team_select_ui.c` declared `extern int mainMenuCursorShown`. With that
   declaration, the moved `fn_2_73CBC` fell to 97.12% and `fn_2_73EFC` to 99.46%.
   The `s32` (`long`) declaration from `character_select/character_select_overlay.c` restores 100%. The type
   changes what MWCC assumes may alias. `menuCursors` can stay `int`.
@@ -2875,7 +2875,7 @@ global because files cut from the same original file read it.
 | `records_trophy_scene.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
 | (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `records_trophy_scene` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
 | `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
-| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `css_main_menu_and_stats` (`mainMenuCursorShown` + `mainMenuHeldCursor`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
+| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `team_select_ui` (`mainMenuCursorShown` + `mainMenuHeldCursor`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
 | `challenge/challenge_map_objects.c` | `.bss 0xB640-0xB644` | One f32. |
 
 With these flags MWCC orders `.bss` by reverse declaration order, referenced or
@@ -3208,7 +3208,7 @@ bytes from the report total.
 |---|---|---|
 | `menus/camera_presets.c` (now part of `menus/challenge/challenge_tables.c`) | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
 | `menus/main_menu/main_menu.c` | `.bss 0x20–0x3A0` | The screen advances a state byte. The existing allocation covers 0x380 bytes. |
-| `menus/character_select/css_main_menu_and_stats.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
+| `menus/character_select/team_select_ui.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
 | `menus/character_select/grid_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
 | `menus/captain_select/captain_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
 | `debug/viewer_state.c` (removed 2026-12-20: these are `sound_test.c`'s commons, see the third pass below) | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
@@ -3245,7 +3245,7 @@ for each. In short:
 | `.sdata 0x803CBA88` (`__float_nan`) | new `Dolphin/MSL_C/MSL_Common/float.c` | MSL's own object; mwld strips the rest of `float.c` |
 | `.data 0x80111300`, `.sbss 0x803CC1B0` | `system/scene_task_list.c` (C) | only the draw list reads them; it inits the counters and roots every list at `relLoaderNode` |
 | `.data 0x800F7830`, `.data 0x801133C8` | padding before `particle_effects.c` and `Musyx/hw_dspctrl.c` | both start with an object that needs 32-byte alignment (a GX texture, a DSP DMA table); the splits say `align:32` |
-| menus `.bss 0x9E08-0xA170` | `challenge_save_select.c`, `menu_tables.c`, `records_screen.c` (C) | each run is read only by its unit, starts 8-aligned and is in link order |
+| menus `.bss 0x9E08-0xA170` | `challenge_save_select.c`, `dictionary.c`, `records_screen.c` (C) | each run is read only by its unit, starts 8-aligned and is in link order |
 | game `.bss 0xD714` (`g_StadiumDetails`) | `stadium/stadium_draw.c`, common | it comes before `camera.c`'s commons, so its TU links earlier; `stadium_draw` is its main reader there |
 | menus commons `0x340140`, `0x3401BC`, `0x3401C0` | `challenge/challenge_map_models.c`, common | inflation: the pointer at `0x340140` takes `0x7C = 4 + 4 + 0x74` |
 | game commons `g_SceneEffects`, `scoutState` | `scene_effects.c`, `star_missions.c`, common | first and main reader after `m_sound.c`'s commons; `scoutState` is the last common |
@@ -3321,7 +3321,7 @@ give the evidence per fold.
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
 | game `g_Practice` | `practice/batting_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |
-| menus `saveSelectMessageBox` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `saveSelectState` is read here) |
+| menus `saveSelectMessageBox` + `33FBCC` | `challenge_save_select.c` | `0x80 = 0x5C + 0x24`; the only file that reads both (evidence in the 2026-12-22 section) |
 | menus `lbl_2_bss_33FBF8` | `challenge/challenge_save_select_ui.c` | `0x4A4 = 0x400 + 0xA4` (`lbl_2_bss_34009C`); no reader, so the 0x400 size is inferred |
 | debug `0x472B0-0x472B4` | `bat_sim.c` (ordinary `.bss`) | `gBatSimCamera` is a `DbgCam`, `0xDC` bytes |
 | debug `gStadiumView`, `gViewer2D` | `stadium_viewer/stadium_viewer.c`, `viewer_2d.c` | lone commons; main and only reader |
@@ -3356,7 +3356,7 @@ Notes:
 Ten menus ranges are folded. Four of the nine menus placeholders are gone,
 and `0x758` shrank to `stadium_select`'s part. The commits on `match/r6-3`
 give the evidence per fold. "The rule" below is the one used for
-`title_screen`, `css_main_menu_and_stats` and `stadium_select_ui`: an unreferenced block
+`title_screen`, `team_select_ui` and `stadium_select_ui`: an unreferenced block
 belongs to the unit whose objects come before it. Where other units sit in
 the same link slot, the rule picks the owner and the binary does not.
 
@@ -3405,8 +3405,7 @@ docs/common_bss.md:
   elsewhere (or DOL globals, if the original REL link could see them; this
   build's cannot). Which globals they are is unknown, and a `0x2314`-byte
   object would be a guess. Every ordinary `.bss` object below `0xB644` is
-  read only by its own unit (the one exception, `saveSelectState`, is read
-  by `challenge_save_select` and `menu_tables`, likely one TU). That fits a REL built
+  read only by its own unit. That fits a REL built
   with `-common on` throughout: globals went to common and ordinary `.bss`
   holds only statics. On that reading `menuRelBootStartTick` cannot be the
   ordinary `.bss` of a late unit, and the `0x2310` are tentative
@@ -3430,7 +3429,7 @@ docs/common_bss.md:
   inflated). Readers and link order point to the captain units and
   `options_screen`.
 - `menu_work_buffer.c`'s group must then link after the `optionsWork` owner
-  and before `menu_tables`; `challenge_screen` is its likely real owner.
+  and before `challenge_save_select`; `challenge_screen` is its likely real owner.
   `grid_state.c` and `captain_state.c` become commons too.
 
 So the conversion waits for `character_select.c` and `stadium_select.c`
@@ -3706,18 +3705,23 @@ Two facts settle most of these. `menus.rel` has 42 header tables (`header_rep_da
 | File | Ranges | Evidence |
 |---|---|---|
 | `challenge/challenge_common.c` | `.text 0x42708-0x4EB9C`, `.rodata 0x8E8-0x9B8`, `.data 0x12EA8-0x13460`, `.bss 0x55B8-0x55E8` | One `.data` block is read from `challenge_showMinigameAndCoinMissions` (`0x13378`) up to `loadChallengeMapTextures` (`0x1323C`). The function before it reads the script tables (`0x12C0C`), and the one after it, `menuMessage_step`, reads the message tables (`0x1E99C`) and `.bss 0x55E8`. The copies of the coin, scout flag and star mission functions that its functions contain are inlined calls to the functions of this file. |
+| `challenge/challenge_save_select.c` | `.text` ends at `0x535B0`, common `.bss 0x33FB4C-0x33FBF0` | `challengeSaveSelectScreen` (`0x53408`) reads this file's texture descriptors (`0x1F884`, `0x1F894`) and `saveSelectState`. See below for `-common on`. |
 | `challenge/challenge_message.c`, `challenge/challenge_save_select.c` | `.rodata 0x9B8-0xA08`, `.rodata 0xA08-0xA58` | The tables follow the files in order. `0xA58` is `dictionary.c`'s. |
-| `dictionary/dictionary.c` | `.text` ends at `0x5853C` | Only `dictionaryRowLayout` points at the eight callbacks from `0x579B4`, and the first reads `dictionaryEntryPageCounts`. |
+| `dictionary/dictionary.c` | `.text 0x535B0-0x5853C`, `.bss 0x9E10-0xA168` | `dictionary_openUI` and `dictionary_updateUITask` read this file's layout and UI records, and the debug menu is the dictionary's. Header tables and debug-menu copies leave no room for another file between `challenge_save_select.c` and this one. Only `dictionaryRowLayout` points at the eight callbacks from `0x579B4`, and the first reads `dictionaryEntryPageCounts`. |
 | `records/records_screen.c` | `.text` from `0x5853C`, `.data` from `0x20BF0` | `records_menuTask` starts the debug menu, and its functions read the layout and the tables. `records_loadSelectedGrandPrixRecord` has no caller; its body is inlined in the Grand Prix page. |
 | `captain_select/teamselect.c` | `.text` from `0x11EA8` | It is the only caller of `copyTeam0RosterToInMemRoster`. `captainSelect_resetForMainMenu` and `captainSelect_initGridCursors` have no callers, and their bodies are inlined there. |
 | `character_select/character_select.c` | `.rodata 0x318-0x398` | Only its position pointers (`0xE3C`) use the ten strings after the table. |
-| `character_select/css_main_menu_and_stats.c`, `stadium_select/stadium_select_ui.c`, `main_menu/progressive_scan.c` | `.rodata 0xCF0`, `0xD40`, `0xD90` | Between the tables of `captain_select_overlay.c` and `records_trophy_scene.c` there are three tables and three copies of the debug-menu table (`0x2B0F0`, `0x2D998`, `0x2E328`). Nothing reads the header tables, so the order decides. |
+| `character_select/team_select_ui.c`, `stadium_select/stadium_select_ui.c`, `main_menu/progressive_scan.c` | `.rodata 0xCF0`, `0xD40`, `0xD90` | Between the tables of `captain_select_overlay.c` and `records_trophy_scene.c` there are three tables and three copies of the debug-menu table (`0x2B0F0`, `0x2D998`, `0x2E328`). Nothing reads the header tables, so the order decides. |
+
+`challenge_save_select.c` builds with `-common on`, as `menu_tables.c` did before. Its two large globals, `saveSelectMessageBox` and `saveSelectWork`, lie in the module's common `.bss` (`0x33FB4C`, `0x33FBCC`). The first takes `0x80 = 0x5C + 0x24` bytes, the size of the two together, which is what the linker does with the first common of an object. No other file reads `saveSelectMessageBox`. `saveSelectState` is in ordinary `.bss` (`0x9E08`) and only this file reads it, so it is `static`.
 
 ### The character select panels were one file
 
-`css_main_menu_and_stats.c`, `lineup_and_z_menu.c`, `css_roster_and_exit_anims.c`, `css_cursor_and_load_anims.c`, `css_character_and_captain_anims.c`, `team_panels.c` and the first functions of `stadium_select_ui.c` (`0x82CF0-0x82EC0`) are one original file: `.text 0x73994-0x82EC0`, `.rodata 0xCF0-0xD40`, `.data 0x2B0F0-0x2D998`, `.bss 0xA840-0xABC0`.
+`character_select/team_select_ui.c` is `.text 0x73994-0x82EC0`, `.rodata 0xCF0-0xD40`, `.data 0x2B0F0-0x2D998`, `.bss 0xA840-0xABC0`.
 
-- `captainStarIconFrames` (`0x2B3A4`) is read from the first, fourth, fifth and sixth of these files. `menuBackground_initTask` (`0x82DE8`) reads `menuBackgroundLayout` (`0x2B4DC`).
-- `css_updateTeamPanels` holds the inlined bodies of functions of the three `_anims` files. In `GYQJ01` it holds `css_endExitAnim` as well, so `team_panels.c` has a copy of that function for `GYQJ01`.
+- `captainStarIconFrames` (`0x2B3A4`) is read from functions at both ends of that `.text`. `menuBackground_initTask` (`0x82DE8`) reads `menuBackgroundLayout` (`0x2B4DC`).
+- `css_updateTeamPanels` holds the inlined bodies of functions from all over the file. In `GYQJ01` it holds `css_endExitAnim` as well.
 
-They are still apart because `css_updateTeamPanels` inlines some of these functions and calls others. As one file, it matches only with `#pragma dont_inline` on eleven of them.
+### Which functions the compiler inlines
+
+These files match without `#pragma dont_inline` because of two limits in MWCC. A function without the `inline` keyword is inlined only if it has at most 30 statements. A call is expanded only if the function's cost (about one per expression node and statement, with the functions it inlines) is within 512, and that limit is halved until the caller's expanded size fits in 7000. `menuTables_reset` and `challenge_buildRecruitMask` are over the first limit. The second decides what `css_updateTeamPanels` inlines.

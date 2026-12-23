@@ -104,7 +104,7 @@ carries a relocation. That is why C in `src/` may still write `debugBatOrder_cha
 | `MenuCommonTexFiles_stadiumSelect` | `lbl_2_data_1314` | content, high | the 16 slots; unreferenced |
 | `MenuCommonTexFiles_stadiumSelectUI` | `lbl_2_data_2E1EC` | content, high | the 16 slots; unreferenced |
 | `MenuCommonTexFiles_characterSelectOverlay` | `lbl_2_data_2A9B4` (C only, no symbols.txt entry) | content, high | the 16 slots; unreferenced |
-| `MenuCommonTexFiles_cssMainMenu` | `lbl_2_data_2B3DC` | content, high | the 16 slots; unreferenced |
+| `MenuCommonTexFiles_teamSelectUi` | `lbl_2_data_2B3DC` | content, high | the 16 slots; unreferenced |
 | `MenuCommonTexFiles_titleScreen` | `lbl_2_data_302BC` | content, high | slot 0 only (sky panoramas); the rest follow as the three symbols below |
 | `helpTextFileDescriptorTitleScreen`, `optionsTextFileDescriptorTitleScreen` | `lbl_2_data_302CC`, `lbl_2_data_302DC` | content, high | slots 1 and 2 |
 | `TeamLogoFiles_titleScreen` | `lbl_2_data_302EC` | content, high | slots 3..15: 0 all captains, 1..12 per captain (Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr) |

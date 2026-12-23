@@ -4,10 +4,7 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_work_buffer.h"
-#include "menus/system/menu_utils.h"
 #include "menus/character_select/menu_cursors.h"
-
-#include "menus/system/yd_step.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
@@ -16,7 +13,6 @@
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
 #include "Dolphin/pad.h"
-#include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
@@ -28,14 +24,9 @@
 #include "main/system/main.h"
 #include "main/system/progressive_mode.h"
 #include "main/team_management/team_management.h"
-#include "menus/character_select/team_panels.h"
-#include "menus/character_select/css_main_menu_and_stats.h"
+#include "menus/character_select/team_select_ui.h"
 #include "static/menu_control.h"
 #include "musyx/musyx.h"
-
-
-#if VERSION <= VERSION_JP
-#endif
 
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 stadiumPreviewWrapped;
@@ -133,8 +124,6 @@ static u32 MenuCommonTexFiles_stadiumSelectUI[][4] = {
 static s8 stadiumCursorShown = -1;
 static s8 stadiumCursorPrevious = -1;
 
-/* Static_Stats_Tables + 0x4748: the scene node of the shared menu background. */
-#define MENU_BACKGROUND_SCENE (*(DrawingSceneStruct **)&Static_Stats_Tables._4744[4])
 #define PREVIEW_TIMER(scene) (((StadiumScene *)(scene))->previewTimer)
 
 static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
@@ -791,46 +780,6 @@ void challengeDifficulty_updateScene(void) {
         lbl_803CBBC4[CHALLENGE_SELECT_REMOVE] = 0;
         lbl_803CBBC4[CHALLENGE_SELECT_REMOVED] = 1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
-        removeCurrentDrawingItem();
-    }
-}
-
-// .text:0x00082E58 size:0x68 mapped:0x806C1EEC
-void startTeamPanelTasks(void) {
-    if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
-        g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        insertSceneTask(menuBackground_initTask, 0x3000);
-    }
-    insertSceneTask(css_initTeamPanelsTask, 0x3000);
-}
-
-// .text:0x00082DE8 size:0x70 mapped:0x806C1E7C
-void menuBackground_initTask(void) {
-    MENU_BACKGROUND_SCENE = currentDrawingItem;
-    Static_Stats_Tables._48AF[0] = 0;
-    g_MatchInfo.prevMenuBackground = 0;
-    g_MatchInfo.menuBackground = 0;
-    addGraphicsElementToScene(currentDrawingItem, menuBackgroundLayout);
-    currentDrawingItem->func = menuBackground_updateTask;
-}
-
-// .text:0x00082CF0 size:0xF8 mapped:0x806C1D84
-void menuBackground_updateTask(void) {
-    DrawingSceneStruct *node = MENU_BACKGROUND_SCENE;
-    MenuScene *scene = (MenuScene *)node;
-
-    if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
-        UI_RECORD(scene, 0)->frame = 0;
-        UI_RECORD(scene, 1)->frame = UI_FRAME(40);
-        UI_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + EU_US_JP(0x124, 0x123, 0x11F);
-        UI_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + EU_US_JP(0x124, 0x123, 0x11F);
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        g_MatchInfo.menuBackgroundChangeRequested = 0;
-    }
-    if (Static_Stats_Tables._48AF[0] != 0) {
-        Static_Stats_Tables._48AF[0] = 0;
-        removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
 }

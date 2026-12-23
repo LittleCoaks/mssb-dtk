@@ -80,7 +80,7 @@ seen: game/game/fielding/fielder, game/pitching/pitcher, game/batting/batter_ai,
 
 ### Gap looks like registers but a store, constant or copy is wrong → check the target asm
 Compare each stored value, store target, copy argument order and branch constant with the target before tuning registers. The target stored `li 0` where the source stored a field (97.97 to 98.14). A `frame = 1` store should have been 0x10000. A copy had source and destination swapped. A branch checked frame 20 where the target checks frame 10, and the score did not separate them.
-seen: game/game/batting/batter, menus/menus/character_select/css_main_menu_and_stats, menus/menus/stadium_select/stadium_select_ui, debug/debug/character_viewer and 2 more
+seen: game/game/batting/batter, menus/menus/character_select/team_select_ui, menus/menus/stadium_select/stadium_select_ui, debug/debug/character_viewer and 2 more
 
 ### Relocation name differences count against the score → check diff_kind
 stadiumView_fillEnvMap and stadiumView_fillEnvMapWindow had identical instructions and differed only in names (@NNN vs lbl_*_rodata_*, ...bss.0 vs lbl_1_bss_C0). The diff CLI penalises these, and report fuzzy does not. If every remaining line is a name, code changes cannot raise the score. Try extern const labels on their own. The report scores a literal relocation as matched when the literal's value is right, whatever its pool offset, so `match_families` windows and `match_survey relocs` rows that differ only in `lbl_3_rodata_*` against `@N` do not explain a function below 100 in the report. Look past them for the real difference.
@@ -108,7 +108,7 @@ seen: game/game/batting/charge_effects, game/game/minigame/kinoko, Unknown/Displ
 
 ### Ghidra or source disagrees with the target's relocations → trust the relocations
 Ghidra named a call killParticleEmitter, but the bl relocation gave pitchingMachinePitching. Ghidra's signed char pointer math gave values such as -0x7f76994d and wrong array dimensions. Jump-table targets are not in the source either, so read them from the relocations and check the first call after each case.
-seen: game/game/stadium/sta_c1, game/game/minigame/bobomb_derby, debug/debug/sound_test, menus/character_select/team_panels
+seen: game/game/stadium/sta_c1, game/game/minigame/bobomb_derby, debug/debug/sound_test, menus/character_select/team_select_ui
 
 ### Branch test or sign inverted → draft bug, diff the fcmpo and branch sequences
 A lone `beq`/`bne` swap at the same label is a draft bug, not a layout difference. knockoutRelated_subFn tested `> B68` where the target shows `< B68`; fixing both sites moved the score from 80.69 to 80.72. A scratch script that lists functions whose fcmpo sequence differs from the target finds these quickly.
@@ -236,7 +236,7 @@ seen: tooling (all units)
 
 ### Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 Before a merge, save object scores for each side and the merged result. All 14,872 named-symbol comparisons met or beat their own side's baseline. Without this check, a merge can lower a function with no sign in the total.
-seen: menus (origin merge audit), menus/character_select/css_character_and_captain_anims
+seen: menus (origin merge audit), menus/character_select/team_select_ui
 
 ### Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.

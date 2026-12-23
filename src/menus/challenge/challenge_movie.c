@@ -21,7 +21,7 @@
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_script.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "Dolphin/stl.h"
 
 

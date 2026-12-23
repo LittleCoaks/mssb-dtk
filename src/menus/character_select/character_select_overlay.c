@@ -23,7 +23,7 @@
 #include "main/frontend/character_select.h"
 #include "main/frontend/mb_subfunc.h"
 #include "menus/challenge/challenge_map_actors.h"
-#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/team_select_ui.h"
 #include "menus/character_select/menu_cursors.h"
 
 // The cast through u8 * is needed for a match: plain challengeState gives other code.

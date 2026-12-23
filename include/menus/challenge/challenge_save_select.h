@@ -97,7 +97,7 @@ typedef enum SaveSelectExit {
 
 // saveSelectWork, the save select's work area.
 typedef struct SaveSelectWork {
-    /*0x00*/ u16 loadState; // the loader in menu_tables.c
+    /*0x00*/ u16 loadState; // steps of challengeSaveSelectScreen
     /*0x02*/ E(u16, FileMenuState) fileMenuState;
     /*0x04*/ u8 _04;
     /*0x05*/ E(u8, FileMenuKind) menuKind;
@@ -124,6 +124,7 @@ typedef struct SaveSelectWork {
     /*0x23*/ u8 _23;
 } SaveSelectWork; // size: 0x24
 
+void challengeSaveSelectScreen(void);
 void fn_2_50898(u32 arg0);
 void menuMessage_runTask(void);
 void menuMessage_setScript(s16 arg0, s16 arg1);
@@ -162,6 +163,6 @@ void saveSelect_update(void);
 
 extern MatchFileDescriptor challengeMapTexturesFileDescriptor[1];
 extern MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1];
-extern s16 saveSelectState;
+extern SaveSelectWork saveSelectWork;
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_SAVE_SELECT_H_

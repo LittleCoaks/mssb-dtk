@@ -511,7 +511,7 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
 } SCOUT_FLAG_MENU_STATE;
 
 /* Per-port process codes passed to updateCharacterSelectProcessCode and
- * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_panels.c)
+ * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_select_ui.c)
  * for captain select (gameSetUpStep[0] == 1) and character select
  * (gameSetUpStep[0] == 2), and by teamManagementGraphics_steadyState for
  * team management. The value space is shared by all of these screens (and

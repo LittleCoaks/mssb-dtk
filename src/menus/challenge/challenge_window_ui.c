@@ -3,7 +3,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/ui/ui_records.h"
 #include "menus/challenge/challenge_work.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"
 #include "main/ui/spani_default.h"
 #include "menus/challenge/challenge_board.h"

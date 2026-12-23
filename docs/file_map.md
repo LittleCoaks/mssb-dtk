@@ -327,11 +327,9 @@ Files that got a new name in this round:
 
 | file | folder | was |
 |---|---|---|
-| `menu_tables.c` | `system/` | `text_53408.c` |
 | `model_state_reset.c` | `system/` | `settings_reset.c` |
 | `after_match.c` | `system/` | `challenge/challenge_file_select.c` |
 | `progressive_scan.c` | `main_menu/` | `memory_card_check.c` |
-| `team_panels.c` | `character_select/` | `text_8082C.c` |
 | `challenge_windows.c` | `challenge/` | `text_37F04.c` |
 | `challenge_window_ui.c` | `challenge/` | `text_35EC0.c` |
 | `challenge_player_growth.c` | `challenge/` | `text_3A8FC.c` |
@@ -348,10 +346,8 @@ Merges and renames of 2026-12-22 ([evidence](splits.md#2026-12-22-menusrel-files
 | `dictionary.c`, `records_screen.c` | `dictionary/`, `records/` | `text_579B4.c`, one half each | high |
 | `character_select.c` | `character_select/` | `position_labels.c` (once `rep_0318.c`) is now part of it | high |
 | `stadium_select_ui.c`, `progressive_scan.c` | `stadium_select/`, `main_menu/` | took the tables `rep_0D40` and `rep_0D90` | high, by order |
-| `css_main_menu_and_stats.c` | `character_select/` | `text_744C8.c` | medium |
-| `css_roster_and_exit_anims.c` | `character_select/` | `text_78F78.c` | medium |
-| `css_cursor_and_load_anims.c` | `character_select/` | `text_7BFF8.c` | medium |
-| `css_character_and_captain_anims.c` | `character_select/` | `text_7E380.c` | medium |
+| `team_select_ui.c` | `character_select/` | `text_744C8.c`, `lineup_and_z_menu.c`, `text_78F78.c`, `text_7BFF8.c`, `text_7E380.c`, `team_panels.c` (once `text_8082C.c`) and the first three functions of `stadium_select_ui.c` | merge high, name medium |
+| `dictionary.c`, `challenge_save_select.c` | `dictionary/`, `challenge/` | `menu_tables.c` (once `text_53408.c`): `challengeSaveSelectScreen` went to `challenge_save_select.c`, the rest to `dictionary.c` | high |
 
 Thirteen more table-only files were folded into files that lacked the table: `rep_0010` into
 `menu_rel.c`, `rep_0150` into `menu_boot.c`, `rep_0278` into `menu_utils.c`, `rep_02C8` into
@@ -378,7 +374,7 @@ only `.rodata`. The latter are `rep_0010`, `rep_0060`, `rep_00B0`,
 `rep_0100`, `rep_0150`, `rep_0278`, `rep_02C8`, `rep_0318`, `rep_0398`,
 `rep_06E0`, `rep_0898`, `rep_09B8`, `rep_0A08`, `rep_0C50`, `rep_0CA0`,
 `rep_0D40`, `rep_0D90`, `rep_0F10`, `rep_0FD8` and `rep_11C0`.
-The former `.rodata` units `rep_07F0.c` (now `challenge/challenge_movie.c`) and `rep_0CF0.c` (then `progressive_scan.c`; the table is now `css_main_menu_and_stats.c`'s) contain
+The former `.rodata` units `rep_07F0.c` (now `challenge/challenge_movie.c`) and `rep_0CF0.c` (then `progressive_scan.c`; the table is now `team_select_ui.c`'s) contain
 movie playback and a memory card check, respectively.
 
 The table below records the original priority list from the 2026-08
@@ -422,16 +418,15 @@ See [the split history](splits.md) for the link evidence.
 | `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | Challenge script runner, source pointer, jump table and script buffer. |
 | `challenge_common.c` | `.text 0x42708-0x4EB9C`, `.rodata 0x8E8-0x9B8`, `.data 0x12EA8-0x13460`, `.bss 0x55B8-0x55E8` | Shared Challenge code: star missions, scout flags and recruits, coins, match and minigame setup and results, menu lists, the character preview and its lights, number and glyph strings, angle helpers, and loading and freeing the shared textures. |
 | `challenge/challenge_message.c` | `.text 0x4EB9C-0x5163C`, `.rodata 0x9B8-0xA08`, `.data 0x13460-0x1F4D8`, `.bss 0x55E8-0x9E08` | Script interpreter, glyph helpers, script storage and text buffers. |
-| `challenge_save_select.c` | `.text 0x5163C-0x53408`, `.rodata 0xA08-0xA58`, `.data 0x1F4D8-0x1F8F0` | The Challenge save file screen. Its jump table precedes the dictionary data. |
-| `menu_tables.c` | `.text 0x53408-0x549B4` | The shared menu tables and the entry of the Challenge save file screen. The first dictionary callback and its table moved to `dictionary.c`. |
-| `dictionary.c` | `.text 0x549B4-0x5853C`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
+| `challenge_save_select.c` | `.text 0x5163C-0x535B0`, `.rodata 0xA08-0xA58`, `.data 0x1F4D8-0x1F8F0`, `.bss 0x9E08-0x9E10`, common `.bss 0x33FB4C-0x33FBF0` | The Challenge save file screen. Its jump table precedes the dictionary data. |
+| `dictionary.c` | `.text 0x535B0-0x5853C`, `.data 0x1F8F0-0x20BEC`, `.bss 0x9E10-0xA168` | Dictionary task, main screen, row callbacks and debug menu, and the menu table functions that the Records and Challenge screens also call. |
 | `menu_work_buffer.c` | common `.bss 0x1034C-0x33FB4C` | Team-star state, camera, eight pointers and the Challenge, Records and Dictionary workspace. High confidence in the linked layout. The team-star fields past +8 remain unknown. |
 | `records_flags.c` | common `.bss 0x33FBF0-0x33FBF8` | Four actor control flags and a signed selector. High confidence from the writers in Records and the reads in `records_trophy_scene.c`. |
 | `records_screen.c` | `.text 0x5853C-0x6832C`, `.data 0x20BF0-0x2A1E4` | Records screen, its layout and callbacks, and its debug menu. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
 | `challenge/challenge_map_actors.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
 | `captain_select/captain_select_overlay.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
-| `css_main_menu_and_stats.c` | `.text 0x73994-0x76874`, `.rodata 0xCF0-0xD40`, `.data 0x2B0F0-0x2D920` | The main menu's button scene, selection labels, stat bars, chemistry stars and icon descriptors. Starts with the captain-star icons and cursor animation helpers. |
-| `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.rodata 0xD40-0xD90`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
+| `team_select_ui.c` | `.text 0x73994-0x82EC0`, `.rodata 0xCF0-0xD40`, `.data 0x2B0F0-0x2D998`, `.bss 0xA840-0xABC0` | The team panels of the captain and character select, with every animation step of the two screens, the lineup and Z menus, stat bars and chemistry stars. Also the main menu's button scene and the shared menu background. |
+| `stadium_select/stadium_select_ui.c` | `.text 0x82EC0-0x854B0`, `.rodata 0xD40-0xD90`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
 | `progressive_scan.c` | `.text 0x854B0-0x8563C`, `.rodata 0xD90-0xDE0`, `.data 0x2E328-0x2E608` | The progressive scan question and its jump table after the debug labels. |
 
 ### Early menu screens
@@ -608,7 +603,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `character_select/character_select_overlay.c` | `text_71EC4.c` | med | overlay init/dispatcher started by `teamSelectScreenMain` |
 | `captain_select/captain_select_overlay.c` | `text_72814.c` | med | overlay init/dispatcher/exit used by `teamselect.c` |
 | `stadium_select/stadium_select.c` | `stadium_select.c` | med | `selectStadiumScreen` (screen 12) |
-| `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `menuBackground_updateTask`/`menuBackground_initTask` |
+| `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks |
 | `options/options_screen.c` | `options_screen.c` | med | `optionsScreen` |
 | `options/options_ui.c` | `text_94854.c` | med | options labels and UI; its first function `fn_2_94854` is `menu_camera.c`'s `menuCamera_setPreset` (not moved yet) |
 | `system/after_match.c` | `challenge_file_select.c` | med | `afterMatchScreen` |
@@ -991,4 +986,4 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 | `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |
 | `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
 | `menus/challenge/challenge_tables.c` | high | The Challenge mode's tables: map nodes, shop prices, minigame coins, movie cues and camera presets (was `menus/camera_presets.c`). |
-| `menus/main_menu/main_menu.c`, `menus/character_select/css_main_menu_and_stats.c` | med | Menu state and cursor storage. |
+| `menus/main_menu/main_menu.c`, `menus/character_select/team_select_ui.c` | med | Menu state and cursor storage. |

@@ -31,7 +31,7 @@
 #include "main/team_management/team_management.h"
 #include "menus/captain_select/captain_select_overlay.h"
 #include "menus/stadium_select/stadium_select.h"
-#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/team_select_ui.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"
 

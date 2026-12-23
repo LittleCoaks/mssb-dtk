@@ -159,7 +159,7 @@ seen: main/main/team_management/check_stars_exit_view, main/main/team_management
 
 ### Call argument loads through an extra copy → pass the expression straight into the argument list
 A value computed into a local, or in a separate statement before the call, adds a copy such as lwz plus mr or extsb. Passing the expression straight into the argument list reached 100, where a separate statement gave 91.6. A ternary passed as the last argument was closer than a precomputed local. `cb(n->flags & 8)` put the masked value in r3, where `if (cb && (n->flags & 8)) cb();` gave rlwinm. into r0.
-seen: menus/menus/character_select/css_main_menu_and_stats, game/game/fielding/fielder, Unknown/File_0x800a8cbc.c, main/Unknown/File_0x8003a688 and 6 more
+seen: menus/menus/character_select/team_select_ui, game/game/fielding/fielder, Unknown/File_0x800a8cbc.c, main/Unknown/File_0x8003a688 and 6 more
 
 ### Call's other arguments in the wrong order or registers, one argument is a `x == 0` flag → pass `x ? FALSE : TRUE`
 Both forms compile to the same `cntlzw; extrwi`, but they change how MWCC orders and colours the call's other arguments. In mcard_scene's checkCardTask, `mcardCheckFile(node->chan, ..., saveFileName, cardSerials[node->chan], node->mode1A == 0)` put the serial table's `lis` before the filename's and the table base in r6. `node->mode1A ? FALSE : TRUE` gave the target's order and r0 base (98.95 to 100). About 40 respellings of the other arguments and their locals changed nothing.
@@ -167,7 +167,7 @@ seen: main/main/mcard/mcard_scene
 
 ### Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
 A cached `u8` status gave 97.58, and re-reading the field at every test gave 100. Reading `g_Ball.AtBat_ContactResult` at its three read sites removed a 7-instruction swap. Separate loads of one global, each in its own local, beat one shared temp (96.21 against 95.89). The opposite also happens: when the target forwards the register it just stored, `dx2 = predX - pos.x` beat a re-read by about one point. MWCC sometimes CSEs a reload back, so measure each case.
-seen: game/game/fielding/fielder, game/game/stadium/stadium_framework, menus/menus/character_select/css_main_menu_and_stats, main/main/model/objinit and 2 more
+seen: game/game/fielding/fielder, game/game/stadium/stadium_framework, menus/menus/character_select/team_select_ui, main/main/model/objinit and 2 more
 
 ### Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 Check every callee prototype against its definition and the argument's real type. A `u8` prototype where the definition takes `s8` made the argument a separate value and changed colouring across the block. A `u16` parameter changed the caller's registers, so fix the callers in the same change. Declaring a missing third parameter and passing `&table[idx]` matched a function stuck at 93.11 for four passes. A swapped argument pair (texMap and 0) reached 100 once the order was fixed. Parameter order sets load order: moving a float parameter took one function from 90.88 to 99.25, and moving an int flag last took three functions to 100.
@@ -310,7 +310,7 @@ A `bit = 1 << i` local used for the test and two `|=` in an inlined mask-check h
 seen: game/game/stadium/sta_c1, practice_modes (fieldingPracticeCheckPlayEnd), main/main/frontend/game_settings_init, main/main/mcard/mcard_scene
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
-The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in lineup_and_z_menu.
+The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in team_select_ui.
 seen: main/main/team_management/z_menu
 
 ### Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`

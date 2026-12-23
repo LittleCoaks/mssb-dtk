@@ -32,7 +32,7 @@
 
 /* This unit's copy of the debug-menu text and tables (the same values as
  * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in
- * css_main_menu_and_stats.c, because the code below indexes captainIconIndexes_captainSelectOverlay on its own. */
+ * team_select_ui.c, because the code below indexes captainIconIndexes_captainSelectOverlay on its own. */
 static char debugBatOrder_captainSelectOverlay[2][0x20] = { "BAT FIRST", "BAT LAST" };
 static char debugFlPc_captainSelectOverlay[2][0x20] = { "FL", "PC" };
 static char debugHands_captainSelectOverlay[4][4] = { "RR", "RL", "LR", "LL" };

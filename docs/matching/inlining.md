@@ -87,7 +87,7 @@ seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/minigame/
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. clearModelState split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: challenge/cap_application extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/css_main_menu_and_stats, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/team_select_ui, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -168,7 +168,7 @@ seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/challen
 
 ### Unused call result looks redundant → keep the call
 The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
-seen: menus/menus/character_select/css_character_and_captain_anims
+seen: menus/menus/character_select/team_select_ui
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch
 An inline helper for the challenge bonus predicate scored 47.19, and a lookup shared by both branches scored 33.39. Both drops were large, so the original most likely keeps each test inside its own branch.

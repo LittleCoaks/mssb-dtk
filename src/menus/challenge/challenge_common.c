@@ -549,15 +549,15 @@ void challenge_activateShopItems(void) {
     }
 }
 
-// Without this the compiler inlines it into challenge_prepareToyField.
-#pragma dont_inline on
 // .text:0x0004C3EC size:0x2BC mapped:0x8068B480
+// Longer than the 30 statements the compiler allows in a function it inlines, so its callers call it.
 void challenge_buildRecruitMask(void) {
     BOOL rosterUsed[6];
     u8 *recruits = challengeRecruitMask;
     ChallengeTrackingStruct *record;
     s32 team;
     s32 slot;
+    s32 charID;
     s32 i;
 
     for (team = 0; team < 6; team++) {
@@ -570,7 +570,8 @@ void challenge_buildRecruitMask(void) {
     for (team = 0; team < 6; team++) {
         if (rosterUsed[team]) {
             for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-                recruits[Static_Stats_Tables.challengeRosters[team].charID[slot]] = 1;
+                charID = Static_Stats_Tables.challengeRosters[team].charID[slot];
+                recruits[charID] = 1;
             }
         }
     }
@@ -583,7 +584,6 @@ void challenge_buildRecruitMask(void) {
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x0004C3D8 size:0x14 mapped:0x8068B46C
 s16 challenge_getStartNode(s32 index) {

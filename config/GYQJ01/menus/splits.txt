@@ -165,19 +165,16 @@ menus/challenge/challenge_message.c:
 	.bss        start:0x000055E8 end:0x00009E08
 
 menus/challenge/challenge_save_select.c:
-	.text       start:0x000511DC end:0x00052FA0
+	.text       start:0x000511DC end:0x00053148
 	.rodata     start:0x00000A08 end:0x00000A58
 	.data       start:0x0001F458 end:0x0001F870
 	.bss        start:0x00009E08 end:0x00009E10
 
-menus/system/menu_tables.c:
-	.text       start:0x00052FA0 end:0x0005454C
-	.bss        start:0x00009E10 end:0x0000A168
-
 menus/dictionary/dictionary.c:
-	.text       start:0x0005454C end:0x000580D4
+	.text       start:0x00053148 end:0x000580D4
 	.rodata     start:0x00000A58 end:0x00000AB0
 	.data       start:0x0001F870 end:0x00020B6C
+	.bss        start:0x00009E10 end:0x0000A168
 
 menus/records/records_screen.c:
 	.text       start:0x000580D4 end:0x00067EC4
@@ -201,30 +198,14 @@ menus/captain_select/captain_select_overlay.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 	.data       start:0x0002ABF0 end:0x0002B07C
 
-menus/character_select/css_main_menu_and_stats.c:
-	.text       start:0x0007352C end:0x000763E8
+menus/character_select/team_select_ui.c:
+	.text       start:0x0007352C end:0x00082A9C
 	.rodata     start:0x00000CF0 end:0x00000D40
-	.data       start:0x0002B080 end:0x0002D930
+	.data       start:0x0002B080 end:0x0002D9A8
 	.bss        start:0x0000A840 end:0x0000ABC8
 
-menus/character_select/lineup_and_z_menu.c:
-	.text       start:0x000763E8 end:0x00078A6C
-
-menus/character_select/css_roster_and_exit_anims.c:
-	.text       start:0x00078A6C end:0x0007BAEC
-
-menus/character_select/css_cursor_and_load_anims.c:
-	.text       start:0x0007BAEC end:0x0007DE74
-
-menus/character_select/css_character_and_captain_anims.c:
-	.text       start:0x0007DE74 end:0x00080304
-
-menus/character_select/team_panels.c:
-	.text       start:0x00080304 end:0x000828CC
-	.data       start:0x0002D930 end:0x0002D9A8
-
 menus/stadium_select/stadium_select_ui.c:
-	.text       start:0x000828CC end:0x000850C0
+	.text       start:0x00082A9C end:0x000850C0
 	.rodata     start:0x00000D40 end:0x00000D90
 	.data       start:0x0002D9A8 end:0x0002E338
 	.bss        start:0x0000ABC8 end:0x0000B2A0

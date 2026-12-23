@@ -45,7 +45,7 @@
 #include "menus/options/options_ui.h"
 #include "menus/records/records_screen.h"
 #include "menus/system/menu_camera.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/system/yd_step.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/stl.h"

@@ -17,7 +17,7 @@
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_script.h"
 #include "menus/challenge/challenge_common.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/challenge/challenge_map_actors.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "HugeAnimStruct.h"

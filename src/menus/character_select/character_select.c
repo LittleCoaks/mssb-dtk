@@ -38,7 +38,7 @@
 #include "menus/captain_select/captain_model_load.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/main_menu/main_menu.h"
-#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/team_select_ui.h"
 #include "menus/system/menu_utils.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"

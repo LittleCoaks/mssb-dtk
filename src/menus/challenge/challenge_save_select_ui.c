@@ -22,7 +22,6 @@
 #include "main/mcard/save.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_map_models.h"
-#include "menus/system/menu_tables.h"
 #include "menus/character_select/menu_cursors.h"
 
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
