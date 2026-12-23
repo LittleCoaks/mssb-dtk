@@ -191,7 +191,7 @@ menus/challenge/challenge_map_actors.c:
 menus/character_select/character_select_overlay.c:
 	.text       start:0x000714E8 end:0x00071D54
 	.rodata     start:0x00000CA0 end:0x00000CF0
-	.data       start:0x0002A2D4 end:0x0002AB68
+	.data       start:0x0002A2D8 end:0x0002AB64
 
 menus/captain_select/captain_select_overlay.c:
 	.text       start:0x00071D54 end:0x00072ED4

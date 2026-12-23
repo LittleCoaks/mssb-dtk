@@ -183,3 +183,21 @@ size   menus cssTeamPanelLayout 0x1E20
 
 # minigame_hud.c: one more record.
 size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# challenge_movie.c: the state holds the two file records, which are empty in the demos.
+size   menus movieWork 0x34
+
+# character_select_overlay.c: its data starts after 4 bytes of padding.
+split  menus menus/challenge/challenge_map_actors.c .data 0x2A100 0x2A2D4
+split  menus menus/character_select/character_select_overlay.c .data 0x2A2D8 0x2AB64
+pair   menus debugMenuText_characterSelectOverlay 0x2A2D8
+pair   menus cssOverlayLayout 0x2AA04
+size   menus cssOverlayLayout 0x160
+
+# The DOL has no setProgressiveMode in the demos, as in Japan.
+symbol menus menuSetProgressiveMode = .text:0x00084370; // type:function size:0x4C
+pair   main resetGameSettingsToDefaults 0x800473A8
+size   main resetGameSettingsToDefaults 0x1B4
+
+# team_select_ui.c: the main menu keeps the dictionary row, as in Japan.
+size   menus mainMenuButtonLayout 0x4E0
