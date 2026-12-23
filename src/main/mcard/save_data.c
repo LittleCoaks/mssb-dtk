@@ -176,7 +176,7 @@ void calcSaveFileSize(void) {
 }
 
 #if VERSION < VERSION_JP // only the demos have this function; mcard_message_box.c calls it there
-u16 fn_8003EC98(void) {
+u16 getMemoryCardTimer(void) {
     return memoryCardTimer;
 }
 #endif

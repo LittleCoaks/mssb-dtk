@@ -9,6 +9,8 @@
 #include "main/system/input_types.h"
 #include "main/system/system_state.h"
 #include "main/sound/sound_setup.h"
+#include "main/mcard/save.h"
+#include "main/text/text.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
@@ -343,7 +345,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
     owner->callerCursor = cursor;
     owner->boxState = MCARD_BOX_STATE_OPEN;
     if (mcardMessageBoxEntries[msgId].style == MESSAGE_BOX_STYLE_WAITING) {
-#if VERSION <= VERSION_JP
+#if VERSION == VERSION_JP
         g_System.resetAllowed = 0;
 #endif
         if (cardCheck.waitingMessageShown != 0) {
@@ -448,9 +450,11 @@ void mcardMessageBox_okTask(void) {
         if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
             cardCheck.closeRequested = 0;
-            task->result = MCARD_ANSWER_NONE;
+            task->result = DEMO_VALUE(MCARD_ANSWER_YES, MCARD_ANSWER_NONE);
             task->step = OK_BOX_FINISH;
+#if VERSION >= VERSION_JP // the demos still handle the input of this frame
             break;
+#endif
         }
         switch (messageBox_handleInput(input)) {
         case MESSAGE_BOX_INPUT_NONE:
@@ -496,7 +500,9 @@ void mcardMessageBox_yesNoTask(void) {
     case YES_NO_BOX_RESET:
         cardCheck.boxDone = 0;
         cardCheck.result = MCARD_ANSWER_NONE;
+#if VERSION >= VERSION_JP // the demos can't be asked to close this box
         cardCheck.closeRequested = 0;
+#endif
         task->step++;
         break;
     case YES_NO_BOX_OPEN:
@@ -515,6 +521,7 @@ void mcardMessageBox_yesNoTask(void) {
         task->step++;
         break;
     case YES_NO_BOX_WAIT_INPUT:
+#if VERSION >= VERSION_JP
         if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
             cardCheck.closeRequested = 0;
@@ -522,8 +529,17 @@ void mcardMessageBox_yesNoTask(void) {
             task->step = YES_NO_BOX_FORCED_CLOSE;
             break;
         }
+#else
+        screenTextArray.blocks[0].verticalAlign = TEXT_ALIGN_MIDDLE;
+#endif
         switch (messageBox_handleInput(input)) {
         case MESSAGE_BOX_INPUT_NONE:
+#if VERSION < VERSION_JP // a waiting message closes itself when the card timer runs out
+            if (task->unk1B == 0 && !getMemoryCardTimer()) {
+                cardCheck.result = MCARD_ANSWER_YES;
+                messageBox_forceClosed();
+            }
+#endif
             task->result = MCARD_ANSWER_NONE;
             break;
         case MESSAGE_BOX_INPUT_PICK_FIRST:

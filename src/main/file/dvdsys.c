@@ -133,7 +133,7 @@ void manageFileReadingProcess(void) {
                     StartThreadForReadingFromDisk();
                     OSCancelThread(&g_DiskLoader.chunkThread);
                     OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL, chunkThreadStack + 0x1000,
-                                   0x1000, 8, OS_THREAD_ATTR_DETACH);
+                                   0x1000, DEMO_VALUE(14, 8), OS_THREAD_ATTR_DETACH);
                     OSResumeThread(&g_DiskLoader.chunkThread);
                     g_DiskLoader.loadStatus.flags[0] = DVD_READ_RETRY;
                     OSReport("\nDecode Error Retry : EntryNo%d %x Err:%d\n", g_DiskLoader.entryNum, g_DiskLoader.instr->diskLocation,
@@ -242,6 +242,12 @@ void diskStreamReadCallback(s32 result, DVDFileInfo* fileInfo) {
     }
 }
 
+#if VERSION >= VERSION_JP
+#define LOADS_ARAM_RAW() (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW)
+#else
+#define LOADS_ARAM_RAW() FALSE
+#endif
+
 void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
     void* result;
     s32 size;
@@ -273,9 +279,11 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         if (g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS) {
             OSPanic("dvdsys.c", US_JP_DEMO(564, 553, 550), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
+#if VERSION >= VERSION_JP // the demos cannot copy from ARAM without decompressing
         if (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
             OSPanic("dvdsys.c", US_JP_DEMO(568, 557, 554), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
+#endif
     }
     g_DiskLoader.readSize = size;
     g_DiskLoader.remaining = size;
@@ -300,16 +308,18 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         destination = (s32)(g_DiskLoader.pendingBlock = allocateAlignedMemoryBlock(0x20, DVD_BUFFER_SIZE));
         g_DiskLoader.aramReqIndex = 0;
         SetReadParameters(file, g_DiskLoader.pendingBlock, g_DiskLoader.bufEnd, 2);
+#if VERSION >= VERSION_JP
     } else if (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
         g_DiskLoader.aramBase = aram;
         g_DiskLoader.aramAddr = aram;
         g_DiskLoader.bufEnd = (void*)destination;
         g_DiskLoader.chunk = g_DiskLoader.remaining;
+#endif
     }
     g_DiskLoader.bufStart = (void*)destination;
     g_DiskLoader.readPtr = (void*)destination;
     g_DiskLoader.loadStatus.word = DVD_READ_ACTIVE << 8;
-    if (g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS || g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
+    if (g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS || LOADS_ARAM_RAW()) {
         DCInvalidateRange(g_DiskLoader.readPtr, g_DiskLoader.chunk);
         ARQPostRequest(&g_DiskLoader.aramReq[g_DiskLoader.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                        g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, ALIGN_NEXT(g_DiskLoader.chunk, ARQ_DMA_ALIGNMENT),
@@ -404,10 +414,10 @@ void initializeDVDSystem(void) {
     g_DiskLoader.fileInfo = &loaderFileInfo;
     g_DiskLoader.driveStatusHandlers = driveStatusHandlers;
     OSCreateThread(&g_DiskLoader.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
-                   readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
+                   readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), DEMO_VALUE(30, 14), OS_THREAD_ATTR_DETACH);
     OSResumeThread(&g_DiskLoader.readThread);
     OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL,
-                   chunkThreadStack + sizeof(chunkThreadStack), sizeof(chunkThreadStack), 8, OS_THREAD_ATTR_DETACH);
+                   chunkThreadStack + sizeof(chunkThreadStack), sizeof(chunkThreadStack), DEMO_VALUE(14, 8), OS_THREAD_ATTR_DETACH);
     OSResumeThread(&g_DiskLoader.chunkThread);
 #if VERSION >= VERSION_JP // the demos have no read timeout
     g_DiskLoader.timeoutOn = 0;
@@ -454,7 +464,7 @@ void* diskChunkThread(void* param) {
         }
 
         if (g_DiskLoader.remaining == 0) {
-            if (g_DiskLoader.loadType == DISK_LOAD_RAW || g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
+            if (g_DiskLoader.loadType == DISK_LOAD_RAW || LOADS_ARAM_RAW()) {
                 g_DiskLoader.loadStatus.word = DISK_LOAD_IDLE_WORD;
             }
             DVDClose(g_DiskLoader.fileInfo);

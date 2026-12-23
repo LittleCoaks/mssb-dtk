@@ -2177,8 +2177,8 @@ void drawDiscErrorScreen(TextRenderEntry* entry) {
 void showTrialEndedScreen(void) {
     TextRenderEntry* entry = &discErrorDrawEntries[drawBufferIndex];
 
-    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     entry->screen = 4;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     addDrawCallback(0, (void*)entry);
 }
 #endif
