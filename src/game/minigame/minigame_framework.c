@@ -3086,7 +3086,7 @@ void minigameResultsSwitcher(void) {
         }
         break;
     case MINIGAME_RESULTS_STEP_WAIT_SCENE:
-        if (g_Minigame.resultsScene->_18 != 0) {
+        if (g_Minigame.resultsScene->holdReached != 0) {
             g_GameLogic.framesInGameStatus_copy = FRAMES(30);
             g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SHOW;
         }
@@ -3099,7 +3099,7 @@ void minigameResultsSwitcher(void) {
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_HIDDEN_SCREEN;
             } else if (input->newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-                g_Minigame.resultsScene->_1A = 1;
+                g_Minigame.resultsScene->closeRequested = 1;
                 g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_CLOSE_SCENE;
             }
         }
@@ -3894,7 +3894,7 @@ void minigameGrandPrixNextRound(void) {
         g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_RESULTS;
         break;
     case MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_RESULTS:
-        if (g_Minigame.resultsScene->_1A != 0) {
+        if (g_Minigame.resultsScene->rouletteDone != 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_FADE_OUT;
         }

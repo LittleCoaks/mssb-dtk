@@ -3,13 +3,13 @@
 
 #include "mssbTypes.h"
 
-struct PracticeScene;
+struct PracticeGoalHudScene;
 
 void practiceGuidedMessage_update(void);
 void practiceGuidedMessage_init(void);
 void practiceCompleteBanner_update(void);
 void practiceCompleteBanner_init(void);
-void practiceGoalHud_updateCounter(struct PracticeScene* scene);
+void practiceGoalHud_updateCounter(struct PracticeGoalHudScene* scene);
 void practiceGoalHud_update(void);
 void practiceGoalHud_init(void);
 void practice_insertGoalHudScenes(void);
