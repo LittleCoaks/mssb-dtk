@@ -174,3 +174,9 @@ size   menus cssTeamPanelLayout 0x1E20
 
 # minigame_hud.c: one more record.
 size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# sta_c5.c: the demos have the Japanese release's flag below these.
+symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEE8; // type:object size:0x1 scope:local data:byte
+pair   game ambientEmitterB 0xAEEC
+pair   game ambientEmitterA 0xAEF0
+pair   game zoomVelocity 0xAEF4

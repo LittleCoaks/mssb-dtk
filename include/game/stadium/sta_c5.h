@@ -211,8 +211,12 @@ void dkJungle_setupDistortionWarp(Vec* pos);
 void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
 void dkJungle_drawDistortion(void);
+#if VERSION >= VERSION_JP
 void dkJungle_distortionTask(void);
 void dkJungle_disableZWrite(StadiumObject* obj);
+#else
+void dkJungle_distortionTask(StadiumObject* obj);
+#endif
 // Takes void*: sta_c5.c passes entries that are not DrawCallbackNode, so graphic.h does not fit.
 void addDrawCallback(s32 arg0, void* arg1);
 void fn_3_EEFD0(void);
