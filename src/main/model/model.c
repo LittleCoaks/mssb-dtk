@@ -343,16 +343,6 @@ enum MODEL_LOAD_STATE {
     MODEL_LOAD_START,
     MODEL_LOAD_WAIT_FOR_FILE,
 };
-/* CharacterModel.banks index. The ANIM_ID_* ranges below pick the bank for an animation id.
- * The order differs from SLOT_BANK_* (hugeAnimStruct.slotAnimBanks), which is a different array. */
-enum ANIM_BANK {
-    ANIM_BANK_BATTING,
-    ANIM_BANK_RUNNER,
-    ANIM_BANK_FIELDER,
-    ANIM_BANK_PITCHING,
-    ANIM_BANK_CATCHER,
-    ANIM_BANK_EVENT,
-};
 /* First animation id of each bank. Ids below ANIM_ID_RUNNER_FIRST are fielder animations. */
 #define ANIM_ID_RUNNER_FIRST 45
 #define ANIM_ID_CATCHER_FIRST 61

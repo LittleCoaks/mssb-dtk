@@ -778,13 +778,13 @@ void captainSelectLoad_setupModel(u8 idx) {
     convertGeometryAndSknHeader(geo, skn);
     haveActLayoutPointToGeoHeader(layout, geo);
     UpdateTexturePalettePointers(geo, tex);
-    anim = slot->banks[5] = (void *)MODEL_FILES(slot)[4];
-    ANIMGet(slot->banks[5]);
+    anim = slot->banks[ANIM_BANK_EVENT] = (void *)MODEL_FILES(slot)[4];
+    ANIMGet(slot->banks[ANIM_BANK_EVENT]);
     entry = getAnimObjectActor(slot);
     initCharacterActorEntry(entry, idx, idx, layout, anim, (int)skn);
 
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
-    bank = slot->banks[5];
+    bank = slot->banks[ANIM_BANK_EVENT];
     e->anim = bank;
     e->seqNum = 0;
     e->frame = 0.0f;

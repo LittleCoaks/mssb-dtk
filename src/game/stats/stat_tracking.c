@@ -27,10 +27,6 @@
 #include "main/frontend/game_settings_types.h"
 #include "game/math/game_math.h"
 
-// Lineup slot or position for a player who is not in the lineup. The lineup slot starts at 0. 0xA is set only on the
-// displaced pitcher's entry when a DH is in the lineup. game_rel_entry.c writes the same value.
-#define NOT_IN_LINEUP 0xA
-
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
 void stats_requestReplay(void) {
     g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
@@ -553,7 +549,7 @@ void postPitchStatUpdating(int liveBallInd) {
             }
         }
         outs = g_BallsStrikesOuts.storedOuts;
-        if (outs == 2) {
+        if (outs == OUTS_PER_HALF_INNING - 1) {
             BOOL forced = FALSE;
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                 forced = TRUE;
@@ -754,7 +750,7 @@ void midPlay_trackStats(void) {
 
     if (g_Ball.buntInd != 0) {
         runnerResultCd_bunt();
-    } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING) {
+    } else if (g_BallsStrikesOuts.storedOuts != OUTS_PER_HALF_INNING - 1 && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING) {
         if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.processErrorCode == FIELDING_ERROR_PENDING_DROPPED_FLY) {
                 if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {

@@ -654,7 +654,7 @@ void matchCamera_setPastAndCurrentTarget(void) {
         VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.ballPosition);
     }
     
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         if (g_GameLogic.framesInLiveBallScene <= 10) {
             VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.ballPosition);
         } else {
@@ -662,7 +662,7 @@ void matchCamera_setPastAndCurrentTarget(void) {
         }
     }
 
-    if ((g_pCamera->ballPosFrozenInd != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.framesInLiveBallScene >= 10) {
+    if ((g_pCamera->ballPosFrozenInd != 0 || g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) && g_GameLogic.framesInLiveBallScene >= 10) {
         for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }

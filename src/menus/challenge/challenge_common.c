@@ -1927,11 +1927,11 @@ void allocMenuAnimBank(void) {
         buf += max3;
         hugeAnimStruct.slotAnimBanks[i * 5 + 3] = (s32)buf;
         buf += max0;
-        hugeAnimStruct.poolObjects[i].banks[0] = 0;
-        hugeAnimStruct.poolObjects[i].banks[3] = 0;
-        hugeAnimStruct.poolObjects[i].banks[4] = 0;
-        hugeAnimStruct.poolObjects[i].banks[1] = 0;
-        hugeAnimStruct.poolObjects[i].banks[2] = 0;
+        hugeAnimStruct.poolObjects[i].banks[ANIM_BANK_BATTING] = 0;
+        hugeAnimStruct.poolObjects[i].banks[ANIM_BANK_PITCHING] = 0;
+        hugeAnimStruct.poolObjects[i].banks[ANIM_BANK_CATCHER] = 0;
+        hugeAnimStruct.poolObjects[i].banks[ANIM_BANK_RUNNER] = 0;
+        hugeAnimStruct.poolObjects[i].banks[ANIM_BANK_FIELDER] = 0;
     }
 }
 

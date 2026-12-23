@@ -524,7 +524,7 @@ void atBatBuntResult(void) {
     BOOL runnerAdvanced;
     int i;
 
-    if (g_RunningLogic.nOffensivePlayersAtStartOfPlay == 1 || g_BallsStrikesOuts.storedOuts == 2) {
+    if (g_RunningLogic.nOffensivePlayersAtStartOfPlay == 1 || g_BallsStrikesOuts.storedOuts == OUTS_PER_HALF_INNING - 1) {
         if ((g_Runners[0].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY &&
              g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_TBD) ||
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {

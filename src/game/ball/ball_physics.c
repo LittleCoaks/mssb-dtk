@@ -587,7 +587,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_FieldingLogic.infieldFlyIndicator == 0 &&
         g_Ball.currentStarSwing2 == 0 && g_Ball.buntInd == 0 && g_Ball.hangtimeOfHit >= 0x78 &&
-        g_Ball.maxYOfHit > 10.0f && g_BallsStrikesOuts.storedOuts < 2 && g_Ball.howFoulTheBallWillBe < HOW_FOUL_BALL_FAR &&
+        g_Ball.maxYOfHit > 10.0f && g_BallsStrikesOuts.storedOuts < OUTS_PER_HALF_INNING - 1 && g_Ball.howFoulTheBallWillBe < HOW_FOUL_BALL_FAR &&
         g_Ball.framesSinceHit == 0x3C && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
         f32 dx = base_MoundCoordinates[COVER_LOCATION_MOUND].x - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
         f32 dz = base_MoundCoordinates[COVER_LOCATION_MOUND].z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;

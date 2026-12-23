@@ -495,12 +495,12 @@ void captainSelectScreen_manager(void) {
         break;
     case CAPTAIN_SELECT_STATE_MESSAGE:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[mbSubfuncWork.startMatchConfirmPort]].newInput)) {
-        case MESSAGE_BOX_NO_INPUT:
+        case MESSAGE_BOX_INPUT_NONE:
             break;
-        case MESSAGE_BOX_CONFIRMED:
+        case MESSAGE_BOX_INPUT_PICK_FIRST:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_YES:
+        case MESSAGE_BOX_INPUT_CLOSED_FIRST:
             setPortOfEachPlayer();
             capSelectState.modelAnimSettled[0] = 1;
             capSelectState.modelAnimSettled[1] = 1;
@@ -513,10 +513,10 @@ void captainSelectScreen_manager(void) {
             changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
             menuControlVariables->currentState = CAPTAIN_SELECT_STATE_LEAVE_WAIT;
             break;
-        case MESSAGE_BOX_DECLINED:
+        case MESSAGE_BOX_INPUT_PICK_SECOND:
             messageBox_close();
             break;
-        case MESSAGE_BOX_CLOSED_NO:
+        case MESSAGE_BOX_INPUT_CLOSED_SECOND:
             mbSubfuncWork.startMatchConfirmPort = 0;
             menuControlVariables->currentState = CAPTAIN_SELECT_STATE_INPUT;
             g_TeamManagement.loadMatchRelInd = 0;

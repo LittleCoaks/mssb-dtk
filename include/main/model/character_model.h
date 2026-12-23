@@ -48,7 +48,17 @@ typedef struct HandItemSet {
     /* 0xD2 */ u8 _D2[2];
 } HandItemSet;
 
-#define ANIM_BANK_KIND_COUNT 6
+/* CharacterModel.banks index. The ANIM_ID_* ranges in model.c pick the bank for an animation id.
+ * The order differs from SLOT_BANK_* in model.c (hugeAnimStruct.slotAnimBanks), which is a different array. */
+enum ANIM_BANK {
+    ANIM_BANK_BATTING,
+    ANIM_BANK_RUNNER,
+    ANIM_BANK_FIELDER,
+    ANIM_BANK_PITCHING,
+    ANIM_BANK_CATCHER,
+    ANIM_BANK_EVENT,
+    ANIM_BANK_KIND_COUNT, // 6
+};
 
 /* CharacterModel.nextStart: when the animation in the next... fields starts. */
 typedef enum ANIM_START {

@@ -32,7 +32,7 @@ typedef struct {
 
 // Indices into g_MatchHudState[]. Its bytes from 0x96 up tell the HUD scene tasks what to open and close,
 // and hold a few load steps. The practice and minigame HUDs use the bytes not listed here.
-// The bytes below 0x7C hold the minigames' shared files, effects and textures (PMCommonAssets in minigame_models.c).
+// The bytes below 0x7C hold the minigames' shared files, effects and textures (PMCommonAssets in minigame_models.h).
 typedef enum _MATCH_HUD {
     MATCH_HUD_REMOVE_ALL = 0x96, // every HUD task removes itself while set
     MATCH_HUD_LIVE_BALL_SHOWN = 0x97, // outs indicator, or the toy field's off-screen player pictures

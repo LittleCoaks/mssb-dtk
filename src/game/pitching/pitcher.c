@@ -1643,10 +1643,10 @@ void pitchCall(void) {
             g_Pitcher.currentStateFrameCounter = 0;
             QueueTextToDisplay(HUD_BANNER_STRIKEOUT, 0);
             if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
-                if ((g_Scores.Inning < g_Scores.inningLimit || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < 2 ||
+                if ((g_Scores.Inning < g_Scores.inningLimit || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING - 1 ||
                      g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total <=
                          g_Scores.scores[g_GameLogic.battingTeamIsHome].total) &&
-                    (g_Scores.Inning < g_Scores.maxNumberOfExtraInnings || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < 2) &&
+                    (g_Scores.Inning < g_Scores.maxNumberOfExtraInnings || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING - 1) &&
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding] < MAX_TEAM_STARS) {
                     g_GameLogic.TeamStars[g_GameLogic.teamFielding]++;
                     if (g_Stats.replayInd == 0) {
@@ -1886,7 +1886,7 @@ BOOL runnerStealing_TransitionToLiveViewIndicator(void) {
     if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         return FALSE;
     }
-    if (g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING - 1 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
         return FALSE;
     }
     if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK) {

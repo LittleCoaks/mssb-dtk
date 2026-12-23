@@ -291,14 +291,14 @@ void selectStadiumScreen(void) {
 
     case STADIUM_SELECT_STATE_MESSAGE:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
-        case MESSAGE_BOX_NO_INPUT:
+        case MESSAGE_BOX_INPUT_NONE:
             break;
 
-        case MESSAGE_BOX_CONFIRMED:
+        case MESSAGE_BOX_INPUT_PICK_FIRST:
             messageBox_close();
             break;
 
-        case MESSAGE_BOX_CLOSED_YES:
+        case MESSAGE_BOX_INPUT_CLOSED_FIRST:
             randomizeMatchSetup(MENU_SCREEN_STADIUM_SELECT, 1, 1);
             stadiumFlags = stadiumSelectFlags;
             stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] = 1;
@@ -314,11 +314,11 @@ void selectStadiumScreen(void) {
             stadiumSelectLoadingMatch[0] = 1;
             break;
 
-        case MESSAGE_BOX_DECLINED:
+        case MESSAGE_BOX_INPUT_PICK_SECOND:
             messageBox_close();
             break;
 
-        case MESSAGE_BOX_CLOSED_NO:
+        case MESSAGE_BOX_INPUT_CLOSED_SECOND:
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->currentState = STADIUM_SELECT_STATE_INPUT;
             break;
