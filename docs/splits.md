@@ -258,13 +258,14 @@ and every unit with `.rodata` has exactly one. So `fielder.c` (214 KB),
 original TU, and the theme-based splits proposed for them were not made: the pause UI half of `match_scene.c`
 (`0x978DC-0x993A8`), the home-run celebrations in `versus_screens.c`
 (`0x23890-0x24598`), scout flags out of `star_missions.c` (from `0x163948`).
-Eleven code units have no table and no `.rodata` at all, and use no float
+Nine code units have no table and no `.rodata` at all, and use no float
 constants, so the test cannot place them: `at_bat_results`, `at_bat_setup`,
 `sound_bank_loading`, `match_transitions`,
-`scene_skip`, `pitcher_stamina`, `replay_state`, `result_stats`,
-`run_scoring`, `stat_lookups`, `stat_tracking`. Each is either a TU that never
+`scene_skip`, `pitcher_stamina`, `replay_state`, `run_scoring`,
+`stat_lookups`. Each is either a TU that never
 included the shared header or the tail of its link-order predecessor; all
-were cut from unowned gaps.
+were cut from unowned gaps. `result_stats`, `play_result_tracking` and `stat_tracking` turned out to be one
+TU (now `stat_tracking.c`): the demos inline functions across the two boundaries.
 (`match_loading` and
 `match_flow` were on this list until 2026-10-18, when they took the last four
 header-only tables; see below.)

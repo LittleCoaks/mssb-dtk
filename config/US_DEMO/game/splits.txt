@@ -164,17 +164,10 @@ game/pitching/pitcher.c:
 	.data       start:0x00007FD0 end:0x00007FF8
 	.bss        start:0x00001728 end:0x00001748
 
-game/stats/result_stats.c:
-	.text       start:0x00074A38 end:0x0007689C
-	.data       start:0x00007FF8 end:0x00008038
-
-game/baserunning/play_result_tracking.c:
-	.text       start:0x0007689C end:0x00078768
-	.rodata     start:0x000012F0 end:0x00001350
-	.data       start:0x00008038 end:0x00008060
-
 game/stats/stat_tracking.c:
-	.text       start:0x00078768 end:0x0007AD6C
+	.text       start:0x00074A38 end:0x0007AD6C
+	.rodata     start:0x000012F0 end:0x00001350
+	.data       start:0x00007FF8 end:0x00008060
 
 game/replay/replay_inputs.c:
 	.text       start:0x0007AD6C end:0x0007BF98
