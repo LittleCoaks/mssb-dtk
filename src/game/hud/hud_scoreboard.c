@@ -2328,14 +2328,20 @@ void scoutMissionIntro_update(void) {
 void scoutMissionCountdown_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
+#if VERSION >= VERSION_JP // the demos do not check for a second countdown
     if (g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] != 0) {
         removeCurrentDrawingItem();
     } else {
+#else
+    {
+#endif
         addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionCountdownDescriptors.records);
         if (scoutState.scoutResult == SCOUT_RESULT_FAILED) {
             UI_RECORD(scene, REC_SCOUT_COUNTDOWN_MESSAGE)->elementIndex = US_JP(0x5A, 0x58);
         }
+#if VERSION >= VERSION_JP // the demos do not check for a second countdown
         g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 1;
+#endif
         currentDrawingItem->func = scoutMissionCountdown_update;
     }
 }
@@ -2786,7 +2792,9 @@ void homeRunScoreTicker_update(void) {
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
+#if VERSION >= VERSION_JP // the demos do not record that the ticker is open
         g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 0;
+#endif
     }
 }
 

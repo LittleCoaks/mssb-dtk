@@ -396,7 +396,7 @@ void bOD_EndTurn(void) {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 
-    g_MatchHudState[0xB7] = 1;
+    g_MatchHudState[MATCH_HUD_BYTE(0xB7)] = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174

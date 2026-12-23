@@ -168,7 +168,7 @@ void hideBallModels17To20(void) {
         BALL_MODELS[19].visible = FALSE;
         BALL_MODELS[20].visible = FALSE;
     }
-    g_MatchHudState[0xD4] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xD4)] = 0;
 }
 
 // .text:0x0006A258 size:0x4

@@ -1050,9 +1050,11 @@ void calculateHitVariables(void) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
             g_Ball.hardHitIndicator = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
             g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = TRUE;
+#endif
         }
     }
 
@@ -1889,7 +1891,9 @@ static void starHitSetting_unused(void) {
 
     }
 
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     else if (starType == CAPTAIN_STAR_TYPE_PEACH || starType == CAPTAIN_STAR_TYPE_DAISY) {
         g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = true;
     }
+#endif
 }

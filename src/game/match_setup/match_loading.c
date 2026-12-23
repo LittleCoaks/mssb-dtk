@@ -312,7 +312,7 @@ void loadMinigameFiles(void) {
     switch (g_SimulationControl.loadStep) {
     case MINIGAME_LOAD_STEP_RESET:
         item->state = 0;
-        g_MatchHudState[0xD8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)] = 0;
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_START_STADIUM_SOUND_GROUP:
@@ -589,12 +589,14 @@ void QueueTextToDisplay(int banner, int unused) {
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.frames_sincePracticeCompleted != 0) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos do not stop a second side over banner in the toy field
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && banner == HUD_BANNER_SIDE_OVER) {
         if (g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
             return;
         }
         g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
     }
+#endif
     if (g_GameLogic.playOver != 0) {
         return;
     }

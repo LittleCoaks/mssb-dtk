@@ -456,6 +456,7 @@ f32 fielderActionConstants[VIDEO_RATES][43] = {
 #endif
 };
 
+#if VERSION >= VERSION_JP // the demos end after the smash throw time, which is 5 frames
 s16 specialFielderActionConstants[VIDEO_RATES][44] = {
     {
         6, 50, 25, 15, 20, 40, 30, 12, 30, 60, 60, 12,
@@ -472,6 +473,16 @@ s16 specialFielderActionConstants[VIDEO_RATES][44] = {
     },
 #endif
 };
+#else
+s16 specialFielderActionConstants[VIDEO_RATES][42] = {
+    {
+        6, 50, 25, 15, 20, 40, 30, 12, 30, 60, 60, 12,
+        6, 2, 30, 6, 12, 2, 512, 6, 2, 20, 15, 2,
+        5, 30, 10, 64, 96, 90, 90, 60, 64, 60, 120, 64,
+        96, 45, 75, 60, 5,
+    },
+};
+#endif
 
 f32 baseCoordsForRunning[4][2] = {
     { 0.400000006f, 0.300000012f },

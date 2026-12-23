@@ -216,7 +216,9 @@ typedef struct _InMemBallType {
     /*0x1BEA*/ u8 knockoutProcessedFlag;
     /*0x1BEB*/ u8 warioWaluGarlicIsActive;
     /*0x1BEC*/ u8 warioWaluStarHitDirection;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     /*0x1BED*/ u8 autoFielderAvoidDropSpotForPeachesStarHit;
+#endif
     /*0x1BEE*/ u8 bODQualifyingHitInd;
     /*0x1BEF*/ u8 fielderActionOccuring;
     /*0x1BF0*/ u8 catchAnimationTotalFrames;

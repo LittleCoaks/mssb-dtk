@@ -152,7 +152,7 @@ void initMatchSettingsAndStartLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         hugeAnimStruct.modelInitDone = 0;
-        g_MatchHudState[0xD7] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD7)] = 0;
         currentDrawingItem->func = loadMinigameFiles;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         currentDrawingItem->func = loadPracticeFiles;

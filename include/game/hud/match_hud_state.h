@@ -20,6 +20,16 @@ typedef struct {
     /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2 or 3 hit contact, 4 big play
 } HudEventQueue;
 
+// A byte of g_MatchHudState by its place in the full releases. The demos lack 0xB5 (scout countdown), 0xC5 (home run
+// ticker) and 0xD3 (toy field side over), so the bytes after those come earlier.
+#if VERSION >= VERSION_JP
+#define MATCH_HUD_BYTE(index) (index)
+#define MATCH_HUD_STATE_SIZE 0x124
+#else
+#define MATCH_HUD_BYTE(index) ((index) - ((index) > 0xB5) - ((index) > 0xC5) - ((index) > 0xD3))
+#define MATCH_HUD_STATE_SIZE 0x120
+#endif
+
 // Indices into g_MatchHudState[]. Its bytes from 0x96 up tell the HUD scene tasks what to open and close,
 // and hold a few load steps. The practice and minigame HUDs use the bytes not listed here.
 // The bytes below 0x7C hold the minigames' shared files, effects and textures (PMCommonAssets in minigame_models.c).
@@ -51,32 +61,38 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_REPLAY_PENDING_SHOWN = 0xB2,
     MATCH_HUD_SCOUT_MISSION = 0xB3, // 1 open its HUD, 2 opened
     MATCH_HUD_SCOUT_RESULT = 0xB4, // 1 open the countdown, 2 opened
+#if VERSION >= VERSION_JP // not in the demos
     MATCH_HUD_SCOUT_COUNTDOWN_SHOWN = 0xB5,
-    MATCH_HUD_TURN_HUD_PENDING = 0xB6, // set when a minigame turn's batter has loaded; the turn HUD spawns and clears it
-    MATCH_HUD_MENU_CURSOR = 0xB9, // the minigame or PRACTICE_TYPE the select menu points at
-    MATCH_HUD_MENU_CURSOR_MOVING = 0xBB, // the select menu is animating to a new entry
-    MATCH_HUD_MENU_INFO_SHOWN = 0xBC, // the select menus' info panel
-    MATCH_HUD_MENU_CURSOR_DIRECTION = 0xBD, // practice menu: 1 previous, 2 next
-    MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN = 0xC0,
-    MATCH_HUD_PRACTICE_SUB_MENU_SHOWN = 0xC1,
-    MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED = 0xC2, // the submenu starts already open, for the character select
-    MATCH_HUD_PAGE_INDICATOR_BUSY = 0xC3,
+#endif
+    MATCH_HUD_TURN_HUD_PENDING = MATCH_HUD_BYTE(0xB6), // set when a minigame turn's batter has loaded; the turn HUD spawns and clears it
+    MATCH_HUD_MENU_CURSOR = MATCH_HUD_BYTE(0xB9), // the minigame or PRACTICE_TYPE the select menu points at
+    MATCH_HUD_MENU_CURSOR_MOVING = MATCH_HUD_BYTE(0xBB), // the select menu is animating to a new entry
+    MATCH_HUD_MENU_INFO_SHOWN = MATCH_HUD_BYTE(0xBC), // the select menus' info panel
+    MATCH_HUD_MENU_CURSOR_DIRECTION = MATCH_HUD_BYTE(0xBD), // practice menu: 1 previous, 2 next
+    MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN = MATCH_HUD_BYTE(0xC0),
+    MATCH_HUD_PRACTICE_SUB_MENU_SHOWN = MATCH_HUD_BYTE(0xC1),
+    MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED = MATCH_HUD_BYTE(0xC2), // the submenu starts already open, for the character select
+    MATCH_HUD_PAGE_INDICATOR_BUSY = MATCH_HUD_BYTE(0xC3),
+#if VERSION >= VERSION_JP // not in the demos
     MATCH_HUD_HOME_RUN_TICKER_SHOWN = 0xC5,
-    MATCH_HUD_PRACTICE_GOAL_SHOWN = 0xC6,
-    MATCH_HUD_MINI_MAP_SHOWN = 0xC7,
-    MATCH_HUD_BALL_BURST_STYLE = 0xCA, // passed to ballCollisionBurst_spawn; only ever cleared
-    MATCH_HUD_BALL_STAR_TYPE = 0xCB, // CAPTAIN_STAR_TYPE; picks the ball model
-    MATCH_HUD_BALL_TRAIL_ACTIVE = 0xCC,
-    MATCH_HUD_SCOREBOARD_REMOVE = 0xCD,
-    MATCH_HUD_SCOREBOARD_CLOSE = 0xCE, // plays the closing animation, then removes it
-    MATCH_HUD_SCOREBOARD_INNING = 0xCF,
-    MATCH_HUD_SCOREBOARD_HALF_INNING = 0xD0,
-    MATCH_HUD_END_FILES_LOADED = 0xD1, // the end-of-game UI files are registered
-    MATCH_HUD_STAT_BOOK_BUSY = 0xD2,
+#endif
+    MATCH_HUD_PRACTICE_GOAL_SHOWN = MATCH_HUD_BYTE(0xC6),
+    MATCH_HUD_MINI_MAP_SHOWN = MATCH_HUD_BYTE(0xC7),
+    MATCH_HUD_BALL_BURST_STYLE = MATCH_HUD_BYTE(0xCA), // passed to ballCollisionBurst_spawn; only ever cleared
+    MATCH_HUD_BALL_STAR_TYPE = MATCH_HUD_BYTE(0xCB), // CAPTAIN_STAR_TYPE; picks the ball model
+    MATCH_HUD_BALL_TRAIL_ACTIVE = MATCH_HUD_BYTE(0xCC),
+    MATCH_HUD_SCOREBOARD_REMOVE = MATCH_HUD_BYTE(0xCD),
+    MATCH_HUD_SCOREBOARD_CLOSE = MATCH_HUD_BYTE(0xCE), // plays the closing animation, then removes it
+    MATCH_HUD_SCOREBOARD_INNING = MATCH_HUD_BYTE(0xCF),
+    MATCH_HUD_SCOREBOARD_HALF_INNING = MATCH_HUD_BYTE(0xD0),
+    MATCH_HUD_END_FILES_LOADED = MATCH_HUD_BYTE(0xD1), // the end-of-game UI files are registered
+    MATCH_HUD_STAT_BOOK_BUSY = MATCH_HUD_BYTE(0xD2),
+#if VERSION >= VERSION_JP // not in the demos
     MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED = 0xD3,
-    MATCH_HUD_TOY_FIELD_SCORE_SHOWN = 0xD6, // the toy field score HUD is open
-    MATCH_HUD_MENU_BANNER_SHOWN = 0xD9, // the banner of the minigame, toy field and practice menus
-    MATCH_HUD_CHAR_SELECT_HUD = 0xDA, // 1 the minigame character select HUD is open, 2 it was removed
+#endif
+    MATCH_HUD_TOY_FIELD_SCORE_SHOWN = MATCH_HUD_BYTE(0xD6), // the toy field score HUD is open
+    MATCH_HUD_MENU_BANNER_SHOWN = MATCH_HUD_BYTE(0xD9), // the banner of the minigame, toy field and practice menus
+    MATCH_HUD_CHAR_SELECT_HUD = MATCH_HUD_BYTE(0xDA), // 1 the minigame character select HUD is open, 2 it was removed
 } MATCH_HUD;
 
 // Codes for QueueTextToDisplay. They index hudEventTimings, whose element is the banner that plays.
@@ -113,7 +129,7 @@ typedef enum _HUD_OPEN_STATE {
     HUD_OPEN_STATE_OPENED = 2
 } HUD_OPEN_STATE;
 
-extern u8 g_MatchHudState[0x124];
+extern u8 g_MatchHudState[MATCH_HUD_STATE_SIZE];
 
 // The entries marked s16 above.
 #define MATCH_HUD_S16(index) (*(s16*)&g_MatchHudState[index])

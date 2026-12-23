@@ -700,7 +700,7 @@ void toyFieldTransitionToMinigameStart(void) {
     g_Scores.inningPhase = evaluateInningCondition(g_Scores.Inning);
     g_BallsStrikesOuts.outs = 0;
     g_BallsStrikesOuts.storedOuts = 0;
-    g_MatchHudState[0xD5] = 1;
+    g_MatchHudState[MATCH_HUD_BYTE(0xD5)] = 1;
     g_Minigame.turnNumberWithinRound = 0;
     g_Minigame.toyField_maxOuts = 3;
     g_Minigame.panelHitInd = FALSE;

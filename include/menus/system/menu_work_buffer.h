@@ -239,7 +239,9 @@ typedef struct MenuWorkBuffer {
     /* 0x1976A8 */ s32 playingSound; // voice id from playMenuSound
     /* 0x1976AC */ u8 _1976AC[0x1976B0 - 0x1976AC];
     /* 0x1976B0 */ s32 movieFrame;
+#if VERSION >= VERSION_JP // the demos do not count ticks
     /* 0x1976B4 */ u32 movieTicks;
+#endif
     /* 0x1976B8 */ u32 movieCueIndex;
     /* 0x1976BC */ BOOL movieCueActive;
     /* 0x1976C0 */ s32 challengeFrames;

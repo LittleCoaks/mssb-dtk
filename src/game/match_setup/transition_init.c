@@ -110,8 +110,10 @@ void resetPlayHudFlags(void) {
     MATCH_HUD_S16(0x90) = -1;
     MATCH_HUD_S16(0x92) = 0;
     g_MatchHudState[MATCH_HUD_OUT_BANNERS] = 0;
+#if VERSION >= VERSION_JP // not in the demos
     g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
+#endif
 }
 
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094

@@ -160,7 +160,9 @@ typedef struct {
     /*0x0143*/ u8 unused_always0_;
     /*0x0144*/ u8 fielderAtLandingSpotInd;
     /*0x0145*/ u8 smashThrow_framesDirectionHeld;
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
     /*0x0146*/ u8 FrameCycleCounter_20;
+#endif
     /*0x0147*/ u8 _0147;
     /*0x0148*/ E(u16, INPUT_BUTTON) fielderInputs;
     /*0x014a*/ E(u16, INPUT_BUTTON) fielderInputsLatestFrame;
@@ -864,9 +866,11 @@ typedef struct _SpecialFieldingActionConstants {
     /*0x4C*/ s16 bigPlayMaxSpareFrames; // 75
     /*0x4E*/ s16 bigPlayMaxHoldFrames; // 60
     /*0x50*/ s16 smashThrowHoldFrames; // 3
+#if VERSION >= VERSION_JP // the demos have no such delays
     /*0x52*/ s16 inAirSelectionDelayFrames; // 36
     /*0x54*/ s16 selectionDelayFrames; // 12
     /*0x56*/ s16 cutoffFrameCycleReset; // 20
+#endif
 } SpecialFieldingActionConstants; // size: 0x58
 
 extern SpecialFieldingActionConstants specialFielderActionConstants[VIDEO_RATES];

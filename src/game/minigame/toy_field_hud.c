@@ -698,18 +698,18 @@ void toyFieldHud_updateMenus(void) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_FADE_IN && g_GameLogic.framesInGameStatus_copy == 0) {
-            if (g_MatchHudState[0xDC] == 0) {
+            if (g_MatchHudState[MATCH_HUD_BYTE(0xDC)] == 0) {
                 insertSceneTask(charGrid_init, 2);
-                g_MatchHudState[0xDC] = 1;
+                g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 1;
             }
             if (g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] != 1) {
                 insertSceneTask(minigameHudCharSelectInit, 2);
             }
         }
         if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_PICK) {
-            if (g_MatchHudState[0xDC] == 0 && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DIFFICULTY && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM) {
+            if (g_MatchHudState[MATCH_HUD_BYTE(0xDC)] == 0 && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DIFFICULTY && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM) {
                 insertSceneTask(charGrid_init, 2);
-                g_MatchHudState[0xDC] = 1;
+                g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 1;
             }
             if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT && g_GameLogic.framesInGameStatus_copy == 1) {
                 insertSceneTask(minigameHudExtraOpponentInit, 2);
@@ -717,7 +717,7 @@ void toyFieldHud_updateMenus(void) {
         }
         if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_START) {
             charGrid_close(1);
-            g_MatchHudState[0xDC] = 0;
+            g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 0;
         }
         if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT && g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
@@ -1431,7 +1431,7 @@ void minigameHud_atBatScores(void) {
 
 // .text:0x000EB684 size:0x5C
 u32 toyFieldHud_shouldHideScore(void) {
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_MatchHudState[0xB7] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_MatchHudState[MATCH_HUD_BYTE(0xB7)] != 0) {
         return TRUE;
     }
     if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL &&
@@ -1468,7 +1468,7 @@ void toyField_updateScoreHud(void) {
                 flags[i] = 0;
             } while (++i < MINIGAME_PLAYER_COUNT);
             g_MatchHudState[MATCH_HUD_TOY_FIELD_SCORE_SHOWN] = 1;
-            g_MatchHudState[0xB7] = 0;
+            g_MatchHudState[MATCH_HUD_BYTE(0xB7)] = 0;
             addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldScoreHudRecords);
             i = 0;
             do {

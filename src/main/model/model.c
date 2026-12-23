@@ -2144,6 +2144,7 @@ int loadRunnerActor(int team, int idx, int slot) {
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_ANIM_BANK) {
         if (loadRunnerAnimBank(hugeAnimStruct.currentSlot)) {
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
             if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handPose != NULL) {
                 if (hugeAnimStruct.objectPtrs[slot]->handItems == NULL) {
                     hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
@@ -2152,6 +2153,7 @@ int loadRunnerActor(int team, int idx, int slot) {
                 hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
                 return 1;
             }
+#endif
             if (handPoseGroupWanted[3] != 0) {
                 hugeAnimStruct.loadState = CHAR_LOAD_HAND_POSE;
             } else if (handPoseGroupWanted[4] != 0 && slot == ACTOR_SLOT_BATTER) {
@@ -2167,10 +2169,12 @@ int loadRunnerActor(int team, int idx, int slot) {
     if (hugeAnimStruct.loadState == CHAR_LOAD_HAND_POSE) {
         if (findOrLoadHandPose((CharacterModel*)hugeAnimStruct.objects[slot],
                                      ((CharacterModel*)hugeAnimStruct.objects[slot])->charId, slot)) {
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
             if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handItems != NULL) {
                 hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
                 return 1;
             }
+#endif
             hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
         } else {
             return 0;
@@ -2185,6 +2189,7 @@ int loadRunnerActor(int team, int idx, int slot) {
         return 0;
     }
 
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
     if (slot == ACTOR_SLOT_BATTER) {
         hugeAnimStruct.modelAlreadyLoaded = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
     } else {
@@ -2202,6 +2207,18 @@ int loadRunnerActor(int team, int idx, int slot) {
         }
     }
     return result;
+#else
+    if (slot == ACTOR_SLOT_BATTER) {
+        result = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
+    } else {
+        result = requestCharacterModel(team, idx, 1, slot, 0, CHAR_ID_NONE);
+    }
+    if (result != 0 && hugeAnimStruct.objectPtrs[slot]->handItems == NULL) {
+        hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
+        return 0;
+    }
+    return result;
+#endif
 }
 
 int loadLineupFieldingBanks(int team) {

@@ -1011,7 +1011,7 @@ void minigames_init(void) {
         g_Minigame.playerSlots.superstarBoostInd[i] = 0;
     }
     g_Minigame.charLoadStartedInd = 0;
-    g_MatchHudState[0xB9] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xB9)] = 0;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
         g_Minigame.challengeModeInd = TRUE;
         g_Minigame.selectSlotState[g_d_GameSettings.humanMinigameSlot] = scoutState.humanTeam = g_d_GameSettings.humanMinigameSlot;
@@ -1032,7 +1032,7 @@ typedef enum _MINIGAME_PREP_STEP {
 void minigames_0x1B(void) {
     switch (g_GameLogic.gameStatusStep) {
     case MINIGAME_PREP_STEP_RESET_HUD:
-        g_MatchHudState[0xD8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)] = 0;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         g_GameLogic.gameStatusStep++;
         break;
@@ -1050,7 +1050,7 @@ void minigames_0x25(void) {
     switch (g_GameLogic.gameStatusStep) {
     case MINIGAME_CHALLENGE_PREP_STEP_SETUP_ROSTER:
         minigames_setupChallengeRoster();
-        g_MatchHudState[0xD8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)] = 0;
         g_GameLogic.gameStatusStep++;
         break;
     }
@@ -1226,7 +1226,7 @@ void minigameSelectSwitcher(void) {
         g_GameLogic.framesInGameStatus_copy = 0;
         break;
     case MINIGAME_SELECT_STEP_WAIT_CONFIRM:
-        if (g_MatchHudState[0xBB] == 0) {
+        if (g_MatchHudState[MATCH_HUD_BYTE(0xBB)] == 0) {
             g_GameLogic.gameStatusStep++;
         }
         break;
@@ -1272,7 +1272,7 @@ void minigameSelectSwitcher(void) {
 void minigameSelectMenuUpdate(void) {
     InputStruct* input = &g_Controls[g_System.titlePort];
 
-    if (g_MatchHudState[0xBB] == 0) {
+    if (g_MatchHudState[MATCH_HUD_BYTE(0xBB)] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             u8 id = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
 
@@ -1306,7 +1306,7 @@ void minigameSelectMenuUpdate(void) {
     } else {
         g_Minigame.grandPrixInd = FALSE;
     }
-    g_MatchHudState[0xB9] = g_Minigame.selectMenuCursor;
+    g_MatchHudState[MATCH_HUD_BYTE(0xB9)] = g_Minigame.selectMenuCursor;
 }
 
 void toyFieldCharSelectSwitcher(void) {
@@ -2738,7 +2738,7 @@ void minigameEndSwitcher(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case MINIGAME_END_STEP_START:
-        g_MatchHudState[0xB8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xB8)] = 0;
         g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_SWITCHER_START;
         g_Minigame.newRecordInd = FALSE;
         g_Minigame.difficultyUnlockedInd = 0;
@@ -2805,7 +2805,7 @@ void minigameEndSwitcher(void) {
         break;
     case MINIGAME_END_STEP_RESULTS_WAIT:
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[VIDEO_RATE][1]) {
-            g_MatchHudState[0xB8] = 1;
+            g_MatchHudState[MATCH_HUD_BYTE(0xB8)] = 1;
         }
         if (g_Minigame.difficultyUnlockedInd == 1) {
             if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
@@ -3606,7 +3606,7 @@ void minigamePauseHelpUpdate(void) {
         }
         break;
     case MINIGAME_PAUSE_HELP_STAGE_OPEN:
-        if (g_MatchHudState[0xC4] == 0) {
+        if (g_MatchHudState[MATCH_HUD_BYTE(0xC4)] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 pauseControl.stateFrames = 0;
@@ -4033,7 +4033,7 @@ void minigames_0x27(void) {
     case MINIGAME_GRAND_PRIX_FINAL_STEP_SETUP:
         g_Minigame.grandPrixFinalHumanCount = g_Minigame.humanPlayerCount;
         g_Minigame.grandPrixFinalInd = TRUE;
-        g_MatchHudState[0xB8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xB8)] = 0;
         if (g_Minigame.humanPlayerCount == 1) {
             minigameGrandPrixCheckWin();
         }
@@ -4043,7 +4043,7 @@ void minigames_0x27(void) {
     case MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[VIDEO_RATE][1]) {
-            g_MatchHudState[0xB8] = 1;
+            g_MatchHudState[MATCH_HUD_BYTE(0xB8)] = 1;
         }
         if (g_GameLogic.framesInGameStatus_copy > FRAMES(300)) {
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS;

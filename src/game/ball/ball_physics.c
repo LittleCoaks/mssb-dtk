@@ -300,7 +300,9 @@ void setDefaultInMemBall(void) {
     g_Ball.IsAntichemistryThrow = 0;
     g_Ball.warioWaluGarlicIsActive = 0;
     g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit = 0;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
+#endif
     g_Ball.fielderActionOccuring = 0;
     g_Ball.catchAnimationTotalFrames = 0;
     g_Ball.always1_ballWillHitWallInd = 1;
@@ -444,6 +446,7 @@ void setLiveBallVariablesAfterContact(void) {
         }
         estimateAndSetFutureCoords(FUTURE_COORDS_MODE_AT_CONTACT);
         classifyHit();
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
         if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit != 0) {
             if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH) {
                 magnitude = RandomF32_Game_Range(fielderActionConstants[VIDEO_RATE][39], fielderActionConstants[VIDEO_RATE][40]);
@@ -456,6 +459,7 @@ void setLiveBallVariablesAfterContact(void) {
             g_Ball.peachDaisyStarHitFielderLoc.z =
                 dirZ * magnitude + g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
         }
+#endif
     }
 }
 
@@ -1682,9 +1686,11 @@ void liveBallHitPhysics(int mode) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
             }
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
             if (g_Batter.invisibleBallForPeachStarHit == 0) {
                 g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
             }
+#endif
         } else if (ballHandled) {
             g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
         } else if (g_Ball.ballIsRollingIndicator != 0) {
@@ -2812,7 +2818,9 @@ void chompCollision_processStarHitVariables(void) {
     g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
     g_Ball.hitStadiumObjectInd = 1;
     g_Ball.warioWaluGarlicIsActive = 0;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
+#endif
     g_Ball.physicsSubstruct.acceleration.x = 0.0f;
     g_Ball.physicsSubstruct.acceleration.y = 0.0f;
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;

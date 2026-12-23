@@ -257,7 +257,7 @@ static inline f32 pmAcosf(f32 value) {
     return acos(value);
 }
 
-/* The step kept in g_MatchHudState[0xD8] while the common archive loads. */
+/* The step kept in g_MatchHudState[MATCH_HUD_BYTE(0xD8)] while the common archive loads. */
 typedef enum _MM_COMMON_ARCHIVE_STEP {
     MM_COMMON_ARCHIVE_STEP_REQUEST,
     MM_COMMON_ARCHIVE_STEP_WAIT_LOAD,
@@ -266,21 +266,21 @@ typedef enum _MM_COMMON_ARCHIVE_STEP {
 } MM_COMMON_ARCHIVE_STEP;
 
 int mm_LoadCommonArchiveStep(void) {
-    switch (g_MatchHudState[0xD8]) {
+    switch (g_MatchHudState[MATCH_HUD_BYTE(0xD8)]) {
     case MM_COMMON_ARCHIVE_STEP_REQUEST:
         hugeAnimStruct.archive = ARAMTransfer(&MinigameCommonFiles_game[4], 0, 0, 0);
-        g_MatchHudState[0xD8]++;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     case MM_COMMON_ARCHIVE_STEP_WAIT_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            g_MatchHudState[0xD8]++;
+            g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         }
         break;
     case MM_COMMON_ARCHIVE_STEP_PARSE:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             mm_ParseCommonArchive();
         }
-        g_MatchHudState[0xD8]++;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     default:
         return TRUE;

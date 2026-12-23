@@ -279,7 +279,9 @@ void challenge_playMovie2Task(void) {
     switch (item->phase) {
     case CHALLENGE_MOVIE_PHASE_SETUP:
         menuWork->movieFrame = 0;
+#if VERSION >= VERSION_JP // the demos do not count ticks
         menuWork->movieTicks = 0;
+#endif
         menuWork->movieCueIndex = 0;
         menuWork->movieCueActive = FALSE;
         saveMenuHeapMarks();
@@ -311,7 +313,9 @@ void challenge_playMovie2Task(void) {
             movie_stop(work->decoder);
             item->phase++;
         } else {
+#if VERSION >= VERSION_JP // the demos do not count ticks
             menuWork->movieTicks += 1;
+#endif
             movie_update();
             if (movie_lastDecodeOk() == 1) {
                 menuWork->movieFrame += 1;

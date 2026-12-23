@@ -55,7 +55,7 @@ StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 AbResultList abResultList;
 InputStruct g_Controls[4];
-u8 g_MatchHudState[0x124];
+u8 g_MatchHudState[MATCH_HUD_STATE_SIZE];
 HudEventQueue g_HudEventQueue;
 u8 g_CameraYawWhenUpdated[0xD4];
 

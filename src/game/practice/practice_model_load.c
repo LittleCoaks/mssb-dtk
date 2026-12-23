@@ -29,7 +29,7 @@
 typedef struct {
     /*0x00*/ void* morphFile;
     /*0x04*/ MorphEffect effect;
-    /*0x60*/ u8 _60[0xD8 - 0x60];
+    /*0x60*/ u8 _60[MATCH_HUD_BYTE(0xD8) - 0x60];
     /*0xD8*/ u8 loadStep;
 } PracticeModelEffect;
 #define PRACTICE_HUD (*(PracticeModelEffect*)g_MatchHudState)

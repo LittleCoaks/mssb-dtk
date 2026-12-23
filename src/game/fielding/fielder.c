@@ -728,7 +728,9 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.unused_always0_ = 0;
         g_FieldingLogic.bigPlayFielderIndex = FIELDING_POSITION_NONE;
         g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
         g_FieldingLogic.FrameCycleCounter_20 = 0;
+#endif
 #if VERSION >= VERSION_JP // the demos have no wait before a new cutoff
         g_FieldingLogic.cutoffReassignCooldown = 0;
 #endif
@@ -810,9 +812,11 @@ void fielderResetAndStoreValuesEachFrame(void) {
     g_FieldingLogic.fielderAtLandingSpotInd = 0;
     g_Ball.fielderActionOccuring = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
     if (g_FieldingLogic.FrameCycleCounter_20 != 0) {
         g_FieldingLogic.FrameCycleCounter_20--;
     }
+#endif
 }
 
 // .text:0x000583B8 size:0x2D0 mapped:0x8069744C
@@ -6132,16 +6136,20 @@ void fielding_assignCutoffFielder(void) {
         }
 
         setFielderAutoMovementIfValid(bestCandidate, AUTO_MOVEMENT_CUTOFF);
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
 
         g_FieldingLogic.FrameCycleCounter_20 = specialFielderActionConstants[VIDEO_RATE].cutoffFrameCycleReset;
+#endif
     } else {
         InMemFielder* cutoff;
         f32 targetX;
         f32 targetZ;
 
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
         if (g_FieldingLogic.FrameCycleCounter_20 != 0) {
             return;
         }
+#endif
 
         cutoff = &g_Fielders[cutoffFielderIndex];
         targetX = cutoff->IntendedLocation.x;
@@ -6169,7 +6177,9 @@ void fielding_assignCutoffFielder(void) {
             dist = dolsqrtf2(sqx + sqz);
             if (dist < g_Fielders[g_FieldingLogic.cutoffFielderIndex].distanceFromAutoLocation) {
                 setFielderAutoMovementIfValid(pos, AUTO_MOVEMENT_CUTOFF);
+#if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
                 g_FieldingLogic.FrameCycleCounter_20 = specialFielderActionConstants[VIDEO_RATE].cutoffFrameCycleReset;
+#endif
                 return;
             }
         }
@@ -6411,9 +6421,11 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
             targetX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
             targetZ = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
         }
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     } else if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit) {
         targetX = g_Ball.peachDaisyStarHitFielderLoc.x;
         targetZ = g_Ball.peachDaisyStarHitFielderLoc.z;
+#endif
     }
 
     if (g_d_GameSettings.minigamesEnabled && fielderIndex >= FIELDING_POSITION_FIRST_BASE) {
@@ -6592,9 +6604,11 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
                         x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
                         z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
                     }
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
                 } else if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit) {
                     x = g_Ball.peachDaisyStarHitFielderLoc.x;
                     z = g_Ball.peachDaisyStarHitFielderLoc.z;
+#endif
                 }
             }
 
@@ -9119,6 +9133,7 @@ void updateFielderSelection(void) {
         return;
     }
 
+#if VERSION >= VERSION_JP // the demos have no delay before the first selection
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_Ball.maxYOfHit > 7.0f) {
         if (g_Ball.framesSinceHit < specialFielderActionConstants[VIDEO_RATE].inAirSelectionDelayFrames) {
             return;
@@ -9128,6 +9143,7 @@ void updateFielderSelection(void) {
             return;
         }
     }
+#endif
 
     if (g_Ball.ballState == BALL_STATE_THROWN) {
         if (g_Ball.framesUntilThrowReachesDest > 0 && g_Ball.fielderBeingThrownTo >= 0) {

@@ -88,7 +88,7 @@ void replay_start(int alreadyReplayingInd) {
     useReplayInputs();
     camera_resetForAtBat();
     stopCrowdReactionSounds();
-    g_MatchHudState[0xC8] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xC8)] = 0;
     restoreAnimationStructures();
     loadStadiumObjectsForReplay();
     for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {

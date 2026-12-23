@@ -671,13 +671,15 @@ void initMatchHud(void) {
     g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] = 0;
     g_MatchHudState[MATCH_HUD_PAUSE_OPTIONS_OPEN] = 0;
     g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
-    g_MatchHudState[0xC4] = 0;
-    g_MatchHudState[0xBE] = 0;
-    g_MatchHudState[0xBF] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xC4)] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xBE)] = 0;
+    g_MatchHudState[MATCH_HUD_BYTE(0xBF)] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
+#if VERSION >= VERSION_JP // not in the demos
     g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
     g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 0;
+#endif
     if (g_d_GameSettings.minigamesEnabled == 0) {
         insertSceneTask(offscreenFielderIndicator_init, 2);
     }
@@ -750,9 +752,14 @@ void animateMatchScene(void) {
                     insertSceneTask(championshipHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
+#if VERSION >= VERSION_JP // the demos do not record that the ticker is open
                 if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_HOMERUN_TICKER && g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] == 0) {
                     insertSceneTask(homeRunScoreTicker_init, 2);
                     g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 1;
+#else
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_HOMERUN_TICKER) {
+                    insertSceneTask(homeRunScoreTicker_init, 2);
+#endif
                 }
             }
             if (g_Stats.replayInd == 0 && g_Stats.replayPending != REPLAY_PENDING_NONE && g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] == 0 &&

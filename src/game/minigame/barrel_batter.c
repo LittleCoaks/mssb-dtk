@@ -343,7 +343,7 @@ void barrelBatterTransitionToMainFunction(void) {
                 bB_startDropAll();
             }
             barrelBatter_stopBarrelExplosions();
-            g_MatchHudState[0xB7] = 1;
+            g_MatchHudState[MATCH_HUD_BYTE(0xB7)] = 1;
         }
         break;
     }
