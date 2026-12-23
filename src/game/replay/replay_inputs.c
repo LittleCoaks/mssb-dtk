@@ -25,6 +25,8 @@
 #include "game/match_setup/match_flow.h"
 #include "game/animation/scene_effects.h"
 #include "game/sound/m_sound.h"
+#include "main/sound/jukebox.h"
+#include "main/team_management/character_tables.h"
 #include "game/ball/ball_visuals.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/ui/scene_transition.h"
@@ -88,7 +90,9 @@ void replay_start(int alreadyReplayingInd) {
     useReplayInputs();
     camera_resetForAtBat();
     stopCrowdReactionSounds();
+#if VERSION >= VERSION_JP // the demos don't clear this HUD byte here
     g_MatchHudState[MATCH_HUD_BYTE(0xC8)] = 0;
+#endif
     restoreAnimationStructures();
     loadStadiumObjectsForReplay();
     for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
@@ -132,7 +136,11 @@ void useReplayInputs(void) {
         replaceGameStructs_postReplay(1);
         return;
     }
+#if VERSION >= VERSION_JP // the demos leave the fade out after a hit with runs batted in as well
     if (g_Stats.playFrameCounter + REPLAY_FADE_OUT_LEAD_FRAMES == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
+#else
+    if (g_Stats.playFrameCounter + REPLAY_FADE_OUT_LEAD_FRAMES == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_RBI_HIT_BATTER_SAFE) {
+#endif
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     for (i = 0; i < 2; i++) {
@@ -180,7 +188,10 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     memcpy(g_ThrowAnimState, g_ReplayCopies.throwAnim, 0x14);
     memcpy(g_FielderAnimSlots, g_ReplayCopies.fielderAnimSlots, 0x2F4);
     memcpy(g_RunnerAnimSlots, g_ReplayCopies.runnerAnimSlots, 0x80);
-    if (g_Stats.replayReason != REPLAY_REASON_HOME_RUN && stats->replayReason != REPLAY_REASON_LONG_HOME_RUN) {
+#if VERSION >= VERSION_JP // the demos reset the camera after a home run too
+    if (g_Stats.replayReason != REPLAY_REASON_HOME_RUN && stats->replayReason != REPLAY_REASON_LONG_HOME_RUN)
+#endif
+    {
         camScript_stop();
         if (resetCameraInd != 0) {
             camScript_releaseFov();
@@ -188,11 +199,18 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
         }
     }
     setScissorMode(1);
+#if VERSION >= VERSION_JP // the demos queue the stadium's music at once, silent, and leave the ball's trail
     sound_crowd_EffectsStruct.musicFadeState = 1;
     sound_crowd_EffectsStruct.musicFadeFrames = 1;
     stopStreamedMusic();
     sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
     ballTrail_startFade(0);
+#else
+    sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_STADIUM;
+    queueSceneMusic(-1);
+    jukeboxNext();
+    jukeboxSetVolume(0, 0);
+#endif
     pauseAnimations();
     spawnStadiumAmbientParticles();
     restoreStadiumObjectsAfterReplay();
@@ -214,16 +232,46 @@ BOOL checkReplaySkipButton(void) {
 
 // .text:0x0007C190 size:0x4 mapped:0x806BB224
 void fn_3_7C190(void) {
-    return;
+#if VERSION == VERSION_JP_DEMO // only the Japanese demo has this: Start during a hit asks for a replay of the play
+    GameInitVariables* settings = &g_d_GameSettings;
+
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.unused_playEndHandledInd == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL &&
+        g_Ball.ballInitialHitDoneInd != 0 && g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FOUL) {
+        if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN && g_FieldingLogic.liveBallReason == 0 &&
+            (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_LANDED || g_Ball.deadBallReason == DEAD_BALL_REASON_FOUL_BALL) &&
+            g_Ball.ballInitialHitDoneInd != 0 && g_Ball.deadBallReason == DEAD_BALL_REASON_FOUL_BALL) {
+            // A foul ball counts only if it was hit forward and last seen at most 4 m outside the foul lines.
+            if (g_Ball.Hit_HorizontalAngle > ANGLE4K(45) && g_Ball.Hit_HorizontalAngle < ANGLE4K(135)) {
+                if (g_Ball.deadballLastLoc.x > 0.0f) {
+                    if (g_Ball.deadballLastLoc.z < g_Ball.deadballLastLoc.x - 4.0f) {
+                        return;
+                    }
+                } else {
+                    if (g_Ball.deadballLastLoc.z < -g_Ball.deadballLastLoc.x - 4.0f) {
+                        return;
+                    }
+                }
+            } else {
+                return;
+            }
+        }
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START) && settings->GameModeSelected != GAME_TYPE_DEMO) {
+            g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
+            if (g_Stats.replayReason == REPLAY_REASON_NONE) {
+                g_Stats.replayReason = REPLAY_REASON_12;
+            }
+        }
+    }
+#endif
 }
 
 // Picks the reason for a big catch or force out, or keeps the one already found.
-static inline void replaySetBigOutReason(inMemCamera* cam, s32* reason) {
-    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
+static inline void replaySetBigOutReason(s32* reason) {
+    if (g_pCamera->scripts[0].bigPlayFielderFrame > 0 &&
         (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
          storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
         *reason = REPLAY_REASON_BIG_CATCH;
-    } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+    } else if (g_pCamera->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
         *reason = REPLAY_REASON_BIG_FORCE_OUT;
     }
@@ -288,12 +336,17 @@ void determineIfReplayShouldPlay(void) {
             reason = REPLAY_REASON_NONE;
         }
     } else {
+#if VERSION >= VERSION_JP
         inMemCamera* cam = g_pCamera;
         BOOL gameEnding = g_GameLogic.EventTriggers_EndOfGame;
 
         if (cam->scripts[0].outsBeforePlay >= 2) {
             if (gameEnding) {
-                replaySetBigOutReason(cam, &reason);
+#else // the demos want exactly two outs, which comes to the same
+        if (g_pCamera->scripts[0].outsBeforePlay == 2) {
+            if (g_GameLogic.EventTriggers_EndOfGame) {
+#endif
+                replaySetBigOutReason(&reason);
             } else {
                 runnersOn = 0;
                 if (g_Runners[1].rosterID != -1) {
@@ -306,7 +359,7 @@ void determineIfReplayShouldPlay(void) {
                     runnersOn++;
                 }
                 if (g_Scores.scoreDifference <= 4 && runnersOn == 3) {
-                    replaySetBigOutReason(cam, &reason);
+                    replaySetBigOutReason(&reason);
                 }
                 runnersInScoringPosition = 0;
                 if (g_Runners[2].rosterID != -1) {
@@ -316,12 +369,16 @@ void determineIfReplayShouldPlay(void) {
                     runnersInScoringPosition++;
                 }
                 if (g_Scores.scoreDifference <= runnersInScoringPosition && runnersInScoringPosition > 0) {
-                    replaySetBigOutReason(cam, &reason);
+                    replaySetBigOutReason(&reason);
                 }
             }
         }
         result = storedInningInfo.abResultTemporary;
+#if VERSION >= VERSION_JP // the same test in both
         if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->scripts[0].outsBeforePlay == 2) {
+#else
+        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && g_pCamera->scripts[0].outsBeforePlay == 2) {
+#endif
             if (g_GameLogic.EventTriggers_EndOfGame) {
                 reason = REPLAY_REASON_STRIKEOUT;
             } else {

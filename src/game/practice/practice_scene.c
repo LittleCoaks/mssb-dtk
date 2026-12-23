@@ -598,11 +598,11 @@ void practiceMenu_charSelect_update(void) {
 
         UI_RECORD(scene, REC_CHAR_SELECT_HANDEDNESS)->frame =
             UI_FRAME(charSelect_handednessIconFrames[g_Minigame.battingHandedness[g_Practice.playerPort]]);
-        if (characterStaticIndexes[charID].variantGroup != 0 &&
+        if (characterStaticIndexes[charID].variantGroup != 0 && g_Minigame.selectSlots[g_Practice.playerPort].confirmedInd == 0
 #if VERSION >= VERSION_JP // the demos have no bottom row here
-            g_Minigame.selectSlots[g_Practice.playerPort].onBottomControlInd == 0 &&
+            && g_Minigame.selectSlots[g_Practice.playerPort].onBottomControlInd == 0
 #endif
-            g_Minigame.selectSlots[g_Practice.playerPort].confirmedInd == 0) {
+        ) {
             UI_RECORD(scene, REC_CHAR_SELECT_VARIANT)->flags |= UI_FLAG_VISIBLE;
         } else {
             UI_RECORD(scene, REC_CHAR_SELECT_VARIANT)->flags &= ~UI_FLAG_VISIBLE;
