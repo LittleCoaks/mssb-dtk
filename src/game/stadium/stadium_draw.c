@@ -139,7 +139,7 @@ GameFrameCounters FrameCountOfEntireGame = {0};
 // variant only has a row for Mario Stadium.
 // BUG: the practice variant of any other stadium would read past the end of the table. The menus
 // set the practice variant together with Mario Stadium, so this doesn't happen in normal play.
-StadiumDrawSettings stadiumDrawSettings[15] = {
+StadiumDrawSettings stadiumDrawSettings[2 * NUM_STADIUMS + 1] = {
     { // Mario Stadium
         {{{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
          {{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
@@ -309,7 +309,7 @@ StadiumDrawSettings stadiumDrawSettings[15] = {
 
 static StadiumDrawCallback objectDrawTasks[2] = {{2, drawQueuedStadiumObjects}, {2, drawQueuedStadiumObjects}};
 
-u8 StadiumFiles_game[NUM_STADIUMS * 3][16] = {
+u8 StadiumFiles_game[NUM_STADIUMS * STADIUM_VARIANT_COUNT][16] = {
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_MINIGAME) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_PRACTICE) },
@@ -378,7 +378,7 @@ typedef enum _STADIUM_TEXT_CODE {
 void loadStadiumFile_unused(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
     u8 variant = g_d_GameSettings.miniGameStadiumIndicator;
-    ARAMTransfer(StadiumFiles_game[stadium * 3 + variant], 0, 0, 0);
+    ARAMTransfer(StadiumFiles_game[stadium * STADIUM_VARIANT_COUNT + variant], 0, 0, 0);
 }
 
 s16 rebaseStadiumPointerTable(void* base, void*** tableOut) {

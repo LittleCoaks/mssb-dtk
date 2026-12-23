@@ -45,8 +45,8 @@ typedef struct _ScoutEntry {
 
 // State of the current scout mission (Challenge mode).
 typedef struct _ScoutState {
-    /*0x00*/ ScoutPair pairs[9];
-    /*0x12*/ ScoutEntry entries[9];
+    /*0x00*/ ScoutPair pairs[PLAYERS_PER_TEAM];
+    /*0x12*/ ScoutEntry entries[PLAYERS_PER_TEAM];
     /*0x3F*/ u8 _3F;
     /*0x40*/ s16 humanTeam;
     /*0x42*/ s16 scoutCountdown;

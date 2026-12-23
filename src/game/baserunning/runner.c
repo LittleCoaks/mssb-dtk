@@ -35,7 +35,7 @@ extern u32 minigame_getCcsAIControlledInd(int port);
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
 // the group's 0x4DC. MWCC emits the commons in reverse definition order.
 StoredInningInfo storedInningInfo;
-PitchingInfo pitchingInfo_A_H[2][9];
+PitchingInfo pitchingInfo_A_H[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 AbResultList abResultList;
 InputStruct g_Controls[4];
 u8 g_MatchHudState[0x124];

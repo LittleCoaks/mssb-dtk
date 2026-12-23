@@ -6,7 +6,7 @@
 
 extern f32 ballScaleFactors[13][3];
 extern u8 captainCharIDs[NUM_CAPTAINS];
-extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[NUM_BASE_CHARACTERS];
 extern s8 loadingScreenWeights[17][3];
 extern SuperstarStatBonus superstarStatBonus;
 extern const char lbl_800E4DCC[];

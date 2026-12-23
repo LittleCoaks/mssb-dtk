@@ -537,7 +537,7 @@ void loadToyFieldCharacterFiles(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             AnimObject* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (void*)(u32)player->secondaryModelData, 0, 0, (HandItemCallback)toyFieldCharacterFile_onLoaded, (u32)player);
+            queueFileLoad(&CharacterFiles[player->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MODEL_LOD], (void*)(u32)player->secondaryModelData, 0, 0, (HandItemCallback)toyFieldCharacterFile_onLoaded, (u32)player);
         }
     }
 }
