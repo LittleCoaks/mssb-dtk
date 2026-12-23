@@ -27,8 +27,8 @@ static inline s32 playerNumberFrame(s8 port) {
     BOOL vsCpu = g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0;
 
     if (vsCpu) {
-        s8 number = Static_Stats_Tables.playerNumberByPort[port];
-        return (number == -1) ? (port != 0) + 4 : number + 4;
+        return (Static_Stats_Tables.playerNumberByPort[port] == -1) ? ((port != 0) ? 5 : 4)
+                                                                   : Static_Stats_Tables.playerNumberByPort[port] + 4;
     }
     return Static_Stats_Tables.playerNumberByPort[port];
 }
@@ -188,8 +188,7 @@ void teamManagementGraphics_initialLoad(void) {
     s32 position;
     s8 lineupSlot;
     u8 requiredFlags;
-    s32 remainingFlags;
-    s32 flag;
+    s32 player;
     s32 a;
     s32 frame;
     s32 i;
@@ -276,7 +275,9 @@ void teamManagementGraphics_initialLoad(void) {
                             RECORD_AT(0x88, a)->playMode = UI_PLAY_FORWARD;
                         }
                     } else {
-                                GRID_RECORD(0xD0, a, i * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
+                        s32 flag;
+
+                        GRID_RECORD(0xD0, a, i * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                         GRID_RECORD(0xAC, a, i * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                         GRID_RECORD(0x88, a, i * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                         if (superstarUnlocked[inMemRoster[i][a].stats.CharID]) {
@@ -368,6 +369,9 @@ void teamManagementGraphics_initialLoad(void) {
                     UI_FRAME(inMemRoster[playerWho][a].stats.BattingStance + inMemRoster[playerWho][a].stats.FieldingArm * 2);
                 RECORD_AT(0x136, a)->flags &= ~UI_FLAG_VISIBLE;
             } else {
+                s32 remainingFlags;
+                s32 flag;
+
                 overrideUIPartTexture(scene, 0x63 + a, 1, 0x82, inMemRoster[1][a].stats.CharID);
                 requiredFlags = g_Challenge.characters[inMemRoster[1][a].stats.CharID].scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
                 remainingFlags = requiredFlags - g_Challenge.characters[inMemRoster[1][a].stats.CharID].scoutFlagsAchieved;
@@ -413,32 +417,32 @@ void teamManagementGraphics_initialLoad(void) {
 
             RECORD_AT(0x75, a)->flags &= ~UI_FLAG_VISIBLE;
         }
-        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             if (g_TeamManagement.teamMenuType[playerWho] == TEAM_MENU_TYPE_SCOUT_FLAGS) {
                 continue;
             }
 
-            position = lineUpInfoStruct[playerWho][i].fieldingPosition;
-            overrideUIPartTexture(scene, 0x23 + position, 1, 0x82, inMemRoster[playerWho][i].stats.CharID);
-            RECORD_AT(0x11, i)->flags &= ~UI_FLAG_VISIBLE;
+            position = lineUpInfoStruct[playerWho][player].fieldingPosition;
+            overrideUIPartTexture(scene, 0x23 + position, 1, 0x82, inMemRoster[playerWho][player].stats.CharID);
+            RECORD_AT(0x11, player)->flags &= ~UI_FLAG_VISIBLE;
 
             // BUG: reads the stars of team 0 for both teams, and hides marks of the batting order for the others.
-            if (Static_Stats_Tables.charIsStarred[0][i]) {
+            if (Static_Stats_Tables.charIsStarred[0][player]) {
                 RECORD_AT(0x3E, position)->flags |= UI_FLAG_VISIBLE;
                 RECORD_AT(0x3E, position)->playMode = UI_PLAY_FORWARD;
                 RECORD_AT(0x47, position)->flags |= UI_FLAG_VISIBLE;
                 RECORD_AT(0x47, position)->frame = 0;
                 RECORD_AT(0x47, position)->playMode = UI_PLAY_FORWARD;
             } else {
-                RECORD_AT(0x7E, i)->flags &= ~UI_FLAG_VISIBLE;
-                RECORD_AT(0x87, i)->flags &= ~UI_FLAG_VISIBLE;
+                RECORD_AT(0x7E, player)->flags &= ~UI_FLAG_VISIBLE;
+                RECORD_AT(0x87, player)->flags &= ~UI_FLAG_VISIBLE;
             }
 
-            RECORD_AT(0x35, i)->flags &= ~UI_FLAG_VISIBLE;
+            RECORD_AT(0x35, player)->flags &= ~UI_FLAG_VISIBLE;
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && playerWho != 0) {
-                RECORD_AT(0x1A, i)->elementIndex = (s8)(Static_Stats_Tables.playerNumberByPort[0] == 0) + 0x1D;
+                RECORD_AT(0x1A, player)->elementIndex = (s8)(Static_Stats_Tables.playerNumberByPort[0] == 0) + 0x1D;
             } else {
-                RECORD_AT(0x1A, i)->elementIndex = Static_Stats_Tables.playerNumberByPort[playerWho] + 0x1D;
+                RECORD_AT(0x1A, player)->elementIndex = Static_Stats_Tables.playerNumberByPort[playerWho] + 0x1D;
             }
         }
     }
