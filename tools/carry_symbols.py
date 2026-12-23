@@ -739,10 +739,10 @@ def assets(version, us, jp, where, own):
     found, there = collections.defaultdict(collections.Counter), None
     for n in MODS:
         u, j = us[n], jp[n]
-        for s, (y, *_) in where[n].items():
+        for s, (y, size, *_) in where[n].items():
             if s.sec not in (".data", ".rodata") or s.type != "object":
                 continue
-            a, b = u.data[s.sec][s.addr - u.start[s.sec]:][:s.size], j.data[s.sec][y - j.start[s.sec]:][:s.size]
+            a, b = u.data[s.sec][s.addr - u.start[s.sec]:][:s.size], j.data[s.sec][y - j.start[s.sec]:][:size]
             for i in range(0, min(len(a), len(b)) - 15, 4):
                 w = struct.unpack(">4I", a[i : i + 16])
                 if w[0] == 0 and w[1] == w[3] and w[2] == chunk:

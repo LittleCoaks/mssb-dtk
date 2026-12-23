@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
+#include "BuildSettings.h"
 
 typedef void (*MTRCallbackType)(int);
 
@@ -331,8 +332,13 @@ u32 DBQueryData(void)
 				EXIInputFlag = 1;
 			}
 		}
+#if VERSION < VERSION_JP // the demos restore interrupts only where they turned them off
+		OSRestoreInterrupts(interrupts);
+#endif
 	}
+#if VERSION >= VERSION_JP // here they are restored even if they were never turned off
 	OSRestoreInterrupts(interrupts);
+#endif
 	return RecvDataLeng;
 }
 #pragma dont_inline reset

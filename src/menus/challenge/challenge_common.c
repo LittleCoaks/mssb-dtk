@@ -1709,9 +1709,9 @@ static inline void updateHandAnim(MorphEffect *hand, ActorObjectEntry *model) {
 void updateMenuSceneActors(void) {
     Mtx44 proj;
     Vec scale;
+    ActorObjectEntry *entry;
     CharacterModel *model;
     s32 i;
-    ActorObjectEntry *entry;
     f32 speed;
     f32 toDegrees;
 
@@ -1746,10 +1746,17 @@ void updateMenuSceneActors(void) {
 
         if (model->handItems != NULL && model->handItems->blocks[0].effect.header != NULL &&
             model->handItems->blocks[1].effect.header != NULL && model->handItems->ready) {
+#if VERSION >= VERSION_JP // the demos show the first frame of the hands' animation all the time
             updateHandAnim(&model->handItems->blocks[0].effect,
                            &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[0].slot]);
             updateHandAnim(&model->handItems->blocks[1].effect,
                            &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[1].slot]);
+#else
+            applyMorphTrack(&((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[0].slot],
+                            model->handItems->blocks[0].effect.file, &model->handItems->blocks[0].effect.ctl, -1);
+            applyMorphTrack(&((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[1].slot],
+                            model->handItems->blocks[1].effect.file, &model->handItems->blocks[1].effect.ctl, -1);
+#endif
         }
     }
     updateMenuActorModels(hugeAnimStruct.actorTables[0]);

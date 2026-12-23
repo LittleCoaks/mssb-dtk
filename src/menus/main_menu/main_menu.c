@@ -70,11 +70,14 @@ enum {
     MAIN_MENU_CHANGE_SCREEN = 3,
     MAIN_MENU_LEAVE_FOR_GAME = 4,
     MAIN_MENU_OPTION_SELECTED = 5,
-    MAIN_MENU_BACK_TO_TITLE = 6,
-    MAIN_MENU_BACK_TO_TITLE_UNUSED = 7,
-    MAIN_MENU_OPEN_OPTIONS = 8,
-    MAIN_MENU_OPEN_DICTIONARY = 9,
-    MAIN_MENU_OPEN_RECORDS = 10,
+#if VERSION < VERSION_JP // the demos still handle a choice between a new game and a saved one, which nothing starts
+    MAIN_MENU_NEW_OR_CONTINUE_UNUSED,
+#endif
+    MAIN_MENU_BACK_TO_TITLE,
+    MAIN_MENU_BACK_TO_TITLE_UNUSED,
+    MAIN_MENU_OPEN_OPTIONS,
+    MAIN_MENU_OPEN_DICTIONARY,
+    MAIN_MENU_OPEN_RECORDS,
 };
 
 // The process codes the main menu gives updateCharacterSelectProcessCode.
@@ -201,8 +204,13 @@ void randomizeMatchSetup(u8 screen, BOOL finish, BOOL rebuild) {
         }
         markLockedCharactersTaken();
 
+#if VERSION < VERSION_JP // the demos always use the two fixed teams
+        setDemoRosterFromCaptain();
+        fn_2_1DC4(); // empty; that the demos call it here is a guess
+#else
         draftRandomDemoTeam(0);
         draftRandomDemoTeam(1);
+#endif
         copyInfoToInMemRoster();
         teamLogoDetermination(0);
         teamLogoDetermination(1);
@@ -396,6 +404,9 @@ void mainMenuScreen(void) {
             cardResult = currentDrawingItem->state;
             if (cardResult == 1 || cardResult == 0xB) {
                 startupCardCheckDone = 1;
+#if VERSION < VERSION_JP // the demos also open Bowser's Castle
+                superstarUnlocked[UNLOCK_BOWSERS_CASTLE] = 1;
+#endif
                 superstarUnlocked[0xDE] = 1;
                 superstarUnlocked[0xDF] = 1;
                 superstarUnlocked[0xE0] = 1;
@@ -516,6 +527,20 @@ static inline void handleInput(void) {
             }
         }
 
+#if VERSION < VERSION_JP // the demos skip every row except Exhibition and Mini Games
+        do {
+            if (Static_Stats_Tables.controllerInputs[0].processedInput & INPUT_BUTTON_UP) {
+                if (--menuCursors.mainMenu < 0) {
+                    menuCursors.mainMenu = MAIN_MENU_OPTION_COUNT - 1;
+                }
+            } else if (Static_Stats_Tables.controllerInputs[0].processedInput & INPUT_BUTTON_DOWN) {
+                if (++menuCursors.mainMenu == MAIN_MENU_OPTION_COUNT) {
+                    menuCursors.mainMenu = 0;
+                }
+            }
+        } while (menuCursors.mainMenu != MAIN_MENU_OPTION_EXHIBITION && menuCursors.mainMenu != MAIN_MENU_OPTION_MINIGAMES);
+#endif
+
         updateCharacterSelectProcessCode(0, MAIN_MENU_PROCESS_MOVE);
         playMenuSfx(MENU_SFX_CURSOR);
     }
@@ -537,12 +562,18 @@ static inline void clearGameSetupState(void) {
     memset(&g_MatchInfo, 0, 0x3A);
     memset(Static_Stats_Tables.charIsStarred, 0, sizeof(Static_Stats_Tables.charIsStarred));
     memset(&menuNumber, 0, sizeof(menuNumber));
+#if VERSION < VERSION_JP // the demos never use a memory card
+    cardCheck.cardDeclined = TRUE;
+#endif
 }
 
 // .text:0x00001F30 size:0x8B0 mapped:0x80640FC4
 void mainMenu_update(void) {
     switch (menuControlVariables->currentState) {
     case MAIN_MENU_RESET:
+#if VERSION < VERSION_JP // the demos fade the menu in here
+        changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
+#endif
         if (menuControlVariables->previousScreen < MENU_SCREEN_MAIN_MENU) {
             assignPlayerPorts();
         }
@@ -621,27 +652,40 @@ void mainMenu_update(void) {
             Static_Stats_Tables.sceneAlive = 0;
             fn_80021AC8();
             startTeamPanelTasks();
+#if VERSION >= VERSION_JP // the demos don't fade out to captain select
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         case MAIN_MENU_OPTION_TOY_FIELD:
             Static_Stats_Tables.sceneAlive = 0;
+#if VERSION < VERSION_JP // the demos fade out here instead of in mainMenu_selectMode
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
             break;
         case MAIN_MENU_OPTION_MINIGAMES:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
             Static_Stats_Tables.sceneAlive = 0;
+#if VERSION < VERSION_JP // the demos fade here, not when the row is chosen
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
             break;
         case MAIN_MENU_OPTION_PRACTICE:
             Static_Stats_Tables.sceneAlive = 0;
+#if VERSION < VERSION_JP // the demos fade here, not when the row is chosen
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
             break;
         case MAIN_MENU_OPTION_OPTIONS:
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables.removeMenuBackground = 1;
             Static_Stats_Tables.removeTeamPanels = 1;
+#if VERSION >= VERSION_JP // the demos don't fade out to the options
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_DICTIONARY:
@@ -669,6 +713,27 @@ void mainMenu_update(void) {
         }
 #endif
         break;
+
+#if VERSION < VERSION_JP // a step the demos never reach
+    case MAIN_MENU_NEW_OR_CONTINUE_UNUSED:
+        switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
+        case 0:
+            Static_Stats_Tables.saveSelectMode = 0;
+            Static_Stats_Tables.sceneAlive = 0;
+            startTeamPanelTasks();
+            menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
+            break;
+        case 1:
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+            Static_Stats_Tables.sceneAlive = 0;
+            Static_Stats_Tables.saveSelectMode = 1;
+            menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
+            break;
+        }
+        break;
+#endif
 
     case MAIN_MENU_BACK_TO_TITLE:
         Static_Stats_Tables._48B4[0] = 0;
@@ -760,13 +825,17 @@ void mainMenu_selectMode(void) {
     case MAIN_MENU_OPTION_MINIGAMES:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
+#if VERSION >= VERSION_JP // the demos start the fade in mainMenu_update
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
+#if VERSION >= VERSION_JP // the demos fade in mainMenu_update
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_PRACTICE:
@@ -774,7 +843,9 @@ void mainMenu_selectMode(void) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
+#if VERSION >= VERSION_JP // the demos fade in mainMenu_update
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
+#endif
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_OPTIONS:

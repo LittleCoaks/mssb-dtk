@@ -72,12 +72,12 @@ void menuCamera_snapToPreset(void);
 
 // Menu headers of the Records sub-screens, set with SET_MENU. MENU_HEADER_RECORDS is the Records menu itself.
 enum {
-    RECORDS_HEADER_MVPS = 0x54,
-    RECORDS_HEADER_TROPHIES = 0x55,
-    RECORDS_HEADER_SUPERSTARS = 0x56,
-    RECORDS_HEADER_TOY_FIELD = 0x57,
-    RECORDS_HEADER_GRAND_PRIX = 0x58,
-    RECORDS_HEADER_MINIGAMES = 0x59,
+    RECORDS_HEADER_MVPS = HEADER_ID(0x54),
+    RECORDS_HEADER_TROPHIES = HEADER_ID(0x55),
+    RECORDS_HEADER_SUPERSTARS = HEADER_ID(0x56),
+    RECORDS_HEADER_TOY_FIELD = HEADER_ID(0x57),
+    RECORDS_HEADER_GRAND_PRIX = HEADER_ID(0x58),
+    RECORDS_HEADER_MINIGAMES = HEADER_ID(0x59),
 };
 
 // Groups of recordsLayout.
@@ -123,9 +123,11 @@ enum {
     RECORDS_SCREEN_LOAD,
     RECORDS_SCREEN_WAIT_LOAD,
     RECORDS_SCREEN_START,
+#if VERSION >= VERSION_JP // the demos fade in before they start the page
     RECORDS_SCREEN_STARTED,
     RECORDS_SCREEN_FADE_IN,
     RECORDS_SCREEN_WAIT_FADE_IN,
+#endif
     RECORDS_SCREEN_RUN,
     RECORDS_SCREEN_EXIT,
 };
@@ -4378,11 +4380,19 @@ void recordsScreen(void) {
 
     case RECORDS_SCREEN_WAIT_LOAD:
         if (item->state == 1) {
+#if VERSION < VERSION_JP // the demos fade in before the page starts
+            changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = RECORDS_SCREEN_START;
         }
         break;
 
     case RECORDS_SCREEN_START:
+#if VERSION < VERSION_JP // the demos wait for that fade
+        if (sceneTransition.done == 0) {
+            break;
+        }
+#endif
         largeMenuTable->closeRequested = FALSE;
         menuNumber.screen = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
@@ -4413,6 +4423,10 @@ void recordsScreen(void) {
         item->state = 0;
         menuWork->page = RECORDS_PAGE_TROPHIES;
         menuWork->_197732 = 0;
+#if VERSION < VERSION_JP // the demos skip the opening steps
+        menuControlVariables->currentState = RECORDS_SCREEN_RUN;
+        break;
+#else
         menuControlVariables->currentState = RECORDS_SCREEN_STARTED;
         break;
 
@@ -4430,6 +4444,7 @@ void recordsScreen(void) {
             menuControlVariables->currentState = RECORDS_SCREEN_RUN;
         }
         break;
+#endif
 
     case RECORDS_SCREEN_RUN:
         if (item->state == 1) {
@@ -5684,12 +5699,17 @@ void records_mvpPageTask(void) {
         if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     }
+#if VERSION >= VERSION_JP
     if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
         mapActors_updateModels();
         updateMenuSceneCamera();
         updateMenuSceneActors();
     }
     GXSetZCompLoc(GX_FALSE);
+#else // the demos draw with the dictionary's function
+    fn_2_54BAC();
+    dictionary_drawModels();
+#endif
 }
 
 enum {
@@ -6078,8 +6098,12 @@ void records_loadSelectedGrandPrixRecord(void) {
         menuWork->grandPrixRecord.minigameOrder[j] = savedRecords->grandPrixBest[i].minigameOrder[j];
     }
     menuWork->grandPrixRecord.points = savedRecords->grandPrixBest[i].points;
+#if VERSION >= VERSION_JP
     menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[i].charID;
     menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[i].place;
+#else // the demos don't copy the character, and work the place out from the best medal
+    menuWork->grandPrixRecord.place = RECORD_MEDAL_GOLD - savedRecords->grandPrixBestPlace[menuWork->gridCharacter];
+#endif
     calcGrandPrixPoints(menuWork->grandPrixScores, (MiniGrandPrixScoreInput*)&menuWork->grandPrixRecord);
     memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
     memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));

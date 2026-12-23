@@ -1,4 +1,5 @@
 #include "Dolphin/card.h"
+#include "BuildSettings.h"
 
 static u32 SectorSizeTable[8] = {
 	8 * 1024, 16 * 1024, 32 * 1024, 64 * 1024, 128 * 1024, 256 * 1024, 0, 0,
@@ -161,6 +162,18 @@ static s32 DoMount(s32 channel)
 		card->sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
 		card->cBlock     = (u16)((card->size * 1024 * 1024 / 8) / card->sectorSize);
 		card->latency    = LatencyTable[(id & 0x00000700) >> 8];
+
+#if VERSION < VERSION_JP // the demos pick the page size here; cards of vendor 0xEC take 512 bytes
+		result = __CARDReadVendorID(channel, &card->vendorID);
+		if (result < 0) {
+			goto error;
+		}
+		if (CARDGetFastMode() && card->vendorID >> 8 == 0xEC) {
+			card->pageSize = 512;
+		} else {
+			card->pageSize = 128;
+		}
+#endif
 
 		result = __CARDClearStatus(channel);
 		if (result < 0) {

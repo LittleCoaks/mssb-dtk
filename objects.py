@@ -412,7 +412,9 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str],
         DebuggerLib(
             "OdemuExi2",
             [
-                Object(Matching, "Dolphin/OdemuExi2/DebuggerDriver.c"),
+                # The demos (versions 0 and 1) link a build of this library made with the SDK's compiler.
+                Object(Matching, "Dolphin/OdemuExi2/DebuggerDriver.c",
+                       **({"mw_version": "GC/1.2.5n"} if version_num < 2 else {})),
             ]
         ),
         DolphinLib(

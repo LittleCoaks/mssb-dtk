@@ -1,5 +1,6 @@
 #include "Dolphin/os.h"
 #include "Dolphin/exi.h"
+#include "BuildSettings.h"
 
 static s32 Chan;
 static u32 Dev;
@@ -144,7 +145,9 @@ static int QueueLength(void)
 u32 WriteUARTN(const void* buf, u32 len)
 {
 	u32 cmd;
+#if VERSION >= VERSION_JP // the demos do not turn interrupts off while writing
 	BOOL interrupt;
+#endif
 	int qLen;
 	s32 xLen;
 	char* ptr;
@@ -154,11 +157,15 @@ u32 WriteUARTN(const void* buf, u32 len)
 	if (Enabled != EXI_MAGIC)
 		return 2;
 
+#if VERSION >= VERSION_JP // left on in the demos
 	interrupt = OSDisableInterrupts();
+#endif
 
 	locked = EXILock(Chan, Dev, 0);
 	if (!locked) {
+#if VERSION >= VERSION_JP // left on in the demos
 		OSRestoreInterrupts(interrupt);
+#endif
 		return 0;
 	}
 
@@ -201,6 +208,8 @@ u32 WriteUARTN(const void* buf, u32 len)
 	}
 
 	EXIUnlock(Chan);
+#if VERSION >= VERSION_JP // left on in the demos
 	OSRestoreInterrupts(interrupt);
+#endif
 	return error;
 }

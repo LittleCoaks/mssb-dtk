@@ -53,3 +53,6 @@ extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
 symbol menus menuSetProgressiveMode = .text:0x00084D6C; // type:function size:0x4C
 symbol main gotoIplMessage = .rodata:0x800E4DCC; // type:object size:0x20 data:string
 symbol main restartMessage = .rodata:0x800E4DEC; // type:object size:0x1F data:string
+
+# character_select.c: a file record that USA dropped.
+symbol menus TeamSetupBackgroundTexFiles_characterSelect = .data:0x00000E54; // type:object size:0x10

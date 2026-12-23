@@ -3297,9 +3297,11 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos don't mark the item the player holds
             } else if (challengeState->currentShopItem == row + idx) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#endif
             } else {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -3309,7 +3311,9 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
+#if VERSION >= VERSION_JP // the demos do not handle this state here
     case ENTRY_STATE_RELOAD:
+#endif
     case ENTRY_STATE_REFRESH: {
         s16 idx = menuWork->shopScroll;
         s16 row = entry->row;
@@ -3317,9 +3321,11 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos do not mark the item held
             } else if (challengeState->currentShopItem == row + idx) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#endif
             } else {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -3329,6 +3335,22 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
+#if VERSION < VERSION_JP // the demos don't play the mark's animation after a scroll
+    case ENTRY_STATE_RELOAD: {
+        s16 idx = menuWork->shopScroll;
+        s16 row = entry->row;
+        if (challengeState->itemOwned[row + idx] == 1) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            } else {
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        break;
+    }
+#endif
     case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -4045,8 +4067,13 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(US_JP(48, 47)) = 1;
             }
-            entry->state = ENTRY_STATE_SHOWING_END;
+            entry->state = DEMO_VALUE(ENTRY_STATE_SHOWN, ENTRY_STATE_SHOWING_END);
         }
+#if VERSION < VERSION_JP // the demos leave the finished lightning on the screen
+        break;
+    case ENTRY_STATE_SHOWING_END:
+        break;
+#else
     case ENTRY_STATE_SHOWING_END: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if (UI_FRAME_NUMBER(obj->frame) >= 0x104) {
@@ -4056,6 +4083,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         }
         break;
     }
+#endif
     case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
@@ -4311,15 +4339,21 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
-        if (challenge_isCharRecruited(charID)) {
+#if VERSION >= VERSION_JP // the demos don't check that the player has the character
+        if (challenge_isCharRecruited(charID))
+#endif
+        {
             if (flag == 1) {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             }
-        } else {
+        }
+#if VERSION >= VERSION_JP // the demos leave it as it is
+        else {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
+#endif
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
@@ -7618,7 +7652,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_FADE_IN;
         break;
     case BOARD_FADE_IN:
-        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+        GXSetCopyClear(DEMO_VALUE(lbl_2_data_107C4, challengeBlackClearColor), 0xFFFFFF); // green in the demos
         switch (SCENE_MODE) {
         case CHALLENGE_SCENE_NEW:
         case CHALLENGE_SCENE_CONTINUE:
@@ -8300,7 +8334,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_ENDING_FADE_OUT:
         if (sceneTransition.covered != 0) {
-            GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+            GXSetCopyClear(DEMO_VALUE(lbl_2_data_107C4, challengeBlackClearColor), 0xFFFFFF);
             SCENE_STATE = BOARD_UNLOAD_ENDING;
         }
         break;
@@ -8505,7 +8539,8 @@ void challenge_boardMain(void) {
         challenge_saveCarryOver();
         challenge_unlockSuperstars();
         setCurrentTaskState(0);
-        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
+        // The demos use the operation that saves a Challenge file.
+        startMemoryCardTask(0, 0, 0, 0, 1, DEMO_VALUE(MCARD_OPERATION_SAVE_CHALLENGE, MCARD_OPERATION_SAVE_OPTIONS), 1, superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
         SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
     case BOARD_WAIT_SAVE_ENDING:
@@ -8997,7 +9032,9 @@ void challengeBoard_draw(void) {
             updateMenuSceneActors();
         }
     }
+#if VERSION >= VERSION_JP // the demos don't set this after drawing
     GXSetZCompLoc(FALSE);
+#endif
 }
 
 // .text:0x00020258 size:0x4 mapped:0x8065F2EC
@@ -9231,27 +9268,39 @@ void challengeDebugMenu_task(void) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
                         if (challengeState->coins > 0) {
+#if VERSION >= VERSION_JP // the demos play no sound here
                             playMenuSound(0x37);
+#endif
                             challenge_addCoins(-1);
                         } else {
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
+#endif
                             challengeState->coins = CHALLENGE_MAX_COINS;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < CHALLENGE_MAX_COINS) {
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
+#endif
                             challenge_addCoins(1);
                         } else {
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
+#endif
                             challengeState->coins = 0;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
+#if VERSION >= VERSION_JP // no sound in the demos
                         playMenuSound(0x37);
+#endif
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
+#if VERSION >= VERSION_JP // no sound in the demos
                         playMenuSound(0x37);
+#endif
                         challengeState->coins = CHALLENGE_MAX_COINS;
                     }
                 }

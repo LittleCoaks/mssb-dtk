@@ -1,8 +1,13 @@
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
+#include "BuildSettings.h"
 
+#if VERSION >= VERSION_JP
 char* __ARVersion = "<< Dolphin SDK - AR\trelease build: Apr 17 2003 12:33:55 (0x2301) >>";
+#else // the demos link the April 2004 build
+char* __ARVersion = "<< Dolphin SDK - AR\trelease build: Apr  5 2004 04:15:03 (0x2301) >>";
+#endif
 
 static ARCallback __AR_Callback;
 static u32 __AR_Size;

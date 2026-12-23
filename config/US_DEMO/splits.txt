@@ -286,9 +286,6 @@ main/graphics/gx_perf_overlay.c:
 	.sdata      start:0x803C31D8 end:0x803C31E4
 	.sbss       start:0x803C3640 end:0x803C3648
 
-main/frontend/game_settings_update.c:
-	.data       start:0x800F63B8 end:0x800F63C8
-
 main/frontend/start_game.c:
 	extab       start:0x80006030 end:0x80006038
 	extabindex  start:0x80007B08 end:0x80007B14
@@ -309,7 +306,13 @@ main/frontend/game_settings_input.c:
 main/frontend/game_settings_values.c:
 	extab       start:0x80006048 end:0x80006050
 	extabindex  start:0x80007B2C end:0x80007B38
-	.text       start:0x80046FE8 end:0x800473A8
+	.text       start:0x80046FE8 end:0x8004755C
+
+main/frontend/game_settings_update.c:
+	extab       start:0x80006050 end:0x80006058
+	extabindex  start:0x80007B38 end:0x80007B44
+	.text       start:0x8004755C end:0x800478B0
+	.data       start:0x800F63B8 end:0x800F63C8
 
 main/frontend/game_settings_screen.c:
 	extab       start:0x80006058 end:0x80006060
@@ -748,7 +751,7 @@ Dolphin/dvd/fstload.c:
 
 Dolphin/vi/vi.c:
 	.text       start:0x80077064 end:0x80078E60
-	.data       start:0x801080B8 end:0x801084A0
+	.data       start:0x801080B8 end:0x8010849C
 	.bss        start:0x802DE2C8 end:0x802DE410
 	.sdata      start:0x803C3308 end:0x803C3318
 	.sbss       start:0x803C3848 end:0x803C38B0
@@ -759,7 +762,7 @@ Dolphin/pad/Padclamp.c:
 
 Dolphin/pad/Pad.c:
 	.text       start:0x800790A4 end:0x8007A9EC
-	.data       start:0x801084A0 end:0x801084F8 align:32
+	.data       start:0x801084A0 end:0x801084F8
 	.bss        start:0x802DE410 end:0x802DE460
 	.sdata      start:0x803C3318 end:0x803C3338
 	.sbss       start:0x803C38B0 end:0x803C38E0
@@ -1268,10 +1271,10 @@ Dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8009CD58 end:0x8009CD88
 
 Dolphin/odenotstub/odenotstub.c:
-	.text       start:0x8009CD88 end:0x8009D578
+	.text       start:0x8009CD88 end:0x8009CD90
 
 Dolphin/OdemuExi2/DebuggerDriver.c:
-	.text       start:0x8009D578 end:0x8009D810
+	.text       start:0x8009CD90 end:0x8009D810
 	.sdata      start:0x803C33E8 end:0x803C33F0
 	.sbss       start:0x803C3A40 end:0x803C3A58
 

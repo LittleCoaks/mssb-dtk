@@ -1,7 +1,12 @@
 #include "Dolphin/si.h"
 #include "Dolphin/hw_regs.h"
+#include "BuildSettings.h"
 
+#if VERSION >= VERSION_JP
 char* __SIVersion = "<< Dolphin SDK - SI\trelease build: Apr 17 2003 12:33:19 (0x2301) >>";
+#else // the demos link the April 2004 build
+char* __SIVersion = "<< Dolphin SDK - SI\trelease build: Apr  5 2004 04:14:16 (0x2301) >>";
+#endif
 
 static SIControl Si = { -1, 0, 0, nullptr, nullptr };
 static SIPacket Packet[SI_MAX_CHAN];
