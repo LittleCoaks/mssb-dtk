@@ -225,7 +225,7 @@ enum CAM_SCENE {
     /* 100 */ CAM_SCENE_SPLIT_RIGHT_HANDED_A,
     /* 101 */ CAM_SCENE_CHAMPIONSHIP_WALK_OFF,
     /* 102 */ CAM_SCENE_CHAMPIONSHIP,
-#if VERSION < VERSION_JP // the demos have four more scripts here; their use is unknown
+#if VERSION < VERSION_JP // the demos have four more scripts here; 104 is the championship, the use of the others is unknown
     CAM_SCENE_DEMO_103,
     CAM_SCENE_DEMO_104,
     CAM_SCENE_DEMO_105,
