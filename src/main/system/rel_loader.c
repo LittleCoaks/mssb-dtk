@@ -351,7 +351,7 @@ void handleLoadingProcess(void) {
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
-#else // the demos go back to the title screen after any match, because nothing sets the flag
+#else // the demos go back to the title screen after a match, and to the menus only if the player quit it
             } else if (returnToMenuAfterMatch == FALSE) {
                 g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
                 g_System.bootEntry = BOOT_ENTRY_TITLE;

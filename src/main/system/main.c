@@ -537,7 +537,7 @@ void main(void) {
 }
 
 #if VERSION < VERSION_JP // the demos have this setter, but never call it
-void setReturnToMenuAfterMatch(s32 value) {
+void setReturnToMenuAfterMatch(int value) {
     returnToMenuAfterMatch = value;
 }
 #endif
