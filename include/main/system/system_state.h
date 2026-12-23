@@ -8,6 +8,9 @@ typedef enum _BOOT_ENTRY {
     BOOT_ENTRY_COLD = 0,   // power on: health warning, logos, movie, title
     BOOT_ENTRY_RESET = 1,  // restarted by the game's own reset: logos, movie, title
     BOOT_ENTRY_TITLE = 2,  // back from the demo match: title only
+#if VERSION < VERSION_JP
+    BOOT_ENTRY_ARTWORK = 3, // artwork screen, then title
+#endif
 } BOOT_ENTRY;
 
 /* SystemState.demoState */

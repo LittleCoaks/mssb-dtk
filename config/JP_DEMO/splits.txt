@@ -515,8 +515,8 @@ main/frontend/mb_subfunc.c:
 	.text       start:0x80060B78 end:0x800657F0
 	.rodata     start:0x800E1DC0 end:0x800E1E08
 	.data       start:0x80104018 end:0x801044FC
-	.bss        start:0x802DD548 end:0x802DDA60
-	.sdata      start:0x803C3700 end:0x803C3704
+	.bss        start:0x802DD548 end:0x802DDA48
+	.sdata      start:0x803C3700 end:0x803C3708
 	.sbss       start:0x803C3B18 end:0x803C3B28
 
 main/frontend/end_demo.c:
@@ -529,7 +529,8 @@ main/frontend/boot_scenes.c:
 	extabindex  start:0x800081A4 end:0x80008264
 	.text       start:0x800658C0 end:0x80067FAC
 	.data       start:0x80104500 end:0x801046D8
-	.sdata      start:0x803C3704 end:0x803C3710
+	.bss        start:0x802DDA48 end:0x802DDA60
+	.sdata      start:0x803C3708 end:0x803C3710
 	.sbss       start:0x803C3B28 end:0x803C3B30
 	.sdata2     start:0x803C46F0 end:0x803C4730
 

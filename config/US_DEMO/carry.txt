@@ -246,3 +246,26 @@ nopair main lbl_800EAC14
 nopair main ballDashDustParams
 pair   main walkGrassParams 0x800F7658
 size   main walkGrassParams 0x54
+
+# save_data.c: only the demos have this one.
+symbol main getMemoryCardTimer = .text:0x8003EC98; // type:function size:0x8 scope:global
+
+# sprt.c: the demos' layer records are larger.
+size   main spriteLayerCallbacks 0x300
+
+# jukebox.c: a function that only the demos have.
+symbol main jukeboxNext = .text:0x800A4370; // type:function size:0xA4 scope:global
+
+# movie.c: this is movie_stop; the demos have no movie_pause.
+symbol main movie_stop = .text:0x800A8F04; // type:function size:0x30 scope:global
+
+# boot_scenes.c: the movie record is an empty static here, after mb_subfunc.c's array; one colour more in .sdata.
+nopair main attractPlaysDemoNext
+split  main main/frontend/mb_subfunc.c .bss 0x802DD0A8 0x802DD5A8
+split  main main/frontend/boot_scenes.c .bss 0x802DD5A8 0x802DD5C0
+symbol main BootSequenceFiles = .bss:0x802DD5A8; // type:object size:0x10 scope:local
+symbol main artworkTexturesFileDescriptor = .data:0x801040F8; // type:object size:0x10
+symbol main artworkUIRecords = .data:0x801041C8; // type:object size:0x40
+symbol main unused_bootColor = .sdata:0x803C3264; // type:object size:0x4
+symbol main artworkUITask = .text:0x80066F78; // type:function size:0x250 scope:global
+symbol main bootScenes_updateArtwork = .text:0x800671C8; // type:function size:0xB8 scope:global
