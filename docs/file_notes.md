@@ -164,7 +164,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 ## src/game/baserunning/runner.c
 
 - Identify baseRoundingState values 1 and 2. The overrun stage uses a separate enum.
-- The `#pragma dont_inline on`/`reset` bracket around the chain-chomp and force-out helpers (old names running_chainChompSprintRelated, running_ForceOutStateRelated) is kept by measurement. Without it MWCC inlines both into their callers. The original source shape is unknown.
+- running_updateForceStatus and ccs_updateRunnerAngles stay calls because they are just over the inlining limit of 30 statements. A shorter form of either is inlined into its caller.
 - Identify the signed byte at g_RunningLogic +0x1F. The runner sets it to -1 at the start of a play.
 - GameScoresControlsStruct 0x9C is an s16 RBI counter, reached through `_pad_50[0x4C]`. Not modelled.
 - tagUpInd is compared against 3 in four places, but TAG_UP_TYPE defines only 0..2. The enum is incomplete. No value invented.
@@ -179,7 +179,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 **Forms that stay**
 
-- `#pragma dont_inline` on calculateIfHitBall: without it `-inline auto` inlines the function into ifSwing and ifBunt. Tried with it removed: a single-expression interpolation, a helper for the interpolation, one test for bunt and hittable frame, and a positive reach test. All stay under the inline limit.
+- `#pragma dont_inline` on calculateIfHitBall: without it `-inline auto` inlines the function into ifSwing and ifBunt. It has 27 statements and needs 31, so it is short by 4 (cost 219). Tried with the pragma removed: a single-expression interpolation, a helper for the interpolation, one test for bunt and hittable frame, a positive reach test, and locals for the offset and for the charged swing.
 - `goto haveLaunchAngle` in calculateVerticalAngle: a second Barrel Batter test in place of the jump makes the function longer.
 - `goto buttonHeld` / `buttonReleased` in batterHumanControlled: two conditions share each block.
 - calculateVerticalAngle, batterInBoxMovement and batterHumanControlled write out selectBattingInput: the inline changes the registers (22 lines in calculateVerticalAngle in every declaration order tried) or the order of the code.
@@ -207,18 +207,18 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 **Forms that stay**
 
-- `#pragma dont_inline` on updatePitcherChargeEffect: without it updateAtBatEffects inlines it. Tried with it removed: helpers for the actor index and the hand position, two calls in place of the part index, a switch, and if/else or ?: for the part.
+- updatePitcherChargeEffect stays a call because it is just over the inlining limit of 30 statements. The two early returns at its end count towards it.
 
 - The end of updateAtBatEffects is spawnContactWordSprite from ball_visuals.c. If the two files were one, a call would inline there.
 
 ## src/game/camera/camera.c
 
 - Enum-shaped values with no enum: `_0015` (0 or 1) and camera_getViewPathAngles's first argument, which picks the view angle (0 the yaw, unwrapped across the half turn; 1 the pitch).
+- `#pragma dont_inline` on bOD_Cam_liveBall: without it the function is inlined. It has 30 statements and needs 31. Only a repeated `return;` or a local used once adds one, so the pragma stays.
 
 ## src/game/camera/camera_script.c
 
 - Check camera tracking in a replay with cloned Bowser or Petey. The table at game.rel .data+0x3B4C holds 54 part IDs. Character 9 uses part 78. Character 38 uses part 52. The other 52 slots use part 9. Slots 0 through 8 use the fielder ID at +0x17A. Slots 9 through 12 use the runner ID at +0xE2. If the model has no bone for the selected part, the camera retries with part 4.
-- `#pragma dont_inline` still guards camDebug_drawRect. Check the translation unit boundary first.
 - CamSpline is embedded in CamScript at 0x1C. camSpline_sampleCurve builds its samples: control points from the script keys at CamScript +0x9C, steps per segment from the table at +0x128, B-spline weights when curveType is 0 and Catmull-Rom weights otherwise. The meanings of its fields at 0x08, 0x24 and 0x2C to 0x44 are unknown. Nothing in this file sets curveType to anything but 0.
 - The readability pass was not recorded per function. Check each function before relying on it.
 
@@ -234,6 +234,8 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Position codes in battingOrderAndPositionMapping carry +10 and +20 offsets (resetInMemFielders, line ~840 too); enum-shaped, no enum exists.
 - Header types read by initFielders were checked against the target (full-build report per change): lockoutDuration u8 (s8 drops 18 matched fielder/fielder_ai functions), teamAIInd u8 (s8 drops 11 across 3 units), home/awayTeamBattingInd int (u32 drops ~20 per field), aiLockoutExtraFramesRange u8 (s8 adds extsb); fielderLockout s8, rosterLoc_skippingCap s8 and range as u8[4], u8[2][2] or a {min,max} struct all compile identically, so they stay as declared.
 - fielderAutoMovementCode values (0, 1, 2, 7, 8, 9, 10, 11 in fielding_reassignBaseCoverage) are enum-shaped; no enum exists.
+- `#pragma dont_inline` on updateFielderValuesSubFunction3_empty: the function is empty in the target, so nothing shows what kept it a call. The original body probably compiled to nothing but had over 30 statements or a cost over 512.
+- Several functions here are close to an inlining limit (docs/matching/inlining.md, "How MWCC decides"). setFieldersAutoCoordsToStartingPositions has to cost at most 512 and minigameDashUpdateFieldingVals more. fielderAI_sendClosestToBall and assignFielderToPresetLocation have to keep at most 30 statements and cost more than 512, which keeps liveBallUpdateFieldingValues, aITeam_sendCornerOutfieldersToPresets and setDeepFlyCornerOutfielderPresets calls.
 
 ## src/game/hud/hud_scoreboard.c
 
@@ -263,6 +265,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 - Confirm names for the Chomp states and the runner hit states in `ChainChompSprintStruct`. The item-selection code uses item states 2 through 4.
 - Identify the 14 cases of `ccsAI[i].state` before assigning names to the AI states.
+- `#pragma dont_inline` on ccs_updatePowerupOnField: without it the function is inlined. It has 26 statements and needs 31 (cost 229).
 
 ## src/game/minigame/minigame_effects.c
 
@@ -278,13 +281,14 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Star Dash dispatches Thwomp states 1 and 5 to Hover and Rise. The shared header has no corresponding enum.
 - The machine recoil float uses .bss 0xB6BC. The word at 0xB6B8 and the 64 bytes at 0xB6C0 have no direct references.
 - The .rodata split ends at 0x3448, but the last 4 bytes are zero padding that the object does not emit, so objdiff scores `[.rodata-0]` 99.35 while the section is 100%. The linked build passes the sha1 check. Ending the split at 0x3444 would clear the row.
-- The loader functions still need the `#pragma dont_inline` block (known debt). Without it the unit drops to 99.03%.
+- `#pragma dont_inline` on mm_LoadBobombDerbyModels: the function costs 420 and needs 513, or 31 for each of its three calls to mm_LoadModelAsset (cost 115). The other loaders cost more than 512. An inline for the three allocation lines and PM_ENTRY(i) in mm_LoadModelAsset gave 443.
 
 ## src/game/minigame/star_dash.c
 
 - sD_UpdateStar reads the sweep start's Z (`probe.src.z`) through `hit`, past its end. The compiler gives such a read no alias, so it is scheduled after the reflection's stores, as in the target; `probe.src.z` itself is tracked and scheduled early. The developers' exact spelling is unknown.
 - sD_UpdateStar passes STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT (3), the same event chain_chomp_sprint.c sends, so the enum name may cover more than one minigame.
 - The unreferenced `.bss` block at `0xB784` reaches chain_chomp_sprint.c's start at `0xB790`. Its last 8 bytes could be the start of that unit instead (docs/splits.md, fifth pass).
+- `#pragma dont_inline` on sD_FireBarZone: without it the function is inlined. It has 23 statements and needs 31 (cost 95). An else-if chain is still inlined, and a result local changes the code.
 
 ## src/game/minigame/toy_field.c
 
@@ -307,10 +311,13 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - `practiceCompletionMenu_actions` is two 5-byte rows (entry count, then four action codes) and is typed that way. symbols.txt sizes it 0xC, which includes two bytes of padding before `guidedPracticeThresholds`; `.data` stays 100%.
 - Enum-shaped values with no enum: the pause-menu states written to `pauseControl.state` (4, 6, 0xA, 0xC) and the action codes 0..3 in `practiceCompletionMenu_actions`.
 
+## src/game/replay/replay_inputs.c
+
+- `#pragma dont_inline` on useReplayInputs: without it the function is inlined. It has 23 statements and needs 31, or a cost of 513 (now 488, so 25 short). A helper for the stick magnitude changes the code. A helper for the restore makes replaceGameStructs_postReplay inline where the target calls it.
+
 ## src/game/sound/m_sound.c
 
 - include/game/UnknownHomes_Game.h, struct SoundCrowdEffects: `_0C` is commented `/* 0x08 */`. It should read `/* 0x0C */`.
-- src/game/sound/m_sound.c wraps handleGameSound in `#pragma dont_inline on` / `reset` (known debt, listed in docs/matching/README.md). Not checked whether it is still needed.
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
@@ -413,6 +420,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - screenBlurState (updateFireworkLight) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
 - spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers.
+- `#pragma dont_inline` on randomDirectionInRange: without it the function is inlined. It has 29 statements and needs 31, or a cost of 513 (now 400). An `if` in place of the `?:` for the elevation changes the code, and so does particleCos.
 
 ## src/main/effects/slide_effect.c
 
@@ -1044,6 +1052,10 @@ The eight functions match with either setting.
 
 - The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
 
+## src/menus/challenge/challenge_map_models.c
+
+- `#pragma dont_inline` on mapModels_allocActors: without it the function is inlined. It has 26 statements and needs 31, or a cost of 513 (now 440). Writing out the four runnerCharId lines as rep_08E8.c does gives the same code and 25 statements, cost 444.
+
 ## src/menus/challenge/challenge_map_warp.c
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
@@ -1064,7 +1076,7 @@ The eight functions match with either setting.
 ## src/menus/character_select/character_select.c
 
 - `lbl_80353B98` (a second lineup table, fully written here) has no name yet. Only css_fillSlotRandomly shows that its roster slot is unsigned; the menus never read the table.
-- `#pragma dont_inline` still guards css_updateStartMatchConfirm. Without it that function inlines into teamSelectScreenMain (39.69%). Check the translation unit boundary first.
+- `#pragma dont_inline` guards css_updateStartMatchConfirm. Without it that function inlines into teamSelectScreenMain (39.69%). It has 27 statements and needs 31 (cost 119). It may belong to another unit: it is at the start of this unit's `.text`, it alone uses cssStartMatchConfirmStep, which is one byte at the start of the unit's `.bss` with a gap to the next multiple of 8, and there are two header tables (`.rodata` 0x318 and 0x398) and only one unit. Against it: this unit's `.data` uses the strings after the first table, so the second table is the spare one, and a unit in front of this one would have the first.
 
 **Challenge presets and saved lineup**
 

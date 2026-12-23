@@ -7,7 +7,6 @@
 #include "Dolphin/mtx.h"
 
 #include "C3/actor.h"
-struct DbgOffsetTable;
 
 typedef struct DlVertex {
     Vec pos;
@@ -32,6 +31,12 @@ typedef struct CollisionList {
     StadiumPartBox *boxes;
     DlPrim *prims[1];
 } CollisionList;
+
+/* CollisionList as the file holds it: offsets from the start of this table. */
+typedef struct DbgOffsetTable {
+    /*0x00*/ u16 count;
+    /*0x04*/ u32 offsets[1];
+} DbgOffsetTable;
 
 /* Header of a stadium file: offsets from its start. */
 typedef struct StadiumFile {
@@ -101,7 +106,6 @@ typedef struct StadiumView {
 
 extern StadiumView gStadiumView;
 
-void stadiumView_relocateCollision(struct DbgOffsetTable *table);
 void stadiumView_drawNormals(void *dispObj, MtxPtr view);
 void stadiumView_transformLights(MtxPtr view);
 void fn_1_5540(void);

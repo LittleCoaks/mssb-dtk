@@ -139,7 +139,7 @@ Grep the compiler output for `illegal`; grepping for `pragma` matches every echo
 seen: game/game/batting/batter, main/main/text/text
 
 ### Callee inlined on one side only → count bl per function, then probe
-Count `bl` per function first. A `dont_inline on` / `reset` bracket stops inlining but never changes the callee's own codegen. On a 556 B callee it moved the caller from 68.57% to 93.87%, which showed the original kept the call. Run a misspelled pragma as a control, since `inline_max_*` changed nothing. Then find the source shape that keeps the call.
+Count `bl` per function first. A `dont_inline on` / `reset` bracket stops inlining but never changes the callee's own codegen. On a 556 B callee it moved the caller from 68.57% to 93.87%, which showed the original kept the call. `#pragma inline_max_size(N)` (default 512) and `inline_max_total_size(N)` (default 7000) work too, as probes for the limit. Then find the source shape that keeps the call.
 seen: game/game/fielding/fielder, game/game/batting/charge_effects
 
 ### Permuter finds nothing, or finds shapes hand-written variants missed → calibrate first

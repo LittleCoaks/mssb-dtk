@@ -449,6 +449,7 @@ void mm_LoadBobombDerbyModels(void) {
     PM_ASSETS.effects[0].ctl.speed = ANIMATION_STEP;
     bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
+#pragma dont_inline reset
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
 void mm_LoadWallBallModels(void) {
@@ -525,7 +526,6 @@ void mm_LoadPiranhaPanicModels(void) {
     mm_LoadModelAsset(19, 0xE9, 7, 0, 0);
     mm_LoadModelAsset(20, 0xF0, 4, 0, 0);
 }
-#pragma dont_inline reset
 
 // .text:0x0011AC6C size:0xAF0 mapped:0x80759D00
 void mm_UpdateModels(void) {

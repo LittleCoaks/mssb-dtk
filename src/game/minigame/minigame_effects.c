@@ -897,7 +897,6 @@ void chainChomp_spawnItemSparkle(u8 kind, u8 mode, Vec* pos) {
 }
 
 // .text:0x1540E4 size:0xE0
-#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
     MGEffect* effect = findParticleGroup(0, 0x1C);
     MGParticle* p;
@@ -918,10 +917,8 @@ void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x153F8C size:0x158
-#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec* pos) {
     u8 notFirst;
     MGParticle* p = effect->particles;
@@ -940,7 +937,6 @@ void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec
         p = p->next;
     } while (p != NULL && (u8)i < chainChomp_itemSparkleParams[0]);
 }
-#pragma dont_inline reset
 
 // .text:0x153E8C size:0x100
 void chainChomp_initItemSparkleParticle(MGParticle* p, Vec* pos, u8 kind, u8 mode, u8 index) {
@@ -969,114 +965,15 @@ static const Vec sFwdAxis = { 0.0f, 0.0f, -1.0f };
 // .text:0x1536A8 size:0x7E4
 void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
-    case CHAIN_CHOMP_SPARKLE_FLASH: {
-        Mtx rot;
-        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
-        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
-        Vec forward = sFwdAxis;
-        Vec axis;
-        Vec dir;
-        Vec offset;
-        f32 angle;
-
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = -0.354f * height;
-        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
-        PSVECNormalize(&dir, &dir);
-        angle = acos(PSVECDotProduct(&forward, &dir));
-        PSVECCrossProduct(&forward, &dir, &axis);
-        if (PSVECMag(&axis) == 0.0f) {
-            axis.x = 0.0f;
-            axis.y = -1.0f;
-            axis.z = 0.0f;
-        }
-        PSMTXRotAxisRad(rot, &axis, angle);
-        PSMTXMultVec(rot, &offset, &offset);
-        p->origin.x = p->_1C + offset.x;
-        p->origin.y = p->_20 + offset.y;
-        p->origin.z = p->alpha + offset.z;
-        p->sizeX = p->sizeY = chainChomp_itemSparkleLayer1Params[0];
-        p->kind = CHAIN_CHOMP_SPARKLE_FLASH;
-        p->life = chainChomp_itemSparkleLayer1Params[3];
-        p->velX = p->velZ = 0.0f;
-        p->velY = chainChomp_itemSparkleLayer1Params[2] / 100000.0f;
+    case CHAIN_CHOMP_SPARKLE_FLASH:
+        chainChomp_initItemSparkleLayer1(p);
         break;
-    }
-    case CHAIN_CHOMP_SPARKLE_GLOW: {
-        Mtx rot;
-        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
-        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
-        Vec forward = sFwdAxis;
-        Vec axis;
-        Vec dir;
-        Vec offset;
-        f32 angle;
-
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = -0.354f * height;
-        offset.x += height * ((rand() % 50 - 25) / 100.0);
-        offset.y += height * ((rand() % 50 - 25) / 100.0);
-        offset.z += height * ((rand() % 50 - 25) / 100.0);
-        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
-        PSVECNormalize(&dir, &dir);
-        angle = acos(PSVECDotProduct(&forward, &dir));
-        PSVECCrossProduct(&forward, &dir, &axis);
-        if (PSVECMag(&axis) == 0.0f) {
-            axis.x = 0.0f;
-            axis.y = -1.0f;
-            axis.z = 0.0f;
-        }
-        PSMTXRotAxisRad(rot, &axis, angle);
-        PSMTXMultVec(rot, &offset, &offset);
-        p->origin.x = p->_1C + offset.x;
-        p->origin.y = p->_20 + offset.y;
-        p->origin.z = p->alpha + offset.z;
-        p->sizeX = p->sizeY = chainChomp_itemSparkleLayer2Params[0];
-        p->kind = CHAIN_CHOMP_SPARKLE_GLOW;
-        p->life = chainChomp_itemSparkleLayer2Params[3];
-        p->velX = p->velZ = 0.0f;
-        p->velY = chainChomp_itemSparkleLayer2Params[2] / 100000.0f;
+    case CHAIN_CHOMP_SPARKLE_GLOW:
+        chainChomp_initItemSparkleLayer2(p);
         break;
-    }
-    case CHAIN_CHOMP_SPARKLE_FLY: {
-        Mtx rot;
-        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
-        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
-        Vec forward = sFwdAxis;
-        Vec axis;
-        Vec dir;
-        Vec offset;
-        f32 angle;
-
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = -0.354f * height;
-        offset.x += height * ((rand() % 50 - 25) / 100.0);
-        offset.y += height * ((rand() % 50 - 25) / 100.0);
-        offset.z += height * ((rand() % 50 - 25) / 100.0);
-        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
-        PSVECNormalize(&dir, &dir);
-        angle = acos(PSVECDotProduct(&forward, &dir));
-        PSVECCrossProduct(&forward, &dir, &axis);
-        if (PSVECMag(&axis) == 0.0f) {
-            axis.x = 0.0f;
-            axis.y = -1.0f;
-            axis.z = 0.0f;
-        }
-        PSMTXRotAxisRad(rot, &axis, angle);
-        PSMTXMultVec(rot, &offset, &offset);
-        p->origin.x = p->_1C + offset.x;
-        p->origin.y = p->_20 + offset.y;
-        p->origin.z = p->alpha + offset.z;
-        p->sizeX = p->sizeY = chainChomp_itemSparkleFlyParams[0];
-        p->kind = CHAIN_CHOMP_SPARKLE_FLY;
-        p->life = chainChomp_itemSparkleFlyParams[3];
-        p->velX = p->velZ = 0.0f;
-        p->velY = -(chainChomp_itemSparkleFlyParams[2] / 100000.0f);
+    case CHAIN_CHOMP_SPARKLE_FLY:
+        chainChomp_initItemSparkleFly(p);
         break;
-    }
     }
 }
 

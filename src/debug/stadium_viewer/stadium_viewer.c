@@ -61,11 +61,6 @@ typedef struct StadiumViewScene {
 } StadiumViewScene;
 
 
-typedef struct DbgOffsetTable {
-    /*0x00*/ u16 count;
-    /*0x04*/ u32 offsets[1];
-} DbgOffsetTable;
-
 /* Rows of the fog tool. */
 enum {
     FOG_ROW_TYPE,
@@ -1575,19 +1570,3 @@ void stadiumView_drawNormals(void *dispObj, MtxPtr view) {
         }
     }
 }
-
-// .text:0x00004DD8 size:0xC0
-// Without this the relocation is inlined into its callers.
-#pragma dont_inline on
-void stadiumView_relocateCollision(DbgOffsetTable *table) {
-    u32 *p;
-    s32 i;
-
-    gStadiumView.boxCount = table->count;
-    gStadiumView.collision = (CollisionList *)table->offsets;
-    p = table->offsets;
-    for (i = (s16)table->count; i >= 0; i--) {
-        *p++ += (u32)table;
-    }
-}
-#pragma dont_inline reset

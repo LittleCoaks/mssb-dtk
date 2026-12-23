@@ -37,6 +37,7 @@ Pick what fits the problem. Run each with `--help` for usage.
 - `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
 - `tools/match_sweep.py SRC FUNCTION`: automatic respellings, most useful once types and structure are settled (`--perm` adds permutations). It logs to `build/.match_grind/sweep/<unit>.md` and skips what it already tried, so a rerun only helps after the code has changed.
 - `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
+- `tools/match_inline.py SRC [CALLER]`: why a call is inlined or kept, with the cost and limit of each callee, or a function's statement count. The rule is in docs/matching/inlining.md, "How MWCC decides".
 - `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries.
 
 ## Register-only differences

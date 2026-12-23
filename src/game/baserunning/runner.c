@@ -660,7 +660,6 @@ void running_endFrame(void) {
 }
 
 // .text:0x00088B18 size:0x10C mapped:0x806C7BAC
-#pragma dont_inline on
 void running_updateForceStatus(void) {
     int i;
     int state = 0;
@@ -672,29 +671,29 @@ void running_updateForceStatus(void) {
         InMemRunnerType* runner = &g_Runners[i];
         if (runner->forceOutCd == FORCE_OUT_TYPE_OUT_ON_FORCE) {
             state = 2;
-        } else {
-            runner->forceOutCd = FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE;
-            if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_IN_AIR && g_FieldingLogic.infieldFlyIndicator == 0) {
-                if (state != 0) {
-                    if (runner->runnerStatus == RUNNER_STATUS_NONE) {
-                        state = 1;
-                    }
-                    if (state == 2 && runner->startingBase_baseAchieved == runner->currentBase) {
-                        runner->forceOutCd = -1;
-                    }
-                } else if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
-                    if ((runner->baseStandingOn < 0 || runner->baseStandingOn != ((runner->startingBase_baseAchieved + 1) & 3)) &&
-                        runner->startingBase_baseAchieved == runner->currentBase) {
-                        runner->forceOutCd = FORCE_OUT_TYPE_FORCED_TO_ADVANCE;
-                    }
-                } else {
-                    state = 1;
-                }
+            continue;
+        }
+        runner->forceOutCd = FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE;
+        if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_IN_AIR || g_FieldingLogic.infieldFlyIndicator != 0) {
+            continue;
+        }
+        if (state != 0) {
+            if (runner->runnerStatus == RUNNER_STATUS_NONE) {
+                state = 1;
             }
+            if (state == 2 && runner->startingBase_baseAchieved == runner->currentBase) {
+                runner->forceOutCd = -1;
+            }
+        } else if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
+            if ((runner->baseStandingOn < 0 || runner->baseStandingOn != ((runner->startingBase_baseAchieved + 1) & 3)) &&
+                runner->startingBase_baseAchieved == runner->currentBase) {
+                runner->forceOutCd = FORCE_OUT_TYPE_FORCED_TO_ADVANCE;
+            }
+        } else {
+            state = 1;
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x000889FC size:0x11C mapped:0x806C7A90
 void running_updateEligibleToScore(void) {
@@ -931,17 +930,17 @@ void running_updateRunnerAngles(void) {
 }
 
 // .text:0x00087CC8 size:0x1B8 mapped:0x806C6D5C
-#pragma dont_inline on
 void ccs_updateRunnerAngles(void) {
     int i;
 
     for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         if (runner->runnerStatus != RUNNER_STATUS_NONE) {
-            f32 angle;
+            f32 angle = runner->runningAngle;
+            f32 velocityAngle = atan2(-runner->velocity.x, -runner->velocity.y); // unused, left from running_updateRunnerAngles
+            s8 player = g_Minigame.runnerPlayerIndexU8[i];
 
-            atan2(-runner->velocity.x, -runner->velocity.y);
-            if (g_Minigame.ccs.runnerChompHitState[(s8)g_Minigame.runnerPlayerIndexU8[i]] == 1) {
+            if (g_Minigame.ccs.runnerChompHitState[player] == 1) {
                 angle = radianAngleReduction(3.1415927410125732 + atan2(-runner->velocity.x, -runner->velocity.z));
             } else if (runner->runningDirectionCode != RUNNER_MOVEMENT_NONE && runner->runningDirectionCode != RUNNER_MOVEMENT_STOPPED) {
                 if (0.0f == runner->velocity.x && 0.0f == runner->velocity.z) {
@@ -963,7 +962,6 @@ void ccs_updateRunnerAngles(void) {
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x00087AE8 size:0x1E0 mapped:0x806C6B7C
 void running_updateBatterHoldAndVelocity(void) {
