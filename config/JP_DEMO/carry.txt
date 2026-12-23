@@ -298,3 +298,28 @@ symbol main streamFadeOutRateLeft = .sbss:0x803C3B1D; // type:object size:0x1 da
 
 # team_management_screens.c
 symbol main teamManagement_startCursorToConfirmInGame = .text:0x80057C30; // type:function size:0x378
+
+# model.c: a function that nothing calls.
+symbol main getCharacterPartMtx = .text:0x8001AE44; // type:function size:0xE4
+
+# mcard_scene.c: no backup of the save image, so no table before the icon; the card texts are in .rodata.
+nopair main lbl_800F7B00
+pair main sCardIcon 0x800F3000
+size main sCardIcon 0x2380
+pair main sCardBanner 0x800F5380
+nopair main sCardTitle
+nopair main sCardComment
+symbol main sCardTitle = .rodata:0x800E1D00; // type:object size:0x19 scope:local
+symbol main sCardComment = .rodata:0x800E1D1C; // type:object size:0xF scope:local
+extract sCardTitle card/sCardTitle.inc
+extract sCardComment card/sCardComment.inc
+symbol main unused_startLoadSaveSlotTask = .text:0x8003C704; // type:function size:0x90
+pair main applyLoadedSaveData 0x8003E730
+split main main/mcard/mcard_scene.c extab 0x80005F38 0x80005F88
+split main main/mcard/mcard_scene.c extabindex 0x80007994 0x80007A0C
+split main main/mcard/mcard_scene.c .text 0x8003A218 0x8003E730
+split main main/mcard/save_data.c extab 0x80005F88 0x80005FA0
+split main main/mcard/save_data.c extabindex 0x80007A0C 0x80007A30
+split main main/mcard/save_data.c .text 0x8003E730 0x8003F840
+# The memory card banner's pixel data (sCardBanner) holds words that read as pointers.
+block 0x800F5380 0x800F61E0

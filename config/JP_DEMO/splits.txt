@@ -232,18 +232,18 @@ main/graphics/shadow_blob.c:
 	.sdata2     start:0x803C45D8 end:0x803C45E8
 
 main/mcard/mcard_scene.c:
-	extab       start:0x80005F38 end:0x80005F90
-	extabindex  start:0x80007994 end:0x80007A18
-	.text       start:0x8003A218 end:0x8003EA60
+	extab       start:0x80005F38 end:0x80005F88
+	extabindex  start:0x80007994 end:0x80007A0C
+	.text       start:0x8003A218 end:0x8003E730
 	.rodata     start:0x800E1CF0 end:0x800E1D30
 	.data       start:0x800F3000 end:0x800F66A0
 	.bss        start:0x802CFD40 end:0x802DD360
 	.sdata      start:0x803C3670 end:0x803C3678
 
 main/mcard/save_data.c:
-	extab       start:0x80005F90 end:0x80005FA0
-	extabindex  start:0x80007A18 end:0x80007A30
-	.text       start:0x8003EA60 end:0x8003F840
+	extab       start:0x80005F88 end:0x80005FA0
+	extabindex  start:0x80007A0C end:0x80007A30
+	.text       start:0x8003E730 end:0x8003F840
 	.sbss       start:0x803C3AB8 end:0x803C3AC0
 
 main/challenge/cap_application.c:
