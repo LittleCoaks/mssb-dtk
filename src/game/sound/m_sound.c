@@ -33,8 +33,11 @@
 #include "game/camera/cutscene_state.h"
 #include "game/match_setup/match_main.h"
 #include "main/team_management/character_tables.h"
+#include "main/team_management/roster_data.h"
 
+#if VERSION >= VERSION_JP // the demos have no queue of stream commands
 extern void processStreamCommandQueue(void);
+#endif
 
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
@@ -88,7 +91,9 @@ static s32 sequenceTable;
 static u8 musicFadeOutStepLeft;
 static u8 musicFadeOutStepRight;
 static f32 musicFadeInStep;
+#if VERSION >= VERSION_JP // the demos have no queue of stream commands
 static struct StreamCommandQueue* streamCommandQueue;
+#endif
 static f32 musicFadeInVolume;
 static u8 musicFadeOutActive;
 static u8 peachSwingFallSoundPlayed;
@@ -125,7 +130,7 @@ typedef enum STREAM_ID {
     STREAM_ID_RESULT = 7,            // result_h.adp, for two game statuses
     STREAM_ID_CHALLENGE_VICTORY = 8, // cha_victry_h.adp, the championship status
     STREAM_ID_TOY_FIELD = 9,         // toy_h.adp
-    STREAM_ID_HOME_IN = 0xE          // home_in_h.adp, the home run ending
+    STREAM_ID_HOME_IN = DEMO_VALUE(0xD, 0xE) // home_in_h.adp, the home run ending
 } STREAM_ID;
 
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
@@ -157,6 +162,7 @@ typedef struct StreamCommandQueue {
         }                                                                               \
     } while (0)
 
+#if VERSION >= VERSION_JP // the demos have no queue: they give their commands to the stream themselves
 // The queue push that every caller expands in place; the out-of-line
 // queueStreamCommand below has the same body but is never called.
 #define QUEUE_STREAM_COMMAND(cmd, stream, vol)                                                      \
@@ -172,6 +178,16 @@ typedef struct StreamCommandQueue {
             }                                                                                 \
         }                                                                                     \
     } while (0)
+#define STOP_STREAM() QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0)
+#define PAUSE_STREAM() QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0)
+#else
+#define STOP_STREAM()                              \
+    do {                                           \
+        jukeboxCmd(JUKEBOX_CMD_STOP);              \
+        jukeboxRemoveTrack(jukeboxGetCurrent());   \
+    } while (0)
+#define PAUSE_STREAM() jukeboxCmd(JUKEBOX_CMD_PAUSE)
+#endif
 
 
 typedef struct StadiumEmitterDef {
@@ -221,24 +237,51 @@ u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1] = {
 
 u8 toyFieldHazardSoundReverb[8] = {0, 0, 0, 0, 0, 0, 1, 0};
 
-u8 toyFieldCharSoundReverb[12] = {120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120};
+#define TOY_FIELD_VOICE_REVERB DEMO_VALUE(100, 120)
+#define TOY_FIELD_EFFECT_REVERB DEMO_VALUE(120, 127)
+
+u8 toyFieldCharSoundReverb[12] = {
+    TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB,
+    TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB,
+    TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB, TOY_FIELD_VOICE_REVERB,
+};
 
 u8 toyFieldSoundEffectReverb[136] = {
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
-    0, 0, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0,
-    0, 0, 0, 0, 0, 127, 127, 127, 127, 127, 0, 0, 0, 0, 0, 0, 0,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, 0, 0, TOY_FIELD_EFFECT_REVERB, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, TOY_FIELD_EFFECT_REVERB, 0, 0, 0, 0, 0, 0, 0, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB,
+    TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, TOY_FIELD_EFFECT_REVERB, 0, 0, 0, 0, 0, 0, 0,
 };
 
 u8 sequenceMix[44] = {
-    75, 40, 75, 40, 85, 40, 85, 40, 85, 40, 85, 40,
-    85, 40, 85, 40, 85, 40, 90, 40, 85, 40, 85, 40,
-    85, 40, 85, 40, 85, 40, 85, 40, 90, 40, 95, 40,
-    105, 40, 0, 0, 85, 40, 0, 0,
+    75, 40, 75, 40, 85, 40, 85, 40, 85, 40, DEMO_VALUE(100, 85), 40,
+    85, 40, DEMO_VALUE(100, 85), 40, 85, 40, 90, 40, 85, 40, 85, 40,
+    DEMO_VALUE(100, 85), 40, DEMO_VALUE(100, 85), 40, DEMO_VALUE(100, 85), 40, DEMO_VALUE(100, 85), 40, 90, 40, 95, 40,
+    DEMO_VALUE(100, 105), 40, 0, 0, 85, 40, 0, 0,
 };
 
 SoundEffectMix soundEffectMixes[SOUND_EFFECT_MIX_COUNT] = {
@@ -364,18 +407,21 @@ s16 ballInAirSoundParams[18] = {
 
 u8 coinSoundCooldownFrames[4] = {3, 3, 0, 0};
 
+// Sound group and song. The songs are in another group in the demos, after three others.
+#define CROWD_SEQUENCE(song) DEMO_VALUE(25, 29), DEMO_VALUE((song) + 3, song)
+
 u16 crowdSequenceTable[58] = {
-    29, 0, 0, 29, 1, 1, 29, 2, 2,
-    29, 3, 3, 29, 4, 4, 29, 6, 5,
-    29, 5, 6, 29, 7, 7, 29, 8, 8,
-    29, 9, 9, 29, 10, 10, 29, 11, 11,
-    29, 12, 12, 29, 13, 13, 29, 14, 14,
-    29, 15, 15, 29, 16, 16, 29, 17, 17,
-    29, 18, 18, 0,
+    CROWD_SEQUENCE(0), 0, CROWD_SEQUENCE(1), 1, CROWD_SEQUENCE(2), 2,
+    CROWD_SEQUENCE(3), 3, CROWD_SEQUENCE(4), 4, CROWD_SEQUENCE(6), 5,
+    CROWD_SEQUENCE(5), 6, CROWD_SEQUENCE(7), 7, CROWD_SEQUENCE(8), 8,
+    CROWD_SEQUENCE(9), 9, CROWD_SEQUENCE(10), 10, CROWD_SEQUENCE(11), 11,
+    CROWD_SEQUENCE(12), 12, CROWD_SEQUENCE(13), 13, CROWD_SEQUENCE(14), 14,
+    CROWD_SEQUENCE(15), 15, CROWD_SEQUENCE(16), 16, CROWD_SEQUENCE(17), 17,
+    CROWD_SEQUENCE(18), 18, 0,
 };
 
 u16 practiceSequenceTable[16] = {
-    54, 21, 0, 0, 5655, 6426, 7454, 7968,
+    DEMO_VALUE(0, 54), DEMO_VALUE(0, 21), 0, 0, 5655, 6426, 7454, 7968,
     8739, 9258, 11052, 11566, 12081, 12851, 13365, 0,
 };
 
@@ -569,7 +615,7 @@ SND_VOICEID callSfx(int soundId) {
     int i;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        OSPanic("m_sound.c", 0x402, "no mini game");
+        OSPanic("m_sound.c", DEMO_VALUE(0x41C, 0x402), "no mini game");
     }
 
     for (i = 0; i < MINIGAME_SOUND_ID_COUNT; i++) {
@@ -579,7 +625,7 @@ SND_VOICEID callSfx(int soundId) {
     }
 
     if (i == MINIGAME_SOUND_ID_COUNT) {
-        OSPanic("m_sound.c", 0x40D, "no entry mini_se_no");
+        OSPanic("m_sound.c", DEMO_VALUE(0x427, 0x40D), "no entry mini_se_no");
     }
 
     return sndFXStartEx((u16)soundId, minigameSoundVolumes[i], SOUND_PAN_CENTER, 0);
@@ -620,7 +666,9 @@ void initializeSounds(void) {
     sound_crowd_EffectsStruct.musicSeq = -1;
     sound_crowd_EffectsStruct.crowdSeq = -1;
     sound_crowd_EffectsStruct.fadeInStarted = FALSE;
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
     sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
+#endif
 }
 
 // .text:0x0008FC80 size:0x298 mapped:0x806CED14
@@ -879,7 +927,9 @@ void sound_initMatchSound(void) {
     sound_crowd_EffectsStruct.prevTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct._29 = 0;
     sound_crowd_EffectsStruct.musicFadeState = MUSIC_FADE_NONE;
+#if VERSION >= VERSION_JP // the demos have no queue of stream commands
     streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
+#endif
 }
 
 // .text:0x0008DA80 size:0x1748 mapped:0x806CCB14
@@ -898,10 +948,17 @@ void soundControl(void) {
 
     switch (g_d_GameSettings.GameModeSelected) {
     case GAME_TYPE_PRACTICE:
+#if VERSION >= VERSION_JP // the demos wait for the game start movie in practice too
         if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING && g_Practice.practiceState == 0) {
             setStadiumSoundReverb(g_d_GameSettings.StadiumID);
         }
         break;
+#else
+        if (g_Practice.tutorialState != TUTORIAL_STATE_LOADING || g_Practice.practiceState != 0) {
+            break;
+        }
+        /* fall through */
+#endif
     default:
         if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE &&
             g_GameLogic.framesInGameStatus == 1) {
@@ -921,9 +978,11 @@ void soundControl(void) {
         return;
     }
 
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
     if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0 && status == GAME_STATUS_DEFAULT) {
         sound_crowd_EffectsStruct.stadiumMusicResumeFrames--;
     }
+#endif
     sound_updateFrame();
 
     if (audioFileDescriptors.enableMusic == 0) {
@@ -1029,9 +1088,17 @@ void soundControl(void) {
                     }
                 }
             }
+#if VERSION >= VERSION_JP // the demos stop the music in two steps of this status and pick a track in the others
             if (status == GAME_STATUS_0x26) {
                 return;
             }
+#else
+            if (status == GAME_STATUS_0x26) {
+                if (g_GameLogic.gameStatusStep == 6 || g_GameLogic.gameStatusStep == 7) {
+                    goto fadeOutShort;
+                }
+            }
+#endif
             if (!g_d_GameSettings.exhibitionMatchInd) {
 #if VERSION >= VERSION_US
                 if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
@@ -1064,6 +1131,7 @@ void soundControl(void) {
                 } else {
                     track = MUSIC_TRACK_MINIGAME_WON;
                 }
+#if VERSION >= VERSION_JP // the demos make no difference between one player and several
             } else if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.grandPrixInd != 0 && g_Minigame.humanPlayerCount == 1) {
                     roster = g_Minigame.soloPlayerSlot;
@@ -1078,7 +1146,12 @@ void soundControl(void) {
                 } else {
                     track = MUSIC_TRACK_MINIGAME_WON;
                 }
-            } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE && g_Minigame.grandPrixInd == 0) {
+#endif
+            } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE
+#if VERSION >= VERSION_JP // the demos do not check for a grand prix
+                       && g_Minigame.grandPrixInd == 0
+#endif
+            ) {
                 if (g_GameLogic.framesInGameStatus == 0) {
                     return;
                 }
@@ -1089,11 +1162,32 @@ void soundControl(void) {
                 } else {
                     track = MUSIC_TRACK_MINIGAME_LOST;
                 }
+#if VERSION >= VERSION_JP // in the demos only Bob-omb Derby and Barrel Batter can end with the music for a loss
             } else if (g_Minigame.winLossResult == 1) {
                 track = MUSIC_TRACK_MINIGAME_WON;
             } else {
                 track = MUSIC_TRACK_MINIGAME_LOST;
             }
+#else
+            } else {
+                switch (g_Minigame.GameMode_MiniGame) {
+                case MINI_GAME_ID_BOBOMB_DERBY:
+                case MINI_GAME_ID_BARREL_BATTER:
+                    if (g_Minigame.winLossResult == 0) {
+                        track = MUSIC_TRACK_MINIGAME_LOST;
+                    } else {
+                        track = MUSIC_TRACK_MINIGAME_WON;
+                    }
+                    break;
+                case MINI_GAME_ID_WALLBALL:
+                case MINI_GAME_ID_CHAINCHOMP_SPRINT:
+                case MINI_GAME_ID_PIRANHA_PANIC:
+                case MINI_GAME_ID_STAR_DASH:
+                    track = MUSIC_TRACK_MINIGAME_WON;
+                    break;
+                }
+            }
+#endif
             goto pick;
         }
         if (g_GameLogic.gameStatusStep == 8) {
@@ -1205,7 +1299,7 @@ common: // goto from the practice branch: skips the minigame branches
             track = MUSIC_TRACK_NONE;
             hold = TRUE;
         }
-        if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 30) {
+        if (g_Stats.playFrameCounter > g_Stats.recordedFrames - DEMO_VALUE(12, 30)) {
             track = MUSIC_TRACK_NONE;
             hold = TRUE;
         }
@@ -1252,17 +1346,21 @@ common: // goto from the practice branch: skips the minigame branches
             if (scoutState.scoutResult == SCOUT_RESULT_FAILED) {
                 if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
                     track = MUSIC_TRACK_SCOUT_MISSION_FAILED;
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
                     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
                         sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
                     }
+#endif
                     goto pick;
                 }
             } else if (scoutState.scoutResult == SCOUT_RESULT_SUCCEEDED) {
                 if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
                     track = MUSIC_TRACK_SCOUT_MISSION_WON;
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
                     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
                         sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
                     }
+#endif
                     goto pick;
                 }
             }
@@ -1301,21 +1399,35 @@ common: // goto from the practice branch: skips the minigame branches
         }
 
         if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_OUT && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
+#if VERSION >= VERSION_JP // the demos lower the volume in the last frame too
             sound_crowd_EffectsStruct.musicFadeFrames--;
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0) {
-                QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
+                PAUSE_STREAM();
             } else {
                 fadeOutMusicStep(sound_crowd_EffectsStruct.musicFadeFrames, 0);
             }
+#else
+            fadeOutMusicStep(sound_crowd_EffectsStruct.musicFadeFrames, 0);
+            sound_crowd_EffectsStruct.musicFadeFrames--;
+            if (sound_crowd_EffectsStruct.musicFadeFrames == 0) {
+                PAUSE_STREAM();
+            }
+#endif
         }
 
         if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_IN) {
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
             if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
                 sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
                 sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_STADIUM;
             }
+#endif
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0x78) {
+#if VERSION >= VERSION_JP // the demos go on with the track that is loaded
                 queueSceneMusic(0);
+#else
+                jukeboxCmd(JUKEBOX_CMD_PLAY);
+#endif
             }
             paused = FALSE;
             if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
@@ -1336,17 +1448,61 @@ common: // goto from the practice branch: skips the minigame branches
             if (sound_crowd_EffectsStruct._29 != 0) {
                 sound_crowd_EffectsStruct._29--;
             }
+#if VERSION < VERSION_JP // the demos start the stadium music again as soon as a cutscene's music has ended
+            if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL) {
+                return;
+            }
+            if (!sndSeqGetValid(sound_crowd_EffectsStruct.crowdSeq)) {
+                jukeboxCmd(JUKEBOX_CMD_PLAY);
+            }
+            if (sound_crowd_EffectsStruct.prevTrack == MUSIC_TRACK_CUTSCENE) {
+                goto stopMusic;
+            }
+#endif
             return;
         }
         if (sound_crowd_EffectsStruct.musicFadeState != 0) {
             return;
         }
+#if VERSION < VERSION_JP // the demos also play the stadium music when runners could turn a late or low-scoring game
+        if (g_RunningLogic.runnersInScoringPosition != 0) {
+            if ((g_Scores.inningLimit == 1 && g_Scores.Inning >= 2) ||
+                (g_Scores.inningLimit == 3 && g_Scores.Inning >= 3) ||
+                (g_Scores.inningLimit == 5 && g_Scores.Inning >= 5) ||
+                (g_Scores.inningLimit == 7 && g_Scores.Inning >= 5) ||
+                (g_Scores.inningLimit == 9 && g_Scores.Inning >= 7)) {
+                if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total <=
+                    g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
+                    int runners = 0;
+
+                    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_THIRD) {
+                        runners = 1;
+                    }
+                    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_SECOND) {
+                        runners++;
+                    }
+                    if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >=
+                        g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
+                        track = MUSIC_TRACK_STADIUM;
+                        goto pick;
+                    }
+                }
+            }
+            if (g_Scores.scoreDifference <= 5) {
+                track = MUSIC_TRACK_STADIUM;
+                goto pick;
+            }
+        }
+#endif
         if (status == GAME_STATUS_PAUSED) {
             return;
         }
+#if VERSION >= VERSION_JP // the demos never count down to the stadium music
         if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
             track = MUSIC_TRACK_STADIUM;
-        } else if (g_BallsStrikesOuts.storedOuts == 0) {
+        } else
+#endif
+        if (g_BallsStrikesOuts.storedOuts == 0) {
             track = MUSIC_TRACK_STADIUM;
         } else if (storedInningInfo.consecutiveHits == 0) {
             goto stopMusic;
@@ -1395,7 +1551,7 @@ pick:
         if (trackId != MUSIC_TRACK_STADIUM && track != MUSIC_TRACK_REPLAY && track != MUSIC_TRACK_HOME_RUN_END) {
             sound_playCrowdSequence(trackId);
             if ((track == MUSIC_TRACK_CUTSCENE || track == MUSIC_TRACK_GAME_START) ? FALSE : TRUE) {
-                QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
+                STOP_STREAM();
             }
             return;
         }
@@ -1403,18 +1559,23 @@ pick:
             if (trackId == sound_crowd_EffectsStruct.prevTrack) {
                 return;
             }
+#if VERSION < VERSION_JP // the demos stop the stadium music before a replay
+            if (trackId == MUSIC_TRACK_REPLAY) {
+                jukeboxCmd(JUKEBOX_CMD_STOP);
+            }
+#endif
             queueSceneMusic(-1);
             return;
         }
-        QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
+        STOP_STREAM();
         sound_playSequence(sound_crowd_EffectsStruct.currentTrack);
         return;
     }
 
     if (hold) {
-        QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
+        PAUSE_STREAM();
     } else {
-        QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
+        STOP_STREAM();
     }
     return;
 
@@ -1608,7 +1769,10 @@ void handleGameSound(void) {
             }
         }
 
-        if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
+        if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP &&
+#if VERSION >= VERSION_JP // the demos also play the shout outside the at-bat
+            g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
+#endif
             g_Batter.chargeFrames < g_Batter.frameChargeDownBegins && g_Batter.chargeFrames == 1) {
             sound_crowd_EffectsStruct.batterChargeVoice = playCharacterSound(g_Batter.charID, 2);
         }
@@ -1631,7 +1795,8 @@ void handleGameSound(void) {
     if (g_Ball.ballPosition.z < -3.0f && starPitchVoice != 0) {
         sndFXKeyOff(starPitchVoice);
     }
-    if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
+    // The demos end the sound of the star pitch after every at-bat, not only when the batter was hit.
+    if (DEMO_VALUE(g_Pitcher.framesSinceAtBatEnded != 0, g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH)) {
         sndFXKeyOff(starPitchVoice);
     }
     if (starSwingVoice != 0) {
@@ -1769,9 +1934,11 @@ void queueSceneMusic(int volume) {
     int idx = 0;
     u8 value;
 
+#if VERSION >= VERSION_JP // the demos leave this check to the caller
     if (audioFileDescriptors.enableMusic == 0) {
         return;
     }
+#endif
 
     if (volume == -2) {
         idx = 1;
@@ -1804,16 +1971,33 @@ void queueSceneMusic(int volume) {
         value = volume;
     }
 
+#if VERSION >= VERSION_JP // the demos put the track in the stream's list and skip to it
     QUEUE_STREAM_COMMAND(STREAM_COMMAND_SET_VOLUME_AND_START, tag, value);
 
     if (value == 0) {
         jukeboxSetVolume(value, value);
     }
+#else
+    jukeboxSetVolume(value, value);
+    jukeboxSetMode(JUKEBOX_MODE_REPEAT_TRACK);
+    jukeboxQueueTrackUnchecked((char**)&streamDescriptors[tag], &jukeboxWork[tag], 0, NULL);
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
+        jukeboxNext();
+    } else if ((tag == STREAM_ID_REPLAY || tag == STREAM_ID_HOME_IN || tag == STREAM_ID_RESULT ||
+                tag == STREAM_ID_CHALLENGE_VICTORY) ? TRUE : FALSE) {
+        jukeboxNext();
+    } else if (Static_Stats_Tables.menuMusicStopRequested != 0) {
+        Static_Stats_Tables.menuMusicStopRequested = 0;
+        jukeboxNext();
+    }
+    jukeboxCmd(JUKEBOX_CMD_PLAY);
+#endif
 }
 
 // .text:0x0008C07C size:0x88 mapped:0x806CB110
 void stopStreamedMusic(void) {
-    QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
+    STOP_STREAM();
 }
 
 // .text:0x0008BE8C size:0x1F0 mapped:0x806CAF20
@@ -2028,6 +2212,7 @@ void setStadiumSoundReverb(int stadiumID) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos have no queue of stream commands
 // .text:0x0008B2E4 size:0x34 mapped:0x806CA378
 void sound_startStreamCommandQueue(void) {
     streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
@@ -2103,3 +2288,4 @@ void processStreamCommandQueue(void) {
         return;
     }
 }
+#endif

@@ -184,3 +184,10 @@ size   game wallJumpAnimLeadFrames 0x36
 
 # scene_effects.c: only the demos have this function.
 symbol game extendFootSkidMarks = .text:0x000BB0D8; // type:function size:0x124
+
+# jukebox.c: only the demos have this function, which skips to the next track.
+symbol main jukeboxNext = .text:0x800A4370; // type:function size:0xA4
+
+# star_missions.c: only the demos have these two functions.
+symbol game fn_3_160964 = .text:0x00160848; // type:function size:0xB8
+symbol game fn_3_160A1C = .text:0x00160900; // type:function size:0xA0
