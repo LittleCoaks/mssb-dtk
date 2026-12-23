@@ -1604,7 +1604,7 @@ void liveBallHitPhysics(int mode) {
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.bODQualifyingHitInd != 0) {
-        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts._00;
+        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts.gravity;
     } else {
         g_Ball.physicsSubstruct.velocity.y -= g_Ball.physicsSubstruct.gravity;
         adjustVeloByAirResistance();

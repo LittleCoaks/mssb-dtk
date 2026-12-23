@@ -570,7 +570,7 @@ void newPitch(void) {
     g_GameLogic._12F = 0;
     g_GameLogic.unused_always0 = 0;
     g_GameLogic.CountdownUntilFade = 999;
-    g_Scores.rbisWaitingToBeAddedToScore = 0;
+    g_Scores.runsWaitingToBeAddedToScore = 0;
     g_Scores.inningRunsAtStartOfPlay = g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1];
     g_Scores.battingTeamScoreAtStartOfPrevPlay = g_Scores.battingTeamScoreAtStartOfPlay;
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
@@ -1069,22 +1069,22 @@ void handleDeadBall(void) {
     }
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
         if (g_Runners[2].runnerStatus != RUNNER_STATUS_NONE) {
-            g_Runners[2].scoredOnGRD = 1;
+            g_Runners[2].scoredOnDeadBall = 1;
             count = 1;
         }
         if (g_Runners[3].runnerStatus != RUNNER_STATUS_NONE) {
-            g_Runners[DEMO_VALUE(2, 3)].scoredOnGRD = 1; // BUG: the demos mark the runner from second again
+            g_Runners[DEMO_VALUE(2, 3)].scoredOnDeadBall = 1; // BUG: the demos mark the runner from second again
             count++;
         }
         if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0 &&
             g_Scores.scores[0].total == g_Scores.inningRunsAtStartOfPlay && count == 2) {
-            g_Runners[2].scoredOnGRD = 0;
+            g_Runners[2].scoredOnDeadBall = 0;
             count = 1;
         }
         g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = g_Scores.inningRunsAtStartOfPlay;
         g_Ball.deadBallRBIsAddedInd = 1;
         storedInningInfo.rbisWaitingToBeAddedToScore = count;
-        g_Scores.rbisWaitingToBeAddedToScore = count;
+        g_Scores.runsWaitingToBeAddedToScore = count;
 #if VERSION >= VERSION_JP // the demos leave the ball in the air
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
             g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
@@ -1094,7 +1094,7 @@ void handleDeadBall(void) {
         for (i = 3; i >= 0; i--) {
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                 (i >= 2 || g_Runners[i].baseReachedAtTimeOfThrow >= 2)) {
-                g_Runners[i].scoredOnGRD = 1;
+                g_Runners[i].scoredOnDeadBall = 1;
                 count++;
             }
             if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0 &&
@@ -1102,7 +1102,7 @@ void handleDeadBall(void) {
                 break;
             }
         }
-        g_Scores.rbisWaitingToBeAddedToScore = count;
+        g_Scores.runsWaitingToBeAddedToScore = count;
         g_Ball.deadBallRBIsAddedInd = 1;
         storedInningInfo.rbisWaitingToBeAddedToScore = count;
 #if VERSION >= VERSION_JP // the demos leave the ball in the air
@@ -1502,11 +1502,11 @@ void processScoreChanges(int ignoreOuts) {
     int diff;
 
     if (!((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
-          g_Scores.rbisWaitingToBeAddedToScore > 0)) {
+          g_Scores.runsWaitingToBeAddedToScore > 0)) {
         if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
             return;
         }
-        if (g_Scores.rbisWaitingToBeAddedToScore <= 0) {
+        if (g_Scores.runsWaitingToBeAddedToScore <= 0) {
             return;
         }
         if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING && ignoreOuts != 1) {
@@ -1520,11 +1520,11 @@ void processScoreChanges(int ignoreOuts) {
             int homeTotal = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
             int awayTotal = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total + 1;
 
-            if (homeTotal + g_Scores.rbisWaitingToBeAddedToScore > awayTotal) {
-                g_Scores.rbisWaitingToBeAddedToScore = awayTotal - homeTotal;
+            if (homeTotal + g_Scores.runsWaitingToBeAddedToScore > awayTotal) {
+                g_Scores.runsWaitingToBeAddedToScore = awayTotal - homeTotal;
             }
-            if (g_Scores.rbisWaitingToBeAddedToScore < 0) {
-                g_Scores.rbisWaitingToBeAddedToScore = 0;
+            if (g_Scores.runsWaitingToBeAddedToScore < 0) {
+                g_Scores.runsWaitingToBeAddedToScore = 0;
             }
         }
         if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
@@ -1560,11 +1560,11 @@ void processScoreChanges(int ignoreOuts) {
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
         for (i = 0; i < (int)ARRAY_COUNT(g_Runners); i++) {
-            if (g_Runners[i].isEligibleToScore != 0 && g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
+            if (g_Runners[i].countsTowardRBI != 0 && g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                 if (g_Stats.replayInd == 0) {
                     storedInningInfo.rbisWaitingToBeAddedToScore++;
                 }
-                g_Runners[i].isEligibleToScore = 0;
+                g_Runners[i].countsTowardRBI = 0;
             }
         }
     }
@@ -1573,8 +1573,8 @@ void processScoreChanges(int ignoreOuts) {
             g_Scores.inningRunsAtStartOfPlay + g_RunningLogic.nOffensivePlayersAtStartOfPlay;
         g_Scores.runsScoredThisPlay = g_RunningLogic.nOffensivePlayersAtStartOfPlay;
     } else {
-        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] += g_Scores.rbisWaitingToBeAddedToScore;
-        g_Scores.runsScoredThisPlay += g_Scores.rbisWaitingToBeAddedToScore;
+        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] += g_Scores.runsWaitingToBeAddedToScore;
+        g_Scores.runsScoredThisPlay += g_Scores.runsWaitingToBeAddedToScore;
     }
     if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > MAX_SCORE) {
         g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = MAX_SCORE;
@@ -1598,7 +1598,7 @@ void processScoreChanges(int ignoreOuts) {
     }
     g_Scores.scoreDifference = diff;
     updatePitcherStatsOnScoreChange();
-    g_Scores.rbisWaitingToBeAddedToScore = 0;
+    g_Scores.runsWaitingToBeAddedToScore = 0;
     if (g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK && g_Pitcher.strikeOutOrWalk != AT_BAT_END_HIT_BY_PITCH &&
         g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
         g_MatchHudState[MATCH_HUD_RUN_SCORED] = 1;
@@ -1636,7 +1636,7 @@ void scoreAllActiveRunners(void) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DEAD_BALL) {
-            g_Scores.rbisWaitingToBeAddedToScore++;
+            g_Scores.runsWaitingToBeAddedToScore++;
             g_Runners[i].runnerStatus = RUNNER_STATUS_SCORED_DURING_PLAY;
         }
     }

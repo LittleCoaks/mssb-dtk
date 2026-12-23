@@ -109,7 +109,7 @@ graphics:
     soundControl();
     FrameCountOfEntireGame.ballRandomInt1 = g_Ball.StaticRandomInt1;
     FrameCountOfEntireGame.ballRandomInt2 = g_Ball.StaticRandomInt2;
-    FrameCountOfEntireGame._04++;
+    FrameCountOfEntireGame.unused_totalFrameCount++;
 }
 
 // .text:0x0005AE9C size:0x228 mapped:0x80699F30
@@ -236,7 +236,7 @@ void initGameState(void) {
 
     g_System.animationsFrozen = 0;
     FrameCountOfEntireGame.frameCount = 0;
-    FrameCountOfEntireGame._04 = 0;
+    FrameCountOfEntireGame.unused_totalFrameCount = 0;
     g_SimulationControl.randomCounter = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -283,8 +283,8 @@ void initGameState(void) {
     home = g_d_GameSettings.home_AwaySetting;
     g_GameLogic.AIDifficulty0Special3Weak[0] = inningSetting.aiDifficulty;
     g_GameLogic.AIDifficulty0Special3Weak[1] = inningSetting.aiDifficulty;
-    configureTeamsForGame_Unused(0, home, g_d_GameSettings.maybeHomeAway[g_d_GameSettings.home_AwaySetting],
-                                 g_d_GameSettings.maybeHomeAway[g_d_GameSettings.home_AwaySetting ^ 1]);
+    configureTeamsForGame_Unused(0, home, g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting],
+                                 g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting ^ 1]);
     if (mode == GAME_TYPE_PRACTICE) {
         g_GameLogic.AIDifficulty0Special3Weak[home] = 1;
         g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamInd ^ 1] = 1;
