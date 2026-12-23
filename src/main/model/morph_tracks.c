@@ -255,17 +255,17 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     u8* srcB;
     u8* dst;
     s32 off;
-    s32 e;
     s32 g;
     s32 r;
     s32 mode;
     ActMorphGroup* grp;
-#if VERSION < VERSION_JP // the demos write the buffers back once, at the end
+#if VERSION < VERSION_JP // for the address range that the demos write back at the end
     u32 first;
     u32 rangeStart;
     u32 rangeEnd;
     u32 end;
 #endif
+    s32 e;
     u8 hold = 0;
     f32 t0;
     f32 t1;
@@ -300,7 +300,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
 #if VERSION >= VERSION_JP
     getMorphSource(actor, &src);
 #else // the demos show the buffer that the last call wrote, and write the other one
-    for (i = 0, ent = set->entries; i < set->entryCount; i++, ent++) {
+    for (g = 0, ent = set->entries; g < set->entryCount; g++, ent++) {
         *ent->current = ent->buf[ent->select];
         ent->select ^= 1;
     }
@@ -391,9 +391,9 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
             }
             comps = rec->comps;
             elemSize = rec->elemSize;
-            dst = ent->buf[ent->select];
             srcA = rec->keyData[slotA];
             srcB = rec->keyData[slotB];
+            dst = ent->buf[ent->select];
 #if VERSION < VERSION_JP // for the address range that the demos write back at the end
             first = (u32)dst + comps * rec->spans[0].start;
 #endif
@@ -405,7 +405,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                     memcpy(dst + start * (elemSize * comps), srcA + off, n);
                     off += n;
 #if VERSION < VERSION_JP // for the address range that the demos write back at the end
-                    end = (u32)dst + start * (elemSize * comps) + n;
+                    end = (u32)&dst[start * (elemSize * comps) + n];
 #endif
                 }
             } else {
@@ -417,7 +417,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                         memcpy(dst + start * (elemSize * comps), srcB + off, n);
                         off += n;
 #if VERSION < VERSION_JP // for the address range that the demos write back at the end
-                        end = (u32)dst + start * (elemSize * comps) + n;
+                        end = (u32)&dst[start * (elemSize * comps) + n];
 #endif
                     }
                     break;
