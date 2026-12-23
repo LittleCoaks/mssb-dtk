@@ -2,9 +2,86 @@
 object: orig/US_DEMO/sys/main.dol
 hash: 72b33a0ad84dadcd31cae14bbef7e23dcacf6a2c
 mw_comment_version: 8
+# Earlier common groups still use ordinary .bss until their boundaries are known.
+# No common_start: see nocommon in carry.txt.
 
 symbols: config/US_DEMO/symbols.txt
 splits: config/US_DEMO/splits.txt
+
+# The text engine's display lists (text/text.c) start with a GX draw opcode
+# and vertex count that read as pointers into .text/.init.
+block_relocations:
+- source: 0x800E7B00
+  end: 0x800E9740
+# The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
+# holds a word that reads as a pointer into .bss.
+- source: 0x800F2BA0
+  end: 0x800F4D4C
+
+# The MusyX DSP microcode, extracted at build time so the binary stays out of git
+# (included by libs/Musyx/src/dsp_import.c).
+extract:
+- symbol: discErrorTextureFile
+  header: text/discErrorTextureFile.inc
+  header_type: raw
+- symbol: discCoverOpenDisplayList
+  header: text/discCoverOpenDisplayList.inc
+  header_type: raw
+- symbol: discInsertDisplayList
+  header: text/discInsertDisplayList.inc
+  header_type: raw
+- symbol: discReadErrorDisplayList
+  header: text/discReadErrorDisplayList.inc
+  header_type: raw
+- symbol: discFatalErrorDisplayList
+  header: text/discFatalErrorDisplayList.inc
+  header_type: raw
+- symbol: trialEndedDisplayList
+  header: text/trialEndedDisplayList.inc
+  header_type: raw
+- symbol: dvdBusyDisplayList
+  header: text/dvdBusyDisplayList.inc
+  header_type: raw
+- symbol: dvdWaitingDisplayList
+  header: text/dvdWaitingDisplayList.inc
+  header_type: raw
+- symbol: dvdCoverClosedDisplayList
+  header: text/dvdCoverClosedDisplayList.inc
+  header_type: raw
+- symbol: dvdMotorStoppedDisplayList
+  header: text/dvdMotorStoppedDisplayList.inc
+  header_type: raw
+- symbol: dvdPausingDisplayList
+  header: text/dvdPausingDisplayList.inc
+  header_type: raw
+- symbol: dvdIgnoredDisplayList
+  header: text/dvdIgnoredDisplayList.inc
+  header_type: raw
+- symbol: dvdCanceledDisplayList
+  header: text/dvdCanceledDisplayList.inc
+  header_type: raw
+- symbol: dspSlave
+  binary: musyx/dspSlave.bin
+  header: musyx/dspSlave.inc
+  header_type: raw
+- symbol: lbl_800F7B00
+  header: card/lbl_800F7B00.inc
+  header_type: raw
+- symbol: sCardIcon
+  header: card/sCardIcon.inc
+  header_type: raw
+- symbol: sCardBanner
+  header: card/sCardBanner.inc
+  header_type: raw
+- symbol: sCardComment
+  header: card/sCardComment.inc
+  header_type: raw
+- symbol: sCardTitle
+  header: card/sCardTitle.inc
+  header_type: raw
+
+# Nothing reads the build date (main/system/build_date.c), so the linker would strip it.
+force_active: [buildDate]
 
 modules:
 - object: orig/US_DEMO/files/game.rel
@@ -16,6 +93,8 @@ modules:
   hash: ba2f86ae57623da4404c0bcb0c513fda1db9e8cb
   symbols: config/US_DEMO/menus/symbols.txt
   splits: config/US_DEMO/menus/splits.txt
+  block_relocations:
+  - source: .text:0x00001480
 
 - object: orig/US_DEMO/files/debug.rel
   hash: c8c53a8dfd56d3d074acf245c08e5034f2d14899

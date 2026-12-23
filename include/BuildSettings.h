@@ -12,6 +12,9 @@
 #define VERSION VERSION_US
 #endif
 
+/* The two builds for Japan. Use this for the language, and VERSION for what changed over time. */
+#define REGION_JP (VERSION == VERSION_JP || VERSION == VERSION_JP_DEMO)
+
 /* A value that differs between the Japanese builds and the later ones, such as a sprite or text number. */
 #if VERSION >= VERSION_US
 #define US_JP(us, jp) us

@@ -1,0 +1,62 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+# Until every file with common .bss is linked from source.
+nocommon main
+nocommon game
+nocommon menus
+nocommon debug
+
+# stadium_scoreboard_digits.c: three values, not nine.
+pair   game scoreboardDigitValues 0xD6F0
+size   game scoreboardDigitValues 0xC
+
+# text.c: one width table, with one more glyph than the Japanese release.
+nopair main altFontWidths
+pair   main fontWidths 0x800E4340
+size   main fontWidths 0xB6
+
+# text.c: the disc-error screens.
+pair   main discErrorTextureFile 0x800E4440
+size   main discErrorTextureFile 0x43E0
+pair   main discErrorPositions 0x800E8820
+size   main discErrorPositions 0x2A0
+pair   main discErrorTexCoords 0x800E8AC0
+size   main discErrorTexCoords 0x1F8
+pair   main discErrorLayouts 0x800E9C10
+pair   main discCoverOpenDisplayList 0x800E8CC0
+size   main discCoverOpenDisplayList 0x200
+pair   main discInsertDisplayList 0x800E8EC0
+size   main discInsertDisplayList 0x1E0
+pair   main discReadErrorDisplayList 0x800E90A0
+size   main discReadErrorDisplayList 0x1C0
+pair   main discFatalErrorDisplayList 0x800E9260
+size   main discFatalErrorDisplayList 0x280
+pair   main trialEndedDisplayList 0x800E94E0
+size   main trialEndedDisplayList 0x80
+pair   main dvdBusyDisplayList 0x800E9560
+size   main dvdBusyDisplayList 0xC0
+pair   main dvdWaitingDisplayList 0x800E9620
+size   main dvdWaitingDisplayList 0xE0
+pair   main dvdCoverClosedDisplayList 0x800E9700
+size   main dvdCoverClosedDisplayList 0x120
+pair   main dvdMotorStoppedDisplayList 0x800E9820
+size   main dvdMotorStoppedDisplayList 0x120
+pair   main dvdPausingDisplayList 0x800E9940
+size   main dvdPausingDisplayList 0xE0
+pair   main dvdIgnoredDisplayList 0x800E9A20
+size   main dvdIgnoredDisplayList 0xE0
+pair   main dvdCanceledDisplayList 0x800E9B00
+size   main dvdCanceledDisplayList 0xE0
+extract discErrorTextureFile text/discErrorTextureFile.inc
+extract discCoverOpenDisplayList text/discCoverOpenDisplayList.inc
+extract discInsertDisplayList text/discInsertDisplayList.inc
+extract discReadErrorDisplayList text/discReadErrorDisplayList.inc
+extract discFatalErrorDisplayList text/discFatalErrorDisplayList.inc
+extract trialEndedDisplayList text/trialEndedDisplayList.inc
+extract dvdBusyDisplayList text/dvdBusyDisplayList.inc
+extract dvdWaitingDisplayList text/dvdWaitingDisplayList.inc
+extract dvdCoverClosedDisplayList text/dvdCoverClosedDisplayList.inc
+extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
+extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
+extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
+extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
