@@ -110,10 +110,6 @@ pair   game sound_initMatchSound 0x8DC8C
 size   game sound_initMatchSound 0x24
 pair   game dkJungle_distortionTask 0xED12C
 size   game dkJungle_distortionTask 0x110
-pair   game minigame_getAIDrivenInputInd 0x105E4C
-size   game minigame_getAIDrivenInputInd 0x44
-pair   game AI_getPort 0x105E90
-size   game AI_getPort 0x44
 pair   game minigames_loadCharStats 0x10A0CC
 size   game minigames_loadCharStats 0x1ac
 pair   game minigames_fillRoster 0x10A278
@@ -141,3 +137,13 @@ pair   menus saveSelectMenuRecords4 0x2F72C
 pair   menus saveSelectMenuRecords2 0x2F82C
 pair   menus fileOptionNames_saveSelectUI 0x2F8EC
 size   menus fileOptionNames_saveSelectUI 0xC0
+
+# minigame_framework.c: four functions of one shape, in the finished game's order.
+pair   game minigame_getAIDrivenInputInd 0x105DC4
+size   game minigame_getAIDrivenInputInd 0x44
+pair   game AI_getPort 0x105E08
+size   game AI_getPort 0x44
+pair   game minigame_getCcsAIControlledInd 0x105E4C
+size   game minigame_getCcsAIControlledInd 0x44
+pair   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x105E90
+size   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x44

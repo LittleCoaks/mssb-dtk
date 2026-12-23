@@ -114,10 +114,6 @@ pair   game sound_initMatchSound 0x8DDFC
 size   game sound_initMatchSound 0x24
 pair   game dkJungle_distortionTask 0xED248
 size   game dkJungle_distortionTask 0x110
-pair   game minigame_getAIDrivenInputInd 0x105F68
-size   game minigame_getAIDrivenInputInd 0x44
-pair   game AI_getPort 0x105FAC
-size   game AI_getPort 0x44
 pair   game minigames_loadCharStats 0x10A1E8
 size   game minigames_loadCharStats 0x1ac
 pair   game minigames_fillRoster 0x10A394
@@ -150,3 +146,13 @@ size   menus fileOptionNames_saveSelectUI 0xC0
 size   game hudEventTimings 0xC0
 pair   game homeRunBannerElements 0xBE60
 size   game homeRunBannerElements 0x14
+
+# minigame_framework.c: four functions of one shape, in the finished game's order.
+pair   game minigame_getAIDrivenInputInd 0x105EE0
+size   game minigame_getAIDrivenInputInd 0x44
+pair   game AI_getPort 0x105F24
+size   game AI_getPort 0x44
+pair   game minigame_getCcsAIControlledInd 0x105F68
+size   game minigame_getCcsAIControlledInd 0x44
+pair   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x105FAC
+size   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x44

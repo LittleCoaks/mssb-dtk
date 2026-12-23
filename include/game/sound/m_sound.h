@@ -30,7 +30,9 @@ extern struct SoundCrowdEffects {
     /* 0x31 */ u8 _31;
     /* 0x32 */ u8 scoutMissionMusicState;
     /* 0x33 */ u8 stadiumMusicResumeFrames;
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
     /* 0x34 */ u8 pitchSoundPlayed;
+#endif
 } sound_crowd_EffectsStruct; // size: 0x38
 
 // Minigame sound ids, then a 0 that ends the list.

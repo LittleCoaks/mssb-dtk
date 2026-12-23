@@ -65,9 +65,11 @@ void ballPhysics(void) {
     if (g_Ball.framesSinceBallHitWall != 0) {
         SATURATING_INCREMENT(g_Ball.framesSinceBallHitWall);
     }
+#if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.frameCountdownAfterLeavingPlant != 0) {
         g_Ball.frameCountdownAfterLeavingPlant--;
     }
+#endif
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD || !g_Minigame.TF_ballDespawnedInd) {
         if (g_Ball.groundRuleDoubleInd == 0) {
             if (g_Ball.ballState == BALL_STATE_HELD) {
@@ -2794,7 +2796,9 @@ void setValsForPlantCatches(void) {
 void setBallInactiveVariables(void) {
     g_Ball.pauseBallMovementWhenInPlant = 0;
     g_FieldingLogic.knockoutFinished = 1;
+#if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     g_Ball.frameCountdownAfterLeavingPlant = 3;
+#endif
 }
 
 // .text:0x000065C8 size:0x2C mapped:0x8064565C

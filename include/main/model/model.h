@@ -81,7 +81,7 @@ void initToyFieldCoins(void);
 #define SHORT_TABLE_END 0xFFFF
 
 typedef struct {
-    /*0x000*/ u8 _000[0x72];
+    /*0x000*/ u8 _000[US_JP_DEMO(0x72, 0x72, 0x70)]; // the demos' CharacterModel has no forcedAnimFrame before these
     /*0x072*/ u16 order[SHORT_TABLE_COUNT];
     /*0x162*/ u16 slot[SHORT_TABLE_COUNT];
     /*0x252*/ E(s8, CHAR_ID) charId;

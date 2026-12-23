@@ -24,6 +24,7 @@ u16 memoryCardTimer;
 // make g_SaveImage, which this file reads, common.
 MessageBoxOwner cardCheck;
 
+#if VERSION >= VERSION_JP // the demos write no CRC, and mcard_scene.c copies the loaded save itself
 // Memory card write callback: stamps the CRC of the options block and of every
 // Challenge slot into the image before it is written.
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
@@ -120,6 +121,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         }
     }
 }
+#endif
 
 // Sanity check of the loaded Challenge state: no character twice in the saved
 // lineup, a valid difficulty, coins within 0..1000 and, in the second form, a
@@ -172,6 +174,12 @@ void calcSaveFileSize(void) {
     // although the save banner is colour-indexed.
     saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, SAVE_ICON_BYTES, SAVE_IMAGE_BYTES);
 }
+
+#if VERSION < VERSION_JP // only the demos have this function; mcard_message_box.c calls it there
+u16 fn_8003EC98(void) {
+    return memoryCardTimer;
+}
+#endif
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.
 BOOL tickMemoryCardTimer(void) {

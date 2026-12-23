@@ -83,7 +83,7 @@ typedef enum _MCARD_MESSAGE {
     MCARD_MESSAGE_PROGRESSIVE_ON,
     MCARD_MESSAGE_PROGRESSIVE_OFF,
 #endif
-    MCARD_MESSAGE_CLOSE_WAITING = US_JP(77, 69), // same text as 0, used to close the waiting message
+    MCARD_MESSAGE_CLOSE_WAITING = US_JP_DEMO(77, 69, 61), // same text as 0, used to close the waiting message
 } MCARD_MESSAGE;
 
 /* MessageBoxOwner.menuContext: what the Challenge save menu is doing. It decides whether
@@ -127,16 +127,20 @@ typedef struct MessageBoxOwner {
     /* 0x4A */ u16 waitingMessageTextId;       // its text id
     /* 0x4C */ u8 style;        // copy of the open entry for the box task
     /* 0x4D */ u8 textBank;
+#if VERSION >= VERSION_JP // the demos have no choice of the first answer
     /* 0x4E */ u8 initialCursor;
     /* 0x4F */ u8 altChoiceElement;
+#endif
     /* 0x50 */ u16 textId;
     /* 0x52 */ E(u8, MCARD_CONTEXT) menuContext;
     /* 0x53 */ u8 _53;
+#if VERSION >= VERSION_JP // the demos do not note bad blocks here
     /* 0x54 */ u32 badBlocks;   // bit 0 for options, bits 1 to 3 for Challenge slots
+#endif
 #if VERSION >= VERSION_US
     /* 0x58 */ u8 _58[4];
 #endif
-} MessageBoxOwner; // size 0x5C, 0x58 in JP
+} MessageBoxOwner; // size 0x5C, 0x58 in JP, 0x54 in the demos
 
 extern MessageBoxOwner cardCheck;
 

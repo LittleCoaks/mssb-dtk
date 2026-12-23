@@ -334,7 +334,9 @@ void setDefaultInMemPitcher(void) {
     } else {
         g_Pitcher.AIInd = g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome];
     }
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
     sound_crowd_EffectsStruct.pitchSoundPlayed = 0;
+#endif
 }
 
 // .text:0x000750DC size:0xD8 mapped:0x806B4170

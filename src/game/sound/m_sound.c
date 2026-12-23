@@ -81,7 +81,7 @@ typedef struct SeqPlayEntry {
 
 // MWCC lays out this TU's .bss statics in reverse declaration order, so these
 // are declared from the highest address down.
-static s32 lbl_3_bss_1780[0x78 / sizeof(s32)];
+static s32 lbl_3_bss_1780[US_JP_DEMO(0x78, 0x78, 0x74) / sizeof(s32)]; // purpose unknown
 static SND_VOICEID starPitchVoice;
 static SND_VOICEID starSwingVoice;
 static s32 sequenceTable;
@@ -1466,13 +1466,18 @@ void handleGameSound(void) {
     AnimObject* actor;
     s8 actorIndex;
 
+#if VERSION >= VERSION_JP // the demos go on with sounds while paused
     if (status == GAME_STATUS_PAUSED || g_Minigame.pauseInd != 0) {
         return;
     }
+#endif
 
     if (status == GAME_STATUS_AT_BAT) {
         if (g_Pitcher.windupCountdownUntilBallReleased == 0 && g_Ball.pitchHangtimeCounter == 0) {
-            if (sound_crowd_EffectsStruct.pitchSoundPlayed == 0) {
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
+            if (sound_crowd_EffectsStruct.pitchSoundPlayed == 0)
+#endif
+            {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4) {
                     playSoundEffect(SOUND_ID(0x1AE));
                 } else if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
@@ -1494,7 +1499,9 @@ void handleGameSound(void) {
                     }
                 }
             }
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
             sound_crowd_EffectsStruct.pitchSoundPlayed = 1;
+#endif
         }
 
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.pitchHangtimeCounter == 1 &&

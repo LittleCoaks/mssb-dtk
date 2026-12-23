@@ -1055,11 +1055,16 @@ static inline void resetSaveImage(SaveImage* save) {
     memset(&g_SaveImage, 0, sizeof(SaveImage) - sizeof(g_SaveImage.padding));
     memset(g_SaveImage.padding, 0xEE, sizeof(g_SaveImage.padding));
     fillSaveHeader(save);
+#if VERSION >= VERSION_JP // the demos' save has no block headers
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
     i = SAVE_CHALLENGE_SLOTS - 1;
     do {
         g_SaveImage.challenge[i].header.size = sizeof(SaveChallengeSlot);
     } while (i-- != 0);
+#else // they note the size of the data and one byte of the system state
+    g_SaveImage.dataBytes = OFFSET_OF(SaveImage, padding);
+    g_SaveImage.systemByte1E = g_System._1E;
+#endif
 }
 
 static inline void initializeSaveFile(void) {
@@ -1075,7 +1080,9 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
     fillSaveHeader(save);
     memcpy(g_SaveImage.options._000, g_SaveMirror._CF18, sizeof(g_SaveMirror._CF18));
     memcpy(g_SaveImage.options.practiceLevelCompleted, g_SaveMirror.practiceLevelCompleted, sizeof(g_SaveMirror.practiceLevelCompleted));
+#if VERSION >= VERSION_JP // the demos' save has no block headers
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+#endif
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
         if ((mask & SAVE_BLOCK_CHALLENGE) && i == slot) {
             memcpy(&g_SaveMirror.challenge[i], &g_Challenge, sizeof(g_Challenge));
@@ -1083,7 +1090,9 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
             challengeSlotUsed[slot] = 1;
         }
         memcpy(&block[i].state, &g_SaveMirror.challenge[i], sizeof(block[i].state));
+#if VERSION >= VERSION_JP // the demos' save has no block headers
         block[i].header.size = sizeof(SaveChallengeSlot);
+#endif
     }
 #if VERSION <= VERSION_JP
     if (slot == SAVE_SLOT_ALL)
@@ -1122,8 +1131,10 @@ static inline void clearSaveBlock(u8 slot) {
            sizeof(g_SaveImage.challenge[slot].state));
     g_SaveMirror.challengeSlotUsed[slot] = 0;
     g_SaveImage.options.challengeSlotUsed[slot] = 0;
+#if VERSION >= VERSION_JP // the demos' save has no block headers
     g_SaveImage.challenge[slot].header.size = sizeof(SaveChallengeSlot);
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+#endif
 }
 
 #if VERSION >= VERSION_US
@@ -3481,6 +3492,7 @@ static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
 
     for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
         if (mask & (1 << i)) {
+#if VERSION >= VERSION_JP // the demos' save has no block headers
             if (i == 0) {
                 if (save->header.size != sizeof(SaveBlockHeader) + sizeof(SaveOptions)) {
                     bad |= 1 << i;
@@ -3489,6 +3501,7 @@ static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
                        sizeof(SaveChallengeSlot)) {
                 bad |= 1 << i;
             }
+#endif
         }
     }
     return bad;

@@ -1351,7 +1351,7 @@ void releaseRunnerObjects(void) {
 }
 
 void releaseObjectParts(int index) {
-    CharacterModel** slot = &((CharacterModel**)HA(0x2C50))[index];
+    CharacterModel** slot = &((CharacterModel**)HA(OFFSET_OF(HugeAnimStruct, objects)))[index];
     HandPart* pose;
     HandItemSet* items;
 
@@ -1376,7 +1376,7 @@ void releaseObjectParts(int index) {
 }
 
 void releaseAnimObject(int index) {
-    CharacterModel** slot = &((CharacterModel**)HA(0x2C50))[index];
+    CharacterModel** slot = &((CharacterModel**)HA(OFFSET_OF(HugeAnimStruct, objects)))[index];
     HandPart* pose;
     HandItemSet* items;
     s32 i;
@@ -3441,19 +3441,19 @@ void allocMinigameAnimBanks(void) {
         u32* set = (u32*)HA(i * 0x14);
         u8* rec = HA(i * HUGE_ANIM_OBJECT_SIZE);
 
-        set[(0x2CEC / 4) + 0] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 0] = cursor;
         cursor += maxA;
-        set[(0x2CEC / 4) + 1] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 1] = cursor;
         cursor += maxB;
-        set[(0x2CEC / 4) + 2] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 2] = cursor;
         cursor += maxC;
         if (i == 0) {
-            set[(0x2CEC / 4) + 3] = cursor;
+            set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 3] = cursor;
             cursor += maxD;
         } else {
-            set[(0x2CEC / 4) + 3] = SLOT_ANIM_BANK(0, SLOT_BANK_BATTING);
+            set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 3] = SLOT_ANIM_BANK(0, SLOT_BANK_BATTING);
         }
-        set[(0x2CEC / 4) + 4] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 4] = cursor;
         cursor += maxE;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x10) = 0;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x1C) = 0;
@@ -5414,7 +5414,7 @@ void resetGameStadiumStateOnExit(void) {
     for (i = 0; i < 16; i++) {
         hugeAnimStruct.words2C84[10 + i] = 0;
         for (j = 0; j < 4; j++) {
-            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
+            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + OFFSET_OF(HugeAnimStruct, slotAnimBanks)) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
         }
     }
 

@@ -94,7 +94,9 @@ void replay_start(int alreadyReplayingInd) {
     for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
         cutscene_setActorDisplayState(i, 1);
     }
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
     sound_crowd_EffectsStruct.pitchSoundPlayed = 0;
+#endif
 }
 
 // .text:0x0007C7AC size:0x22C mapped:0x806BB840

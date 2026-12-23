@@ -487,7 +487,11 @@ void ballVisuals_updateLandingMarker(void) {
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     if (g_Ball.pauseBallMovementWhenInPlant || g_Ball.frameCountdownAfterLeavingPlant) {
+#else
+    if (g_Ball.pauseBallMovementWhenInPlant) {
+#endif
         return;
     }
     if (g_Ball.deadBallReason) {
