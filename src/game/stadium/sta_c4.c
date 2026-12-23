@@ -854,7 +854,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 ((Control*)debris)->type = 0;
                 CTRLSetTranslation((Control*)debris, gardenBlockPlacements[idx].x, gardenBlockPlacements[idx].y, gardenBlockPlacements[idx].z);
                 CTRLSetRotation((Control*)debris, 0.0f, gardenBlockPlacements[idx].rotation, 0.0f);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos store another number
                 debrisSlots[i] = ((GardenBlockObj*)debris)->index;
 #else // BUG: the demos store the block's index, so peachGarden_updateDebris doesn't find the slot to free it
                 debrisSlots[i] = idx;
@@ -897,7 +897,7 @@ void peachGarden_updateDebris(GardenBlockObj* debris) {
     StadiumObject* obj = (StadiumObject*)debris;
     ActorObjectEntry* act = debris->actor;
     int i;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos copy the pending animation values here
     u8 loopAnim;
 #endif
 

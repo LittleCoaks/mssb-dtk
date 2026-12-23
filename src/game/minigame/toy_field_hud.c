@@ -1630,10 +1630,10 @@ void toyFieldHud_pointsChange(void) {
                 UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->elementIndex =
                     atBatScorePanelElements[g_Batter.batterHand + (g_Minigame.miniGameNumberOfParticipants - 1) * 2];
                 UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->frame = UI_FRAME(10);
-                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 1)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 2)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 3)->elementIndex = US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER)->elementIndex = LANG_US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 1)->elementIndex = LANG_US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 2)->elementIndex = LANG_US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 3)->elementIndex = LANG_US_JP(0x58, 0x56);
             }
             scene->state = MINIGAME_HUD_STATE_UPDATE;
             break;
@@ -1650,9 +1650,9 @@ void toyFieldHud_pointsChange(void) {
                 if (points != 0) {
                     if (points < 0) {
                         points *= -1;
-                        icon = US_JP(0x59, 0x57);
+                        icon = LANG_US_JP(0x59, 0x57);
                     } else {
-                        icon = US_JP(0x5A, 0x58);
+                        icon = LANG_US_JP(0x5A, 0x58);
                     }
                     if (points > 999) {
                         points = 999;

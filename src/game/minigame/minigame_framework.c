@@ -2746,7 +2746,7 @@ void minigames_shufflePlayOrder(void) {
     g_Minigame.playerSlots.playOrder[3] = order[3];
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the same function in the demos, without the helper
 static inline void awardMinigameCoins(void);
 #endif
 
@@ -2769,7 +2769,7 @@ void minigameEndSwitcher(void) {
         g_Minigame.grandPrixFinalHumanCount = 0;
 #endif
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the same function in the demos, without the helper
             awardMinigameCoins();
 #else
             minigameAwardCoins();
@@ -3385,7 +3385,7 @@ void postMinigameMenuUpdate(void) {
 #endif
     pressed = checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A);
     if (pressed != 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the same test in both
         if (g_Minigame.grandPrixInd != 0) {
 #else
         if (minigame->grandPrixInd != 0) {
@@ -4215,7 +4215,7 @@ void minigameAwardCoins(void) {
     starMissionsMinigamesTotalPoints();
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have the whole function under this name
 void minigameAwardCoins(void) {
     awardMinigameCoins();
 }

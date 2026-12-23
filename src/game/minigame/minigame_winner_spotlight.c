@@ -152,7 +152,7 @@ void minigameWinnerSpotlight_draw(void* arg) {
     SpotlightOverlay* overlay = (SpotlightOverlay*)arg;
     Mtx identity;
     Vec transformed;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos don't turn the beam to face the camera
     Vec direction;
 #endif
     camera_803c639c_s* camera;

@@ -336,13 +336,13 @@ void determineIfReplayShouldPlay(void) {
             reason = REPLAY_REASON_NONE;
         }
     } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos want exactly two outs, which comes to the same
         inMemCamera* cam = g_pCamera;
         BOOL gameEnding = g_GameLogic.EventTriggers_EndOfGame;
 
         if (cam->scripts[0].outsBeforePlay >= 2) {
             if (gameEnding) {
-#else // the demos want exactly two outs, which comes to the same
+#else
         if (g_pCamera->scripts[0].outsBeforePlay == 2) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
 #endif

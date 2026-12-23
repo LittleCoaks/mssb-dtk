@@ -516,7 +516,7 @@ void practiceMenu_updateCharacterSelect(void) {
             break;
         } else {
             int prevChar = g_Minigame.selectSlots[i].charID;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos read the buttons from the player's own pad
             int sel = charGrid_moveCursor(i, input->buttonInput, input->newButtonInput, input->repeatButtonInput, 0);
 #else
             int sel = charGrid_moveCursor(i, cursorInput->buttonInput, cursorInput->newButtonInput, cursorInput->repeatButtonInput, 0);
@@ -531,7 +531,7 @@ void practiceMenu_updateCharacterSelect(void) {
                     g_Minigame.charChangeFrames[i] = 0;
                     g_Minigame.battingHandedness[i] = PLAYER_KEY(g_Minigame.selectSlots[i].charID);
                 }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no row of controls below the characters
                 g_Minigame.selectSlots[i].onBottomControlInd = FALSE;
             } else {
                 g_Minigame.selectSlots[i].charID = getCursorCharacter(i);

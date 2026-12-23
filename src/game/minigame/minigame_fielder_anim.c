@@ -418,7 +418,7 @@ void minigameUpdateResultsScene(void) {
     AnimObject* obj;
     Vec v;
     s32 values[4];
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos show the winners without waiting
     BOOL showWinners = FALSE;
 #endif
     BOOL canShow = TRUE;

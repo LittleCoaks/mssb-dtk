@@ -2418,7 +2418,7 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFA4 size:0x2C mapped:0x8072E038
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos draw the distortion from the lower surface, not in its own pass
 void dkJungle_disableZWrite(StadiumObject* obj) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
@@ -2459,7 +2459,7 @@ void dkJungle_drawDistortion(void) {
     SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos also move the distortion here
     bone = (sBone*)actor->drawPriorityList.Head;
 #else
     applyActorControl(distortionActor);

@@ -32,7 +32,7 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
-#if VERSION >= VERSION_US
+#if !REGION_JP
 u8 inningOrdinalSuffixFrames[0x10] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
@@ -270,9 +270,9 @@ void draw_ScoreInningHud(void) {
         UI_RECORD(scene, REC_SCORE_INNING_SUFFIX)->elementIndex = US_JP_DEMOS(0x116, 0x110, 0x114, 0x10E);
     }
 
-#if VERSION >= VERSION_US
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+#if !REGION_JP
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
 #endif
 
     if (g_Scores.Inning >= 10) {

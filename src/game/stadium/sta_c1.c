@@ -504,7 +504,7 @@ void loadBowserCastle(void** files) {
         }
 
         done = FALSE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos leave only the fireballs out of the minigames
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES)
 #endif
         {
@@ -556,7 +556,7 @@ void loadBowserCastle(void** files) {
             }
         }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos test for a fielder in castleFireball_update instead
         castleFireballHitsStopRequested = 0;
         insertSceneTask(castleFireball_updateFielderHits, 0x6001);
 #endif
@@ -1918,7 +1918,7 @@ void castleFlame_keepSpawned(void) {
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
 void bowserCastle_requestCleanup(void) {
     castleHitMarkersStopRequested = 1;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no task to stop
     castleFireballHitsStopRequested = 1;
 #endif
 }

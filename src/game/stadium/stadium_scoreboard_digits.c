@@ -118,7 +118,7 @@ void scoreboardDigits_update(void) {
     addDrawCallback(1, &scoreboardDigitDraws[drawBufferIndex]);
 }
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos draw the live numbers and keep no copy
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
 void scoreboardDigits_updateValues(void) {
     scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1] = g_Scores.scores[1].total;

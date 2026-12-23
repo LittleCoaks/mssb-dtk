@@ -4419,14 +4419,14 @@ void minigameHudBodPitchRoulette(void) {
         break;
     case MINIGAME_BOD_PITCH_ROULETTE_STATE_CHOOSE:
         if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-            UI_RECORD(scene, 0)->elementIndex = US_JP(0x156, 0x158);
-            UI_RECORD(scene, 1)->elementIndex = US_JP(0x153, 0x155);
-            UI_RECORD(scene, 6)->elementIndex = US_JP(0x151, 0x153);
+            UI_RECORD(scene, 0)->elementIndex = LANG_US_JP(0x156, 0x158);
+            UI_RECORD(scene, 1)->elementIndex = LANG_US_JP(0x153, 0x155);
+            UI_RECORD(scene, 6)->elementIndex = LANG_US_JP(0x151, 0x153);
             UI_RECORD(scene, 7)->frame = 0;
         } else {
-            UI_RECORD(scene, 0)->elementIndex = US_JP(0x157, 0x159);
-            UI_RECORD(scene, 1)->elementIndex = US_JP(0x154, 0x156);
-            UI_RECORD(scene, 6)->elementIndex = US_JP(0x152, 0x154);
+            UI_RECORD(scene, 0)->elementIndex = LANG_US_JP(0x157, 0x159);
+            UI_RECORD(scene, 1)->elementIndex = LANG_US_JP(0x154, 0x156);
+            UI_RECORD(scene, 6)->elementIndex = LANG_US_JP(0x152, 0x154);
             UI_RECORD(scene, 7)->frame = UI_FRAME(1);
         }
         if (g_Minigame.multiPlayerInd == 0 && g_Minigame.grandPrixInd == 0) {
@@ -4553,11 +4553,11 @@ void minigameHudBodPitchRoulette(void) {
         break;
     }
     n = bOD_bB_pitchRouletteTypes[scene->slotIndex];
-    overrideUIPartTexture(scene, 3, 1, US_JP(0x15B, 0x15D), n);
-    overrideUIPartTexture(scene, 3, 2, US_JP(0x15C, 0x15E), n);
+    overrideUIPartTexture(scene, 3, 1, LANG_US_JP(0x15B, 0x15D), n);
+    overrideUIPartTexture(scene, 3, 2, LANG_US_JP(0x15C, 0x15E), n);
     n = bOD_bB_pitchRouletteTypes[(scene->slotIndex + 1U) % BOD_ROULETTE_SLOT_COUNT];
-    overrideUIPartTexture(scene, 4, 1, US_JP(0x15B, 0x15D), n);
-    overrideUIPartTexture(scene, 4, 2, US_JP(0x15C, 0x15E), n);
+    overrideUIPartTexture(scene, 4, 1, LANG_US_JP(0x15B, 0x15D), n);
+    overrideUIPartTexture(scene, 4, 2, LANG_US_JP(0x15C, 0x15E), n);
 }
 
 // The scene of minigameHudWallBallScoreboard. The state is MINIGAME_HUD_STATE.

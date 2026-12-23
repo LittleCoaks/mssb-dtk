@@ -33,7 +33,7 @@ void stadiumStar_award(f32 x, f32 y, f32 z) {
         g_GameLogic.stadiumStarObtained = TRUE;
 #endif
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos note this only if the team had room for a star
     g_GameLogic.stadiumStarObtained = TRUE;
 #endif
 }

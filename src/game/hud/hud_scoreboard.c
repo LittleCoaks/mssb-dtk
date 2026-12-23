@@ -927,7 +927,7 @@ HudEventTiming hudEventTimings[HUD_BANNER_COUNT] = {
     { LANG_US_JP(218, 212), LANG_US_JP(70, 60), 55, 0 },
     { US_JP_DEMOS(252, 246, 250, 244), 12, 40, 0 },
     { US_JP_DEMOS(247, 241, 245, 239), 7, 48, 0 },
-    { US_JP_DEMOS(249, 243, 247, 241), LANG_US_JP(8, 7), 48, 0 },
+    { US_JP_DEMOS(249, 243, 247, 241), US_JP_DEMO(8, 7, 7), 48, 0 },
     { US_JP_DEMOS(248, 242, 246, 240), LANG_US_JP(31, 28), 27, 0 },
     { US_JP_DEMOS(251, 245, 249, 243), 0, 0, 0 },
     { US_JP_DEMOS(250, 244, 248, 242), 0, 0, 0 },
@@ -2933,10 +2933,10 @@ void scoreTicker_update(HudDigitScene* scene) {
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
             REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_0_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
-            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs));                        \
+            overrideUIPartTexture((scene), (col) + 5, 1, LANG_US_JP(0xC4, 0xBE), (runs));                   \
         } else {                                                                                            \
-            overrideUIPartTexture((scene), (col) + 5, 2, US_JP(0xC4, 0xBE), (runs) % 10);                   \
-            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs) / 10);                   \
+            overrideUIPartTexture((scene), (col) + 5, 2, LANG_US_JP(0xC4, 0xBE), (runs) % 10);              \
+            overrideUIPartTexture((scene), (col) + 5, 1, LANG_US_JP(0xC4, 0xBE), (runs) / 10);              \
         }                                                                                                   \
         if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) { \
             REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->flags |= UI_FLAG_VISIBLE;                                    \
@@ -2947,20 +2947,20 @@ void scoreTicker_update(HudDigitScene* scene) {
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
                     (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {             \
-                    overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), 0xB);                \
-                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
+                    overrideUIPartTexture((scene), (col) + 0x10, 2, LANG_US_JP(0xC4, 0xBE), 0xB);           \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, LANG_US_JP(0xC4, 0xBE), (runs));        \
                 } else {                                                                                    \
                     REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];        \
-                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, LANG_US_JP(0xC4, 0xBE), (runs));        \
                 }                                                                                           \
             } else {                                                                                        \
-                overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), (runs) % 10);            \
-                overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs) / 10);            \
+                overrideUIPartTexture((scene), (col) + 0x10, 2, LANG_US_JP(0xC4, 0xBE), (runs) % 10);       \
+                overrideUIPartTexture((scene), (col) + 0x10, 1, LANG_US_JP(0xC4, 0xBE), (runs) / 10);       \
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
             REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];                \
-            overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), 10);                         \
+            overrideUIPartTexture((scene), (col) + 0x10, 1, LANG_US_JP(0xC4, 0xBE), 10);                    \
         }                                                                                                   \
     } while (0)
 
@@ -2973,24 +2973,24 @@ void manageScoreboardGraphic(void) {
     int runs;
 
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 12) {
-        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC9, 0xC3);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = LANG_US_JP(0xC9, 0xC3);
         wideBoard = TRUE;
-        scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
+        scoreboardRecords[1].elementIndex = LANG_US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 11) {
-        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC8, 0xC2);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = LANG_US_JP(0xC8, 0xC2);
         wideBoard = TRUE;
-        scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
+        scoreboardRecords[1].elementIndex = LANG_US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 10) {
-        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC7, 0xC1);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = LANG_US_JP(0xC7, 0xC1);
         wideBoard = TRUE;
-        scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
+        scoreboardRecords[1].elementIndex = LANG_US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] > 5 || g_Scores.inningLimit > 5) {
-        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC6, 0xC0);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = LANG_US_JP(0xC6, 0xC0);
         wideBoard = TRUE;
-        scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
+        scoreboardRecords[1].elementIndex = LANG_US_JP(0xC1, 0xBB);
     } else {
-        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xCA, 0xC4);
-        scoreboardRecords[1].elementIndex = US_JP(0xC5, 0xBF);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = LANG_US_JP(0xCA, 0xC4);
+        scoreboardRecords[1].elementIndex = LANG_US_JP(0xC5, 0xBF);
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreboardRecords);
     if (wideBoard) {
@@ -3014,10 +3014,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_RUNS)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, US_JP(0xC4, 0xBE), value);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, LANG_US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 2, LANG_US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, LANG_US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[0].total;
         if (value >= HUD_SCORE_MAX) {
@@ -3025,10 +3025,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_HITS)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, US_JP(0xC4, 0xBE), value);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, LANG_US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 2, LANG_US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, LANG_US_JP(0xC4, 0xBE), value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 2 || g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0) {
@@ -3040,10 +3040,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_RUNS)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, US_JP(0xC4, 0xBE), value);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, LANG_US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 2, LANG_US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, LANG_US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[1].total;
         if (value >= HUD_SCORE_MAX) {
@@ -3051,10 +3051,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_HITS)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, US_JP(0xC4, 0xBE), value);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, LANG_US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 2, LANG_US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, LANG_US_JP(0xC4, 0xBE), value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 10) {
