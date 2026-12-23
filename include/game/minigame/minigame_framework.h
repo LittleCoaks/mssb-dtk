@@ -138,8 +138,8 @@ typedef struct {
 // The saved minigame records. scores[0] is Toy Field, 1 to 6 are the minigames by MINI_GAME_ID, 7 is the Grand Prix; the best comes first.
 typedef struct {
     MinigameResultEntry scores[8][5];
-    MiniGrandPrixScoreInput grandPrixBest[32];
-    s8 grandPrixBestPlace[32];
+    MiniGrandPrixScoreInput grandPrixBest[NUM_BASE_CHARACTERS];
+    s8 grandPrixBestPlace[NUM_BASE_CHARACTERS];
     u8 _420[0x34];
 } MinigameRecords;
 // Typed view of the same block that save.h declares as a byte array; keep both.

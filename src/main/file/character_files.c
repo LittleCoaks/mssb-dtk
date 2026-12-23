@@ -38,8 +38,13 @@ static inline u32 alignedSize(u32 word) {
     return ((word & 0x0FFFFFFF) + 0x1F) & ~0x1F;
 }
 
-// Seven hand item files per character, after the NUM_CHOOSABLE_CHARACTERS entries in AramCharacterFiles.
+// AramCharacterFiles is four groups in a row. Each group starts where the one before it ends:
+//   models (NUM_CHOOSABLE_CHARACTERS), hand item files (ARAM_HAND_FILES_PER_CHARACTER each),
+//   char select animations (NUM_CHOOSABLE_CHARACTERS), hand pose event sets (HAND_POSE_EVENT_SET_COUNT).
 #define ARAM_HAND_FILES_PER_CHARACTER 7
+#define ARAM_CHAR_SELECT_FILE_START (NUM_CHOOSABLE_CHARACTERS + NUM_CHOOSABLE_CHARACTERS * ARAM_HAND_FILES_PER_CHARACTER) // 0x1B0
+#define ARAM_HAND_POSE_FILE_START (ARAM_CHAR_SELECT_FILE_START + NUM_CHOOSABLE_CHARACTERS) // 0x1E6
+#define ARAM_FILE_COUNT (ARAM_HAND_POSE_FILE_START + HAND_POSE_EVENT_SET_COUNT) // 515
 
 MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT] = {
     {ASSET_STADIUM_MARIO_STADIUM},
@@ -64,7 +69,7 @@ MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD},
 };
-MatchFileDescriptor AramCharacterFiles[515] = {
+MatchFileDescriptor AramCharacterFiles[ARAM_FILE_COUNT] = {
     {ARAM_ASSET_CHAR_MARIO_MODEL},
     {ARAM_ASSET_CHAR_LUIGI_MODEL},
     {ARAM_ASSET_CHAR_DONKEY_KONG_MODEL},
@@ -1936,7 +1941,7 @@ MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * HAND_FILES_PER
     {ASSET_CHAR_BOOMERANG_BRO_HAND_L_PITCHING},
     {ASSET_CHAR_BOOMERANG_BRO_HAND_R_PITCHING},
 };
-MatchFileDescriptor HandPoseEventSetFiles[30] = {
+MatchFileDescriptor HandPoseEventSetFiles[HAND_POSE_EVENT_SET_COUNT + 1] = {
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01},
     {ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02},
@@ -1987,7 +1992,7 @@ s8 handItemPatternBySlot[NUM_CHOOSABLE_CHARACTERS] = {
     1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-u16 aramCharacterFileCounts[4] = {NUM_CHOOSABLE_CHARACTERS, 0x17A, NUM_CHOOSABLE_CHARACTERS, 0x1D};
+u16 aramCharacterFileCounts[4] = {NUM_CHOOSABLE_CHARACTERS, NUM_CHOOSABLE_CHARACTERS * ARAM_HAND_FILES_PER_CHARACTER, NUM_CHOOSABLE_CHARACTERS, HAND_POSE_EVENT_SET_COUNT};
 static u8 aramCharacterFileAddrs[0x820];
 HandItemQueue g_FileLoader;
 
@@ -2026,15 +2031,15 @@ void fn_80021AC8(void) {
 }
 
 void* loadHandPoseEventSetFile(s32 slot, void* dest) {
-    if (slot < 0 || slot >= 0x1D) {
+    if (slot < 0 || slot >= HAND_POSE_EVENT_SET_COUNT) {
         return NULL;
     }
     if (dest == NULL) {
-        MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1E6];
+        MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START];
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 8) {
-        ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
+        ARAMTransfer(&AramCharacterFiles[slot + ARAM_HAND_POSE_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
     } else {
         ARAMTransfer(&HandPoseEventSetFiles[slot], (s32)dest, DISK_LOAD_DECOMPRESS, 0);
     }
@@ -2046,13 +2051,13 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
         return NULL;
     }
     if (dest == NULL) {
-        MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1B0];
+        MatchFileDescriptor* file = &AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START];
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 2) {
-        ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
+        ARAMTransfer(&AramCharacterFiles[slot + ARAM_CHAR_SELECT_FILE_START], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
     } else {
-        ARAMTransfer(&CharacterFiles[slot * CHARACTER_FILE_COUNT + 0xF], (s32)dest, DISK_LOAD_DECOMPRESS, 0);
+        ARAMTransfer(&CharacterFiles[slot * CHARACTER_FILE_COUNT + CHAR_FILE_ANIM_CUTSCENE_SELECT], (s32)dest, DISK_LOAD_DECOMPRESS, 0);
     }
     return dest;
 }

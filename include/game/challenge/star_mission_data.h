@@ -166,10 +166,10 @@ typedef struct _CharStaticIndex {
     /*0x5*/ u8 variantIndex;       // position within the variant group, 0 for the primary
 } CharStaticIndex; // size: 0x6
 
-extern CharStaticIndex characterStaticIndexes[54];
+extern CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS];
 extern ScoutMission scoutMissionTable[13];
-extern StarMissionRequirement starMissionRequirementsTable[32][10];
-extern StarMissionDisplayRule starMissionDisplayRules[32][10];
+extern StarMissionRequirement starMissionRequirementsTable[NUM_BASE_CHARACTERS][10];
+extern StarMissionDisplayRule starMissionDisplayRules[NUM_BASE_CHARACTERS][10];
 extern s16 starRankTextIDs[34];
 extern s16 starMenuSizes[6];
 extern s16 starRecordMenuSizes[6];

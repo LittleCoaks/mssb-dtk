@@ -12,6 +12,9 @@ struct ANIMBank;
 
 /* The files of one character in CharacterFiles, and its hand models in CharacterHandFiles. */
 #define CHARACTER_FILE_COUNT 19
+/* Some of the files of one character, as an index from its first entry in CharacterFiles. */
+#define CHAR_FILE_MODEL_LOD 1
+#define CHAR_FILE_ANIM_CUTSCENE_SELECT 15
 #define HAND_FILES_PER_CHARACTER 6
 
 /* Some of the part ids that CharacterModel.partBones is indexed by. The left and

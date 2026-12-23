@@ -79,7 +79,7 @@ ScoutFlagTable scoutFlagTables[55] = {
     /* 54 */ {CHALLENGE_CAPTAIN_MARIO, CHARACTER_VARIANT_CLASSIFICATION_UNIQUE_NON_CAPTAIN, 1, 0, {{0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}}},
 };
 
-StarMissionRequirement starMissionRequirementsTable[32][10] = {
+StarMissionRequirement starMissionRequirementsTable[NUM_BASE_CHARACTERS][10] = {
     { // row 0: Min
         {STAR_MISSION_TYPE_STRIKEOUTS, 1, 0, {0, 0}},
         {STAR_MISSION_TYPE_WIN_AS_MVP, 0, 0, {0, 0}},
@@ -466,7 +466,7 @@ StarMissionRequirement starMissionRequirementsTable[32][10] = {
     },
 };
 
-StarMissionDisplayRule starMissionDisplayRules[32][10] = {
+StarMissionDisplayRule starMissionDisplayRules[NUM_BASE_CHARACTERS][10] = {
     { // row 0
         {EU_US_JP(459, 456, 441), 0, 0, 0, 0},
         {EU_US_JP(460, 457, 442), 0, 0, 0, 0},
