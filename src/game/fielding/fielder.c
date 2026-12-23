@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/fielding/fielder.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
@@ -5276,7 +5275,7 @@ void assignFielderToPresetLocation(int fielderIndex, int presetLocation) {
 }
 
 // .text:0x00049F3C size:0x4 mapped:0x80688FD0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would drop the calls to this empty function
 void updateFielderValuesSubFunction3_empty(void) {
     return;
 }

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_toyFieldHud
 #include "game/minigame/toy_field_hud.h"
 #include "game/hud/match_hud_state.h"

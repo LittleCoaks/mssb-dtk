@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stats/stat_tracking.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_statTracking
 #include "header_rep_data.h"

@@ -1,5 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rosterInit
-#define SQRT2_LINKAGE static
 #include "game/match_setup/roster_init.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"

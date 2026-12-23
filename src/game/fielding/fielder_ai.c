@@ -2,7 +2,6 @@
  * `extern` linkage MWCC also materialises its out-of-line copy's _half/_three
  * local statics at the head of this TU's .rodata, shifting every
  * constant-pool entry 16 bytes past the offsets the linked module has. */
-#define SQRT2_LINKAGE static
 
 #include "game/fielding/fielder_ai.h"
 #include "game/challenge/star_missions.h"

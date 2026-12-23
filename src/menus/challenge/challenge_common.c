@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_common
 #include "menus/challenge/challenge_common.h"
 #include "main/sound/sound_ids.h"

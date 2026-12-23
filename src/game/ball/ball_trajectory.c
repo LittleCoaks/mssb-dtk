@@ -1,7 +1,6 @@
 #include "game/ball/ball_trajectory.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_ballTrajectory
 #include "header_rep_data.h"
-#define SQRT2_LINKAGE static
 #include "game/ball/ball_types.h"
 #include "game/baserunning/runner.h"
 #include "game/baserunning/runner_types.h"

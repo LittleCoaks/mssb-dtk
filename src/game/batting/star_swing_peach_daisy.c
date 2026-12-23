@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/batting/star_effect_stage.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingPeachDaisy

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_piranhaPanic
 #include "game/minigame/piranha_panic.h"
 #include "game/challenge/star_missions.h"

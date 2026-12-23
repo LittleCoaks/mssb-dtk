@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/hud/hud_gauges.h"
 #include "game/hud/match_hud_state.h"
 #include "game/match_setup/match_scene.h"

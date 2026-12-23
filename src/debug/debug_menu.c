@@ -1,5 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0010
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "main/file/character_files.h"

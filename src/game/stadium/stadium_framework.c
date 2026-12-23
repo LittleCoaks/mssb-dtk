@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/stadium_hazards.h"
 #include "main/system/merge_sort.h"

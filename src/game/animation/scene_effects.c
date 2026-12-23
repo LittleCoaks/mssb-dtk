@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/animation/scene_effects.h"
 #include "game/animation/firework_point.h"
 #include "game/pitching/pitcher_fire_effect.h"

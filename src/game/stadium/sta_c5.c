@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/sta_c5.h"
 #include "main/graphics/shadow_blob.h"
 #include "game/stadium/stadium_hazards.h"
