@@ -246,7 +246,7 @@ enum {
 static UIRecordDescriptor hudResultRecords[32] = {
     UI_DESC(0x6E, UI_DESC_PLAYING, 7, UI_NO_PARENT, 20, 0),
     UI_DESC(0x6D, UI_DESC_PLAYING, 7, UI_NO_PARENT, 20, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 1, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 1, 1, 0),
     UI_DESC(0x68, UI_DESC_PLAYING, 7, UI_NO_PARENT, 20, 0),
     UI_DESC(0x75, UI_DESC_PLAYING, 7, 3, 20, 15),
     UI_DESC(0x76, UI_DESC_PLAYING, 7, 3, 20, 14),
@@ -317,11 +317,11 @@ static UIRecordDescriptor hudHighScoreRecords[106] = {
     UI_DESC(0xA, UI_DESC_PLAYING, 7, 7, 20, 1),
     UI_DESC(0xA, UI_DESC_PLAYING, 7, 8, 20, 1),
     UI_DESC(0xA, UI_DESC_PLAYING, 7, 9, 20, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 17, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 18, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 19, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 17, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 18, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 19, 1, 0),
     UI_DESC(0xD, UI_DESC_PLAYING, 7, 5, 20, 2),
     UI_DESC(0xD, UI_DESC_PLAYING, 7, 6, 20, 2),
     UI_DESC(0xD, UI_DESC_PLAYING, 7, 7, 20, 2),
@@ -603,10 +603,10 @@ UIRecordDescriptor minigameHudWallBallScoreboardRecords[50] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 6, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 7, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 8, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 5, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 6, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 7, 3, 2),
@@ -771,10 +771,10 @@ UIRecordDescriptor minigameHudCcsScoreboardRecords[42] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 6, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 7, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 8, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 5, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 6, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 7, 3, 2),
@@ -834,10 +834,10 @@ UIRecordDescriptor starDashScoreboardRecords[46] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 6, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 7, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 8, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 5, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 6, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 7, 3, 2),
@@ -889,10 +889,10 @@ UIRecordDescriptor piranhaPanicScoreboardRecords[38] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 6, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 7, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 8, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
     UI_DESC(LANG_US_JP(0x64, 0x62), UI_DESC_PLAYING, 7, 5, 3, 2),
     UI_DESC(LANG_US_JP(0x64, 0x62), UI_DESC_PLAYING, 7, 5, 3, 3),
     UI_DESC(LANG_US_JP(0x64, 0x62), UI_DESC_PLAYING, 7, 5, 3, 4),
@@ -3294,7 +3294,7 @@ void minigameHudEventBannerUpdate(void) {
             }
             if (scene->shownEvent == MINIGAME_HUD_EVENT_START) {
                 if (scene->eventFrames == 0x46) {
-                    sndFXStartEx(SOUND_ID(0x1BD), menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+                    sndFXStartEx(SOUND_ID(0x1BD), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
                 }
             } else if (scene->shownEvent == MINIGAME_HUD_EVENT_GOAL_REACHED) {
                 if (scene->eventFrames == 1 && audioFileDescriptors.enableMusic == 1) {
@@ -4626,7 +4626,7 @@ void minigameHudWallBallScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(SOUND_ID(0x1C0), menuFxVolumes[9], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -5316,7 +5316,7 @@ void minigameHudCcsScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(SOUND_ID(0x1C0), menuFxVolumes[9], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -5562,7 +5562,7 @@ void minigameHudPiranhaPanicScoreboard(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(SOUND_ID(0x1C0), menuFxVolumes[9], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
     }
 }
 

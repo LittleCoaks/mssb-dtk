@@ -1193,7 +1193,7 @@ void peachGarden_disableZWrite(void) {
 
 // .text:0x000F8ABC size:0x48 mapped:0x80737B50
 void peachGarden_spawnFountainSpray(void) {
-    GardenSprayEmitter* emitter = allocParticleEffect((void*)peachGarden_updateFountainSpray, 0xF0, 0xD, 0x2A, 1, 0x7F);
+    GardenSprayEmitter* emitter = allocParticleEffect((void*)peachGarden_updateFountainSpray, DEMO_VALUE(0xFF, 0xF0), 0xD, 0x2A, 1, 0x7F);
 
     if (emitter != NULL) {
         peachGarden_initFountainSpray(emitter);

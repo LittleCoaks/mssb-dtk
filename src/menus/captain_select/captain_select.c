@@ -442,7 +442,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 cssWork.zMenuOpen[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuActive[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuPage[gameSetUpStep.portCaptainSlot[port]] = Z_MENU_PAGE_MAIN;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[MENU_SFX_OPEN - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(MENU_SFX_OPEN - MENU_SFX_CURSOR), SOUND_PAN_CENTER, 0);
             }
         }
     }

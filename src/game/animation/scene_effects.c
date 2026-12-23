@@ -1179,7 +1179,7 @@ void sceneFx_clearPaused(void) {
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void batterSwingTrail_start(void) {
-    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, 0x80, 0, 0, 0, 0x10) != NULL) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, PARTICLE_PRIORITY_DEFAULT, 0, 0, 0, 0x10) != NULL) {
         batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
     }
 }
@@ -2730,7 +2730,7 @@ void updateSceneEffects(void) {
 
 // .text:0x000BBBC4 size:0x3D0 mapped:0x806FAC58
 void screenParticles_startFromScript(void) {
-    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, PARTICLE_PRIORITY_DEFAULT, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
         screenParticles_init(effect);
@@ -2739,7 +2739,7 @@ void screenParticles_startFromScript(void) {
 
 // .text:0x000BB7F4 size:0x3D0 mapped:0x806FA888
 void screenParticles_start(void) {
-    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, PARTICLE_PRIORITY_DEFAULT, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
         screenParticles_init(effect);

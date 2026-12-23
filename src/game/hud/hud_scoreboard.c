@@ -145,9 +145,9 @@ UIRecordDescriptor toyFieldOffScreenCharacterRecords[] = {
     UI_DESC(LANG_US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 0, 3, 0),
     UI_DESC(LANG_US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 1, 3, 0),
     UI_DESC(LANG_US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 2, 3, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 8, 0, 1, 2),
-    UI_DESC(0x83, UI_DESC_STOPPED, 8, 1, 1, 2),
-    UI_DESC(0x83, UI_DESC_STOPPED, 8, 2, 1, 2),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 8, 0, 1, 2),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 8, 1, 1, 2),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 8, 2, 1, 2),
     { UI_DESC_END },
 };
 
@@ -296,10 +296,10 @@ UIRecordDescriptor minigameHudCharSelectRecords[] = {
     UI_DESC(0x51, UI_DESC_STOPPED, 7, 55, 9, 0),
     UI_DESC(0x51, UI_DESC_STOPPED, 7, 56, 9, 0),
     UI_DESC(0x51, UI_DESC_STOPPED, 7, 57, 9, 0),
-    UI_DESC(0x82, UI_DESC_STOPPED, 7, 46, 1, 0),
-    UI_DESC(0x82, UI_DESC_STOPPED, 7, 47, 1, 0),
-    UI_DESC(0x82, UI_DESC_STOPPED, 7, 48, 1, 0),
-    UI_DESC(0x82, UI_DESC_STOPPED, 7, 49, 1, 0),
+    UI_DESC(DEMO_VALUE(0x81, 0x82), UI_DESC_STOPPED, 7, 46, 1, 0),
+    UI_DESC(DEMO_VALUE(0x81, 0x82), UI_DESC_STOPPED, 7, 47, 1, 0),
+    UI_DESC(DEMO_VALUE(0x81, 0x82), UI_DESC_STOPPED, 7, 48, 1, 0),
+    UI_DESC(DEMO_VALUE(0x81, 0x82), UI_DESC_STOPPED, 7, 49, 1, 0),
     UI_DESC(0x39, UI_DESC_STOPPED, 7, 17, 9, 3),
     UI_DESC(0x3B, UI_DESC_STOPPED, 7, 17, 9, 3),
     UI_DESC(0x3A, UI_DESC_STOPPED, 7, 67, 9, 3),
@@ -503,7 +503,7 @@ UIRecordDescriptor minigameHudHelpRecords[] = {
     UI_DESC(0x8, UI_DESC_STOPPED, 7, UI_NO_PARENT, 17, 0),
     UI_DESC(0x7, UI_DESC_STOPPED, 7, 3, 17, 0),
     UI_DESC(0xA, UI_DESC_PLAYING, 6, 3, 17, 0),
-    UI_DESC(0xBA, UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(0xB9, 0xBA), UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(0x8, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(0xA, UI_DESC_STOPPED, 6, UI_NO_PARENT, 17, 0),
     UI_DESC(0x5, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
@@ -515,16 +515,16 @@ UIRecordDescriptor minigameHudHelpRecords[] = {
     UI_DESC(0x7, UI_DESC_STOPPED, 6, 11, 3, 0),
     UI_DESC(0x7, UI_DESC_STOPPED, 6, 12, 3, 0),
     UI_DESC(0x7, UI_DESC_STOPPED, 6, 13, 3, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 6, 10, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 6, 11, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 6, 12, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 6, 13, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 6, 10, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 6, 11, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 6, 12, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 6, 13, 1, 1),
     UI_DESC(0x6, UI_DESC_STOPPED, 6, 10, 3, 2),
     UI_DESC(0x6, UI_DESC_STOPPED, 6, 11, 3, 2),
     UI_DESC(0x6, UI_DESC_STOPPED, 6, 12, 3, 2),
     UI_DESC(0x6, UI_DESC_STOPPED, 6, 13, 3, 2),
     UI_DESC(0x3, UI_DESC_PLAYING, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(0x15, UI_DESC_STOPPED, 6, 26, 1, 0),
+    UI_DESC(DEMO_VALUE(0x14, 0x15), UI_DESC_STOPPED, 6, 26, 1, 0),
     UI_DESC(EU_VALUE(0xF6, US_JP_DEMO(0xF5, 0xF1, 0xF0)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(EU_VALUE(0xF5, US_JP_DEMO(0xF4, 0xF0, 0xEF)), UI_DESC_STOPPED, 6, 28, 1, 0),
     UI_DESC(EU_VALUE(0xF7, US_JP_DEMO(0xF6, 0xF2, 0xF1)), UI_DESC_STOPPED, 6, 28, 1, 1),
@@ -537,7 +537,7 @@ UIRecordDescriptor minigameHudHelpRecords[] = {
     UI_DESC(0xA, UI_DESC_STOPPED, 6, UI_NO_PARENT, 3, 0),
     UI_DESC(0xB, UI_DESC_STOPPED, 6, 37, 3, 0),
     UI_DESC(0xE, UI_DESC_STOPPED, 6, 37, 3, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 6, 39, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 6, 39, 1, 0),
     UI_DESC(0xF, UI_DESC_HIDDEN_PLAYING, 6, 37, 3, 0),
     { UI_DESC_END },
 };
@@ -808,7 +808,7 @@ UIRecordDescriptor practiceMenu_charSelect_uiRecords[] = {
     UI_DESC(0x4F, UI_DESC_STOPPED, 7, 8, 9, 0),
     UI_DESC(0x52, UI_DESC_STOPPED, 7, 2, 9, 3),
     UI_DESC(0x51, UI_DESC_STOPPED, 7, 11, 9, 0),
-    UI_DESC(0x82, UI_DESC_STOPPED, 7, 9, 1, 0),
+    UI_DESC(DEMO_VALUE(0x81, 0x82), UI_DESC_STOPPED, 7, 9, 1, 0),
     { UI_DESC_END },
 };
 
@@ -985,10 +985,10 @@ UIRecordDescriptor diamondMiniMapRecords[] = {
     { 0, LANG_US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
     { 0, LANG_US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
     { 0, LANG_US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 1, 1, 0), // REC_MINIMAP_RUNNER_PORTRAIT
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 2, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 3, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 4, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 1, 1, 0), // REC_MINIMAP_RUNNER_PORTRAIT
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 2, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 3, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 4, 1, 0),
     UI_DESC(LANG_US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0), // REC_MINIMAP_BASE
     UI_DESC(LANG_US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0),
     UI_DESC(LANG_US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0),
@@ -1214,7 +1214,7 @@ s16 offScreenCharacterBounds[8] = {
 UIRecordDescriptor pauseOptionListRecords[] = {
     UI_DESC(US_JP_DEMO(0xD1, 0xCF, 0xCE), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
     UI_DESC(US_JP_DEMO(0xDA, 0xD8, 0xD7), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_PAUSE_OPTION_PANEL
-    UI_DESC(0xBE, UI_DESC_STOPPED, 2, 1, 1, 0), // REC_PAUSE_OPTION_LABEL
+    UI_DESC(DEMO_VALUE(0xBD, 0xBE), UI_DESC_STOPPED, 2, 1, 1, 0), // REC_PAUSE_OPTION_LABEL
     UI_DESC(US_JP_DEMO(0xCE, 0xCD, 0xCC), UI_DESC_HIDDEN, 2, 1, 1, 1), // REC_PAUSE_OPTION_ROWS
     UI_DESC(US_JP_DEMO(0xCE, 0xCD, 0xCC), UI_DESC_HIDDEN, 2, 1, 1, 1),
     UI_DESC(US_JP_DEMO(0xCE, 0xCD, 0xCC), UI_DESC_HIDDEN, 2, 1, 1, 1),
@@ -1287,7 +1287,7 @@ u16 pausePageIndicatorFrames[][3] = {
 
 UIRecordDescriptor pauseControlsMenuRecords[] = {
     UI_DESC(0x1, UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(0x16, UI_DESC_PLAYING, 5, 0, 1, 0),
+    UI_DESC(DEMO_VALUE(0x15, 0x16), UI_DESC_PLAYING, 5, 0, 1, 0),
     UI_DESC(EU_VALUE(0x11E, US_JP_DEMO(0x11D, 0x119, 0x118)), UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(EU_VALUE(0x115, US_JP_DEMO(0x114, 0x110, 0x10F)), UI_DESC_PLAYING, 5, 2, 1, 1),
     UI_DESC(EU_VALUE(0x11D, US_JP_DEMO(0x11C, 0x118, 0x117)), UI_DESC_STOPPED, 5, 2, 1, 1), // REC_PAUSE_CONTROLS_PORT_TEAM_0
@@ -1312,7 +1312,7 @@ UIRecordDescriptor pauseControlsMenuRecords[] = {
     UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 5, 15, 1, 0),
     UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 5, 16, 1, 0),
     UI_DESC(EU_VALUE(0x113, US_JP_DEMO(0x112, 0x10E, 0x10D)), UI_DESC_PLAYING, 5, 2, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 5, 25, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_0
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 5, 25, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_0
     UI_DESC(EU_VALUE(0x115, US_JP_DEMO(0x114, 0x110, 0x10F)), UI_DESC_PLAYING, 5, 2, 1, 0),
     UI_DESC(EU_VALUE(0x11D, US_JP_DEMO(0x11C, 0x118, 0x117)), UI_DESC_STOPPED, 5, 2, 1, 0), // REC_PAUSE_CONTROLS_PORT_TEAM_1
     UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 5, 27, 1, 3), // REC_PAUSE_CONTROLS_OPTION_TEAM_1
@@ -1336,7 +1336,7 @@ UIRecordDescriptor pauseControlsMenuRecords[] = {
     UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 5, 39, 1, 0),
     UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 5, 40, 1, 0),
     UI_DESC(EU_VALUE(0x113, US_JP_DEMO(0x112, 0x10E, 0x10D)), UI_DESC_PLAYING, 5, 2, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 5, 49, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_1
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 5, 49, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_1
     { UI_DESC_END },
 };
 
@@ -1432,25 +1432,25 @@ UIRecordDescriptor scoutMissionProgressDescriptors[] = {
     UI_DESC(LANG_US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 2), // REC_SCOUT_PROGRESS_ROW_1
     UI_DESC(LANG_US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 1), // REC_SCOUT_PROGRESS_ROW_2
     UI_DESC(LANG_US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 0), // REC_SCOUT_PROGRESS_ROW_3
-    UI_DESC(0x83, UI_DESC_STOPPED, 3, 2, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_0
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 3, 2, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_0
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 5),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 4),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 3),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 2),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 3, 3, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_1
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 3, 3, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_1
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 5),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 4),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 3),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 2),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 3, 4, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_2
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 3, 4, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_2
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 5),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 4),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 3),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 2),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 3, 5, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_3
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 3, 5, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_3
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 5),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 4),
     UI_DESC(LANG_US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 3),
@@ -1633,9 +1633,9 @@ UIRecordDescriptor upcomingBattersHudRecords[] = {
     UI_DESC(LANG_US_JP(0x40, 0x3F), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
     UI_DESC(LANG_US_JP(0x42, 0x41), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
     UI_DESC(LANG_US_JP(0x43, 0x42), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 4, 2, 1, 0), // REC_UPCOMING_BATTERS_PORTRAIT: three rows, 5 to 7
-    UI_DESC(0x83, UI_DESC_STOPPED, 4, 3, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 4, 4, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 4, 2, 1, 0), // REC_UPCOMING_BATTERS_PORTRAIT: three rows, 5 to 7
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 4, 3, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 4, 4, 1, 0),
     { UI_DESC_END },
 };
 
@@ -2585,7 +2585,7 @@ void endOfGameHud_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, endOfGameRecords);
     if (g_Scores.scores[0].total == g_Scores.scores[1].total) {
-        UI_RECORD(scene, REC_END_GAME_TIE_SIGN)->elementIndex = US_JP(0xE6, 0xE0);
+        UI_RECORD(scene, REC_END_GAME_TIE_SIGN)->elementIndex = US_JP_DEMOS(0xE6, 0xE0, 0xE4, 0xDE);
     }
     if (g_GameLogic.winType != WIN_TYPE_5 && g_GameLogic.winType != WIN_TYPE_6) {
         UI_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
@@ -2599,22 +2599,22 @@ void endOfGameHud_init(void) {
 
     if (g_Scores.scores[0].total < 10) {
         UI_RECORD(scene, REC_END_GAME_SCORE_TEAM_0_TENS)->flags &= ~UI_FLAG_VISIBLE;
-        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
         if (score > HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_TENS, 1, US_JP(0xF6, 0xF0), score / 10);
-        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP(0xF6, 0xF0), score % 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_TENS, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), score / 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), score % 10);
     }
 
     if (g_Scores.scores[1].total < 10) {
         if (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6) {
-            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
-            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP(0xF6, 0xF0), 10);
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), g_Scores.scores[1].total);
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), 10);
         } else {
-            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), g_Scores.scores[1].total);
             UI_RECORD(scene, REC_END_GAME_SCORE_TEAM_1_ONES)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
@@ -2622,28 +2622,28 @@ void endOfGameHud_init(void) {
         if (score > HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), score / 10);
-        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP(0xF6, 0xF0), score % 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), score / 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP_DEMOS(0xF6, 0xF0, 0xF4, 0xEE), score % 10);
     }
 
     if (g_Scores.winnerCd == 0) {
-        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xEC, 0xE6);
-        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xE9, 0xE3);
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP_DEMOS(0xEC, 0xE6, 0xEA, 0xE4);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP_DEMOS(0xE9, 0xE3, 0xE7, 0xE1);
         UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD(scene, 4)->flags |= UI_FLAG_VISIBLE;
         UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
     } else if (g_Scores.winnerCd == 1) {
-        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xE8, 0xE2);
-        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xED, 0xE7);
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP_DEMOS(0xE8, 0xE2, 0xE6, 0xE0);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP_DEMOS(0xED, 0xE7, 0xEB, 0xE5);
         UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD(scene, 7)->flags |= UI_FLAG_VISIBLE;
         UI_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
     } else {
         for (i = REC_END_GAME_SCORE_TEAM_0_TENS; i < REC_END_GAME_SCORE_TEAM_1_ONES + 1; i++) {
-            UI_RECORD(scene, i)->elementIndex = US_JP(0xEA, 0xE4);
+            UI_RECORD(scene, i)->elementIndex = US_JP_DEMOS(0xEA, 0xE4, 0xE8, 0xE2);
         }
-        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xE3, 0xDD);
-        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xE4, 0xDE);
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP_DEMOS(0xE3, 0xDD, 0xE1, 0xDB);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP_DEMOS(0xE4, 0xDE, 0xE2, 0xDC);
         UI_RECORD(scene, 14)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;

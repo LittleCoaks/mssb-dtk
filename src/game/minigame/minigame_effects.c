@@ -200,7 +200,7 @@ static inline void mgInitHitParticle(MGParticle* p) {
 // .text:0x157DB8 size:0x70
 // Spawns the trail effect that follows the chomp; it lives for `duration` frames.
 void chainChomp_spawnTrailEffect(s32 duration) {
-    MGEffect* effect = allocParticleEffect(chainChomp_updateTrailEffect, 0x80, 0, 1, TRUE, 0x16);
+    MGEffect* effect = allocParticleEffect(chainChomp_updateTrailEffect, PARTICLE_PRIORITY_DEFAULT, 0, 1, TRUE, 0x16);
 
     if (effect != NULL) {
         effect->frame = 0;
@@ -333,7 +333,7 @@ Vec* minigameTrail_getPoint(u32 index) {
 
 // .text:0x157588 size:0x68
 void minigameTrail_alloc(int count) {
-    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, 0x80, 0, (count + MG_TRAIL_POINTS_PER_NODE - 1) / MG_TRAIL_POINTS_PER_NODE, TRUE, 0x28);
+    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, PARTICLE_PRIORITY_DEFAULT, 0, (count + MG_TRAIL_POINTS_PER_NODE - 1) / MG_TRAIL_POINTS_PER_NODE, TRUE, 0x28);
     minigameTrail_effect->done = FALSE;
 }
 
@@ -619,7 +619,7 @@ void bobOmbFuseSpark_startAtPitch(void) {
 
 // .text:0x155F08 size:0x310
 void bobOmbFuseSpark_spawnAtPitch(void) {
-    MGEffect* effect = allocParticleEffect(bobOmbFuseSpark_updateAtPitch, 0x80, 0, bobOmbFuseSpark_params[1], TRUE, 0x1B);
+    MGEffect* effect = allocParticleEffect(bobOmbFuseSpark_updateAtPitch, PARTICLE_PRIORITY_DEFAULT, 0, bobOmbFuseSpark_params[1], TRUE, 0x1B);
 
     if (effect != NULL) {
         bobOmbFuseSpark_initAtPitch(effect);
@@ -768,7 +768,7 @@ void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot) {
             existing->count += fresh->count;
         }
     } else {
-        fresh = allocParticleEffect(bobOmbFuseSpark_updateFollow, 0x80, 0, bobOmbFuseSpark_params[1], TRUE, 0x27);
+        fresh = allocParticleEffect(bobOmbFuseSpark_updateFollow, PARTICLE_PRIORITY_DEFAULT, 0, bobOmbFuseSpark_params[1], TRUE, 0x27);
         if (fresh != NULL) {
             bobOmbFuseSpark_initFollow(fresh, id, pos, rot);
         }
@@ -905,7 +905,7 @@ void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
     if (effect != NULL) {
         chainChomp_initItemSparkleParticles(effect, kind, mode, pos);
     } else {
-        effect = allocParticleEffect(chainChomp_updateItemSparkles, 0x80, 0, chainChomp_itemSparkleParams[0] * 15, TRUE, 0x1C);
+        effect = allocParticleEffect(chainChomp_updateItemSparkles, PARTICLE_PRIORITY_DEFAULT, 0, chainChomp_itemSparkleParams[0] * 15, TRUE, 0x1C);
         if (effect != NULL) {
             p = effect->particles;
             do {
@@ -1346,7 +1346,7 @@ void wallBall_spawnNoteBlockBurst(MGWeatherCtx* ctx, Vec* pos) {
 // .text:0x151694 size:0x7C
 void wallBall_spawnNoteBlockBurstEffect(MGWeatherCtx* ctx, Vec* pos) {
     MGWeatherEffect* effect =
-        allocParticleEffect(wallBall_updateNoteBlockBurst, 0x80, 0, wallBall_noteBlockBurstParams[1] + wallBall_noteBlockBurstParams[9], TRUE, 0x1D);
+        allocParticleEffect(wallBall_updateNoteBlockBurst, PARTICLE_PRIORITY_DEFAULT, 0, wallBall_noteBlockBurstParams[1] + wallBall_noteBlockBurstParams[9], TRUE, 0x1D);
 
     if (effect != NULL) {
         wallBall_initNoteBlockBurst(effect, ctx, pos);
@@ -1572,7 +1572,7 @@ void starDash_spawnSparksEffect(s8 index) {
     if (effect != NULL) {
         starDash_setupSparks(effect, index);
     } else {
-        effect = allocParticleEffect(starDash_updateSparks, 0x80, 0, starDash_sparkParams[1], TRUE, 0x1E);
+        effect = allocParticleEffect(starDash_updateSparks, PARTICLE_PRIORITY_DEFAULT, 0, starDash_sparkParams[1], TRUE, 0x1E);
         if (effect != NULL) {
             starDash_initSparksEffect(effect);
             starDash_setupSparks(effect, index);
@@ -1832,7 +1832,7 @@ void starDash_spawnDustEffect(Vec* pos) {
             existing->count += fresh->count;
         }
     } else {
-        fresh = allocParticleEffect(starDash_updateDust, 0x80, 0, starDash_dustParams[1], TRUE, 0x1F);
+        fresh = allocParticleEffect(starDash_updateDust, PARTICLE_PRIORITY_DEFAULT, 0, starDash_dustParams[1], TRUE, 0x1F);
         if (fresh != NULL) {
             starDash_initDustParticles(fresh, pos);
         }
@@ -1977,7 +1977,7 @@ void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
     if (effect != NULL) {
         barrelBatter_setupBarrelExplosion(effect, index);
     } else {
-        effect = allocParticleEffect(barrelBatter_updateBarrelExplosion, 0xF0, 0, barrelBatter_explosionParams[2], TRUE, 0x20);
+        effect = allocParticleEffect(barrelBatter_updateBarrelExplosion, DEMO_VALUE(0xFF, 0xF0), 0, barrelBatter_explosionParams[2], TRUE, 0x20);
         if (effect != NULL) {
             u8 barrel;
             s32 i;
@@ -2201,7 +2201,7 @@ void chainChomp_spawnLaunchFlash(void) {
 
 // .text:0x14C830 size:0xD4
 void chainChomp_spawnLaunchFlashEffect(void) {
-    MGEffect* effect = allocParticleEffect(chainChomp_updateLaunchFlash, 0x80, 0, chainChomp_launchFlashParams[1], TRUE, 0xA);
+    MGEffect* effect = allocParticleEffect(chainChomp_updateLaunchFlash, PARTICLE_PRIORITY_DEFAULT, 0, chainChomp_launchFlashParams[1], TRUE, 0xA);
 
     if (effect != NULL) {
         chainChomp_initLaunchFlash(effect);
@@ -2359,7 +2359,7 @@ void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
         tail->next = fresh->particles;
         existing->count += fresh->count;
     } else {
-        fresh = allocParticleEffect(wallBall_updateWallHitPuff, 0x80, 0, wallBall_wallHitPuffParams[1], TRUE, 0x22);
+        fresh = allocParticleEffect(wallBall_updateWallHitPuff, PARTICLE_PRIORITY_DEFAULT, 0, wallBall_wallHitPuffParams[1], TRUE, 0x22);
         if (fresh != NULL) {
             wallBall_initFreshPuff(fresh, pos, flag);
         }
@@ -2505,7 +2505,7 @@ void barrelBatter_spawnMachineSparks(s32 frames, Vec* start) {
 
 // .text:0x14B92C size:0x74
 void barrelBatter_spawnMachineSparksEffect(s32 frames, Vec* start) {
-    MGPathEffect* effect = allocParticleEffect(barrelBatter_updateMachineSparks, 0x80, 0, barrelBatter_machineSparkParams[2], TRUE, 0x23);
+    MGPathEffect* effect = allocParticleEffect(barrelBatter_updateMachineSparks, PARTICLE_PRIORITY_DEFAULT, 0, barrelBatter_machineSparkParams[2], TRUE, 0x23);
     if (effect != NULL) {
         barrelBatter_initMachineSparks(effect, frames, start);
     }
@@ -2661,7 +2661,7 @@ void barrelBatter_spawnReleaseRing(Vec* pos) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER &&
         pos != NULL) {
-        effect = allocParticleEffect(barrelBatter_updateReleaseRing, 0x80, 0, barrelBatter_releaseRingParams[1], TRUE, 0x24);
+        effect = allocParticleEffect(barrelBatter_updateReleaseRing, PARTICLE_PRIORITY_DEFAULT, 0, barrelBatter_releaseRingParams[1], TRUE, 0x24);
         if (effect != NULL) {
             barrelBatter_initReleaseRing(effect, pos);
         }
@@ -2670,7 +2670,7 @@ void barrelBatter_spawnReleaseRing(Vec* pos) {
 
 // .text:0x14A62C size:0x2E0
 void barrelBatter_spawnReleaseRingEffect(Vec* pos) {
-    MGEffect* effect = allocParticleEffect(barrelBatter_updateReleaseRing, 0x80, 0, barrelBatter_releaseRingParams[1], TRUE, 0x24);
+    MGEffect* effect = allocParticleEffect(barrelBatter_updateReleaseRing, PARTICLE_PRIORITY_DEFAULT, 0, barrelBatter_releaseRingParams[1], TRUE, 0x24);
 
     if (effect != NULL) {
         barrelBatter_initReleaseRing(effect, pos);
@@ -2798,7 +2798,7 @@ void minigameWinnerStars_spawn(void) {
 #if VERSION >= VERSION_EU
             minigameWinnerStars_spawnOne(index);
 #else
-            effect = allocParticleEffect(minigameWinnerStars_update, 0x80, 0, minigameWinnerStars_params[0], TRUE, 0x25);
+            effect = allocParticleEffect(minigameWinnerStars_update, PARTICLE_PRIORITY_DEFAULT, 0, minigameWinnerStars_params[0], TRUE, 0x25);
             if (effect != NULL) {
                 effect->index = index;
                 minigameWinnerStars_initEffect(effect);
@@ -2810,7 +2810,7 @@ void minigameWinnerStars_spawn(void) {
 
 // .text:0x14975C size:0x44C
 void minigameWinnerStars_spawnOne(s8 index) {
-    MGStarEffect* effect = allocParticleEffect(minigameWinnerStars_update, 0x80, 0, minigameWinnerStars_params[0], TRUE, 0x25);
+    MGStarEffect* effect = allocParticleEffect(minigameWinnerStars_update, PARTICLE_PRIORITY_DEFAULT, 0, minigameWinnerStars_params[0], TRUE, 0x25);
 
     if (effect != NULL) {
         effect->index = index;
@@ -3057,7 +3057,7 @@ void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
             existing->count += fresh->count;
         }
     } else {
-        fresh = allocParticleEffect(piranhaPanic_updateBombExplosion, 0x80, 0, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], TRUE, 0x26);
+        fresh = allocParticleEffect(piranhaPanic_updateBombExplosion, PARTICLE_PRIORITY_DEFAULT, 0, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], TRUE, 0x26);
         if (fresh != NULL) {
             piranhaPanic_initBombExplosion(fresh, pos);
         }

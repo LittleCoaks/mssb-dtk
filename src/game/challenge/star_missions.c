@@ -1393,9 +1393,11 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
     case STAR_MISSION_EVENT_BALL_FIELDED:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_FIELD_BALLS)
         break;
+#if VERSION >= VERSION_JP // the demos do not count catches made with a dive
     case STAR_MISSION_EVENT_ACTION_CATCH:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_UNK_37)
         break;
+#endif
     case STAR_MISSION_EVENT_BIG_PLAY:
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (MISSION_STATUS(tracker, i) >= 0) {

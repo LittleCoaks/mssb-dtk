@@ -515,7 +515,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 185, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 185, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 187, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 190, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 3),
@@ -530,7 +530,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 200, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 200, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 202, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 205, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 2),
@@ -545,7 +545,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 215, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 215, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 217, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 220, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 1),
@@ -560,7 +560,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 230, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 230, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 232, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 235, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 0),
@@ -575,7 +575,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 245, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 245, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 247, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 250, 10, 0),
     UI_DESC(93, UI_DESC_STOPPED, 19, UI_NO_PARENT, 10, 0),
@@ -743,7 +743,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 412, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 412, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 414, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 418, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 4),
@@ -763,7 +763,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 432, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 432, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 434, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 438, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 3),
@@ -783,7 +783,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 452, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 452, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 454, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 458, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 2),
@@ -803,7 +803,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 472, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 472, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 474, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 478, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 1),
@@ -823,7 +823,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 492, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 492, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 494, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 498, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 0),
@@ -1052,7 +1052,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(112, UI_DESC_STOPPED, 6, 705, 10, 10),
     UI_DESC(110, UI_DESC_STOPPED, 7, 705, 10, 0),
     UI_DESC(109, UI_DESC_STOPPED, 6, 705, 10, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 6, 731, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 6, 731, 1, 0),
     UI_DESC(108, UI_DESC_STOPPED, 6, 705, 10, 21),
     UI_DESC(4, UI_DESC_STOPPED, 6, 705, 10, 18),
     UI_DESC(114, UI_DESC_STOPPED, 6, 705, 10, 20),
@@ -5147,7 +5147,7 @@ void records_grandPrixMedalPageTask(void) {
                 largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
                 records_loadSelectedGrandPrixRecord();
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
@@ -5524,7 +5524,7 @@ void records_mvpPageTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             if (status->wasMvp[recordsCharacterToCharID[menuWork->gridCharacter]] != 0) {
                 largeMenuTable->timer = RECORDS_WAIT_FRAMES;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);

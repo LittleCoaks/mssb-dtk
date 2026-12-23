@@ -369,12 +369,12 @@ enum {
 UIRecordDescriptor messageBoxUIRecords[10] = {
     UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_BACKGROUND
     UI_DESC(US_JP_DEMO(223, 220, 219), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_PANEL
-    UI_DESC(195, UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(DEMO_VALUE(194, 195), UI_DESC_PLAYING, 2, 1, 1, 0),
     UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_PLAYING, 2, 1, 1, 0),  // REC_MSG_BOX_CURSOR
     UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_PLAYING, 2, 1, 1, 0),
     UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_PLAYING, 2, 1, 1, 0),
     UI_DESC(US_JP_DEMO(211, 209, 208), UI_DESC_STOPPED, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_WAIT_PROMPT
-    UI_DESC(188, UI_DESC_PLAYING, 2, 6, 1, 0),
+    UI_DESC(DEMO_VALUE(187, 188), UI_DESC_PLAYING, 2, 6, 1, 0),
     { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 2, 1, 1, 0.0f, FALSE, 1, 0 },  // REC_MSG_BOX_TEXT
     { UI_DESC_END },
 };
@@ -706,10 +706,10 @@ void messageBox_init(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        sndFXStartEx(SOUND_ID(0x1C2), menuFxVolumes[11], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(SOUND_ID(0x1C2), MENU_FX_VOLUME(11), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
-        sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 
     ((u16 *)((u8 *)item + 0x18))[0] = 0;

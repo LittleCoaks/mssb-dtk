@@ -411,7 +411,7 @@ void sD_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(SOUND_ID(0x1BE), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
         return;
     }

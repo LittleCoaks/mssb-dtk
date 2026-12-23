@@ -1235,7 +1235,7 @@ void dkCannonOnHitByBall(void) {
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
 void dkBarrelSpawnSmoke(void) {
-    DKJungleSmokeEmitter* emitter = allocParticleEffect((void*)dkBarrelSmokeUpdate, 0x80, 0, 8, 1, 0);
+    DKJungleSmokeEmitter* emitter = allocParticleEffect((void*)dkBarrelSmokeUpdate, PARTICLE_PRIORITY_DEFAULT, 0, 8, 1, 0);
 
     if (emitter != NULL) {
         dkBarrelSmokeInit(emitter);

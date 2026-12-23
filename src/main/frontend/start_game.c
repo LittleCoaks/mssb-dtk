@@ -84,7 +84,7 @@ void exitGameSettings(void) {
                 popAllButCommonSoundGroup();
                 g_TeamManagement.editingCpuTeam = 0;
                 g_MatchInfo._06[9] = 0;
-                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+                changeScene(SCENE_TRANSITION_TO_MATCH, 6);
                 g_MatchInfo.challengeHeaderStarted = 0;
                 Static_Stats_Tables.removeMenuBackground = 1;
                 menuNumber.removeNow = 1;

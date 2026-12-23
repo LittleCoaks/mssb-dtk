@@ -153,11 +153,11 @@ typedef struct _InMemPitcherType {
     /*0x159*/ u8 nPitchesThisAB;
     /*0x15A*/ u8 nPickoffAttempts;
     /*0x15B*/ u8 _15B;
+#if VERSION < VERSION_JP // the demos have one more byte, purpose unknown; it could also be before _15B
+    u8 demo_15C;
+#endif
     /*0x15C*/ u8 _15C;
     /*0x15D*/ u8 _15D;
-#if VERSION < VERSION_JP // the demos have one more byte, purpose unknown; it is somewhere from 0x15B to 0x15E
-    u8 demo_15E;
-#endif
     /*0x15E*/ u8 pitchDeliveryAnimationPlaying;
     /*0x15F*/ E(u8, CHARGE_PITCH_TYPE) ChargePitchType;
     /*0x160*/ u8 framesAHeldForChargePitches;

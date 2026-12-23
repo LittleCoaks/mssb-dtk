@@ -2545,7 +2545,7 @@ void palaceNadoSand_update(StadiumObject* o) {
             obj->isVisible = 1;
         }
         if (obj->particles == NULL) {
-            obj->particles = allocParticleEffect(palaceNadoSand_updateParticles, 0x80, 0, 0x1E, 0, 1);
+            obj->particles = allocParticleEffect(palaceNadoSand_updateParticles, PARTICLE_PRIORITY_DEFAULT, 0, 0x1E, 0, 1);
             if (obj->particles != NULL) {
                 palaceNadoSand_initParticles(obj);
             }
@@ -2725,7 +2725,7 @@ void palaceSandStar_ballHit(int idx) {
             freeParticleEffect(obj->particles);
             obj->particles = NULL;
         }
-        obj->particles = allocParticleEffect(palaceSandStar_updateBurst, 0x80, 0, 0x1E, 1, 0);
+        obj->particles = allocParticleEffect(palaceSandStar_updateBurst, PARTICLE_PRIORITY_DEFAULT, 0, 0x1E, 1, 0);
         if (obj->particles != NULL) {
             ballPos.x = g_Ball.ballPosition.x;
             ballPos.y = g_Ball.ballPosition.y;
@@ -2955,7 +2955,7 @@ void palaceFlame_spawnAll(void) {
     u32 i;
 
     for (i = 0; i < PALACE_FLAME_COUNT; i++) {
-        emitter = allocParticleEffect(palaceFlame_update, 0x80, 0, 0x15, 1, 0);
+        emitter = allocParticleEffect(palaceFlame_update, PARTICLE_PRIORITY_DEFAULT, 0, 0x15, 1, 0);
         if (emitter != NULL) {
             palaceFlame_init(emitter, i);
         }

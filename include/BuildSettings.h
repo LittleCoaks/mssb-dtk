@@ -36,6 +36,12 @@
 #define US_JP_DEMO(us, jp, demo) demo
 #define US_JP_DEMOS(us, jp, us_demo, jp_demo) LANG_US_JP(us_demo, jp_demo)
 #endif
+/* A value that only the demos have another number for. */
+#if VERSION >= VERSION_JP
+#define DEMO_VALUE(demo, value) value
+#else
+#define DEMO_VALUE(demo, value) demo
+#endif
 /* A value that differs between the European release and the earlier ones. A value that depends on the frame rate
  * the player picked goes through main/system/video_rate.h. */
 #if VERSION >= VERSION_EU

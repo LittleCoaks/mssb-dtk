@@ -1195,7 +1195,7 @@ void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevatio
 void spawnBouncingParticles(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture) {
     ArcEmitter* emitter;
 
-    emitter = (ArcEmitter*)allocParticleEffect(updateAndDrawBouncingParticles, 0x80, 0, count, TRUE, PARTICLE_GROUP_TYPE_BOUNCE);
+    emitter = (ArcEmitter*)allocParticleEffect(updateAndDrawBouncingParticles, PARTICLE_PRIORITY_DEFAULT, 0, count, TRUE, PARTICLE_GROUP_TYPE_BOUNCE);
     if (emitter != NULL) {
         emitter->texture = texture;
         memcpy(&emitter->start, start, sizeof(Vec));
@@ -1378,7 +1378,7 @@ void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* 
     }
     flare = &flareParams;
     flare->texture = (u32)effectTexture;
-    g = allocParticleEffect(updateAndDrawFlares, 0x80, 0, 1, TRUE, 6);
+    g = allocParticleEffect(updateAndDrawFlares, PARTICLE_PRIORITY_DEFAULT, 0, 1, TRUE, 6);
     if (g != NULL) {
         g->texture = flare->texture;
         node = (FlareNode*)g->nodes;
@@ -1411,7 +1411,7 @@ void spawnFadingFlare(Vec* pos) {
     cfg.endSize = 700000;
     cfg.life = 0x20;
 
-    g = allocParticleEffect(updateAndDrawFadingFlares, 0x80, 0, 1, TRUE, PARTICLE_GROUP_TYPE_FADING_FLARE);
+    g = allocParticleEffect(updateAndDrawFadingFlares, PARTICLE_PRIORITY_DEFAULT, 0, 1, TRUE, PARTICLE_GROUP_TYPE_FADING_FLARE);
     if (g != NULL) {
         g->texture = cfg.texture;
         node = (FlareNode*)g->nodes;
@@ -1440,7 +1440,7 @@ void spawnFlareBurst(Vec* pos, RadialParticleParams* params) {
     f32 div = 100000.0f;
 
     flareParams.texture = (u32)effectTexture;
-    g = allocParticleEffect(updateAndDrawFlares, 0x80, 0, 1, TRUE, 6);
+    g = allocParticleEffect(updateAndDrawFlares, PARTICLE_PRIORITY_DEFAULT, 0, 1, TRUE, 6);
     if (g != NULL) {
         g->texture = cfg->texture;
         node = (FlareNode*)g->nodes;
@@ -2009,7 +2009,7 @@ void spawnFireball(Vec* start, Vec* dir, void* header) {
     first = (f32)params->length / 100000.0f;
     step = (f32)-params->center * first / (f32)(params->count - 1);
     sum = step + first;
-    g = allocParticleEffect(drawFireball, 0x80, 0, params->count * 2, TRUE, PARTICLE_GROUP_TYPE_FIREBALL);
+    g = allocParticleEffect(drawFireball, PARTICLE_PRIORITY_DEFAULT, 0, params->count * 2, TRUE, PARTICLE_GROUP_TYPE_FIREBALL);
     if (g != NULL) {
         span = sum - step;
         g->texture = params->texture;
@@ -2256,7 +2256,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
     angleRange = (params->angle[1] - params->angle[0]) / 100000.0f;
     PSVECSubtract(end, start, &d);
     speed = params->speed / 100000.0f;
-    e = allocParticleEffect(updateAndDrawPeachStarEffect, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_PEACH_STAR);
+    e = allocParticleEffect(updateAndDrawPeachStarEffect, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_PEACH_STAR);
     if (e != NULL) {
         e->texture = params->texture;
         e->fadeAge = params->fadeAge;
@@ -2417,7 +2417,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
     f32 sn;
     s32 sign = 1;
 
-    g = allocParticleEffect(updateAndDrawDaisyStarEffect, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_DAISY_STAR);
+    g = allocParticleEffect(updateAndDrawDaisyStarEffect, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_DAISY_STAR);
     if (g != NULL) {
         gb = (DaisyStarEmitter*)g;
         lo = (s32)((f32)params->frames * ((f32)params->travelTime[0] / 100000.0f));
@@ -2744,7 +2744,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
             ((WaterSplashEmitter*)found)->sprayCount += splash->sprayCount;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawWaterSplash, 0x80, 0, params->rippleCount, TRUE, PARTICLE_GROUP_TYPE_WATER_SPLASH);
+        g = allocParticleEffect(updateAndDrawWaterSplash, PARTICLE_PRIORITY_DEFAULT, 0, params->rippleCount, TRUE, PARTICLE_GROUP_TYPE_WATER_SPLASH);
         if (g != NULL) {
             splash = (WaterSplashEmitter*)g;
             g->texture = (u32)params->texture;
@@ -3040,7 +3040,7 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
     f32 dRange;
     f32 azimuth;
 
-    g = allocParticleEffect(updateAndDrawRadialParticles, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_RADIAL);
+    g = allocParticleEffect(updateAndDrawRadialParticles, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_RADIAL);
     if (g != NULL) {
         g->texture = (u32)params->texture;
         memcpy(&((RadialEmitter*)g)->center, pos, sizeof(Vec));
@@ -3267,7 +3267,7 @@ void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawRotatingParticles, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_ROTATING);
+        g = allocParticleEffect(updateAndDrawRotatingParticles, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_ROTATING);
         if (g != NULL) {
             initRotatingParticles(g, pos, dirIn, params);
         }
@@ -3842,7 +3842,7 @@ void spawnChargeParticles(f32 scale, Vec* origin, Vec* target, ChargeParticlePar
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawChargeParticles, 0x80, 1, params->count, TRUE, id);
+        g = allocParticleEffect(updateAndDrawChargeParticles, PARTICLE_PRIORITY_DEFAULT, 1, params->count, TRUE, id);
         if (g != NULL) {
             initChargeParticles((ChargeEmitter*)g, origin, target, params, scale);
         }
@@ -3994,7 +3994,7 @@ void spawnSparkParticles(ParticleSpawnParams* src) {
                 found->count += g->count;
             }
         } else {
-            g = allocParticleEffect(updateAndDrawSparkParticles, 0x80, 0, src->count, TRUE, PARTICLE_GROUP_TYPE_SPARK);
+            g = allocParticleEffect(updateAndDrawSparkParticles, PARTICLE_PRIORITY_DEFAULT, 0, src->count, TRUE, PARTICLE_GROUP_TYPE_SPARK);
             if (g != NULL) {
                 initSparkNodes(g, src);
             }

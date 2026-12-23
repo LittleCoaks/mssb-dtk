@@ -71,7 +71,7 @@ static inline void challengeFieldingAlignmentInfo(DrawingSceneStruct* scene) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         s8 lineupSlot = lineUpInfoStruct[0][i].fieldingPosition;
 
-        overrideUIPartTexture(scene, 0x10A + lineupSlot, 1, 0x83, inMemRoster[0][i].stats.CharID);
+        overrideUIPartTexture(scene, 0x10A + lineupSlot, 1, DEMO_VALUE(0x82, 0x83), inMemRoster[0][i].stats.CharID);
         RECORD_AT(0xE6, i)->flags &= ~UI_FLAG_VISIBLE;
 
         if (isStarred(0, i)) {
@@ -114,11 +114,11 @@ void teamManagementGraphics_initialLoad(void) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 RECORD_AT(0x164, i)->flags &= ~UI_FLAG_VISIBLE;
             }
-            UI_RECORD((MenuScene*)scene, 0x1D2)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, TEAM_RECORD(0x1D2))->flags &= ~UI_FLAG_VISIBLE;
             teamManagementGraphics_battingOrderInfo((MenuScene*)scene);
             teamManagementGraphics_fieldingAlignmentInfo((MenuScene*)scene);
         } else {
-            UI_RECORD((MenuScene*)scene, 0x1D2)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD((MenuScene*)scene, TEAM_RECORD(0x1D2))->flags &= ~UI_FLAG_VISIBLE;
             teamManagementGraphics_challengeInfo((MenuScene*)scene);
 
             challengeFieldingAlignmentInfo(scene);
@@ -153,8 +153,8 @@ void teamManagementGraphics_initialLoad(void) {
         UI_RECORD((MenuScene*)scene, 8)->playMode = UI_PLAY_STOP;
 
         if (g_TeamManagement.teamMenuType[playerWho] == TEAM_MENU_TYPE_BATTER_SWAP) {
-            UI_RECORD((MenuScene*)scene, 80)->elementIndex = 0x28;
-            UI_RECORD((MenuScene*)scene, 1)->elementIndex = 0x47;
+            UI_RECORD((MenuScene*)scene, 80)->elementIndex = DEMO_VALUE(0x27, 0x28);
+            UI_RECORD((MenuScene*)scene, 1)->elementIndex = DEMO_VALUE(0x46, 0x47);
             UI_RECORD((MenuScene*)scene, 1)->frame = UI_FRAME(20);
             UI_RECORD((MenuScene*)scene, 1)->playMode = UI_PLAY_STOP;
         }

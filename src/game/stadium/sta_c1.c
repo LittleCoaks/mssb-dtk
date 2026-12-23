@@ -620,7 +620,7 @@ void loadBowserCastle(void** files) {
     }
     setCameraShakeCallback(thwomp_screenShake);
     for (i = 0; i < CASTLE_FLAME_COUNT; i++) {
-        emitter = allocParticleEffect(castleFlame_update, 0x80, 0, 0x15, TRUE, 0);
+        emitter = allocParticleEffect(castleFlame_update, PARTICLE_PRIORITY_DEFAULT, 0, 0x15, TRUE, 0);
         if (emitter != NULL) {
             castleFlame_init(emitter, i);
         }
@@ -771,7 +771,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
                                            NULL, 9);
         }
         if (4.0f * thwomp->thwomp.fallSpeed + thwomp->pos.y >= -5.0) {
-            handle = allocParticleEffect(thwomp_updateSmoke, 0x80, 0, 0xC, TRUE, thwomp->index + PARTICLES_THWOMP_SMOKE);
+            handle = allocParticleEffect(thwomp_updateSmoke, PARTICLE_PRIORITY_DEFAULT, 0, 0xC, TRUE, thwomp->index + PARTICLES_THWOMP_SMOKE);
             if (handle != NULL) {
                 thwomp_initSmoke(handle, (StadiumObject*)thwomp);
             }
@@ -996,7 +996,7 @@ void castleFireball_update(CastleObj* fire) {
             fire->fire.vel.x = SCALE_TO_FRAME(speed * cos(ang), frameScale);
             fire->fire.vel.y = SCALE_TO_FRAME(0.37f, frameScale);
             fire->fire.vel.z = SCALE_TO_FRAME(speed * sin(ang), frameScale);
-            handle = allocParticleEffect(castleFireball_updateTrail, 0x80, 0, 7, TRUE, fire->index + PARTICLES_FIREBALL_TRAIL);
+            handle = allocParticleEffect(castleFireball_updateTrail, PARTICLE_PRIORITY_DEFAULT, 0, 7, TRUE, fire->index + PARTICLES_FIREBALL_TRAIL);
             if (handle != NULL) {
                 castleFireball_initTrail(handle, (StadiumObject*)fire);
                 handle->texture = castleTextures[0];
@@ -1030,14 +1030,14 @@ void castleFireball_update(CastleObj* fire) {
         if (hit) {
             freeParticleGroupsOfType(fire->index + PARTICLES_FIREBALL_TRAIL);
             if (hit == FIREBALL_HIT_GROUND) {
-                handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
+                handle = allocParticleEffect(castleFireball_updateExplosion, PARTICLE_PRIORITY_DEFAULT, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
                 if (handle != NULL) {
                     castleFireball_initUpwardExplosion(handle, fire->pos);
                     handle->texture = castleTextures[0];
                     handle->framesLeft = 30;
                 }
             } else if (hit == FIREBALL_HIT_BALL) {
-                handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
+                handle = allocParticleEffect(castleFireball_updateExplosion, PARTICLE_PRIORITY_DEFAULT, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
                 if (handle != NULL) {
                     castleFireball_initExplosion(handle, (StadiumObject*)fire);
                     handle->texture = castleTextures[0];
@@ -1103,7 +1103,7 @@ void castleFireball_updateFielderHits(void) {
     for (i = 0; i < castleFireballCount; i++) {
         fire = (CastleObj*)&stadiumObjectCollision.objects[castleFirstFireball + i];
         if (fire->fire.state == FLAME_FLYING && castleFireball_checkFielderHit(fire)) {
-            handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
+            handle = allocParticleEffect(castleFireball_updateExplosion, PARTICLE_PRIORITY_DEFAULT, 0, 0x18, TRUE, fire->index + PARTICLES_FIREBALL_EXPLOSION);
             if (handle != NULL) {
                 castleFireball_initUpwardExplosion(handle, fire->pos);
                 handle->texture = castleTextures[0];
@@ -1146,7 +1146,7 @@ void castleFireball_explode(s32 objIndex) {
     HazardParticleGroup* handle;
 
     freeParticleGroupsOfType(fire->index + PARTICLES_FIREBALL_TRAIL);
-    handle = allocParticleEffect(castleFireball_updateExplosion, 0x80, 0, 0x18, TRUE,
+    handle = allocParticleEffect(castleFireball_updateExplosion, PARTICLE_PRIORITY_DEFAULT, 0, 0x18, TRUE,
                                  fire->index + PARTICLES_FIREBALL_EXPLOSION);
     if (handle != NULL) {
         castleFireball_initExplosion(handle, (StadiumObject*)fire);
@@ -1674,7 +1674,7 @@ void castleFlame_spawnAll(void) {
     u32 i;
 
     for (i = 0; i < CASTLE_FLAME_COUNT; i++) {
-        HazardParticleGroup* handle = allocParticleEffect(castleFlame_update, 0x80, 0, 0x15, TRUE, 0);
+        HazardParticleGroup* handle = allocParticleEffect(castleFlame_update, PARTICLE_PRIORITY_DEFAULT, 0, 0x15, TRUE, 0);
         if (handle != NULL) {
             castleFlame_init(handle, i);
         }
@@ -1888,7 +1888,7 @@ void castleFlame_keepSpawned(void) {
         HazardParticleGroup* handle = scene->flames[i];
 
         if (handle == NULL || handle->update == NULL) {
-            scene->flames[i] = allocParticleEffect(castleFlame_update, 0x80, 0, 0x15, TRUE, 0);
+            scene->flames[i] = allocParticleEffect(castleFlame_update, PARTICLE_PRIORITY_DEFAULT, 0, 0x15, TRUE, 0);
             if (scene->flames[i] != NULL) {
                 castleFlame_init(scene->flames[i], i);
             }

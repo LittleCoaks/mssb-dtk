@@ -14960,10 +14960,12 @@ void updateVariablesPostCatch(int fielderIndex) {
                 starMissionsQuantityBased(STAR_MISSION_EVENT_BIG_PLAY, fielder->rosterLocation);
             }
         }
+#if VERSION >= VERSION_JP // the demos do not count catches made with a dive
         if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding &&
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT && fielder->action == FIELDER_ACTION_DIVE) {
             starMissionsQuantityBased(STAR_MISSION_EVENT_ACTION_CATCH, fielder->rosterLocation);
         }
+#endif
     }
     }
 

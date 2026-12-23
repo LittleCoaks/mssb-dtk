@@ -291,7 +291,7 @@ void challenge_playerGrowthTask(void) {
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 item->phase = GROWTH_PHASE_OPEN_STAR_LIST;
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
@@ -676,7 +676,7 @@ void challenge_showPostGameGrowthTask(void) {
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 cur->phase = POST_GAME_PHASE_OPEN_STAR_LIST;
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);

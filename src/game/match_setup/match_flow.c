@@ -340,7 +340,7 @@ void gameStartMovie_update(void) {
         initNewInning();
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_RELOAD_FIELD;
-        changeScene(SCENE_TRANSITION_LOADING_IN, 6);
+        changeScene(US_JP_DEMO(SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_FADE_IN), 6);
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;

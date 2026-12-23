@@ -164,7 +164,7 @@ void fielderDust_spawn(Vec* pos, u8 source) {
         tail->next = added->particles;
         existing->count += added->count;
     } else {
-        emitter = allocParticleEffect(fielderDust_draw, 0x80, 0, count, TRUE, 0x1A);
+        emitter = allocParticleEffect(fielderDust_draw, PARTICLE_PRIORITY_DEFAULT, 0, count, TRUE, 0x1A);
         if (emitter != NULL) {
             emitter->count = count;
             fielderDust_initParticles(pos, emitter, count);

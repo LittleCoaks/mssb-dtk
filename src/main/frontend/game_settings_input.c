@@ -122,7 +122,7 @@ void gameSettingsControllerInputs(u8 port) {
             popAllButCommonSoundGroup();
             gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }
-        changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+        changeScene(SCENE_TRANSITION_TO_MATCH, 6);
         gameSettings.step = GAME_SETTINGS_STEP_EXIT;
         gameSettings.startMatch = 1;
         playMenuInputSound(0x100);

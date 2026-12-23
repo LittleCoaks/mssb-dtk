@@ -186,7 +186,7 @@ void wallBallInitializeValues(void) {
 
 // .text:0x00115BDC size:0x48
 void wallBallTransitionToMinigameStart(void) {
-    sndFXStartEx(SOUND_ID(0x1bd), menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(SOUND_ID(0x1bd), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -459,7 +459,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
-            sndFXStartEx(SOUND_ID(0x1be), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
             g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;

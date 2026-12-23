@@ -147,3 +147,27 @@ pair   game minigame_getCcsAIControlledInd 0x105E4C
 size   game minigame_getCcsAIControlledInd 0x44
 pair   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x105E90
 size   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x44
+
+# camera_script.c: four more scripts before camScene_toyFieldTurnEnd.
+pair   game camScene_toyFieldTurnEnd 0x21144
+size   game camScene_toyFieldTurnEnd 0x70
+pair   game camScene_gameResults 0x211B4
+size   game camScene_gameResults 0x7C
+pair   game camScene_soloMinigameResults 0x21230
+size   game camScene_soloMinigameResults 0x7C
+pair   game camScene_starChancePlayOver 0x212AC
+size   game camScene_starChancePlayOver 0xF8
+pair   game camScene_starChanceSetup1 0x213A4
+size   game camScene_starChanceSetup1 0x10
+pair   game camScene_unusedSplit 0x213B4
+size   game camScene_unusedSplit 0x14
+pair   game camSceneScripts 0x213C8
+size   game camSceneScripts 0x1C8
+size   game camScene_championship 0x1F0
+
+# menu_layouts.c: four more records, and two more in the match version.
+size   main teamManagementUIRecords 0x41A0
+size   main teamManagementInGameUIRecords 0x3420
+
+# team_select_ui.c: four more records.
+size   menus cssTeamPanelLayout 0x1E20

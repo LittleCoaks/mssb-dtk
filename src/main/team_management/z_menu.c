@@ -18,8 +18,8 @@ enum {
     REC_INGAME_HIT_HIGH = 287,
     REC_INGAME_HIT_LOW = 288,
     REC_INGAME_STAR_PAGE = 303,          // parent of the star moves page
-    REC_INGAME_STAR_SWING_ICON = 305,    // elementIndex: the swing star
-    REC_INGAME_STAR_PITCH_ICON = 306,    // elementIndex: the pitch star
+    REC_INGAME_STAR_SWING_ICON = DEMO_VALUE(306, 305), // elementIndex: the swing star
+    REC_INGAME_STAR_PITCH_ICON = DEMO_VALUE(307, 306), // elementIndex: the pitch star
 };
 
 // The rows of teamManagementUIRecords (menu_layouts.c). portRecord adds the port, so port 1 uses the next row.
@@ -31,8 +31,8 @@ enum {
     REC_TEAM_HIT_LEVEL = 0x1A6,          // the high/low icons: level, high, low
     REC_TEAM_HIT_HIGH = 0x1A8,
     REC_TEAM_HIT_LOW = 0x1AA,
-    REC_TEAM_STAR_SWING_ICON = 0x1CC,    // elementIndex: the swing star
-    REC_TEAM_STAR_PITCH_ICON = 0x1CE,    // elementIndex: the pitch star
+    REC_TEAM_STAR_SWING_ICON = DEMO_VALUE(0x1CE, 0x1CC), // elementIndex: the swing star
+    REC_TEAM_STAR_PITCH_ICON = DEMO_VALUE(0x1D0, 0x1CE), // elementIndex: the pitch star
 };
 
 void zMenuLoadStarMovesPageInGame(MenuScene* scene) {

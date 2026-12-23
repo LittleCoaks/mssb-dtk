@@ -259,7 +259,7 @@ void bOD_LoadGame(void) {
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
 void bOD_TransitionToMinigameStart(void) {
-    sndFXStartEx(SOUND_ID(0x1bd), menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(SOUND_ID(0x1bd), MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -499,7 +499,7 @@ void bOD_AtBatOutcome(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
-            sndFXStartEx(SOUND_ID(0x1BE), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
 
         if (g_GameLogic.CountdownUntilFade == 7) {
@@ -649,7 +649,7 @@ void bOD_LiveBallOutcome(void) {
                   g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
                   g_Scores.Inning >= g_Scores.inningLimit)) &&
                 g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
-                sndFXStartEx(SOUND_ID(0x1BE), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
             }
 
             if (g_GameLogic.CountdownUntilFade == 7) {

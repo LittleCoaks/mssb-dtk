@@ -487,7 +487,7 @@ void captainSelectScreen_manager(void) {
             mbSubfuncWork.startMatchConfirmPort = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
-            changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
             menuControlVariables->currentState = CAPTAIN_SELECT_STATE_LEAVE_WAIT;
             break;
         case MESSAGE_BOX_DECLINED:

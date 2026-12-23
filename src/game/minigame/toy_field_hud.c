@@ -340,10 +340,10 @@ static UIRecordDescriptor atBatScoreRecords[46] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 2, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 3, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 4, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 9, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 10, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 11, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 12, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 9, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 10, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 11, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 12, 1, 0),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 1, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 2, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 3, 3, 2),
@@ -401,10 +401,10 @@ static UIRecordDescriptor toyFieldScoreHudRecords[46] = {
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 6, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 7, 3, 1),
     UI_DESC(LANG_US_JP(0x60, 0x5E), UI_DESC_STOPPED, 7, 8, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 15, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 16, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 15, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 16, 1, 0),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 5, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 6, 3, 2),
     UI_DESC(LANG_US_JP(0x62, 0x60), UI_DESC_STOPPED, 7, 7, 3, 2),
@@ -560,14 +560,14 @@ static UIRecordDescriptor pointsTallyRecords[65] = {
     UI_DESC(LANG_US_JP(0x17D, 0x17F), UI_DESC_PLAYING, 7, 4, 3, 1),
     UI_DESC(LANG_US_JP(0x17D, 0x17F), UI_DESC_PLAYING, 7, 5, 3, 1),
     UI_DESC(LANG_US_JP(0x17D, 0x17F), UI_DESC_PLAYING, 7, 6, 3, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 11, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 11, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 12, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 12, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 13, 1, 1),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 14, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 11, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 11, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 12, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 12, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 13, 1, 1),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 14, 1, 1),
     UI_DESC(LANG_US_JP(0x177, 0x179), UI_DESC_PLAYING, 7, 3, 3, 2),
     UI_DESC(LANG_US_JP(0x178, 0x17A), UI_DESC_PLAYING, 7, 4, 3, 2),
     UI_DESC(LANG_US_JP(0x179, 0x17B), UI_DESC_PLAYING, 7, 5, 3, 2),
@@ -1425,7 +1425,7 @@ void minigameHud_atBatScores(void) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
-        sndFXStartEx(SOUND_ID(0x1C0), menuFxVolumes[9], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1593,7 +1593,7 @@ void toyField_updateScoreHud(void) {
         }
     } while (++i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.toyField_coinsRemaining == 0) {
-        sndFXStartEx(SOUND_ID(0x1C0), menuFxVolumes[9], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(0x1C0), MENU_FX_VOLUME(9), SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -2162,6 +2162,6 @@ void minigame_pointsTally(void) {
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }
     if (tick != FALSE) {
-        sndFXStartEx(SOUND_ID(0x1C1), menuFxVolumes[0xA], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(0x1C1), MENU_FX_VOLUME(0xA), SOUND_PAN_CENTER, 0);
     }
 }

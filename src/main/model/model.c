@@ -143,7 +143,7 @@ typedef struct ModelLoadTask {
 /* Commons. The linker counts all three in the first one's slot:
  * 0x44 + 0x204C + 0x3154 = 0x51E4. */
 StadiumLights sceneLights;
-u8 destAnimStructs[0x204C]; // copy of hugeAnimStruct.pool
+u8 destAnimStructs[DEMO_VALUE(0x2018, 0x204C)]; // copy of hugeAnimStruct.pool
 HugeAnimStruct hugeAnimStruct;
 
 // The linker lays out a file's commons in first-use order. This unreferenced

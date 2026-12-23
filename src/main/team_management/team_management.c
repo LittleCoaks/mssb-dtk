@@ -132,7 +132,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             g_TeamManagement.zMenuOpen[team] = 1;
             g_TeamManagement.zMenuActive[team] = 1;
             g_TeamManagement.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
         }
         return;
     }
@@ -300,12 +300,12 @@ void teamManagement_takeInputs(s32 playerIndex) {
                     g_TeamManagement.starMenuCursorPos = 0;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_OPEN;
                     g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_STAR_MENU_UNUSED;
-                    sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                    sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 }
             } else if (superstarUnlocked[inMemRoster[team][slot - 1].stats.CharID] != 0 &&
                        g_TeamManagement.inProgress_superStarAPlayer[team] == 0) {
                 g_TeamManagement.inProgress_superStarAPlayer[team] = 1;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
             }
         }
         return;
@@ -699,7 +699,7 @@ void updateTeamManagementProcess(void) {
                 assignBattingOrder(1);
                 selectRandomStadium();
                 menuNumber.removeNow = 1;
-                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+                changeScene(SCENE_TRANSITION_TO_MATCH, 6);
                 mbSubfuncWork.startMatchConfirmPort = 0;
                 startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;

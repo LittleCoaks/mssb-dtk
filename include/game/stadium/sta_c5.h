@@ -88,7 +88,7 @@ typedef struct _DKJungleKlaptrap {
 typedef struct _DKJungleCarrier {
     /*0x000*/ u8 _000[0x44];
     /*0x044*/ f32 rotY;
-    /*0x048*/ u8 _048[0x254 - 0x48];
+    /*0x048*/ u8 _048[US_JP_DEMO(0x254, 0x254, 0x252) - 0x48]; // the demos have no CharacterModel.forcedAnimFrame
     /*0x254*/ s8 animIdx;
     /*0x255*/ s8 ownerId;
     /*0x256*/ u8 _256[4];

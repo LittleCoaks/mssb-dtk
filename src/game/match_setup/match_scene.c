@@ -504,9 +504,9 @@ void pauseMenu_ControlsMenu(void) {
             team = g_GameLogic.teamPort[i];
         }
         if (i == 0) {
-            overrideUIPartTexture(scene, REC_PAUSE_CONTROLS_PORT_TEAM_0, 1, 0x46, team);
+            overrideUIPartTexture(scene, REC_PAUSE_CONTROLS_PORT_TEAM_0, 1, DEMO_VALUE(0x45, 0x46), team);
         } else {
-            overrideUIPartTexture(scene, REC_PAUSE_CONTROLS_PORT_TEAM_1, 1, 0x46, team);
+            overrideUIPartTexture(scene, REC_PAUSE_CONTROLS_PORT_TEAM_1, 1, DEMO_VALUE(0x45, 0x46), team);
         }
     }
     for (i = 0; i < 4; i++) {

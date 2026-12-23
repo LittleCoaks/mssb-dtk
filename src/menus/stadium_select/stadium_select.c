@@ -295,7 +295,7 @@ void selectStadiumScreen(void) {
             Static_Stats_Tables.removeMenuBackground = 1;
             Static_Stats_Tables.removeTeamPanels = 1;
             menuNumber.removeNow = 1;
-            changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
             menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
             stadiumSelectLoadingMatch[0] = 1;
             break;
@@ -354,7 +354,7 @@ void selectStadiumScreen(void) {
             if (menuNumber.closing == 0) {
                 stopMenuMusic();
                 stadiumSelectLoadingMatch[0] = 0;
-                changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
+                changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
                 changeScreenVariables(MENU_SCREEN_EXIT);
             }
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {

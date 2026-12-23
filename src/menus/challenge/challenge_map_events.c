@@ -20,6 +20,7 @@
 
 
 #define MAP_NODES (challengeState->mapNodes)
+#define MAP_EVENT_FADE_FRAMES US_JP_DEMO(120, 120, 60) // the demos fade the music twice as fast
 
 typedef enum ChallengeAnimPhase {
     ANIM_PHASE_START = 0,
@@ -815,7 +816,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case FINAL_CUTSCENE_FADE_OUT:
-        if ((u8)fadeOutStream(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(MAP_EVENT_FADE_FRAMES, 0) == FALSE) {
             challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
@@ -871,7 +872,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case FINAL_CUTSCENE_FADE_IN:
-        if ((u8)fadeInStream(120, 127) == FALSE) {
+        if ((u8)fadeInStream(MAP_EVENT_FADE_FRAMES, 127) == FALSE) {
             task->phase = FINAL_CUTSCENE_CAMERA_PLAYER;
         }
         break;
@@ -924,7 +925,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case ASBOWSER_CUTSCENE_FADE_OUT:
-        if ((u8)fadeOutStream(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(MAP_EVENT_FADE_FRAMES, 0) == FALSE) {
             challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
@@ -956,7 +957,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case ASBOWSER_CUTSCENE_FADE_IN:
-        if ((u8)fadeInStream(120, 127) == FALSE) {
+        if ((u8)fadeInStream(MAP_EVENT_FADE_FRAMES, 127) == FALSE) {
             task->phase = ASBOWSER_CUTSCENE_CAMERA_PLAYER;
         }
         break;

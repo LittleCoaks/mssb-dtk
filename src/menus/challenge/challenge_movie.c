@@ -213,7 +213,7 @@ void challenge_openingTask(void) {
         }
         break;
     case OPENING_PHASE_SCRIPT: {
-        BOOL result = fadeInStream(0x78, 0x7F);
+        BOOL result = fadeInStream(US_JP_DEMO(0x78, 0x78, 0x64), 0x7F);
 
         if (item->childResult == 1) {
             menuWork->skipEvent = FALSE;
@@ -234,7 +234,7 @@ void challenge_openingTask(void) {
         break;
     }
     case OPENING_PHASE_FADE_OUT_STREAM:
-        if ((u8)fadeOutStream(0x78, 0) == 0) {
+        if ((u8)fadeOutStream(US_JP_DEMO(0x78, 0x78, 0x64), 0) == 0) {
             item->phase = OPENING_PHASE_WAIT_TRANSITION;
         }
         break;

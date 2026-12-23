@@ -413,13 +413,13 @@ void characterSelectControls(u16 port) {
             cssWork.zMenuOpen[team] = TRUE;
             cssWork.zMenuActive[team] = TRUE;
             cssWork.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
         } else if (cssWork.onCharacterGrid[team] != 0 && Static_Stats_Tables.charOnCharacterGridSelected[menuCursors.grid[team]] == 0 &&
                    menuCursors.grid[team] != -1) {
             cssWork.zMenuOpen[team] = TRUE;
             cssWork.zMenuActive[team] = TRUE;
             cssWork.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
         }
     } else if (input[1] & PAD_TRIGGER_R) {
         if (closeZMenu(team)) {
@@ -3778,7 +3778,7 @@ void css_updateLineupEditor(u8 port) {
             cssWork.zMenuOpen[team] = TRUE;
             cssWork.zMenuActive[team] = TRUE;
             cssWork.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -3787,7 +3787,9 @@ void css_updateLineupEditor(u8 port) {
 E(u8, BOOL) closeZMenu(u8 port) {
     if (cssWork.zMenuOpen[port] != 0) {
         cssWork.zMenuOpen[port] = FALSE;
+#if VERSION >= VERSION_JP // the demos play no sound here
         playMenuInputSound(0x200);
+#endif
         return TRUE;
     }
     return FALSE;
@@ -3843,7 +3845,7 @@ void css_updateStartMatchConfirm(void) {
             mbSubfuncWork.startMatchConfirmPort = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
-            changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
             cssStartMatchConfirmStep[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
