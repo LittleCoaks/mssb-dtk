@@ -13,13 +13,13 @@ debug/debug_menu.c:
 	.bss        start:0x00000000 end:0x00000060
 
 debug/stadium_viewer/collision_draw.c:
-	.text       start:0x0000196C end:0x00004DD8
+	.text       start:0x0000196C end:0x00004E98
 	.rodata     start:0x000000B0 end:0x00000138
 	.data       start:0x00000200 end:0x000002A8 align:32
 	.bss        start:0x00000060 end:0x000000C0
 
 debug/stadium_viewer/stadium_viewer.c:
-	.text       start:0x00004DD8 end:0x000086DC
+	.text       start:0x00004E98 end:0x000086DC
 	.rodata     start:0x00000138 end:0x00000248
 	.data       start:0x000002A8 end:0x00000AB0
 	.bss        start:0x000000C0 end:0x00002FA8

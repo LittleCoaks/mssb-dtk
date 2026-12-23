@@ -2286,9 +2286,6 @@ void practice_updateCompletionMenu(void) {
     }
 }
 
-#if VERSION >= VERSION_US
-#pragma dont_inline on
-#endif
 void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
@@ -2315,6 +2312,8 @@ void practiceMenuLogic(void) {
                 exitMenu_resetFrame();
                 pauseControl.state = PRACTICE_COMPLETION_STATE_QUIT_PROMPT;
                 break;
+            default:
+                break;
             }
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
 #if VERSION >= VERSION_US
@@ -2334,8 +2333,6 @@ void practiceMenuLogic(void) {
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
-
-#pragma dont_inline reset
 
 BOOL practice_checkForPause(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];

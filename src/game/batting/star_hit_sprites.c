@@ -143,7 +143,6 @@ void updateBatterChargeEffect(void) {
     }
 }
 
-#pragma dont_inline on
 // .text:0x0006A83C size:0x174 mapped:0x806A98D0
 void updatePitcherChargeEffect(void) {
     int actor = 0;
@@ -166,28 +165,28 @@ void updatePitcherChargeEffect(void) {
     if (timer < 0) {
         return;
     }
-    if (g_Pitcher.TypeOfPitch != PITCH_TYPE_CURVE || g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
-        if (phase == PITCHER_CHARGE_PHASE_NOT_STARTED) {
-            pitcherCharge_start(actor, g_Pitcher.starPitchType);
-            AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;
+    if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CURVE && g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_NONE) {
+        return;
+    }
+    if (phase == PITCHER_CHARGE_PHASE_NOT_STARTED) {
+        pitcherCharge_start(actor, g_Pitcher.starPitchType);
+        AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;
+    }
+    if (AT_BAT_EFFECTS.pitcherChargePhase != PITCHER_CHARGE_PHASE_PLAYING) {
+        return;
+    }
+    if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
+        pitcherCharge_end(actor, TRUE);
+        AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_OVER;
+    } else {
+        handPart = 0x1A;
+        if (g_Pitcher.handedness != 0) {
+            handPart = 0x14;
         }
-        if (AT_BAT_EFFECTS.pitcherChargePhase == PITCHER_CHARGE_PHASE_PLAYING) {
-            if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
-                pitcherCharge_end(actor, TRUE);
-                AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_OVER;
-            } else {
-                handPart = 0x1A;
-                if (g_Pitcher.handedness != 0) {
-                    handPart = 0x14;
-                }
-                getCharacterPartPosition(actor, handPart, &coords);
-                pitcherCharge_update(actor, g_Pitcher.windupCountdownUntilBallReleased, g_Pitcher.pitchChargeUpAnimationProportion);
-            }
-        }
+        getCharacterPartPosition(actor, handPart, &coords);
+        pitcherCharge_update(actor, g_Pitcher.windupCountdownUntilBallReleased, g_Pitcher.pitchChargeUpAnimationProportion);
     }
 }
-
-#pragma dont_inline reset
 
 // .text:0x0006A414 size:0x428 mapped:0x806A94A8
 void animateStarHits_Pitches(void) {

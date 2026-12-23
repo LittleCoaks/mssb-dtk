@@ -27,5 +27,6 @@ void collisionView_writeVertex(Vec *p);
 void collisionView_drawSegment(Vec *ends);
 u32 collisionView_raycast(Vec *ray, Vec *out);
 void collisionView_raycastPrims(PickState *st, DlPrim *p);
+void stadiumView_relocateCollision(DbgOffsetTable *table);
 
 #endif // !__DEBUG_STADIUM_VIEWER_COLLISION_DRAW_H_

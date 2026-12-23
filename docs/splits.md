@@ -2400,11 +2400,11 @@ of the three tables would be code-less.
   debug-menu table starts at `0x1000`. *(b)* Its case 1 is instruction for instruction the body of `fn_2_86EC`, a css function
   that nothing calls. That function is the standalone copy of an inlined helper, so the two are in one TU. Written as
   a plain `fn_2_86EC()` call, MWCC inlines it and the function is 100%. *(c)* It shares the global `.bss`
-  (`lbl_2_bss_F468`, `100B4`) with the css code. In our build, its five single-call callees
-  (`css_updateStartMatchConfirm`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
-  `characterSelectScreenControlable`, `css_loadScreen`) get inlined unless they carry `#pragma dont_inline`. The
-  target keeps them out of line, as it does with other single-call css functions of that size (`fn_2_87A8`, 0x194,
-  is `bl`'d from css code), so the pragma is scaffolding rather than evidence against the TU.
+  (`lbl_2_bss_F468`, `100B4`) with the css code. Of its five single-call callees, `cssChangeScreens`,
+  `cssSelectCPUDifficulty`, `characterSelectScreenControlable` and `css_loadScreen` are too large to inline, as in
+  the target. `css_updateStartMatchConfirm` is small enough to inline and the target calls it, so it needs
+  `#pragma dont_inline`. That is some evidence that it is in a unit of its own; [file_notes.md](file_notes.md) has
+  the rest, for and against.
 - **`stadium_select.c`** (`0x112F4-0x12238`, now `0x112F4-0x11EA8`) takes `.data 0x1000-0x15C8`: debug-menu table, a 0x28-byte table and a
   0x20-byte object, `cursorToStadIDMapping` (6 bytes), 16 stadium file descriptors, twelve stadium/scene names, and the
   jump table of `selectStadiumScreen`. It also takes `.rodata 0x3E8-0x438`, the former `rep_03E8`: it is the last
@@ -2755,6 +2755,11 @@ at `0x112E8` and debug.rel failed, so they are not alignment padding.
 The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
 `collision_draw.c` (2026-12-20, fifth pass). The attempt here to give that split
 `align:32` failed because the colour table in the source was not aligned.
+
+`stadiumView_relocateCollision` (`0x4DD8-0x4E98`) is the first function of `collision_draw.c`, not the last of
+`stadium_viewer.c` (2026-12-22). It has 9 statements, so MWCC inlines it into `stadiumView_relocateStadium` when both
+are in one file ([matching/inlining.md](matching/inlining.md), "How MWCC decides"), and the target calls it. It sits
+on the boundary between the two files and sets the collision list and box count that `collision_draw.c` reads.
 
 ## 2026-12-13: menus.rel `.data` owners
 

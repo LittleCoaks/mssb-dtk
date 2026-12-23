@@ -37,9 +37,8 @@ A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write suc
 
 These files already carry pragmas from earlier matching. Don't add new ones. When you work one of these files, try to find the source shape that matches without the pragma, and remove it if you can. Pragmas under `libs/Dolphin/src/` and the SDK runtime are original SDK source and are not debt.
 
-- `dont_inline`: C3/geoPalette/geoPalette.c, Dolphin/gd/GDTexture.c, effects/particle_effects.c, debug/stadium_viewer/stadium_viewer.c, debug/test_scenes.c, game/baserunning/runner.c, game/batting/batter.c, game/batting/star_hit_sprites.c, game/camera/camera.c, game/camera/camera_script.c, game/challenge/star_missions.c, game/fielding/fielder.c, game/minigame/chain_chomp_sprint.c, game/minigame/minigame_effects.c, game/minigame/minigame_models.c, game/minigame/star_dash.c, game/minigame/toy_field.c, game/practice/free_fielding_practice.c, game/practice/guided_practice.c, game/practice/practice_menu.c, game/practice/practice_model_load.c, game/replay/replay_inputs.c, game/sound/m_sound.c, menus/challenge/challenge_board.c, menus/challenge/challenge_map_models.c, menus/character_select/character_select.c
+- `dont_inline` (10 uses, one in each file): main/effects/particle_effects.c, game/batting/batter.c, game/camera/camera.c, game/fielding/fielder.c, game/minigame/chain_chomp_sprint.c, game/minigame/minigame_models.c, game/minigame/star_dash.c, game/replay/replay_inputs.c, menus/challenge/challenge_map_models.c, menus/character_select/character_select.c. [inlining.md](inlining.md), "How MWCC decides", has the rule, and [../file_notes.md](../file_notes.md) says what is short for each.
 - `opt_lifetimes` (with push/pop): debug/stadium_viewer/stadium_viewer.c
-- `inline_max_size`: game/fielding/fielder.c
 
 ### Modding-priority pragmas
 
