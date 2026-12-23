@@ -15,6 +15,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "HugeAnimStruct.h"
+#include "main/model/character_model.h"
 #include "game/stadium/sta_c5.h"
 #include "main/graphics/screen_size.h"
 #include "game/animation/scene_fx.h"
@@ -151,10 +152,12 @@ void minigameWinnerSpotlight_draw(void* arg) {
     SpotlightOverlay* overlay = (SpotlightOverlay*)arg;
     Mtx identity;
     Vec transformed;
+#if VERSION >= VERSION_JP // the demos don't turn the beam to face the camera
     Vec direction;
+#endif
     camera_803c639c_s* camera;
-    int i;
     int mode;
+    int i;
 
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -191,6 +194,7 @@ void minigameWinnerSpotlight_draw(void* arg) {
                     GX_FIFO_U16 = 0;
                 }
                 PSMTXMultVec(camera->view, &overlay->beams[i].base, &transformed);
+#if VERSION >= VERSION_JP // the demos draw the lower edge along the x axis, so it doesn't turn to face the camera
                 direction.x = transformed.x;
                 direction.y = sScreenOrigin;
                 direction.z = transformed.z;
@@ -217,6 +221,23 @@ void minigameWinnerSpotlight_draw(void* arg) {
                     GX_FIFO_U16 = 0;
                     GX_FIFO_U16 = 1;
                 }
+#else
+                {
+                    f32 x = transformed.x;
+                    GX_FIFO_F32 = x + overlay->beams[i].baseRadius;
+                    GX_FIFO_F32 = transformed.y;
+                    GX_FIFO_F32 = transformed.z;
+                    GX_FIFO_U32 = overlay->beams[i].baseColor;
+                    GX_FIFO_U16 = 1;
+                    GX_FIFO_U16 = 1;
+                    GX_FIFO_F32 = x - overlay->beams[i].baseRadius;
+                    GX_FIFO_F32 = transformed.y;
+                    GX_FIFO_F32 = transformed.z;
+                    GX_FIFO_U32 = overlay->beams[i].baseColor;
+                    GX_FIFO_U16 = 0;
+                    GX_FIFO_U16 = 1;
+                }
+#endif
             }
         }
         GXSetZMode(TRUE, GX_LEQUAL, TRUE);
@@ -307,13 +328,6 @@ void minigameWinnerSpotlight_draw(void* arg) {
     minigameWinnerSpotlight_clearDepth(FALSE);
 }
 
-typedef struct {
-    u8 _000[0x34];
-    Vec position;
-    u8 _040[0x252 - 0x40];
-    s8 charID;
-} SpotlightActor;
-
 static inline SpotlightOverlay* getOverlay(void) {
     return &sOverlays[drawBufferIndex];
 }
@@ -340,7 +354,7 @@ void minigameWinnerSpotlight_queue(int count, ...) {
         int used = 0;
         SpotlightBeam* beam = getOverlay()->beams;
         for (i = 0; i < SPOTLIGHT_PLAYER_COUNT; i++) {
-            SpotlightActor* actor = (SpotlightActor*)hugeAnimStruct.objects[i];
+            CharacterModel* actor = hugeAnimStruct.objects[i];
             if (actor != 0) {
                 SpotlightBeamOffset* coords;
                 switch (counts[i]) {
@@ -352,14 +366,14 @@ void minigameWinnerSpotlight_queue(int count, ...) {
                 }
                 while (counts[i]--) {
                     beam->enabled = TRUE;
-                    beam->top.x = coords->x / sFixedPointScale + actor->position.x;
-                    beam->top.y = beamHeight + (actor->position.y + (f32)coords->y / sFixedPointScale);
-                    beam->top.z = actor->position.z;
-                    beam->base.x = actor->position.x;
-                    beam->base.y = actor->position.y;
-                    beam->base.z = actor->position.z;
-                    beam->topHalfWidth = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][0] / sFixedPointScale;
-                    beam->baseRadius = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][1] / sFixedPointScale;
+                    beam->top.x = coords->x / sFixedPointScale + actor->pos.x;
+                    beam->top.y = beamHeight + (actor->pos.y + (f32)coords->y / sFixedPointScale);
+                    beam->top.z = actor->pos.z;
+                    beam->base.x = actor->pos.x;
+                    beam->base.y = actor->pos.y;
+                    beam->base.z = actor->pos.z;
+                    beam->topHalfWidth = (f32)sBeamSizes[sBeamSizeClass[actor->charId]][0] / sFixedPointScale;
+                    beam->baseRadius = (f32)sBeamSizes[sBeamSizeClass[actor->charId]][1] / sFixedPointScale;
                     beam->topColor = coords->topColor;
                     beam->baseColor = coords->baseColor;
                     coords++;

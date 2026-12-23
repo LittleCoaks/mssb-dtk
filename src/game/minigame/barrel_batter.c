@@ -150,7 +150,9 @@ void bB_LoadGame(void) {
     int i;
 
     if (g_GameLogic.gameStatusStep == BB_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
@@ -353,6 +355,9 @@ void barrelBatterTransitionToMainFunction(void) {
 
 // .text:0x001312D4 size:0x26C mapped:0x80770368
 void bB_endGame(void) {
+#if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
+    sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     bB_resetBarrels();
@@ -413,8 +418,10 @@ void bB_resetPlayStructs(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
+#if VERSION >= VERSION_JP // the demos don't restart the animations and the stadium's particles between pitches
     pauseAnimations();
     spawnStadiumAmbientParticles();
+#endif
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -462,6 +469,7 @@ void barrelBatterUpdateTurnOver(void) {
         } else if (g_GameLogic.CountdownUntilFade <= 0) {
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bB_endGame
         if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
@@ -470,6 +478,7 @@ void barrelBatterUpdateTurnOver(void) {
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
             sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
+#endif
     }
 }
 
@@ -527,6 +536,7 @@ void barrelBatterLiveBallSubFun(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bB_endGame
     if (g_Minigame.batterTurnOverInd != 0 &&
         (g_Minigame.multiPlayerInd == 0 ||
          (g_Minigame.multiPlayerInd != 0 &&
@@ -535,6 +545,7 @@ void barrelBatterLiveBallSubFun(void) {
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
         sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
     }
+#endif
 }
 
 // .text:0x0012FFD4 size:0x2B4 mapped:0x8076F068

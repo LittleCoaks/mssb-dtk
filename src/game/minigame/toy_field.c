@@ -65,12 +65,20 @@
 
 
 u8 minigamePauseMenuActions[20] = {
+#if VERSION >= VERSION_JP // the demos' solo menu has no "retry" and no "minigame select"
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
+#else
+    0x00, 0x02, 0x03, 0x05, 0x00, 0x00, 0x00, 0x02,
+#endif
     0x03, 0x04, 0x05, 0x00, 0x00, 0x02, 0x03, 0x05,
     0x00, 0x00, 0x00, 0x00,
 };
 u8 postMinigameMenuActions[16] = {
+#if VERSION >= VERSION_JP // the demos' first menu only has "retry" and "quit"
     0x00, 0x02, 0x01, 0x03, 0x04, 0x05, 0x00, 0x01,
+#else
+    0x00, 0x04, 0x00, 0x00, 0x00, 0x05, 0x00, 0x01,
+#endif
     0x03, 0x04, 0x00, 0x01, 0x03, 0x04, 0x00, 0x00,
 };
 u8 aILevel[4] = {
@@ -1088,9 +1096,11 @@ void toyField_resetPlayStructs(void) {
     setDefaultInMemBatter();
     setDefaultInMemFielder();
     setDefaultAIValues();
+#if VERSION >= VERSION_JP // the demos don't restart the animations and the stadium's particles between turns
     pauseAnimations();
     setAnimEffectsEnabled(TRUE);
     spawnStadiumAmbientParticles();
+#endif
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
     g_SimulationControl.holdInd = 0;
@@ -1178,7 +1188,10 @@ void toyFieldLiveBallOutcome(void) {
                     (&g_Minigame.toyField_runnerOnHome)[i] = 0;
                 }
             }
-            if (audioFileDescriptors.enableMusic == TRUE) {
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
+            if (audioFileDescriptors.enableMusic == TRUE)
+#endif
+            {
                 toyFieldPlayHazardSound(0x1A, 0x34);
             }
         }
@@ -2233,7 +2246,10 @@ void toyField_updateAllPanelsBonus(void) {
                 (&g_Minigame.toyField_runnerOnHome)[i] = 0;
             }
         }
-        if (audioFileDescriptors.enableMusic == TRUE) {
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
+        if (audioFileDescriptors.enableMusic == TRUE)
+#endif
+        {
             toyFieldPlayHazardSound(0x1A, 0x34);
         }
     }

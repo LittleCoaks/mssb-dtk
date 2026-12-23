@@ -97,7 +97,7 @@ static u8 marioStadiumFileTypes[16] = {
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
-static u8 lbl_3_bss_9FCC[0xC];
+static u8 lbl_3_bss_9FCC[DEMO_VALUE(0x8, 0xC)];
 static MorphEffect marioSeaMorph;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;
@@ -509,7 +509,9 @@ void marioStadium_updateCrowdForCamera(void) {
     if (wave == NULL) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos leave the depth test before texturing
     GXSetZCompLoc(GX_DISABLE);
+#endif
     mode = getCurrentDrawView();
     switch (g_GameLogic.gameStatus) {
     default:

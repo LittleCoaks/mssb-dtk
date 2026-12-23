@@ -141,7 +141,8 @@ s32 barrelBatter_releaseRingParams[15] = { 8, 6, 60, 30000, 5, 0, 100000, 40000,
 
 s32 minigameWinnerStars_params[8] = { 100, 5000, 1200000, 15000, 15000, 0, 60, 37 };
 
-s32 piranhaPanic_bombExplosionParams[25] = { 6, 30, 4, 5, 0, 250000, 350000, 0, 255, 0, 5, 20, 7, 2, 0, 250000, 350000, 0, 120, 0, 0, 4259909, 5046345, 4128768, 0 };
+s32 piranhaPanic_bombExplosionParams[25] = { 6, 30, 4, 5, 0, 250000, 350000, 0, 255, 0, 5, 20, 7, 2, 0, 250000, 350000, 0, 120, 0, 0,
+    DEMO_VALUE(0x3F0043, 0x410045), DEMO_VALUE(0x4B0047, 0x4D0049), DEMO_VALUE(0x3D0000, 0x3F0000), 0 };
 
 static u8 lbl_3_bss_B894[0x124];
 static u8 lbl_3_bss_B890[4];
@@ -230,9 +231,11 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     if (g_System.animationsFrozen == 0) {
         effect->frame++;
     }
+#if VERSION >= VERSION_JP // the demos don't end the effect when the minigame stops
     if (g_Minigame.minigameInactiveInd != 0) {
         return TRUE;
     }
+#endif
     return effect->frame == effect->duration && g_GameLogic.gameStatus != GAME_STATUS_MVP_END_GAME;
 }
 

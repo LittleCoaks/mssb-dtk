@@ -194,10 +194,10 @@ typedef struct {
 
 #define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
-#if VERSION >= VERSION_US
-static u8 lbl_3_bss_B6C0[0x40];
-#else
+#if VERSION == VERSION_JP // the demos have the USA size
 static u8 lbl_3_bss_B6C0[0x38];
+#else
+static u8 lbl_3_bss_B6C0[0x40];
 #endif
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
@@ -1031,7 +1031,11 @@ void mm_UpdateChainChompItems(void) {
     for (i = 15; i < 35; i++) {
         e = &FX(0x82 + i);
         e->visible = FALSE;
+#if VERSION >= VERSION_JP // the demos keep the scattered coins on screen after the turn ends
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING && g_Minigame.coinState[i] == 1) {
+#else
+        if (g_Minigame.coinState[i] == 1) {
+#endif
             e->visible = TRUE;
             e->pos.x = g_Minigame.coinPos[i].x;
             e->pos.y = -g_Minigame.coinPos[i].y;
@@ -1064,8 +1068,12 @@ void mm_UpdateChainChompPowerup(void) {
     fx->visible = FALSE;
     fx->update = NULL;
     if (g->powerup.activeInd) {
+#if VERSION >= VERSION_JP // the demos let the power-up blink while the Chain Chomps attack too
         if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0 || g->ccs.chompState == CCS_CHOMP_STATE_PICK_TARGETS ||
             g->ccs.chompState == CCS_CHOMP_STATE_CHASE) {
+#else
+        if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0) {
+#endif
             fx->visible = TRUE;
             fx->update = mm_SetPowerupFrame;
             fx->pos.x = g->powerup.pos.x;

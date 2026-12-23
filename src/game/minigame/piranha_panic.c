@@ -114,7 +114,9 @@ void pP_LoadGame(void) {
     s32 k;
 
     if (g_GameLogic.gameStatusStep == PP_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups before a game
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;

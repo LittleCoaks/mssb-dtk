@@ -59,6 +59,9 @@ E(u32, JUKEBOX_MODE) jukeboxGetMode(void);
 u32 jukeboxGetState(void);
 JukeboxTrack* jukeboxGetCurrent(void);
 void jukeboxSetVolume(u8 left, u8 right);
+#if VERSION < VERSION_JP // only the demos have this one
+void jukeboxNext(void);
+#endif
 u16 jukeboxGetVolume(void);
 BOOL jukeboxTryCmd(s32 cmd);
 extern JukeboxTrack jukeboxWork[16]; // one per stream

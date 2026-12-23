@@ -198,7 +198,9 @@ void practice_mainMenu_stateHandling(void) {
             stopMenuMusic();
             messageBox_forceClosed();
             switchSecondaryGameMode(SECONDARY_GAME_MODE_RETURN_TO_MENU);
+#if VERSION >= VERSION_JP // the demos don't stop drawing the characters here
             hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
+#endif
         }
         break;
     default:
@@ -482,6 +484,9 @@ void practiceMenu_characterSelectStateHandling(void) {
 
 // .text:0x000B49D4 size:0x26C
 void practiceMenu_updateCharacterSelect(void) {
+#if VERSION < VERSION_JP // the demos always read the cursor buttons of the player's own pad
+    InputStruct* cursorInput = &g_Controls[g_Practice.playerPort];
+#endif
     int i;
 
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
@@ -511,19 +516,28 @@ void practiceMenu_updateCharacterSelect(void) {
             break;
         } else {
             int prevChar = g_Minigame.selectSlots[i].charID;
+#if VERSION >= VERSION_JP // the demos read the buttons from the player's own pad
             int sel = charGrid_moveCursor(i, input->buttonInput, input->newButtonInput, input->repeatButtonInput, 0);
+#else
+            int sel = charGrid_moveCursor(i, cursorInput->buttonInput, cursorInput->newButtonInput, cursorInput->repeatButtonInput, 0);
+#endif
 
-            if (sel >= 0) {
+#if VERSION >= VERSION_JP // the demos have no row of controls below the characters
+            if (sel >= 0)
+#endif
+            {
                 g_Minigame.selectSlots[i].charID = sel;
                 if (prevChar != g_Minigame.selectSlots[i].charID) {
                     g_Minigame.charChangeFrames[i] = 0;
                     g_Minigame.battingHandedness[i] = PLAYER_KEY(g_Minigame.selectSlots[i].charID);
                 }
+#if VERSION >= VERSION_JP // the demos have no row of controls below the characters
                 g_Minigame.selectSlots[i].onBottomControlInd = FALSE;
             } else {
                 g_Minigame.selectSlots[i].charID = getCursorCharacter(i);
                 g_Minigame.selectSlots[i].onBottomControlInd = TRUE;
                 g_Minigame.selectSlots[i].charReadyInd = FALSE;
+#endif
             }
         }
 

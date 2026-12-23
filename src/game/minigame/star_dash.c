@@ -212,7 +212,9 @@ void sD_LoadGame(void) {
     int n;
 
     if (g_GameLogic.gameStatusStep == SD_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_STAR_DASH;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
@@ -834,9 +836,12 @@ void sD_UpdateCollectedCoins(void) {
 // .text:0x00139700 size:0x4C mapped:0x80778794
 void sD_CheckCoinBag(void) {
     if (g_Minigame.sD_coinBag.active != 0) {
+#if VERSION >= VERSION_JP // the demos keep the coin bag when time runs out
         if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
             g_Minigame.sD_coinBag.active = 0;
-        } else {
+        } else
+#endif
+        {
             sD_UpdateCoinBag();
         }
     }
@@ -1702,6 +1707,7 @@ void sD_UpdateStuns(void) {
                 }
             }
         }
+#if VERSION >= VERSION_JP // the demos don't push a player out of a wall
         probe.src.x = fielder->pos.x;
         probe.src.y = -1.0f;
         probe.src.z = fielder->pos.z;
@@ -1731,6 +1737,7 @@ void sD_UpdateStuns(void) {
                 }
             }
         }
+#endif
     }
 }
 

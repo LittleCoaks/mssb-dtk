@@ -5,13 +5,13 @@ nocommon menus
 
 # The Japanese release has one table here, with the bytes of the first of the two USA ones.
 size   game lbl_3_data_F4A8 0x28
-nopair game lbl_3_data_F4D0
+nopair game inningOrdinalSuffixFrames
 
 # sta_c5.c: the Japanese release has one more flag below these.
 symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEF8; // type:object size:0x1 scope:local data:byte
-pair   game lbl_3_bss_AEF8 0xAEFC
-pair   game lbl_3_bss_AEFC 0xAF00
-pair   game lbl_3_bss_AF00 0xAF04
+pair   game ambientEmitterB 0xAEFC
+pair   game ambientEmitterA 0xAF00
+pair   game zoomVelocity 0xAF04
 
 # dtk ends these two early: one jumps to the loaded program half way, the other at the end.
 size   main Run 0x3C
@@ -48,3 +48,8 @@ extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
 extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
 extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
 extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
+
+# Hand-named: no USA counterpart, or one that isn't paired.
+symbol menus menuSetProgressiveMode = .text:0x00084D6C; // type:function size:0x4C
+symbol main gotoIplMessage = .rodata:0x800E4DCC; // type:object size:0x20 data:string
+symbol main restartMessage = .rodata:0x800E4DEC; // type:object size:0x1F data:string

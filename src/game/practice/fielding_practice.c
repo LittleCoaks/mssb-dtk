@@ -316,7 +316,10 @@ void fieldingPracticeCheckPlayEnd(void) {
                 }
             }
             if (g_Runners[0].currentBase >= 1) {
-                if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
+#if VERSION >= VERSION_JP // the demos end the play while the ball is still in the air too
+                if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR)
+#endif
+                {
                     playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
                     if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                         g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;

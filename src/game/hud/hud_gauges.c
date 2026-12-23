@@ -32,7 +32,7 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
-#if VERSION >= VERSION_US
+#if !REGION_JP
 u8 inningOrdinalSuffixFrames[0x10] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
@@ -270,9 +270,9 @@ void draw_ScoreInningHud(void) {
         UI_RECORD(scene, REC_SCORE_INNING_SUFFIX)->elementIndex = US_JP_DEMOS(0x116, 0x110, 0x114, 0x10E);
     }
 
-#if VERSION >= VERSION_US
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+#if !REGION_JP
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
 #endif
 
     if (g_Scores.Inning >= 10) {
@@ -440,6 +440,7 @@ void draw_initStarGaugeHud(void) {
 
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame = UI_FRAME(30);
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->frame = UI_FRAME(30);
+#if VERSION >= VERSION_JP // the demos read the exhibition table in Challenge mode too
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         if (g_Challenge.charIsSuperstar[g_Pitcher.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
@@ -447,7 +448,9 @@ void draw_initStarGaugeHud(void) {
         if (g_Challenge.charIsSuperstar[g_Batter.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_BATTING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
-    } else {
+    } else
+#endif
+    {
         if (Static_Stats_Tables.charIsStarred[g_GameLogic.teamFielding][g_Pitcher.rosterID] != 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }

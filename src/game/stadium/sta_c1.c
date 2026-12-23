@@ -456,7 +456,10 @@ void loadBowserCastle(void** files) {
     objCount++;
 
     entry = (CastleObj*)o;
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
+#if VERSION >= VERSION_JP // the demos have the Thwomps and the star pads in the minigames too
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES)
+#endif
+    {
         castleThwompCount = 0;
         castleFirstThwomp = objCount;
         for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
@@ -469,8 +472,8 @@ void loadBowserCastle(void** files) {
                 }
                 break;
             }
-            entry->index = j;
-            entry->type = thwompPlacements[j].type;
+            ((CastleObj*)o)->index = j;
+            ((CastleObj*)o)->type = thwompPlacements[j].type;
             o->model = &hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->update = (StadiumObjectCallback)thwomp_slamControl;
@@ -480,14 +483,14 @@ void loadBowserCastle(void** files) {
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, thwompPlacements[j].pos.x, thwompPlacements[j].pos.y, thwompPlacements[j].pos.z);
             CTRLSetRotation((Control*)o, 0.0f, thwompPlacements[j].rotation, 0.0f);
-            entry->pos.x = thwompPlacements[j].pos.x;
+            ((CastleObj*)o)->pos.x = thwompPlacements[j].pos.x;
             objCount++;
-            entry->pos.y = thwompPlacements[j].pos.y;
-            entry->pos.z = thwompPlacements[j].pos.z;
-            entry->thwomp.fallSpeed = 0.0f;
-            entry->thwomp.state = THWOMP_PERCHED;
-            entry->thwomp.framesOnGround = 0;
-            entry->thwomp.checkForSlam = TRUE;
+            ((CastleObj*)o)->pos.y = thwompPlacements[j].pos.y;
+            ((CastleObj*)o)->pos.z = thwompPlacements[j].pos.z;
+            ((CastleObj*)o)->thwomp.fallSpeed = 0.0f;
+            ((CastleObj*)o)->thwomp.state = THWOMP_PERCHED;
+            ((CastleObj*)o)->thwomp.framesOnGround = 0;
+            ((CastleObj*)o)->thwomp.checkForSlam = TRUE;
             o->fadeByDepth = 0;
             o->alpha = 0xFF;
             o->preDraw = thwomp_setFaceTexture;
@@ -501,55 +504,62 @@ void loadBowserCastle(void** files) {
         }
 
         done = FALSE;
-        castleFireballCount = 0;
-        castleFirstFireball = objCount;
-        for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
-            if (castleFireballSpawners[j].type == CASTLE_OBJ_END) {
-                done = TRUE;
-            }
-            if (done) {
-                for (k = j; k < CASTLE_PLACEMENT_SLOTS; k++) {
-                    castleFireballSpawners[k].type = CASTLE_OBJ_END;
+#if VERSION < VERSION_JP // the demos leave only the fireballs out of the minigames
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES)
+#endif
+        {
+            castleFireballCount = 0;
+            castleFirstFireball = objCount;
+            for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
+                if (castleFireballSpawners[j].type == CASTLE_OBJ_END) {
+                    done = TRUE;
                 }
-                break;
+                if (done) {
+                    for (k = j; k < CASTLE_PLACEMENT_SLOTS; k++) {
+                        castleFireballSpawners[k].type = CASTLE_OBJ_END;
+                    }
+                    break;
+                }
+                ((CastleObj*)o)->index = j;
+                ((CastleObj*)o)->type = castleFireballSpawners[j].type;
+                o->model = &hugeAnimStruct.actorTables[3]->entries[j + 3];
+                o->triangles = NULL;
+                o->update = (StadiumObjectCallback)castleFireball_update;
+                o->onHit = NULL;
+                o->isVisible = castleFireballSpawners[j].visible;
+                o->hasCollision = o->isVisible && o->triangles != NULL;
+                ((CastleObj*)o)->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
+                ((CastleObj*)o)->fire.state = FLAME_IDLE;
+                ((CastleObj*)o)->fire.vel.z = 0.0f;
+                ((CastleObj*)o)->fire.vel.y = 0.0f;
+                ((CastleObj*)o)->fire.vel.x = 0.0f;
+                ((CastleObj*)o)->fire.launchAngleBase = castleFireballSpawners[j].launchAngleBase;
+                ((CastleObj*)o)->fire.launchAngleSpread = castleFireballSpawners[j].launchAngleSpread;
+                ((Control*)o)->type = 0;
+                CTRLSetTranslation((Control*)o, castleFireballSpawners[j].pos.x, castleFireballSpawners[j].pos.y, castleFireballSpawners[j].pos.z);
+                CTRLSetRotation((Control*)o, 0.0f, castleFireballSpawners[j].rotation, 0.0f);
+                ((CastleObj*)o)->pos.x = castleFireballSpawners[j].pos.x;
+                objCount++;
+                ((CastleObj*)o)->pos.y = castleFireballSpawners[j].pos.y;
+                ((CastleObj*)o)->pos.z = castleFireballSpawners[j].pos.z;
+                o->fadeByDepth = 1;
+                o->alpha = 0xFF;
+                o->effect = (MorphEffect*)&castleFireballMorph;
+                o->preDraw = castleFireball_preDraw;
+                o->postDraw = castleFireball_postDraw;
+                o->facesCamera = 1;
+                o->cameraBone = 4;
+                o->drawPass = 1;
+                o->shadowEnabled = 1;
+                entry = (CastleObj*)++o;
+                castleFireballCount++;
             }
-            entry->index = j;
-            entry->type = castleFireballSpawners[j].type;
-            o->model = &hugeAnimStruct.actorTables[3]->entries[j + 3];
-            o->triangles = NULL;
-            o->update = (StadiumObjectCallback)castleFireball_update;
-            o->onHit = NULL;
-            o->isVisible = castleFireballSpawners[j].visible;
-            o->hasCollision = o->isVisible && o->triangles != NULL;
-            entry->fire.launchTimer = rng(CASTLE_FIREBALL_MAX_DELAY) + 1;
-            entry->fire.state = FLAME_IDLE;
-            entry->fire.vel.z = 0.0f;
-            entry->fire.vel.y = 0.0f;
-            entry->fire.vel.x = 0.0f;
-            entry->fire.launchAngleBase = castleFireballSpawners[j].launchAngleBase;
-            entry->fire.launchAngleSpread = castleFireballSpawners[j].launchAngleSpread;
-            ((Control*)o)->type = 0;
-            CTRLSetTranslation((Control*)o, castleFireballSpawners[j].pos.x, castleFireballSpawners[j].pos.y, castleFireballSpawners[j].pos.z);
-            CTRLSetRotation((Control*)o, 0.0f, castleFireballSpawners[j].rotation, 0.0f);
-            entry->pos.x = castleFireballSpawners[j].pos.x;
-            objCount++;
-            entry->pos.y = castleFireballSpawners[j].pos.y;
-            entry->pos.z = castleFireballSpawners[j].pos.z;
-            o->fadeByDepth = 1;
-            o->alpha = 0xFF;
-            o->effect = (MorphEffect*)&castleFireballMorph;
-            o->preDraw = castleFireball_preDraw;
-            o->postDraw = castleFireball_postDraw;
-            o->facesCamera = 1;
-            o->cameraBone = 4;
-            o->drawPass = 1;
-            o->shadowEnabled = 1;
-            entry = (CastleObj*)++o;
-            castleFireballCount++;
         }
 
+#if VERSION >= VERSION_JP // the demos test for a fielder in castleFireball_update instead
         castleFireballHitsStopRequested = 0;
         insertSceneTask(castleFireball_updateFielderHits, 0x6001);
+#endif
 
         done = FALSE;
         castleStarPadCount = 0;
@@ -595,7 +605,7 @@ void loadBowserCastle(void** files) {
 
     if (stadiumObjectCollision.objectCount > objCount) {
         for (k = objCount; k < stadiumObjectCollision.objectCount; k++) {
-            ((CastleObj*)o)->type = CASTLE_OBJ_LAVA;
+            entry->type = CASTLE_OBJ_LAVA;
             o->model = NULL;
             o->triangles = NULL;
             o->update = NULL;
@@ -610,7 +620,7 @@ void loadBowserCastle(void** files) {
             o->effect = NULL;
             o->facesCamera = 0;
             o->cameraBone = -1;
-            o++;
+            entry = (CastleObj*)++o;
         }
     }
 
@@ -1024,6 +1034,11 @@ void castleFireball_update(CastleObj* fire) {
                 hit = FIREBALL_HIT_GROUND;
             }
         }
+#if VERSION < VERSION_JP // see castleFireball_updateFielderHits
+        if (castleFireball_checkFielderHit(fire)) {
+            hit = FIREBALL_HIT_GROUND;
+        }
+#endif
         if (castleFireball_checkBallHit((StadiumObject*)fire)) {
             hit = FIREBALL_HIT_BALL;
         }
@@ -1090,6 +1105,7 @@ E(u8, BOOL) castleFireball_checkBallHit(StadiumObject* obj) {
 
 // .text:0x000C5DDC size:0x480 mapped:0x80704E70
 // Scene task: blows up every flying fireball that touches a fielder.
+#if VERSION >= VERSION_JP // the demos test the fielders in castleFireball_update
 void castleFireball_updateFielderHits(void) {
     CastleObj* fire;
     HazardParticleGroup* handle;
@@ -1115,6 +1131,7 @@ void castleFireball_updateFielderHits(void) {
         }
     }
 }
+#endif
 
 static const Vec initialFireballOffset = { 0.0f, 0.0f, 0.0f };
 
@@ -1124,9 +1141,11 @@ E(u8, BOOL) castleFireball_checkFielderHit(CastleObj* fire) {
     Vec diff;
     u32 i;
 
+#if VERSION >= VERSION_JP // in the demos a fireball can still burn a fielder after the play is over
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_GameLogic.playOver) {
         return FALSE;
     }
+#endif
     for (i = 0; i < 9; i++) {
         memset(&off, 0, sizeof(Vec));
         getAnimationCollisionOffset(i, 4, &off);
@@ -1899,7 +1918,9 @@ void castleFlame_keepSpawned(void) {
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
 void bowserCastle_requestCleanup(void) {
     castleHitMarkersStopRequested = 1;
+#if VERSION >= VERSION_JP // the demos have no task to stop
     castleFireballHitsStopRequested = 1;
+#endif
 }
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
@@ -1911,9 +1932,11 @@ void castleLightning_updateTimer(void) {
         g_GameLogic.gameStatus <= GAME_STATUS_0x29) {
         return;
     }
+#if VERSION >= VERSION_JP // in the demos the lightning goes on during the championship scene
     if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
         castleLightningStopped = 1;
     }
+#endif
     if (castleLightningStopped != 0) {
         removeCurrentDrawingItem();
         return;
@@ -2023,7 +2046,9 @@ void castleLightning_queueDraw(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     if (castleLightningStopped != 0) {
+#if VERSION >= VERSION_JP // the demos leave the pointer to the removed item
         castleLightning = NULL;
+#endif
         removeCurrentDrawingItem();
         return;
     }

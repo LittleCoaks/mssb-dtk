@@ -204,9 +204,9 @@ static GardenBlockPlacement gardenBlockPlacements[50] = {
     { 51.0f, -9.0f, 65.0f, 45.0f, GARDEN_BLOCK_NOTE, 1, 4, GARDEN_BLOCK_RANDOM },
     { 39.0f, -10.0f, 52.0f, 45.0f, GARDEN_BLOCK_NOTE, 1, 5, GARDEN_BLOCK_RANDOM },
     { 30.0f, -12.0f, 62.0f, 35.0f, GARDEN_BLOCK_USED, 1, 5, GARDEN_BLOCK_RANDOM },
-    { -29.0f, -9.0f, 26.0f, 265.0f, GARDEN_BLOCK_USED, 1, 6, GARDEN_BLOCK_RANDOM },
+    { -29.0f, -9.0f, 26.0f, 265.0f, DEMO_VALUE(GARDEN_BLOCK_MYSTERY, GARDEN_BLOCK_USED), 1, 6, GARDEN_BLOCK_RANDOM },
     { -39.0f, -10.0f, 36.0f, 265.0f, GARDEN_BLOCK_BRICK, 1, 6, GARDEN_BLOCK_RANDOM },
-    { 29.0f, -9.0f, 26.0f, 85.0f, GARDEN_BLOCK_USED, 1, 7, GARDEN_BLOCK_RANDOM },
+    { 29.0f, -9.0f, 26.0f, 85.0f, DEMO_VALUE(GARDEN_BLOCK_MYSTERY, GARDEN_BLOCK_USED), 1, 7, GARDEN_BLOCK_RANDOM },
     { 39.0f, -10.0f, 36.0f, 85.0f, GARDEN_BLOCK_BRICK, 1, 7, GARDEN_BLOCK_RANDOM },
     { 0.0f, 0.0f, 0.0f, 0.0f, GARDEN_BLOCK_DEBRIS, 1, 9, GARDEN_BLOCK_RANDOM },
     { 0.0f, 0.0f, 0.0f, 0.0f, GARDEN_BLOCK_DEBRIS, 1, 9, GARDEN_BLOCK_RANDOM },
@@ -843,16 +843,22 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 gardenActSetFrame(debris->model, 0.0f);
                 gardenActSetSpeed(debris->model, 1.0f);
                 debris->model->mirrorBones = 0;
+#if VERSION >= VERSION_JP // see peachGarden_updateDebris
                 act = debris->model;
                 ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                 setActorAnimFrame(act->actor, act->frame);
                 ACTSetSpeed(act->actor, act->speed);
                 ACTSetLoop(act->actor, act->loopAnim & 1);
+#endif
                 ((GardenBlockObj*)debris)->debrisFrame = 0.0f;
                 ((Control*)debris)->type = 0;
                 CTRLSetTranslation((Control*)debris, gardenBlockPlacements[idx].x, gardenBlockPlacements[idx].y, gardenBlockPlacements[idx].z);
                 CTRLSetRotation((Control*)debris, 0.0f, gardenBlockPlacements[idx].rotation, 0.0f);
+#if VERSION >= VERSION_JP // the demos store another number
                 debrisSlots[i] = ((GardenBlockObj*)debris)->index;
+#else // BUG: the demos store the block's index, so peachGarden_updateDebris doesn't find the slot to free it
+                debrisSlots[i] = idx;
+#endif
                 break;
             }
         }
@@ -891,6 +897,9 @@ void peachGarden_updateDebris(GardenBlockObj* debris) {
     StadiumObject* obj = (StadiumObject*)debris;
     ActorObjectEntry* act = debris->actor;
     int i;
+#if VERSION < VERSION_JP // the demos copy the pending animation values here
+    u8 loopAnim;
+#endif
 
     if (debris->debrisFrame >= ((ANIMBank*)act->anim)->animSequences->trackArray[act->seqNum].animTime) {
         obj->isVisible = 0;
@@ -899,14 +908,32 @@ void peachGarden_updateDebris(GardenBlockObj* debris) {
         obj->update = NULL;
         obj->onHit = NULL;
         obj->hasCollision = 0;
-        for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
+        for (i = 0; i < DEMO_VALUE(52, GARDEN_DEBRIS_COUNT); i++) { // BUG: the demos search past the end of the array
             if (debrisSlots[i] == debris->index) {
                 debrisSlots[i] = 0xFF;
                 return;
             }
         }
     } else {
+#if VERSION >= VERSION_JP // the demos apply the actor's new frame, speed and loop here, not when the block breaks
         AnimateActorBones(act->actor);
+#else
+        if (act->framePending) {
+            setActorAnimFrame(act->actor, act->frame);
+        }
+        if (act->speedPending) {
+            ACTSetSpeed(act->actor, act->speed);
+        }
+        loopAnim = act->loopAnim;
+        if (loopAnim & 2) {
+            ACTSetLoop(act->actor, (u8)(loopAnim & 1));
+        }
+        AnimateActorBones(act->actor);
+        act->animPending = FALSE;
+        act->framePending = FALSE;
+        act->speedPending = FALSE;
+        act->loopAnim &= 1;
+#endif
         debris->debrisFrame += 1.0f;
     }
 }
@@ -1125,7 +1152,7 @@ void peachGarden_initNoiseTexture(void) {
     GXSetIndTexMtx(GX_ITM_0, m, 2);
     noiseTex = acquireIndirectTexBuffer(128, 128, &noiseTexObj);
     if (noiseTex == NULL) {
-        OSPanic("sta_c4.c", 0x6DF, "error\n");
+        OSPanic("sta_c4.c", DEMO_VALUE(0x6BE, 0x6DF), "error\n");
     }
     for (y = 0; y < 128; y++) {
         for (x = 0; x < 128; x++) {

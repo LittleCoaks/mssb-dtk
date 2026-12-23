@@ -183,3 +183,19 @@ size   menus cssTeamPanelLayout 0x1E20
 
 # minigame_hud.c: one more record.
 size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# sta_c5.c: the demos have the Japanese release's flag below these.
+symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEE8; // type:object size:0x1 scope:local data:byte
+pair   game ambientEmitterB 0xAEEC
+pair   game ambientEmitterA 0xAEF0
+pair   game zoomVelocity 0xAEF4
+
+# jukebox.c: only the demos have this function, which skips to the next track.
+symbol main jukeboxNext = .text:0x800A43A0; // type:function size:0xA4
+
+# minigame_framework.c calls this one, which only the demos have.
+symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
+
+# hud_gauges.c: the ordinal suffixes are not in the Japanese versions, and the table before them is whole.
+size   game lbl_3_data_F4A8 0x28
+nopair game inningOrdinalSuffixFrames
