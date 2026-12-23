@@ -54,6 +54,15 @@ ninja
 `--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
 still checks against the original. Build it with `ninja -f FILE`.
 
+`--build-date DATE` changes the date stamp in `main.dol`. Give a date in the
+original's form, such as `Ver.05/07/23-11:48:04`, or `now` for the time
+`configure.py` runs. Without it the stamp stays the original one, so the same
+source always builds the same files.
+
+The code doesn't contain the game ID. The console copies it from the disc header,
+and the memory card library puts it in new saves. Code that needs it can call
+`DVDGetCurrentDiskID()`.
+
 ## Work on the decompilation
 
 To compare a function with the original, use

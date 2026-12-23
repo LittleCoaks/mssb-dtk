@@ -36,7 +36,8 @@ LIB_SOURCE_DIRS = {
 }
 
 
-def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -> List[Dict[str, Any]]:
+def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str],
+              build_date_flags: List[str]) -> List[Dict[str, Any]]:
     """The libraries of the version in config, each with its objects."""
     # Metrowerks library flags
     cflags_runtime = [
@@ -439,7 +440,7 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
                 Object(Matching, "main/file/aram_stack.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
                 Object(Matching, "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
                 Object(Matching, "main/system/main.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
-                Object(Matching, "main/system/build_date.c"),
+                Object(Matching, "main/system/build_date.c", extra_cflags=build_date_flags),
                 Object(Matching, "main/system/loader_files.c", extra_cflags=["-cpp_exceptions on"]),
                 Object(Matching, "main/system/rel_loader.c", extra_cflags=["-cpp_exceptions on"]),
                 Object(Matching, "main/ui/bezier.c"),
