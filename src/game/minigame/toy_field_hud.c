@@ -1814,7 +1814,7 @@ void toyFieldHud_offScreenCharactersUpdate(void) {
             dir = -1;
             alphaX = 0xFF;
             alphaY = 0xFF;
-            getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
+            getCharacterPartPosition(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
             if (!projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
                     dx = g_pCamera->target.x - pos.x;

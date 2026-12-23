@@ -312,13 +312,13 @@ void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table) {
                 }
                 bp = e->loopAnim;
                 if (bp & 2) {
-                    updateBoneParam(e->actor, (u8)(bp & 1));
+                    ACTSetLoop(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
+                ACTSetMirrorBoneMap(e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
-                e->actor->unk98 = 1;
+                e->actor->drawFlags = ACT_DRAW_ON_SCREEN;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
@@ -350,13 +350,13 @@ void captainSelectLoad_applyActorAnims(ActorObjectTable *table, MtxPtr view) {
                 }
                 bp = e->loopAnim;
                 if (bp & 2) {
-                    updateBoneParam(e->actor, (u8)(bp & 1));
+                    ACTSetLoop(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
+                ACTSetMirrorBoneMap(e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
-                e->actor->unk98 = 1;
+                e->actor->drawFlags = ACT_DRAW_ON_SCREEN;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
@@ -800,7 +800,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
     e->speed = ANIMATION_STEP;
     e->speedPending = 1;
-    fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[idx].actor,
+    ACTSetBoundsBone(hugeAnimStruct.actorTables[0]->entries[idx].actor,
                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE);
     initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[idx]);
     pos = (VecXYZ *)captainModelScreenOffsets[idx];
@@ -812,28 +812,28 @@ void captainSelectLoad_setupModel(u8 idx) {
     captainActor(idx)->callback = captainSelectLoad_setActorLight;
     slot->actor = entry->actor;
     id = slot->partBones[19];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
+    ACTAppendToDrawList(entry->actor, id);
     id = slot->partBones[25];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
+    ACTAppendToDrawList(entry->actor, id);
 
     id = slot->partBones[3];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2B54((UnkB2B4C *)slot->actor, id, 13);
+        ACTSetBoneBlendFlags(slot->actor, id, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     id = slot->partBones[3];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[2];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[1];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
     id = slot->partBones[36];
     if (id != BONE_SLOT_NONE) {
@@ -842,7 +842,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     id = slot->partBones[46];
     if (id != BONE_SLOT_NONE) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
+        entry->actor->boneArray[(u16)id]->holdTranslation = TRUE;
     }
 
     capEntry = &hugeAnimStruct.recordObjects[slot->actorSlot];
@@ -987,11 +987,12 @@ void captainSelectLoad_playModelAnim(s32 idx, s32 anim, u8 loop, s8 val, s16 fra
             speed = 1.0f / speedDiv;
         }
         if (obj->isBatOrPitch == 0) {
-            fn_800B2B54((UnkB2B4C *)obj->actor,
-                        hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, 13);
+            ACTSetBoneBlendFlags(obj->actor,
+                                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE,
+                        BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
         } else {
-            fn_800B2B54((UnkB2B4C *)obj->actor,
-                        hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, 1);
+            ACTSetBoneBlendFlags(obj->actor,
+                                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE, BONE_BLEND_LINEAR);
         }
         if (anim < 3) {
             boneKind = 5;

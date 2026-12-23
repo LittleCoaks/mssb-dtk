@@ -339,7 +339,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
 }
 
 // .text:0x0001C5C8 size:0x14C mapped:0x8065B65C
-void fn_2_1C5C8(s32 idx) {
+void challenge_setCaptainBeaten(s32 idx) {
     ChallengeState *challenge;
     ChallengeMapNode *record;
     s32 i;
@@ -475,7 +475,7 @@ typedef struct TextScanEntry {
     u8 _10[0x08];
 } TextScanEntry;
 
-void fn_2_1C244(void) {
+void challenge_scanUpperMenuGroups(void) {
     TextScanEntry (*banks)[864] = (TextScanEntry (*)[864])largeMenuTable;
     s32 bank;
     s32 slot;

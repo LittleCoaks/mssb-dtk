@@ -689,8 +689,8 @@ void loadPeachGarden(void** files) {
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
         stadiumObjectCollision.crowd->frameSequence = crowdFrameSequence;
         stadiumObjectCollision.crowd->frameTiles = crowdFrameTiles;
-        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
-        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
+        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails.textures + 3;
+        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails.textures + 2;
         stadiumObjectCollision.crowd->fanCount = GARDEN_CROWD_SEAT_COUNT;
         stadiumObjectCollision.crowd->framesPerLoop = GARDEN_CROWD_FRAMES_PER_LOOP;
         stadiumObjectCollision.crowd->ticksPerFrame = GARDEN_CROWD_TICKS_PER_FRAME;
@@ -709,8 +709,8 @@ void loadPeachGarden(void** files) {
         }
         stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
         stadiumObjectCollision.crowdAlt->frameTiles = crowdAltFrameTiles;
-        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
-        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
+        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails.textures + 5;
+        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails.textures + 4;
         stadiumObjectCollision.crowdAlt->fanCount = GARDEN_CROWD_ALT_SEAT_COUNT;
         stadiumObjectCollision.crowdAlt->framesPerLoop = GARDEN_CROWD_ALT_FRAMES_PER_LOOP;
         stadiumObjectCollision.crowdAlt->ticksPerFrame = GARDEN_CROWD_ALT_TICKS_PER_FRAME;
@@ -732,7 +732,7 @@ void loadPeachGarden(void** files) {
         }
         setCrowdTextureSwapFunc((int)marioStadium_updateCrowdForCamera);
         swap = stadiumObjectCollision.crowdTextureSwap;
-        swap->textureRecords = g_StadiumDetails._00;
+        swap->textureRecords = g_StadiumDetails.textures;
         swap->rowCount = 2;
         swap->cosAngle = cos(1.3962634801864624);
         swap->pattern[0] = 8;
@@ -846,7 +846,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                 setActorAnimFrame(act->actor, act->frame);
                 ACTSetSpeed(act->actor, act->speed);
-                updateBoneParam(act->actor, act->loopAnim & 1);
+                ACTSetLoop(act->actor, act->loopAnim & 1);
                 ((GardenBlockObj*)debris)->debrisFrame = 0.0f;
                 ((Control*)debris)->type = 0;
                 CTRLSetTranslation((Control*)debris, gardenBlockPlacements[idx].x, gardenBlockPlacements[idx].y, gardenBlockPlacements[idx].z);

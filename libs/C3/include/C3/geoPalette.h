@@ -53,15 +53,15 @@ typedef struct {
     /* 0x0C */ LightingData *lightingData;
     /* 0x10 */ DisplayData *displayData;
     /* 0x14 */ u8 numTextureChannels;
-    /* 0x15 */ u8 pad8;
+    /* 0x15 */ u8 sphereMapIntensity;
     /* 0x16 */ u16 pad16;
     /* 0x18 */ void *unk18;
-    /* 0x1C */ u8 unk1C[4];
-    /* 0x20 */ u8 unk20[4];
-    /* 0x24 */ u8 unk24[4];
-    /* 0x28 */ u8 unk28[4];
-    /* 0x2C */ u8 unk2C[4];
-    /* 0x30 */ u8 unk30[4];
+    /* 0x1C */ u8 minX[4]; // an f32, like the five after it: the box around the positions
+    /* 0x20 */ u8 maxX[4];
+    /* 0x24 */ u8 minY[4];
+    /* 0x28 */ u8 maxY[4];
+    /* 0x2C */ u8 minZ[4];
+    /* 0x30 */ u8 maxZ[4];
 } DODisplayLayout; // size: 0x34 (MSSB extends the SDK layout)
 
 struct DODisplayObj {
@@ -71,19 +71,19 @@ struct DODisplayObj {
     /* 0x0C */ LightingData *lightingData;
     /* 0x10 */ DisplayData *displayData;
     /* 0x14 */ u8 numTextureChannels;
-    /* 0x15 */ u8 pad8;
+    /* 0x15 */ u8 sphereMapIntensity; // of sphereMapTexObj and of the highlight; 0 uses the alpha drawn so far
     /* 0x16 */ u8 visibility;
     /* 0x17 */ u8 overrideTevMode;
     /* 0x18 */ Mtx worldMatrix;
     /* 0x48 */ DOUserTevModeFunc userTevModeFunc;
-    /* 0x4C */ GXTexObj *shaderFunc;
-    /* 0x50 */ GXTexObj *shaderData;
-    /* 0x54 */ f32 unk54; // MSSB's display object is 0x6C bytes (see DOGet); 0x54..0x68 are box extents
-    /* 0x58 */ f32 unk58;
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
-    /* 0x64 */ f32 unk64;
-    /* 0x68 */ f32 unk68;
+    /* 0x4C */ GXTexObj *sphereMapTexObj; // drawn over the object by its normals; nothing sets it
+    /* 0x50 */ GXTexObj *shadowTexObj; // the shadow map, when shadows are drawn on the object
+    /* 0x54 */ f32 minX; // the box around the positions; MSSB's addition to the SDK object
+    /* 0x58 */ f32 maxX;
+    /* 0x5C */ f32 minY;
+    /* 0x60 */ f32 maxY;
+    /* 0x64 */ f32 minZ;
+    /* 0x68 */ f32 maxZ;
 };
 
 typedef struct {

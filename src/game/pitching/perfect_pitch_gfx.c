@@ -229,12 +229,12 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
         handle--;
     } while (i-- != 0);
 
-    model->actor->unk99 = 1;
+    model->actor->blendScale = 1;
     ACTSetAnimation(model->actor, model->anim, NULL, model->seqNum, 0.0f, model->blendTime);
     setActorAnimFrame((u8*)model->actor, trail->frame);
     ACTSetSpeed(model->actor, 1.0f);
     applyActorControl(model);
-    model->actor->unk98 = 0xFF;
+    model->actor->drawFlags = 0xFF;
     drawActorObjectEntry(model, mtx);
 }
 

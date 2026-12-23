@@ -128,7 +128,7 @@ struct _ChallengeMapNode {
     /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
     /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
     /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
-    /* 0x7 */ u8 _7;                            // 0xFF in every initial node
+    /* 0x7 */ u8 minigameOpponent;              // 0xFF in every initial node
     /* 0x8 */ E(u8, BOOL) walkThrough;          // the player keeps walking the way he came
     /* 0x9 */ u8 _9;
 }; // size: 0xA

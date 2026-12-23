@@ -342,7 +342,7 @@ void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices
             LoadActorLayout(layout);
             convertGeometryAndSknHeader(geometry, skin);
             skin = NULL;
-            UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, textures);
+            UpdateTexturePalettePointers((DODisplayDataPtr)geometry, textures);
             haveActLayoutPointToGeoHeader(layout, geometry);
             break;
         }
@@ -424,13 +424,13 @@ void allocStadiumBoneAnimPipes(ActorObjectEntry* model) {
         bone->animPipe = _OSAllocFromHeap(0x20, sizeof(struct ANIMPipe));
         bone->animPipe->time = 0.0f;
         bone->animPipe->unk04 = 0.0f;
-        bone->animPipe->unk08 = 1.0f;
+        bone->animPipe->speed = 1.0f;
         bone->animPipe->currentTrack = NULL;
         bone->animPipe->control = NULL;
         bone->animPipe->replaceHierarchyCtrl = FALSE;
-        bone->animPipe->unk17 = 1;
-        bone->animPipe->unk18 = 1;
-        bone->animPipe->unk14 = 0;
+        bone->animPipe->playForward = 1;
+        bone->animPipe->loop = 1;
+        bone->animPipe->cachedFrame = 0;
     }
 }
 
@@ -455,7 +455,7 @@ void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId) {
     act->animPending = TRUE;
     if (act->animPending) {
         ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
-        setAllBoneEventFlags(act->actor, TRUE);
+        ACTSetPlayForward(act->actor, TRUE);
     }
     if (act->framePending) {
         setActorAnimFrame(act->actor, act->frame);
@@ -464,7 +464,7 @@ void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId) {
         ACTSetSpeed(act->actor, act->speed);
     }
     if (act->loopAnim & 1) {
-        updateBoneParam(act->actor, act->loopAnim & 1);
+        ACTSetLoop(act->actor, act->loopAnim & 1);
     }
 }
 
@@ -502,7 +502,7 @@ void cleanupStadium(void) {
         }
         if (STADIUM_ACTOR_TABLE != NULL) {
             for (n = stadiumObjectCollision.propCount; n != 0; n--) {
-                fn_800B4278(STADIUM_ACTOR_TABLE->entries[n - 1].actor);
+                ACTFree(STADIUM_ACTOR_TABLE->entries[n - 1].actor);
             }
             freeMemoryBlock(STADIUM_ACTOR_TABLE);
             STADIUM_ACTOR_TABLE = NULL;
@@ -697,9 +697,9 @@ void prepareStadiumObjectDraw(Mtx view) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->isVisible && obj->model != NULL) {
             Actor* actor = obj->model->actor;
-            fn_800B2BFC((StadiumModelNode*)obj->model->actor, obj->model->rootMotionStartBone, obj->model->rootMotionEndBone);
-            fn_800B3F20((StadiumModelNode*)actor);
-            fn_800B313C((StadiumModelNode*)actor);
+            ACTSetRootMotionBones(obj->model->actor, obj->model->rootMotionStartBone, obj->model->rootMotionEndBone);
+            ACTCancelRootMotion(actor);
+            ACTBuildMatrices(actor);
             CTRLBuildMatrix((Control*)obj, local);
             PSMTXCopy(local, obj->worldMtx);
             PSMTXConcat(view, obj->worldMtx, world);
@@ -711,10 +711,10 @@ void prepareStadiumObjectDraw(Mtx view) {
                 }
             }
 #if VERSION >= VERSION_EU
-            obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | getStadiumObjectVisibility(obj, world);
+            obj->nodeDrawFlags = (obj->nodeDrawFlags & (u8)~ACT_DRAW_VISIBILITY_MASK) | getStadiumObjectVisibility(obj, world);
             if (obj->shadowEnabled != 0 && (obj->nodeDrawFlags & STADIUM_DRAW_CASTS_SHADOW)) {
 #else
-            obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, world);
+            obj->nodeDrawFlags = (obj->nodeDrawFlags & (u8)~ACT_DRAW_VISIBILITY_MASK) | ACTGetVisibility(0, obj->model->actor, world);
             if (obj->shadowEnabled != 0) {
 #endif
                 Vec origin = {0.0f, 0.0f, 0.0f};
@@ -768,7 +768,7 @@ void prepareStadiumObjectDraw(Mtx view) {
 }
 
 #if VERSION >= VERSION_EU
-// fn_800B3C04 for a stadium object, which also finds the objects that are off screen but whose
+// ACTGetVisibility for a stadium object, which also finds the objects that are off screen but whose
 // shadow is on it. Returns STADIUM_DRAW_ON_SCREEN and STADIUM_DRAW_SHADOW_VISIBLE.
 u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera) {
     Actor* actor = obj->model->actor;
@@ -787,23 +787,23 @@ u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera) {
     }
 
     if (actor->skinObject != NULL) {
-        ACTGetBoneMtx(actor, actor->unk84, m);
+        ACTGetBoneMtx(actor, actor->boundsBone, m);
         PSMTXMultVec(m, &pos, &pos);
         PSMTXConcat(camera, m, m);
-        box[0].x = 1.2f * actor->skinObject->unk58;
-        box[0].y = actor->skinObject->unk60 - pos.y;
-        box[0].z = 1.2f * actor->skinObject->unk64;
-        box[1].x = 1.2f * actor->skinObject->unk54;
+        box[0].x = 1.2f * actor->skinObject->maxX;
+        box[0].y = actor->skinObject->maxY - pos.y;
+        box[0].z = 1.2f * actor->skinObject->minZ;
+        box[1].x = 1.2f * actor->skinObject->minX;
         box[1].y = box[0].y;
         box[1].z = box[0].z;
         box[2].x = box[1].x;
         box[2].y = box[0].y;
-        box[2].z = 1.2f * actor->skinObject->unk68;
+        box[2].z = 1.2f * actor->skinObject->maxZ;
         box[3].x = box[0].x;
         box[3].y = box[0].y;
         box[3].z = box[2].z;
         box[4].x = box[0].x;
-        box[4].y = actor->skinObject->unk5C - pos.y;
+        box[4].y = actor->skinObject->minY - pos.y;
         box[4].z = box[0].z;
         box[5].x = box[1].x;
         box[5].y = box[4].y;
@@ -815,13 +815,13 @@ u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera) {
         box[7].y = box[4].y;
         box[7].z = box[2].z;
         if (checkObjectVisibility(0, box, m)) {
-            if (actor->unk98 & (STADIUM_DRAW_CASTS_SHADOW | 0x20)) {
+            if (actor->drawFlags & ACT_DRAW_ANY_VIEW(STADIUM_DRAW_CASTS_SHADOW)) {
                 addShadowBoundsPoint(pos);
             }
             return STADIUM_DRAW_ON_SCREEN | STADIUM_DRAW_SHADOW_VISIBLE;
         }
         if (obj->shadowEnabled) {
-            ACTGetBoneMtx(actor, actor->unk84, m);
+            ACTGetBoneMtx(actor, actor->boundsBone, m);
             PSMTXConcat(world, m, m);
             if (isBoxShadowVisible(0, box, m, view)) {
                 result = STADIUM_DRAW_SHADOW_VISIBLE;
@@ -832,33 +832,33 @@ u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera) {
     for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
         dispObj = bone->dispObj;
         if (dispObj != NULL) {
-            box[0].x = dispObj->unk58;
-            box[0].y = dispObj->unk60;
-            box[0].z = dispObj->unk64;
-            box[1].x = dispObj->unk54;
-            box[1].y = dispObj->unk60;
-            box[1].z = dispObj->unk64;
-            box[2].x = dispObj->unk54;
-            box[2].y = dispObj->unk60;
-            box[2].z = dispObj->unk68;
-            box[3].x = dispObj->unk58;
-            box[3].y = dispObj->unk60;
-            box[3].z = dispObj->unk68;
-            box[4].x = dispObj->unk58;
-            box[4].y = dispObj->unk5C;
-            box[4].z = dispObj->unk64;
-            box[5].x = dispObj->unk54;
-            box[5].y = dispObj->unk5C;
-            box[5].z = dispObj->unk64;
-            box[6].x = dispObj->unk54;
-            box[6].y = dispObj->unk5C;
-            box[6].z = dispObj->unk68;
-            box[7].x = dispObj->unk58;
-            box[7].y = dispObj->unk5C;
-            box[7].z = dispObj->unk68;
+            box[0].x = dispObj->maxX;
+            box[0].y = dispObj->maxY;
+            box[0].z = dispObj->minZ;
+            box[1].x = dispObj->minX;
+            box[1].y = dispObj->maxY;
+            box[1].z = dispObj->minZ;
+            box[2].x = dispObj->minX;
+            box[2].y = dispObj->maxY;
+            box[2].z = dispObj->maxZ;
+            box[3].x = dispObj->maxX;
+            box[3].y = dispObj->maxY;
+            box[3].z = dispObj->maxZ;
+            box[4].x = dispObj->maxX;
+            box[4].y = dispObj->minY;
+            box[4].z = dispObj->minZ;
+            box[5].x = dispObj->minX;
+            box[5].y = dispObj->minY;
+            box[5].z = dispObj->minZ;
+            box[6].x = dispObj->minX;
+            box[6].y = dispObj->minY;
+            box[6].z = dispObj->maxZ;
+            box[7].x = dispObj->maxX;
+            box[7].y = dispObj->minY;
+            box[7].z = dispObj->maxZ;
             PSMTXConcat(camera, dispObj->worldMatrix, m);
             if (checkObjectVisibility(0, box, m)) {
-                if (obj->nodeDrawFlags & (STADIUM_DRAW_CASTS_SHADOW | 0x20)) {
+                if (obj->nodeDrawFlags & ACT_DRAW_ANY_VIEW(STADIUM_DRAW_CASTS_SHADOW)) {
                     PSMTXMultVec(dispObj->worldMatrix, &pos, &pos);
                     addShadowBoundsPoint(pos);
                 }
@@ -952,7 +952,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 } else {
                     ambient.a = obj->alpha;
                 }
-                adjustLightingParams(1, ambient);
+                LITSetAmbientOverride(1, ambient);
                 for (j = 0; j < STADIUM_LIGHT_COUNT; j++) {
                     LITXForm(stadiumObjectCollision.lights[j], view);
                 }
@@ -961,7 +961,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 lightCopy = *stadiumObjectCollision.lights[0];
                 PSMTXMultVecSR(local, &lightCopy.dir, &lightCopy.dir);
                 setLITLightPtr(&lightCopy);
-                obj->model->actor->unk98 = obj->nodeDrawFlags;
+                obj->model->actor->drawFlags = obj->nodeDrawFlags;
                 if (obj->customZMode) {
                     GXSetZMode(obj->zCompare, obj->zAlways ? GX_ALWAYS : GX_LEQUAL, obj->zUpdate);
                 } else if (flag != 0) {
@@ -979,7 +979,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                         indirectTevStages[j] = 0;
                     }
                 }
-                adjustLightingParams(1, restore);
+                LITSetAmbientOverride(1, restore);
                 if (obj->postDraw != NULL) {
                     obj->postDraw(obj);
                 }
@@ -1150,8 +1150,8 @@ void drawStadiumObjectShadows(void) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0
 #if VERSION >= VERSION_EU
-            && (obj->nodeDrawFlags & (STADIUM_DRAW_CASTS_SHADOW | 0x20))
-            && (obj->nodeDrawFlags & (STADIUM_DRAW_SHADOW_VISIBLE | 0x10))
+            && (obj->nodeDrawFlags & ACT_DRAW_ANY_VIEW(STADIUM_DRAW_CASTS_SHADOW))
+            && (obj->nodeDrawFlags & ACT_DRAW_ANY_VIEW(STADIUM_DRAW_SHADOW_VISIBLE))
 #endif
         ) {
             shadowedObject = (s32)obj;

@@ -288,7 +288,7 @@ With `const` on point parameters, MWCC hoisted all eight `lha` loads above the c
 seen: main/main/ui/ui_keyframe, main/main/ui/spani_default, main/main/system/scene_task_list
 
 ### Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
-A table, `m`, `i`, and `base` rotation through r28 to r31 held until `actor->unk98 = (actor->unk98 & 0xFC) | helper(0, actor, m)` moved into a static inline helper. A 720-order declaration sweep alone did not fix a rotation. In one display-state loop, a separate `j` put the state pointer in r31, and reusing another loop's `i` as the entry count fixed it. Reusing one variable for two jobs can cost a register, so give the first job its own variable, declared first. A three-entry `text_freeBlock` loop moved into a `static inline` helper fixed a base/counter swap that no declaration order, counter width or loop form fixed.
+A table, `m`, `i`, and `base` rotation through r28 to r31 held until `actor->drawFlags = (actor->drawFlags & 0xFC) | helper(0, actor, m)` moved into a static inline helper. A 720-order declaration sweep alone did not fix a rotation. In one display-state loop, a separate `j` put the state pointer in r31, and reusing another loop's `i` as the entry count fixed it. Reusing one variable for two jobs can cost a register, so give the first job its own variable, declared first. A three-entry `text_freeBlock` loop moved into a `static inline` helper fixed a base/counter swap that no declaration order, counter width or loop form fixed.
 seen: main/main/team_management/check_stars_menu, main/main/model/actor_object, main/Unknown/File_0x8003a688, defence_animation (animateDefence)
 
 ### Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -346,12 +346,12 @@ Instruction order identical, but a named product temp living across several stat
 seen: main/main/model/bone_matrix
 
 ### Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
-A typed parameter is copied to its saved register ahead of the first loads. A `void*` parameter assigned to a typed local (`sBone* bone = node;`) is copied as an ordinary statement, so the loads schedule first. actorBoneRelated went from 97.82 to 100 with all three parameters `void*`, the locals declared last in the order mtx, bone, actor. In fn_800B2DD0 only the second parameter is `void*`, and the first field read goes through the parameter itself (`flags = ((sBone*)node)->unk134;`), which put the `lhz` ahead of the `lfs` (99.04 to 100). Same-typed copies are folded and change nothing.
+A typed parameter is copied to its saved register ahead of the first loads. A `void*` parameter assigned to a typed local (`sBone* bone = node;`) is copied as an ordinary statement, so the loads schedule first. ACTBuildBoneChainMatrices went from 97.82 to 100 with all three parameters `void*`, the locals declared last in the order mtx, bone, actor. In ACTBuildBoneMatrices only the second parameter is `void*`, and the first field read goes through the parameter itself (`flags = ((sBone*)node)->blendFlags;`), which put the `lhz` ahead of the `lfs` (99.04 to 100). Same-typed copies are folded and change nothing.
 The same lever fixes a parameter that takes a saved register below a loop counter when the target has it above (table r28 and counter r29, target r29 and r28, same instructions; about 90 declaration, loop and inline forms gave the same code). A typed local declared before the counter and initialised through a cast that is not a no-op (`ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table; s32 i;`) is a new variable, so it is coloured in declaration order: drawActorTableShadows 95.00 to 100. Declared after the counter, or as `&table[0]`, `table + 0` or a plain copy, it changes nothing. It suggests the original parameter was `void*` or another type; where the prototype is in a shared header, the cast in the local keeps the header as it is.
 seen: main/C3/actor/act, main/main/graphics/shadow_map
 
 ### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
-fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
+ACTGetVisibility passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
 The same split shows on a `u8` parameter passed to several callees: its zero-extension is reused only between uses converted to the same type. In mapModels_setupActor, prototyping setHandModelAttached and bindObjectHandPose with `int` (bindObjectHandPose is defined with `int index`) let one `clrlwi` serve the last three calls, 99.79 to 99.96.
 seen: main/C3/actor/act, menus/menus/challenge/challenge_map_models
 
@@ -360,7 +360,7 @@ loadPoolCharacter inlines one effect loader twice (index 0 and index `slot`) and
 seen: main/main/model/model
 
 ### Long sum adds its first term last → put the constant or pointer first in the sum
-MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
+MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (ACTCreate, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
 seen: main/C3/actor/act
 
 ### Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists

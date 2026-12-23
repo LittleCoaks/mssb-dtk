@@ -123,7 +123,7 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     dir.z = (f32)-cos(obj->rotation.y);
     dir.y = 0.0f;
     ch = findCharacterID(obj->charId);
-    if (!getAnimRelatedCoordinates(obj->objIndex, slideDustBones[ch][idx], (struct _VecXYZ*)&pos)) {
+    if (!getCharacterPartPosition(obj->objIndex, slideDustBones[ch][idx], (struct _VecXYZ*)&pos)) {
         memcpy(&pos, &obj->pos, sizeof(Vec));
     }
 

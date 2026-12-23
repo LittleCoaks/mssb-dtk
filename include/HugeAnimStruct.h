@@ -164,7 +164,7 @@ typedef struct HugeAnimStruct {
             /*0x2D8E*/ u8 bankLoopStep;       // 0 start, 1 find the next object, 2 load its bank
         };
     };
-    /*0x2D90*/ void* starAnimRelated;
+    /*0x2D90*/ void* ballModels;
     /*0x2D94*/ void* actorEntries;
     /*0x2D98*/ s32 _2D98;
     /*0x2D9C*/ u32* archive;

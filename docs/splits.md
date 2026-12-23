@@ -489,11 +489,11 @@ Twelve `Unknown/File_0x800b2ac8 ... 4908` units plus six unowned gaps become two
 
 | unit | `.text` | other sections | boundary evidence |
 |---|---|---|---|
-| `C3/actor/act.c` | `0x800B2AC8-0x800B4A44` | `.rodata 0x800E7D28-0x800E7D58`, `.data 0x80111640-0x80111670`, `.sdata2 0x803CCF58-0x803CCF78`, extab `0x80006990-0x80006A28` | the `"act.c"` string (`0x803CCF70`) is the `OSPanic` file name of `maybeProcessActLayout` ("Incorrect number of bones in actor", `.rodata 0x800E7D34`); the `.rodata` run `0x800E7D28-0x800E7D58` starts where the sprite unit's `"SPRITE BUFFER OVERFLOW"` ends and ends 8-aligned; `.data 0x80111640` (a 0x30 matrix) is read by `fn_800B313C` and `fn_800B3F20` only |
-| `C3/actor/actorAnim.c` | `0x800B4A44-0x800B4E9C` | `.sdata2 0x803CCF78-0x803CCF80` | its pool is `0.0f` (`0x803CCF78`) and `1.0f` (`0x803CCF7C`); `act.c` already pooled both at `0x803CCF58`/`0x803CCF5C`, and MWCC pools a literal once per unit, so the two pools belong to different units. First user of the second pool is `getActorBoneAnimTime` (bone time), which starts the per-bone animation functions (`AnimateActorBones`, `setActorAnimFrame`, `ACTSetAnimation`) |
+| `C3/actor/act.c` | `0x800B2AC8-0x800B4A44` | `.rodata 0x800E7D28-0x800E7D58`, `.data 0x80111640-0x80111670`, `.sdata2 0x803CCF58-0x803CCF78`, extab `0x80006990-0x80006A28` | the `"act.c"` string (`0x803CCF70`) is the `OSPanic` file name of `ACTCreate` ("Incorrect number of bones in actor", `.rodata 0x800E7D34`); the `.rodata` run `0x800E7D28-0x800E7D58` starts where the sprite unit's `"SPRITE BUFFER OVERFLOW"` ends and ends 8-aligned; `.data 0x80111640` (a 0x30 matrix) is read by `ACTBuildMatrices` and `ACTCancelRootMotion` only |
+| `C3/actor/actorAnim.c` | `0x800B4A44-0x800B4E9C` | `.sdata2 0x803CCF78-0x803CCF80` | its pool is `0.0f` (`0x803CCF78`) and `1.0f` (`0x803CCF7C`); `act.c` already pooled both at `0x803CCF58`/`0x803CCF5C`, and MWCC pools a literal once per unit, so the two pools belong to different units. First user of the second pool is `ACTGetBoneAnimTimeLeft` (bone time), which starts the per-bone animation functions (`AnimateActorBones`, `setActorAnimFrame`, `ACTSetAnimation`) |
 
 The boundary between `act.c` and `actorAnim.c` can sit anywhere in `0x800B4724-0x800B4A44`
-(`renderingRelated`, `haveActLayoutPointToGeoHeader`, `LoadActorLayout`, `AdjustActorPointers` have no
+(`ACTDrawLayout`, `haveActLayoutPointToGeoHeader`, `LoadActorLayout`, `AdjustActorPointers` have no
 constants of their own); it was put after `AdjustActorPointers`, i.e. as late as the pools allow, because
 those four are layout/render code, not animation. The file names are the SDK's (`actor.c`/`actorAnim.c`
 in `libs/C3/include/C3/actor.h`) except that the binary's own `__FILE__` string says `act.c`. The start at
@@ -502,15 +502,15 @@ in `libs/C3/include/C3/actor.h`) except that the binary's own `__FILE__` string 
 
 `actorAnim.c` links as `Matching` (it was the 99.7% `File_0x800b4908` minus `LoadActorLayout`, which
 is 98% and went to `act.c`). `act.c` is `NonMatching`: it holds six functions that have no C yet
-(`fn_800B2DD0`, `fn_800B313C`, `ACTRender`, `fn_800B3C04`, `fn_800B3F20`, `fn_800B4278`) and five stubs. The
-eight small gap functions (`fn_800B2BA8`, `fn_800B2BE4`, `fn_800B2BFC`, `fn_800B2C08`, `fn_800B2C10`,
-`fn_800B2C88`, `fn_800B2D5C` (the skinning step: `GQRSetup5`, then `SKNIt` or `processModelDataRelated` on
+(`ACTBuildBoneMatrices`, `ACTBuildMatrices`, `ACTRender`, `ACTGetVisibility`, `ACTCancelRootMotion`, `ACTFree`) and five stubs. The
+eight small gap functions (`fn_800B2BA8`, `fn_800B2BE4`, `ACTSetRootMotionBones`, `ACTSetBoundsBone`, `fn_800B2C10`,
+`fn_800B2C88`, `ACTApplySkinning` (the skinning step: `GQRSetup5`, then `SKNIt` or `SKNItS16` on
 the skin object's position array) and `fn_800B4724`) were written in this pass and are 100%; `SKNIt`
-and `processModelDataRelated` therefore take the vertex array as a third argument. Five previously `Matching`
-units became part of it (`ProcessActorBonesForShadows`, `fn_800B2B4C`/`54`/`6C`, `callDSInsertListObject`,
-`ACTSort`, `maybeBallRelated`).
+and `SKNItS16` therefore take the vertex array as a third argument. Five previously `Matching`
+units became part of it (`ProcessActorBonesForShadows`, `ACTSetBlendStep`, `ACTSetBoneBlendFlags`, `ACTSetMirrorBoneMap`, `ACTAppendToDrawList`,
+`ACTSort`, `ACTCreateWithID`).
 
-`.sbss 0x803CC1E8` (8 bytes) is written by `fn_800B313C` (`act.c`) and read by `fn_800B84AC` (`control.c`);
+`.sbss 0x803CC1E8` (8 bytes) is written by `ACTBuildMatrices` (`act.c`) and read by `CTRLBlend` (`control.c`);
 which of the two units defines it is not decidable from the binary, so it stays unowned.
 
 ### Anim: `animBank.c`, `animPipe.c` and `boneAnim.c` (`0x800B4E9C-0x800B7D3C`)
@@ -528,25 +528,25 @@ alphabetical, with the frustum unit sitting between `boneAnim` and `control`).
 ### Frustum culling is not part of `control.c` (`0x800B7D3C-0x800B845C`)
 
 `C3/control/control.c` was cut as `0x800B7D3C-0x800B993C` and held three stubs
-(`checkObjectVisibility`, `fn_800B806C`, `checkPlaneIntersection`) at the start of its `.text`. Their
+(`checkObjectVisibility`, `setCullFrustum`, `checkPlaneIntersection`) at the start of its `.text`. Their
 data does not belong to the CTRL functions:
 
 - Their `.sdata2` pool is `-1.0f, 1.0f, 2.0f, 0.0f, -2.0f` at `0x803CCFC0-0x803CCFD4`; the CTRL pool at
   `0x803CCFD8` repeats `1.0f`, `0.0f`, `-1.0f`, and the `boneAnim.c` pool at `0x803CCFB8` repeats `1.0f`
   and `0.0f`. One unit pools a literal once, so both boundaries are certain.
-- `.bss 0x803CB1FC-0x803CB49C` (four 0xA8-byte frustums, written by `fn_800B806C`, read by
+- `.bss 0x803CB1FC-0x803CB49C` (four 0xA8-byte frustums, written by `setCullFrustum`, read by
   `checkObjectVisibility`) and `.data 0x80111670-0x801116A0` (two 0x18-byte tables read by
   `checkPlaneIntersection` / `checkObjectVisibility`) are touched by nothing in the CTRL group; the CTRL
   `.data` starts at `flipYMatrix` (`0x801116A0`).
 
-`control.c` is now `0x800B845C-0x800B993C` (`CTRL_GetQuatUnk` through `CTRLSetScale`), with
+`control.c` is now `0x800B845C-0x800B993C` (`CTRLGetScaleQuat` through `CTRLSetScale`), with
 `.data 0x801116A0-0x80111700` and `.sdata2 0x803CCFD8-0x803CCFF8`; it has no `.bss`. The 16 functions
-that have C are 100%; only `fn_800B84AC` (the quaternion blend helper, which reads the `.sbss
-0x803CC1E8` flag that `act.c`'s `fn_800B313C` writes) is a stub. The new
+that have C are 100%; only `CTRLBlend` (the quaternion blend helper, which reads the `.sbss
+0x803CC1E8` flag that `act.c`'s `ACTBuildMatrices` writes) is a stub. The new
 `C3/control/frustum.c` (`.text 0x800B7D3C-0x800B845C`, `.data 0x80111670-0x801116A0`, `.bss
 0x803CB1FC-0x803CB49C`, `.sdata2 0x803CCFC0-0x803CCFD8`) is a stub unit.
 
-**Name is a proposal.** `fn_800B806C(slot, ...)` fills a frustum from seven floats and
+**Name is a proposal.** `setCullFrustum(slot, ...)` fills a frustum from seven floats and
 `checkObjectVisibility(slot, corners, mtx)` tests eight corners against it, hence `frustum.c`. The
 binary gives no file name. Link order puts the unit between `boneAnim.c` and `control.c`; if the SDK
 list is case-insensitive alphabetical (as `act`, `actorAnim`, `animBank`, `animPipe`, `boneAnim`,
@@ -560,7 +560,7 @@ in the geoPalette module, `libs/C3/include/C3/geoPalette.h`; the binary's file n
 `"Warning: DisplayObject.c: User TevMode %d not handled."`, is `DisplayObject.c`). Its split is unchanged
 and it still builds with `mw_version="GC/2.6"`: a sweep over the range showed only `SetFog` and
 `setShadowLightDir` (the latter in the shadow unit) change under `GC/1.3.2` (`SetFog` 100% -> 77%),
-while `CTRL_GetQuatUnk` in `control.c` needs `GC/1.3.2` (75% under 2.6). So the pipeline code is not one
+while `CTRLGetScaleQuat` in `control.c` needs `GC/1.3.2` (75% under 2.6). So the pipeline code is not one
 compiler: `control.c` is 1.3.2 and `DisplayObject.c` is 2.6. The other pipeline units (act, anim, geo,
 light) are insensitive to the version.
 
@@ -575,14 +575,14 @@ bytes). The table has 254 entries; the SDK header declared 252.
 
 | unit | `.text` | other sections | evidence |
 |---|---|---|---|
-| `C3/geoPalette/geoPalette.c` | `0x800BCB44-0x800BD1F0` | extab `0x80006B48-0x80006B68` | no data; SDK layout (`geoPalette.c` holds `GEOGetPalette` = `LoadGeoPalette` and its pointer-fixup helpers) and the neighbours: `DisplayObject.c` ends at `DOGet` (its string at `.rodata 0x800E7F8C` is 4-aligned directly after `DOVARender`'s, which a new unit could not do, see `DisplayObject.c` above) and `GQRSetup.c` starts at the first asm helper. `fn_800BD1E8` (a setter for `DisplayObject.c`'s `.sbss 0x803CC20C` callback) sits at its end |
+| `C3/geoPalette/geoPalette.c` | `0x800BCB44-0x800BD1F0` | extab `0x80006B48-0x80006B68` | no data; SDK layout (`geoPalette.c` holds `GEOGetPalette` = `LoadGeoPalette` and its pointer-fixup helpers) and the neighbours: `DisplayObject.c` ends at `DOGet` (its string at `.rodata 0x800E7F8C` is 4-aligned directly after `DOVARender`'s, which a new unit could not do, see `DisplayObject.c` above) and `GQRSetup.c` starts at the first asm helper. `DOSetShadowStageCallback` (a setter for `DisplayObject.c`'s `.sbss 0x803CC20C` callback) sits at its end |
 | `C3/skinning/GQRSetup.c` | `0x800BD1F0-0x800BD2B0` | - | SDK layout (`GQRSetup.c`, `libs/C3/include/C3/skinning.h`): `__MTGQR5/6/7` (asm) then `GQRSetup7/6/5`; the SDK's `GQRSetup0-4` were dead-stripped |
-| `C3/light/light.c` | `0x800BD2B0-0x800BD478` | `.sbss 0x803CC220-0x803CC228`, `.sdata2 0x803CD058-0x803CD060` | `LITAlloc` pools `0.0f`/`1.0f` at `0x803CD058`, a pool that `DisplayObject.c` (`0x803CCFFC`, `0x803CD004`) and the next unit (`0x803CD060`, `0x803CD064`) repeat. The `.sbss` pair is the `lightingRelated`/`adjustLightingParams`/`fn_800BD2DC` ambient-colour override (the engine's addition in front of the SDK `LIT*` functions) |
+| `C3/light/light.c` | `0x800BD2B0-0x800BD478` | `.sbss 0x803CC220-0x803CC228`, `.sdata2 0x803CD058-0x803CD060` | `LITAlloc` pools `0.0f`/`1.0f` at `0x803CD058`, a pool that `DisplayObject.c` (`0x803CCFFC`, `0x803CD004`) and the next unit (`0x803CD060`, `0x803CD064`) repeat. The `.sbss` pair is the `LITGetAmbientOverride`/`LITSetAmbientOverride`/`fn_800BD2DC` ambient-colour override (the engine's addition in front of the SDK `LIT*` functions) |
 
 `light.c` and `GQRSetup.c` link `Matching`. `LITXForm` was a stub; its body is the SDK one
 (`CTRLBuildMatrix`, `PSMTXConcat` with parent and camera, `PSMTXMultVec`, `PSMTXInverse`,
-`PSMTXTranspose`, `PSMTXMultVec`) and came out 100% first try. `maybeDoLighting` and
-`lightingDataArray` are now `static` definitions in the unit; the colour needs
+`PSMTXTranspose`, `PSMTXMultVec`) and came out 100% first try. `ambientOverrideEnabled` and
+`ambientOverrideColor` are now `static` definitions in the unit; the colour needs
 `__attribute__((aligned(4)))` (the target keeps it in a 4-aligned word at `0x803CC224`) and must be
 declared before the flag so the flag lands at `0x803CC220`. `geoPalette.c` is `NonMatching`
 (`LoadGeoPalette` and `AdjustGPLDataPointers` are stubs; `fn_800BCDBC` has no C yet). Merging
@@ -593,8 +593,8 @@ declared before the flag so the flag lands at `0x803CC220`. `geoPalette.c` is `N
 
 | unit | `.text` | other sections | evidence |
 |---|---|---|---|
-| `C3/skinning/SKNControl.c` | `0x800BF074-0x800BFE90` | `.bss 0x803CB6FC-0x803CB734`, extab `0x80006C20-0x80006C40` | `SKNInit`, `SKNIt` and `processModelDataRelated` are the only users of `SKAccBuffers` (`0x803CB6FC`, 0x28) and `SKBuffers` (`0x803CB724`, 0x10); `SKNLoadFile` calls `SKNInit`, and `SKNFlushByIndex1/2`/`SKNBzero32B` (`asm`) are `SKNIt`'s helpers. `libs/C3/include/C3/skinning.h` files `SKNIt`, `SKNInit` and `SKNBzero32B` under `SKNControl.c` |
-| `C3/skinning/SKNAsm.c` | `0x800BFE90-0x800C0770` | - | the six vertex kernels `SKN1Vecs16Norms16`, `SKN2Vecs16Norms16NoTouch`, `SKNAccVecs16Norms16Iu16` and their second copies (`fn_800BFF9C`, `fn_800C02C8`, `SKNAccVecs16Norms16Iu162`). **Name and the boundary are proposals**: the kernels carry no data, and `asm` functions also sit inside `SKNControl.c` (`SKNFlushByIndex1/2`), so extab absence proves nothing. They come in X/Y pairs in the order 1V, 2V, Acc, while the two C drivers come Y, X (`processModelDataRelated` calls `GQRSetup6` and the `fn_800BFF9C`/`fn_800C02C8` copies, `SKNIt` calls `GQRSetup7` and the others), which looks like two different generators, so they were kept apart |
+| `C3/skinning/SKNControl.c` | `0x800BF074-0x800BFE90` | `.bss 0x803CB6FC-0x803CB734`, extab `0x80006C20-0x80006C40` | `SKNInit`, `SKNIt` and `SKNItS16` are the only users of `SKAccBuffers` (`0x803CB6FC`, 0x28) and `SKBuffers` (`0x803CB724`, 0x10); `SKNLoadFile` calls `SKNInit`, and `SKNFlushByIndex1/2`/`SKNBzero32B` (`asm`) are `SKNIt`'s helpers. `libs/C3/include/C3/skinning.h` files `SKNIt`, `SKNInit` and `SKNBzero32B` under `SKNControl.c` |
+| `C3/skinning/SKNAsm.c` | `0x800BFE90-0x800C0770` | - | the six vertex kernels `SKN1Vecs16Norms16`, `SKN2Vecs16Norms16NoTouch`, `SKNAccVecs16Norms16Iu16` and their second copies (`SKN1Vecs16Norms16GQR6`, `SKN2Vecs16Norms16NoTouchGQR6`, `SKNAccVecs16Norms16Iu162`). **Name and the boundary are proposals**: the kernels carry no data, and `asm` functions also sit inside `SKNControl.c` (`SKNFlushByIndex1/2`), so extab absence proves nothing. They come in X/Y pairs in the order 1V, 2V, Acc, while the two C drivers come Y, X (`SKNItS16` calls `GQRSetup6` and the `SKN1Vecs16Norms16GQR6`/`SKN2Vecs16Norms16NoTouchGQR6` copies, `SKNIt` calls `GQRSetup7` and the others), which looks like two different generators, so they were kept apart |
 
 `convertTextureHeader` (`0x800C0770-0x800C07BC`), which used to be the tail of
 `File_0x800bfe90.c`, is a C function (a header fixup loop with a 0x20 stride) that has nothing to do with
@@ -703,20 +703,18 @@ Only placeholders whose function, signature and place in the module all agree wi
 | was | now | evidence |
 |---|---|---|
 | `fn_800B3A78` | `ACTRender` | collects a `va_list` (`stfd f1-f8` behind the `bne cr1`, `r3-r10` spilled) and forwards it to `DOVARender`/`DOVARenderSkin` after `SKNIt`; every caller passes `(actor, camera, numLights, extra args...)`, which is `ACTRender(Actor *actor, MtxPtr camera, u8 numLights, ...)` in `libs/C3/include/C3/actor.h` |
-| `fn_800B4C04` | `ACTSetSpeed` | writes `ANIMPipe::unk08` for every bone; its callers pass the literal `1.0f` or a field named `animSpeed`; in `actorAnim.c` the functions run `ACTSetAnimation`, `setActorAnimFrame` (= `ACTSetTime`), `fn_800B4C04`, `AnimateActorBones` (= `ACTTick`) in reverse address order, which is exactly the SDK's source order `ACTSetAnimation, ACTSetTime, ACTSetSpeed, ACTTick` with the engine's extras interleaved |
+| `fn_800B4C04` | `ACTSetSpeed` | writes `ANIMPipe::speed` for every bone; its callers pass the literal `1.0f` or a field named `animSpeed`; in `actorAnim.c` the functions run `ACTSetAnimation`, `setActorAnimFrame` (= `ACTSetTime`), `fn_800B4C04`, `AnimateActorBones` (= `ACTTick`) in reverse address order, which is exactly the SDK's source order `ACTSetAnimation, ACTSetTime, ACTSetSpeed, ACTTick` with the engine's extras interleaved |
 
 `setActorAnimFrame` and `AnimateActorBones` already carry descriptive names and were left alone. Their
 callers needed `(Actor*)` casts at the eight `ACTSetSpeed` sites because `libs/C3/include/C3/actor.h` declares the SDK
 prototype.
 
-Candidates that were **not** renamed for lack of evidence: `fn_800B313C` (looks like `ACTBuildMatrices`:
-`CTRLBuildMatrix`, `DOSetWorldMatrix`, `PSMTXInverse`/`PSMTXTranspose`, one actor argument; but it also
-does the engine's bone blending), `fn_800B2D5C` (a 0x74-byte loop, perhaps `ACTSetAmbientPercentage`),
-`fn_800B3C04` (frustum test plus shadow bounds, an engine function), `processModelDataRelated` (the second
-`SKNIt` copy, selected when the skin header's shift byte is not `0x40`), `LoadGeoPalette` (the SDK's
-`GEOGetPalette` takes a name, this one takes the loaded file), and the `DisplayObject.c` placeholders
-(`fn_800B9950` writes two floats under a mask like `DOOverrideTextureState`, but with a different
-signature).
+Named later (2026-12-22): `ACTBuildMatrices` (the SDK name; the engine added its bone blending), and
+`ACTApplySkinning`, `ACTGetVisibility` and `DOSetEnvMapOffset`, which are our names in the SDK's style. `SKNItS16` is the second
+`SKNIt` copy, used when the positions are not f32 (quantizeInfo is not `0x40`).
+
+Candidates that were **not** renamed for lack of evidence: `LoadGeoPalette` (the SDK's
+`GEOGetPalette` takes a name, this one takes the loaded file).
 
 ### Summary of the charPipeline pass (2026-10-12)
 
@@ -745,9 +743,9 @@ functions; `checkObjectVisibility` rose from 0.5% to 0.7% with its real prototyp
 | `graphics/texture_header.c` | `NonMatching` | tail of `File_0x800bfe90` |
 
 `Matching` units that became part of a `NonMatching` unit: `ProcessActorBonesForShadows`,
-`fn_800B2B4C`/`54`/`6C`, `callDSInsertListObject`, `ACTSort`, `maybeBallRelated` (act.c); `ANIMBind`
+`ACTSetBlendStep`, `ACTSetBoneBlendFlags`, `ACTSetMirrorBoneMap`, `ACTAppendToDrawList`, `ACTSort`, `ACTCreateWithID` (act.c); `ANIMBind`
 (animPipe.c); `convertGeometryAndSknHeader`, `AdjustGEOPalettePointers`, `UpdateTexturePalettePointers`
-with `fn_800BD1E8` (geoPalette.c); `SKNLoadFile`, the flush/zero helpers, `SKNInit` (SKNControl.c);
+with `DOSetShadowStageCallback` (geoPalette.c); `SKNLoadFile`, the flush/zero helpers, `SKNInit` (SKNControl.c);
 `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode` with its two helpers
 (sprt.c); `addShadowBoundsPoint`, `loadShadowTlut`, the `File_0x800bf038` helpers (`graphics/shadow_map.c`).
 
@@ -1378,7 +1376,7 @@ through a cast changes addressing, so identical declarations are never viewed.
 `initMirrorBoneMap`'s `.data` objects go first in the file
 (before any jump table). Duplicate typedefs were dropped, differing ones renamed
 with the former unit's address, and each former unit's macros are `#undef`'d at
-its end. `getAnimRelatedCoordinates` now takes `VecXYZ*`, the type
+its end. `getCharacterPartPosition` now takes `VecXYZ*`, the type
 `UnknownHomes_Game.h` gives it. 14 `Matching` units are absorbed; every function
 keeps its score and `LoadModel` rises 76.43% -> 80.22%. Units 941 -> 848.
 
@@ -2108,7 +2106,7 @@ score.
   over `.text` (`g_TeamManagement`, `inMemRoster`, `hugeAnimStruct`,
   `cardCheck`, `menuNumber`, ...), laid out again per TU in link order
   (`charSelectStruct` for `frontend/character_select`, `cameras` for
-  `graphics/camera_projection`, ..., `lbl_803CB1FC` for the frustum unit). Four units
+  `graphics/camera_projection`, ..., `cullFrustums` for the frustum unit). Four units
   own `.bss` in that region without the `common` flag: `aram_stack`
   (`0x803C6780`), `file/disk_read` (`0x803C6990`), `C3/control/frustum.c`
   (`0x803CB1FC`) and `C3/skinning/SKNControl.c` (`0x803CB6FC`). Each of them
@@ -2118,7 +2116,7 @@ score.
   the cycle, but the sha1 check fails. The rest of the common region is
   unowned and stays in non-common `auto_*` units, and the linker places all
   common `.bss` after those, so for example `gDataDecompressorValues` moved to
-  `0x803C698C` and `lbl_803CB1FC` to `0x803CEFF4`. The change was taken back.
+  `0x803C698C` and `cullFrustums` to `0x803CEFF4`. The change was taken back.
   Claiming these tables needs the whole common region from `0x803297E0` split
   into per-TU `common` ranges first. The same fix would also free
   `graphics/debug_font`'s `.bss` (`lbl_802ECFC0`) and the other objects of the
@@ -2488,8 +2486,8 @@ from `0x803C6780` is split by TU:
 | `0x803C78A4-0x803C7A24` | `movie.c` | `movieTexObj`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
 | `0x803C7A24-0x803C8A24` | `system/scene_task_list.c` | `DSS_Head1` | declared in its header |
 | `0x803C8A24-0x803CB1FC` | `sprt.c` | `spriteFanVertices` | the only reader |
-| `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
-| `0x803CB49C-0x803CB6FC` | auto | `lbl_803CB49C` (now 0x60), `lbl_803CB5FC` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
+| `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `cullFrustums` | existing claim |
+| `0x803CB49C-0x803CB6FC` | auto | `doTlutObjs` (now 0x60), `doTexObjs` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
 | `0x803CB6FC-0x803CB734` | `C3/skinning/SKNControl.c` | `SKAccBuffers` (now 0x18), `SKBuffers` | `sAccBuffers[2]` is 0x18. One TU, inflated by 0x10. |
 
 The [2026-12-12 movie split](#movie-playback-and-streaming-in-the-dol)
@@ -2981,7 +2979,7 @@ change. Project data went from 40.43% to 43.48%.
 | `frontend/game_settings_input.c` | `.sbss 0x803CBCF0-0x803CBCF8` | `lbl_803CBCF0` |
 | `sound/menu_music.c` | `.sdata 0x803CB888-0x803CB890` | menu music start volumes |
 | `model/objinit.c` | `.sbss 0x803CBC58-0x803CBC60` | `lbl_803CBC58`, `actorSize` |
-| `C3/geoPalette/DisplayObject.c` | `.sdata 0x803CBB58-0x803CBB60`, `.sbss 0x803CC1F0-0x803CC220` | `lbl_803CBB58`, eleven callback and skinning words |
+| `C3/geoPalette/DisplayObject.c` | `.sdata 0x803CBB58-0x803CBB60`, `.sbss 0x803CC1F0-0x803CC220` | `sphereMapEnabled`, eleven callback and skinning words |
 
 `objinit.c` and `mcard/mcard_scene.c` also define objects that were already in
 their ranges but only declared `extern`. `lbl_802D3D80` was trimmed from
@@ -3284,7 +3282,7 @@ splits entry has a `.bss ... common` line. The commits on
 | DOL `menuMusic` | `frontend/menu_music.c` | only reader |
 | DOL `cursorPositions` | `frontend/mb_subfunc.c` | only reader after `menu_music.c` |
 | DOL movie ring commons (`0x803C78C4`) | `movie/movie_stream.c` | `0xD0 = 0x40 + 0x40 + 0x2C + 0x24`; reads all four |
-| DOL `lbl_803CB49C` + `lbl_803CB5FC` | `C3/geoPalette/DisplayObject.c` | `0x160 = 0x60 + 0x100`; only reader |
+| DOL `doTlutObjs` + `doTexObjs` | `C3/geoPalette/DisplayObject.c` | `0x160 = 0x60 + 0x100`; only reader |
 | menus `lbl_2_bss_34009C` | `challenge/challenge_save_select_ui.c` | only reader, between the neighbours' owners |
 | menus `titleScreenWork` | `title_screen.c` | only reader; last common |
 | game `g_pCutsceneState` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
@@ -3604,7 +3602,7 @@ every case here.
 | `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `movieQuadDisplayList` to `GXCallDisplayList`, which needs 32-byte alignment |
 | `.sbss 0x803CBC48-0x803CBC58` | `file/character_files.c` | `sound_setup.c`'s `.sbss` ends at `0x803CBC44`, so a new TU starts at `0x803CBC48`; the same check rules out `objinit.c`. `character_files.c` is the only other file with code in the slot |
 | `.sbss 0x803CBCD8-0x803CBCE8` | `team_management/team_management.c` | tie-break only: read by menus alone, so it goes to the unit whose objects come before it. `create_team_management_ingame.c` and `_pregame.c` would link the same |
-| `.sbss 0x803CC1E8-0x803CC1F0` | `C3/control/control.c` | tie-break: the only file that reads it. `act.c` stores it, as `geoPalette.c` stores `DisplayObject.c`'s `lbl_803CC20C`. Both files compile the same with the definition |
+| `.sbss 0x803CC1E8-0x803CC1F0` | `C3/control/control.c` | tie-break: the only file that reads it. `act.c` stores it, as `geoPalette.c` stores `DisplayObject.c`'s `shadowStageCallback`. Both files compile the same with the definition |
 
 The ranges from `0x80366158` had to move together, because commons follow all
 ordinary `.bss`. That removed the data-only `text/text_pools.c` and

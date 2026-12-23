@@ -302,7 +302,7 @@ void updateFielderAndBatterAnimState(void) {
             idx = getAnimationBoneIndex(obj);
 
             if (idx != 0xFFFF) {
-                time = getActorBoneAnimTime(getAnimObjectActor((CharacterModel*)obj)->actor, idx);
+                time = ACTGetBoneAnimTimeLeft(getAnimObjectActor((CharacterModel*)obj)->actor, idx);
             }
             obj->framesLeft = time / obj->speed;
         }
@@ -345,7 +345,7 @@ void updateFielderAndBatterAnimState(void) {
 
         if (obj != NULL) {
             if (slot->rootMotionActive != 0) {
-                getAnimRelatedCoordinates(idx, 4, &slot->target);
+                getCharacterPartPosition(idx, 4, &slot->target);
                 fielder->velocityX = slot->target.x - fielder->pos.x;
                 fielder->velocityZ = slot->target.z - fielder->pos.z;
                 fielder->currentVelocity = VEC_LENGTH_XZ((VecXZ*)&fielder->velocityX);
@@ -405,7 +405,7 @@ void updateFielderAndBatterAnimState(void) {
             idx = MINIGAME_SELECTED_SLOT();
             pitcherObj = US_JP(ANIM_OBJ(idx), ANIM_POOL(idx));
         }
-        getAnimRelatedCoordinates(idx, 4, &g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target);
+        getCharacterPartPosition(idx, 4, &g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target);
         g_Pitcher.pitcherCoord.x = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.x;
         g_Pitcher.pitcherCoord.z = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.z;
         if (pitcherObj != NULL) {
@@ -2468,7 +2468,7 @@ void setFielderRootMotion(int fielderIdx, int reset) {
     if (reset == 0) {
         if (slot->rootMotionActive == 1) {
             slot->rootMotionActive = 0;
-            getAnimRelatedCoordinates(idx, 4, &slot->target);
+            getCharacterPartPosition(idx, 4, &slot->target);
             fielder->velocityX = slot->target.x - fielder->pos.x;
             fielder->velocityZ = slot->target.z - fielder->pos.z;
             fielder->currentVelocity = VEC_LENGTH_XZ((VecXZ*)&fielder->velocityX);
@@ -2487,7 +2487,7 @@ void setFielderRootMotion(int fielderIdx, int reset) {
         }
         slot->rootMotionActive = 1;
     } else {
-        getAnimRelatedCoordinates(idx, 4, &coords);
+        getCharacterPartPosition(idx, 4, &coords);
         slot->pos.x = obj->pos.x = coords.x;
         slot->pos.z = obj->pos.z = coords.z;
     }

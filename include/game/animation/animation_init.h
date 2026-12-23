@@ -15,7 +15,7 @@ typedef struct AnimSetupEntry {
     /*0x15*/ u8 _15;
     /*0x16*/ u8 loop;
     /*0x17*/ u8 startMode;
-    /*0x18*/ u8 _18;
+    /*0x18*/ E(u8, BOOL) keepRootMotion;
     /*0x19*/ E(u8, BOOL) keepPosition;
     /*0x1A*/ u8 _1A[2];
 } AnimSetupEntry; // size: 0x1C

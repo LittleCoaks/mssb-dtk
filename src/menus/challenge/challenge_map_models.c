@@ -587,7 +587,7 @@ static inline void shareBone(CharacterModel *obj, ActorObjectEntry *entry, int b
 
     if (id != 0xFFFF) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
+        entry->actor->boneArray[(u16)id]->holdTranslation = 1;
     }
 }
 
@@ -647,15 +647,15 @@ void mapModels_setupActor(u8 idx) {
         }
     }
     bone = obj->partBones[19];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[25];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     bone = obj->partBones[36];
-    callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
+    ACTAppendToDrawList(entry->actor, bone);
     obj->actor = entry->actor;
     id = obj->partBones[3];
     if (id != 0xFFFF) {
-        fn_800B2B54((UnkB2B4C *)obj->actor, id, 0xD);
+        ACTSetBoneBlendFlags(obj->actor, id, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     }
     storeActorDrawArgs(entry, 4, hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1], hugeAnimStructPtr->lights[2],
                 hugeAnimStructPtr->lights[3]);
@@ -715,7 +715,7 @@ void mapModels_setupActor(u8 idx) {
     }
     obj->handItems->ready = TRUE;
     obj->handItems->blocks[0].effect.ctl.speed = obj->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
-    fn_800B2C08(entry->actor, obj->partBones[4]);
+    ACTSetBoundsBone(entry->actor, obj->partBones[4]);
     initMirrorBoneMap((MirrorBoneOwner*)obj);
     entry->callback = mapModels_setActorLight;
     obj->prevAnimId = -1;
@@ -757,7 +757,7 @@ void mapModels_setupActor(u8 idx) {
         break;
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_MAGIKOOPA_BLUE:
     case CHAR_ID_MAGIKOOPA_RED:
@@ -770,19 +770,19 @@ void mapModels_setupActor(u8 idx) {
         break;
     case CHAR_ID_KOOPA_GREEN:
     case CHAR_ID_KOOPA_RED:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_NOKI_BLUE:
     case CHAR_ID_NOKI_RED:
     case CHAR_ID_NOKI_GREEN:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
         setParatroopaMirrorCallback(obj, (Actor**)entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk99 = 1;
+        entry->actor->blendScale = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
@@ -838,7 +838,7 @@ void mapModels_updateActorAnims(void) {
             boneIdx = 0xFFFF;
         }
         if (boneIdx != 0xFFFF) {
-            time = getActorBoneAnimTime(getAnimObjectActor(obj)->actor, boneIdx);
+            time = ACTGetBoneAnimTimeLeft(getAnimObjectActor(obj)->actor, boneIdx);
         }
         obj->animFrame = time / obj->speed;
 
@@ -898,14 +898,14 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
     }
     if (obj->isBatOrPitch == 0) {
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)obj->actor, bone, 13);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR | BONE_BLEND_SNAP_X | BONE_BLEND_SNAP_Y);
     } else {
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)obj->actor, bone, 1);
+        ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR);
         bone = getBoneIndex(slot, 4);
-        fn_800B2B54((UnkB2B4C *)entry->actor, bone, 1);
-        fn_800B2B4C((UnkB2B4C *)entry->actor, 0.125f);
-        entry->actor->unk8C = 0.0f;
+        ACTSetBoneBlendFlags(entry->actor, bone, BONE_BLEND_LINEAR);
+        ACTSetBlendStep(entry->actor, 0.125f);
+        entry->actor->blendWeight = 0.0f;
     }
     if (obj->handPose != NULL) {
         selectMorphTrack(&obj->handPose->effect, tableA, tableB);
@@ -1038,7 +1038,7 @@ void mapModels_initObjects(s32 slot, s32 start, s32 count, int animA, int animB)
     for (i = start; i < start + count; i++) {
         initActorObjectEntry(hugeAnimStructPtr->actorTables[2], (u16)i, (u16)i,
                            hugeAnimStructPtr->sources[slot].layout, animA, animB);
-        hugeAnimStructPtr->actorTables[2]->entries[i].actor->unk99 = 1;
+        hugeAnimStructPtr->actorTables[2]->entries[i].actor->blendScale = 1;
         storeActorDrawArgs(&hugeAnimStructPtr->actorTables[2]->entries[i], 4,
                     hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1],
                     hugeAnimStructPtr->lights[2], hugeAnimStructPtr->lights[3]);

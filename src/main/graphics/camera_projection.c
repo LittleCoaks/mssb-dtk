@@ -113,7 +113,7 @@ BOOL isWorldPosOnScreen(Vec* pos) {
     return !(v.x > 1.0f | v.x < -1.0f | v.y > 1.0f | v.y < -1.0f | v.z > 0.0f | v.z < -1.0f);
 }
 
-void setCameraShakeCallback(fn_800528AC_parameter callback) {
+void setCameraShakeCallback(CameraShakeCallback callback) {
     cameraShakeCallback = callback;
 }
 
@@ -142,7 +142,7 @@ void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
 static inline void projectRosterView(camera_803c639c_s* camera, s32 side, f32 left, f32 right, f32 viewL, f32 viewR) {
     f32 scale = 1.0f / camera->zoom;
     C_MTXFrustum(camera->proj, -FRUSTUM_HALF_HEIGHT * scale, FRUSTUM_HALF_HEIGHT * scale, left * scale, right * scale, 1.0f, 512.0f);
-    fn_800B806C(side, UI_VIEW_BOTTOM * scale, UI_VIEW_TOP * scale, viewL * scale, viewR * scale, -512.0f, -1.0f, 1280.0f);
+    setCullFrustum(side, UI_VIEW_BOTTOM * scale, UI_VIEW_TOP * scale, viewL * scale, viewR * scale, -512.0f, -1.0f, 1280.0f);
 }
 
 // The order of the constants shows that the European release has a copy of its own of this function.
@@ -152,7 +152,7 @@ static void beginRosterView(camera_803c639c_s* camera) {
 static inline void beginRosterView(camera_803c639c_s* camera) {
 #endif
     if (cameraShakeCallback != NULL) {
-        ((fn_800528AC_parameter)cameraShakeCallback)(camera);
+        ((CameraShakeCallback)cameraShakeCallback)(camera);
     }
     makeLookAtMatrix(camera->view, &camera->eye, &camera->Up, &camera->target);
     projectRosterView(camera, 0, 0.25f, -0.25f, -320.0f, 320.0f);
@@ -194,7 +194,7 @@ static inline void resetCameras(void) {
         cam->zoom = 1.0f;
         inv = 1.0f / cam->zoom;
         C_MTXFrustum(cam->proj, -FRUSTUM_HALF_HEIGHT * inv, FRUSTUM_HALF_HEIGHT * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
-        fn_800B806C(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+        setCullFrustum(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
     }
     lbl_803C60BC._00 = 0.0f;
     lbl_803C60BC._04 = -1.0f;

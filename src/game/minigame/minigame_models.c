@@ -408,7 +408,7 @@ void mm_UnloadModels(void) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
-            fn_800B4278(PM_MODEL(i)->model);
+            ACTFree(PM_MODEL(i)->model);
         }
         freeMemoryBlock(PM_MODEL_TABLE);
         freeMemoryBlock(PM_EFFECTS);
@@ -705,7 +705,7 @@ void mm_UpdateWallBallBlocks(void) {
             u8 t;
 
             idx = 0xFC + i + (wall->kind == WALL_BALL_WALL_KIND_NOTE_BLOCK) * 7;
-            t = (u32)scanBoneAttachmentData(PM_ENTRY((int)idx)->actor);
+            t = (u32)ACTGetAnimTimeLeft(PM_ENTRY((int)idx)->actor);
             if (t < mm_wallBreakFrames[wall->kind] / 2 && t % 2 == 0) {
                 Actor* actor = PM_ENTRY(idx)->actor;
                 u32 j;
@@ -714,7 +714,7 @@ void mm_UpdateWallBallBlocks(void) {
                     struct ANIMPipe* pipe = actor->boneArray[j]->animPipe;
 
                     if (pipe != NULL) {
-                        pipe->time += pipe->unk08;
+                        pipe->time += pipe->speed;
                     }
                 }
                 continue;
@@ -779,7 +779,7 @@ void mm_StartWallAnim(int idx, int kind) {
 
 // .text:0x0011A350 size:0x3C mapped:0x807593E4
 u32 mm_ScanModelBones(int idx) {
-    return (u32)scanBoneAttachmentData(PM_MODEL_AT(idx)->model);
+    return (u32)ACTGetAnimTimeLeft(PM_MODEL_AT(idx)->model);
 }
 
 // .text:0x0011A210 size:0x140 mapped:0x807592A4
@@ -848,7 +848,7 @@ void mm_UpdateBarrels(void) {
                     callSfx(0x2E3);
                 }
                 {
-                    u32 t = (u32)scanBoneAttachmentData(PM_MODEL(0x10 + i)->model);
+                    u32 t = (u32)ACTGetAnimTimeLeft(PM_MODEL(0x10 + i)->model);
 
                     if (t <= mm_barrelFastExplosionFrames) {
                         if ((t & 1) == 0) {
@@ -859,7 +859,7 @@ void mm_UpdateBarrels(void) {
                                 struct ANIMPipe* pipe = actor->boneArray[j]->animPipe;
 
                                 if (pipe != NULL) {
-                                    pipe->time = pipe->time + pipe->unk08;
+                                    pipe->time = pipe->time + pipe->speed;
                                 }
                             }
                             shadow->visible = FALSE;

@@ -539,14 +539,14 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
     }
 }
 
-/* Whether fn_800B84AC also blends scale. fn_800B313C (actor/act.c) sets it from
- * the actor before it builds the bones. */
-s32 lbl_803CC1E8;
+/* Whether CTRLBlend also blends scale. ACTBuildMatrices (actor/act.c) sets it from
+ * the actor's blendScale before it builds the bones. */
+s32 ctrlBlendScale;
 
-void fn_800B84AC(Control *control, Control *a, Control *b, f32 t) {
+void CTRLBlend(Control *control, Control *from, Control *to, f32 t) {
     Quaternion tmp;
-    Quaternion *aRot = &a->controlParams.srt.r;
-    Quaternion *bRot = &b->controlParams.srt.r;
+    Quaternion *aRot = &from->controlParams.srt.r;
+    Quaternion *bRot = &to->controlParams.srt.r;
     Quaternion *outRot = &control->controlParams.srt.r;
     f32 oneMinusT;
     f32 diff;
@@ -556,24 +556,24 @@ void fn_800B84AC(Control *control, Control *a, Control *b, f32 t) {
     s32 i;
 
     oneMinusT = 1.0f - t;
-    if (t >= 1.0f || a == NULL || a->type != b->type) {
-        if (b->type & CTRL_SCALE) {
-            *control = *b;
+    if (t >= 1.0f || from == NULL || from->type != to->type) {
+        if (to->type & CTRL_SCALE) {
+            *control = *to;
         } else {
-            *control = *b;
+            *control = *to;
         }
         return;
     }
 
-    control->type = b->type;
-    if (a->type & CTRL_ROT_QUAT) {
+    control->type = to->type;
+    if (from->type & CTRL_ROT_QUAT) {
         if (PSQUATDotProduct(aRot, bRot) >= 0.0f) {
             C_QUATSlerp(aRot, bRot, outRot, t);
         } else {
             PSQUATScale(aRot, -1.0f, &tmp);
             C_QUATSlerp(&tmp, bRot, outRot, t);
         }
-    } else if (a->type & CTRL_ROT_EULER) {
+    } else if (from->type & CTRL_ROT_EULER) {
         pa = &aRot->x;
         pb = &bRot->x;
         po = &outRot->x;
@@ -590,29 +590,29 @@ void fn_800B84AC(Control *control, Control *a, Control *b, f32 t) {
         *outRot = *bRot;
     }
 
-    if (lbl_803CC1E8 != 0 && (a->type & CTRL_SCALE)) {
-        control->controlParams.srt.s.x = b->controlParams.srt.s.x * t + a->controlParams.srt.s.x * oneMinusT;
-        control->controlParams.srt.s.y = b->controlParams.srt.s.y * t + a->controlParams.srt.s.y * oneMinusT;
-        control->controlParams.srt.s.z = b->controlParams.srt.s.z * t + a->controlParams.srt.s.z * oneMinusT;
-        control->controlParams.q.x = b->controlParams.q.x * t + a->controlParams.q.x * oneMinusT;
-        control->controlParams.q.y = b->controlParams.q.y * t + a->controlParams.q.y * oneMinusT;
-        control->controlParams.q.z = b->controlParams.q.z * t + a->controlParams.q.z * oneMinusT;
-        control->controlParams.q.w = b->controlParams.q.w * t + a->controlParams.q.w * oneMinusT;
+    if (ctrlBlendScale != 0 && (from->type & CTRL_SCALE)) {
+        control->controlParams.srt.s.x = to->controlParams.srt.s.x * t + from->controlParams.srt.s.x * oneMinusT;
+        control->controlParams.srt.s.y = to->controlParams.srt.s.y * t + from->controlParams.srt.s.y * oneMinusT;
+        control->controlParams.srt.s.z = to->controlParams.srt.s.z * t + from->controlParams.srt.s.z * oneMinusT;
+        control->controlParams.q.x = to->controlParams.q.x * t + from->controlParams.q.x * oneMinusT;
+        control->controlParams.q.y = to->controlParams.q.y * t + from->controlParams.q.y * oneMinusT;
+        control->controlParams.q.z = to->controlParams.q.z * t + from->controlParams.q.z * oneMinusT;
+        control->controlParams.q.w = to->controlParams.q.w * t + from->controlParams.q.w * oneMinusT;
     } else {
-        control->controlParams.srt.s = b->controlParams.srt.s;
-        control->controlParams.q = b->controlParams.q;
+        control->controlParams.srt.s = to->controlParams.srt.s;
+        control->controlParams.q = to->controlParams.q;
     }
 
-    if (a->type & CTRL_TRANS) {
-        control->controlParams.srt.t.x = b->controlParams.srt.t.x * t + a->controlParams.srt.t.x * oneMinusT;
-        control->controlParams.srt.t.y = b->controlParams.srt.t.y * t + a->controlParams.srt.t.y * oneMinusT;
-        control->controlParams.srt.t.z = b->controlParams.srt.t.z * t + a->controlParams.srt.t.z * oneMinusT;
+    if (from->type & CTRL_TRANS) {
+        control->controlParams.srt.t.x = to->controlParams.srt.t.x * t + from->controlParams.srt.t.x * oneMinusT;
+        control->controlParams.srt.t.y = to->controlParams.srt.t.y * t + from->controlParams.srt.t.y * oneMinusT;
+        control->controlParams.srt.t.z = to->controlParams.srt.t.z * t + from->controlParams.srt.t.z * oneMinusT;
     } else {
-        control->controlParams.srt.t = b->controlParams.srt.t;
+        control->controlParams.srt.t = to->controlParams.srt.t;
     }
 }
 
-void CTRL_SetQuatUnk(Control *control, float x, float y, float z, float w)
+void CTRLSetScaleQuat(Control *control, float x, float y, float z, float w)
 {
     control->type |= CTRL_SCALE_QUAT;
     control->type &= ~CTRL_MTX;
@@ -622,7 +622,7 @@ void CTRL_SetQuatUnk(Control *control, float x, float y, float z, float w)
     control->controlParams.q.w = w;
 }
 
-void CTRL_GetQuatUnk(const Control *control, float *x, float *y, float *z, float *w)
+void CTRLGetScaleQuat(const Control *control, float *x, float *y, float *z, float *w)
 {
     *x = control->controlParams.q.x;
     *y = control->controlParams.q.y;

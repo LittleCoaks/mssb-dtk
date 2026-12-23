@@ -359,7 +359,7 @@ void challenge_showNewStarsNoticeTask(void) {
 }
 
 // .text:0x00038C14 size:0x130 mapped:0x80677CA8
-void fn_2_38C14(void) {
+void challenge_shortDelayTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {

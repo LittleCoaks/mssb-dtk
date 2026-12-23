@@ -96,10 +96,10 @@ typedef struct _StadiumLink {
     /*0x3C*/ u32 pinned;
 } StadiumLink; // size: 0x40
 
-// Bits of StadiumObject.nodeDrawFlags. Its model's Actor takes them as unk98.
-#define STADIUM_DRAW_ON_SCREEN 0x01
-#define STADIUM_DRAW_SHADOW_VISIBLE 0x02
-#define STADIUM_DRAW_CASTS_SHADOW 0x04
+// Bits of StadiumObject.nodeDrawFlags. Its model's Actor takes them as drawFlags.
+#define STADIUM_DRAW_ON_SCREEN ACT_DRAW_ON_SCREEN
+#define STADIUM_DRAW_SHADOW_VISIBLE ACT_DRAW_SHADOW_VISIBLE
+#define STADIUM_DRAW_CASTS_SHADOW ACT_DRAW_CASTS_SHADOW
 
 typedef struct _StadiumObject {
     /*0x00*/ u8 _00[0x44];
@@ -213,11 +213,7 @@ extern void (*stadiumLoadFuncs[NUM_STADIUMS])(void**);
 void setCrowdTextureSwapFunc(int arg);
 void clearExtraShadowCallback(void);
 void setExtraShadowCallback(void (*func)(void));
-void fn_800B4278(void* arg);
 void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass));
-void fn_800B2BFC(StadiumModelNode* root, u16 a, u16 b);
-void fn_800B3F20(StadiumModelNode* root);
-void fn_800B313C(StadiumModelNode* root);
 void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
 void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
 void clearCameraShakeCallback(void);

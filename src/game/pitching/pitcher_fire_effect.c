@@ -275,7 +275,7 @@ void animatePitchersHandOnFire(void) {
                 }
             } while (mirroredBodyPartPairs[++i * 2] != 0xFFFF);
         }
-        getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
+        getCharacterPartPosition(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &handFireOffset, &pos);
         if (g_System.animationsFrozen == 0) {
             spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][1], 5);

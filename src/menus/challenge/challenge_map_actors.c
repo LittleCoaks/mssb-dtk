@@ -1236,7 +1236,7 @@ void mapActor_runAway_start(MapActor *actor) {
         tmp.z = 2.0f * actor->pos.z;
         mapObject_placeAt(MAP_OBJECT_COINS, &tmp, 0.0f);
         mapObject_setState(MAP_OBJECT_COINS, MAP_OBJECT_STATE_GIVE_COINS);
-        fn_2_8F73C(MAP_OBJECT_COINS, 1);
+        mapObject_setCoinsDropped(MAP_OBJECT_COINS, 1);
     }
     if (flag == 1) {
         actor->step = RUN_AWAY_STEP_FIRST_LEG;
@@ -1420,7 +1420,7 @@ void mapActor_fadeOut_hidden(MapActor *actor) {
 void mapActor_fadeOut_resetLighting(MapActor *actor) {
     GXColor color = inputParams[0].ambient;
     color.a = 0xFF;
-    adjustLightingParams(0, color);
+    LITSetAmbientOverride(0, color);
     actor->step = FADE_OUT_STEP_HIDDEN;
 }
 
@@ -1790,7 +1790,7 @@ void mapActor_updateMovement(s32 idx) {
         ang2 = radToSAng(actor->_54);
         sAngDistance(ang1, ang2);
         actor->isStanding = FALSE;
-        actor->_BD = 0;
+        actor->blocksStanding = 0;
         if (actor->walkFrames < 0x7FFE) {
             actor->walkFrames = actor->walkFrames + 1;
         } else {
@@ -1899,7 +1899,7 @@ void mapActor_updateMovement(s32 idx) {
             actor->heading = actor->facing;
         }
     }
-    if (actor->speed == 0.0f && actor->_BD == 0) {
+    if (actor->speed == 0.0f && actor->blocksStanding == 0) {
         actor->isStanding = TRUE;
     }
 }
@@ -1957,7 +1957,7 @@ void mapActor_turnToTarget(s32 idx) {
         }
         actor->heading = actor->facing;
     }
-    if (actor->speed == 0.0f && actor->_BD == 0) {
+    if (actor->speed == 0.0f && actor->blocksStanding == 0) {
         actor->isStanding = TRUE;
     }
 }
@@ -1986,7 +1986,7 @@ void mapActor_updateJump(s32 idx, f32 groundY) {
 // .text:0x00069710 size:0x1DC mapped:0x806A87A4
 void mapActor_accelerate(s32 idx) {
     MapActor *actor = ACTOR(idx);
-    if (actor->_9C == 0) {
+    if (actor->framesSinceStartedMoving == 0) {
         s16 a1 = radToSAng(actor->heading);
         s16 a2 = radToSAng(actor->startHeading);
         s16 d = wrapAngleS16((s16)(a1 - a2));

@@ -2368,7 +2368,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
         PSMTXConcat(view, m, m);
 
-        link->actor->unk98 |= 3;
+        link->actor->drawFlags |= ACT_DRAW_ON_SCREEN | ACT_DRAW_SHADOW_VISIBLE;
     }
 
     drawActorObjectTable(gChainActors, view);
@@ -2713,7 +2713,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
 
     for (j = 0; j < CHAIN_ACTOR_COUNT; j++) {
         initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
-        fn_800B2C08(gChainActors->entries[j].actor, 0);
+        ACTSetBoundsBone(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
     }
 }
@@ -2820,7 +2820,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
         PSMTXConcat(view, m, m);
 
-        link->actor->unk98 |= 3;
+        link->actor->drawFlags |= ACT_DRAW_ON_SCREEN | ACT_DRAW_SHADOW_VISIBLE;
     }
 
     drawActorObjectTable(gChainActors, view);

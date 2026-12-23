@@ -15369,16 +15369,16 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
         g_Batter.invisibleBallForPeachStarHit = 0;
     } else {
         if (fielder->suctionCatchInd != 0) {
-            getAnimRelatedCoordinates(idx, 0x42, &coords);
+            getCharacterPartPosition(idx, 0x42, &coords);
             coords.y = -coords.y;
         } else if (fielder->catchAnimation == CATCH_ANIMATION_DIVE) {
             coords.x = g_Ball.diveCatchLocationOffset.x;
             coords.y = g_Ball.diveCatchLocationOffset.y;
             coords.z = g_Ball.diveCatchLocationOffset.z;
         } else if (fielder->throwingHandedness == 0) {
-            getAnimRelatedCoordinates(idx, 0x4f, &coords);
+            getCharacterPartPosition(idx, 0x4f, &coords);
         } else {
-            getAnimRelatedCoordinates(idx, 0x4e, &coords);
+            getCharacterPartPosition(idx, 0x4e, &coords);
         }
 
         ratio = (f32)fielder->catchAnimationFramesCountDown / (f32)g_Ball.catchAnimationTotalFrames;

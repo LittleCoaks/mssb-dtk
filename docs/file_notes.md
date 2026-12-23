@@ -6,19 +6,19 @@ Remove a note when it is settled. Add one when you find something you can't reso
 
 ## libs/C3/src/actor/act.c
 
-- `void*` parameters of actorBoneRelated (all three) and fn_800B2DD0 (the second) come from code generation; the original parameter types are unknown.
-- fn_800B2DD0 uses `parentMtx` without setting it when the bone has no parent or does not inherit. The target does the same.
-- Enum-shaped values with no enum: the `sBone.unk134` flags (0x3 weight curve, 0x4/0x8/0x10 copy translation x/y/z, 0x20 enables the copy), `Actor.unk98` bits 0x24, the 0xFFFF "no file" value of `geoFileID` and `skinFileID`, and the 0/2/3 result of fn_800B3C04.
+- `void*` parameters of ACTBuildBoneChainMatrices (all three) and ACTBuildBoneMatrices (the second) come from code generation; the original parameter types are unknown.
+- ACTBuildBoneMatrices uses `parentMtx` without setting it when the bone has no parent or does not inherit. The target does the same.
+- The 0xFFFF "no file" value of `geoFileID` and `skinFileID` has no enum or constant.
 
 ## libs/C3/src/anim/animPipe.c
 
 - The target has one 48-byte sIdentityQuat0 symbol covering the three identity quaternions. objdiff marks about eight `lwz 0x10-0x2c(r31)` rows in DoScaleAnimation because of it. The report and the sha1 check are unaffected. A symbols.txt split for sIdentityQuat1 and sIdentityQuat2 would clear those rows.
-- DoScaleAnimation never reads `mode`, its fourth parameter. ANIMTick passes its own second parameter there and uses it nowhere else.
+- DoScaleAnimation never reads `blendScale`, its fourth parameter. ANIMTick passes its own second parameter there (`Actor.blendScale`) and uses it nowhere else.
 - github.com/doldecomp/dolcp-apr2001 has the April 2001 version of this file. It has no licence, so it was not opened or used here.
 
 ## libs/C3/src/control/frustum.c
 
-- frustum.h declares fn_800B806C with generic argument names (arg1..arg7). The body uses bottom, top, left, right, nearZ, farZ and dist (it builds an off-centre perspective matrix); proposals only, header not changed. fn_800B806C (setFrustum-like) and lbl_803CB1FC are still placeholder names.
+- setCullFrustum builds an off-centre perspective matrix. minZ and maxZ are view-space z, so callers pass negative numbers and minZ is the far plane.
 - checkPlaneIntersection takes `face` as Vec*, but the body indexes it as a four-element array. That matches the target, so it is left as is.
 
 ## libs/Dolphin/src/os/OSExec.c
@@ -292,7 +292,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/minigame/toy_field_hud.c
 
-- The direction codes in `dir` (-1 none, 2/5 + 1/2) and the `4` argument to getAnimRelatedCoordinates have no enum.
+- The direction codes in `dir` (-1 none, 2/5 + 1/2) and the `4` argument to getCharacterPartPosition have no enum.
 
 ## src/game/minigame/wall_ball.c
 
@@ -373,7 +373,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## src/main/challenge/cap_application.c
 
-- g_Challenge + 0x42EC is a u32 with no name inside the untyped _40EE block of ChallengeState; menus increment it (challenge/challenge_common.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
+- `ChallengeState.gamesPlayed` (0x42EC): menus increment it (challenge/challenge_common.c) and reset it (challenge/challenge_board.c). Its low byte selects the stat bonus (values 0..4, enum-shaped, no enum).
 
 ## src/main/challenge/challenge_progress.c
 
@@ -425,7 +425,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - flareBurstEffect is spawnActorFlareBurst inlined: it repeats the flag test, and spawnActorFlareBurst's counter is its own local while flareBurstEffect's comes from an inline. At `-inline auto` a later function is not inlined, so `spawnBoneBurst` repeats the body. With `-inline deferred` (the flag mb_subfunc.c, sound.c and particle_effects.c use), the functions in reverse address order and flareBurstEffect simply calling spawnActorFlareBurst, the whole object is byte-identical to this one (.text, .data, .sdata2, extab, extabindex), and `findBurstBone`, `spawnBurstAtBone` and `spawnBoneBurst` are not needed. That is strong evidence for the flag but not proof, since the flag-free source also matches, so the flag was not changed. User to decide.
 - The 0x27C-byte animation object still has a private struct in each file that uses it.
 - The first argument of runAnimEffectOfType (the characterAnimEffectTypes byte) is a particle-type index, where 0xB means none.
-- 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.unk94` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.unk137` on the same actor. No evidence against the split.
+- 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.mirrorBoneCallback` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.mirrorTurnAxis` on the same actor. No evidence against the split.
 
 ## src/main/file/aram_stack.c
 
@@ -731,8 +731,7 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 ## src/main/model/actor_draw_table.c
 
-- fn_800BD478 (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same pad16 & 0x18 test, same geoFileID 0xFFFF sentinel, same updateMemoryLocation(.., getShadowState()->unk08) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
-- ActorBone.pad16 & 0x18 is a shadow flag mask with no enum (also used in act.c).
+- attachShadowDisplayObjects (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same drawFlags & ACT_BONE_SHADOW_MASK test, same geoFileID 0xFFFF sentinel, same DOSetShadowTexObj(.., getShadowState()->texObjs) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
 
 ## src/main/model/actor_fade.c
 
@@ -1006,13 +1005,13 @@ The eight functions match with either setting.
 
 ## src/menus/challenge/challenge_common.c
 
-- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
+- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets `ChallengeState.playedWithoutKoopaGreen` when the lineup has no green Koopa.
 - Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask above 30 statements, or the compiler inlines it into challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
 - `challenge_applyCaptainMatchResult` reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## src/menus/challenge/challenge_message.c
 
-- `MenuScriptState::_1954AC` holds two `u16 *` glyph strings, one per window (menuMessage_countGlyphs counts their glyphs and fn_2_5135C copies them). No name yet.
+- `menuWork->glyphStrings` holds two `u16 *` glyph strings, one per window (menuMessage_countGlyphs counts their glyphs and fn_2_5135C copies them). Nothing found writes them.
 - The three statics at `.bss 0x55E8` (`lbl_2_bss_55E8` text pointers, `lbl_2_bss_55F0`/`lbl_2_bss_55F8` from the `1F3E0`/`1F3E8` tables) are written only by fn_2_5135C. No name yet.
 
 ## src/menus/challenge/challenge_movie.c
@@ -1053,7 +1052,7 @@ The eight functions match with either setting.
 
 ## src/menus/challenge/challenge_map_object_states.c
 
-- `lbl_2_bss_1A8248[0x44F2]` is a mode byte compared against 1, 2, 3 in `mapObjects_updateTask`; enum-shaped, no enum or struct field found for it.
+- `mapObjects_updateTask` returns early in three values of `ChallengeState.screenMode` (enum ChallengeScreenMode).
 
 ## src/menus/character_select/character_select.c
 

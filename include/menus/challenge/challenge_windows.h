@@ -19,7 +19,7 @@ void menuMessage_hideBubblesTask(void);
 void menuMessage_closeWindowsTask(void);
 void menuMessage_showBubblesTask(void);
 void menuMessage_openWindowsTask(void);
-void fn_2_38C14(void);
+void challenge_shortDelayTask(void);
 void challenge_showNewStarsNoticeTask(void);
 void challenge_recordDifficultyCleared(void);
 void challenge_showDifficultyUnlockedTask(void);

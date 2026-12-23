@@ -101,14 +101,14 @@ static inline void SKNLCAccTouchDataS16(u8 buffer, s16* src, u16* indices, u8* w
 static inline void Skin1S16(SK1List* entry, void* vtx, u8 buffer, u32 size) {
     s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
 
-    fn_800BFF9C(entry->m, vertices, vertices, entry->count);
+    SKN1Vecs16Norms16GQR6(entry->m, vertices, vertices, entry->count);
     LCStoreData((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
 }
 
 static inline void Skin2S16(SK2List* entry, void* vtx, u8 buffer, u32 size) {
     s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
 
-    fn_800C02C8(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
+    SKN2Vecs16Norms16NoTouchGQR6(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
     LCStoreBlocks((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
 }
 
@@ -155,7 +155,7 @@ void SKNInit(void) {
     GQRSetup5(8, 4, 8, 4);
 }
 
-void processModelDataRelated(sBone** bones, sHdr* hdr, void* vtx) {
+void SKNItS16(sBone** bones, sHdr* hdr, void* vtx) {
     u16 sizes[2];
     SK1List* sk1;
     SKAccList* acc;

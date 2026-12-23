@@ -7,7 +7,7 @@
 
 /* ActorObjectEntry.loopAnim bits. */
 #define LOOP_ANIM_LOOP 1  /* the animation loops */
-#define LOOP_ANIM_APPLY 2 /* updateBoneParam is due, with the loop bit as its argument */
+#define LOOP_ANIM_APPLY 2 /* ACTSetLoop is due, with the loop bit as its argument */
 
 typedef struct ActorObjectEntry ActorObjectEntry;
 struct ActorObjectEntry {

@@ -183,7 +183,7 @@ The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (
 seen: main/main/effects/particle_effects, model/body_physics
 
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
-MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
+MWCC places smaller locals lower, and drops unused ones. In ACTCreate an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
 seen: main/C3/actor/act
 
 ### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it

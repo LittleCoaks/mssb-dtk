@@ -2808,7 +2808,7 @@ void charView_resetView(void) {
 // .text:0x000161D0 size:0x3C
 void charView_toggleHighlightSize(void) {
     gOverrideHighlightSize ^= 1;
-    fn_800B9A9C((void *)gOverrideHighlightSize, gHighlightSize);
+    DOOverrideHighlightSize((void *)gOverrideHighlightSize, gHighlightSize);
 }
 
 // .text:0x000160F8 size:0xD8
@@ -2825,7 +2825,7 @@ void charView_stepHighlightSize(s32 dir) {
     if (gHighlightSize < 0.0f) {
         gHighlightSize = 1.0f;
     }
-    fn_800B9A9C((void *)gOverrideHighlightSize, gHighlightSize);
+    DOOverrideHighlightSize((void *)gOverrideHighlightSize, gHighlightSize);
 }
 
 // .text:0x000160D8 size:0x20
@@ -3637,17 +3637,17 @@ void charView_setupModel(void) {
         entry0 = &hugeAnimStruct.actorTables[0]->entries[0];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
-            entry0->actor->boneArray[(u16)id]->unk136 = 1;
+            entry0->actor->boneArray[(u16)id]->holdTranslation = 1;
         }
         id = s0->partBones[2];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
-            entry0->actor->boneArray[(u16)id]->unk136 = 1;
+            entry0->actor->boneArray[(u16)id]->holdTranslation = 1;
         }
         id = s0->partBones[1];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
-            entry0->actor->boneArray[(u16)id]->unk136 = 1;
+            entry0->actor->boneArray[(u16)id]->holdTranslation = 1;
         }
         id = s0->partBones[36];
         if (id != 0xFFFF) {
@@ -3656,10 +3656,10 @@ void charView_setupModel(void) {
         id = s0->partBones[46];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
-            entry0->actor->boneArray[(u16)id]->unk136 = 1;
+            entry0->actor->boneArray[(u16)id]->holdTranslation = 1;
         }
     }
-    fn_800B2C08((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, 4);
+    ACTSetBoundsBone((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, 4);
     initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[j]);
     DEBUG_MODEL_ACTOR(s0) = hugeAnimStruct.actorTables[0]->entries[0].actor;
     s0->pos.x = 0.0f;
@@ -3672,10 +3672,10 @@ void charView_setupModel(void) {
     s0->alpha = 0xFF;
     hugeAnimStruct.actorTables[0]->entries[0].callback = charView_setActorLight;
     if (gHasHandFiles[gCharViewScene.characters[0]] != 0) {
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_LEFT_HAND]);
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_RIGHT_HAND]);
+        ACTAppendToDrawList((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_LEFT_HAND]);
+        ACTAppendToDrawList((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_RIGHT_HAND]);
         charView_attachHands(gCharViewSlot, 0, 0);
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[36]);
+        ACTAppendToDrawList((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[36]);
     }
     switch (s0->charId) {
     case CHAR_ID_MAGIKOOPA_BLUE:
@@ -3695,7 +3695,7 @@ void charView_setupModel(void) {
         gCharacterTask = setParatroopaMirrorCallback(s0, (Actor**)&hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_PETEY:
-        hugeAnimStruct.actorTables[0]->entries[s0->actorSlot].actor->unk99 = 1;
+        hugeAnimStruct.actorTables[0]->entries[s0->actorSlot].actor->blendScale = 1;
         charView_startExtraHandTask();
         charView_linkHands(s0);
         break;
@@ -3735,7 +3735,7 @@ void charView_resetCamera(void) {
     gCharViewCamera.target.z = 10.0f;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
-    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
+    setCullFrustum(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
     gCharViewCamera.orbit = CHAR_VIEW_CAMERA_FLY;
     gCharViewCamera.forward = 0.0f;
     gCharViewCamera.pitch = 0;
@@ -3789,9 +3789,9 @@ void charView_applyAnimation(ActorObjectTable *objs, Mtx cam) {
                 ACTSetSpeed((Actor *)o->actor, o->speed);
             }
             if (o->loopAnim & 2) {
-                updateBoneParam(o->actor, (o->loopAnim & 1) != 0);
+                ACTSetLoop(o->actor, (o->loopAnim & 1) != 0);
             }
-            Set_FUN_800b2b6c((void *)o->actor, o->mirrorBones);
+            ACTSetMirrorBoneMap((void *)o->actor, o->mirrorBones);
             if (objs->entries[i].applyControl != 0) {
                 applyActorControl(o);
                 if (gLookAtCamera != 0) {
@@ -3813,8 +3813,8 @@ void charView_applyAnimation(ActorObjectTable *objs, Mtx cam) {
             PSMTXTrans(t, hugeAnimStruct.poolObjects[i].pos.x, hugeAnimStruct.poolObjects[i].pos.y, hugeAnimStruct.poolObjects[i].pos.z);
             PSMTXConcat(cam, t, t);
             model = o->actor;
-            r = fn_800B3C04(0, (void *)model, t);
-            model->unk98 = (model->unk98 & 0xFC) | r;
+            r = ACTGetVisibility(0, (void *)model, t);
+            model->drawFlags = (model->drawFlags & (u8)~ACT_DRAW_VISIBILITY_MASK) | r;
             objs->entries[i].animPending = FALSE;
             objs->entries[i].framePending = FALSE;
             objs->entries[i].speedPending = FALSE;
@@ -3844,11 +3844,11 @@ static inline void dbgFeet(HugeAnimStruct *h) {
         VecXYZ p;
         a->footFlags = (s32)a->footFlags >> 1;
         a->footFlags = (a->footFlags & 0x1F) << 3;
-        getAnimRelatedCoordinates(0, PART_LEFT_FOOT, &p);
+        getCharacterPartPosition(0, PART_LEFT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
             a->footFlags |= FOOT_FLAG_1E_ON_GROUND;
         }
-        getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, &p);
+        getCharacterPartPosition(0, PART_RIGHT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
             a->footFlags |= FOOT_FLAG_22_ON_GROUND;
         }
@@ -3982,7 +3982,7 @@ void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
         a = &hugeAnimStruct.poolObjects[i];
         o = &objs->entries[i];
         if (o->actor != NULL) {
-            o->actor->unk98 = 0xFF;
+            o->actor->drawFlags = 0xFF;
             if (objs->entries[i].applyControl != 0) {
                 u8 level = a->alpha;
                 if (lastLevel != level) {
@@ -3992,10 +3992,10 @@ void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
                         if (level == 0) {
                             continue;
                         }
-                        adjustLightingParams(1, col);
+                        LITSetAmbientOverride(1, col);
                     } else {
                         col.a = 0xFF;
-                        adjustLightingParams(0, col);
+                        LITSetAmbientOverride(0, col);
                     }
                 }
                 PSMTXTrans(t, hugeAnimStruct.poolObjects[i].pos.x, hugeAnimStruct.poolObjects[i].pos.y, hugeAnimStruct.poolObjects[i].pos.z);
@@ -5021,10 +5021,10 @@ void charView_movingEffectTask(void) {
     if (s->first != 0) {
         s->first = FALSE;
         if (s->atFeet != 0) {
-            getAnimRelatedCoordinates(0, PART_LEFT_FOOT, (VecXYZ *)&p);
+            getCharacterPartPosition(0, PART_LEFT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
             spawnSkidMark(&p, s->effectId, (SkidMarkParams *)gFootEffectParams[0]);
-            getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
+            getCharacterPartPosition(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
             spawnSkidMark(&p, s->effectId + 1, (SkidMarkParams *)gFootEffectParams[0]);
         } else {
@@ -5032,10 +5032,10 @@ void charView_movingEffectTask(void) {
         }
     } else {
         if (s->atFeet != 0) {
-            getAnimRelatedCoordinates(0, PART_LEFT_FOOT, (VecXYZ *)&p);
+            getCharacterPartPosition(0, PART_LEFT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
             extendSkidMark(&p, s->effectId);
-            getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
+            getCharacterPartPosition(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
             extendSkidMark(&p, s->effectId + 1);
         } else {
@@ -5101,7 +5101,7 @@ void charView_fireEffectTask(void) {
     Control ctl;
     Mtx m;
     Vec v;
-    getAnimRelatedCoordinates(0, s->partId, (VecXYZ *)&p);
+    getCharacterPartPosition(0, s->partId, (VecXYZ *)&p);
     ctl.type = 0;
     CTRLSetRotation(&ctl, a->rotation.x, a->rotation.y, a->rotation.z);
     CTRLBuildMatrix(&ctl, m);
@@ -5822,7 +5822,7 @@ void charView_startExtraHandTask(void) {
     ids[act->fieldingArm] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[k * 2]];
     ids[act->fieldingArm == 0] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[k * 2 + 1]];
     for (i = 0; i < 2; i++) {
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor, ids[i]);
+        ACTAppendToDrawList((void *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor, ids[i]);
     }
 }
 

@@ -7017,7 +7017,7 @@ void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
-void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
+void challengeMovie_updateUnusedScene(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -7128,7 +7128,6 @@ void challengeBoard_setup(void) {
         menuWork->opponentOnMap[i] = 1;
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
             mapActor_placeAtNode(i + MAP_ACTOR_HOST_FIRST, challengeMapOpponentNodes[i]);
-            // currentNode of the map actor, which the structs here do not cover
             challengeState->mapActors[MAP_ACTOR_HOST_FIRST + i].currentNode = challengeMapOpponentNodes[i];
         }
         if (menuWork->opponentOnMap[i] == 1) {
@@ -7213,7 +7212,7 @@ BOOL challenge_hasOpenMinigameAgainst(s32 opponent) {
     s32 i;
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         ChallengeMapNode *node = &challenge->mapNodes[i];
-        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
+        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->minigameOpponent == opponent &&
             challenge->minigameOpponentMet[opponent] == 1) {
             return TRUE;
         }

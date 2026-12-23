@@ -150,7 +150,7 @@ void updatePitcherChargeEffect(void) {
     s16 timer = g_Pitcher.pitchTotalTimeCounter;
     VecXYZ coords;
     u8 phase;
-    int handPart; // body part for getAnimRelatedCoordinates
+    int handPart; // body part for getCharacterPartPosition
 
     if (timer <= 0) {
         AT_BAT_EFFECTS.pitcherChargePhase = PITCHER_CHARGE_PHASE_NOT_STARTED;
@@ -180,7 +180,7 @@ void updatePitcherChargeEffect(void) {
                 if (g_Pitcher.handedness != 0) {
                     handPart = 0x14;
                 }
-                getAnimRelatedCoordinates(actor, handPart, &coords);
+                getCharacterPartPosition(actor, handPart, &coords);
                 pitcherCharge_update(actor, g_Pitcher.windupCountdownUntilBallReleased, g_Pitcher.pitchChargeUpAnimationProportion);
             }
         }

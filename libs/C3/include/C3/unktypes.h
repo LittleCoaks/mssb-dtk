@@ -3,6 +3,7 @@
 
 // uncategorized types go in here.
 
+#include "mssbTypes.h"
 #include "Dolphin/gx.h"
 
 #include "charPipeline/texPalette.h"
@@ -46,10 +47,33 @@ typedef struct {
     /* 0x08 */ f32 ambientPercentage;
 } LightingData;
 
+// How a texture combines with the ones below it.
+typedef enum DO_TEX_BLEND {
+    DO_TEX_BLEND_ALPHA = 0,
+    DO_TEX_BLEND_ADD = 1,
+    DO_TEX_BLEND_SUBTRACT = 2,
+} DO_TEX_BLEND;
+
+typedef enum DO_TEV_FLAG {
+    DO_TEV_NO_FOG = 0x10,
+    DO_TEV_SHADOW_PLAY = 0x20,   // gets the shadow map outside the at-bat scene
+    DO_TEV_SHADOW_AT_BAT = 0x40, // gets the shadow map in the at-bat scene
+    DO_TEV_ENV_MAP = 0x80,
+} DO_TEV_FLAG;
+
+#define DO_HIGHLIGHT_ON 0x80
+#define DO_HIGHLIGHT_SIZE_MASK 0x7F // percent
+
 typedef struct {
-    /* 0x00 */ u8 id;
-    /* 0x01 */ u8 pad8;
-    /* 0x02 */ u16 pad16;
+    /* 0x00 */ u8 id; // 1 texture, 2 vertex description, 3 TEV, 4 matrix
+    /* 0x01 */ union { // TEV entries
+        u8 envMapIntensity; // with DO_TEV_ENV_MAP; 0 uses the alpha drawn so far
+        u8 highlight;       // without it: DO_HIGHLIGHT_ON and the size
+    };
+    /* 0x02 */ union {
+        E(u16, DO_TEX_BLEND) texBlend; // texture entries
+        u16 tevFlags; // TEV entries: DO_TEV_FLAG. With any set, the highlight is masked by the next texture's alpha
+    };
     /* 0x04 */ u32 setting;
     /* 0x08 */ char * primitiveList;
     /* 0x0C */ u32 listSize;

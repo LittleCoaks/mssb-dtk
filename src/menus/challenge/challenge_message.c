@@ -7234,11 +7234,11 @@ void fn_2_5135C(u8 *arg0, s32 idx) {
     }
     lbl_2_bss_55F0[idx] = lbl_2_data_1F3E0[idx];
     lbl_2_bss_55F8[idx] = lbl_2_data_1F3E8[idx];
-    lbl_2_bss_55E8[idx] = menuWork->_1954AC[idx];
+    lbl_2_bss_55E8[idx] = menuWork->glyphStrings[idx];
 }
 
 void menuMessage_countGlyphs(s32 idx) {
-    u16 *p = menuWork->_1954AC[idx];
+    u16 *p = menuWork->glyphStrings[idx];
     u16 c;
 
     for (;;) {
@@ -7270,7 +7270,7 @@ void fn_2_512B4(void) {
 }
 
 // .text:0x00051190 size:0x124
-void fn_2_51190(u32 arg0, u32 arg1) {
+void menuMessage_resetWindow0WithText(u32 arg0, u32 arg1) {
     s32 i;
 
     menuWork->_196FE0 = 1;
@@ -7460,7 +7460,7 @@ void menuMessage_runTask(void) {
 }
 
 // .text:0x00050898 size:0x10C
-void fn_2_50898(u32 arg0) {
+void menuMessage_setWindow0Text(u32 arg0) {
     s32 i;
 
     menuWork->windowTextIDs[0] = arg0;

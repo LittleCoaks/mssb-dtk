@@ -14,11 +14,11 @@ u32 paratroopaFlipAxes = 1;
 s32 paratroopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'J':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         buildBoneMtx((BoneXform*)&parentBone->animationCtrl, (MtxPtr)local, paratroopaFlipAxes);
         return TRUE;
     case 'K':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         buildBoneMtx((BoneXform*)&parentBone->animationCtrl, (MtxPtr)local, paratroopaFlipAxes);
         return TRUE;
     }
@@ -26,7 +26,7 @@ s32 paratroopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f
 }
 
 int setParatroopaMirrorCallback(void* obj, Actor** actor) {
-    (*actor)->unk94 = paratroopaMirrorBoneCallback;
+    (*actor)->mirrorBoneCallback = paratroopaMirrorBoneCallback;
     return 0;
 }
 
@@ -37,15 +37,15 @@ int setParagoombaMirrorCallback(void* obj, Actor** actor) {
 s32 donkeyKongMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'G':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
     case '@':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         buildBoneMtxSeparateTrans((BoneXform*)&parentBone->animationCtrl, (MtxPtr)local, 4);
         return TRUE;
     case 'A':
-        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 1);
         return TRUE;
     }
@@ -53,6 +53,6 @@ s32 donkeyKongMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f
 }
 
 int setDonkeyKongMirrorCallback(void* obj, Actor** actor) {
-    (*actor)->unk94 = donkeyKongMirrorBoneCallback;
+    (*actor)->mirrorBoneCallback = donkeyKongMirrorBoneCallback;
     return 0;
 }

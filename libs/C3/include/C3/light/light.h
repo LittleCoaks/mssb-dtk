@@ -5,8 +5,8 @@
 #include "Dolphin/GX/GXTypes.h"
 #include "Dolphin/gx.h"
 
-u8 lightingRelated(GXColor* color);
-void adjustLightingParams(u8 enable, GXColor color);
+u8 LITGetAmbientOverride(GXColor* color);
+void LITSetAmbientOverride(u8 enable, GXColor color);
 void LITClearAmbientOverride(void);
 
 void LITXForm(void* arg0, void* arg1);

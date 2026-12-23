@@ -24,7 +24,7 @@ typedef struct TextureBody {
     /* 0x18 */ u16 tlutEntries;
     /* 0x1A */ u8 tlutFormat;
     /* 0x1B */ u8 unk1B;
-    /* 0x1C */ u16 unk1C;
+    /* 0x1C */ u16 redirectIndex; // the texture to draw when this one is asked for (the index of the TextureRecord after it)
     /* 0x1E */ u16 unk1E;
 } TextureBody; // size 0x20
 

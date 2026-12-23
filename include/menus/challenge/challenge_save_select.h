@@ -125,7 +125,7 @@ typedef struct SaveSelectWork {
 } SaveSelectWork; // size: 0x24
 
 void challengeSaveSelectScreen(void);
-void fn_2_50898(u32 arg0);
+void menuMessage_setWindow0Text(u32 arg0);
 void menuMessage_runTask(void);
 void menuMessage_setScript(s16 arg0, s16 arg1);
 void menuMessage_reload(s16 arg0);
@@ -137,7 +137,7 @@ void menuMessage_appendString(s32 idx, s32 arg1, u16 *src);
 void menuMessage_clearComposeBuffer(s32 idx);
 void menuMessage_clearComposeBuffers(void);
 void fn_2_5118C(void);
-void fn_2_51190(u32 arg0, u32 arg1);
+void menuMessage_resetWindow0WithText(u32 arg0, u32 arg1);
 void fn_2_512B4(void);
 u32 fn_2_512B8(void);
 void menuMessage_countGlyphs(s32 idx);

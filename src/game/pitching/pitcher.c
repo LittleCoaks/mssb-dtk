@@ -957,11 +957,11 @@ void pitchBeingReleased(void) {
             character = g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER];
         }
         if (g_Pitcher.charID == CHAR_ID_PETEY) {
-            getAnimRelatedCoordinates(character, 9, &ballCoords);
+            getCharacterPartPosition(character, 9, &ballCoords);
         } else if (g_Pitcher.handedness == 0) {
-            getAnimRelatedCoordinates(character, 0x19, &ballCoords);
+            getCharacterPartPosition(character, 0x19, &ballCoords);
         } else {
-            getAnimRelatedCoordinates(character, 0x13, &ballCoords);
+            getCharacterPartPosition(character, 0x13, &ballCoords);
         }
     }
     g_Pitcher.pitchRelease.x = g_Pitcher.ballCurrentPosition.x = ballCoords.x;
