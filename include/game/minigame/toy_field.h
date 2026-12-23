@@ -87,7 +87,7 @@ void toyfieldSimulation(void);
 extern u8 minigamePauseMenuActions[20];
 extern u8 postMinigameMenuActions[16];
 extern u8 mapping_minigame_Stadium[8];
-extern u8 lbl_3_data_18918[8];
+extern u8 minigameHandednessModes[8];
 extern u8 minigameParticipantCounts[36];
 extern u8 minigameChallengeOpponentCounts[8];
 extern u8 minigameChallengeOpponentPools[EU_VALUE(49, 44)];

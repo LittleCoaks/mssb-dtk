@@ -259,7 +259,7 @@ typedef struct PauseControl {
     /* 0x223 */ u8 _223[0x23F - 0x223];
     /* 0x23F */ E(u8, CONTROL_OPTION_ROW) controlOptionRow[2]; // selected row per team, 0xFF = CPU team
     /* 0x241 */ u8 _241;
-    /* 0x242 */ E(s16, FIELDING_POSITION) fieldingPositions[9];
+    /* 0x242 */ E(s16, FIELDING_POSITION) fieldingPositions[PLAYERS_PER_TEAM];
     /* 0x254 */ s16 pendingPitcher;
     /* 0x256 */ s16 pendingCatcher;
     /* 0x258 */ s16 loadingPitcher;

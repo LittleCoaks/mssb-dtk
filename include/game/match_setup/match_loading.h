@@ -13,8 +13,8 @@ enum {
 
 typedef struct {
     /* 0x0 */ u32 _0;
-    /* 0x4 */ u32 _4;
-    /* 0x8 */ u32 _8;
+    /* 0x4 */ u32 flagsAndSize;
+    /* 0x8 */ u32 diskLocation;
     /* 0xC */ u32 _C;
 } MatchFileDescriptor; // size: 0x10
 

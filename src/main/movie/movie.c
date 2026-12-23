@@ -1,6 +1,7 @@
 #include "main/movie/movie.h"
 #include "Dolphin/PPCArch.h"
 #include <string.h>
+#include "main/graphics/graphic.h"
 
 u16 movieVolumeCurve[0x80] = {
     0, 2, 8, 18, 32, 50, 73, 99, 130, 164, 203, 245,
@@ -698,7 +699,7 @@ void* MovDecodeThread(void* arg) {
         movie->decoding = 0;
     }
 
-exitThread:
+exitThread: // goto: leaves the do loop. A return here does not match.
     movieDecodeThreadRunning = 0;
     return NULL;
 }
@@ -1324,7 +1325,7 @@ void movie_update(void) {
         }
     }
 
-draw:
+draw: // goto: skips the frame loop. Structured forms do not match.
     if (movieHasFrame) {
         if (movieFrameCallback != NULL) {
             movieFrameCallback(movie->currentFrame);

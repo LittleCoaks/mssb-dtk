@@ -12,6 +12,7 @@
 #include "HugeAnimStruct.h"
 #include "main/graphics/graphic.h"
 #include "main/effects/particle_effects.h"
+#include "main/system/main.h"
 
 // Index into scoreboardDigitValues.
 typedef enum _SCOREBOARD_VALUE {
@@ -100,7 +101,7 @@ void scoreboardDigits_setTexture(void* texture, int subTexture) {
 
 // .text:0x0016E1EC size:0x110 mapped:0x807AD280
 void scoreboardDigits_update(void) {
-    if (scoreboardDigitsStopRequested | (hugeAnimStruct._3088 == FALSE) | (*(u32*)&scoreboardTexture == 0)) {
+    if (scoreboardDigitsStopRequested | (hugeAnimStruct.stadiumLoaded == FALSE) | (*(u32*)&scoreboardTexture == 0)) {
         scoreboardTexture = NULL;
         scoreboardTextureIndex = -1;
         scoreboardDigitsStopRequested = FALSE;

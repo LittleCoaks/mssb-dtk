@@ -17,6 +17,7 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/scene_fx.h"
 #include "main/file/character_files.h"
+#include "game/animation/scene_effects.h"
 
 
 // Steps for manageLoadingState (node->state). Step 6 calls fn_3_BD7D8 and is left as a number.

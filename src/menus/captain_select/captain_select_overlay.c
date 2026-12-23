@@ -53,12 +53,19 @@ static u8 lbl_2_data_2AF24[40] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
+// Rows of captainSelectOverlayLayout.
+enum {
+    REC_CAPTAIN_OVERLAY_ANIM = 0, // plays forward to show the overlay and back to hide it
+    REC_CAPTAIN_ICON = 2,         // frame: the captain icon
+    REC_ROSTER_PLAYER = 4,        // 4 + i: the roster player in slot i + 1 (8 records)
+};
+
 UIRecordDescriptor captainSelectOverlayLayout[13] = {
-    UI_DESC(44, UI_DESC_PLAYING, 20, UI_NO_PARENT, 9, 0),
+    UI_DESC(44, UI_DESC_PLAYING, 20, UI_NO_PARENT, 9, 0),  // REC_CAPTAIN_OVERLAY_ANIM
     UI_DESC(43, UI_DESC_STOPPED, 8, 0, 9, 0),
-    UI_DESC(0, UI_DESC_STOPPED, 6, 0, 15, 10),
+    UI_DESC(0, UI_DESC_STOPPED, 6, 0, 15, 10),  // REC_CAPTAIN_ICON
     UI_DESC(1, UI_DESC_STOPPED, 6, 0, 15, 9),
-    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 8),
+    UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 8),  // REC_ROSTER_PLAYER
     UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 7),
     UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 6),
     UI_DESC(25, UI_DESC_STOPPED, 6, 0, 9, 5),
@@ -71,7 +78,7 @@ UIRecordDescriptor captainSelectOverlayLayout[13] = {
 
 
 static inline BOOL selectionFlagIs(int index, u8 value) {
-    return (lbl_803CBBC4[index] == value) ? TRUE : FALSE;
+    return (challengeSelectState[index] == value) ? TRUE : FALSE;
 }
 
 // .text:0x000738C8 size:0xCC
@@ -100,9 +107,9 @@ void captainSelect_initOverlay(void) {
 
     addGraphicsElementToScene(node, captainSelectOverlayLayout);
     for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
-        UI_RECORD(scene, 4 + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
+        UI_RECORD(scene, REC_ROSTER_PLAYER + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
     }
-    lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
+    stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
     currentDrawingItem->func = captainSelect_updateOverlay;
 }
 
@@ -110,7 +117,7 @@ void captainSelect_initOverlay(void) {
 void captainSelect_updateOverlay(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
-    switch (lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX]) {
+    switch (challengeSelectState[CHALLENGE_SELECT_STATE_INDEX]) {
     case CHALLENGE_CAPTAIN_SHOW:
         captainSelect_startOverlayShowAnim(scene);
         captainSelect_endOverlayShowAnim(scene);
@@ -128,8 +135,8 @@ void captainSelect_updateOverlay(void) {
         captainSelect_endOverlayExitAnim(scene);
         break;
     }
-    if (lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY]) {
-        lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
+    if (stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY]) {
+        stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -157,8 +164,8 @@ void captainSelect_startOverlayShowAnim(MenuScene *scene) {
     s32 i;
 
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = 0;
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->frame = 0;
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->playMode = UI_PLAY_FORWARD;
         UI_RECORD(scene, 1)->frame = 0;
         UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
@@ -167,24 +174,24 @@ void captainSelect_startOverlayShowAnim(MenuScene *scene) {
                 break;
             }
         }
-        UI_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
+        UI_RECORD(scene, REC_CAPTAIN_ICON)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
             if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors.captain[0]]) {
                 break;
             }
         }
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072DDC size:0x78
 void captainSelect_endOverlayShowAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_PLAYING, 1)) {
-        if ((stopUIRecordAtFrame(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
+        if ((stopUIRecordAtFrame(scene, REC_CAPTAIN_OVERLAY_ANIM, 25) ? TRUE : FALSE) == TRUE) {
+            challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = 0;
         }
     }
 }
@@ -192,26 +199,26 @@ void captainSelect_endOverlayShowAnim(MenuScene *scene) {
 // .text:0x00072D60 size:0x7C
 void captainSelect_startOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->frame = UI_FRAME(25);
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072CB4 size:0xAC
 void captainSelect_endOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_PLAYING, 1)) {
-        s32 ready = isAnimationDone(scene, 0, 0);
+        s32 ready = isAnimationDone(scene, REC_CAPTAIN_OVERLAY_ANIM, 0);
 
         ready += isAnimationDone(scene, 1, 0);
         if (ready == 2) {
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_REMOVE] = 1;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = 0;
+            challengeSelectState[CHALLENGE_SELECT_REMOVE] = 1;
         }
     }
 }
@@ -228,47 +235,47 @@ void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
                 break;
             }
         }
-        UI_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
+        UI_RECORD(scene, REC_CAPTAIN_ICON)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         UI_RECORD(scene, 3)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
-            UI_RECORD(scene, 4 + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
+            UI_RECORD(scene, REC_ROSTER_PLAYER + i)->frame = UI_FRAME(cursorPositions.roster.rosterCharID[0][1 + i]);
         }
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072A58 size:0x30
 void captainSelect_endOverlayCaptainChangeAnim(void) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_PLAYING, 1)) {
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
-        lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+        challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = 0;
     }
 }
 
 // .text:0x000729E0 size:0x78
 void fn_2_729E0(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->frame = UI_FRAME(25);
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->playMode = UI_PLAY_FORWARD;
         UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x0007293C size:0xA4
 void fn_2_7293C(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_PLAYING, 1)) {
-        s32 ready = isAnimationDone(scene, 0, 25);
+        s32 ready = isAnimationDone(scene, REC_CAPTAIN_OVERLAY_ANIM, 25);
 
         ready += isAnimationDone(scene, 1, 25);
         if (ready == 2) {
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = 0;
         }
     }
 }
@@ -276,26 +283,26 @@ void fn_2_7293C(MenuScene *scene) {
 // .text:0x000728C0 size:0x7C
 void captainSelect_startOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_STARTED, 0)) {
-        UI_RECORD(scene, 0)->frame = UI_FRAME(25);
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->frame = UI_FRAME(25);
+        UI_RECORD(scene, REC_CAPTAIN_OVERLAY_ANIM)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD(scene, 1)->frame = UI_FRAME(25);
         UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
-        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072814 size:0xAC
 void captainSelect_endOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(CHALLENGE_SELECT_ANIM_PLAYING, 1)) {
-        s32 ready = isAnimationDone(scene, 0, 0);
+        s32 ready = isAnimationDone(scene, REC_CAPTAIN_OVERLAY_ANIM, 0);
 
         ready += isAnimationDone(scene, 1, 0);
         if (ready == 2) {
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
-            lbl_803CBBC4[CHALLENGE_SELECT_REMOVE] = 1;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            challengeSelectState[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = 0;
+            challengeSelectState[CHALLENGE_SELECT_REMOVE] = 1;
         }
     }
 }

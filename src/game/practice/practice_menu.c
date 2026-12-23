@@ -117,7 +117,7 @@ void practice_mainMenu_stateHandling(void) {
         g_Practice.showMenuIntro = FALSE;
         break;
     case PRACTICE_STATE_1:
-        if (HUGE_ANIM_FLAG(0x2D7B) >= 10) {
+        if (hugeAnimStruct.lineupLoadStep >= 10) {
             updatePracticeTransitionState(PRACTICE_STATE_2);
         }
         break;
@@ -244,9 +244,9 @@ void practice_subMenu_stateHandling(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
         g_Practice.subMenuGraphicsLoaded = FALSE;
-        HUGE_ANIM_FLAG(0x2D77) = FALSE;
-        HUGE_ANIM_FLAG(0x2D7B) = FALSE;
-        HUGE_ANIM_FLAG(0x2D7C) = FALSE;
+        hugeAnimStruct.loadState = FALSE;
+        hugeAnimStruct.lineupLoadStep = FALSE;
+        hugeAnimStruct.endOfGameLineup = FALSE;
         practice_loadCharacterData();
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             practice_loadCharacter(0, 0, CHAR_ID_MARIO, -1);
@@ -403,7 +403,7 @@ void practiceMenu_characterSelectStateHandling(void) {
             player = &CHAR_STATS(g_Minigame.selectSlots[i].charID);
             g_Minigame.battingHandedness[i] = player->stats.BattingStance + player->stats.FieldingArm * 2;
         }
-        HUGE_ANIM_FLAG(0x2D77) = FALSE;
+        hugeAnimStruct.loadState = FALSE;
         hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF_CENTER;
         g_Minigame.charLoadSlot = -1;
 

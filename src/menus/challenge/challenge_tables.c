@@ -86,7 +86,7 @@ MovieCue challengeMovieCues[2][8] = {
         { 440, 500, US_JP(935, 939) }, { -1, -1, 0 }, { -1, -1, 0 }, { -1, -1, 0 },
     },
 };
-s32 recordsCharacterCameraPresets[32] = {
+s32 recordsCharacterCameraPresets[NUM_BASE_CHARACTERS] = {
     2, 2, 8, 0, 3, 3, 3, 0, 0, 6, 4, 7, 2, 0, 2, 0,
     0, 2, 1, 2, 3, 8, 0, 2, 0, 2, 4, 5, 0, 1, 1, 2,
 };

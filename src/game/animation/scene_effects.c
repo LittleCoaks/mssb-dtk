@@ -1139,7 +1139,7 @@ static ParticleBurstParams fireworkSparkParams = {
 
 static f32 lbl_3_data_16FFC = 0.5f;
 
-static s32 footGroundedHeights[54] = {
+static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
     55000, 50000, 50000, 50000, 50000, 25000,
     52999, 24000, 24000, 50000, 50000, 120000,
     50000, 24000, -10010000, 35000, 50000, 50000,
@@ -1155,7 +1155,7 @@ static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
 };
 
-extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
+extern int sceneParticle_compareDepth(const void* aPtr, const void* bPtr);
 
 void sceneFx_clearPaused(void);
 void sceneFx_queueClearPaused(void);
@@ -1770,7 +1770,7 @@ void contactWord_update(void) {
         return;
     }
     if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
             UI_REC(g_SceneEffects.contactHandle)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
@@ -1800,7 +1800,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
             UI_REC(8)->flags &= ~2;
@@ -1874,7 +1874,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
@@ -1914,7 +1914,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_SWING) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
@@ -1940,7 +1940,7 @@ void contactWord_update(void) {
         }
     }
     if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER) {
-        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+        if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
@@ -1991,7 +1991,7 @@ void contactBurst_startAtBall(void) {
     VecXYZ* ball;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (node->state != 0) {
         node->state--;
@@ -2034,7 +2034,7 @@ void contactBurst_startAtBatter(void) {
 void contactBurst_update(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         node->count -= (g_System.animationsFrozen != 2);
@@ -2953,7 +2953,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
         e->depth = p->scale;
         e++;
     }
-    insertionSort((int (*)(const void*, const void*))sceneParticle_compareDepth, (void*)sorted, (void*)sorted, sizeof(SceneSortEntry), count);
+    insertionSort(sceneParticle_compareDepth, (void*)sorted, (void*)sorted, sizeof(SceneSortEntry), count);
     head = sorted[0].p;
     e = sorted;
     while (--count != 0) {
@@ -2966,7 +2966,9 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
 }
 
 // .text:0x000BA174 size:0x2C
-int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b) {
+int sceneParticle_compareDepth(const void* aPtr, const void* bPtr) {
+    SceneSortEntry* a = (SceneSortEntry*)aPtr;
+    SceneSortEntry* b = (SceneSortEntry*)bPtr;
     if (a->depth < b->depth) {
         return 1;
     }

@@ -325,8 +325,8 @@ void captainSelectScreen_manager(void) {
                 break;
             }
             captainLoadFlags.leaving = TRUE;
-            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         }
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_LEAVE_WAIT;
@@ -367,15 +367,15 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._4744[0x11] = 3;
+            Static_Stats_Tables.captainModelSource = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
             unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
@@ -383,10 +383,10 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._4744[0x11] = 3;
+            Static_Stats_Tables.captainModelSource = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
-                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
                 clearModelState();
                 for (team = 0; team < TEAMS_PER_GAME; team++) {
                     for (player = 0; player < PLAYERS_PER_TEAM; player++) {
@@ -402,7 +402,7 @@ void captainSelectScreen_manager(void) {
                 setPortOfEachPlayer();
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
             } else {
-                Static_Stats_Tables._48AF[0] = 1;
+                Static_Stats_Tables.removeMenuBackground = 1;
                 setPortOfEachPlayer();
                 if (hugeAnimStruct.poolObjects[0].charId != Static_Stats_Tables.captainSelectedID[0]) {
                     capSelectState.modelLoadRequested[0] = 1;
@@ -410,16 +410,16 @@ void captainSelectScreen_manager(void) {
                 copyTeam0RosterToInMemRoster();
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
                 menuNumber.removeNow = 1;
-                Static_Stats_Tables._48AF[3] = 1;
-                Static_Stats_Tables._48AF[0] = 1;
-                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+                Static_Stats_Tables.removeTeamPanelsAtOnce = 1;
+                Static_Stats_Tables.removeMenuBackground = 1;
+                setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
                 clearModelState();
                 stopMenuMusic();
                 freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
                 freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
                 freeUIContainer(MENU_UI_TAG_HELP_TEXT);
                 freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-                setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
+                setMemoryStackRange((s32)Static_Stats_Tables.menuStackLo, (s32)Static_Stats_Tables.menuStackHi);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = CHALLENGE_SCENE_NEW;
@@ -451,9 +451,9 @@ void captainSelectScreen_manager(void) {
             if (cardCheck.cardDeclined != 0) {
                 menuNumber.removeNow = 1;
             }
-            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
-            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+            stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
+            setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
             changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
         } else {
             menuNumber.removeNow = 1;
@@ -467,7 +467,7 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_MESSAGE;
         break;
     case CAPTAIN_SELECT_STATE_MESSAGE:
-        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[mbSubfuncWork.startMatchConfirmPort]].newInput)) {
         case MESSAGE_BOX_NO_INPUT:
             break;
         case MESSAGE_BOX_CONFIRMED:
@@ -480,7 +480,7 @@ void captainSelectScreen_manager(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_DONE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_DONE);
             captainLoadFlags.leaving = TRUE;
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
@@ -490,7 +490,7 @@ void captainSelectScreen_manager(void) {
             messageBox_close();
             break;
         case MESSAGE_BOX_CLOSED_NO:
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             menuControlVariables->currentState = CAPTAIN_SELECT_STATE_INPUT;
             g_TeamManagement.loadMatchRelInd = 0;
             break;
@@ -512,7 +512,7 @@ void captainSelect_initScreen(void) {
         capSelectState.modelSlotCount = 2;
     }
     gameSetUpStep.screen = SET_UP_SCREEN_CAPTAIN_SELECT;
-    Static_Stats_Tables._4744[0x11] = 0;
+    Static_Stats_Tables.captainModelSource = 0;
     captainSelect_saveMemoryStackRange();
     captainSelectLoadScreen();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -522,7 +522,7 @@ void captainSelect_initScreen(void) {
         challengeCaptainGrid_initValues(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]);
         challengeCaptainGrid_setCursor(0, menuCursors.captain[0]);
     }
-    Static_Stats_Tables._4700[1] = 1;
+    Static_Stats_Tables.screenVisited[1] = 1;
 }
 
 void captainSelect_countFrames(void) {
@@ -607,13 +607,13 @@ void captainSelect_resetModelLoadState(void) {
 }
 
 void captainSelect_saveMemoryStackRange(void) {
-    Static_Stats_Tables._46E8[0] = g_MemoryStack.lo;
-    Static_Stats_Tables._46E8[1] = g_MemoryStack.hi;
+    Static_Stats_Tables.captainSelectStackLo = g_MemoryStack.lo;
+    Static_Stats_Tables._46EC = g_MemoryStack.hi;
 }
 
 void saveMenuMemoryStackRange(void) {
-    Static_Stats_Tables._46E8[2] = g_MemoryStack.lo;
-    Static_Stats_Tables._46E8[3] = g_MemoryStack.hi;
+    Static_Stats_Tables.menuStackLo = g_MemoryStack.lo;
+    Static_Stats_Tables.menuStackHi = g_MemoryStack.hi;
 }
 
 void captainSelect_initState(void) {
@@ -654,7 +654,7 @@ void captainSelect_initState(void) {
             startTeamPanelTasks();
             insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
         }
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
@@ -755,16 +755,16 @@ void captainSelect_initGridCursors(void) {
 // .text:0x000120D0 size:0x9C mapped:0x80651164
 void captainSelect_resetForMainMenu(void) {
     Static_Stats_Tables._48AD = 1;
-    Static_Stats_Tables._4744[0x11] = 3;
+    Static_Stats_Tables.captainModelSource = 3;
     gameSetUpStep.screen = SET_UP_SCREEN_NONE;
     gameSetUpStep.portCaptainSlot[1] = 0;
     gameSetUpStep.portCaptainSlot[0] = 0;
     Static_Stats_Tables.sceneAlive = 0xFF;
-    Static_Stats_Tables._48AF[0] = 1;
-    Static_Stats_Tables._48AF[2] = 1;
+    Static_Stats_Tables.removeMenuBackground = 1;
+    Static_Stats_Tables.removeTeamPanels = 1;
     memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
     menuNumber.removeNow = 1;
-    setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+    setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
 }
 

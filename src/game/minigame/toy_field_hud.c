@@ -110,6 +110,12 @@ typedef enum _TOY_FIELD_POINTS_TALLY_STATE {
     menuNumber.label = menuHeaderScreens[(id)].label
 
 // clang-format off
+// The rows of stealFromAllRecords
+enum {
+    REC_STEAL_ALL_BANNER = 0,
+    REC_STEAL_ALL_ARROW = 1,  // one per player other than the actor
+};
+
 static UIRecordDescriptor stealFromAllRecords[6] = {
     UI_DESC(0xA, UI_DESC_PLAYING, 9, UI_NO_PARENT, 14, 0),
     UI_DESC(0xB, UI_DESC_STOPPED, 7, UI_NO_PARENT, 14, 0),
@@ -117,6 +123,11 @@ static UIRecordDescriptor stealFromAllRecords[6] = {
     UI_DESC(0xD, UI_DESC_STOPPED, 7, UI_NO_PARENT, 14, 0),
     UI_DESC(0xE, UI_DESC_STOPPED, 7, UI_NO_PARENT, 14, 0),
     { UI_DESC_END },
+};
+
+// The rows of swapPointsRecords
+enum {
+    REC_SWAP_PLAYER = 2,  // four rows, one per player; the actor and the victim are shown
 };
 
 static UIRecordDescriptor swapPointsRecords[7] = {
@@ -127,6 +138,11 @@ static UIRecordDescriptor swapPointsRecords[7] = {
     UI_DESC(0x2, UI_DESC_PLAYING, 7, 1, 14, 1),
     UI_DESC(0x2, UI_DESC_PLAYING, 7, 1, 14, 0),
     { UI_DESC_END },
+};
+
+// The rows of stealFromOneRecords
+enum {
+    REC_STEAL_ONE_BANNER = 0,
 };
 
 static UIRecordDescriptor stealFromOneRecords[3] = {
@@ -140,6 +156,11 @@ static u16 stealFromOneElements[4] = { 0x11, 0x12, 0x13, 0x14 };
 static u16 stealFromOneSoundFrames[4] = { 0x87, 0x87, 0x87, 0x87 };
 
 static u16 stealFromOneEndFrames[4] = { 0xBE, 0xBE, 0xBE, 0xBE };
+
+// The rows of slotMachineRecords
+enum {
+    REC_SLOT_REEL = 1,  // three rows, one per reel
+};
 
 static UIRecordDescriptor slotMachineRecords[16] = {
     UI_DESC(0x1B, UI_DESC_PLAYING, 7, UI_NO_PARENT, 14, 0),
@@ -161,6 +182,12 @@ static UIRecordDescriptor slotMachineRecords[16] = {
 };
 
 static u16 slotSymbolIcons[8] = { 0x0, 0x1, 0x2, 0x3, 0x4, 0x6, 0x7, 0x5 };
+
+// The rows of atBatScoreRecords. Each player has a run of rows at each of these.
+enum {
+    REC_AT_BAT_CHARACTER = 0xD,  // one per player: the character's portrait
+    REC_AT_BAT_SCORE = 0x19,     // four digit rows per player
+};
 
 static UIRecordDescriptor atBatScoreRecords[46] = {
     UI_DESC(US_JP(0x71, 0x6F), UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
@@ -213,6 +240,12 @@ static UIRecordDescriptor atBatScoreRecords[46] = {
 
 static u16 atBatScorePanelElements[8] = { US_JP(0x6C, 0x6A), US_JP(0x6B, 0x69), US_JP(0x6E, 0x6C), US_JP(0x6D, 0x6B), US_JP(0x70, 0x6E), US_JP(0x6F, 0x6D), US_JP(0x72, 0x70), US_JP(0x71, 0x6F) };
 
+// The rows of toyFieldScoreHudRecords. Each player has a run of rows at each of these.
+enum {
+    REC_TOY_SCORE_CHARACTER = 0x11,  // one per player: the character's portrait
+    REC_TOY_SCORE = 0x1D,            // three digit rows per player
+};
+
 static UIRecordDescriptor toyFieldScoreHudRecords[46] = {
     UI_DESC(US_JP(0x67, 0x65), UI_DESC_PLAYING, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(US_JP(0x63, 0x61), UI_DESC_STOPPED, 7, 0, 3, 3),
@@ -264,6 +297,13 @@ static UIRecordDescriptor toyFieldScoreHudRecords[46] = {
 
 static u16 scorePanelElements[4] = { US_JP(0x67, 0x65), US_JP(0x68, 0x66), US_JP(0x69, 0x67), US_JP(0x6A, 0x68) };
 
+// The rows of pointsChangeRecords
+enum {
+    REC_POINTS_CHANGE_BANNER = 0,
+    REC_POINTS_CHANGE_PLAYER = 1,  // four rows, one per player
+    REC_POINTS_CHANGE_DIGITS = 5,  // four digit rows per player
+};
+
 static UIRecordDescriptor pointsChangeRecords[22] = {
     UI_DESC(US_JP(0x67, 0x65), UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(US_JP(0x57, 0x55), UI_DESC_STOPPED, 7, 0, 3, 3),
@@ -287,6 +327,14 @@ static UIRecordDescriptor pointsChangeRecords[22] = {
     UI_DESC(US_JP(0x56, 0x54), UI_DESC_STOPPED, 7, 4, 3, 2),
     UI_DESC(US_JP(0x56, 0x54), UI_DESC_STOPPED, 7, 4, 3, 3),
     { UI_DESC_END },
+};
+
+// The rows of finalScoreRecords. Each player has a run of rows at each of these.
+enum {
+    REC_FINAL_SCORE_PANEL = 3,       // one per player: the panel's frame
+    REC_FINAL_SCORE_CHARACTER = 7,   // one per player: the character's portrait
+    REC_FINAL_SCORE_RANK = 0x13,     // one per player: the rank
+    REC_FINAL_SCORE = 0x1B,          // four digit rows per player
 };
 
 static UIRecordDescriptor finalScoreRecords[44] = {
@@ -349,6 +397,15 @@ static u16 finalScorePanelFrames[4] = { 0x6, 0x0, 0x1, 0x2 };
 static u16 lbl_3_data_1AFA0[4] = { 0x4, 0x3, 0x5, 0x0 };
 
 static u16 rankElements[4] = { US_JP(0x17E, 0x180), US_JP(0x17F, 0x181), US_JP(0x180, 0x182), US_JP(0x181, 0x183) };
+
+// The rows of pointsTallyRecords. Each player has a run of rows at each of these.
+enum {
+    REC_TALLY_CHARACTER = 0xF,  // two rows per player: the character's portrait
+    REC_TALLY_RANK_TEXT = 0x17, // one per player: the rank's text
+    REC_TALLY_RANK = 0x1C,      // one per player: the rank's icon
+    REC_TALLY_SCORE = 0x24,     // three digit rows per player
+    REC_TALLY_COUNT = 0x3C,     // three digit rows per player
+};
 
 static UIRecordDescriptor pointsTallyRecords[65] = {
     UI_DESC(US_JP(0x16F, 0x171), UI_DESC_PLAYING, 7, UI_NO_PARENT, 3, 0),
@@ -754,10 +811,10 @@ void toyFieldHud_stealFromAll(void) {
                 scene->_1E = 0;
                 break;
             case TOY_FIELD_STEAL_FROM_ALL_STATE_PLAYER_ARROWS:
-                if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) == 0xA0) {
+                if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ALL_BANNER)->frame) == 0xA0) {
                     i = 0;
                     do {
-                        UI_RECORD_AT(scene, 1, (s8)g_Minigame.toyField_eventPlayers[i + 1])->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT(scene, REC_STEAL_ALL_ARROW, (s8)g_Minigame.toyField_eventPlayers[i + 1])->playMode = UI_PLAY_FORWARD;
                         i++;
                     } while (i < g_Minigame.miniGameNumberOfParticipants - 1);
                     scene->state = TOY_FIELD_STEAL_FROM_ALL_STATE_VICTIM_WAIT;
@@ -768,7 +825,7 @@ void toyFieldHud_stealFromAll(void) {
                 }
                 break;
             case TOY_FIELD_STEAL_FROM_ALL_STATE_VICTIM_WAIT:
-                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, 1, (s8)g_Minigame.toyField_eventVictim)->frame) >= 6) {
+                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, REC_STEAL_ALL_ARROW, (s8)g_Minigame.toyField_eventVictim)->frame) >= 6) {
                     i = 0;
                     do {
                         flags[(s8)g_Minigame.toyField_eventPlayers[i + 1]] = 2;
@@ -803,11 +860,11 @@ void toyFieldHud_swapPoints(void) {
                 UI_RECORD(scene, 1)->frame = UI_FRAME(10);
                 i = 0;
                 do {
-                    UI_RECORD_AT(scene, 2, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT(scene, REC_SWAP_PLAYER, i)->flags &= ~UI_FLAG_VISIBLE;
                     i++;
                 } while (i < MINIGAME_PLAYER_COUNT);
-                UI_RECORD_AT(scene, 2, g_Minigame.toyField_eventActor)->flags |= UI_FLAG_VISIBLE;
-                UI_RECORD_AT(scene, 2, g_Minigame.toyField_eventVictim)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, REC_SWAP_PLAYER, g_Minigame.toyField_eventActor)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, REC_SWAP_PLAYER, g_Minigame.toyField_eventVictim)->flags |= UI_FLAG_VISIBLE;
                 flags[g_Minigame.toyField_eventActor] = 1;
                 flags[g_Minigame.toyField_eventVictim] = 1;
                 scene->state = TOY_FIELD_SWAP_POINTS_STATE_APPLY;
@@ -837,7 +894,7 @@ void toyFieldHud_stealFromOne(void) {
         switch (scene->state) {
             case TOY_FIELD_STEAL_FROM_ONE_STATE_SETUP:
                 addGraphicsElementToScene((DrawingSceneStruct*)scene, stealFromOneRecords);
-                UI_RECORD(scene, 0)->elementIndex = stealFromOneElements[(s8)g_Minigame.toyField_eventVictim];
+                UI_RECORD(scene, REC_STEAL_ONE_BANNER)->elementIndex = stealFromOneElements[(s8)g_Minigame.toyField_eventVictim];
                 UI_RECORD(scene, 1)->elementIndex = (scene->_18 != 0) + 0xF;
                 scene->_1E = stealFromOneSoundFrames[(s8)g_Minigame.toyField_eventVictim];
                 scene->_20 = stealFromOneEndFrames[(s8)g_Minigame.toyField_eventVictim];
@@ -845,14 +902,14 @@ void toyFieldHud_stealFromOne(void) {
                 scene->state = TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING;
                 break;
             case TOY_FIELD_STEAL_FROM_ONE_STATE_PLAYING:
-                if (scene->_1E == UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame)) {
+                if (scene->_1E == UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame)) {
                     if (scene->_18 != 0) {
                         toyFieldPlayHazardSound(7, 0xE);
                     } else {
                         toyFieldPlayHazardSound(6, 0xC);
                     }
                 }
-                if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= scene->_20) {
+                if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STEAL_ONE_BANNER)->frame) >= scene->_20) {
                     flags[(s8)g_Minigame.toyField_eventVictim] = 2;
                     g_Minigame.toyField_slotStage = TOY_FIELD_SLOT_APPLY_EVENT;
                     scene->state = TOY_FIELD_STEAL_FROM_ONE_STATE_DONE;
@@ -901,7 +958,7 @@ void toyFieldHud_slotMachine(void) {
             if (toyFieldRecordDone(UI_RECORD(scene, 0)) && UI_RECORD(scene, 12)->animResult == 2) {
                 i = 0;
                 do {
-                    UI_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT(scene, REC_SLOT_REEL, i)->playMode = UI_PLAY_FORWARD;
                     i++;
                 } while (i < 3);
                 UI_RECORD(scene, 13)->playMode = UI_PLAY_FORWARD;
@@ -913,8 +970,8 @@ void toyFieldHud_slotMachine(void) {
         case TOY_FIELD_SLOT_MACHINE_STATE_REELS_SPIN:
             i = 0;
             do {
-                if (toyFieldRecordDone(UI_RECORD_AT(scene, 1, i))) {
-                    UI_RECORD_AT(scene, 1, i)->frame = 0;
+                if (toyFieldRecordDone(UI_RECORD_AT(scene, REC_SLOT_REEL, i))) {
+                    UI_RECORD_AT(scene, REC_SLOT_REEL, i)->frame = 0;
                     g_Minigame.toyField_reelPos[i]++;
                     if (g_Minigame.toyField_reelPos[i] >= TOY_FIELD_REEL_SYMBOL_COUNT) {
                         g_Minigame.toyField_reelPos[i] = 0;
@@ -922,20 +979,20 @@ void toyFieldHud_slotMachine(void) {
                     switch (g_Minigame.toyField_reelHudStage[i]) {
                         case TOY_FIELD_REEL_HUD_STAGE_SPINNING:
                             if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_SLOWING) {
-                                UI_RECORD_AT(scene, 1, i)->elementIndex = 0x1F;
+                                UI_RECORD_AT(scene, REC_SLOT_REEL, i)->elementIndex = 0x1F;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_SLOWING;
                             }
                             break;
                         case TOY_FIELD_REEL_HUD_STAGE_SLOWING:
                             if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_STOPPING &&
                                 g_Minigame.toyField_reelTarget[i] == toyField_reelSymbols[i][(g_Minigame.toyField_reelPos[i] + 1) % TOY_FIELD_REEL_SYMBOL_COUNT]) {
-                                UI_RECORD_AT(scene, 1, i)->elementIndex = 0x20;
+                                UI_RECORD_AT(scene, REC_SLOT_REEL, i)->elementIndex = 0x20;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_STOPPING;
                             }
                             break;
                         case TOY_FIELD_REEL_HUD_STAGE_STOPPING:
                             if (g_Minigame.toyField_reelTarget[i] == toyField_reelSymbols[i][g_Minigame.toyField_reelPos[i]]) {
-                                UI_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_STOP;
+                                UI_RECORD_AT(scene, REC_SLOT_REEL, i)->playMode = UI_PLAY_STOP;
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPED;
                                 toyFieldPlayHazardSound(3, 6);
                                 if (i == 2) {
@@ -1152,10 +1209,10 @@ void minigameHud_atBatScores(void) {
                         ((u8*)node)[0x24 + slot] = 0;
                         UI_RECORD_AT(scene, 0x15, i)->frame = 0;
                         UI_RECORD_AT(scene, 0x15, i)->playMode = UI_PLAY_FORWARD;
-                        UI_RECORD_AT(scene, 0x19, i * 4)->frame = 0;
-                        UI_RECORD_AT(scene, 0x1A, i * 4)->frame = 0;
-                        UI_RECORD_AT(scene, 0x1B, i * 4)->frame = 0;
-                        UI_RECORD_AT(scene, 0x1C, i * 4)->frame = 0;
+                        UI_RECORD_AT(scene, REC_AT_BAT_SCORE, i * 4)->frame = 0;
+                        UI_RECORD_AT(scene, REC_AT_BAT_SCORE + 1, i * 4)->frame = 0;
+                        UI_RECORD_AT(scene, REC_AT_BAT_SCORE + 2, i * 4)->frame = 0;
+                        UI_RECORD_AT(scene, REC_AT_BAT_SCORE + 3, i * 4)->frame = 0;
                     }
                 }
                 i++;
@@ -1209,7 +1266,7 @@ void minigameHud_atBatScores(void) {
         u32 points;
 
         overrideUIPartTexture(scene, 5 + i, 1, US_JP(0x65, 0x63), character);
-        UI_RECORD_AT(scene, 0xD, i)->frame = UI_FRAME(inMemRoster[0][character].stats.CharID);
+        UI_RECORD_AT(scene, REC_AT_BAT_CHARACTER, i)->frame = UI_FRAME(inMemRoster[0][character].stats.CharID);
         points = g_Minigame.minigamePoints_current_Latest[slot][0];
         if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, 1, i)->frame) == 0) {
             if (points > 9999) {
@@ -1218,10 +1275,10 @@ void minigameHud_atBatScores(void) {
         } else if (points > 999) {
             points = 999;
         }
-        overrideUIPartTexture(scene, 0x19 + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
-        overrideUIPartTexture(scene, 0x1A + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
-        overrideUIPartTexture(scene, 0x1B + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
-        overrideUIPartTexture(scene, 0x1C + i * 4, 1, US_JP(0x66, 0x64), points % 10);
+        overrideUIPartTexture(scene, REC_AT_BAT_SCORE + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
+        overrideUIPartTexture(scene, REC_AT_BAT_SCORE + 1 + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+        overrideUIPartTexture(scene, REC_AT_BAT_SCORE + 2 + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
+        overrideUIPartTexture(scene, REC_AT_BAT_SCORE + 3 + i * 4, 1, US_JP(0x66, 0x64), points % 10);
         if (tied == 0 && g_Minigame.minigamePoints_current_Latest[slot][0] ==
                              g_Minigame.minigamePoints_current_Latest[leader][0]) {
             UI_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1281,7 +1338,7 @@ void toyField_updateScoreHud(void) {
                 character = g_Minigame.playerSlots.characterIndex[i];
 
                 overrideUIPartTexture(scene, 9 + i, 1, US_JP(0x65, 0x63), character);
-                UI_RECORD_AT(scene, 0x11, i)->frame = UI_FRAME(inMemRoster[0][character].stats.CharID);
+                UI_RECORD_AT(scene, REC_TOY_SCORE_CHARACTER, i)->frame = UI_FRAME(inMemRoster[0][character].stats.CharID);
             } while (++i < g_Minigame.miniGameNumberOfParticipants);
             i = 0;
             do {
@@ -1338,9 +1395,9 @@ void toyField_updateScoreHud(void) {
                     node->scratch[i] = 0;
                     UI_RECORD_AT(scene, 0x19, i)->frame = 0;
                     UI_RECORD_AT(scene, 0x19, i)->playMode = UI_PLAY_FORWARD;
-                    UI_RECORD_AT(scene, 0x1D, i * 3)->frame = 0;
-                    UI_RECORD_AT(scene, 0x1E, i * 3)->frame = 0;
-                    UI_RECORD_AT(scene, 0x1F, i * 3)->frame = 0;
+                    UI_RECORD_AT(scene, REC_TOY_SCORE, i * 3)->frame = 0;
+                    UI_RECORD_AT(scene, REC_TOY_SCORE + 1, i * 3)->frame = 0;
+                    UI_RECORD_AT(scene, REC_TOY_SCORE + 2, i * 3)->frame = 0;
                 }
             } while (++i < g_Minigame.miniGameNumberOfParticipants);
             if (g_Minigame.toyField_pointsCountingInd == 0) {
@@ -1372,9 +1429,9 @@ void toyField_updateScoreHud(void) {
         if (points > 999) {
             points = 999;
         }
-        overrideUIPartTexture(scene, 0x1D + i * 3, 1, US_JP(0x66, 0x64), points % 1000 / 100);
-        overrideUIPartTexture(scene, 0x1E + i * 3, 1, US_JP(0x66, 0x64), points % 100 / 10);
-        overrideUIPartTexture(scene, 0x1F + i * 3, 1, US_JP(0x66, 0x64), points % 10);
+        overrideUIPartTexture(scene, REC_TOY_SCORE + i * 3, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+        overrideUIPartTexture(scene, REC_TOY_SCORE + 1 + i * 3, 1, US_JP(0x66, 0x64), points % 100 / 10);
+        overrideUIPartTexture(scene, REC_TOY_SCORE + 2 + i * 3, 1, US_JP(0x66, 0x64), points % 10);
         if (tied == 0 &&
             g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
             UI_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1428,15 +1485,15 @@ void toyFieldHud_pointsChange(void) {
         case MINIGAME_HUD_STATE_SETUP:
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsChangeRecords);
             if (scene->_18 != 0) {
-                UI_RECORD(scene, 0)->frame = UI_FRAME(10);
+                UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->frame = UI_FRAME(10);
             } else {
-                UI_RECORD(scene, 0)->elementIndex =
+                UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->elementIndex =
                     atBatScorePanelElements[g_Batter.batterHand + (g_Minigame.miniGameNumberOfParticipants - 1) * 2];
-                UI_RECORD(scene, 0)->frame = UI_FRAME(10);
-                UI_RECORD(scene, 1)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, 2)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, 3)->elementIndex = US_JP(0x58, 0x56);
-                UI_RECORD(scene, 4)->elementIndex = US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_BANNER)->frame = UI_FRAME(10);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER)->elementIndex = US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 1)->elementIndex = US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 2)->elementIndex = US_JP(0x58, 0x56);
+                UI_RECORD(scene, REC_POINTS_CHANGE_PLAYER + 3)->elementIndex = US_JP(0x58, 0x56);
             }
             scene->state = MINIGAME_HUD_STATE_UPDATE;
             break;
@@ -1462,35 +1519,35 @@ void toyFieldHud_pointsChange(void) {
                     }
                     if (scene->_18 != 0) {
                         if (points >= 100) {
-                            UI_RECORD_AT(scene, 1, i)->frame = UI_FRAME(2);
+                            UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame = UI_FRAME(2);
                         } else if (points >= 10) {
-                            UI_RECORD_AT(scene, 1, i)->frame = UI_FRAME(1);
+                            UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame = UI_FRAME(1);
                         } else {
-                            UI_RECORD_AT(scene, 1, i)->frame = 0;
+                            UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame = 0;
                         }
                     } else if (points >= 100) {
-                        UI_RECORD_AT(scene, 1, i)->frame =
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame =
                             UI_FRAME((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 2);
                     } else if (points >= 10) {
-                        UI_RECORD_AT(scene, 1, i)->frame =
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame =
                             UI_FRAME((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 1);
                     } else {
-                        UI_RECORD_AT(scene, 1, i)->frame = UI_FRAME(g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3);
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_PLAYER, i)->frame = UI_FRAME(g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3);
                     }
-                    overrideUIPartTexture(scene, 5 + i * 4, 1, icon, 0xB);
-                    overrideUIPartTexture(scene, 6 + i * 4, 1, icon, points % 1000 / 100);
-                    overrideUIPartTexture(scene, 7 + i * 4, 1, icon, points % 100 / 10);
-                    overrideUIPartTexture(scene, 8 + i * 4, 1, icon, points % 10);
+                    overrideUIPartTexture(scene, REC_POINTS_CHANGE_DIGITS + i * 4, 1, icon, 0xB);
+                    overrideUIPartTexture(scene, REC_POINTS_CHANGE_DIGITS + 1 + i * 4, 1, icon, points % 1000 / 100);
+                    overrideUIPartTexture(scene, REC_POINTS_CHANGE_DIGITS + 2 + i * 4, 1, icon, points % 100 / 10);
+                    overrideUIPartTexture(scene, REC_POINTS_CHANGE_DIGITS + 3 + i * 4, 1, icon, points % 10);
                     if (g_Minigame.toyField_pointsCountingInd != 0) {
                         minigameHudSeekRecordFrame(scene, 5 + i * 4, 8);
                         minigameHudSeekRecordFrame(scene, 6 + i * 4, 8);
                         minigameHudSeekRecordFrame(scene, 7 + i * 4, 8);
                         minigameHudSeekRecordFrame(scene, 8 + i * 4, 8);
                     } else {
-                        UI_RECORD_AT(scene, 5, i * 4)->playMode = UI_PLAY_FORWARD;
-                        UI_RECORD_AT(scene, 6, i * 4)->playMode = UI_PLAY_FORWARD;
-                        UI_RECORD_AT(scene, 7, i * 4)->playMode = UI_PLAY_FORWARD;
-                        UI_RECORD_AT(scene, 8, i * 4)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_DIGITS, i * 4)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_DIGITS + 1, i * 4)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_DIGITS + 2, i * 4)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD_AT(scene, REC_POINTS_CHANGE_DIGITS + 3, i * 4)->playMode = UI_PLAY_FORWARD;
                     }
                 }
                 i++;
@@ -1546,15 +1603,15 @@ void minigameHud_finalScores(void) {
                 do {
                     s32 character = g_Minigame.playerSlots.characterIndex[i];
 
-                    UI_RECORD_AT(scene, 3, i)->frame = UI_FRAME(finalScorePanelFrames[g_Minigame.GameMode_MiniGame]);
-                    UI_RECORD_AT(scene, 7, i)->frame = UI_FRAME(character);
+                    UI_RECORD_AT(scene, REC_FINAL_SCORE_PANEL, i)->frame = UI_FRAME(finalScorePanelFrames[g_Minigame.GameMode_MiniGame]);
+                    UI_RECORD_AT(scene, REC_FINAL_SCORE_CHARACTER, i)->frame = UI_FRAME(character);
                     if (minigame_pointsAllTied()) {
-                        UI_RECORD_AT(scene, 0x13, i)->elementIndex = US_JP(0x175, 0x177);
+                        UI_RECORD_AT(scene, REC_FINAL_SCORE_RANK, i)->elementIndex = US_JP(0x175, 0x177);
                     } else {
                         j = 0;
                         do {
                             if (i == order[j][0]) {
-                                UI_RECORD_AT(scene, 0x13, i)->elementIndex = rankElements[order[j][1]];
+                                UI_RECORD_AT(scene, REC_FINAL_SCORE_RANK, i)->elementIndex = rankElements[order[j][1]];
                                 break;
                             }
                         } while (++j < g_Minigame.miniGameNumberOfParticipants);
@@ -1563,10 +1620,10 @@ void minigameHud_finalScores(void) {
                     if (points > minigameScoreCaps[g_Minigame.GameMode_MiniGame]) {
                         points = minigameScoreCaps[g_Minigame.GameMode_MiniGame];
                     }
-                    overrideUIPartTexture(scene, 0x1B + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
-                    overrideUIPartTexture(scene, 0x1C + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
-                    overrideUIPartTexture(scene, 0x1D + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
-                    overrideUIPartTexture(scene, 0x1E + i * 4, 1, US_JP(0x66, 0x64), points % 10);
+                    overrideUIPartTexture(scene, REC_FINAL_SCORE + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
+                    overrideUIPartTexture(scene, REC_FINAL_SCORE + 1 + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+                    overrideUIPartTexture(scene, REC_FINAL_SCORE + 2 + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
+                    overrideUIPartTexture(scene, REC_FINAL_SCORE + 3 + i * 4, 1, US_JP(0x66, 0x64), points % 10);
                 } while (++i < g_Minigame.miniGameNumberOfParticipants);
                 scene->state = TOY_FIELD_FINAL_SCORES_STATE_SHOWN;
                 break;
@@ -1766,7 +1823,7 @@ void minigame_pointsTally(void) {
                 UI_RECORD(scene, 0x1B)->flags &= ~UI_FLAG_VISIBLE;
                 i = 0;
                 do {
-                    UI_RECORD_AT(scene, 0x1C, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD_AT(scene, REC_TALLY_RANK, i)->flags &= ~UI_FLAG_VISIBLE;
                     i++;
                 } while (i < MINIGAME_PLAYER_COUNT);
             }
@@ -1796,10 +1853,10 @@ void minigame_pointsTally(void) {
 
                 UI_RECORD_AT(scene, 3, i)->frame = UI_FRAME(scene->_1E);
                 UI_RECORD_AT(scene, 7, i)->frame = UI_FRAME(slot);
-                UI_RECORD_AT(scene, 0xF, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
-                UI_RECORD_AT(scene, 0x10, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
-                UI_RECORD_AT(scene, 0x17, i)->elementIndex = pointsTallyRankElements[order[i][1]];
-                UI_RECORD_AT(scene, 0x1C, i)->elementIndex = rankElements[order[i][1]];
+                UI_RECORD_AT(scene, REC_TALLY_CHARACTER, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
+                UI_RECORD_AT(scene, REC_TALLY_CHARACTER + 1, i * 2)->frame = UI_FRAME(inMemRoster[0][slot].stats.CharID);
+                UI_RECORD_AT(scene, REC_TALLY_RANK_TEXT, i)->elementIndex = pointsTallyRankElements[order[i][1]];
+                UI_RECORD_AT(scene, REC_TALLY_RANK, i)->elementIndex = rankElements[order[i][1]];
                 if (scene->_18 != 0) {
                     if (scene->_20 != 0) {
                         tally->shown[i] = g_Minigame.grandPrixTotals[player];
@@ -1809,12 +1866,12 @@ void minigame_pointsTally(void) {
                 } else {
                     tally->shown[i] = g_Minigame.miniGameCurrentPoints[player];
                 }
-                UI_RECORD_AT(scene, 0x24, i * 3)->frame = 0;
-                UI_RECORD_AT(scene, 0x25, i * 3)->frame = 0;
-                UI_RECORD_AT(scene, 0x26, i * 3)->frame = 0;
-                UI_RECORD_AT(scene, 0x24, i * 3)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD_AT(scene, 0x25, i * 3)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD_AT(scene, 0x26, i * 3)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE, i * 3)->frame = 0;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE + 1, i * 3)->frame = 0;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE + 2, i * 3)->frame = 0;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE, i * 3)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE + 1, i * 3)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, REC_TALLY_SCORE + 2, i * 3)->playMode = UI_PLAY_FORWARD;
                 if (scene->_18 != 0 && scene->_20 == 0) {
                     tally->pending[i] = g_Minigame.grandPrixTotals[player] - g_Minigame.grandPrixPrevTotals[player];
                     count = tally->pending[i];
@@ -1822,19 +1879,19 @@ void minigame_pointsTally(void) {
                         count = 99;
                     }
                     if (count >= 10) {
-                        overrideUIPartTexture(scene, 0x3C + i, 1, US_JP(0x174, 0x176), 0xB);
+                        overrideUIPartTexture(scene, REC_TALLY_COUNT + i, 1, US_JP(0x174, 0x176), 0xB);
                     } else {
-                        overrideUIPartTexture(scene, 0x3C + i, 1, US_JP(0x174, 0x176), 0xA);
+                        overrideUIPartTexture(scene, REC_TALLY_COUNT + i, 1, US_JP(0x174, 0x176), 0xA);
                     }
                     if (count >= 10) {
-                        overrideUIPartTexture(scene, 0x3C + i, 2, US_JP(0x174, 0x176), (count % 100) / 10);
+                        overrideUIPartTexture(scene, REC_TALLY_COUNT + i, 2, US_JP(0x174, 0x176), (count % 100) / 10);
                     } else {
-                        overrideUIPartTexture(scene, 0x3C + i, 2, US_JP(0x174, 0x176), 0xB);
+                        overrideUIPartTexture(scene, REC_TALLY_COUNT + i, 2, US_JP(0x174, 0x176), 0xB);
                     }
-                    overrideUIPartTexture(scene, 0x3C + i, 3, US_JP(0x174, 0x176), count % 10);
+                    overrideUIPartTexture(scene, REC_TALLY_COUNT + i, 3, US_JP(0x174, 0x176), count % 10);
                 }
-                UI_RECORD_AT(scene, 0x3C, i)->frame = 0;
-                UI_RECORD_AT(scene, 0x3C, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, REC_TALLY_COUNT, i)->frame = 0;
+                UI_RECORD_AT(scene, REC_TALLY_COUNT, i)->playMode = UI_PLAY_STOP;
                 i++;
             } while (i < g_Minigame.miniGameNumberOfParticipants);
             scene->state = TOY_FIELD_POINTS_TALLY_STATE_WAIT;
@@ -1891,7 +1948,7 @@ void minigame_pointsTally(void) {
             i = 0;
             do {
                 if (tally->pending[i] != 0) {
-                    UIRecord* rec = UI_RECORD_AT(scene, 0x3C, i);
+                    UIRecord* rec = UI_RECORD_AT(scene, REC_TALLY_COUNT, i);
 
                     if (UI_FRAME_NUMBER(rec->frame) >= 9) {
                         rec->playMode = UI_PLAY_STOP;
@@ -1961,9 +2018,9 @@ void minigame_pointsTally(void) {
             } else if (count > 999) {
                 count = 999;
             }
-            overrideUIPartTexture(scene, 0x24 + i * 3, 1, US_JP(0x66, 0x64), (count % 1000) / 100);
-            overrideUIPartTexture(scene, 0x25 + i * 3, 1, US_JP(0x66, 0x64), (count % 100) / 10);
-            overrideUIPartTexture(scene, 0x26 + i * 3, 1, US_JP(0x66, 0x64), count % 10);
+            overrideUIPartTexture(scene, REC_TALLY_SCORE + i * 3, 1, US_JP(0x66, 0x64), (count % 1000) / 100);
+            overrideUIPartTexture(scene, REC_TALLY_SCORE + 1 + i * 3, 1, US_JP(0x66, 0x64), (count % 100) / 10);
+            overrideUIPartTexture(scene, REC_TALLY_SCORE + 2 + i * 3, 1, US_JP(0x66, 0x64), count % 10);
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }

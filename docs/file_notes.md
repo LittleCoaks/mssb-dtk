@@ -546,7 +546,7 @@ dead ends:
 
 - `MenuLabel` (menuHeaderScreens entries, label at +8, size 0x10) is declared locally here and in frontend/control_options_screen.c; it belongs in a shared header once the table is named.
 - The gameSettings byte at 0x65 is read signed (s8) everywhere; a typed `s8` field would replace the `((s8 *)&gameSettings)[0x65]` view, but frontend/game_settings_values and menus/main_menu/title_screen index `unk33[...]` across those offsets, so the header was not changed (frontend/control_options_screen matches either way).
-- The Static_Stats_Tables 0x48B0 write is a raw byte store into the _48AF[4] padding of Static_MSSB_Data. It needs a named field if one is found.
+- Static_Stats_Tables._48B0 is only written here, so its purpose isn't known.
 - Enum-shaped values left as literals: updateCharacterSelectProcessCode codes 0x2A, 0x2B, 0x30, 0x31; playMenuInputSound and sndFXStartEx ids; changeScene(0xF, 6); menuNumber 0x7 and 0x15; gs[0x34], gs[0x35], gs[0x36], gs[0x65] and gs[0x69] are unnamed.
 
 ## src/main/frontend/game_settings_values.c
@@ -591,7 +591,7 @@ dead ends:
 ## src/main/frontend/start_game.c
 
 - gameSettings bytes 0x34, 0x35 (step), 0x3C..0x3F (read as s8) and the per-player option block at 0x45 + 4*i are unnamed; they go through the `GS` byte view. Naming them needs a GameSettingsScreenState layout shared with frontend/control_options_screen and frontend/game_settings_input.
-- g_MatchInfo bytes 0x0F and 0x11, and Static_Stats_Tables._48AF[0], have no named fields.
+- g_MatchInfo byte 0x0F has no named field.
 - Enum-shaped literals with no enum: currentCharacterSelectProcess code 0x31, unregisterUIContainer ids 0xF/0x12/0x9/0x6, changeScene(0xF, 6), fn_80042D38 screens 4/0xB/0xC, menuNumber indices and the menu id 5.
 - MenuLabel is declared locally here and in two sibling units.
 
@@ -693,7 +693,7 @@ case.
 - Flip to Matching pending: needs `Object(Matching, ...)` in configure.py (kept `-cpp_exceptions on`: the unit has extab/extabindex). The target .data split ends at 0x800FB798 but the table is 0x1D4 bytes (78 six-byte entries) plus 4 bytes of alignment padding; if the sha1 check fails after the flip, end the .data split at 0x800FB794.
 - lbl_800FB5C0 entry fields: `style` 10 shows the message without a box task; `type` 0..3 picks the task (mcardMessageBox_buttonTask / mcardMessageBox_yesNoTask / mcardMessageBox_okTask / mcardMessageBox_yesNoTask at priority 1). Both are enum-shaped with no enum in the repo.
 - cardCheck is declared as `u8[0x5C]` in the menus units; this unit uses a field view (MessageBoxOwner). Fields 0x3E..0x50 and the owner's `port` at 0x03 are named from this unit only.
-- MessageBoxOwner.unk3E states 0/1/2 are enum-shaped (idle / open / claimed by fn_8004A328) with no enum.
+- MessageBoxOwner.unk3E states 0/1/2 are enum-shaped (idle / open / claimed by mcardClaimMessageBox) with no enum.
 
 ## src/main/mcard/mcard_scene.c
 
@@ -726,7 +726,7 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 - mcard callback status 0x11 (ok) / 0xB (bad CRC) have no enum; the same values appear in mcard.c and mcard/mcard_scene.c
 - fn_80041150 `mode` bits (0/2 options, 1 Challenge slot) and fn_80041348 limits (difficulty >= 4, captain >= 6, _43BC 0..1000) have no enum or named count
-- SaveOptions _000 (0x36 bytes, per character), _036 (0x10), _148 (= g_MinigameRecords, 0x454) have no known meaning
+- SaveOptions _000 (0x36 bytes, per character) and _148 (= g_MinigameRecords, 0x454) have no known meaning
 - recruitVariantGroups [10][5] s8 table: rows 0-6 map to a variant family base, rows 7-9 are characters used as-is
 
 ## src/main/model/actor_draw_table.c
@@ -1080,7 +1080,7 @@ The eight functions match with either setting.
 
 ## src/menus/stadium_select/stadium_select.c
 
-- lbl_803CBCD8[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
+- stadiumSelectFlags[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
 - Not flipped yet. `Object(Matching)` alone links with all four hashes passing. Folding the placeholder `.bss 0x758-0xAE0` into this unit also needs `.bss start:0x00000758 end:0x00000AE0` in its splits.txt entry and `u8 stadiumSelectLoadingMatch[0x388];` defined here in place of the `extern` (docs/splits.md, round 6 menus).
 
 ## src/menus/system/menu_camera.c

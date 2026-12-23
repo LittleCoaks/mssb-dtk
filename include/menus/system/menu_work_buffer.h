@@ -1,6 +1,8 @@
 #ifndef __MENUS_SYSTEM_MENU_WORK_BUFFER_H_
 #define __MENUS_SYSTEM_MENU_WORK_BUFFER_H_
 
+#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/frontend/menu_header.h"
@@ -437,8 +439,6 @@ typedef struct TeamStarTexture {
 extern TeamStarTexture teamStarTexture;
 extern MenuWorkBuffer menuWorkBuffer;
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
 
 extern MenuWorkBuffer *menuWork;       // &menuWorkBuffer
 extern LargeMenuTable *largeMenuTable; // &menuWorkBuffer.large

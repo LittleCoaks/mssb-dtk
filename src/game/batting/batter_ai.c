@@ -9,6 +9,8 @@
 #include "header_rep_data.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
+#include "game/stadium/sta_c6.h"
+#include "game/practice/fielding_practice.h"
 
 // Row of batterAIReadPitchProb for a garlic star pitch, and for a pitch down the middle.
 #define READ_PITCH_ROW_GARLIC 5

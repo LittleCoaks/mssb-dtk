@@ -72,7 +72,7 @@ void battingPracticeResetTutorialState(void) {
 void battingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
-        hugeAnimStruct._307D = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
         running_resetRunners();
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             practice_loadCharacter(1, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID,
@@ -204,7 +204,7 @@ BOOL battingPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = 1;
-            lbl_80354768.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = 1;
+            g_SaveMirror.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = 1;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

@@ -788,7 +788,7 @@ void postPlayTrackStats(void) {
                             [g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome]] = 0;
     }
 
-updatePositions:
+updatePositions: // goto: skips the at-bat result; a wrapping if does not match
     team = g_GameLogic.teamFielding;
     for (i = 0; i <= 9; i++) {
         for (k = 0; k < 8; k++) {

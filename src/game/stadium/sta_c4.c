@@ -41,6 +41,7 @@
 #include "HugeAnimStruct.h"
 #include "game/stadium/sta_c2.h"
 #include "main/graphics/graphic.h"
+#include "main/system/main.h"
 
 // The kinds of block the garden places; `variant` is the kind a block turns
 // into when hit (a mystery block rolls one at load).

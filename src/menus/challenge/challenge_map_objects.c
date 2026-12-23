@@ -628,7 +628,7 @@ void mapObject_placeOnMap(int idx) {
     MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
-    obj->rotationY = challengeMapObjectPlacements[idx].unkC;
+    obj->rotationY = challengeMapObjectPlacements[idx].rotationY;
 }
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
@@ -636,7 +636,7 @@ void mapObject_placeCup(int idx) {
     MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &recordsMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
-    obj->rotationY = recordsMapObjectPlacements[idx].unkC;
+    obj->rotationY = recordsMapObjectPlacements[idx].rotationY;
 }
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0

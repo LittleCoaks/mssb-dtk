@@ -72,7 +72,7 @@ static ParticleBurstParams* fielderHitFireParams[3] = { &fielderHitFireParams0, 
 
 static u8 minigameFxPad[0xC] = { 0 };
 
-static s32 fielderHitFireOffsets_ByChar[54][3] = { { 0 } };
+static s32 fielderHitFireOffsets_ByChar[NUM_CHOOSABLE_CHARACTERS][3] = { { 0 } };
 
 static u32 spitTrailPlayerColors[4] = { 0xFF0000FF, 65535, 0xFFFF00FF, 0x00FF00FF };
 
@@ -1132,7 +1132,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     rotated.y = 0.0f;
                     rotated.x = 0.0f;
                     PSVECSubtract(&rotated, &cam->eye, &rotated);
-                    p->_34 = PSVECMag(&rotated);
+                    p->eyeDistance = PSVECMag(&rotated);
                     PSMTX44MultVec(cam->proj, &view, &view);
                     view.z = -1.0f;
                     p->origin.x = view.x;
@@ -1140,7 +1140,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->origin.z = view.z;
                     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleFlyParams[0] / 100000.0f;
                     world.x = world.y = p->sizeX;
-                    world.z = p->_34;
+                    world.z = p->eyeDistance;
                     PSMTX44MultVec(cam->proj, &world, &view);
                     p->sizeX = view.x * (p->texIndex != 0 ? 1.5 : 1.0);
                     p->sizeY = view.y * (p->texIndex != 0 ? 1.5 : 1.0);
@@ -1162,7 +1162,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     rotated.y = dir.x * sinf_kludge(angle) + dir.y * cosf_kludge(angle);
                     rotated.z = 0.0f;
                     PSVECScale(&rotated, ((f32)chainChomp_itemSparkleFlyParams[2] / 100000.0f) * k, &rotated);
-                    rotated.z = p->_34;
+                    rotated.z = p->eyeDistance;
                     PSMTX44MultVec(cam->proj, &rotated, &rotated);
                     rotated.z = 0.0f;
                     p->velX = rotated.x;
@@ -1714,7 +1714,7 @@ void starDash_setupSparks(MGEffect* effect, s8 index) {
             }
             p->colorR = p->colorG = p->colorB = 0xFF;
             i++;
-            p->_34 = 0.0f;
+            p->eyeDistance = 0.0f;
         }
         p = p->next;
     } while (p != NULL);
@@ -2950,9 +2950,9 @@ void minigameWinnerStars_resetParticle(MGStarEffect* effect, MGParticle* p) {
     minigameWinnerStars_getLaunchVelocity(p, angle);
     p->_1C = p->_20 = p->alpha = 0.0f;
     range = 1000.0f * (SCALE_TO_FRAME(minigameWinnerStars_params[2], frameScale) / 100000.0f);
-    p->_28 = (rand() % range) / 1000.0f;
-    p->_2C = (rand() % range) / 1000.0f;
-    p->_30 = (rand() % range) / 1000.0f;
+    p->spinX = (rand() % range) / 1000.0f;
+    p->spinY = (rand() % range) / 1000.0f;
+    p->spinZ = (rand() % range) / 1000.0f;
     p->alphaByte = p->_47 = 0xFF;
     p->colorG = base + rand() % span;
     p->colorB = base + rand() % span;
@@ -2989,7 +2989,7 @@ int minigameWinnerStars_update(MGStarEffect* effect) {
             minigameWinnerStars_setupMtx(effect, p);
             minigameWinnerStars_drawQuad(p);
             PSVECAdd((Vec*)&p->velX, &p->origin, &p->origin);
-            PSVECAdd((Vec*)&p->_28, (Vec*)&p->_1C, (Vec*)&p->_1C);
+            PSVECAdd((Vec*)&p->spinX, (Vec*)&p->_1C, (Vec*)&p->_1C);
             if (minigameWinnerStars_rollTurn() != FALSE) {
                 Vec ref = { 0.0f, 1.0f, 0.0f };
                 Vec dir;

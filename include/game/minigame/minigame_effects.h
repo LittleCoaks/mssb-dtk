@@ -29,10 +29,10 @@ typedef struct _MGParticle {
     /*0x1C*/ f32 _1C;
     /*0x20*/ f32 _20;
     /*0x24*/ f32 alpha;
-    /*0x28*/ f32 _28;
-    /*0x2C*/ f32 _2C;
-    /*0x30*/ f32 _30;
-    /*0x34*/ f32 _34;
+    /*0x28*/ f32 spinX;
+    /*0x2C*/ f32 spinY;
+    /*0x30*/ f32 spinZ;
+    /*0x34*/ f32 eyeDistance;
     /*0x38*/ f32 sizeX;
     /*0x3C*/ f32 sizeY;
     /*0x40*/ u8 colorR;

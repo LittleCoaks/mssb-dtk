@@ -132,7 +132,7 @@ void actorFx_resetFrameFlags(void) {
     int i;
 
     memset(sActorFxDrawnThisFrame, 0, sizeof(sActorFxDrawnThisFrame));
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         u8* flags = &sActorFxLoopFlags[8];
@@ -173,7 +173,7 @@ void actorFx_updateOneShot(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         removeCurrentDrawingItem();
@@ -288,7 +288,7 @@ void actorFx_updateLoop(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         if (g_System.animationsFrozen != 0) {

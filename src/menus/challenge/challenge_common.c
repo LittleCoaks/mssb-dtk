@@ -477,9 +477,9 @@ void challenge_setBowserJrMinigameSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_MINIGAMES;
     settings->exhibitionMatchInd = FALSE;
-    settings->_33 = 6;
-    settings->_35 = 0;
-    settings->_36 = challengeState->captainCharID;
+    settings->minigameID = 6;
+    settings->humanMinigameSlot = 0;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->challengeDifficulty = challengeState->difficulty;
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->bowserJrCounter;
@@ -493,7 +493,7 @@ void challenge_setBowserJrToyFieldSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
     settings->exhibitionMatchInd = FALSE;
-    settings->_36 = challengeState->captainCharID;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->bowserJrCounter;
 
@@ -506,12 +506,12 @@ void challenge_setMinigameSettings(void) {
 
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
     g_d_GameSettings.exhibitionMatchInd = FALSE;
-    g_d_GameSettings._33 = challengeMinigameIds[challenge->minigameOpponent];
-    g_d_GameSettings._35 = 0;
-    g_d_GameSettings._36 = challenge->captainCharID;
+    g_d_GameSettings.minigameID = challengeMinigameIds[challenge->minigameOpponent];
+    g_d_GameSettings.humanMinigameSlot = 0;
+    g_d_GameSettings.humanMinigameCharID = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
     g_d_GameSettings.bJMatchRelated = challenge->bowserJrCounter;
-    g_d_GameSettings._3A = menuWork->talkFacing;
+    g_d_GameSettings.minigameDifficulty = menuWork->talkFacing;
 
     challenge_activateShopItems();
 }
@@ -522,7 +522,7 @@ void challenge_setToyFieldSettings(void) {
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
     settings->exhibitionMatchInd = FALSE;
-    settings->_36 = challengeState->captainCharID;
+    settings->humanMinigameCharID = challengeState->captainCharID;
     settings->bJMatchInd = FALSE;
     settings->home_AwaySetting = 0;
     settings->challengeDifficulty = challengeState->difficulty;
@@ -652,7 +652,7 @@ void challenge_readEventResult(void) {
     }
     kind = menuControlPtr->sceneMode;
     if (kind == CHALLENGE_SCENE_MATCH) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_LOSS;
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
@@ -675,14 +675,14 @@ void challenge_readEventResult(void) {
             challengeState->gamesPlayed++;
         }
     } else if (kind == CHALLENGE_SCENE_MINIGAME) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_LOSS;
             challenge_restoreScoutFlags();
             challenge_restoreStarMissions();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else if (challengeState->minigameOpponent == 0 || challengeState->minigameOpponent == 3) {
-            if (settings->_38 == 1) {
+            if (settings->minigameResultRank == 1) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
@@ -692,11 +692,11 @@ void challenge_readEventResult(void) {
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
         } else {
-            if (settings->_38 == 1) {
+            if (settings->minigameResultRank == 1) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
-            } else if (settings->_38 == 0) {
+            } else if (settings->minigameResultRank == 0) {
                 menuWork->eventResult = CHALLENGE_RESULT_DRAW;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_DRAW;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
@@ -707,7 +707,7 @@ void challenge_readEventResult(void) {
             }
         }
     } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_LOSS;
             challenge_restoreScoutFlags();
@@ -730,17 +730,17 @@ void challenge_readEventResult(void) {
             challengeState->gamesPlayed++;
         }
     } else {
-        if (settings->_13 != 0) {
+        if (settings->quitFromPause != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS;
             challenge_restoreScoutFlags();
             challenge_restoreStarMissions();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
-        } else if (settings->_38 == 1) {
+        } else if (settings->minigameResultRank == 1) {
             menuWork->eventResult = CHALLENGE_RESULT_WIN;
             menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_WIN;
-        } else if (settings->_38 == 0) {
+        } else if (settings->minigameResultRank == 0) {
             menuWork->eventResult = CHALLENGE_RESULT_DRAW;
             menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW;
@@ -788,16 +788,16 @@ void challenge_applyOpponentMinigameResult(void) {
     challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
         menuWork->coinDeltaMinigameWin =
-            challengeMinigameWinCoins[challengeState->minigameOpponent][gs->_3A];
+            challengeMinigameWinCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         menuWork->coinDeltaMinigameScore =
-            (f32)gs->_20[gs->_35][0] *
-            challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->_3A];
+            (f32)gs->minigameResults[gs->humanMinigameSlot][0] *
+            challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         delta = menuWork->coinDeltaMinigameWin + menuWork->coinDeltaMinigameScore;
         challenge_addCoins(delta);
         menuWork->coinDeltaMinigameWinSum = delta;
         menuWork->coinDeltaTotal = delta;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-        delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->_3A];
+        delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->minigameDifficulty];
         challenge_addCoins(delta);
         menuWork->coinDeltaMinigameLoss = delta;
         menuWork->coinDeltaTotal = delta;
@@ -839,8 +839,8 @@ void challenge_applyToyFieldResult(void) {
         challengeState->toyFieldLinesLeft--;
     }
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-        if (challengeState->_4429 == 0) {
-            challengeState->_4429 = 1;
+        if (challengeState->toyFieldWon == 0) {
+            challengeState->toyFieldWon = 1;
         }
     }
 }
@@ -1063,14 +1063,14 @@ void challenge_fillTestMatchStats(void) {
     }
 
     for (i = 0; i < 30; i++) {
-        StatsScreenScores._A0[i] = -1;
+        StatsScreenScores.homeRunHitters[i] = -1;
     }
 
     for (i = 0; i < 3; i++) {
         plateAppearanceLog[0][i].rosterID = 0;
         plateAppearanceLog[0][i].rbis = 1;
         plateAppearanceLog[0][i].result = 10;
-        StatsScreenScores._A0[i] = i;
+        StatsScreenScores.homeRunHitters[i] = i;
     }
 
     for (i = 0; i < TEAMS_PER_GAME; i++) {
@@ -1621,8 +1621,8 @@ static inline void resetSelectionSlots(void) {
     hugeAnimStruct.runnerCharId[2] = -1;
     hugeAnimStruct.runnerCharId[3] = -1;
     hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-    HUGE_ANIM_FLAG(0x2D7B) = 0;
-    HUGE_ANIM_FLAG(0x2D7C) = 0;
+    hugeAnimStruct.lineupLoadStep = 0;
+    hugeAnimStruct.endOfGameLineup = 0;
 }
 
 // .text:0x000481F4 size:0x5AC mapped:0x80687288
@@ -1743,9 +1743,9 @@ void updateMenuSceneActors(void) {
         if (model->handItems != NULL && model->handItems->blocks[0].effect.header != NULL &&
             model->handItems->blocks[1].effect.header != NULL && model->handItems->ready) {
             updateHandAnim(&model->handItems->blocks[0].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[0].slot]);
+                           &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[0].slot]);
             updateHandAnim(&model->handItems->blocks[1].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[1].slot]);
+                           &((ActorObjectTable *)hugeAnimStruct.handItemActors)->entries[model->handItems->blocks[1].slot]);
         }
     }
     updateMenuActorModels(hugeAnimStruct.actorTables[0]);
@@ -1819,7 +1819,7 @@ void initMenuPreviewSlots(void) {
     allocMenuAnimBank();
     initActorArray(HUGE_ANIM_OBJECT_COUNT);
     allocHandItemSets(4);
-    hugeAnimStruct._013C = initHandItemActorBuffers();
+    hugeAnimStruct.handItemActors = initHandItemActorBuffers();
     for (i = 0; i < 4; i++) {
         hugeAnimStruct.poolObjects[i].actorSlot = i;
         hugeAnimStruct.objectPtrs[i] = NULL;
@@ -1827,7 +1827,7 @@ void initMenuPreviewSlots(void) {
         hugeAnimStruct.poolObjects[i].player = -1;
     }
     for (i = 0; i < 9; i++) {
-        ((s8 *)&hugeAnimStruct._2D7A[5])[i] = -1;
+        hugeAnimStruct.lineupBankCharId[i] = -1;
     }
     resetSelectionSlots();
 }
@@ -1844,7 +1844,7 @@ void allocMenuModelData(void) {
     /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         index = i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER;
-        size = CharacterCaptainSelectModelFiles_challengeCommon[index]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_challengeCommon[index].flagsAndSize & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
         }
@@ -1884,19 +1884,19 @@ void allocMenuAnimBank(void) {
     max2 = 0;
 
     for (i = 0; i < 4; i++) {
-        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4].flagsAndSize & 0x0FFFFFFF;
         if (max2 < size) {
             max2 = size;
         }
-        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3].flagsAndSize & 0x0FFFFFFF;
         if (max1 < size) {
             max1 = size;
         }
-        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5].flagsAndSize & 0x0FFFFFFF;
         if (max3 < size) {
             max3 = size;
         }
-        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2]._4 & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_challengeCommon[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2].flagsAndSize & 0x0FFFFFFF;
         if (max0 < size) {
             max0 = size;
         }
@@ -1909,13 +1909,13 @@ void allocMenuAnimBank(void) {
     buf = _OSAllocFromHeap(0x20, (max2 + max1 + max3 + max0) * 4);
     hugeAnimStruct.animBank = buf;
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct._2CEC[i * 5] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5] = (s32)buf;
         buf += max2;
-        hugeAnimStruct._2CEC[i * 5 + 1] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 1] = (s32)buf;
         buf += max1;
-        hugeAnimStruct._2CEC[i * 5 + 2] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 2] = (s32)buf;
         buf += max3;
-        hugeAnimStruct._2CEC[i * 5 + 3] = (s32)buf;
+        hugeAnimStruct.slotAnimBanks[i * 5 + 3] = (s32)buf;
         buf += max0;
         hugeAnimStruct.poolObjects[i].banks[0] = 0;
         hugeAnimStruct.poolObjects[i].banks[3] = 0;
@@ -2775,7 +2775,7 @@ void challenge_checkStarItemMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     entry = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_GET_STAR_ITEM && challengeState->itemOwned[entry] == TRUE &&
@@ -2801,7 +2801,7 @@ void challenge_checkShopPurchaseMissions(void) {
             if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_SHOP_PURCHASE && menuWork->boughtShopItem == TRUE &&
@@ -2832,7 +2832,7 @@ void challenge_checkClearMissions(void) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
                     requiredCaptain = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].flags;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type == STAR_MISSION_TYPE_NONE ||
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
@@ -2919,7 +2919,7 @@ void challenge_checkEventResultMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (type == STAR_MISSION_TYPE_NONE ||
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
@@ -2955,7 +2955,7 @@ void challenge_checkEventResultMissions(void) {
                             break;
                         }
                     } else if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MINIGAME) {
-                        player = settings->_36;
+                        player = settings->humanMinigameCharID;
                         if (type == STAR_MISSION_TYPE_WIN_ALL_MINIGAMES && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
                             if (!(character->minigamesWonBits & (1 << challengeState->minigameOpponent))) {
@@ -3009,8 +3009,8 @@ void challenge_checkCoinMissions(void) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
                     type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
                     target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
-                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
-                    coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[1];
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
+                    coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].coinHundreds;
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_COLLECT_COINS && challengeState->captain == target &&
@@ -3186,7 +3186,7 @@ void challenge_showRecruitAndCaptainMissions(void) {
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (mode != STAR_MISSION_SHOW_UNUSED && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case STAR_MISSION_SHOW_STAR_COUNT:
@@ -3250,7 +3250,7 @@ void challenge_showMinigameAndCoinMissions(void) {
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minScoutRow = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minDifficulty;
                     if (mode != STAR_MISSION_SHOW_UNUSED && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case STAR_MISSION_SHOW_STAR_COUNT:

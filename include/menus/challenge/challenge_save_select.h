@@ -83,7 +83,7 @@ typedef enum SaveSelectDeleteState {
     SAVE_DELETE_WAIT_CARD = 3, // memory card delete task running
 } SaveSelectDeleteState;
 
-// The save select's mode, stored in Static_Stats_Tables._4744[0x12].
+// The save select's mode, stored in Static_Stats_Tables.saveSelectMode.
 typedef enum SaveSelectMode {
     SAVE_SELECT_MODE_START = 0, // new game or continue, from the start screen
     SAVE_SELECT_MODE_SAVE = 1   // save or quit from inside Challenge mode

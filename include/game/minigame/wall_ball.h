@@ -34,7 +34,7 @@ void wallBallBounceBallOffWall(void);
 void wallBallHandleWallHit(void);
 void wallBallDropInNewWalls(void);
 void wallBallCalculateNewWalls(void);
-int wallBallCompareWalls(const u8* first, const u8* second);
+int wallBallCompareWalls(const void* first, const void* second);
 void wallBallUpdateWalls(void);
 void wallBallRotatePitchers(int force);
 void wallBallEndTurn(void);

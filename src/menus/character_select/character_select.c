@@ -82,7 +82,7 @@ enum {
     CSS_CPU_DIFFICULTY_STEP_FINISH,
 };
 
-// lbl_803CBD24[2]: how cssRandomFillRoster fills the roster
+// mbSubfuncWork.randomFillMode: how cssRandomFillRoster fills the roster
 enum {
     CSS_RANDOM_FILL_BY_CHEMISTRY,
     CSS_RANDOM_FILL_ANY,
@@ -461,10 +461,10 @@ void cssRandomFillRoster(u8 port) {
     }
     if (empty != 0) {
         do {
-            lbl_803CBD24[2] = randRangeInclusive(0, 2);
-        } while (lbl_803CBD24[3] == lbl_803CBD24[2]);
+            mbSubfuncWork.randomFillMode = randRangeInclusive(0, 2);
+        } while (mbSubfuncWork.prevRandomFillMode == mbSubfuncWork.randomFillMode);
         cssSortCaptainChemistryOrder(port);
-        switch (lbl_803CBD24[2]) {
+        switch (mbSubfuncWork.randomFillMode) {
         case CSS_RANDOM_FILL_BY_CHEMISTRY:
             css_randomFillByChemistry(port);
             break;
@@ -479,7 +479,7 @@ void cssRandomFillRoster(u8 port) {
         assignFieldingPositions(port);
         updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_RANDOM_FILL);
         cssWork.rosterComplete[team] = TRUE;
-        lbl_803CBD24[3] = lbl_803CBD24[2];
+        mbSubfuncWork.prevRandomFillMode = mbSubfuncWork.randomFillMode;
     } else {
         cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
         updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_READY);
@@ -1068,7 +1068,7 @@ void characterSelectAPress(int port) {
             }
         }
     }
-done:
+done: // goto: leaves both loops; an inline search does not match
     id = menuCursors.grid[port];
     cursorPositions.roster.rosterCharID[port][slot] = id;
     cursorPositions.roster.rosterSpotFilledInd[port][slot] = TRUE;
@@ -1495,8 +1495,8 @@ void css_applyChallengeOpponentPreset(void) {
     memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
     for (captainIndex = 0; captainIndex < (s32)ARRAY_COUNT(Static_Stats_Tables.challengeRosters); captainIndex++) {
         if (captainIDOrderedOnCapSS[captainIndex] == g_Challenge.signedOpponentCaptainCharID) {
-            Static_Stats_Tables._470B[1] = captainIndex;
-            opponentIndex = Static_Stats_Tables._470B[1];
+            Static_Stats_Tables.captainRosterIndex[1] = captainIndex;
+            opponentIndex = Static_Stats_Tables.captainRosterIndex[1];
         }
     }
     cssWork.presetLineup[1] = 0;
@@ -1522,17 +1522,17 @@ void css_loadPresetRosters(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         for (i = 0; i < (s32)ARRAY_COUNT(Static_Stats_Tables.challengeRosters); i++) {
             if (captainIDOrderedOnCapSS[i] == Static_Stats_Tables.captainSelectedID[0]) {
-                captainIndex[0] = Static_Stats_Tables._470B[0] = i;
+                captainIndex[0] = Static_Stats_Tables.captainRosterIndex[0] = i;
             } else if (captainIDOrderedOnCapSS[i] == Static_Stats_Tables.captainSelectedID[1]) {
-                captainIndex[1] = Static_Stats_Tables._470B[1] = i;
+                captainIndex[1] = Static_Stats_Tables.captainRosterIndex[1] = i;
             }
         }
     } else {
         for (i = 0; i < (s32)ARRAY_COUNT(Static_Stats_Tables.challengeRosters); i++) {
             if (captainIDOrderedOnCapSS[i] == g_Challenge.captainCharID) {
-                Static_Stats_Tables._470B[0] = i;
+                Static_Stats_Tables.captainRosterIndex[0] = i;
             } else if (captainIDOrderedOnCapSS[i] == g_Challenge.signedOpponentCaptainCharID) {
-                Static_Stats_Tables._470B[1] = i;
+                Static_Stats_Tables.captainRosterIndex[1] = i;
             }
         }
     }
@@ -1896,10 +1896,10 @@ void css_checkPresetsAgainstCaptain(void) {
     for (i = 0; i < (s32)ARRAY_COUNT(Static_Stats_Tables.challengeRosters); i++) {
         u8 captain = captainIDOrderedOnCapSS[i];
         if (captain == Static_Stats_Tables.captainSelectedID[0]) {
-            Static_Stats_Tables._470B[0] = i;
+            Static_Stats_Tables.captainRosterIndex[0] = i;
             captainIndex = (u8)i;
         } else if (captain == Static_Stats_Tables.captainSelectedID[1]) {
-            Static_Stats_Tables._470B[1] = i;
+            Static_Stats_Tables.captainRosterIndex[1] = i;
         }
     }
 
@@ -2494,7 +2494,7 @@ void css_hideCaptainModels(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         memset(&capSelectState, 0, sizeof(capSelectState));
     }
-    Static_Stats_Tables._4744[0x11] = 1;
+    Static_Stats_Tables.captainModelSource = 1;
     capSelectState.modelSlotCount = 4;
     captainSelect_setModelVisible(0, 0);
     captainSelect_setModelVisible(1, 0);
@@ -2513,8 +2513,8 @@ void cssResetRosterStruct(void) {
     u8 positionsValid;
     s32 captain;
 
-    lbl_803CBD24[2] = 0;
-    lbl_803CBD24[3] = 0xFF;
+    mbSubfuncWork.randomFillMode = 0;
+    mbSubfuncWork.prevRandomFillMode = 0xFF;
     cssWork.swapSourceSlot[1] = FIELDING_POSITION_NONE;
     cssWork.swapSourceSlot[0] = FIELDING_POSITION_NONE;
     cssWork.readyAfterLineupEdit[1] = FALSE;
@@ -2579,7 +2579,7 @@ void cssResetRosterStruct(void) {
             teamLogoDetermination(team);
         }
     }
-    Static_Stats_Tables._4700[2] = 1;
+    Static_Stats_Tables.screenVisited[2] = 1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             if (Static_Stats_Tables.charOnCharacterGridSelected[i] == 0) {
@@ -2598,7 +2598,7 @@ void cssResetRosterStruct(void) {
 
 // .text:0x00006D3C size:0x7C8 mapped:0x80645DD0
 void css_loadScreen(void) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo.challengeHeaderStarted == 0) {
         if (cssWork.challengeMusicRestarted == FALSE) {
             if (cssWork.challengeMusicStep == CSS_CHALLENGE_MUSIC_STEP_LOAD) {
                 startAudioFileLoaderTask(0x25, pushMenuSoundGroup);
@@ -2872,15 +2872,15 @@ void cssChangeScreens(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._4744[0x11] = 3;
+            Static_Stats_Tables.captainModelSource = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
             unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
@@ -2893,7 +2893,7 @@ void cssChangeScreens(void) {
             css_sortBothChemistryOrders();
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
             for (i = 1; i < PLAYERS_PER_TEAM; i++) {
                 fn_80021AC0(0, i);
@@ -2916,8 +2916,8 @@ void cssChangeScreens(void) {
         changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
         menuControlVariables->previousState = 0;
     }
-    setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-    Static_Stats_Tables._4744[0x11] = 3;
+    setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
+    Static_Stats_Tables.captainModelSource = 3;
     Static_Stats_Tables.sceneAlive = 0;
     Static_Stats_Tables._48AD = 1;
 }
@@ -3829,7 +3829,7 @@ void css_updateStartMatchConfirm(void) {
         cssStartMatchConfirmStep[0]++;
         break;
     case CSS_START_CONFIRM_INPUT:
-        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[lbl_803CBD24[4]].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[mbSubfuncWork.startMatchConfirmPort].newInput)) {
         case MESSAGE_BOX_NO_INPUT:
             break;
         case MESSAGE_BOX_CONFIRMED:
@@ -3837,7 +3837,7 @@ void css_updateStartMatchConfirm(void) {
             break;
         case MESSAGE_BOX_CLOSED_YES:
             randomizeMatchSetup(0xA, 1, 1);
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
@@ -3851,7 +3851,7 @@ void css_updateStartMatchConfirm(void) {
             break;
         case MESSAGE_BOX_CLOSED_NO:
             cssStartMatchConfirmStep[0] = 0;
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->currentState = CSS_STATE_CONTROL;
             break;

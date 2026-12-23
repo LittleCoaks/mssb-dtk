@@ -278,7 +278,7 @@ enum {
     CHAR_FILE_END_OF_GAME = 0x11,
     CHAR_FILE_MINIGAME_PITCHING = 0x12,
 };
-/* hugeAnimStruct._2CEC holds five banks per model slot, in this order. The values index that array
+/* hugeAnimStruct.slotAnimBanks holds five banks per model slot, in this order. The values index that array
  * (SLOT_ANIM_BANK), not CharacterModel.banks, so the order differs from enum ANIM_BANK. */
 #define SLOT_BANKS_PER_SLOT 5
 enum {
@@ -288,32 +288,25 @@ enum {
     SLOT_BANK_BATTING = 3,
     SLOT_BANK_EVENT = 4,
 };
-#define SLOT_ANIM_BANK(slot, kind) (hugeAnimStruct._2CEC[(slot) * SLOT_BANKS_PER_SLOT + (kind)])
+#define SLOT_ANIM_BANK(slot, kind) (hugeAnimStruct.slotAnimBanks[(slot) * SLOT_BANKS_PER_SLOT + (kind)])
 #define TOY_FIELD_PLAYER_COUNT MINIGAME_PLAYER_COUNT
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
 #define HA(off)       (((u8*)&hugeAnimStruct) + (off))
 #define MODEL_RECORD_BASE 0xC04
-/* Bytes of hugeAnimStruct that its header does not name yet. */
-#define MODEL_REQUEST_RESULT HUGE_ANIM_FLAG(0x2D78)
-#define RUNNER_LOAD_INDEX HUGE_ANIM_FLAG(0x2D7A)
-#define LINEUP_LOAD_STEP HUGE_ANIM_FLAG(0x2D7B)       // 0-8 loads that model, then the banks and hands
-#define END_OF_GAME_LINEUP HUGE_ANIM_FLAG(0x2D7C)     // load the end-of-game banks, not the fielding ones
 /* animBanks[LINEUP_ANIM_BANK_FIRST + i] is the bank of the lineup fielder whose owner is BANK_CHAR_ID(i).
  * BANK_CHAR_ID runs past slotOwner on purpose. slotOwner has 13 entries (0x2D6A to 0x2D76), and BANK_CHAR_ID(i)
  * reads byte 0x2D7F + i.
- * The slot callers pass 9 and 12, which land on BANK_OBJECT (0x2D88) and 0x2D8B (runnerCharId[2]). Kept as it is. */
+ * The slot callers pass 9 and 12, which land on hugeAnimStruct.bankObject (0x2D88) and 0x2D8B (runnerCharId[2]). Kept as it is. */
 #define LINEUP_ANIM_BANK_FIRST 5
 #define BANK_CHAR_ID(i) (hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + (i)])
-#define BANK_OBJECT HUGE_ANIM_FLAG(0x2D88)
-#define BANK_LOOP_STEP HUGE_ANIM_FLAG(0x2D8E)
 /* hugeAnimStruct.loadSlots[i].state. Other files test it against 0 for a load in progress. */
 enum LOAD_SLOT_STATE {
     LOAD_SLOT_IDLE,
     LOAD_SLOT_WAIT_FOR_DISK, // the transfer has not started; the disk is busy
     LOAD_SLOT_TRANSFERRING,  // the ARAM transfer is running
 };
-/* LINEUP_LOAD_STEP after the fielders. Values 0 to 8 are the object being loaded. */
+/* hugeAnimStruct.lineupLoadStep after the fielders. Values 0 to 8 are the object being loaded. */
 enum LINEUP_STEP {
     LINEUP_STEP_FIELDERS_LOADED = 9,
     LINEUP_STEP_BANKS,
@@ -346,7 +339,7 @@ enum MODEL_LOAD_STATE {
     MODEL_LOAD_WAIT_FOR_FILE,
 };
 /* CharacterModel.banks index. The ANIM_ID_* ranges below pick the bank for an animation id.
- * The order differs from SLOT_BANK_* (hugeAnimStruct._2CEC), which is a different array. */
+ * The order differs from SLOT_BANK_* (hugeAnimStruct.slotAnimBanks), which is a different array. */
 enum ANIM_BANK {
     ANIM_BANK_BATTING,
     ANIM_BANK_RUNNER,
@@ -383,7 +376,7 @@ typedef struct BallModelArchive {
 #define MODEL_BONE_FLAGGED(actor, bone) \
     (((Actor*)(actor))->boneArray[bone]->unk136)
 /* Size of one of the files of character `i`. */
-#define CHAR_FILE_SIZE(i, kind) (((MatchFileDescriptor*)characterFiles)[(i) * CHARACTER_FILE_COUNT + (kind)]._4 & 0x0FFFFFFF)
+#define CHAR_FILE_SIZE(i, kind) (((MatchFileDescriptor*)characterFiles)[(i) * CHARACTER_FILE_COUNT + (kind)].flagsAndSize & 0x0FFFFFFF)
 #define ROUND_UP_32(v) (((v) + 0x1F) & ~0x1F)
 #define MODEL_ANIM_READY ((s8)g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING)
 #define FILE_ENTRY_SIZE(files, kind) (*(u32*)((u8*)(files) + (kind) * 16 + 4) & 0x0FFFFFFF)
@@ -495,12 +488,12 @@ static inline void enableStadiumShadows(void) {
     dir.y = -sceneLights.lights[0].pos.y;
     dir.z = -sceneLights.lights[0].pos.z;
     len = dolsqrtf2((dir.x * dir.x) + (dir.y * dir.y) + (dir.z * dir.z));
-    hugeAnimStruct._3087 = 1;
+    hugeAnimStruct.shadowMapOn = 1;
     dir.x /= len;
     dir.y /= len;
     dir.z /= len;
     setShadowMapSuppressed(0);
-    hugeAnimStruct._3086 = 1;
+    hugeAnimStruct.shadowsOn = 1;
     DrawShadows(1);
     setShadowLightDir(0, dir);
     setShadowBeginCallback(shadowMapBeginCallback);
@@ -544,14 +537,14 @@ static inline void applyStadiumLightParams(void) {
     s32 i;
     Vec dir;
 
-    hugeAnimStruct._3085 = 4;
+    hugeAnimStruct.stadiumLightsActive = 4;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         stadium = g_d_GameSettings.StadiumID + 7;
     } else {
         stadium = g_d_GameSettings.StadiumID;
     }
     params = &inputParams[(u8)stadium];
-    g_d_GameSettings._54 = stadium;
+    g_d_GameSettings.stadiumLightsRow = stadium;
 
     for (i = 0; i < HUGE_ANIM_LIGHT_COUNT; i++) {
         unpackLightParams(&params->lights[i], &sceneLights.lights[i]);
@@ -564,8 +557,8 @@ static inline void applyStadiumLightParams(void) {
     setShadowLightDir(0, dir);
     LITClearAmbientOverride();
 
-    if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
+    if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
+        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 }
 static inline void initStadiumLights(StadiumLightInput* light) {
@@ -726,7 +719,7 @@ static inline u32 maxListedFileSize(void) {
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; ids++, i++) {
         s32 id = *ids;
         if (id >= 0) {
-            fileSize = files[id]._4 & 0x0FFFFFFF;
+            fileSize = files[id].flagsAndSize & 0x0FFFFFFF;
             if (maxSize < fileSize) {
                 maxSize = fileSize;
             }
@@ -738,7 +731,7 @@ static inline u32 maxListedFileSize(void) {
  * animation bank into the first free bank slot, then on later calls polls
  * for the transfer and returns TRUE once the bank is in place. */
 static inline BOOL loadRecordAnimBank(void) {
-    CharacterModel* obj = hugeAnimStruct.objects[(s8)BANK_OBJECT];
+    CharacterModel* obj = hugeAnimStruct.objects[(s8)hugeAnimStruct.bankObject];
     CharacterModel* rec = &hugeAnimStruct.poolObjects[obj->actorSlot];
 
     if (hugeAnimStruct.bankLoadStep == SINGLE_BANK_START) {
@@ -750,7 +743,7 @@ static inline BOOL loadRecordAnimBank(void) {
             }
         }
         BANK_CHAR_ID(k) = rec->charId;
-        if (END_OF_GAME_LINEUP == 0) {
+        if (hugeAnimStruct.endOfGameLineup == 0) {
             rec->fielderBank = hugeAnimStruct.animBanks[k + LINEUP_ANIM_BANK_FIRST];
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_FIELDING], (s32)rec->fielderBank, 0, 0);
         } else {
@@ -759,7 +752,7 @@ static inline BOOL loadRecordAnimBank(void) {
         }
         hugeAnimStruct.bankLoadStep = SINGLE_BANK_WAIT;
     } else if (MODEL_ANIM_READY) {
-        if (END_OF_GAME_LINEUP == 0) {
+        if (hugeAnimStruct.endOfGameLineup == 0) {
             ANIMGet(rec->fielderBank);
         } else {
             ANIMGet(rec->eventBank);
@@ -1991,15 +1984,15 @@ int loadLineupEndOfGameBanks(int team) {
     s32 i;
     s32 j;
 
-    if (BANK_LOOP_STEP == 0) {
-        BANK_LOOP_STEP = 1;
-        *(s8*)&BANK_OBJECT = -1;
+    if (hugeAnimStruct.bankLoopStep == 0) {
+        hugeAnimStruct.bankLoopStep = 1;
+        *(s8*)&hugeAnimStruct.bankObject = -1;
         for (j = 0; j < HUGE_ANIM_FIELDER_COUNT; j++) {
             BANK_CHAR_ID(j) = -1;
         }
     }
 
-    if (BANK_LOOP_STEP == 1) {
+    if (hugeAnimStruct.bankLoopStep == 1) {
         for (i = 0; i <= HUGE_ANIM_FIELDER_COUNT - 1; i++) {
             for (j = 0; j < HUGE_ANIM_FIELDER_COUNT; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
@@ -2009,8 +2002,8 @@ int loadLineupEndOfGameBanks(int team) {
             }
             if (j >= HUGE_ANIM_FIELDER_COUNT) {
                 hugeAnimStruct.bankLoadStep = SINGLE_BANK_START;
-                BANK_LOOP_STEP = 2;
-                BANK_OBJECT = i;
+                hugeAnimStruct.bankLoopStep = 2;
+                hugeAnimStruct.bankObject = i;
                 break;
             }
         }
@@ -2019,9 +2012,9 @@ int loadLineupEndOfGameBanks(int team) {
         }
     }
 
-    if (BANK_LOOP_STEP == 2) {
+    if (hugeAnimStruct.bankLoopStep == 2) {
         if (loadRecordAnimBank()) {
-            BANK_LOOP_STEP = 1;
+            hugeAnimStruct.bankLoopStep = 1;
         }
     }
     return FALSE;
@@ -2147,7 +2140,7 @@ int loadRunnerActor(int team, int idx, int slot) {
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_ANIM_BANK) {
         if (loadRunnerAnimBank(hugeAnimStruct.currentSlot)) {
-            if (MODEL_REQUEST_RESULT != 0 && hugeAnimStruct.objectPtrs[slot]->handPose != NULL) {
+            if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handPose != NULL) {
                 if (hugeAnimStruct.objectPtrs[slot]->handItems == NULL) {
                     hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
                     return 0;
@@ -2170,7 +2163,7 @@ int loadRunnerActor(int team, int idx, int slot) {
     if (hugeAnimStruct.loadState == CHAR_LOAD_HAND_POSE) {
         if (findOrLoadHandPose((CharacterModel*)hugeAnimStruct.objects[slot],
                                      ((CharacterModel*)hugeAnimStruct.objects[slot])->charId, slot)) {
-            if (MODEL_REQUEST_RESULT != 0 && hugeAnimStruct.objectPtrs[slot]->handItems != NULL) {
+            if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handItems != NULL) {
                 hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
                 return 1;
             }
@@ -2189,12 +2182,12 @@ int loadRunnerActor(int team, int idx, int slot) {
     }
 
     if (slot == ACTOR_SLOT_BATTER) {
-        MODEL_REQUEST_RESULT = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
+        hugeAnimStruct.modelAlreadyLoaded = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
     } else {
-        MODEL_REQUEST_RESULT = requestCharacterModel(team, idx, 1, slot, 0, CHAR_ID_NONE);
+        hugeAnimStruct.modelAlreadyLoaded = requestCharacterModel(team, idx, 1, slot, 0, CHAR_ID_NONE);
     }
-    result = MODEL_REQUEST_RESULT;
-    if (MODEL_REQUEST_RESULT != 0) {
+    result = hugeAnimStruct.modelAlreadyLoaded;
+    if (hugeAnimStruct.modelAlreadyLoaded != 0) {
         if (slot == ACTOR_SLOT_BATTER) {
             hugeAnimStruct.loadState = CHAR_LOAD_MODEL_READY;
             return 0;
@@ -2211,11 +2204,11 @@ int loadLineupFieldingBanks(int team) {
     s32 i;
     s32 j;
 
-    if (BANK_LOOP_STEP == 0) {
+    if (hugeAnimStruct.bankLoopStep == 0) {
         s32 used[HUGE_ANIM_FIELDER_COUNT];
 
-        BANK_LOOP_STEP = 1;
-        *(s8*)&BANK_OBJECT = -1;
+        hugeAnimStruct.bankLoopStep = 1;
+        *(s8*)&hugeAnimStruct.bankObject = -1;
         for (j = 0; j < HUGE_ANIM_FIELDER_COUNT; j++) {
             used[j] = 0;
         }
@@ -2234,7 +2227,7 @@ int loadLineupFieldingBanks(int team) {
         }
     }
 
-    if (BANK_LOOP_STEP == 1) {
+    if (hugeAnimStruct.bankLoopStep == 1) {
         for (i = 0; i <= HUGE_ANIM_FIELDER_COUNT - 1; i++) {
             for (j = 0; j < HUGE_ANIM_FIELDER_COUNT; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
@@ -2244,8 +2237,8 @@ int loadLineupFieldingBanks(int team) {
             }
             if (j >= HUGE_ANIM_FIELDER_COUNT) {
                 hugeAnimStruct.bankLoadStep = SINGLE_BANK_START;
-                BANK_LOOP_STEP = 2;
-                BANK_OBJECT = i;
+                hugeAnimStruct.bankLoopStep = 2;
+                hugeAnimStruct.bankObject = i;
                 break;
             }
         }
@@ -2254,9 +2247,9 @@ int loadLineupFieldingBanks(int team) {
         }
     }
 
-    if (BANK_LOOP_STEP == 2) {
+    if (hugeAnimStruct.bankLoopStep == 2) {
         if (loadRecordAnimBank()) {
-            BANK_LOOP_STEP = 1;
+            hugeAnimStruct.bankLoopStep = 1;
         }
     }
     return FALSE;
@@ -2311,14 +2304,14 @@ static inline u8 stepHandPoseLoads(void) {
 
 #define LOAD_HAND_STEPS() \
     do { \
-        if (LINEUP_LOAD_STEP == LINEUP_STEP_HAND_POSES) { \
+        if (hugeAnimStruct.lineupLoadStep == LINEUP_STEP_HAND_POSES) { \
             selectHandPoseRange(); \
             if (!stepHandPoseLoads()) { \
                 return FALSE; \
             } \
-            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_ITEMS; \
+            hugeAnimStruct.lineupLoadStep = LINEUP_STEP_HAND_ITEMS; \
         } \
-        if (LINEUP_LOAD_STEP == LINEUP_STEP_HAND_ITEMS) { \
+        if (hugeAnimStruct.lineupLoadStep == LINEUP_STEP_HAND_ITEMS) { \
             if (!stepHandItemLoads()) { \
                 return FALSE; \
             } \
@@ -2335,30 +2328,30 @@ BOOL loadLineupCharacters(int team) {
     }
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_MODEL_READY) {
-        hugeAnimStruct.objectPtrs[LINEUP_LOAD_STEP] = &hugeAnimStruct.poolObjects[hugeAnimStruct.currentSlot];
+        hugeAnimStruct.objectPtrs[hugeAnimStruct.lineupLoadStep] = &hugeAnimStruct.poolObjects[hugeAnimStruct.currentSlot];
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-        LINEUP_LOAD_STEP++;
+        hugeAnimStruct.lineupLoadStep++;
     }
 
-    if (LINEUP_LOAD_STEP == LINEUP_STEP_FIELDERS_LOADED) {
-        BANK_LOOP_STEP = 0;
-        LINEUP_LOAD_STEP = LINEUP_STEP_BANKS;
+    if (hugeAnimStruct.lineupLoadStep == LINEUP_STEP_FIELDERS_LOADED) {
+        hugeAnimStruct.bankLoopStep = 0;
+        hugeAnimStruct.lineupLoadStep = LINEUP_STEP_BANKS;
     }
 
-    if (END_OF_GAME_LINEUP == 0) {
-        if (LINEUP_LOAD_STEP == LINEUP_STEP_BANKS) {
+    if (hugeAnimStruct.endOfGameLineup == 0) {
+        if (hugeAnimStruct.lineupLoadStep == LINEUP_STEP_BANKS) {
             if (!loadLineupFieldingBanks(team)) {
                 return FALSE;
             }
-            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_POSES;
+            hugeAnimStruct.lineupLoadStep = LINEUP_STEP_HAND_POSES;
         }
         LOAD_HAND_STEPS();
     } else {
-        if (LINEUP_LOAD_STEP == LINEUP_STEP_BANKS) {
+        if (hugeAnimStruct.lineupLoadStep == LINEUP_STEP_BANKS) {
             if (!loadLineupEndOfGameBanks(team)) {
                 return FALSE;
             }
-            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_POSES;
+            hugeAnimStruct.lineupLoadStep = LINEUP_STEP_HAND_POSES;
         }
         LOAD_HAND_STEPS();
     }
@@ -2409,7 +2402,7 @@ BOOL loadLineupCharacters(int team) {
     }
 
     {
-        u8 state = LINEUP_LOAD_STEP;
+        u8 state = hugeAnimStruct.lineupLoadStep;
         for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             if ((s8)state == lineUpInfoStruct[team][k].fieldingPosition) {
                 break;
@@ -2631,20 +2624,20 @@ BOOL loadMinigameAnimBanks(void* record) {
 }
 
 BOOL loadAllMinigameAnimBanks(void) {
-    if (BANK_LOOP_STEP == 0) {
-        BANK_LOOP_STEP = 1;
+    if (hugeAnimStruct.bankLoopStep == 0) {
+        hugeAnimStruct.bankLoopStep = 1;
         hugeAnimStruct.bankLoadStep = MINIGAME_BANK_START;
-        BANK_OBJECT = 0;
+        hugeAnimStruct.bankObject = 0;
     }
     for (;;) {
-        s8 cur = BANK_OBJECT;
+        s8 cur = hugeAnimStruct.bankObject;
 
         if (!loadMinigameAnimBanks(&hugeAnimStruct.poolObjects[cur])) {
             break;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            CharacterModel* src = &hugeAnimStruct.poolObjects[(s8)BANK_OBJECT];
-            CharacterModel* dst = &hugeAnimStruct.poolObjects[(s8)BANK_OBJECT + TOY_FIELD_PLAYER_COUNT];
+            CharacterModel* src = &hugeAnimStruct.poolObjects[(s8)hugeAnimStruct.bankObject];
+            CharacterModel* dst = &hugeAnimStruct.poolObjects[(s8)hugeAnimStruct.bankObject + TOY_FIELD_PLAYER_COUNT];
 
             dst->battingBank = src->battingBank;
             dst->runnerBank = src->runnerBank;
@@ -2654,8 +2647,8 @@ BOOL loadAllMinigameAnimBanks(void) {
             dst->eventBank = src->eventBank;
             *(u32*)dst->_028 = *(u32*)src->_028;
         }
-        BANK_OBJECT++;
-        if ((s8)BANK_OBJECT >= MINIGAME_PLAYER_COUNT) {
+        hugeAnimStruct.bankObject++;
+        if ((s8)hugeAnimStruct.bankObject >= MINIGAME_PLAYER_COUNT) {
             return TRUE;
         }
     }
@@ -2810,16 +2803,16 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
                 fileIndex++;
             }
             if (obj->isBatter && variant == 1 && hugeAnimStruct.loadSlots[2].index == charId) {
-                memcpy(obj->modelData, hugeAnimStruct.loadSlots[2].dest, hugeAnimStruct.loadSlots[2]._4);
+                memcpy(obj->modelData, hugeAnimStruct.loadSlots[2].dest, hugeAnimStruct.loadSlots[2].size);
 #if VERSION >= VERSION_EU
-                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[2]._4);
+                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[2].size);
 #endif
                 goto finish;
             }
             if (objIndex >= ACTOR_SLOT_FIRST_RUNNER && objIndex <= ACTOR_SLOT_FIRST_RUNNER + 2 && variant == 0 && hugeAnimStruct.loadSlots[0].index == charId) {
-                memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
+                memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0].size);
 #if VERSION >= VERSION_EU
-                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[0]._4);
+                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[0].size);
 #endif
                 goto finish;
             }
@@ -3210,7 +3203,7 @@ void allocMatchModelMemory(int mode) {
         }
         cursor += modelSize;
         hugeAnimStruct.loadSlots[0].dest = cursor;
-        hugeAnimStruct.loadSlots[0]._4 = 0x13E80;
+        hugeAnimStruct.loadSlots[0].size = 0x13E80;
         hugeAnimStruct.loadSlots[0].index = -1;
         hugeAnimStruct.loadSlots[0].state = LOAD_SLOT_IDLE;
     } else {
@@ -3266,11 +3259,11 @@ void allocMatchModelMemory(int mode) {
         }
         hugeAnimStruct.loadSlots[2].dest = cursor;
         cursor += modelSize;
-        hugeAnimStruct.loadSlots[2]._4 = modelSize;
+        hugeAnimStruct.loadSlots[2].size = modelSize;
         hugeAnimStruct.loadSlots[2].index = -1;
         hugeAnimStruct.loadSlots[2].state = LOAD_SLOT_IDLE;
         hugeAnimStruct.loadSlots[0].dest = cursor;
-        hugeAnimStruct.loadSlots[0]._4 = secondarySize;
+        hugeAnimStruct.loadSlots[0].size = secondarySize;
         hugeAnimStruct.loadSlots[0].index = -1;
         hugeAnimStruct.loadSlots[0].state = LOAD_SLOT_IDLE;
     }
@@ -3284,7 +3277,7 @@ void allocMatchModelMemory(int mode) {
 enum BALL_MODEL_LOAD_STEP {
     BALL_MODEL_LOAD_START,  // starts the ARAM transfer of the ball model file
     BALL_MODEL_LOAD_WAIT,   // waits for the disk
-    BALL_MODEL_LOAD_FINISH, // clears _307B and removes the task
+    BALL_MODEL_LOAD_FINISH, // clears ballModelsLoading and removes the task
 };
 
 void loadBallModelsTask(void) {
@@ -3305,7 +3298,7 @@ void loadBallModelsTask(void) {
         }
         break;
     case BALL_MODEL_LOAD_FINISH:
-        hugeAnimStruct._307B = 0;
+        hugeAnimStruct.ballModelsLoading = 0;
         removeCurrentDrawingItem();
         break;
     }
@@ -3418,12 +3411,12 @@ void allocMinigameAnimBanks(void) {
     hugeAnimStruct._2C94[2] = maxC = ROUND_UP_32(maxC);
     hugeAnimStruct._2C90 = maxD = ROUND_UP_32(maxD);
     hugeAnimStruct._2C94[4] = maxE = ROUND_UP_32(maxE);
-    hugeAnimStruct._2D60 = maxD + (maxA + maxB + maxC + maxE) * 4;
-    hugeAnimStruct.animBank = _OSAllocFromHeap(0x20, hugeAnimStruct._2D60);
+    hugeAnimStruct.animBankAllocSize = maxD + (maxA + maxB + maxC + maxE) * 4;
+    hugeAnimStruct.animBank = _OSAllocFromHeap(0x20, hugeAnimStruct.animBankAllocSize);
     cursor = (u32)hugeAnimStruct.animBank;
 
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-        /* _2CEC[i] and poolObjects[i], as offsets from the whole struct; indexing the members does not match. */
+        /* slotAnimBanks[i] and poolObjects[i], as offsets from the whole struct; indexing the members does not match. */
         u32* set = (u32*)HA(i * 0x14);
         u8* rec = HA(i * HUGE_ANIM_OBJECT_SIZE);
 
@@ -3520,7 +3513,7 @@ void allocMatchAnimBanks(int mode) {
         total += bankSize;
         hugeAnimStruct.animBank = _OSAllocFromHeap(32, total);
     }
-    hugeAnimStruct._2D60 = total;
+    hugeAnimStruct.animBankAllocSize = total;
 
     cursor = hugeAnimStruct.animBank;
     for (i = HUGE_ANIM_BANK_COUNT; i > HUGE_ANIM_BANK_COUNT - 1; i--) {
@@ -3554,7 +3547,7 @@ void allocMatchAnimBanks(int mode) {
         cursor += bankSize;
     }
     hugeAnimStruct.loadSlots[1].dest = cursor;
-    hugeAnimStruct.loadSlots[1]._4 = bankSize;
+    hugeAnimStruct.loadSlots[1].size = bankSize;
     hugeAnimStruct.loadSlots[1].index = -1;
     hugeAnimStruct.loadSlots[1].state = LOAD_SLOT_IDLE;
 
@@ -3573,8 +3566,8 @@ void allocMatchAnimBanks(int mode) {
 
 /* ModelInitTask.step in initMatchModelsTask. Any later step is the finish. */
 enum MATCH_MODEL_INIT_STEP {
-    MATCH_MODEL_INIT_START_BALLS, // inserts loadBallModelsTask and sets _307B
-    MATCH_MODEL_INIT_WAIT_BALLS,  // waits for _307B to clear
+    MATCH_MODEL_INIT_START_BALLS, // inserts loadBallModelsTask and sets ballModelsLoading
+    MATCH_MODEL_INIT_WAIT_BALLS,  // waits for ballModelsLoading to clear
     MATCH_MODEL_INIT_SETUP,       // shadows and ball models
 };
 
@@ -3589,26 +3582,26 @@ void initMatchModelsTask(void) {
         fresh->step = 0;
         fresh->_16 = 0;
         fresh->_17 = 0xFF;
-        hugeAnimStruct._307B = 1;
+        hugeAnimStruct.ballModelsLoading = 1;
         (*itemState)++;
         break;
     case MATCH_MODEL_INIT_WAIT_BALLS:
-        if (hugeAnimStruct._307B == 0) {
+        if (hugeAnimStruct.ballModelsLoading == 0) {
             *itemState = *itemState + 1;
         }
         break;
     case MATCH_MODEL_INIT_SETUP:
         enableStadiumShadows();
-        hugeAnimStruct._307C = 0;
-        hugeAnimStruct._307D = 0;
-        hugeAnimStruct._3082 = 0;
+        hugeAnimStruct.modelsReady = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
+        hugeAnimStruct.lineupLoadStopped = 0;
         initBallModels();
         (*itemState)++;
         break;
     default:
         resetAnimObjects();
-        HUGE_ANIM_FLAG(0x2D7D) = 1;
-        hugeAnimStruct._307C = 1;
+        hugeAnimStruct.modelInitDone = 1;
+        hugeAnimStruct.modelsReady = 1;
         removeCurrentDrawingItem();
         break;
     }
@@ -3624,13 +3617,13 @@ void startMatchModelInit(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < HUGE_ANIM_LIGHT_COUNT; i++) {
-        unpackLightParams(&inputParams[g_d_GameSettings._54].lights[i], &sceneLights.lights[i]);
+        unpackLightParams(&inputParams[g_d_GameSettings.stadiumLightsRow].lights[i], &sceneLights.lights[i]);
     }
 
     LITClearAmbientOverride();
 
-    if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
+    if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
+        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 
     initStadiumLights(light);
@@ -3653,8 +3646,8 @@ static inline void resetActorSlot(s32 slot) {
 /* ModelInitTask.step in initMinigameModelsTask. The default case (any later step) is the finish. */
 enum MINIGAME_MODEL_INIT_STEP {
     MINIGAME_MODEL_INIT_SETUP,        // the memory, hand pose slots and hand item sets
-    MINIGAME_MODEL_INIT_START_BALLS,  // inserts loadBallModelsTask and sets _307B
-    MINIGAME_MODEL_INIT_WAIT_BALLS,   // waits for _307B to clear; toy field goes on to the common files
+    MINIGAME_MODEL_INIT_START_BALLS,  // inserts loadBallModelsTask and sets ballModelsLoading
+    MINIGAME_MODEL_INIT_WAIT_BALLS,   // waits for ballModelsLoading to clear; toy field goes on to the common files
     MINIGAME_MODEL_INIT_LOAD_COMMON,  // loads MinigameCommonFiles into hugeAnimStruct.archive
     MINIGAME_MODEL_INIT_WAIT_COMMON,  // waits for the common files
     MINIGAME_MODEL_INIT_SETUP_BALLS,  // shadows and ball models
@@ -3695,14 +3688,14 @@ void initMinigameModelsTask(void) {
         handPoses[3].objIndex = -1;
         *(s8*)&handPoses[3].slot = -1;
         allocHandItemSets(MINIGAME_PLAYER_COUNT);
-        hugeAnimStruct._013C = initHandItemActorBuffers();
+        hugeAnimStruct.handItemActors = initHandItemActorBuffers();
         for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
             resetActorSlot(k);
         }
         clearBankFlags();
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-        LINEUP_LOAD_STEP = 0;
-        END_OF_GAME_LINEUP = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
+        hugeAnimStruct.endOfGameLineup = 0;
         (*itemState)++;
         break;
     case MINIGAME_MODEL_INIT_START_BALLS:
@@ -3710,11 +3703,11 @@ void initMinigameModelsTask(void) {
         fresh->step = 0;
         fresh->_16 = 0;
         fresh->_17 = 0xFF;
-        hugeAnimStruct._307B = 1;
+        hugeAnimStruct.ballModelsLoading = 1;
         (*itemState)++;
         break;
     case MINIGAME_MODEL_INIT_WAIT_BALLS:
-        if (hugeAnimStruct._307B == 0) {
+        if (hugeAnimStruct.ballModelsLoading == 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 *itemState = *itemState + 1;
             } else {
@@ -3733,9 +3726,9 @@ void initMinigameModelsTask(void) {
         break;
     case MINIGAME_MODEL_INIT_SETUP_BALLS:
         enableStadiumShadows();
-        hugeAnimStruct._307C = 0;
-        hugeAnimStruct._307D = 0;
-        hugeAnimStruct._3082 = 0;
+        hugeAnimStruct.modelsReady = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
+        hugeAnimStruct.lineupLoadStopped = 0;
         initBallModels();
         (*itemState)++;
         break;
@@ -3747,8 +3740,8 @@ void initMinigameModelsTask(void) {
         (*itemState)++;
         break;
     default:
-        HUGE_ANIM_FLAG(0x2D7D) = 1;
-        hugeAnimStruct._307C = 1;
+        hugeAnimStruct.modelInitDone = 1;
+        hugeAnimStruct.modelsReady = 1;
         removeCurrentDrawingItem();
         break;
     }
@@ -3764,13 +3757,13 @@ void startMinigameModelInit(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < HUGE_ANIM_LIGHT_COUNT; i++) {
-        unpackLightParams(&inputParams[g_d_GameSettings._54].lights[i], &sceneLights.lights[i]);
+        unpackLightParams(&inputParams[g_d_GameSettings.stadiumLightsRow].lights[i], &sceneLights.lights[i]);
     }
 
     LITClearAmbientOverride();
 
-    if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
-        adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
+    if (inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0) {
+        adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
     }
 
     initStadiumLights(light);
@@ -3833,26 +3826,26 @@ void initMatchModelMemory(int mode) {
 enum LINEUP_MODEL_LOAD_STEP {
     LINEUP_MODEL_LOAD_START,         // resets the load state and the lineup step
     LINEUP_MODEL_LOAD_CHARACTERS,    // loadLineupCharacters, then the ball models
-    LINEUP_MODEL_LOAD_START_BALLS,   // inserts loadBallModelsTask and sets _307B
-    LINEUP_MODEL_LOAD_WAIT_BALLS = 3, // waits for _307B to clear
+    LINEUP_MODEL_LOAD_START_BALLS,   // inserts loadBallModelsTask and sets ballModelsLoading
+    LINEUP_MODEL_LOAD_WAIT_BALLS = 3, // waits for ballModelsLoading to clear
     LINEUP_MODEL_LOAD_SETUP = 6,     // shadows and ball models
     LINEUP_MODEL_LOAD_RESET_ANIM,    // resetAnimObjects
-    LINEUP_MODEL_LOAD_FINISH,        // sets _307C and removes the task
+    LINEUP_MODEL_LOAD_FINISH,        // sets modelsReady and removes the task
 };
 
 void lineupModelLoadTask(void) {
     ModelInitTask *node = (ModelInitTask *)currentDrawingItem;
 
-    if (hugeAnimStruct._3082 != 0) {
+    if (hugeAnimStruct.lineupLoadStopped != 0) {
         return;
     }
 
     switch (node->step) {
     case LINEUP_MODEL_LOAD_START:
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-        LINEUP_LOAD_STEP = 0;
-        END_OF_GAME_LINEUP = 0;
-        RUNNER_LOAD_INDEX = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
+        hugeAnimStruct.endOfGameLineup = 0;
+        hugeAnimStruct.runnerLoadIndex = 0;
         node->_16 = 0;
         node->_18 = 0;
         node->step = LINEUP_MODEL_LOAD_CHARACTERS;
@@ -3869,20 +3862,20 @@ void lineupModelLoadTask(void) {
         fresh->step = 0;
         fresh->_16 = 0;
         fresh->_17 = 0xFF;
-        hugeAnimStruct._307B = 1;
+        hugeAnimStruct.ballModelsLoading = 1;
         node->step++;
         break;
     }
     case LINEUP_MODEL_LOAD_WAIT_BALLS:
-        if (hugeAnimStruct._307B == 0) {
+        if (hugeAnimStruct.ballModelsLoading == 0) {
             node->step = LINEUP_MODEL_LOAD_SETUP;
         }
         break;
     case LINEUP_MODEL_LOAD_SETUP:
         enableStadiumShadows();
-        hugeAnimStruct._3082 = 0;
-        hugeAnimStruct._307C = 0;
-        hugeAnimStruct._307D = 0;
+        hugeAnimStruct.lineupLoadStopped = 0;
+        hugeAnimStruct.modelsReady = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
         initBallModels();
         node->step++;
         break;
@@ -3891,7 +3884,7 @@ void lineupModelLoadTask(void) {
         node->step++;
         break;
     case LINEUP_MODEL_LOAD_FINISH:
-        hugeAnimStruct._307C = 1;
+        hugeAnimStruct.modelsReady = 1;
         node->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         break;
@@ -3905,7 +3898,7 @@ void startLineupModelLoad(void) {
 
     ((ModelInitTask*)item)->step = 0;
     item->currentDrawingItem->state = 0;
-    hugeAnimStruct._3082 = 0;
+    hugeAnimStruct.lineupLoadStopped = 0;
     characterLoadIndex = 0;
 }
 
@@ -3998,8 +3991,8 @@ void drawShadowMap(void) {
     camera_803c639c_s* view;
     f32 mag;
 
-    if (hugeAnimStruct._3087 != 0 && getShadowMapSuppressed() == 0) {
-        DrawShadows(hugeAnimStruct._3086);
+    if (hugeAnimStruct.shadowMapOn != 0 && getShadowMapSuppressed() == 0) {
+        DrawShadows(hugeAnimStruct.shadowsOn);
     } else {
         DrawShadows(FALSE);
         return;
@@ -4031,8 +4024,8 @@ void drawShadowMap(void) {
         setShadowViewport(hugeAnimStruct.actorTables[0], &cam);
         setShadowModelCallback(drawActorShadow);
         drawActorTableShadows(hugeAnimStruct.actorTables[0]);
-        if ((void (*)(void))hugeAnimStruct._308C != NULL) {
-            ((void (*)(void))hugeAnimStruct._308C)();
+        if ((void (*)(void))hugeAnimStruct.extraShadowCallback != NULL) {
+            ((void (*)(void))hugeAnimStruct.extraShadowCallback)();
         }
         if (isToyField) {
             captureShadowTexture();
@@ -4052,11 +4045,11 @@ void drawShadowMap(void) {
 }
 
 void clearExtraShadowCallback(void) {
-    hugeAnimStruct._308C = 0;
+    hugeAnimStruct.extraShadowCallback = 0;
 }
 
 void setExtraShadowCallback(void (*func)(void)) {
-    hugeAnimStruct._308C = (s32)func;
+    hugeAnimStruct.extraShadowCallback = (s32)func;
 }
 
 void restoreAnimationStructures(void) {
@@ -4683,7 +4676,7 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
             }
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[idx], SLOT_ANIM_BANK(0, SLOT_BANK_BATTING), 0, 0);
         } else if (charSlot == hugeAnimStruct.loadSlots[1].index) {
-            memcpy(hugeAnimStruct.animBanks[0], hugeAnimStruct.loadSlots[1].dest, hugeAnimStruct.loadSlots[1]._4);
+            memcpy(hugeAnimStruct.animBanks[0], hugeAnimStruct.loadSlots[1].dest, hugeAnimStruct.loadSlots[1].size);
             goto attach;
         } else {
             s32 idx;
@@ -4752,7 +4745,7 @@ fail: // written out at the goto, this does not match
 }
 
 void setLightsForStadium(int stadium) {
-    g_d_GameSettings._54 = stadium;
+    g_d_GameSettings.stadiumLightsRow = stadium;
     loadStadiumLights(stadium);
     setLightDirection(&sceneLights.lights[0]);
 }
@@ -4774,7 +4767,7 @@ void initStadiumLighting(void) {
     } else {
         stadium = g_d_GameSettings.StadiumID;
     }
-    g_d_GameSettings._54 = stadium;
+    g_d_GameSettings.stadiumLightsRow = stadium;
     loadStadiumLights(stadium);
     setLightDirection(&sceneLights.lights[0]);
 }
@@ -4987,7 +4980,7 @@ void updateModelAnimations(void) {
     Mtx mtx;
     PMEffect* item;
 
-    if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF && hugeAnimStruct._307C != 0) {
+    if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF && hugeAnimStruct.modelsReady != 0) {
         if (g_System.animationsFrozen != 0) {
             highLevelSimulationFlag[0] = 1;
         }
@@ -5191,7 +5184,7 @@ void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera) {
     CharacterModel* obj;
     u16 i;
     u8 alpha = 0xFF;
-    GXColor ambient = inputParams[g_d_GameSettings._54].ambient;
+    GXColor ambient = inputParams[g_d_GameSettings.stadiumLightsRow].ambient;
 
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
@@ -5222,7 +5215,7 @@ void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera) {
                 }
                 adjustLightingParams(1, ambient);
             } else {
-                adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
+                adjustLightingParams(1, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
             }
         }
         PSMTXTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
@@ -5283,8 +5276,8 @@ static inline void applyStadiumLights(void) {
     Vec dir;
 
     light = sceneLights.lights;
-    if (hugeAnimStruct._3085 != 0) {
-        adjustLightingParams(inputParams[g_d_GameSettings._54].ambient.a != 0, inputParams[g_d_GameSettings._54].ambient);
+    if (hugeAnimStruct.stadiumLightsActive != 0) {
+        adjustLightingParams(inputParams[g_d_GameSettings.stadiumLightsRow].ambient.a != 0, inputParams[g_d_GameSettings.stadiumLightsRow].ambient);
         for (i = 0; i < 4; i++) {
             LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f,
                         0.0f, 0.0f);
@@ -5316,7 +5309,7 @@ void drawScene3D(void) {
                 if (hugeAnimStruct.actorCount != 0) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
-                if (hugeAnimStruct._307E != 0) {
+                if (hugeAnimStruct.stadiumVisible != 0) {
                     setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                     updateAndDrawParticles();
                 }
@@ -5334,7 +5327,7 @@ void drawScene3D(void) {
                 updateAndDrawParticles();
             } else if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF) {
                 RUN_STADIUM_HOOK(mode, 0);
-                if (hugeAnimStruct._307C != 0) {
+                if (hugeAnimStruct.modelsReady != 0) {
                     drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
                     drawActorObjectTable(hugeAnimStruct.actorTables[1], getDrawCamera(mode)->view);
                     if (hugeAnimStruct.actorCount != 0) {
@@ -5346,7 +5339,7 @@ void drawScene3D(void) {
                     }
                 }
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
-                if (hugeAnimStruct._307E != 0) {
+                if (hugeAnimStruct.stadiumVisible != 0) {
                     setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                     updateAndDrawParticles();
                 }
@@ -5354,7 +5347,7 @@ void drawScene3D(void) {
         } while (mode-- != 0);
         GXSetScissor(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
     } else {
-        if (hugeAnimStruct._3088 != 0 && hugeAnimStruct._307E != 0) {
+        if (hugeAnimStruct.stadiumLoaded != 0 && hugeAnimStruct.stadiumVisible != 0) {
             RUN_STADIUM_HOOK(0, 0);
             if (STADIUM_HOOK() != NULL) {
                 STADIUM_HOOK()(getDrawCamera(0)->view, 1, 1);
@@ -5398,7 +5391,7 @@ void resetGameStadiumStateOnExit(void) {
     for (i = 0; i < 16; i++) {
         hugeAnimStruct.words2C84[10 + i] = 0;
         for (j = 0; j < 4; j++) {
-            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // _2CEC[j][i], if it were declared [4][5]
+            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
         }
     }
 
@@ -5410,11 +5403,11 @@ void resetGameStadiumStateOnExit(void) {
         ((s32*)&hugeAnimStruct.starAnimRelated)[i] = 0;
     }
 
-    hugeAnimStruct._307C = 0;
-    hugeAnimStruct._3085 = 0;
-    hugeAnimStruct._308C = 0;
-    hugeAnimStruct._3087 = 0;
-    hugeAnimStruct._3086 = 0;
+    hugeAnimStruct.modelsReady = 0;
+    hugeAnimStruct.stadiumLightsActive = 0;
+    hugeAnimStruct.extraShadowCallback = 0;
+    hugeAnimStruct.shadowMapOn = 0;
+    hugeAnimStruct.shadowsOn = 0;
     DrawShadows(0);
 }
 
@@ -5434,7 +5427,7 @@ void resetAnimObjects(void) {
         obj->nextStart = ANIM_START_NOW;
         obj->rootMotionKept = 0;
         obj->_273 = 0;
-        obj->_274 = 0;
+        obj->isHoldingBall = 0;
         obj->isBatter = 0;
         obj->tevCallback = 0;
         obj->pos.x = 0.0f;

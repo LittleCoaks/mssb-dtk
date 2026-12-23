@@ -488,7 +488,7 @@ void mapModels_allocActors(void) {
 
     initActorArray(menuWork->actorCount);
     allocHandItemSets(menuWork->actorCount);
-    hugeAnimStructPtr->_013C = initHandItemActorBuffers();
+    hugeAnimStructPtr->handItemActors = initHandItemActorBuffers();
 
     for (i = 0; i < menuWork->actorCount; i++) {
         hugeAnimStructPtr->poolObjects[i].actorSlot = i;
@@ -504,7 +504,7 @@ void mapModels_allocActors(void) {
         hugeAnimStructPtr->runnerCharId[i] = -1;
     }
     hugeAnimStructPtr->loadState = CHAR_LOAD_IDLE;
-    hugeAnimStructPtr->_2D7A[1] = 0;
+    hugeAnimStructPtr->lineupLoadStep = 0;
 }
 #pragma dont_inline reset
 
@@ -515,7 +515,7 @@ void mapModels_allocArchives(void) {
     s32 stride;
 
     for (i = 0; i < CHALLENGE_MAP_CHARACTER_FILE_COUNT; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
@@ -535,7 +535,7 @@ void mapModels_allocAnimBanks(void) {
     u32 stride;
 
     for (i = 0; i < menuWork->actorCount; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;

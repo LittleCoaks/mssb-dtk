@@ -82,12 +82,15 @@ static const char *gBatSimRootTitle = "MAIN MENU";
 static const char *gBatSimModeLabels[3] = { "A:Sim Start X:Sim Step", "A:Sim Start X:SimStep B:Reset", "A:Sim Stop  B:Reset" };
 
 static DebugMenuItem gBatSimRootItems[3] = {
+        // batSim_menuSelect takes only the menu. The menu table type also passes a u16, which it ignores.
         { 8, "BACK TO PREV MENU", 0, 0, { 0, 0, 0 }, NULL, INPUT_BUTTON_A, -1, (s32 (*)(DebugMenu *, u16))batSim_menuSelect },
+        // batSim_menuSelect takes only the menu, as above.
         { 8, "BAT MENU", 0, 0, { 0, 0, 0 }, NULL, INPUT_BUTTON_A, 1, (s32 (*)(DebugMenu *, u16))batSim_menuSelect },
         { 0 },
 };
 
 static DebugMenuItem gBatSimItems[26] = {
+        // batSim_menuSelect takes only the menu, as above.
         { 8, "MAIN MENU", 0, 0, { 0, 0, 0 }, NULL, INPUT_BUTTON_A, 0, (s32 (*)(DebugMenu *, u16))batSim_menuSelect },
         { 8, NULL, 0, 0, { 0, 0, 0 }, NULL, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_X, 0, batSim_toggleSimMode },
         { 0, "SIM NUM  ", 1, 100, { 1, 10, 20 }, &gBatSimParams.simNum },

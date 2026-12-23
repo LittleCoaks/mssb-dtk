@@ -896,7 +896,7 @@ void starMissionsWholeGame(void) {
                             MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     } else if (type == STAR_MISSION_TYPE_SHUTOUT || type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
-                        if (PitcherStats_P1_P2[scoutState.humanTeam][starter]._13[5] != 0) {
+                        if (PitcherStats_P1_P2[scoutState.humanTeam][starter].shutouts != 0) {
                             if (type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
                                 if (req[p].target ==
                                     characterStaticIndexes[Static_Stats_Tables.captainSelectedID[1]].requirementRow) {
@@ -1496,7 +1496,7 @@ void starMissionsMinigamesTotalPoints(void) {
     s32 slot;
 
     difficulty = g_d_GameSettings.challengeDifficulty;
-    slot = g_d_GameSettings._35;
+    slot = g_d_GameSettings.humanMinigameSlot;
     charID = g_Minigame.playerSlots.charID[slot];
     trackerIdx = characterStaticIndexes[charID].trackerIdx;
     requirementRow = characterStaticIndexes[charID].requirementRow;
@@ -1613,7 +1613,7 @@ void starMissionsMinigamesTotalPoints(void) {
 // .text:0x001608F0 size:0x788
 void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) missionType, int points, int barrelsHit) {
     BOOL found = FALSE;
-    u8 charID = g_Minigame.playerSlots.charID[g_d_GameSettings._35];
+    u8 charID = g_Minigame.playerSlots.charID[g_d_GameSettings.humanMinigameSlot];
     u8 requirementRow;
     u8 trackerIdx;
     int i;

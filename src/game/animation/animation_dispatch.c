@@ -224,7 +224,7 @@ void resetAndRunAnimations(int arg) {
         }
     }
 
-    if (hugeAnimStruct._307D == 0) {
+    if (hugeAnimStruct.pitchOnlyMode == 0) {
         resetRunnerAnimSlots();
     }
 
@@ -283,7 +283,7 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
-        ANIM_POOL(i)->_274 = 0;
+        ANIM_POOL(i)->isHoldingBall = 0;
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
@@ -311,7 +311,7 @@ void updateFielderAndBatterAnimState(void) {
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
         if (ANIM_OBJ(ACTOR_SLOT_BATTER) != NULL && g_Stats.batterAnimFramesLeft != 0) {
             ANIM_OBJ(ACTOR_SLOT_BATTER)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
-            ANIM_OBJ(ACTOR_SLOT_BATTER)->_70 = g_Stats.batterAnimFramesLeft - 1;
+            ANIM_OBJ(ACTOR_SLOT_BATTER)->forcedAnimFrame = g_Stats.batterAnimFramesLeft - 1;
         }
     }
 
@@ -421,7 +421,7 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
-    if (hugeAnimStruct._307D == 0) {
+    if (hugeAnimStruct.pitchOnlyMode == 0) {
         batterObj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         if (g_d_GameSettings.minigamesEnabled) {
             batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
@@ -1027,7 +1027,7 @@ void batterAnimations(void) {
     u8 status;
     int i;
 
-    if (hugeAnimStruct._307D != 0) {
+    if (hugeAnimStruct.pitchOnlyMode != 0) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled) {
@@ -1755,7 +1755,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
 
     animId = obj->animId;
     if (g_ThrowAnimState[0].fielder == fielderIdx && g_Ball.fielderWBallIndex == fielderIdx) {
-        obj->_274 = 1;
+        obj->isHoldingBall = 1;
     }
 
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_WALLBALL) {

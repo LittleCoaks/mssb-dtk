@@ -224,7 +224,7 @@ extern CssWork cssWork;
 extern CapSelectState capSelectState;
 extern CaptainLoadFlags captainLoadFlags;
 
-/* lbl_803CBBC4[0]: what the challenge captain overlay (captain_select_overlay.c)
+/* challengeSelectState[0]: what the challenge captain overlay (captain_select_overlay.c)
  * or the challenge difficulty screen (stadium_select_ui.c) is doing. */
 typedef enum CHALLENGE_SELECT_STATE {
     CHALLENGE_CAPTAIN_SHOW = 1,
@@ -238,7 +238,7 @@ typedef enum CHALLENGE_SELECT_STATE {
     CHALLENGE_DIFFICULTY_SLIDE_OUT = 0x61,
 } CHALLENGE_SELECT_STATE;
 
-/* Byte indexes of lbl_803CBBC4, which runs those two screens' animations. */
+/* Byte indexes of challengeSelectState, which runs those two screens' animations. */
 enum {
     CHALLENGE_SELECT_STATE_INDEX = 0, // CHALLENGE_SELECT_STATE
     CHALLENGE_SELECT_PREV_CURSOR = 1,
@@ -248,7 +248,7 @@ enum {
     CHALLENGE_SELECT_REMOVED = 5,  // the scene has been removed
 };
 
-/* Byte indexes of lbl_803CBCD8. */
+/* Byte indexes of stadiumSelectFlags. */
 enum {
     STADIUM_SELECT_ROULETTE = 0,       // the random stadium pick is running
     STADIUM_SELECT_ROULETTE_MOVES = 1, // cursor moves left in it

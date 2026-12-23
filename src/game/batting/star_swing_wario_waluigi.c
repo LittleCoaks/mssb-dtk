@@ -87,7 +87,7 @@ void garlicStarSwing_update(void) {
     VecXYZ delta;
     int effectIndex;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
         return;
     }

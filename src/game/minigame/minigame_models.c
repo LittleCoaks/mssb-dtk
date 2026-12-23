@@ -57,6 +57,7 @@
 #include "main/system/video_rate.h"
 #include "game/match_setup/character_constants.h"
 #include "main/effects/terrain_effects.h"
+#include "main/system/sub.h"
 
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
@@ -424,7 +425,7 @@ void mm_CleanupResources(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         hugeAnimStruct.actorCount = 0;
     }
-    hugeAnimStruct._307E = 0;
+    hugeAnimStruct.stadiumVisible = 0;
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();

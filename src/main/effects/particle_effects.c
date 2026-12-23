@@ -23,6 +23,7 @@
 #include "main/system/merge_sort.h"
 
 // The counts here are ints. Passing them as the u32 of merge_sort.h gives different registers.
+// Cast: mergeSort takes u32 count and size; the macro passes int.
 #define MERGE_SORT ((void (*)(void*, void*, int, int, SortCompareFn))mergeSort)
 
 /* Pools. The free lists link each entry to the next one, so the init loops stop one short. */
@@ -2702,7 +2703,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
     WaterSplashEmitter* splash;
     ParticleNode* tail;
 
-    if (g_d_GameSettings._55 != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0) {
         return;
     }
     found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_WATER_SPLASH);
@@ -3595,7 +3596,7 @@ void updateFireworkLight(void) {
 
     if (--light->framesLeft == 0) {
         fireworkLightTask = NULL;
-        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings.stadiumLightsRow].lights, sceneLights);
         removeCurrentDrawingItem();
     } else {
         light->light.r = light->color[0];

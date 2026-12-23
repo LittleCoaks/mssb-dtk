@@ -35,7 +35,7 @@ extern u32 minigame_getCcsAIControlledInd(int port);
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
 // the group's 0x4DC. MWCC emits the commons in reverse definition order.
 StoredInningInfo storedInningInfo;
-PitchingInfo pitchingInfo_A_H[2][9];
+PitchingInfo pitchingInfo_A_H[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 AbResultList abResultList;
 InputStruct g_Controls[4];
 u8 g_MatchHudState[0x124];
@@ -894,7 +894,7 @@ void running_updateRunnerAngles(void) {
                 } else if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
                     angle = atan2(-runner->velocity.x, -runner->velocity.z);
                 } else if (runner->runningToDugoutInd == 0) {
-                    goto chainChompAngle;
+                    goto chainChompAngle; // needed to match
                 } else if (runner->runningToDugoutInd == 2 && runner->slideHomeFrames_CountDown != 0) {
                     angle = runner->runningAngle;
                 } else if (0.0f == runner->velocity.x) {
@@ -2759,7 +2759,7 @@ void running_calcSpeedVariables(int runnerIdx) {
         }
         if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
             running_updateLeadoff(runnerIdx);
-            goto finish;
+            goto finish; // needed to match: a helper for the tail changes the lead-off path
         }
         if (runner->slideHomeFrames_CountDown != 0) {
             return;

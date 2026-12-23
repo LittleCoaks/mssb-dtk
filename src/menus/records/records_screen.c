@@ -2372,7 +2372,7 @@ void records_updateMvpGridCell(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00065E50 size:0x1E8 mapped:0x806A4EE4
 void records_updateMvpGridPortrait(TextScene *scene, MenuEntry *entry) {
-    RecordCharacterFlags *status = &lbl_80354768;
+    RecordCharacterFlags *status = &g_SaveMirror;
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2425,12 +2425,12 @@ static inline void showRankingRowRoot(TextScene *scene, MenuEntry *entry, GameIn
     if (entry->group == RECORDS_GROUP_TOY_FIELD) {
         setRecordFrame(scene, entry, 6 << 16);
     } else {
-        if (menuWork->listCursorRow == 5 && settings->_12 == 0) {
+        if (menuWork->listCursorRow == 5 && settings->minigameUnlockLevel == 0) {
             hideRecord(scene, entry);
             entry->state = ENTRY_STATE_SHOWN;
             return;
         }
-        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->_12 <= 1) {
+        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->minigameUnlockLevel <= 1) {
             hideRecord(scene, entry);
             entry->state = ENTRY_STATE_SHOWN;
             return;
@@ -2574,7 +2574,7 @@ static inline void updateRankingPiece(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00065C84 size:0x1CC mapped:0x806A4D18
 void records_updateMvpGridAward(TextScene *scene, MenuEntry *entry) {
-    RecordCharacterFlags *status = &lbl_80354768;
+    RecordCharacterFlags *status = &g_SaveMirror;
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2638,7 +2638,7 @@ void records_updateMvpGridCursor(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00065850 size:0x1B0 mapped:0x806A48E4
 void records_updateMvpGridNotMvpPlate(TextScene *scene, MenuEntry *entry) {
-    RecordCharacterFlags *status = &lbl_80354768;
+    RecordCharacterFlags *status = &g_SaveMirror;
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2774,9 +2774,9 @@ void records_updateMinigameTab(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         frame = recordsMinigameTabToIconFrame[entry->row];
-        if (entry->row == 5 && settings->_12 == 0) {
+        if (entry->row == 5 && settings->minigameUnlockLevel == 0) {
             frame = 7;
-        } else if (entry->row == RECORDS_RANKING_GRAND_PRIX && settings->_12 <= 1) {
+        } else if (entry->row == RECORDS_RANKING_GRAND_PRIX && settings->minigameUnlockLevel <= 1) {
             frame = 7;
         }
         overrideUIPartTexture(scene, entry->handle, 1, 0x1D, frame);
@@ -3176,7 +3176,7 @@ static inline void updateGrandPrixTabRecord(TextScene *scene, MenuEntry *entry) 
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_REFRESH:
-        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->_12 <= 1) {
+        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->minigameUnlockLevel <= 1) {
             hideRecord(scene, entry);
             entry->state = ENTRY_STATE_SHOWN;
         } else {
@@ -3230,7 +3230,7 @@ void records_updateRankingGrade(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_REFRESH:
-        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->_12 <= 1) {
+        if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->minigameUnlockLevel <= 1) {
             hideRecord(scene, entry);
             entry->state = ENTRY_STATE_SHOWN;
         } else {
@@ -3269,11 +3269,11 @@ void records_updateMinigameLockedNotice(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
     case ENTRY_STATE_REFRESH:
-        if (menuWork->listCursorRow == 5 && settings->_12 == 0) {
+        if (menuWork->listCursorRow == 5 && settings->minigameUnlockLevel == 0) {
             ENTRY_RECORD(scene, entry)->frame = 0;
             showRecord(scene, entry);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        } else if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->_12 <= 1) {
+        } else if (menuWork->listCursorRow == RECORDS_RANKING_GRAND_PRIX && settings->minigameUnlockLevel <= 1) {
             ENTRY_RECORD(scene, entry)->frame = 0;
             showRecord(scene, entry);
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -5494,7 +5494,7 @@ void records_updateUITask(void) {
 
 // .text:0x0005A224 size:0xC30 mapped:0x806992B8
 void records_mvpPageTask(void) {
-    RecordCharacterFlags *status = &lbl_80354768;
+    RecordCharacterFlags *status = &g_SaveMirror;
     DrawingSceneStruct *item = currentDrawingItem;
     MenuTableTask *task;
     E(u16, INPUT_BUTTON) buttons;
@@ -5703,7 +5703,7 @@ void records_mvpDebugMenuTask(void) {
     s8 phase = ((MenuTableTask *)item)->phase;
     s32 row;
     E(u16, INPUT_BUTTON) buttons;
-    RecordCharacterFlags *characterFlags = &lbl_80354768;
+    RecordCharacterFlags *characterFlags = &g_SaveMirror;
     s32 i;
 
     switch (phase) {
@@ -5959,7 +5959,7 @@ enum {
 void records_debugMenuTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
-    RecordCharacterFlags *characterFlags = &lbl_80354768;
+    RecordCharacterFlags *characterFlags = &g_SaveMirror;
     s32 i;
     u8 idx;
 
@@ -6028,10 +6028,10 @@ void records_debugMenuTask(void) {
             case 5:
                 if (menuWork->debugMenuCursor == i) {
                     if (RECORD_PAD.trg & INPUT_BUTTON_LEFT) {
-                        settings->_12 = (settings->_12 + 2) % 3;
+                        settings->minigameUnlockLevel = (settings->minigameUnlockLevel + 2) % 3;
                         records_refreshTrophies();
                     } else if (RECORD_PAD.trg & INPUT_BUTTON_RIGHT) {
-                        settings->_12 = (settings->_12 + 1) % 3;
+                        settings->minigameUnlockLevel = (settings->minigameUnlockLevel + 1) % 3;
                         records_refreshTrophies();
                     }
                 }

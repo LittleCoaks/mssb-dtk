@@ -46,6 +46,7 @@
 #include "C3/light/light.h"
 #include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
+#include "main/system/main.h"
 
 /* MSL declares fabs as an inline function. The macro in stl/math.h expands to the intrinsic. */
 static inline f64 fabsInline(f64 x) {
@@ -364,6 +365,7 @@ void loadDKJungle(void** files) {
             barrel->actorIndices[1] = breakingBarrelActor;
             obj->triangles = files[ids[9]];
             obj->update = NULL;
+            // Cast: onHit returns int; dkBarrelOnHitByBall returns void.
             obj->onHit = (int (*)(int, int, void*))dkBarrelOnHitByBall;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
             barrel->index = i;
@@ -409,6 +411,7 @@ void loadDKJungle(void** files) {
         obj->model = getJungleActor(cannonActor);
         obj->triangles = files[ids[10]];
         obj->update = dkJungleBarrelCannonUpdate;
+        // Cast: onHit returns int; dkCannonOnHitByBall returns void.
         obj->onHit = (int (*)(int, int, void*))dkCannonOnHitByBall;
         obj->isVisible = 1;
         obj->hasCollision = obj->isVisible && obj->triangles != NULL;
@@ -416,7 +419,7 @@ void loadDKJungle(void** files) {
         obj->fadeByDepth = 1;
         obj->alpha = 0xFF;
         obj->effect = NULL;
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_F469C;
+        obj->preDraw = fn_3_F469C;
         obj->facesCamera = 0;
         obj->cameraBone = -1;
         obj->drawPass = 1;
@@ -443,6 +446,7 @@ void loadDKJungle(void** files) {
             obj->model = &hugeAnimStruct.actorTables[3]->entries[firstKlaptrapActor + i];
             obj->triangles = files[ids[11]];
             obj->update = dkKlaptrapUpdate;
+            // Cast: onHit returns int; dkKlaptrapOnHitByBall returns void.
             obj->onHit = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
             obj->isVisible = 1;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
@@ -493,7 +497,7 @@ void loadDKJungle(void** files) {
     obj[1].fadeByDepth = 1;
     obj[1].alpha = 0xFF;
     obj[1].effect = &lowerSurfaceEffect;
-    obj[1].preDraw = (void (*)(StadiumObject*))dkJungle_disableZWrite;
+    obj[1].preDraw = dkJungle_disableZWrite;
     obj[1].postDraw = NULL;
     obj[1].facesCamera = 0;
     obj[1].cameraBone = -1;
@@ -902,7 +906,7 @@ void dkCannonReset(DKJungleCannon* cannon) {
 
     emitter = cannon->emitter;
     if (emitter != NULL) {
-        if (emitter->_08 != 0) {
+        if (emitter->update != 0) {
             freeParticleEffect(emitter);
             cannon->emitter = NULL;
         } else {
@@ -1217,7 +1221,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
 }
 
 // .text:0x000F469C size:0x4 mapped:0x80733730
-void fn_3_F469C(void) {
+void fn_3_F469C(StadiumObject* obj) {
     return;
 }
 
@@ -2174,7 +2178,7 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
         axis.y = 1.0f;
         C_QUATRotAxisRad(&rotation, &axis, 0.0f);
     }
-    if (carrier->_25D != 1) {
+    if (carrier->drawMode != 1) {
         obj->isVisible = FALSE;
     } else {
         obj->isVisible = TRUE;
@@ -2402,15 +2406,15 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFA4 size:0x2C mapped:0x8072E038
-void dkJungle_disableZWrite(void) {
+void dkJungle_disableZWrite(StadiumObject* obj) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
 void dkJungle_distortionTask(void) {
-    if (hugeAnimStruct._3088 == 0) {
+    if (hugeAnimStruct.stadiumLoaded == 0) {
         removeCurrentDrawingItem();
-    } else if (hugeAnimStruct._307E != 0) {
+    } else if (hugeAnimStruct.stadiumVisible != 0) {
         applyActorControl(distortionActor);
         dkJungle_updateDistortionSway();
         dkJungle_updateNoiseTexture();

@@ -58,7 +58,7 @@ enum CHAR_LOAD_STATE {
 
 /* hugeAnimStruct.drawMode: what drawScene3D draws. */
 typedef enum _HUGE_ANIM_DRAW_MODE {
-    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when _3088 and _307E are set)
+    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when stadiumLoaded and stadiumVisible are set)
     HUGE_ANIM_DRAW_SCENE = 1,              // the whole scene of a match: stadium, characters, objects and particles
     HUGE_ANIM_DRAW_CHARACTERS = 2,         // the characters only
     HUGE_ANIM_DRAW_OBJECTS = 3,            // stadium or map objects with the overlay and particles, no characters
@@ -70,7 +70,7 @@ typedef enum _HUGE_ANIM_DRAW_MODE {
  * bank, [2] batter model. `index` is -1 when nothing is requested. */
 typedef struct HugeAnimLoadSlot {
     /*0x0*/ void* dest;
-    /*0x4*/ u32 _4;
+    /*0x4*/ u32 size;
     /*0x8*/ s16 index;
     /*0xA*/ u8 state;
     /*0xB*/ u8 _B;
@@ -97,7 +97,7 @@ typedef struct HugeAnimStruct {
     /*0x0110*/ s32 _0110;
     /*0x0114*/ u8 _0114[0x13C - 0x114];
     /*0x013C*/ union {
-        void* _013C;
+        void* handItemActors; // an ActorObjectTable, from initHandItemActorBuffers
         struct HandModelEntry* modelEntries;
     };
     /* One 0xD4-byte record per animation object. */
@@ -132,29 +132,36 @@ typedef struct HugeAnimStruct {
             /*0x2CAC*/ union {
                 struct ANIMBank* animBanks[HUGE_ANIM_BANK_COUNT];
                 struct {
-                    /*0x2CAC*/ struct ANIMBank* _2CAC;
+                    /*0x2CAC*/ struct ANIMBank* battingAnimBank; // the current batter's
                     /*0x2CB0*/ struct ANIMBank* runnerBanks[HUGE_ANIM_RUNNER_COUNT];
                 };
             };
-            /*0x2CEC*/ s32 _2CEC[20];
+            /*0x2CEC*/ s32 slotAnimBanks[20]; // [slot * 5 + SLOT_BANK_*]; minigames, Toy Field and Challenge
             /*0x2D3C*/ HugeAnimLoadSlot loadSlots[HUGE_ANIM_LOAD_SLOT_COUNT];
-            /*0x2D60*/ s32 _2D60;
+            /*0x2D60*/ s32 animBankAllocSize;
             /*0x2D64*/ u32 _2D64;
         };
         s32 words2C84[(0x2D68 - 0x2C84) / 4];
     };
     /*0x2D68*/ s16 _2D68;
-    /* Byte flags at +0x2D6A .. +0x2D8F; index with HUGE_ANIM_FLAG(offset). */
+    /* Byte flags at +0x2D6A .. +0x2D8F. */
     /*0x2D6A*/ union {
         u8 flags[0x2D90 - 0x2D6A];
         struct {
             /*0x2D6A*/ s8 slotOwner[HUGE_ANIM_OBJECT_COUNT];
             /*0x2D77*/ E(u8, CHAR_LOAD_STATE) loadState;
-            /*0x2D78*/ u8 _2D78;
+            /*0x2D78*/ u8 modelAlreadyLoaded;
             /*0x2D79*/ u8 currentSlot;
-            /*0x2D7A*/ u8 _2D7A[0x2D89 - 0x2D7A];
+            /*0x2D7A*/ u8 runnerLoadIndex;    // the runner being loaded, 0 to NUM_BASES
+            /*0x2D7B*/ u8 lineupLoadStep;     // 0 to 8 load that fielder's model, then the banks and hands
+            /*0x2D7C*/ u8 endOfGameLineup;    // load the end-of-game banks, not the fielding ones
+            /*0x2D7D*/ u8 modelInitDone;      // the model init task has finished
+            /*0x2D7E*/ u8 _2D7E;
+            /*0x2D7F*/ E(s8, CHAR_ID) lineupBankCharId[9]; // the character of each lineup bank
+            /*0x2D88*/ s8 bankObject;         // the object whose animation bank is being loaded, -1 before the first
             /*0x2D89*/ E(s8, CHAR_ID) runnerCharId[HUGE_ANIM_RUNNER_COUNT];
             /*0x2D8D*/ u8 bankLoadStep;
+            /*0x2D8E*/ u8 bankLoopStep;       // 0 start, 1 find the next object, 2 load its bank
         };
     };
     /*0x2D90*/ void* starAnimRelated;
@@ -169,22 +176,22 @@ typedef struct HugeAnimStruct {
     /*0x3074*/ void (*hookB)(int);
     /*0x3078*/ u16 actorCount;
     /*0x307A*/ E(u8, HUGE_ANIM_DRAW_MODE) drawMode;
-    /*0x307B*/ u8 _307B;
-    /*0x307C*/ u8 _307C;
-    /*0x307D*/ u8 _307D;
-    /*0x307E*/ u8 _307E;
+    /*0x307B*/ u8 ballModelsLoading;
+    /*0x307C*/ u8 modelsReady;
+    /*0x307D*/ u8 pitchOnlyMode; // pitching practice: no batter, and no play after the pitch
+    /*0x307E*/ u8 stadiumVisible;
     /*0x307F*/ u8 _307F;
     /*0x3080*/ u8 _3080;
     /*0x3081*/ u8 _3081;
-    /*0x3082*/ u8 _3082;
-    /*0x3083*/ u8 _3083;
-    /*0x3084*/ u8 _3084;
-    /*0x3085*/ u8 _3085;
-    /*0x3086*/ u8 _3086;
-    /*0x3087*/ u8 _3087;
-    /*0x3088*/ u8 _3088;
+    /*0x3082*/ u8 lineupLoadStopped; // set when the demo is exited while the lineup reloads; the load then waits
+    /*0x3083*/ u8 charViewTrackedBodyOn; // debug character viewer
+    /*0x3084*/ u8 charViewTrackedSlot; // debug character viewer
+    /*0x3085*/ u8 stadiumLightsActive; // 0 or 4; the lights are set up each frame while not 0
+    /*0x3086*/ u8 shadowsOn;
+    /*0x3087*/ u8 shadowMapOn;
+    /*0x3088*/ u8 stadiumLoaded;
     /*0x3089*/ u8 _3089[3];
-    /*0x308C*/ s32 _308C;
+    /*0x308C*/ s32 extraShadowCallback; // a function, called in the shadow pass
     /*0x3090*/ u8 _3090[0x3154 - 0x3090];
 } HugeAnimStruct; // size: 0x3154
 
@@ -194,10 +201,5 @@ extern HugeAnimStruct hugeAnimStruct;
  * known structure (the insides of `pool`, the records below +0x140). New code
  * should name a member instead; give the region a member if it lacks one. */
 #define HUGE_ANIM_BYTES ((u8*)&hugeAnimStruct)
-
-/* The byte flag at absolute offset `offset` (0x2D6A .. 0x2D8F). */
-#define HUGE_ANIM_FLAG(offset) (hugeAnimStruct.flags[(offset) - 0x2D6A])
-/* Runners are not drawn while this is set. */
-#define HUGE_ANIM_HIDE_RUNNERS HUGE_ANIM_FLAG(0x2D77)
 
 #endif // __HUGE_ANIM_STRUCT_H_

@@ -32,6 +32,7 @@
 #include "main/frontend/end_demo.h"
 #include "main/frontend/boot_scenes.h"
 #include "main/system/video_rate.h"
+#include "main/graphics/graphic.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
@@ -891,7 +892,7 @@ void bootScenes_load(void) {
         GXSetCopyClear(bootClearColor, 0xFFFFFF);
         scene->timer = 0;
         scene->drawItems = allocateAlignedMemoryBlock(0x20, sizeof(BootDrawItem) * 2);
-        scene->titleTextures = allocateAlignedMemoryBlock(0x20, titleScreenTexturesFileDescriptor._4 & 0x0FFFFFFF);
+        scene->titleTextures = allocateAlignedMemoryBlock(0x20, titleScreenTexturesFileDescriptor.flagsAndSize & 0x0FFFFFFF);
         ARAMTransfer(&titleScreenTexturesFileDescriptor, (s32)scene->titleTextures, 0, 0);
         scene->step++;
     case BOOT_LOAD_WAIT_TITLE:
@@ -901,7 +902,7 @@ void bootScenes_load(void) {
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
             registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
-            scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
+            scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor.flagsAndSize & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, (s32)scene->bootTextures, 0, 0);
             scene->step++;
         }
