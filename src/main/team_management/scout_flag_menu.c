@@ -138,13 +138,16 @@ void scoutFlagMenu(void) {
     }
 
     scoutRecord(scene, 4)->frame = UI_FRAME(5);
+#if VERSION >= VERSION_JP // the demos have no special case for Bowser Jr.
     if ((s32)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR) {
         if (g_d_GameSettings.home_AwaySetting ^ 1) {
             showScoutCaptain(scene, 2);
         } else {
             showScoutCaptain(scene, 3);
         }
-    } else if (g_d_GameSettings.home_AwaySetting) {
+    } else
+#endif
+    if (g_d_GameSettings.home_AwaySetting) {
         showScoutCaptain(scene, 2);
     } else {
         showScoutCaptain(scene, 3);

@@ -492,6 +492,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
     }
 }
 
+#if VERSION >= VERSION_JP // in the demos these are part of team_management_load.c
 void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
     s32 position;
     s32 player;
@@ -617,6 +618,7 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x75, player)->flags &= ~UI_FLAG_VISIBLE;
     }
 }
+#endif
 
 void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
     if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
@@ -664,6 +666,7 @@ void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
     }
 }
 
+#if VERSION >= VERSION_JP // in the demos these are part of team_management_load.c
 void teamManagementGraphics_challengeInfo(MenuScene* scene) {
     s32 team;
     s32 player;
@@ -801,6 +804,7 @@ void teamManagementGraphics_battingOrderInfo(MenuScene* scene) {
             UI_FRAME(Static_Stats_Tables.teamName[team]);
     }
 }
+#endif
 
 void teamManagement_startExit(MenuScene* scene, s32 port) {
     if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {

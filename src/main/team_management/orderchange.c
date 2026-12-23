@@ -56,12 +56,15 @@ void transferStatsToInMemRoster(u8 team) {
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         Static_Stats_Tables.charIsStarred[team][slot] ^= 1;
+#if VERSION >= VERSION_JP // the demos do not keep the copy up to date here
         memcpy(swapCharIsStarred[team], Static_Stats_Tables.charIsStarred[team], sizeof(Static_Stats_Tables.charIsStarred[team]));
+#endif
     } else {
         Static_Stats_Tables.charIsStarred[0][slot] = TRUE;
     }
 
     if (Static_Stats_Tables.charIsStarred[team][slot]) {
+#if VERSION >= VERSION_JP
         inMemRoster[team][slot].stats.SlapContactSize += superstarStatBonus.SlapContactSize;
         inMemRoster[team][slot].stats.ChargeContactSize += superstarStatBonus.ChargeContactSize;
         inMemRoster[team][slot].stats.SlapHitPower += superstarStatBonus.SlapHitPower;
@@ -74,6 +77,19 @@ void transferStatsToInMemRoster(u8 team) {
         inMemRoster[team][slot].stats.cursedBall += superstarStatBonus.cursedBall;
         inMemRoster[team][slot].stats.Curve += superstarStatBonus.Curve;
         inMemRoster[team][slot].stats.curveControl += superstarStatBonus.curveControl;
+#else // the demos add 10 to both ball speeds and raise the other stats by a fifth
+        inMemRoster[team][slot].stats.SlapContactSize = inMemRoster[team][slot].stats.SlapContactSize * 120 / 100;
+        inMemRoster[team][slot].stats.ChargeContactSize = inMemRoster[team][slot].stats.ChargeContactSize * 120 / 100;
+        inMemRoster[team][slot].stats.SlapHitPower = inMemRoster[team][slot].stats.SlapHitPower * 120 / 100;
+        inMemRoster[team][slot].stats.ChargeHitPower = inMemRoster[team][slot].stats.ChargeHitPower * 120 / 100;
+        inMemRoster[team][slot].stats.Speed = inMemRoster[team][slot].stats.Speed * 120 / 100;
+        inMemRoster[team][slot].stats.ThrowingArm = inMemRoster[team][slot].stats.ThrowingArm * 120 / 100;
+        inMemRoster[team][slot].stats.BuntingContactSize = inMemRoster[team][slot].stats.BuntingContactSize * 120 / 100;
+        inMemRoster[team][slot].stats.CurveBallSpeed += 10;
+        inMemRoster[team][slot].stats.FastBallSpeed += 10;
+        inMemRoster[team][slot].stats.Curve = inMemRoster[team][slot].stats.Curve * 120 / 100;
+        inMemRoster[team][slot].stats.curveControl = inMemRoster[team][slot].stats.curveControl * 120 / 100;
+#endif
 
         inMemRoster[team][slot].stats.BattingStatBar += 2;
         if (inMemRoster[team][slot].stats.BattingStatBar > STAT_BAR_MAX) {
@@ -99,7 +115,10 @@ void transferStatsToInMemRoster(u8 team) {
     }
 }
 
-static inline u32 nextRandSeed(void) {
+#if VERSION >= VERSION_JP // the demos also call it from mb_subfunc.c
+static inline
+#endif
+u32 nextRandSeed(void) {
     return menuRandomSeed = menuRandomSeed * 0x5D588B65 + 1;
 }
 
