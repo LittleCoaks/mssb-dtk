@@ -536,7 +536,7 @@ void main(void) {
     }
 }
 
-#if VERSION < VERSION_JP // the demos have this setter, but never call it
+#if VERSION < VERSION_JP // the pause menu and the minigame menus of the demos call it when the player quits
 void setReturnToMenuAfterMatch(int value) {
     returnToMenuAfterMatch = value;
 }
