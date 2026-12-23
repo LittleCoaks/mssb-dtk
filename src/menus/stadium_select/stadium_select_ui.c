@@ -303,7 +303,12 @@ void stadiumSelect_initSceneTask(void) {
 
     addGraphicsElementToScene(node = currentDrawingItem, stadiumSelectLayout);
     for (i = 0; i < STADIUM_SELECT_CURSOR_COUNT; i++) {
+#if VERSION >= VERSION_JP
         if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 && stadiumCursorToStadiumID[i] == STADIUM_ID_BOWSERS_CASTLE) {
+#else // the demos only offer Mario Stadium and Peach Garden
+        if (stadiumCursorToStadiumID[i] == STADIUM_ID_YOHSI_PARK || stadiumCursorToStadiumID[i] == STADIUM_ID_BOWSERS_CASTLE ||
+            stadiumCursorToStadiumID[i] == STADIUM_ID_WARIO_PALACE || stadiumCursorToStadiumID[i] == STADIUM_ID_DK_JUNGLE) {
+#endif
             icon = STADIUM_ICON_LOCKED_THUMB;
         } else {
             icon = stadiumCursorToStadiumID[i];
@@ -337,7 +342,9 @@ void stadiumSelect_updateScene(void) {
         stadiumCursorShown = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
+#if VERSION >= VERSION_JP
         return;
+#endif
     }
     stadiumCursorPrevious = -1;
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
@@ -360,8 +367,13 @@ void stadiumSelect_updateScene(void) {
         stadiumSelect_updateCursorMoveAnim(scene, menuCursors.stadium);
         break;
     }
+#if VERSION >= VERSION_JP
     if (stadiumSelectFlags[STADIUM_SELECT_REMOVE_SCENE] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_CONFIRM &&
         gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
+#else
+    if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_CONFIRM &&
+        gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
+#endif
         current = menuCursors.stadium;
         if (menuControlVariables->currentScreen != MENU_SCREEN_GAME_SETTINGS && cssWork.stadiumChosen == 0 && stadiumCursorShown == current &&
             stadiumCursorPrevious == -1) {
@@ -528,7 +540,11 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
         icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
         UI_RECORD(scene, 2)->frame = 0;
         overrideUIPartTexture(scene, 2, 1, 0x22, icon);
+#if VERSION >= VERSION_JP
         icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
+#else // the demos don't show the lock on the second picture
+        icon = stadiumCursorToStadiumID[current];
+#endif
         UI_RECORD(scene, 3)->frame = 0;
         overrideUIPartTexture(scene, 3, 1, 0x25, icon);
         overrideUIPartTexture(scene, 3, 3, 0x24, icon);
@@ -548,10 +564,12 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
             stadiumCursorPrevious = stadiumCursorShown;
             stadiumCursorShown = current;
             PREVIEW_TIMER(scene) = 0;
+#if VERSION >= VERSION_JP // the demos end the roulette in stadiumSelectControls
             if (*(s8 *)&stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] < 0) {
                 stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] = 0;
                 stadiumSelectFlags[STADIUM_SELECT_ROULETTE] = 0;
             }
+#endif
             gameSetUpStep.stepFlags[STADIUM_SELECT_STEP_ROW][0] = SET_UP_STEP_DONE;
             gameSetUpStep.currentCharacterSelectProcess[0] = 0;
         }

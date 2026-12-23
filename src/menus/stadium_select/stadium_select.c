@@ -25,6 +25,7 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
+#include "main/frontend/mb_subfunc.h"
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/character_select.h"
@@ -36,6 +37,7 @@
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "menus/system/menu_boot.h"
 #include "static/menu_control.h"
+#include <string.h>
 
 
 CssWork cssWork;
@@ -51,7 +53,9 @@ enum {
     STADIUM_SELECT_STATE_CHALLENGE_ENTER,  // the Challenge difficulty screen opens
     STADIUM_SELECT_STATE_CHALLENGE_INPUT,
     STADIUM_SELECT_STATE_CHALLENGE_CHOSEN, // a difficulty was chosen: waits for its overlay to close
+#if VERSION >= VERSION_JP // in the demos B on the difficulty screen changes screen at once
     STADIUM_SELECT_STATE_CHALLENGE_BACK,   // B on the difficulty screen: waits for its overlay to close
+#endif
     STADIUM_SELECT_STATE_MESSAGE_OPEN,
     STADIUM_SELECT_STATE_MESSAGE,
     STADIUM_SELECT_STATE_CHANGE_SCREEN,
@@ -196,6 +200,9 @@ void selectStadiumScreen(void) {
 
     case STADIUM_SELECT_STATE_WAIT_CONFIRM:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+#if VERSION < VERSION_JP // the demos start the match right away, without the game settings screen
+            changeScene(SCENE_TRANSITION_TO_MATCH, MENU_SCENE_DURATION);
+#endif
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
         }
@@ -247,9 +254,15 @@ void selectStadiumScreen(void) {
                 }
             } else if (Static_Stats_Tables.controllerInputs[0].newInput & INPUT_BUTTON_B) {
                 cursorSndFx(INPUT_BUTTON_B);
+#if VERSION >= VERSION_JP
                 challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_DIFFICULTY_CLOSE;
                 Static_Stats_Tables.sceneAlive = 1;
                 menuControlVariables->currentState = STADIUM_SELECT_STATE_CHALLENGE_BACK;
+#else // the demos remove the difficulty screen without its closing animation
+                Static_Stats_Tables.sceneAlive = 1;
+                challengeSelectState[CHALLENGE_SELECT_REMOVE] = 1;
+                menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
+#endif
             }
         }
         break;
@@ -263,12 +276,14 @@ void selectStadiumScreen(void) {
         }
         break;
 
+#if VERSION >= VERSION_JP
     case STADIUM_SELECT_STATE_CHALLENGE_BACK:
         overlayFlags = challengeSelectState;
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
             menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;
+#endif
 
     case STADIUM_SELECT_STATE_MESSAGE_OPEN:
         insertSceneTask(messageBox_init, 0x3000);
@@ -329,11 +344,21 @@ void selectStadiumScreen(void) {
             if (gameSetUpStep.preventCursorMovement[1] != 0) {
                 break;
             }
+#if VERSION == VERSION_JP
             stadiumFlags = stadiumSelectFlags;
 #endif
+#endif
+#if VERSION >= VERSION_JP
             stadiumFlags[STADIUM_SELECT_ROULETTE_MOVES] = 0;
             stadiumFlags[STADIUM_SELECT_ROULETTE] = 0;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
+#else // the demos go back to the captains, with only the two captains taken
+            memset(Static_Stats_Tables.charOnCharacterGridSelected, 0,
+                   sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
+            Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = 1;
+            Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[1]] = 1;
+            changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
+#endif
         } else {
             overlayFlags = challengeSelectState;
             overlayFlags[CHALLENGE_SELECT_REMOVE] = 1;
@@ -342,6 +367,9 @@ void selectStadiumScreen(void) {
                 changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
                 menuNumber.removeNow = 1;
+#if VERSION < VERSION_JP // the demos fade here
+                changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
                 Static_Stats_Tables.removeMenuBackground = 1;
                 changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             }
@@ -360,8 +388,21 @@ void selectStadiumScreen(void) {
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             stadiumFlags = stadiumSelectFlags;
             stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] = 0;
+#if VERSION >= VERSION_JP
             cssWork.stadiumChosen = FALSE;
             changeScreenVariables(MENU_SCREEN_GAME_SETTINGS);
+#else // the demos start the match with the settings of the attract-mode match
+            setDemoMatchSettings();
+            stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] = 1;
+            unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
+            unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
+            menuNumber.removeNow = 1;
+            changeScreenVariables(MENU_SCREEN_EXIT);
+#endif
         } else {
             overlayFlags = challengeSelectState;
 
@@ -402,6 +443,12 @@ void stadiumSelectControls(u8 port) {
         menuCursors.stadium = roll;
         stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] = stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] - 1;
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
+#if VERSION < VERSION_JP // the demos end the roulette here
+        if ((s8)stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] < 0) {
+            stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] = 0;
+            stadiumSelectFlags[STADIUM_SELECT_ROULETTE] = 0;
+        }
+#endif
         return;
     }
 
@@ -436,10 +483,20 @@ void stadiumSelectControls(u8 port) {
 #endif
         {
             next = menuCursors.stadium;
+#if VERSION >= VERSION_JP
             next--;
             if (next < 0) {
                 next = STADIUM_SELECT_CURSOR_COUNT - 1;
             }
+#else // the demos only let the cursor stop on Mario Stadium and Peach Garden
+            do {
+                next--;
+                if (next < 0) {
+                    next = STADIUM_SELECT_CURSOR_COUNT - 2;
+                }
+            } while (cursorToStadIDMapping[next] != STADIUM_ID_MARIO_STADIUM &&
+                     cursorToStadIDMapping[next] != STADIUM_ID_PEACH_GARDEN);
+#endif
             menuCursors.stadium = next;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_LEFT);
@@ -450,36 +507,57 @@ void stadiumSelectControls(u8 port) {
 #endif
         {
             next = menuCursors.stadium;
+#if VERSION >= VERSION_JP
             next++;
             if (next == STADIUM_SELECT_CURSOR_COUNT) {
                 next = 0;
             }
+#else
+            do {
+                next++;
+                if (next > STADIUM_SELECT_CURSOR_COUNT - 1) {
+                    next = 0;
+                }
+            } while (cursorToStadIDMapping[next] != STADIUM_ID_MARIO_STADIUM &&
+                     cursorToStadIDMapping[next] != STADIUM_ID_PEACH_GARDEN);
+#endif
             menuCursors.stadium = next;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
     } else if (input[1] & INPUT_TRIGGER_R) {
+#if VERSION >= VERSION_JP // R does nothing in the demos
         if (mode != GAME_TYPE_CHALLENGE) {
             stadiumSelectFlags[STADIUM_SELECT_ROULETTE] = 1;
             stadiumSelectFlags[STADIUM_SELECT_ROULETTE_MOVES] = STADIUM_ROULETTE_CURSOR_MOVES;
         }
+#endif
     } else if (input[1] & INPUT_BUTTON_A) {
         cursor = &menuCursors.stadium;
         if (*cursor < STADIUM_SELECT_CURSOR_COUNT) {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 &&
                 cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[MENU_SFX_DENIED - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
+#if VERSION >= VERSION_JP
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors.stadium];
                 cssWork.stadiumChosen = TRUE;
                 stadiumLoadQueue_pushLoad();
+#else
+            } else {
+                g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors.stadium];
+                cssWork.stadiumChosen = TRUE;
+#endif
                 cursorSndFx(INPUT_BUTTON_A);
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CONFIRM);
                 menuControlVariables->currentState = STADIUM_SELECT_STATE_WAIT_CONFIRM;
             }
         }
     } else if (input[1] & INPUT_BUTTON_B) {
-        if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+#if VERSION >= VERSION_JP // the demos don't wait for the last step to finish
+        if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0)
+#endif
+        {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
             menuControlVariables->previousScreen = MENU_SCREEN_STADIUM_SELECT;
