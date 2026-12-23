@@ -305,7 +305,7 @@ void challenge_showEndingTeamTask(void) {
             playMenuSound(0x44);
         }
         if (item->timer-- == 0) {
-            item->timer = 0x64;
+            item->timer = DEMO_VALUE(0xF0, 0x64);
             item->phase = ENDING_TEAM_PHASE_SHOW_OVERLAY;
         }
         break;
@@ -325,7 +325,7 @@ void challenge_showEndingTeamTask(void) {
             playStream(0xC);
         }
         if (item->timer-- == 0) {
-            item->timer = 0xB4;
+            item->timer = DEMO_VALUE(0x168, 0xB4);
             item->phase = 4;
         }
         break;
@@ -464,9 +464,11 @@ void challengeShop_task(void) {
                                challengeState->coins) {
                     menuMessage_setScript(0x268, 0);
                     sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
+#if VERSION >= VERSION_JP // the demos let the player buy the item he already holds
                 } else if (challengeState->currentShopItem == slot && challengeShopItemIsEquippable[slot] == 1) {
                     menuMessage_setScript(0x269, 0);
                     sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
+#endif
                 } else {
                     item->phase = SHOP_PHASE_ASK_CONFIRM;
                 }

@@ -251,7 +251,9 @@ void challenge_playerGrowthTask(void) {
         menuNumber.challengeDifficulty = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
         menuNumber.screen = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
+#if VERSION >= VERSION_JP // the demos leave the header's label as it is
         setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
+#endif
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = GROWTH_PHASE_WAIT_FADE_IN;
         break;
@@ -343,6 +345,13 @@ void challenge_playerGrowthTask(void) {
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = GROWTH_PHASE_WAIT_PAGE_BACK;
+#if VERSION < VERSION_JP // in the demos, A closes the item history too
+        } else if (buttons & INPUT_BUTTON_A) {
+            HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
+            item->timer = 30;
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            item->phase = GROWTH_PHASE_CLOSE_TIMER;
+#endif
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
             item->timer = 30;
@@ -516,11 +525,13 @@ void challenge_showPostGameGrowthTask(void) {
             SHOW_GROUP(8) = TRUE;
             SHOW_GROUP(9) = TRUE;
         }
+#if VERSION >= VERSION_JP // the demos always start on the first page
         if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
             menuWork->growthPage = FALSE;
         } else {
             menuWork->growthPage = TRUE;
         }
+#endif
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->phase = POST_GAME_PHASE_WAIT_FADE_IN;
         break;
@@ -546,9 +557,13 @@ void challenge_showPostGameGrowthTask(void) {
                 playMenuSound(57);
             } else if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
                 setMenu(MENU_HEADER_CHALLENGE_NONE_JOINED);
+#if VERSION >= VERSION_JP
             } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
                 setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             } else {
+#else // the demos leave the header as it is after a loss
+            } else if (menuWork->eventResult != CHALLENGE_RESULT_LOSS) {
+#endif
                 setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             }
             menuWork->growthPage = FALSE;
@@ -556,10 +571,10 @@ void challenge_showPostGameGrowthTask(void) {
             menuNumber.challengeDifficulty = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneEarnedStar == TRUE) {
-                setMenu(43);
+                setMenu(MENU_HEADER_CHALLENGE_STARS_EARNED);
                 playMenuSound(63);
             } else {
-                setMenu(44);
+                setMenu(MENU_HEADER_CHALLENGE_NO_STARS_EARNED);
             }
             if (challengeState->isEndingScene == 0) {
                 SHOW_GROUP(US_JP(59, 58)) = TRUE;
@@ -597,10 +612,10 @@ void challenge_showPostGameGrowthTask(void) {
         if (cur->timer-- == 0) {
             menuWork->growthPage = TRUE;
             if (menuWork->someoneEarnedStar == TRUE) {
-                setMenu(43);
+                setMenu(MENU_HEADER_CHALLENGE_STARS_EARNED);
                 playMenuSound(63);
             } else {
-                setMenu(44);
+                setMenu(MENU_HEADER_CHALLENGE_NO_STARS_EARNED);
             }
             if (challengeState->isEndingScene == 0) {
                 SHOW_GROUP(US_JP(59, 58)) = TRUE;
@@ -741,7 +756,9 @@ void challenge_showPostGameGrowthTask(void) {
             cur->timer = 1;
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
+#if VERSION >= VERSION_JP // the demos don't make the player stand still on the map here
         mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
+#endif
         cur->phase = POST_GAME_PHASE_WAIT_FADE_IN_DONE;
         break;
     case POST_GAME_PHASE_WAIT_FADE_IN_DONE:
