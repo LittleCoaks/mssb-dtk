@@ -156,7 +156,9 @@ u16 glyphTextWidthForFont(u16 *p, u16 idx);
 u16 menuMessage_getStringWidth(s32 idx, u16 mode);
 u32 menuMessage_getString(s32 idx, u16 mode);
 void menuMessage_init(u8 arg0);
+#if VERSION >= VERSION_JP // not in the demos
 void saveSelect_loadSavedTeam(void);
+#endif
 void saveSelect_initFileMenu(void);
 void saveSelect_insertFileMenuTask(void);
 void saveSelect_updateDelete(void);

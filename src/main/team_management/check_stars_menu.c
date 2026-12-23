@@ -32,14 +32,18 @@ void challengeCheckStarsMenuLoading(void) {
             UI_RECORD(scene, REC_CHAR_PANEL)->playMode = UI_PLAY_FORWARD;
             UI_RECORD(scene, REC_STAR_DETAIL_PANEL)->playMode = UI_PLAY_FORWARD;
             UI_RECORD(scene, REC_CHAR_LIST)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos don't draw the list of stars or mark a completed star here
             challengeDrawStarsOnMissionMenu();
+#endif
             drawStarProgressionMenu(scene);
+#if VERSION >= VERSION_JP // the demos don't mark a finished mission
             if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->frame = 0;
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD(scene, REC_STAR_CURSOR)->frame = UI_FRAME(1);
             }
+#endif
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
@@ -81,6 +85,7 @@ void challengeCheckStarsMenuLoading(void) {
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->frame = UI_FRAME(10);
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->playMode = UI_PLAY_BACKWARD;
             drawStarProgressionMenu(scene);
+#if VERSION >= VERSION_JP // the demos don't mark a finished mission
             if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags |= UI_FLAG_VISIBLE;
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->frame = 0;
@@ -90,6 +95,7 @@ void challengeCheckStarsMenuLoading(void) {
                 UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD(scene, REC_STAR_CURSOR)->frame = 0;
             }
+#endif
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
@@ -103,7 +109,34 @@ void challengeCheckStarsMenuLoading(void) {
         break;
 
     case CHECK_STARS_SCENE_EXIT_CHAR_VIEW:
+#if VERSION >= VERSION_JP
         checkStarsMenu_exitCharView(scene);
+#else // the demos only hide the star marks, without a complete mark or text for the first star
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
+            int i;
+
+            UI_RECORD(scene, REC_CHAR_PANEL)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+
+            for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
+                UI_RECORD_AT(scene, REC_STAR_CURSOR_DONE, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, REC_STAR_CURSOR, i)->frame = 0;
+                UI_RECORD_AT(scene, REC_STAR_CURSOR, i)->flags &= ~UI_FLAG_VISIBLE;
+            }
+
+            UI_RECORD(scene, REC_STAR_DETAIL_COMPLETE)->flags &= ~UI_FLAG_VISIBLE;
+            g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
+        }
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
+            int n = 0;
+
+            n += stopUIRecordAtFrame(scene, REC_CHAR_PANEL, 0x0A) != FALSE;
+            if (n == 1) {
+                g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
+                g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
+            }
+        }
+#endif
         break;
 
     case CHECK_STARS_SCENE_LOAD_CHAR_VIEW:

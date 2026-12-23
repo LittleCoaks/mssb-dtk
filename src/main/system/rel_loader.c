@@ -30,7 +30,6 @@
 #include "main/system/video_rate.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/model/model.h"
-#include "main/system/loader_files.h"
 #include "main/ui/scene_transition.h"
 
 
@@ -44,6 +43,10 @@ static MatchFileDescriptor relFileTable[3] = {
     { 0x0000040B, 0x40102984, 0x00000800, 0x0005A998 },
     { 0x0000040B, 0x40229DC0, 0x0005B800, 0x000F81A4 },
     { 0x0000040B, 0x4005957C, 0x00154000, 0x00027504 },
+#elif VERSION < VERSION_JP
+    { 0x0000040B, 0x401007B4, 0x00000800, LANG_US_JP(0x00059570, 0x000595A8) },
+    { 0x0000040B, LANG_US_JP(0x4021E770, 0x4021E8B0), 0x0005A000, LANG_US_JP(0x000F20B0, 0x000F2180) },
+    { 0x0000040B, 0x4004F164, 0x0014C800, LANG_US_JP(0x00023D30, 0x00023D44) },
 #else
     { 0x0000040B, US_JP(0x401027E4, 0x40102074), 0x00000800, US_JP(0x0005A818, 0x0005A544) },
     { 0x0000040B, US_JP(0x402220F8, 0x40222A88), US_JP(0x0005B800, 0x0005B000), US_JP(0x000F4450, 0x000F4724) },
@@ -226,7 +229,7 @@ void handleLoadingProcess(void) {
             g_System.menuEntry = MENU_ENTRY_BOOT;
         }
         if (isHealthWarningShown()) {
-#else
+#elif VERSION >= VERSION_JP
 #if VERSION >= VERSION_US
         if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
             setProgressiveMode((g_System.resetCode >> 1) & 1);
@@ -253,6 +256,14 @@ void handleLoadingProcess(void) {
 #else
         if (g_System.restartedByGame) {
 #endif
+#else // the demos turn progressive mode off, so they never ask for it
+        setProgressiveModeFlag(0);
+        if (getProgressiveMode()) {
+            g_System.menuEntry = MENU_ENTRY_PROGRESSIVE_SCAN;
+        } else {
+            g_System.menuEntry = MENU_ENTRY_BOOT;
+        }
+        if (g_System.restartedByGame) {
 #endif
             g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
@@ -310,6 +321,7 @@ void handleLoadingProcess(void) {
         }
         break;
     case REL_LOADER_GAME_ENDING:
+#if VERSION >= VERSION_JP // the demos don't wait for the music to stop, so they have one step less
         if (g_System.matchExitCode != 0) {
             DrawShadows(0);
             sndSilence();
@@ -318,6 +330,12 @@ void handleLoadingProcess(void) {
         /* fall through */
     case REL_LOADER_RUN_GAME:
         if (g_System.matchExitCode != 0 && jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
+#else
+        if (g_System.matchExitCode != 0) {
+            DrawShadows(0);
+            sndSilence();
+            jukeboxCmd(JUKEBOX_CMD_STOP);
+#endif
             jukeboxRemoveTrack(jukeboxGetCurrent());
             unlinkRel(node);
             node->loaderState = REL_LOADER_LOAD_MENU;
@@ -325,12 +343,18 @@ void handleLoadingProcess(void) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
                 g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
                 g_System.bootEntry = BOOT_ENTRY_TITLE;
+#if VERSION >= VERSION_JP
             } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 0) {
                     g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
+#else // the demos go back to the title screen after a match, and to the menus only if the player quit it
+            } else if (returnToMenuAfterMatch == FALSE) {
+                g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
+                g_System.bootEntry = BOOT_ENTRY_TITLE;
+#endif
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {

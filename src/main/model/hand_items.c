@@ -124,13 +124,16 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
     void* handPtrs[2];
     u32 mode;
 
+#if VERSION >= VERSION_JP // the demos don't check for a missing character
     if (a == NULL) {
         return;
     }
+#endif
 
     setHandModelAttached(a->objIndex, 0, FALSE);
     setHandModelAttached(a->objIndex, 1, FALSE);
 
+#if VERSION >= VERSION_JP // the demos leave the special bat as it is in the menu animations
     switch (a->charId) {
     case CHAR_ID_PETEY:
         i = 0;
@@ -139,10 +142,13 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
         i = 3;
         break;
     }
+#endif
 
     if ((a->animId >= CHARACTER_ANIM_MENU_IDLE && a->animId < CHARACTER_ANIM_COUNT) || a->animId == -1) {
+#if VERSION >= VERSION_JP // the demos leave the special bat as it is
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][0], FALSE);
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][1], FALSE);
+#endif
         return;
     }
 
@@ -162,6 +168,17 @@ void updateSpecialBatAttach(CharacterModel* a, void* unused) {
     } else {
         flag = !a->fieldingArm;
     }
+
+#if VERSION < VERSION_JP // the demos pick the special bat here
+    switch (a->charId) {
+    case CHAR_ID_PETEY:
+        i = 0;
+        break;
+    case CHAR_ID_MONTY:
+        i = 3;
+        break;
+    }
+#endif
 
     handPtrs[flag] = a->handItems->blocks[0].effect.enabled != 0 ? &a->handItems->blocks[0].effect.ctl : NULL;
     handPtrs[!flag] = a->handItems->blocks[1].effect.enabled != 0 ? &a->handItems->blocks[1].effect.ctl : NULL;

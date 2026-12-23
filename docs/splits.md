@@ -134,7 +134,7 @@ one unit went to that unit: `0x118-0x1D0` -> `rep_0.c`, `0x273E0-0x27C98` ->
 merged because `fn_3_C937C`'s codegen depends on the full size),
 `0x2A448-0x2A4A8` -> `rep_4138.c`, `0x10AB0-0x111A8` (per-stadium tables) ->
 `stadium_framework.c`, `0xF4A8-0xF4E0` -> `hud_gauges.c`, and `.bss
-0x9FD8-0xA018` -> `pitcher_fire_effect.c`.
+0x9FD0-0xA018` -> `pitcher_fire_effect.c`.
 
 Four large shared tables have no code unit between their link-order
 neighbours, so each became a data-only unit (two were later found to be code
@@ -1575,7 +1575,10 @@ calls `fn_80008E08` and `PostRetraceCallback`). `.bss lbl_801181A0` (read only
 by `main`) is the first `.bss` object; `.sbss2 0x803CD300` (read only by
 `main`, claimed for `File_0x80009180` earlier today) moves with it.
 `s32DataId`/`s32ProgId` (`0x803CBBD0`, read by `PrepFilesToBeLoaded` and
-`handleLoadingProcess`) start the next TU and stay unowned.
+`handleLoadingProcess`) follow it, and so does `PrepFilesToBeLoaded`
+(`0x800096DC-0x800097A0`), which was `system/loader_files.c` until 2026-12-23.
+In both demos `s32DataId` is at `0x803C39CC`, right after the last word of
+`main`. A new object would start at a multiple of 8, so they are one TU.
 
 | section | range |
 |---|---|
@@ -2627,8 +2630,8 @@ start at the beginning of each section.
 |---|---|---|
 | `hud/hud_gauges.c` | `.data 0xF4A8-0xF4E0` | The first table has 40 bytes. Including the four zeros at `0xF4A4` duplicated the linker's alignment padding. |
 | `match_setup/pause_menu.c` | `.data 0xF510-0xFA68` | The first 40-byte table starts on an eight-byte boundary. `CommonUIFiles_pauseMenu` follows at `0xF538`. Leave `0xF50C-0xF510` unassigned. |
-| `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
-| `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
+| `stadium/sta_c0.c` | `.bss 0x9F38-0x9FCC` | `marioSeaMorph` is the last object. |
+| `pitching/pitcher_fire_effect.c` | `.bss 0x9FD0-0xA018` | Nothing reads the 12 bytes before the texture array at `0x9FDC`. In the demos there are 8 bytes there, so the unit starts at `0x9FD0`: the next multiple of 8 would leave no room for them. |
 | `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6B8` | The unused byte at `0xB698` and firework toggle at `0xB699` come first. The unreferenced rest was added in the fifth pass (2026-12-20). |
 | `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB790` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last referenced `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`. The unreferenced rest up to `chain_chomp_sprint.c` was added in the fifth pass (2026-12-20). |
 | `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
@@ -2674,7 +2677,7 @@ from the extracted object. Its internal boundaries remain provisional.
 `relFileTable` has three entries at `0x800E8AA8`, `textFileTable` has
 three at `0x800E8AD8` and `loaderFileTable` has 62 at `0x800E8B08`.
 The last group ends at `0x800E8EE8`. Two file entries follow, then the
-jump table at `0x800E8F08`. `system/loader_files.c` keeps the paths
+jump table at `0x800E8F08`. `system/main.c` keeps the paths
 in `.rodata`. Its `PrepFilesToBeLoaded` reads those two entries through
 externs. It no longer owns `.data 0x800E8EE8-0x800E8F08`.
 
@@ -2745,13 +2748,13 @@ In `challenge_common.c`, the descriptor block has a relocation at
 `0x13320` to `drawMenuActorTable`. Its pointer at `0x13374` refers to the particle record
 at `0x13324`.
 
-## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x11300`
+## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x112E8`
 
 `movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by
 `movie_player.c`, which links between `particle_editor.c` and `bat_sim.c`, the units on
-either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
-part of the same object: with only the descriptor, `bat_sim`'s `.data` linked
-at `0x112E8` and debug.rel failed, so they are not alignment padding.
+either side of the range. The 24 zero bytes after it are alignment padding (2026-12-23). `bat_sim.c` has a GX
+display list, which has to be aligned to 32 bytes. In the demos the padding is 8 bytes,
+and it ends on a multiple of 32 there too.
 
 The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
 `collision_draw.c` (2026-12-20, fifth pass). The attempt here to give that split

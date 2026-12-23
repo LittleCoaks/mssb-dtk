@@ -97,7 +97,6 @@ static u8 marioStadiumFileTypes[16] = {
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
-static u8 lbl_3_bss_9FCC[DEMO_VALUE(0x8, 0xC)];
 static MorphEffect marioSeaMorph;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;

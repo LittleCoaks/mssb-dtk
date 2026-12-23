@@ -18,6 +18,9 @@ typedef enum _TM_SOUND {
 s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
 int randRangeInclusive(int a, int b);
+#if VERSION < VERSION_JP // only in the demos
+u32 nextRandSeed(void);
+#endif
 void playMenuInputSound(u16 input);
 void changeMenuScreen(u16 screen);
 BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);

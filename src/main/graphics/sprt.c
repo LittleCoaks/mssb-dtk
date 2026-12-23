@@ -10,6 +10,9 @@ struct SpriteBufEntry {
     /*0x00*/ s32 mode;
     /*0x04*/ void (*fn)(SpriteBufEntry* entry);
     /*0x08*/ GDCurrentDL* rec;
+#if VERSION < VERSION_JP // the demos note here which layer is number 5; nothing reads it
+    /*0x0C*/ u8 isLayer5;
+#endif
 };
 
 typedef struct SpriteProjection {
@@ -214,6 +217,9 @@ void flushSpriteLayers(void) {
                 DCStoreRangeNoSync(currentSpriteList->begin, len);
                 spriteLayerCallbacks[spriteBufferIndex][i].rec = currentSpriteList;
                 spriteLayerCallbacks[spriteBufferIndex][i].fn = drawSpriteLayer;
+#if VERSION < VERSION_JP // the demos note which layer is number 5; nothing reads it
+                spriteLayerCallbacks[spriteBufferIndex][i].isLayer5 = i == 5;
+#endif
                 addDrawCallback(spriteLayerDrawPhases[i], (void*)&spriteLayerCallbacks[spriteBufferIndex][i]);
             }
             currentSpriteList++;
@@ -446,6 +452,11 @@ static inline s32 updateSpriteProjection(void) {
 
 static inline s32 updateSpriteView(void) {
     if (memcmp(previousSpriteState->mtx, currentSpriteRenderState->mtx, sizeof(Mtx)) != 0) {
+#if VERSION < VERSION_JP // the demos report a matrix change of layer 5
+        if (currentSpriteLayer == 5) {
+            OSReport("Set Cam Mtx for SP_PRI_0\n");
+        }
+#endif
         PSMTXCopy(currentSpriteRenderState->mtx, previousSpriteState->mtx);
         spriteReserve(5 + sizeof(Mtx));
         writeSpriteXFHeader(12, 0); // position matrix 0

@@ -3984,6 +3984,7 @@ void css_markLockedCharacters(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // not in the demos
 // .text:0x000033BC size:0xD0 mapped:0x80642450
 s32 css_challengeLineupPositionsValid(void) {
     s32 valid = TRUE;
@@ -3996,6 +3997,7 @@ s32 css_challengeLineupPositionsValid(void) {
     }
     return valid;
 }
+#endif
 
 // .text:0x0000323C size:0x180 mapped:0x806422D0
 /* Kept out of line: its caller would otherwise inline it. */

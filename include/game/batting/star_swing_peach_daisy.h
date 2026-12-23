@@ -31,7 +31,9 @@ typedef struct _DaisyStarEffectParams {
 
 void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
 void peachDaisyStarEffect_setup(BOOL isDaisy);
+#if VERSION >= VERSION_JP // not in the demos
 void daisyStarSwing_end(void);
+#endif
 int daisyStarSwing_getReappearFrame(void);
 void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BOOL applySteer);
 

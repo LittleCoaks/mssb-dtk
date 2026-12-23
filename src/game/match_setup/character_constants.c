@@ -480,7 +480,7 @@ u8 wallJumpAnimLeadFrames[VIDEO_RATES] = {
 };
 #endif
 
-s16 characterHeightsCm[] __attribute__((aligned(8))) = {
+s16 characterHeightsCm[] = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
     180, 150, 170, 150, 140, 230, 150, 170, 230, 200, 200, 200,
     150, 150, 150, 180, 120, 150, 150, 150, 150, 170, 170, 170,

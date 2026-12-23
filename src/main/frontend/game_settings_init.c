@@ -6,6 +6,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/game_settings_screen.h"
 
+#if VERSION >= VERSION_JP // in the demos this is in game_settings_update.c
 u8 lbl_803C5EF8[0xC];
 
 
@@ -118,3 +119,4 @@ void initGameSettingsScreenState(void) {
         gameSettings.step = GAME_SETTINGS_STEP_WAIT_PROCESS;
     }
 }
+#endif

@@ -57,7 +57,7 @@ typedef struct {
 extern AudioFileDescriptors audioFileDescriptors;
 
 BOOL popAllButCommonSoundGroup(void);
-extern u8 menuFxVolumes[0x10];
+extern u8 menuFxVolumes[DEMO_VALUE(0x11, 0x10)];
 // An entry from 6 on: the demos have five more before them, all at full volume.
 #define MENU_FX_VOLUME(index) menuFxVolumes[DEMO_VALUE((index) + 5, index)]
 

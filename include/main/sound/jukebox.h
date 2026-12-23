@@ -84,7 +84,7 @@ typedef struct StreamDescriptor {
     /* 0x0C */ u32 sizeC;
 } StreamDescriptor; // size 0x10
 
-extern StreamDescriptor streamDescriptors[15];   // 0x800E87B4, 0xF0 bytes
+extern StreamDescriptor streamDescriptors[];   // 0x800E87B4, 0xF0 bytes
 
 void jukeboxCmd(u32 cmd);
 void jukeboxInit(void);

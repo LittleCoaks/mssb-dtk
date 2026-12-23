@@ -1723,7 +1723,11 @@ void sceneFx_clearAnimEventHooks(void) {
 void pauseAnimations(void) {
     int i;
 
+#if VERSION >= VERSION_JP // the demos start the particle system over
     resetParticleSystem();
+#else
+    initParticleSystem();
+#endif
     chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
     i = HUGE_ANIM_OBJECT_COUNT - 1;
@@ -2624,8 +2628,6 @@ void footprints_setSizeForCharacter(int blobIndex, int charId) {
 }
 
 #if VERSION < VERSION_JP // only in the demos, and nothing calls it: leaves skid marks at both feet of a character
-BOOL fn_8001AE44(int objIndex, int part, Mtx out);
-
 void extendFootSkidMarks(int objIndex) {
     AnimObject* actor = ANIM_OBJ(objIndex);
     Mtx foot;
@@ -2637,14 +2639,14 @@ void extendFootSkidMarks(int objIndex) {
     if (actor->charId == CHAR_ID_BOO || actor->charId == CHAR_ID_KINGBOO) {
         return;
     }
-    fn_8001AE44(objIndex, 0x22, foot);
+    getCharacterPartMtx(objIndex, 0x22, &foot);
     pos.x = foot[0][3];
     pos.y = -0.001f;
     pos.z = foot[2][3];
     if (!extendSkidMark(&pos, objIndex * 2)) {
         spawnSkidMark(&pos, objIndex * 2, &footSkidMarkParams);
     }
-    fn_8001AE44(objIndex, 0x1E, foot);
+    getCharacterPartMtx(objIndex, 0x1E, &foot);
     pos.x = foot[0][3];
     pos.y = -0.001f;
     pos.z = foot[2][3];

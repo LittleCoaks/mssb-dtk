@@ -123,9 +123,9 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str],
         """The object matches, and is linked, in these versions only."""
         return config.version in versions
 
-    # Matches in every version that is linked from source. An object that doesn't match
-    # in one of them names the others with MatchingFor. docs/versions.md lists what differs.
-    Matching = MatchingFor("GYQE01", "GYQJ01", "GYQP01")
+    # Matches in every version. An object that doesn't match in one of them names the others with
+    # MatchingFor. docs/versions.md lists what differs.
+    Matching = True
     NonMatching = False               # Object does not match and should not be linked
     Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
@@ -444,7 +444,6 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str],
                 Object(Matching, "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
                 Object(Matching, "main/system/main.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
                 Object(Matching, "main/system/build_date.c", extra_cflags=build_date_flags),
-                Object(Matching, "main/system/loader_files.c", extra_cflags=["-cpp_exceptions on"]),
                 Object(Matching, "main/system/rel_loader.c", extra_cflags=["-cpp_exceptions on"]),
                 Object(Matching, "main/ui/bezier.c"),
                 Object(Matching, "main/ui/ui_keyframe.c", extra_cflags=["-cpp_exceptions on"]),

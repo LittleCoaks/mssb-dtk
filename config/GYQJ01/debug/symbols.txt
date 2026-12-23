@@ -2286,7 +2286,6 @@ gFire1Items = .data:0x00010BD0; // type:object size:0x268
 gSmokeItems = .data:0x00010E38; // type:object size:0x268
 gFireballItems = .data:0x000110A0; // type:object size:0x134
 movie1FileDescriptorDebug = .data:0x000111D8; // type:object size:0x10
-lbl_1_data_112E8 = .data:0x000111E8; // type:object size:0x18
 gBatSimParams = .data:0x00011200; // type:object size:0x3C scope:local data:byte
 gBatSimEnvParams = .data:0x0001123C; // type:object size:0x24 scope:local
 gBatCubePositions = .data:0x00011260; // type:object size:0x60 data:float

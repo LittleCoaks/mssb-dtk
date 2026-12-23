@@ -4,7 +4,9 @@
 #include "mssbTypes.h"
 
 void css_updateStartMatchConfirm(void);
+#if VERSION >= VERSION_JP // not in the demos
 s32 css_challengeLineupPositionsValid(void);
+#endif
 void css_markLockedCharacters(void);
 E(u8, BOOL) closeZMenu(u8 port);
 void css_updateLineupEditor(u8 team);

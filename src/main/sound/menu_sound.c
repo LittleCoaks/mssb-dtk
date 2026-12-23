@@ -64,7 +64,7 @@ SND_VOICEID playMenuSound(int index) {
 
 static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
     SND_VOICEID voice = sndFXStartEx(id, *vol, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
-    sndFXCtrl(voice, SND_MIDICTRL_REVERB, 0);
+    sndFXCtrl(voice, SND_MIDICTRL_REVERB, DEMO_VALUE(95, 0));
     return voice;
 }
 

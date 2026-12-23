@@ -24,6 +24,9 @@
 #include "main/graphics/shadow_map.h"
 #include "main/system/video_rate.h"
 #include "main/frontend/mb_subfunc.h"
+#include "main/system/rel_loader.h"
+#include "main/file/convert_path.h"
+#include "menus/system/menu_screen.h"
 #include "main/effects/ball_water.h"
 #include "main/graphics/debug_font.h"
 #include "main/graphics/sprt.h"
@@ -40,6 +43,11 @@
 #define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
 #define RESET_COMBO_FRAMES 30
 
+#if VERSION < VERSION_JP // only the demos end after a time
+#define TRIAL_ENDED_FRAMES 180
+#define TRIAL_IDLE_FRAMES 3600 // one minute without input ends the trial
+#endif
+
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
@@ -51,20 +59,33 @@ SystemState g_System;
 static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
+s32 s32ProgId;
+s32 s32DataId;
+#if VERSION < VERSION_JP // the demos go back to the title screen after a match, unless this is set
+s32 returnToMenuAfterMatch;
+#endif
 MenuControl* menuControlVariables;
 u8 challengeSelectState[8];
 u8 resetButtonPressed;
 u8 resetComboTriggered;
 u8 drawBufferIndex;
+#if VERSION >= VERSION_JP // the demos have no active decoder
 void* activeDecoder;
+#endif
 void (*blackScreenCallback)(void);
+#if VERSION >= VERSION_JP // the demos keep three other counters here
 u8 resetComboReleasedFrames;
+#endif
 #if VERSION >= VERSION_US
 s32 resetComboHeldFrames;
 s32 resetEnabled;
 s32 mutedForDiscError;
+#elif VERSION >= VERSION_JP
+u8 resetComboHeldFrames;
 #else
 u8 resetComboHeldFrames;
+s32 trialEndedState; // counts up from -180 while the message that the trial has ended is shown, then 1
+s32 idleFrames;      // since the last input on any controller
 #endif
 u8 discErrorActive;
 s32 discErrorStatus;
@@ -93,6 +114,7 @@ static inline void updateDiscErrorStatus(void) {
     }
 }
 
+#if VERSION >= VERSION_JP
 // Counts the reset combo; returns nonzero when main should leave its loop.
 static inline s32 resetRequested(u8 cur) {
     u16 held;
@@ -137,6 +159,56 @@ static inline s32 resetRequested(u8 cur) {
     }
     return 0;
 }
+#else // in the demos a reset, or a minute without input, first shows that the trial has ended
+// Returns 1 when main should leave its loop, and a negative number while the message is shown.
+static inline s32 resetRequested(u32 cur) {
+    u16 held;
+
+    if (trialEndedState < 0) {
+        trialEndedState++;
+        if (trialEndedState == -1) {
+            trialEndedState = 1;
+        }
+        return trialEndedState;
+    }
+
+    held = g_PadInput[0].hold;
+    if (g_System.resetAllowed != 0 && g_System.resetComboReleased != 0 && (held & RESET_COMBO) == RESET_COMBO) {
+        resetComboHeldFrames++;
+    } else {
+        resetComboHeldFrames = 0;
+    }
+    if (resetComboHeldFrames >= RESET_COMBO_FRAMES) {
+        resetComboTriggered = 1;
+    }
+
+    if (g_System.consoleMenuRequested != 0) {
+        return 1;
+    }
+    if (resetButtonPressed != 0 || resetComboTriggered != 0) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == DVD_STATE_FATAL_ERROR)) {
+            if (g_System.resetAllowed != 0) {
+                trialEndedState = -TRIAL_ENDED_FRAMES;
+            }
+        }
+    }
+
+    if (g_System.resetAllowed == 0 || g_System._24 == 0 ||
+        (g_PadInput[0].hold | g_PadInput[1].hold | g_PadInput[2].hold | g_PadInput[3].hold) != 0) {
+        idleFrames = 0;
+    } else {
+        idleFrames++;
+    }
+    if (idleFrames > TRIAL_IDLE_FRAMES) {
+        if (!(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == DVD_STATE_FATAL_ERROR)) {
+            if (g_System.resetAllowed != 0 && g_System._24 != 0) {
+                trialEndedState = -TRIAL_ENDED_FRAMES;
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 #if VERSION >= VERSION_US
 s32 checkResetRequested(void) {
@@ -162,12 +234,14 @@ void enableReset(void) {
 }
 #endif
 
+#if VERSION >= VERSION_JP // the demos have no active decoder
 void* setActiveDecoder(void* p) {
     void* old = activeDecoder;
 
     activeDecoder = p;
     return old;
 }
+#endif
 
 u8 isDiscErrorActive(void) {
     updateDiscErrorStatus();
@@ -201,12 +275,18 @@ static inline void stopMotors(void) {
 }
 
 void main(void) {
+#if VERSION >= VERSION_JP // the demos keep the disc error and the draw token in one variable
     void* sem;
     u32 mode = 0;
     s32 ret;
     u32 status;
     u16 token;
     u8 cur;
+#else
+    u32 mode;
+    s32 ret;
+    u32 cur = 0;
+#endif
 #if VERSION >= VERSION_EU
     u32 code;
 
@@ -241,7 +321,10 @@ void main(void) {
 #else
     g_System.resetAllowed = 1;
 #endif
-#if VERSION <= VERSION_US
+#if VERSION < VERSION_JP // the demos start with the reset after a minute without input switched on
+    g_System.resetComboReleased = 1;
+    g_System._24 = 1;
+#elif VERSION <= VERSION_US
     g_System.resetComboReleased = 0;
 #endif
     g_System.consoleMenuRequested = 0;
@@ -266,14 +349,27 @@ void main(void) {
 #endif
     loadDefaultMinigameRecords();
 
+#if VERSION >= VERSION_JP // the demos name the semaphore where they wait for it
     sem = &g_Graphic.doneSemaphore;
+#endif
+
+
+#if VERSION >= VERSION_JP
     do {
+#else // the demos look for a reset at the start of the loop, and stop the game while the last message is shown
+    while (TRUE) {
+        ret = resetRequested(cur);
+        if (ret > 0) {
+            break;
+        }
+        mode = ret | cur;
+#endif
         if (mode == 0) {
             applyCharacterActorControls();
             drawShadowMap();
         }
         wakeDrawThread(1);
-        OSWaitSemaphore(sem);
+        OSWaitSemaphore(DEMO_VALUE(&g_Graphic.doneSemaphore, sem));
         GXSetCurrentGXThread();
         if (mode == 0) {
             drawScene3D();
@@ -283,9 +379,15 @@ void main(void) {
         readControllers();
         initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
 
+#if VERSION < VERSION_JP // only the demos end after a time
+        if (ret < 0) {
+            showTrialEndedScreen();
+        } else {
+#endif
         updateDiscErrorStatus();
 
         cur = discErrorActive;
+#if VERSION >= VERSION_JP // in the demos a disc error doesn't mute the sound or pause a movie here
         if (mode != cur) {
 #if VERSION >= VERSION_US
             if (cur == 0) {
@@ -318,6 +420,7 @@ void main(void) {
                 movie_play(activeDecoder, ((MovieDecoder *)activeDecoder)->mode);
             }
         }
+#endif
 
         if (cur != 0) {
             setDiscErrorScreen(discErrorStatus);
@@ -325,8 +428,11 @@ void main(void) {
             runSceneTasks();
             flushSpriteLayers();
         }
+#if VERSION < VERSION_JP // only the demos end after a time
+        }
+#endif
 
-        OSWaitSemaphore(sem);
+        OSWaitSemaphore(DEMO_VALUE(&g_Graphic.doneSemaphore, sem));
         GXSetCurrentGXThread();
         captureBlurFrame();
         while (*(volatile u8 *)&g_Graphic.drawing != 0) {
@@ -356,7 +462,11 @@ void main(void) {
         }
 
         blackScreenCallback = NULL;
+#if VERSION >= VERSION_JP // the demos look for a reset at the start of the loop
     } while (!resetRequested(cur));
+#else
+    }
+#endif
 
 #if VERSION >= VERSION_EU
     PADControlAllMotors(motorsOff);
@@ -366,11 +476,19 @@ void main(void) {
     DVDDumpWaitingQueue();
 #endif
     GXSetCurrentGXThread();
+#if VERSION >= VERSION_JP // the demos reuse cur for the token
     token = (u16)rand();
     GXSetDrawSync(token);
     GXFlush();
     while (GXReadDrawSync() != token) {
     }
+#else
+    cur = (u16)rand();
+    GXSetDrawSync(cur);
+    GXFlush();
+    while (GXReadDrawSync() != cur) {
+    }
+#endif
 #if VERSION >= VERSION_US
     AIRegisterStreamCallback(0);
     AIResetStreamSampleCount();
@@ -387,7 +505,7 @@ void main(void) {
         OSReport(gotoIplMessage);
 #endif
         stopMotors();
-        OSResetSystem(1, 0, 1);
+        OSResetSystem(DEMO_VALUE(0, 1), 0, 1);
     } else {
 #if VERSION >= VERSION_US
         mode = 0;
@@ -417,8 +535,33 @@ void main(void) {
         if (resetComboTriggered) {
             OSResetSystem(0, 1, 0);
         } else {
-            OSResetSystem(0, 1, 0);
+            OSResetSystem(0, DEMO_VALUE(0, 1), 0);
         }
 #endif
     }
+}
+
+#if VERSION < VERSION_JP // the pause menu and the minigame menus of the demos call it when the player quits
+void setReturnToMenuAfterMatch(int value) {
+    returnToMenuAfterMatch = value;
+}
+#endif
+
+const char aaaaDatPath[] = "aaaa.dat";
+const char zzzzDatPath[] = "ZZZZ.dat";
+
+void PrepFilesToBeLoaded(void) {
+    RelLoaderNode* node;
+
+    node = (RelLoaderNode*)currentDrawingItem;
+    g_System.heapLo = (u32)g_Graphic.stackStart;
+    g_System.heapHi = (u32)g_Graphic.stackEnd;
+    s32ProgId = ConvertPathToEntryNum(&aaaaDatFileDescriptor.path);
+    s32DataId = ConvertPathToEntryNum(&zzzzDatFileDescriptor.path);
+    node->loaderState = REL_LOADER_START;
+    currentDrawingItem->func = handleLoadingProcess;
+    OSReport("s32ProgId=%d\n", s32ProgId);
+    OSReport("s32DataId=%d\n", s32DataId);
+    g_PadSettings.repeatRate = 4;
+    g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
 }

@@ -12,6 +12,7 @@
 #include "string.h"
 #include "main/system/system_state.h"
 #include "main/mcard/mcard.h"
+#include "main/team_management/team_state.h"
 
 #define ROSTER_SLOT_EMPTY DEMO_VALUE(-1, 0x36)
 
@@ -24,7 +25,7 @@ u16 memoryCardTimer;
 // make g_SaveImage, which this file reads, common.
 MessageBoxOwner cardCheck;
 
-#if VERSION >= VERSION_JP // the demos write no CRC, and mcard_scene.c copies the loaded save itself
+#if VERSION >= VERSION_JP // the demos write no CRC
 // Memory card write callback: stamps the CRC of the options block and of every
 // Challenge slot into the image before it is written.
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
@@ -121,6 +122,61 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         }
     }
 }
+#else // the demos keep a second copy of the slots for the save select, and start a cleared slot over from here (mode 8)
+static inline void restoreOptions(SaveImage* save) {
+    SaveOptions* options = &save->options;
+
+    restoreSoundOutputMode(options->soundMode);
+    audioFileDescriptors.enableMusic = options->enableMusic;
+    g_System.rumbleOn = options->rumble;
+    memcpy(superstarUnlocked, options->superstarUnlocked, sizeof(options->superstarUnlocked));
+    memcpy(g_MinigameRecords, options->_148, sizeof(options->_148));
+    g_d_GameSettings.minigameUnlockLevel = options->minigameUnlockLevel;
+    memcpy(g_d_GameSettings.minigameUnlockedDifficulty, options->minigameUnlockedDifficulty, sizeof(g_d_GameSettings.minigameUnlockedDifficulty));
+    memcpy(g_d_GameSettings.characterUnlocked, options->characterUnlocked,
+           sizeof(g_d_GameSettings.characterUnlocked));
+    g_d_GameSettings.loadingTipsShown = options->loadingTipsShown;
+}
+
+void applyLoadedSaveData(u8 mode, u8 slotIdx) {
+    u8 carried[0xB10]; // carriedCharacters through fileCleared
+
+    g_System._1E |= g_SaveImage.systemByte1E;
+    if (mode & SAVE_BLOCK_OPTIONS) {
+        restoreOptions(&g_SaveImage);
+    }
+    if (mode & SAVE_BLOCK_CHALLENGE) {
+        if (slotIdx != SAVE_SLOT_ALL) {
+            memcpy(&g_SaveMirror.challenge[slotIdx], &g_SaveImage.challenge[slotIdx].state, sizeof(ChallengeState));
+            memcpy(&g_Challenge, &g_SaveMirror.challenge[slotIdx], sizeof(ChallengeState));
+        } else {
+            // The slots and the first tables of the options lie in the same order in both.
+            memcpy(&g_SaveMirror, g_SaveImage.challenge, sizeof(g_SaveMirror));
+            // BUG: the size of the whole mirror, so this also writes over the fields after saveSlots.
+            memcpy(g_TeamManagement.saveSlots, g_SaveImage.challenge, sizeof(g_SaveMirror));
+            memcpy(g_TeamManagement.saveSlotUsed, g_SaveImage.options.challengeSlotUsed, sizeof(g_TeamManagement.saveSlotUsed));
+        }
+    }
+    if (mode & 4) {
+        memcpy(g_SaveMirror._CF18, g_SaveImage.options._000, sizeof(g_SaveMirror._CF18));
+        memcpy(g_SaveMirror.practiceLevelCompleted, g_SaveImage.options.practiceLevelCompleted, sizeof(g_SaveMirror.practiceLevelCompleted));
+    }
+    if (mode & 8) {
+        memcpy(carried, g_SaveImage.challenge[slotIdx].state.carriedCharacters, sizeof(carried));
+        memset(&g_SaveMirror.challenge[slotIdx], 0, sizeof(ChallengeState));
+        memcpy(&g_SaveImage.challenge[slotIdx].state, &g_SaveMirror.challenge[slotIdx], sizeof(ChallengeState));
+        g_SaveMirror.challengeSlotUsed[slotIdx] = 1;
+        memcpy(g_SaveImage.options.challengeSlotUsed, g_SaveMirror.challengeSlotUsed, 4);
+        if (!(mode & 8)) { // never true here
+            memcpy(&g_TeamManagement.saveSlots[slotIdx], &g_SaveImage.challenge[slotIdx].state, sizeof(ChallengeState));
+            memcpy(&g_TeamManagement.saveSlotUsed[slotIdx], &g_SaveImage.options.challengeSlotUsed[slotIdx], sizeof(g_TeamManagement.saveSlotUsed));
+        }
+        g_SaveImage.dataBytes = OFFSET_OF(SaveImage, padding);
+        memset(&g_SaveMirror.challenge[slotIdx], 0, sizeof(ChallengeState));
+        memcpy(g_SaveMirror.challenge[slotIdx].carriedCharacters, carried, sizeof(carried));
+        memcpy(&g_Challenge, &g_SaveMirror.challenge[slotIdx], sizeof(ChallengeState));
+    }
+}
 #endif
 
 // Sanity check of the loaded Challenge state: no character twice in the saved
@@ -176,7 +232,7 @@ void calcSaveFileSize(void) {
 }
 
 #if VERSION < VERSION_JP // only the demos have this function; mcard_message_box.c calls it there
-u16 fn_8003EC98(void) {
+u16 getMemoryCardTimer(void) {
     return memoryCardTimer;
 }
 #endif

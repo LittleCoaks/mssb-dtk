@@ -200,12 +200,6 @@ size   game wallJumpAnimLeadFrames 0x36
 # scene_effects.c: only the demos have this function.
 symbol game extendFootSkidMarks = .text:0x000BB1F4; // type:function size:0x124
 
-# jukebox.c: only the demos have this function, which skips to the next track.
-symbol main jukeboxNext = .text:0x800A43A0; // type:function size:0xA4
-
-# minigame_framework.c calls this one, which only the demos have.
-symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
-
 # hud_gauges.c: the ordinal suffixes are not in the Japanese versions, and the table before them is whole.
 size   game lbl_3_data_F4A8 0x28
 nopair game inningOrdinalSuffixFrames
@@ -306,3 +300,143 @@ split  game game/match_setup/match_end.c .data 0x64D8 0x6508
 
 # gameplay_tables.c: one more number than the finished game.
 size   game challenge_baseCoinsAwarded 0x22
+
+# character_tables.c: the demos have the music of two stadiums only, and give superstars no bonus.
+pair   main marioStreamPath 0x800E1840
+size   main marioStreamPath 0x1C
+nopair main koopaStreamPath
+nopair main warioStreamPath
+nopair main yoshiStreamPath
+nopair main donkeyStreamPath
+nopair main toyStreamPath
+nopair main challengeMapStreamPath
+nopair main challengeDemoStreamPath
+nopair main challengeEndStreamPath
+nopair main challengeStaffRollStreamPath
+nopair main superstarStatBonus
+size   main loadingScreenWeights 0x33
+
+# sound_setup.c: most of these have the record of group 42 in the first 48 rows, and their own in 10 more.
+size   main audioFileTable 0x3A0
+asset audio/group_43.dat 0x195C800 0x353E0 0x000353E0 0 0
+asset audio/group_44.dat 0x1992000 0x20FA0 0x00020FA0 0 0
+asset audio/group_52.dat 0x19B3000 0x444E0 0x000444E0 0 0
+asset audio/group_01.dat 0x19F7800 0x44CA0 0x00044CA0 0 0
+asset audio/group_06.dat 0x1A3C800 0x10F6A0 0x0010F6A0 0 0
+
+# shadow_blob.c and mcard_scene.c: the demos have no saveBackupRequest.
+nopair main saveBackupRequest
+size   main g_ShadowBlobTable 0xD3C
+split  main main/graphics/shadow_blob.c .bss 0x802CF000 0x802CFD40
+
+# hand_foot_effects.c: the demos have no switch that turns the effects off.
+nopair main animEffectsEnabled
+size   main gxPerfSelected 0xC
+split  main main/graphics/gx_perf_overlay.c .sdata 0x803C3678 0x803C3688
+split  main main/effects/hand_foot_effects.c .sdata 0x803C3688 0x803C3698
+
+# team_management_screens.c: two variables that the later releases dropped.
+split  main main/graphics/camera_projection.c .sbss 0x803C3B08 0x803C3B10
+split  main main/team_management/team_management_screens.c .sbss 0x803C3B10 0x803C3B18
+
+split  main main/mcard/mcard_scene.c .bss 0x802CFD40 0x802DD360
+
+# process_code_update.c: a shorter message.
+size   main lbl_800E6970 0x2C
+
+# main.c: the end of the trial, and what follows a match.
+symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
+symbol main returnToMenuAfterMatch = .sbss:0x803C39C8; // type:object size:0x4 scope:global data:4byte
+nopair main mutedForDiscError
+nopair main resetEnabled
+nopair main resetComboReleasedFrames
+symbol main idleFrames = .sbss:0x803C39A8; // type:object size:0x4 scope:global data:4byte
+symbol main trialEndedState = .sbss:0x803C39AC; // type:object size:0x4 scope:global data:4byte
+pair   main resetComboHeldFrames 0x803C39B0
+size   main resetComboHeldFrames 0x1
+symbol main showTrialEndedScreen = .text:0x8000EF84; // type:function size:0x50 scope:global
+
+# menu_header.c: the end rows belong to the two tables.
+nopair main lbl_800FA0E0
+nopair main lbl_800FA6D0
+size   main menuHeaderUIRecords 0x460
+size   main menuHeaderScreens 0x5E0
+
+# orderchange.c: mb_subfunc.c calls this one too in the demos.
+symbol main nextRandSeed = .text:0x80040440; // type:function size:0x1C scope:global
+
+size   main menuFxVolumes 0x11
+nopair main lbl_800EB0B4
+
+# slide_effect.c: carried over 0x50 bytes too early.
+nopair main ballDashDustParams
+pair   main walkGrassParams 0x800F7AF8
+size   main walkGrassParams 0x54
+
+# save_data.c: only the demos have this one.
+symbol main getMemoryCardTimer = .text:0x8003EC98; // type:function size:0x8 scope:global
+
+# sprt.c: the demos' layer records are larger.
+size   main spriteLayerCallbacks 0x300
+
+# jukebox.c: a function that only the demos have.
+symbol main jukeboxNext = .text:0x800A43A0; // type:function size:0xA4 scope:global
+
+# movie.c: this is movie_stop; the demos have no movie_pause.
+symbol main movie_stop = .text:0x800A8F34; // type:function size:0x30 scope:global
+
+# boot_scenes.c: the movie record is an empty static here, after mb_subfunc.c's array; one colour more in .sdata.
+nopair main attractPlaysDemoNext
+split  main main/frontend/mb_subfunc.c .bss 0x802DD548 0x802DDA48
+split  main main/frontend/boot_scenes.c .bss 0x802DDA48 0x802DDA60
+symbol main BootSequenceFiles = .bss:0x802DDA48; // type:object size:0x10 scope:local
+symbol main artworkTexturesFileDescriptor = .data:0x80104598; // type:object size:0x10
+symbol main artworkUIRecords = .data:0x80104668; // type:object size:0x40
+symbol main unused_bootColor = .sdata:0x803C3704; // type:object size:0x4
+symbol main artworkUITask = .text:0x80066FA4; // type:function size:0x250 scope:global
+symbol main bootScenes_updateArtwork = .text:0x800671F4; // type:function size:0xB8 scope:global
+
+# character_select.c: the word after the message box tables is padding.
+nopair main messageBoxAutoConfirmTimer
+size   main messageBoxLayoutAnchors 0x14
+
+# hand_foot_effects.c: no flag for the first frame of Mario's hand fire; the tables are one word and three bytes shorter.
+nopair main marioHandFireStarted
+size   main animEffectTypes 0x75
+size   main lbl_803CB850 0xC
+
+split  main main/frontend/mb_subfunc.c .sdata 0x803C3700 0x803C3704
+split  main main/frontend/boot_scenes.c .sdata 0x803C3704 0x803C3710
+
+# mb_subfunc.c: the fade out has one step for each channel.
+nopair main streamFadeOutRate
+symbol main streamFadeOutRateRight = .sbss:0x803C3B1C; // type:object size:0x1 data:byte
+symbol main streamFadeOutRateLeft = .sbss:0x803C3B1D; // type:object size:0x1 data:byte
+
+# team_management_screens.c
+symbol main teamManagement_startCursorToConfirmInGame = .text:0x80057C30; // type:function size:0x378
+
+# model.c: a function that nothing calls.
+symbol main getCharacterPartMtx = .text:0x8001AE44; // type:function size:0xE4
+
+# mcard_scene.c: no backup of the save image, so no table before the icon; the card texts are in .rodata.
+nopair main lbl_800F7B00
+pair main sCardIcon 0x800F3000
+size main sCardIcon 0x2380
+pair main sCardBanner 0x800F5380
+nopair main sCardTitle
+nopair main sCardComment
+symbol main sCardTitle = .rodata:0x800E1D00; // type:object size:0x19 scope:local
+symbol main sCardComment = .rodata:0x800E1D1C; // type:object size:0xF scope:local
+extract sCardTitle card/sCardTitle.inc
+extract sCardComment card/sCardComment.inc
+symbol main unused_startLoadSaveSlotTask = .text:0x8003C704; // type:function size:0x90
+pair main applyLoadedSaveData 0x8003E730
+split main main/mcard/mcard_scene.c extab 0x80005F38 0x80005F88
+split main main/mcard/mcard_scene.c extabindex 0x80007994 0x80007A0C
+split main main/mcard/mcard_scene.c .text 0x8003A218 0x8003E730
+split main main/mcard/save_data.c extab 0x80005F88 0x80005FA0
+split main main/mcard/save_data.c extabindex 0x80007A0C 0x80007A30
+split main main/mcard/save_data.c .text 0x8003E730 0x8003F840
+# The memory card banner's pixel data (sCardBanner) holds words that read as pointers.
+block 0x800F5380 0x800F61E0

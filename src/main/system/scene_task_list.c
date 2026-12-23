@@ -1,5 +1,5 @@
 #include "main/system/scene_task_list.h"
-#include "main/system/loader_files.h"
+#include "main/system/main.h"
 
 // DSS_Head1 starts with a head and tail sentinel for each list; the rest are free items.
 #define DRAWING_ITEM_COUNT 64

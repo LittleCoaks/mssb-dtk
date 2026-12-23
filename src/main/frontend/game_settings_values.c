@@ -3,6 +3,7 @@
 #include "main/frontend/process_code_update.h"
 #include "main/team_management/orderchange.h"
 #include "main/team_management/character_tables.h"
+#include "game/challenge/challenge_state.h"
 
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
 
@@ -172,4 +173,26 @@ void resetGameSettingsToDefaults(void) {
         gameSettings.prevControl[i][CONTROL_OPTION_AUTO_RUNNING] = 0;
         gameSettings.prevControl[i][CONTROL_OPTION_DROP_SPOT] = 1;
     }
+#if VERSION < VERSION_JP // the demos set the Challenge mode values here, so only until the settings are initialized
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        gameSettings.value[GAME_SETTING_BATTING_ORDER] = 0;
+        gameSettings.prevValue[GAME_SETTING_BATTING_ORDER] = 0;
+        gameSettings.prevValue[GAME_SETTING_MERCY] = 1;
+        gameSettings.value[GAME_SETTING_MERCY] = TRUE;
+
+        if (g_Challenge.captainCharID != CHAR_ID_BOWSER) {
+            if ((int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSER) {
+                gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit / 2;
+            } else if ((int)g_Challenge.opponentCaptainCharID != CHAR_ID_BOWSER && g_Challenge.captainCharID != CHAR_ID_BOWSER) {
+                gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;
+            }
+        } else {
+            if (g_Challenge.finalBowserMatch != 0 || g_Challenge.finalBowserMatchPlayed != 0) {
+                gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit / 2;
+            } else {
+                gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;
+            }
+        }
+    }
+#endif
 }

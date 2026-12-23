@@ -55,7 +55,11 @@ void drawStarProgressionMenu(MenuScene* scene) {
 
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         descTextID = starMissionDisplayRules[requirementRow][0].textID;
+#if VERSION >= VERSION_JP // the demos want a higher difficulty than the mission's own
     } else if (starMissionDisplayRules[requirementRow][0].minScoutRow <= g_Challenge.difficulty) {
+#else
+    } else if (starMissionDisplayRules[requirementRow][0].minScoutRow < g_Challenge.difficulty) {
+#endif
         descTextID = TEXT_MENUS_STAR_MISSION_HIDDEN;
     } else {
         descTextID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;

@@ -13,6 +13,8 @@ __declspec(section ".BINARY") const char buildDate[] = CUSTOM_BUILD_DATE;
 __declspec(section ".BINARY") const char buildDate[] = "Ver.05/09/23-17:32:56";
 #elif VERSION >= VERSION_US
 __declspec(section ".BINARY") const char buildDate[] = "Ver.05/07/23-11:48:04";
+#elif VERSION < VERSION_JP
+__declspec(section ".BINARY") const char buildDate[] = LANG_US_JP("Ver.05/06/07-21:39:14", "Ver.05/06/07-22:12:40");
 #else
 __declspec(section ".BINARY") const char buildDate[] = "Ver.05/06/22-22:33:07";
 #endif

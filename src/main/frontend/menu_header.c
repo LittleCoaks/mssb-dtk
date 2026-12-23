@@ -26,6 +26,9 @@ enum {
     REC_TITLE = 5,              // the title; its texture comes from element 0xEF
     REC_LABEL = 7,              // frame: the current label
     REC_PREV_LABEL = 8,         // frame: the previous label
+#if VERSION < VERSION_JP // the demos take the title's colour from a record
+    REC_TITLE_COLOR = 9,        // invisible: its frames hold the title's colours
+#endif
     REC_TICKER_FRAME = 9 + DEMO_EXTRA_RECORD,       // the ticker window, hidden when the screen has no strings
     REC_TICKER_SCROLL = 10 + DEMO_EXTRA_RECORD,     // 10 + i scrolls ticker string i
     REC_TICKER_OPEN = 21 + DEMO_EXTRA_RECORD,       // the ticker's open animation; parent of string 0's text
@@ -35,7 +38,7 @@ enum {
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
 
-UIRecordDescriptor menuHeaderUIRecords[34] = {
+UIRecordDescriptor menuHeaderUIRecords[DEMO_VALUE(35, 34)] = {
     UI_DESC(EU_VALUE(0xED, US_JP_DEMO(0xEC, 0xE8, 0xE7)), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_HEADER_ANIM
     UI_DESC(DEMO_VALUE(0xB7, 0xB8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_IN
     UI_DESC(DEMO_VALUE(0xB7, 0xB8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_OUT
@@ -45,7 +48,7 @@ UIRecordDescriptor menuHeaderUIRecords[34] = {
     UI_DESC(EU_VALUE(0xEF, US_JP_DEMO(0xEE, 0xEA, 0xE9)), UI_DESC_STOPPED, 4, 0, 1, 3),
     UI_DESC(DEMO_VALUE(0xB6, 0xB7), UI_DESC_STOPPED, 4, 1, 1, 0),  // REC_LABEL
     UI_DESC(DEMO_VALUE(0xB6, 0xB7), UI_DESC_STOPPED, 4, 2, 1, 0),  // REC_PREV_LABEL
-#if VERSION < VERSION_JP // the demos have one more record here, invisible; its purpose is unknown
+#if VERSION < VERSION_JP // the demos have one more record here, invisible: the title takes its colour
     { 0, 0xEB, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
 #endif
     UI_DESC(EU_VALUE(0xEB, US_JP_DEMO(0xEA, 0xE6, 0xE5)), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_TICKER_FRAME
@@ -72,9 +75,7 @@ UIRecordDescriptor menuHeaderUIRecords[34] = {
     { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 8, 1, 0.0f, FALSE, 1, 0 },
     { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 9, 1, 0.0f, FALSE, 1, 0 },
     { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 10, 1, 0.0f, FALSE, 1, 0 },
-#if VERSION >= VERSION_JP // the demos' extra record takes the place of the end marker
     { UI_DESC_END },
-#endif
 };
 
 #if VERSION >= VERSION_JP // the demos have their own table, below
@@ -173,7 +174,7 @@ MenuScreenInfo menuHeaderScreens[] = {
     { 7, 3, 7, 7, 2, US_JP(321, 309), US_JP(322, 310), 0 },
     { 6, 21, 6, 6, 2, NO_TICKER, US_JP(65535, 255), 0 },
 };
-#else // the demos have no entries 0x02 and 0x24, two more at the end, and other string numbers
+#else // the demos have no entries 0x02 and 0x24, three more at the end, and other string numbers
 MenuScreenInfo menuHeaderScreens[] = {
     { 0, 0, 0, 0, 2, 223, 226, 1 },
     { 0, 1, 0, 0, 3, 226, 232, 1 },
@@ -268,6 +269,7 @@ MenuScreenInfo menuHeaderScreens[] = {
     { 6, 21, 6, 6, 2, NO_TICKER, NO_TICKER, 0 },
     { 0, 27, 0, 0, 2, NO_TICKER, NO_TICKER, 0 },
     { 1, 27, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 13, 30, 7, 0, 2, NO_TICKER, NO_TICKER, 0 },
 };
 #endif
 
@@ -406,7 +408,12 @@ void menuHeader_update(void) {
                 UI_RECORD((MenuScene*)node, 6)->frame =
                     UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
                 overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
+#if VERSION >= VERSION_JP
                 UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+#else // the demos play the title's animation again, and set record 6 twice
+                UI_RECORD((MenuScene*)node, REC_TITLE)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+#endif
                 UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
                 UI_RECORD((MenuScene*)node, REC_LABEL_IN)->frame = 0;
                 UI_RECORD((MenuScene*)node, REC_LABEL_OUT)->frame = UI_FRAME(10);
@@ -420,17 +427,23 @@ void menuHeader_update(void) {
                     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.prevLabel);
                 }
                 menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
+#if VERSION >= VERSION_JP // the demos keep the ticker window of a screen without strings, and don't check the text blocks
                 if (menuNumber.tickerCount == 0) {
                     UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
                 }
+#endif
                 for (i = 0; i < TICKER_MAX; i++) {
                     if (i < menuNumber.tickerCount) {
                         UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         if (menuNumber.textBlocks[i] != -1) {
+#endif
                             text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString);
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         } else {
                             menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
                         }
+#endif
                     } else {
                         UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
@@ -526,8 +539,13 @@ void initMenuHeaderScene(void) {
     clearTextBlocks();
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
+#if VERSION >= VERSION_JP // the demos don't pick a title frame
     UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+#endif
     overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
+#if VERSION < VERSION_JP // the demos colour the title by the screen's category
+    UI_RECORD((MenuScene*)node, REC_TITLE)->rgba = getUIPartColor(node, REC_TITLE_COLOR, 0, menuHeaderScreens[menuNumber.screen].unk6);
+#endif
     UI_RECORD((MenuScene*)node, REC_TITLE_PLATE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
     UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
     menuNumber.isFirstLabel = 1;

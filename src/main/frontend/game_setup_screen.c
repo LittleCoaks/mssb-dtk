@@ -371,16 +371,22 @@ static inline void setMenuScreen(s16 id) {
 }
 
 void gameSetup_startControlsOpen(MenuScene* scene, int port) {
+#if VERSION >= VERSION_JP // the demos show the same header in Challenge mode
     s8 screen;
+#endif
     s8 previousRow;
     s32 i;
 
     if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_START)) {
+#if VERSION >= VERSION_JP // the demos show the same header in Challenge mode
         screen = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             screen = MENU_HEADER_CONTROL_SETTINGS;
         }
         setMenuScreen(screen);
+#else
+        setMenuScreen(MENU_HEADER_CONTROL_SETTINGS);
+#endif
         setupRecord(scene, 0x26)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x29)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x2A)->playMode = UI_PLAY_FORWARD;

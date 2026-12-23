@@ -7,10 +7,10 @@ One source tree builds every version. `python configure.py --version GYQJ01` pic
 | `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
 | `GYQJ01` | Japanese release | 2005-06-22 | fully linked from source |
 | `GYQP01` | European release | 2005-09-23 | fully linked from source |
-| `US_DEMO` | USA and Europe demo | 2005-06-07 | splits, rebuilds and compiles the shared source; nothing linked from source yet |
-| `JP_DEMO` | Japanese demo | 2005-06-07 | the same as `US_DEMO` |
+| `US_DEMO` | USA and Europe demo | 2005-06-07 | fully linked from source |
+| `JP_DEMO` | Japanese demo | 2005-06-07 | fully linked from source |
 
-`GYQE01`, `GYQJ01` and `GYQP01` are fully linked from source. All three pass their sha1 checks. The demos pass theirs with the original code, and most of their functions already match the source.
+All five versions are fully linked from source and pass their sha1 checks.
 
 ## How the source handles a difference
 
@@ -22,13 +22,15 @@ One source tree builds every version. `python configure.py --version GYQJ01` pic
 - `include/main/graphics/screen_size.h` has the size of the screen, which is taller in the European release.
 - Before adding an `#if`, look for one form of the code that matches every version. It is usually closer to the original.
 - Placeholder names (`fn_`, `lbl_`) hold the USA address in every version ([symbols.md](symbols.md)).
-- In `objects.py`, `Matching` means the file matches in all three releases. `MatchingFor("GYQE01", "GYQJ01")` marks a file that doesn't match in `GYQP01` yet.
+- In `objects.py`, `Matching` means the file matches in all five versions. `MatchingFor("GYQE01", "GYQJ01")` marks a file that doesn't match in `GYQP01` yet.
 
-A change to a shared file or header can break any version, so check all three:
+A change to a shared file or header can break any version, so check all five:
 
 ```
 python configure.py --version GYQJ01 && ninja
 python configure.py --version GYQP01 && ninja
+python configure.py --version US_DEMO && ninja
+python configure.py --version JP_DEMO && ninja
 python configure.py --version GYQE01 && ninja
 ```
 
@@ -70,7 +72,7 @@ The Japanese release was built about a month before the USA one. Most difference
 | `ball_physics.c` | Added: clearing the garlic and auto-fielder-avoid flags, clearing the in-air flag when the ball hits a pad, an exception to the foul angle in Wario Palace, and star hits that meet a Chain Chomp |
 | `batter.c` | Added: the hit's power is multiplied by 0.7 in one case |
 | `runner.c` | Added: storing the base that the runner heads for. The decision on a thrown ball also reads the next base differently |
-| `play_result_tracking.c` | Added: a base correction after a body check, a fielder's choice at home, and a test for a held ball |
+| `stat_tracking.c` | Added: a base correction after a body check, a fielder's choice at home, and a test for a held ball |
 | `pitcher_stamina.c` | Swapping the pitcher writes the pitcher's roster id. The USA release writes the position |
 | `star_hit_sprites.c` | Added: the effect stops when the pitch counter runs out |
 | `star_missions.c` | One more condition, on the forced runners |
@@ -192,7 +194,7 @@ These are the differences besides the rows for 50 Hz.
 
 Both demos were built on the same day, 15 days before the Japanese release. Their code is nearly the same. They differ from each other in language: text, sprites that hold text, and the disc-error screens. "Lacks" below compares them with the Japanese release.
 
-This section lists the differences in shared structs, tables and numbers. Single functions that differ aren't listed yet.
+This section lists the differences in shared structs, tables and numbers. [demo_differences.md](demo_differences.md) lists the functions that behave differently.
 
 ### Structs
 
@@ -242,7 +244,7 @@ The texture coordinates of `US_DEMO` have a third row of 47 entries. The layouts
 
 ## What is left
 
-Two things in the config of `GYQJ01` and `GYQP01` are still open:
+Two things in the config of the other versions are still open:
 
 - `nocommon menus` (see "The config files").
-- A few symbols have no counterpart in the other release and keep automatic names. `carry_symbols.py` prints how many.
+- A few symbols have no counterpart in `GYQE01` and keep automatic names. `carry_symbols.py` prints how many.

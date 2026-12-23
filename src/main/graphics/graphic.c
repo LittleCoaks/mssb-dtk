@@ -161,7 +161,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 
     g_Graphic.retraceInterval = 0;
     g_Graphic.retraceCountdown = 0;
-    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + DRAW_THREAD_STACK_SIZE, DRAW_THREAD_STACK_SIZE, 12,
+    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + DRAW_THREAD_STACK_SIZE, DRAW_THREAD_STACK_SIZE, DEMO_VALUE(15, 12),
                    OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);

@@ -97,6 +97,9 @@ u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg);
 void applyLoadedSaveData(u8 mode, u8 slotIdx);
 BOOL validateChallengeSave(void);
 BOOL tickMemoryCardTimer(void);
+#if VERSION < VERSION_JP // only the demos have this function
+u16 getMemoryCardTimer(void);
+#endif
 void setMemoryCardTimer(u16 frames);
 extern u32 saveFileBlocks;
 extern u32 saveBannerSize;

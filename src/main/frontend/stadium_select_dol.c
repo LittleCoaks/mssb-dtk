@@ -11,6 +11,7 @@
 #include "main/frontend/game_set_up_step.h"
 
 
+#if VERSION >= VERSION_JP // in the demos this is in game_settings_update.c
 void stadiumSelect(void) {
     if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
         return;
@@ -26,3 +27,4 @@ void stadiumSelect(void) {
     updateMenuNumbers();
     updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_OPEN);
 }
+#endif

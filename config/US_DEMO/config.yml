@@ -11,12 +11,14 @@ splits: config/US_DEMO/splits.txt
 # The text engine's display lists (text/text.c) start with a GX draw opcode
 # and vertex count that read as pointers into .text/.init.
 block_relocations:
+- source: 0x800F4EE0
+  end: 0x800F5D40
 - source: 0x800E7B00
   end: 0x800E9740
 # The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
 # holds a word that reads as a pointer into .bss.
-- source: 0x800F2BA0
-  end: 0x800F4D4C
+- source: 0x800F2B60
+  end: 0x800F4EE0
 
 # The MusyX DSP microcode, extracted at build time so the binary stays out of git
 # (included by libs/Musyx/src/dsp_import.c).
@@ -60,12 +62,15 @@ extract:
 - symbol: dvdCanceledDisplayList
   header: text/dvdCanceledDisplayList.inc
   header_type: raw
+- symbol: sCardTitle
+  header: card/sCardTitle.inc
+  header_type: raw
+- symbol: sCardComment
+  header: card/sCardComment.inc
+  header_type: raw
 - symbol: dspSlave
   binary: musyx/dspSlave.bin
   header: musyx/dspSlave.inc
-  header_type: raw
-- symbol: lbl_800F7B00
-  header: card/lbl_800F7B00.inc
   header_type: raw
 - symbol: sCardIcon
   header: card/sCardIcon.inc

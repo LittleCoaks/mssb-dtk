@@ -194,17 +194,29 @@ ParticleBurstParams knockbackDustParamsData = {
     NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
 BOOL animEffectsEnabled = TRUE;
+#endif
 ParticleBurstParams* knockbackDustParams = &knockbackDustParamsData;
-__declspec(section ".sdata") s32 lbl_803CB850[4] = {45, 0, 0, -1};
+__declspec(section ".sdata") s32 lbl_803CB850[] = {
+    45,
+    0,
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
+    0,
+#endif
+    -1,
+};
 
 void* effectTexture;
 s32 peteyHitByPitchPending;
 s32 dryBonesHitByPitchPending;
 BOOL setHandOnFireAsPitcher;
+#if VERSION >= VERSION_JP // the demos keep no record of the frame the fire starts
 s32 marioHandFireStarted;
+#endif
 s32 marioHandFireStartFrame;
 
+#if VERSION >= VERSION_JP // the demos cannot switch these effects off
 void setAnimEffectsEnabled(BOOL value) {
     animEffectsEnabled = value;
 }
@@ -212,6 +224,7 @@ void setAnimEffectsEnabled(BOOL value) {
 s32 getMarioHandFireStarted(void) {
     return marioHandFireStarted;
 }
+#endif
 
 BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
     BOOL wasOnFire = setHandOnFireAsPitcher;
@@ -229,11 +242,13 @@ void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame)
     if (obj->charId == CHAR_ID_MARIO) {
         if (frame >= (f32)marioHandFireStartFrame && frame <= (f32)lbl_803CB850[0]) {
             setHandOnFireAsPitcher = TRUE;
+#if VERSION >= VERSION_JP // the demos don't note the first frame
             if (IS_ANIMATION_FRAME(frame, 0.5)) {
                 marioHandFireStarted = TRUE;
             } else {
                 marioHandFireStarted = FALSE;
             }
+#endif
         }
     } else if (obj->charId == CHAR_ID_MONTY) {
         spawnMontyMoleDust(obj, arg1, arg2, frame);
@@ -345,6 +360,7 @@ static inline void footEffect(s32 index) {
     PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
     spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
+#if VERSION >= VERSION_JP // the demos do not check here whether the character has feet, or which foot is down
     if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
         if (obj->footFlags & 2) {
             getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
@@ -355,6 +371,12 @@ static inline void footEffect(s32 index) {
             extendSkidMark(&v, index * 2 + 1);
         }
     }
+#else
+    getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+    extendSkidMark(&v, index * 2);
+    getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+    extendSkidMark(&v, index * 2 + 1);
+#endif
 }
 
 void updateKnockbackDust(s32 index) {
@@ -372,6 +394,7 @@ void updateKnockbackDust(s32 index) {
     PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
     spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
+#if VERSION >= VERSION_JP // the same differences as in footEffect
     if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
@@ -383,18 +406,31 @@ void updateKnockbackDust(s32 index) {
         getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2 + 1);
     }
+#else
+    getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+    extendSkidMark(&v, index * 2);
+    getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+    extendSkidMark(&v, index * 2 + 1);
+#endif
 }
 
 void startKnockbackDust(s32 index) {
     CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
 
+#if VERSION >= VERSION_JP // the demos set the textures only when an effect is made
     knockbackDustParams->texture = effectTexture;
     skidMarkParams.texture = effectTexture;
+#endif
     if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
+#if VERSION < VERSION_JP // the demos set the textures only when an effect is made
+    knockbackDustParams->texture = effectTexture;
+    skidMarkParams.texture = effectTexture;
+#endif
     footEffect(index);
+#if VERSION >= VERSION_JP // the demos don't look at which foot is down
     if (obj->footFlags & 2) {
         getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
@@ -403,6 +439,12 @@ void startKnockbackDust(s32 index) {
         getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
+#else
+    getCharacterPartPosition(index, PART_LEFT_FOOT, (struct _VecXYZ*)&v);
+    spawnSkidMark(&v, index * 2, &skidMarkParams);
+    getCharacterPartPosition(index, PART_RIGHT_FOOT, (struct _VecXYZ*)&v);
+    spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
+#endif
 }
 
 void setEffectTexture(void* texture) {
@@ -419,7 +461,11 @@ void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c) {
 void runAnimEffect(CharacterModel* obj, s32 index, s32 surface, f32 frame) {
     s32 type;
 
-    if (animEffectsEnabled != 0 && index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
+    if (
+#if VERSION >= VERSION_JP // the demos have no switch for these effects
+        animEffectsEnabled != 0 &&
+#endif
+        index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
         type = (s8)animEffectTypes[index];
         if (type != ANIM_EFFECT_NONE) {
             animEffectHandlers[type](obj, index, surface, frame);

@@ -305,7 +305,7 @@ game/stadium/sta_c0.c:
 	.text       start:0x000C7B90 end:0x000C8FFC
 	.rodata     start:0x000022B0 end:0x00002330
 	.data       start:0x00017A10 end:0x00017B80
-	.bss        start:0x00009F38 end:0x00009FD4
+	.bss        start:0x00009F38 end:0x00009FCC
 
 game/pitching/perfect_pitch_gfx.c:
 	.text       start:0x000C8FFC end:0x000C97F4
@@ -316,7 +316,7 @@ game/pitching/pitcher_fire_effect.c:
 	.text       start:0x000C97F4 end:0x000C9B80
 	.rodata     start:0x000023B8 end:0x00002410
 	.data       start:0x00017C38 end:0x00018138
-	.bss        start:0x00009FD4 end:0x0000A008
+	.bss        start:0x00009FCC end:0x0000A008
 
 game/stadium/stadium_star.c:
 	.text       start:0x000C9B80 end:0x000C9CE8

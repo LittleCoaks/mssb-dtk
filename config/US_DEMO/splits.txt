@@ -23,19 +23,13 @@ main/system/build_date.c:
 	.BINARY     start:0x800E1800 end:0x800E1816
 
 main/system/main.c:
-	extab       start:0x80005600 end:0x80005628
-	extabindex  start:0x80006BC0 end:0x80006BFC
-	.text       start:0x80008C60 end:0x80009340
-	.bss        start:0x80112F80 end:0x80113000
-	.sbss       start:0x803C3500 end:0x803C352C
-	.sbss2      start:0x803C4C40 end:0x803C4C48
-
-main/system/loader_files.c:
-	extab       start:0x80005628 end:0x80005630
-	extabindex  start:0x80006BFC end:0x80006C08
-	.text       start:0x80009340 end:0x80009404
+	extab       start:0x80005600 end:0x80005630
+	extabindex  start:0x80006BC0 end:0x80006C08
+	.text       start:0x80008C60 end:0x80009404
 	.rodata     start:0x800E1910 end:0x800E1948
-	.sbss       start:0x803C352C end:0x803C3538
+	.bss        start:0x80112F80 end:0x80113000
+	.sbss       start:0x803C3500 end:0x803C3538
+	.sbss2      start:0x803C4C40 end:0x803C4C48
 
 main/system/rel_loader.c:
 	extab       start:0x80005630 end:0x80005638
@@ -226,24 +220,24 @@ main/graphics/shadow_blob.c:
 	extabindex  start:0x80007934 end:0x80007994
 	.text       start:0x80039730 end:0x8003A218
 	.data       start:0x800F2B20 end:0x800F2B60
-	.bss        start:0x802CEB60 end:0x802CF880
+	.bss        start:0x802CEB60 end:0x802CF8A0
 	.sdata      start:0x803C31C8 end:0x803C31D0
 	.sbss       start:0x803C3608 end:0x803C3618
 	.sdata2     start:0x803C4138 end:0x803C4148
 
 main/mcard/mcard_scene.c:
-	extab       start:0x80005F38 end:0x80005F90
-	extabindex  start:0x80007994 end:0x80007A18
-	.text       start:0x8003A218 end:0x8003EA60
+	extab       start:0x80005F38 end:0x80005F88
+	extabindex  start:0x80007994 end:0x80007A0C
+	.text       start:0x8003A218 end:0x8003E730
 	.rodata     start:0x800E1CD0 end:0x800E1D10
 	.data       start:0x800F2B60 end:0x800F6200
-	.bss        start:0x802CF880 end:0x802DCEC0
+	.bss        start:0x802CF8A0 end:0x802DCEC0
 	.sdata      start:0x803C31D0 end:0x803C31D8
 
 main/mcard/save_data.c:
-	extab       start:0x80005F90 end:0x80005FA0
-	extabindex  start:0x80007A18 end:0x80007A30
-	.text       start:0x8003EA60 end:0x8003F840
+	extab       start:0x80005F88 end:0x80005FA0
+	extabindex  start:0x80007A0C end:0x80007A30
+	.text       start:0x8003E730 end:0x8003F840
 	.sbss       start:0x803C3618 end:0x803C3620
 
 main/challenge/cap_application.c:
@@ -283,7 +277,7 @@ main/graphics/gx_perf_overlay.c:
 	.text       start:0x800463B4 end:0x80046658
 	.data       start:0x800F62D0 end:0x800F63B8
 	.bss        start:0x802DCEE8 end:0x802DCF70
-	.sdata      start:0x803C31D8 end:0x803C31E4
+	.sdata      start:0x803C31D8 end:0x803C31E8
 	.sbss       start:0x803C3640 end:0x803C3648
 
 main/frontend/start_game.c:
@@ -330,7 +324,7 @@ main/effects/hand_foot_effects.c:
 	extabindex  start:0x80007B80 end:0x80007BC8
 	.text       start:0x8004812C end:0x8004873C
 	.data       start:0x800F64C0 end:0x800F6C38
-	.sdata      start:0x803C31E4 end:0x803C31F8
+	.sdata      start:0x803C31E8 end:0x803C31F8
 	.sbss       start:0x803C3650 end:0x803C3668
 	.sdata2     start:0x803C4158 end:0x803C4170
 
@@ -388,7 +382,7 @@ main/graphics/camera_projection.c:
 	extabindex  start:0x80007D48 end:0x80007D9C
 	.text       start:0x8004F414 end:0x8004FFB0
 	.sdata      start:0x803C3210 end:0x803C3218
-	.sbss       start:0x803C3668 end:0x803C3678
+	.sbss       start:0x803C3668 end:0x803C3670
 	.sdata2     start:0x803C41C8 end:0x803C4228
 
 main/frontend/menu_header.c:
@@ -401,7 +395,7 @@ main/frontend/game_setup_screen.c:
 	extab       start:0x80006200 end:0x80006238
 	extabindex  start:0x80007DC0 end:0x80007E14
 	.text       start:0x80051048 end:0x80053728
-	.data       start:0x800FA240 end:0x800FADA4 align:32
+	.data       start:0x800FA240 end:0x800FADA4
 	.bss        start:0x802DCF70 end:0x802DCF80
 
 main/team_management/menu_layouts.c:
@@ -447,6 +441,7 @@ main/team_management/team_management_screens.c:
 	extabindex  start:0x80007E98 end:0x80007F58
 	.text       start:0x80055DF8 end:0x8005D044
 	.data       start:0x80103868 end:0x801038D8
+	.sbss       start:0x803C3670 end:0x803C3678
 
 main/team_management/team_management_load.c:
 	extab       start:0x80006310 end:0x80006318
@@ -517,7 +512,7 @@ main/frontend/mb_subfunc.c:
 	.text       start:0x80060B78 end:0x800657F0
 	.rodata     start:0x800E1DA0 end:0x800E1DE8
 	.data       start:0x80103B78 end:0x8010405C
-	.bss        start:0x802DD0A8 end:0x802DD5C0
+	.bss        start:0x802DD0A8 end:0x802DD5A8
 	.sdata      start:0x803C3260 end:0x803C3264
 	.sbss       start:0x803C3678 end:0x803C3688
 
@@ -531,6 +526,7 @@ main/frontend/boot_scenes.c:
 	extabindex  start:0x800081A4 end:0x80008264
 	.text       start:0x800658C0 end:0x80067F80
 	.data       start:0x80104060 end:0x80104238
+	.bss        start:0x802DD5A8 end:0x802DD5C0
 	.sdata      start:0x803C3264 end:0x803C3270
 	.sbss       start:0x803C3688 end:0x803C3690
 	.sdata2     start:0x803C4250 end:0x803C4290

@@ -803,7 +803,9 @@ void updateAndDrawParticles(void) {
     GXSetProjection((void*)getDrawCamera(getCurrentDrawView()), GX_PERSPECTIVE);
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
+#if VERSION >= VERSION_JP // the demos leave the fog of the scene on
     SetFogNone();
+#endif
 
     g = activeParticleGroups.next;
     while (g != NULL) {
@@ -831,7 +833,9 @@ void updateAndDrawParticles(void) {
 }
 
 void resetParticleSystem(void) {
+#if VERSION >= VERSION_JP // the demos do not stop the drawing meanwhile
     particleResetPending = TRUE;
+#endif
     initNodePool();
     particleNodeFreeList = particleNodes;
     particleResetPending = FALSE;
@@ -1499,7 +1503,7 @@ void spawnParticleRing(Vec* pos, ParticleBurstParams* params) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
+        g = allocParticleEffect(updateAndDrawBurstParticles, DEMO_VALUE(1, 0x11), 0, params->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
         if (g != NULL) {
             g->zWrite = GX_FALSE;
             initParticleRing(g, pos, params);
@@ -1758,7 +1762,7 @@ void spawnParticleBurst(Vec* position, Vec* direction, void* config, s32 id) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, params->count, TRUE, id);
+        g = allocParticleEffect(updateAndDrawBurstParticles, DEMO_VALUE(1, 0x11), 0, params->count, TRUE, id);
         if (g != NULL) {
             g->zWrite = GX_FALSE;
             initParticleBurst(g, position, direction, params);
@@ -1861,7 +1865,7 @@ void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* vel, ParticleBurstPara
             found->count += added->count;
         }
     } else {
-        found = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, params->count, TRUE, id);
+        found = allocParticleEffect(updateAndDrawBurstParticles, DEMO_VALUE(1, 0x11), 0, params->count, TRUE, id);
         if (found != NULL) {
             found->zWrite = GX_FALSE;
             initAlignedParticleBurst(found, start, dir, vel, params);
@@ -2066,7 +2070,7 @@ void spawnSkidMark(Vec* pos, s32 id, SkidMarkParams* params) {
             found->count += 1;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawSkidMarks, 0x10, 0, 1, TRUE, 6);
+        g = allocParticleEffect(updateAndDrawSkidMarks, DEMO_VALUE(0, 0x10), 0, 1, TRUE, 6);
         if (g != NULL) {
             initSkidMarkNode(g, pos, id, params);
         }
@@ -2107,7 +2111,9 @@ BOOL updateAndDrawSkidMarks(u8* group) {
     removedTail = NULL;
     removedHead = NULL;
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+#if VERSION >= VERSION_JP // the demos keep the depth mode of the effect before
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+#endif
     zero = 0.0f;
 
     do {
@@ -2256,7 +2262,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
     angleRange = (params->angle[1] - params->angle[0]) / 100000.0f;
     PSVECSubtract(end, start, &d);
     speed = params->speed / 100000.0f;
-    e = allocParticleEffect(updateAndDrawPeachStarEffect, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_PEACH_STAR);
+    e = allocParticleEffect(updateAndDrawPeachStarEffect, DEMO_VALUE(1, PARTICLE_PRIORITY_DEFAULT), 0, params->count, TRUE, PARTICLE_GROUP_TYPE_PEACH_STAR);
     if (e != NULL) {
         e->texture = params->texture;
         e->fadeAge = params->fadeAge;
@@ -2417,7 +2423,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
     f32 sn;
     s32 sign = 1;
 
-    g = allocParticleEffect(updateAndDrawDaisyStarEffect, PARTICLE_PRIORITY_DEFAULT, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_DAISY_STAR);
+    g = allocParticleEffect(updateAndDrawDaisyStarEffect, DEMO_VALUE(1, PARTICLE_PRIORITY_DEFAULT), 0, params->count, TRUE, PARTICLE_GROUP_TYPE_DAISY_STAR);
     if (g != NULL) {
         gb = (DaisyStarEmitter*)g;
         lo = (s32)((f32)params->frames * ((f32)params->travelTime[0] / 100000.0f));
@@ -2625,7 +2631,7 @@ void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* cfg) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, ((BallTrailParams*)cfg)->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
+        g = allocParticleEffect(updateAndDrawBurstParticles, DEMO_VALUE(1, 0x11), 0, ((BallTrailParams*)cfg)->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
         if (g != NULL) {
             g->zWrite = GX_FALSE;
             initBallTrailParticles(g, pos, dir, (BallTrailParams*)cfg);
@@ -3278,9 +3284,11 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     MtxBlob mtx;
     static const MtxBlob identity = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}}};
     ParticleGroup* g = (ParticleGroup*)group;
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
     RotatingNode** link;
     RotatingNode* removedHead;
     RotatingNode* removedTail;
+#endif
     u8* base;
     Vec pos;
     f32 angle;
@@ -3292,6 +3300,9 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     s32 j;
     s32 idx;
     RotatingNode* node;
+#if VERSION < VERSION_JP // the demos only count the finished particles and free them all with the group
+    s32 finished = 0;
+#endif
     s32 prevBlend;
     s32 prevZ;
     s32 prevTex;
@@ -3305,9 +3316,11 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     GXLoadPosMtxImm(mtx.m, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
 
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
     link = (RotatingNode**)&g->nodes;
     removedTail = NULL;
     removedHead = NULL;
+#endif
     do {
         if (node->delay != 0) {
             node->delay -= (g_System.animationsFrozen == 0);
@@ -3380,6 +3393,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             GXTexCoord2f32(1.0f, 0.0f);
 
             node->remaining -= (g_System.animationsFrozen == 0);
+#if VERSION >= VERSION_JP // the demos keep finished particles until the whole group is done
         }
         if (node->remaining == 0) {
             *link = node->next;
@@ -3400,8 +3414,19 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
         freeParticleList(removedHead);
     }
 
+#else
+        } else {
+            finished++;
+        }
+    } while ((node = node->next) != NULL);
+
+#endif
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
+#if VERSION >= VERSION_JP // the demos count the finished particles
     return g->count == 0;
+#else
+    return finished == g->count;
+#endif
 }
 
 static inline void pushRibbon(RibbonParticle* p, Vec* pos) {
@@ -3450,7 +3475,7 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
     if (nodesPerParticle < 1) {
         nodesPerParticle = 1;
     }
-    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, PARTICLE_GROUP_TYPE_FIREWORK);
+    g = allocParticleEffect(updateAndDrawFirework, DEMO_VALUE(2, 0x12), 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, PARTICLE_GROUP_TYPE_FIREWORK);
     if (g != NULL) {
         emitter = (RibbonEmitter*)g;
         PSVECSubtract(to, from, &dir);

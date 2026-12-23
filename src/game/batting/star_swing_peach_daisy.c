@@ -106,9 +106,11 @@ int daisyStarSwing_getReappearFrame(void) {
 
 // .text:0x0015C000 size:0x14 mapped:0x8079B094
 // The ball was touched or landed early.
+#if VERSION >= VERSION_JP // not in the demos
 void daisyStarSwing_end(void) {
     daisySwingEffect.frames = 2;
 }
+#endif
 
 // .text:0x0015BAA0 size:0x560 mapped:0x8079AB34
 void peachDaisyStarEffect_setup(BOOL isDaisy) {

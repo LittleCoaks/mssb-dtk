@@ -57,7 +57,7 @@ Don't add new weak names. If you can't name it plainly, leave the placeholder or
 
 ## Assets
 
-`config/GYQE01/assets.txt` is the source of truth for the names of the files in `ZZZZ.dat`. MSSB-Editor and mssb-mods take their names from it. Change a name there, run `python tools/gen_assets_h.py`, and update the macro's uses in `src/`. Never change a record, only the path. The other versions' `assets.txt` come from this one through `tools/carry_symbols.py`; rerun it after a change ([versions.md](versions.md)).
+`config/GYQE01/assets.txt` is the source of truth for the names of the files in `ZZZZ.dat`. MSSB-Editor and mods built from this repo take their names from it. Change a name there, run `python tools/gen_assets_h.py`, and update the macro's uses in `src/`. Never change a record, only the path. The other versions' `assets.txt` come from this one through `tools/carry_symbols.py`; rerun it after a change ([versions.md](versions.md)).
 
 **Macro names.** `tools/gen_assets_h.py` turns each path into a macro in `include/main/file/assets.h`: drop `.dat` (and a leading `aram/`), turn every run of other characters than letters and digits into `_`, uppercase, and prefix `ASSET_`, or `ARAM_ASSET_` for files inside the ARAM chunk. `char/mario/anim_batting.dat` becomes `ASSET_CHAR_MARIO_ANIM_BATTING`, and `aram/char/mario/model.dat` becomes `ARAM_ASSET_CHAR_MARIO_MODEL`. Paths must give distinct macros; the script adds `_2`, `_3` on a clash, which counts as a weak name.
 

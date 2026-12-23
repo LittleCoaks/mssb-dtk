@@ -72,7 +72,7 @@ debug/particle_editor.c:
 debug/movie_player.c:
 	.text       start:0x00027CB0 end:0x00027F48
 	.rodata     start:0x00004EA0 end:0x00004EF0
-	.data       start:0x0000C9E8 end:0x0000CA00
+	.data       start:0x0000C9E8 end:0x0000C9F8
 	.bss        start:0x00047018 end:0x00047028
 
 debug/bat_sim.c:
