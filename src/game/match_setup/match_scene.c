@@ -41,9 +41,6 @@ typedef struct PauseMenuScene {
 } PauseMenuScene;
 
 
-#define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
-#define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
-
 #define SET_MENU(id)                                              \
     menuNumber.screen = (id);                                         \
     menuNumber.prevLabel = menuNumber.label;                                \
@@ -150,9 +147,9 @@ void pauseSubPanel_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, pauseSubPanelRecords);
     if (g_d_GameSettings.minigamesEnabled) {
-        REC(scene, 0)->layer = 5;
+        UI_RECORD(scene, 0)->layer = 5;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        REC(scene, 0)->layer = 6;
+        UI_RECORD(scene, 0)->layer = 6;
     }
     g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] = 1;
     scene->state = PAUSE_SUB_PANEL_STATE_START;
@@ -201,8 +198,8 @@ void pauseSubPanel_update(void) {
             }
         }
     } else if (scene->state == PAUSE_SUB_PANEL_STATE_HIDING) {
-        REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        if ((REC(scene, 0)->frame >> 16) == 0) {
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) == 0) {
             goto remove;
         }
     }
@@ -225,20 +222,20 @@ void pauseOptionList_init(void) {
     if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus == GAME_STATUS_PAUSED) ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED) ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.pauseInd != 0)) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
     rows = pauseOptionSets[pauseControl.optionSet].rows;
     layout = &pauseOptionLayouts[rows - 2];
-    REC(scene, 1)->elementIndex = layout->panelElement;
-    REC(scene, 2)->elementIndex = layout->labelElement;
-    REC(scene, 2)->frame = pauseOptionSets[pauseControl.optionSet].labelFrame << 16;
+    UI_RECORD(scene, 1)->elementIndex = layout->panelElement;
+    UI_RECORD(scene, 2)->elementIndex = layout->labelElement;
+    UI_RECORD(scene, 2)->frame = UI_FRAME(pauseOptionSets[pauseControl.optionSet].labelFrame);
     for (i = 0; i < rows; i++) {
         const PauseOptionLayout* row = &pauseOptionLayouts[rows - 2];
         int icon;
 
-        REC_AT(scene, 3, i)->anchorSub = row->anchors[i];
-        REC_AT(scene, 3, i)->flags |= UI_FLAG_VISIBLE;
-        REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD_AT(scene, 3, i)->anchorSub = row->anchors[i];
+        UI_RECORD_AT(scene, 3, i)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
         icon = pauseOptionSets[pauseControl.optionSet].icons[i];
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
@@ -247,9 +244,9 @@ void pauseOptionList_init(void) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.pauseMenuActive != 0) {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
         } else if (g_Practice.completionMenuActive != 0) {
-            REC(scene, 0)->layer = 5;
+            UI_RECORD(scene, 0)->layer = 5;
         }
     }
     pauseControl.optionListExit = OPTION_LIST_EXIT_NONE;
@@ -308,41 +305,41 @@ void pauseOptionList_update(void) {
         if (scene->alpha <= 0x80) {
             scene->alpha = 0x80;
         }
-        REC(scene, 1)->rgba = (REC(scene, 1)->rgba & ~0xFF) | scene->alpha;
+        UI_RECORD(scene, 1)->rgba = (UI_RECORD(scene, 1)->rgba & ~0xFF) | scene->alpha;
     } else {
         scene->alpha += 0x10;
         if (scene->alpha >= 0xFF) {
             scene->alpha = 0xFF;
         }
-        REC(scene, 1)->rgba = (REC(scene, 1)->rgba & ~0xFF) | scene->alpha;
+        UI_RECORD(scene, 1)->rgba = (UI_RECORD(scene, 1)->rgba & ~0xFF) | scene->alpha;
     }
     if (scene->state == PAUSE_OPTION_LIST_STATE_START) {
         scene->state++;
     } else if (scene->state == PAUSE_OPTION_LIST_STATE_OPENING) {
         for (i = 0; i < scene->rows; i++) {
-            rec = REC_AT(scene, 3, i);
-            frame = rec->frame >> 16;
+            rec = UI_RECORD_AT(scene, 3, i);
+            frame = UI_FRAME_NUMBER(rec->frame);
             if (frame >= 3) {
                 rec->playMode = UI_PLAY_STOP;
             }
         }
-        frame = REC(scene, 1)->frame >> 16;
+        frame = UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame);
         if (frame >= pauseOptionLayouts[scene->rows - 2].readyFrame) {
             scene->state = PAUSE_OPTION_LIST_STATE_OPEN;
         }
     } else if (scene->state == PAUSE_OPTION_LIST_STATE_OPEN) {
         for (j = 0; j < scene->rows; j++) {
             if (j == pauseControl.cursor) {
-                rec = REC_AT(scene, 3, j);
-                frame = rec->frame >> 16;
+                rec = UI_RECORD_AT(scene, 3, j);
+                frame = UI_FRAME_NUMBER(rec->frame);
                 if (frame >= 8) {
                     rec->playMode = UI_PLAY_STOP;
                 } else {
                     rec->playMode = UI_PLAY_FORWARD;
                 }
             } else {
-                rec = REC_AT(scene, 3, j);
-                frame = rec->frame >> 16;
+                rec = UI_RECORD_AT(scene, 3, j);
+                frame = UI_FRAME_NUMBER(rec->frame);
                 if (frame <= 3) {
                     rec->playMode = UI_PLAY_STOP;
                 } else {
@@ -357,20 +354,20 @@ void pauseOptionList_update(void) {
             scene->state = PAUSE_OPTION_LIST_STATE_CLOSING;
         }
     } else if (scene->state == PAUSE_OPTION_LIST_STATE_CLOSING) {
-        frame = REC(scene, 1)->frame >> 16;
+        frame = UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame);
 
         for (i = 0; i < scene->rows; i++) {
             if (frame <= pauseOptionExitFrames[scene->rows - 2][i]) {
                 if (i == pauseControl.cursor) {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, 3, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
         }
-        REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        frame = REC(scene, 1)->frame >> 16;
+        UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        frame = UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame);
         if (frame <= 0) {
             goto remove;
         }
@@ -419,26 +416,26 @@ void pausePageIndicator_update(void) {
         x = 1;
     }
     if (scene->state == PAGE_INDICATOR_STATE_START) {
-        REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
+        UI_RECORD(scene, 1)->frame = UI_FRAME(pausePageIndicatorFrames[x][scene->rows]);
         if (scene->alpha == 0) {
-            REC(scene, 0)->frame = 0;
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->frame = 0;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         } else {
-            REC(scene, 0)->frame = 0xF0000;
-            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0)->frame = UI_FRAME(15);
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         }
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 1;
         scene->state++;
     } else if (scene->state == PAGE_INDICATOR_STATE_ANIMATING) {
         if (scene->alpha == 0) {
-            rec = REC(scene, 0);
-            if ((rec->frame >> 16) >= 8) {
+            rec = UI_RECORD(scene, 0);
+            if (UI_FRAME_NUMBER(rec->frame) >= 8) {
                 rec->playMode = UI_PLAY_STOP;
                 scene->state++;
             }
         } else {
-            rec = REC(scene, 0);
-            if ((rec->frame >> 16) <= 8) {
+            rec = UI_RECORD(scene, 0);
+            if (UI_FRAME_NUMBER(rec->frame) <= 8) {
                 rec->playMode = UI_PLAY_STOP;
                 scene->state++;
             }
@@ -448,28 +445,28 @@ void pausePageIndicator_update(void) {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
         if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == PRACTICE_HELP_STATE_START_LEAVE) ||
             (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == PAUSE_HELP_STATE_LEAVE)) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;
             scene->state = PAGE_INDICATOR_STATE_LEAVING;
         } else if (pauseControl.helpPage != scene->rows) {
             scene->rows = pauseControl.helpPage;
-            REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
+            UI_RECORD(scene, 1)->frame = UI_FRAME(pausePageIndicatorFrames[x][scene->rows]);
         }
     } else {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 1;
         done = 0;
         if (scene->alpha == 0) {
-            if ((REC(scene, 0)->frame >> 16) >= 0xF) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= 0xF) {
                 done = 1;
             }
         } else {
-            if ((REC(scene, 0)->frame >> 16) == 0) {
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) == 0) {
                 done = 1;
             }
         }
         if (done) {
             scene->rows = pauseControl.helpPage;
-            REC(scene, 0)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
             if (scene->state == PAGE_INDICATOR_STATE_PAGE_CHANGE) {
                 scene->state = PAGE_INDICATOR_STATE_START;
             } else {
@@ -518,26 +515,26 @@ void pauseMenu_ControlsMenu(void) {
         overrideUIPartTexture(scene, base, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[0]);
         overrideUIPartTexture(scene, base, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[1]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
-            REC(scene, base)->frame = 0xA0000;
+            UI_RECORD(scene, base)->frame = UI_FRAME(10);
         }
         overrideUIPartTexture(scene, base + 1, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[2]);
         overrideUIPartTexture(scene, base + 1, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[3]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
-            REC(scene, base + 1)->frame = 0xA0000;
+            UI_RECORD(scene, base + 1)->frame = UI_FRAME(10);
         }
         overrideUIPartTexture(scene, base + 2, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[4]);
         overrideUIPartTexture(scene, base + 2, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[5]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
-            REC(scene, base + 2)->frame = 0xA0000;
+            UI_RECORD(scene, base + 2)->frame = UI_FRAME(10);
         }
         overrideUIPartTexture(scene, base + 3, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[7]);
         overrideUIPartTexture(scene, base + 3, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
-            REC(scene, base + 3)->frame = 0xA0000;
+            UI_RECORD(scene, base + 3)->frame = UI_FRAME(10);
         }
     }
-    REC(scene, 0x1A)->frame = Static_Stats_Tables.captainSelectedID[0] << 16;
-    REC(scene, 0x32)->frame = Static_Stats_Tables.captainSelectedID[1] << 16;
+    UI_RECORD(scene, 0x1A)->frame = UI_FRAME(Static_Stats_Tables.captainSelectedID[0]);
+    UI_RECORD(scene, 0x32)->frame = UI_FRAME(Static_Stats_Tables.captainSelectedID[1]);
     scene->counter = 0;
     currentDrawingItem->func = pauseControlsMenu_update;
 }
@@ -557,8 +554,8 @@ void pauseControlsMenu_update(void) {
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (state = pauseControl.state) != PAUSE_CONTROLS_STATE_DONE) {
         if (pauseControl.state == PAUSE_CONTROLS_STATE_START_LEAVE) {
-            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
             menuNumber.removeNow = 1;
             scene->counter = 9;
         }
@@ -566,12 +563,12 @@ void pauseControlsMenu_update(void) {
             return;
         }
         if (pauseControl.controlOptionRow[pauseControl.port] == CONTROL_OPTION_ROW_NONE) {
-            REC(scene, 1)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         } else {
-            if ((REC(scene, 1)->frame >> 16) > 10) {
-                REC(scene, 1)->frame = 0xA0000;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame) > 10) {
+                UI_RECORD(scene, 1)->frame = UI_FRAME(10);
             }
-            REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 4; j++) {
@@ -580,12 +577,12 @@ void pauseControlsMenu_update(void) {
                     row = j + 5;
                 }
                 if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING + j) {
-                    REC(scene, row)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, row)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    if ((REC(scene, row)->frame >> 16) > 10) {
-                        REC(scene, row)->frame = 0xA0000;
+                    if (UI_FRAME_NUMBER(UI_RECORD(scene, row)->frame) > 10) {
+                        UI_RECORD(scene, row)->frame = UI_FRAME(10);
                     }
-                    REC(scene, row)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD(scene, row)->playMode = UI_PLAY_BACKWARD;
                 }
                 c = j + 0x21;
                 if (i == 0) {
@@ -601,9 +598,9 @@ void pauseControlsMenu_update(void) {
                     on = inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot ^ 1;
                 }
                 if (on) {
-                    REC(scene, c)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, c)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    REC(scene, c)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD(scene, c)->playMode = UI_PLAY_BACKWARD;
                 }
                 if (i == 0) {
                     if (on) {
@@ -625,13 +622,13 @@ void pauseControlsMenu_update(void) {
                     b = j + 0x25;
                 }
                 if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING + j) {
-                    REC(scene, a)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, b)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, a)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, b)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    REC(scene, a)->flags &= ~UI_FLAG_VISIBLE;
-                    REC(scene, b)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD(scene, a)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, b)->playMode = UI_PLAY_BACKWARD;
                 }
-                REC(scene, c)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, c)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
     } else {

@@ -80,301 +80,301 @@ static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
 };
 
 UIRecordDescriptor menuBackgroundLayout[6] = {
-    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(303, 302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_PLAYING, 22, 0, 1, 0),
+    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 22, 1, 1, 0),
+    UI_DESC(EU_US_JP(303, 302, 298), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor cssTeamPanelLayout[237] = {
-    { 0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 80, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 80, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 74, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 74, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(307, 306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, EU_US_JP(307, 306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(308, 307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 12, 1, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(308, 307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 13, 1, 0.0f, 0, 1, 0 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 14, 15, 0.0f, 0, 1, 0 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 15, 15, 0.0f, 0, 1, 0 },
-    { 0, EU_US_JP(310, 309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, EU_US_JP(310, 309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 18, 15, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 19, 15, 0.0f, 0, 1, 0 },
-    { 0, 69, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 2, 1, 0.0f, 0, 1, 1 },
-    { 0, 69, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 3, 1, 0.0f, 0, 1, 0 },
-    { 0, 70, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 22, 1, 0.0f, 0, 1, 0 },
-    { 0, 70, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 23, 1, 0.0f, 0, 1, 0 },
-    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 28, 6, 0.0f, 0, 1, 0 },
-    { 0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 29, 6, 0.0f, 0, 1, 0 },
-    { 0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 28, 6, 0.0f, 0, 1, 0 },
-    { 0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 29, 6, 0.0f, 0, 1, 0 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 0 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 8 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 7 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 6 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 5 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 4 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 3 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 2 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 1 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 0 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 8 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 7 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 6 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 5 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 4 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 3 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 2 },
-    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 1 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 0 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 8 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 7 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 6 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 5 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 4 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 3 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 2 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 30, 6, 0.0f, 0, 1, 1 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 0 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 8 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 7 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 6 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 5 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 4 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 3 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 2 },
-    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 31, 6, 0.0f, 0, 1, 1 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 0 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 8 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 7 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 6 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 5 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 4 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 3 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 2 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 30, 6, 0.0f, 0, 1, 1 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 0 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 8 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 7 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 6 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 5 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 4 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 3 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 2 },
-    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 31, 6, 0.0f, 0, 1, 1 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 52, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 53, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 54, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 55, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 56, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 57, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 58, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 59, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 60, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 61, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 62, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 63, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 64, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 65, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 66, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 67, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 68, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 69, 1, 0.0f, 0, 1, 0 },
-    { 0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 0 },
-    { 0, 11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 0 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 5 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 4 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 3 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 2 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 106, 6, 0.0f, 0, 1, 1 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 5 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 4 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 3 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 2 },
-    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 107, 6, 0.0f, 0, 1, 1 },
-    { 0, 6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 120, 6, 0.0f, 0, 1, 0 },
-    { 0, 5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 121, 6, 0.0f, 0, 1, 0 },
-    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 124, 6, 0.0f, 0, 1, 0 },
-    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 125, 6, 0.0f, 0, 1, 0 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, 128, 6, 0.0f, 0, 1, 0 },
-    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, 129, 6, 0.0f, 0, 1, 0 },
-    { 0, 4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 6, 0.0f, 0, 1, 1 },
-    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 6, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 133, 6, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 134, 6, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 135, 6, 0.0f, 0, 1, 0 },
-    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 136, 6, 0.0f, 0, 1, 0 },
-    { 0, 77, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 77, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 143, 1, 0.0f, 0, 1, 1 },
-    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 144, 1, 0.0f, 0, 1, 0 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 147, 1, 0.0f, 0, 1, 1 },
-    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 148, 1, 0.0f, 0, 1, 0 },
-    { 0, 120, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 120, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 118, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 151, 1, 0.0f, 0, 1, 0 },
-    { 0, 118, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 152, 1, 0.0f, 0, 1, 0 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 4 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 3 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 2 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 1 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 4 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 3 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 2 },
-    { 0, 116, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 1 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 4 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 3 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 2 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 1 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 4 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 3 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 2 },
-    { 0, 115, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 1 },
-    { 0, 117, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 9, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 124, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 124, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 123, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 0 },
-    { 0, 123, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 0 },
-    { 0, 130, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 172, 1, 0.0f, 0, 1, 1 },
-    { 0, 130, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 173, 1, 0.0f, 0, 1, 1 },
-    { 0, 122, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 151, 1, 0.0f, 0, 1, 0 },
-    { 0, 122, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 152, 1, 0.0f, 0, 1, 0 },
-    { 0, 172, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 2, 1, 0.0f, 0, 1, 1 },
-    { 0, 172, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 3, 1, 0.0f, 0, 1, 0 },
-    { 0, 165, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 2, 1, 0.0f, 0, 1, 1 },
-    { 0, 165, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 3, 1, 0.0f, 0, 1, 0 },
-    { 0, 170, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 170, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 167, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 169, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 169, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 166, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 166, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 130, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 184, 1, 0.0f, 0, 1, 3 },
-    { 0, 130, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 185, 1, 0.0f, 0, 1, 3 },
-    { 0, 175, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 184, 1, 0.0f, 0, 1, 2 },
-    { 0, 175, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 185, 1, 0.0f, 0, 1, 2 },
-    { 0, 176, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 184, 1, 0.0f, 0, 1, 1 },
-    { 0, 176, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 185, 1, 0.0f, 0, 1, 1 },
-    { 0, 176, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 184, 1, 0.0f, 0, 1, 0 },
-    { 0, 176, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 185, 1, 0.0f, 0, 1, 0 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 186, 1, 0.0f, 0, 1, 5 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 187, 1, 0.0f, 0, 1, 5 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 188, 1, 0.0f, 0, 1, 4 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 189, 1, 0.0f, 0, 1, 4 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 190, 1, 0.0f, 0, 1, 3 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 191, 1, 0.0f, 0, 1, 3 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 192, 1, 0.0f, 0, 1, 2 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 193, 1, 0.0f, 0, 1, 2 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 194, 1, 0.0f, 0, 1, 1 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 195, 1, 0.0f, 0, 1, 1 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 196, 1, 0.0f, 0, 1, 0 },
-    { 0, 168, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 197, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 198, 1, 0.0f, 0, 1, 0 },
-    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 199, 1, 0.0f, 0, 1, 0 },
-    { 0, 174, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 5, 182, 1, 0.0f, 0, 1, 0 },
-    { 0, 174, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 5, 183, 1, 0.0f, 0, 1, 0 },
-    { 0, 165, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 2, 1, 0.0f, 0, 1, 1 },
-    { 0, 165, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 3, 1, 0.0f, 0, 1, 0 },
-    { 0, 156, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 226, 1, 0.0f, 0, 1, 0 },
-    { 0, 156, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 227, 1, 0.0f, 0, 1, 0 },
-    { 0, 133, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 226, 1, 0.0f, 0, 1, 0 },
-    { 0, 133, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 227, 1, 0.0f, 0, 1, 0 },
-    { 0, 132, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 226, 1, 0.0f, 0, 1, 0 },
-    { 0, 132, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 227, 1, 0.0f, 0, 1, 0 },
-    { 0, 173, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 226, 1, 0.0f, 0, 1, 0 },
-    { 0, 173, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, 227, 1, 0.0f, 0, 1, 0 },
+    UI_DESC(71, UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(71, UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(71, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
+    UI_DESC(71, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
+    UI_DESC(80, UI_DESC_STOPPED, 19, 0, 1, 1),
+    UI_DESC(80, UI_DESC_STOPPED, 19, 1, 1, 0),
+    UI_DESC(74, UI_DESC_STOPPED, 19, 0, 1, 1),
+    UI_DESC(74, UI_DESC_STOPPED, 19, 1, 1, 0),
+    UI_DESC(75, UI_DESC_STOPPED, 19, 0, 1, 1),
+    UI_DESC(75, UI_DESC_STOPPED, 19, 1, 1, 0),
+    UI_DESC(76, UI_DESC_HIDDEN, 19, 0, 1, 1),
+    UI_DESC(76, UI_DESC_HIDDEN, 19, 1, 1, 0),
+    UI_DESC(EU_US_JP(307, 306, 302), UI_DESC_STOPPED, 19, 0, 1, 1),
+    UI_DESC(EU_US_JP(307, 306, 302), UI_DESC_STOPPED, 19, 1, 1, 0),
+    UI_DESC(EU_US_JP(308, 307, 303), UI_DESC_STOPPED, 7, 12, 1, 0),
+    UI_DESC(EU_US_JP(308, 307, 303), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(2, UI_DESC_STOPPED, 7, 14, 15, 0),
+    UI_DESC(2, UI_DESC_STOPPED, 7, 15, 15, 0),
+    UI_DESC(EU_US_JP(310, 309, 305), UI_DESC_STOPPED, 6, 0, 1, 1),
+    UI_DESC(EU_US_JP(310, 309, 305), UI_DESC_STOPPED, 6, 1, 1, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 6, 18, 15, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 6, 19, 15, 0),
+    UI_DESC(69, UI_DESC_STOPPED, 18, 2, 1, 1),
+    UI_DESC(69, UI_DESC_STOPPED, 18, 3, 1, 0),
+    UI_DESC(70, UI_DESC_STOPPED, 6, 22, 1, 0),
+    UI_DESC(70, UI_DESC_STOPPED, 6, 23, 1, 0),
+    UI_DESC(1, UI_DESC_STOPPED, 17, 0, 6, 1),
+    UI_DESC(1, UI_DESC_STOPPED, 17, 1, 6, 0),
+    UI_DESC(22, UI_DESC_STOPPED, 19, 0, 6, 1),
+    UI_DESC(22, UI_DESC_STOPPED, 19, 1, 6, 0),
+    UI_DESC(21, UI_DESC_STOPPED, 19, 28, 6, 0),
+    UI_DESC(21, UI_DESC_STOPPED, 19, 29, 6, 0),
+    UI_DESC(14, UI_DESC_STOPPED, 8, 28, 6, 0),
+    UI_DESC(14, UI_DESC_STOPPED, 8, 29, 6, 0),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 0),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 8),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 7),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 6),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 5),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 4),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 3),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 2),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 30, 6, 1),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 0),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 8),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 7),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 6),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 5),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 4),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 3),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 2),
+    UI_DESC(16, UI_DESC_STOPPED, 8, 31, 6, 1),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 0),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 8),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 7),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 6),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 5),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 4),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 3),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 2),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 30, 6, 1),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 0),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 8),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 7),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 6),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 5),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 4),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 3),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 2),
+    UI_DESC(15, UI_DESC_STOPPED, 19, 31, 6, 1),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 0),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 8),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 7),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 6),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 5),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 4),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 3),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 2),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 30, 6, 1),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 0),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 8),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 7),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 6),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 5),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 4),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 3),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 2),
+    UI_DESC(17, UI_DESC_STOPPED, 8, 31, 6, 1),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 52, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 53, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 54, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 55, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 56, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 57, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 58, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 59, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 60, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 61, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 62, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 63, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 64, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 65, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 66, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 67, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 68, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 8, 69, 1, 0),
+    UI_DESC(13, UI_DESC_STOPPED, 8, 0, 6, 1),
+    UI_DESC(13, UI_DESC_STOPPED, 8, 1, 6, 0),
+    UI_DESC(11, UI_DESC_STOPPED, 7, 106, 6, 0),
+    UI_DESC(11, UI_DESC_STOPPED, 7, 107, 6, 0),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 106, 6, 5),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 106, 6, 4),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 106, 6, 3),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 106, 6, 2),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 106, 6, 1),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 107, 6, 5),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 107, 6, 4),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 107, 6, 3),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 107, 6, 2),
+    UI_DESC(12, UI_DESC_STOPPED, 7, 107, 6, 1),
+    UI_DESC(6, UI_DESC_STOPPED, 18, 0, 6, 1),
+    UI_DESC(6, UI_DESC_STOPPED, 18, 1, 6, 0),
+    UI_DESC(5, UI_DESC_STOPPED, 18, 120, 6, 0),
+    UI_DESC(5, UI_DESC_STOPPED, 18, 121, 6, 0),
+    UI_DESC(7, UI_DESC_STOPPED, 18, 0, 6, 1),
+    UI_DESC(7, UI_DESC_STOPPED, 18, 1, 6, 0),
+    UI_DESC(8, UI_DESC_STOPPED, 18, 124, 6, 0),
+    UI_DESC(8, UI_DESC_STOPPED, 18, 125, 6, 0),
+    UI_DESC(9, UI_DESC_STOPPED, 18, 0, 6, 1),
+    UI_DESC(9, UI_DESC_STOPPED, 18, 1, 6, 0),
+    UI_DESC(10, UI_DESC_STOPPED, 17, 128, 6, 0),
+    UI_DESC(10, UI_DESC_STOPPED, 17, 129, 6, 0),
+    UI_DESC(4, UI_DESC_STOPPED, 18, UI_NO_PARENT, 6, 0),
+    UI_DESC(2, UI_DESC_STOPPED, 19, 0, 6, 1),
+    UI_DESC(2, UI_DESC_STOPPED, 19, 1, 6, 0),
+    UI_DESC(2, UI_DESC_STOPPED, 19, 0, 6, 1),
+    UI_DESC(2, UI_DESC_STOPPED, 19, 1, 6, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 18, 133, 6, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 18, 134, 6, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 18, 135, 6, 0),
+    UI_DESC(0, UI_DESC_STOPPED, 18, 136, 6, 0),
+    UI_DESC(77, UI_DESC_STOPPED, 7, 0, 1, 1),
+    UI_DESC(77, UI_DESC_STOPPED, 7, 1, 1, 0),
+    UI_DESC(7, UI_DESC_STOPPED, 19, UI_NO_PARENT, 1, 0),
+    UI_DESC(7, UI_DESC_STOPPED, 19, UI_NO_PARENT, 1, 0),
+    UI_DESC(19, UI_DESC_STOPPED, 8, 143, 1, 1),
+    UI_DESC(19, UI_DESC_STOPPED, 8, 144, 1, 0),
+    UI_DESC(9, UI_DESC_STOPPED, 19, UI_NO_PARENT, 1, 0),
+    UI_DESC(9, UI_DESC_STOPPED, 19, UI_NO_PARENT, 1, 0),
+    UI_DESC(18, UI_DESC_STOPPED, 8, 147, 1, 1),
+    UI_DESC(18, UI_DESC_STOPPED, 8, 148, 1, 0),
+    UI_DESC(120, UI_DESC_PLAYING, 8, 0, 1, 1),
+    UI_DESC(120, UI_DESC_PLAYING, 8, 1, 1, 0),
+    UI_DESC(118, UI_DESC_PLAYING, 8, 151, 1, 0),
+    UI_DESC(118, UI_DESC_PLAYING, 8, 152, 1, 0),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 151, 1, 4),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 151, 1, 3),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 151, 1, 2),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 151, 1, 1),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 152, 1, 4),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 152, 1, 3),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 152, 1, 2),
+    UI_DESC(116, UI_DESC_STOPPED, 8, 152, 1, 1),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 151, 1, 4),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 151, 1, 3),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 151, 1, 2),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 151, 1, 1),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 152, 1, 4),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 152, 1, 3),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 152, 1, 2),
+    UI_DESC(115, UI_DESC_STOPPED, 8, 152, 1, 1),
+    { 0, 117, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(124, UI_DESC_PLAYING, 8, 0, 1, 1),
+    UI_DESC(124, UI_DESC_PLAYING, 8, 1, 1, 0),
+    UI_DESC(123, UI_DESC_STOPPED, 8, 151, 1, 0),
+    UI_DESC(123, UI_DESC_STOPPED, 8, 152, 1, 0),
+    UI_DESC(130, UI_DESC_STOPPED, 8, 172, 1, 1),
+    UI_DESC(130, UI_DESC_STOPPED, 8, 173, 1, 1),
+    UI_DESC(122, UI_DESC_STOPPED, 8, 151, 1, 0),
+    UI_DESC(122, UI_DESC_STOPPED, 8, 152, 1, 0),
+    UI_DESC(172, UI_DESC_STOPPED, 5, 2, 1, 1),
+    UI_DESC(172, UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(165, UI_DESC_STOPPED, 5, 2, 1, 1),
+    UI_DESC(165, UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(170, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(170, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(167, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(169, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(169, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(166, UI_DESC_PLAYING, 5, 182, 1, 0),
+    UI_DESC(166, UI_DESC_PLAYING, 5, 183, 1, 0),
+    UI_DESC(130, UI_DESC_STOPPED, 5, 184, 1, 3),
+    UI_DESC(130, UI_DESC_STOPPED, 5, 185, 1, 3),
+    UI_DESC(175, UI_DESC_STOPPED, 5, 184, 1, 2),
+    UI_DESC(175, UI_DESC_STOPPED, 5, 185, 1, 2),
+    UI_DESC(176, UI_DESC_STOPPED, 5, 184, 1, 1),
+    UI_DESC(176, UI_DESC_STOPPED, 5, 185, 1, 1),
+    UI_DESC(176, UI_DESC_STOPPED, 5, 184, 1, 0),
+    UI_DESC(176, UI_DESC_STOPPED, 5, 185, 1, 0),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 186, 1, 5),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 187, 1, 5),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 188, 1, 4),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 189, 1, 4),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 190, 1, 3),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 191, 1, 3),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 192, 1, 2),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 193, 1, 2),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 194, 1, 1),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 195, 1, 1),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 196, 1, 0),
+    UI_DESC(168, UI_DESC_STOPPED, 5, 197, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 5, 198, 1, 0),
+    UI_DESC(131, UI_DESC_STOPPED, 5, 199, 1, 0),
+    UI_DESC(174, UI_DESC_HIDDEN, 5, 182, 1, 0),
+    UI_DESC(174, UI_DESC_HIDDEN, 5, 183, 1, 0),
+    UI_DESC(165, UI_DESC_STOPPED, 5, 2, 1, 1),
+    UI_DESC(165, UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(156, UI_DESC_STOPPED, 5, 226, 1, 0),
+    UI_DESC(156, UI_DESC_STOPPED, 5, 227, 1, 0),
+    UI_DESC(133, UI_DESC_STOPPED, 5, 226, 1, 0),
+    UI_DESC(133, UI_DESC_STOPPED, 5, 227, 1, 0),
+    UI_DESC(132, UI_DESC_STOPPED, 5, 226, 1, 0),
+    UI_DESC(132, UI_DESC_STOPPED, 5, 227, 1, 0),
+    UI_DESC(173, UI_DESC_PLAYING, 5, 226, 1, 0),
+    UI_DESC(173, UI_DESC_PLAYING, 5, 227, 1, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
-    { 0, 52, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
-    { 0, 58, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
-    { 0, 56, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
+    UI_DESC(52, UI_DESC_PLAYING, 20, UI_NO_PARENT, 6, 0),
+    UI_DESC(58, UI_DESC_PLAYING, 8, UI_NO_PARENT, 6, 0),
+    UI_DESC(56, UI_DESC_PLAYING, 8, UI_NO_PARENT, 6, 0),
 #if VERSION <= VERSION_JP
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 7 },
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 7),
 #endif
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 6 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 5 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 4 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 3 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 2 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 1 },
-    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 0 },
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 6),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 5),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 4),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 3),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 2),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 1),
+    UI_DESC(57, UI_DESC_STOPPED, 8, 2, 6, 0),
 #if VERSION <= VERSION_JP
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 7 },
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 7),
 #endif
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 6 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 5 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 4 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 3 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 2 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 1 },
-    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 3, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 4, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 5, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 6, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 7, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 8, 6, 0.0f, 0, 1, 0 },
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 9, 6, 0.0f, 0, 1, 0 },
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 6),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 5),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 4),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 3),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 2),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 1),
+    UI_DESC(59, UI_DESC_PLAYING, 8, 2, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 3, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 4, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 5, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 6, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 7, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 8, 6, 0),
+    UI_DESC(55, UI_DESC_STOPPED, 7, 9, 6, 0),
 #if VERSION <= VERSION_JP
-    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 10, 6, 0.0f, 0, 1, 0 },
+    UI_DESC(55, UI_DESC_STOPPED, 7, 10, 6, 0),
 #endif
 #if VERSION <= VERSION_JP
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 7 },
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 7),
 #endif
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 6 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 5 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 4 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 3 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 2 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 1 },
-    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 0 },
-    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
-    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, US_JP(31, 35), 6, 0.0f, 0, 1, 0 },
-    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, US_JP(31, 35), 6, 0.0f, 0, 1, 0 },
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 6),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 5),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 4),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 3),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 2),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 1),
+    UI_DESC(53, UI_DESC_STOPPED, 7, 2, 6, 0),
+    UI_DESC(49, UI_DESC_PLAYING, 8, UI_NO_PARENT, 6, 0),
+    UI_DESC(48, UI_DESC_PLAYING, 7, US_JP(31, 35), 6, 0),
+    UI_DESC(48, UI_DESC_STOPPED, 7, US_JP(31, 35), 6, 0),
     { UI_DESC_END },
 };
 
@@ -458,8 +458,8 @@ void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities) {
             icons[i] = 12;
         }
     }
-    CHANNEL_RECORD(scene, channel, 0xCE)->frame = icons[0] << 16;
-    CHANNEL_RECORD(scene, channel, 0xD0)->frame = icons[1] << 16;
+    CHANNEL_RECORD(scene, channel, 0xCE)->frame = UI_FRAME(icons[0]);
+    CHANNEL_RECORD(scene, channel, 0xD0)->frame = UI_FRAME(icons[1]);
 }
 
 // .text:0x0007664C size:0x4 mapped:0x806B56E0
@@ -484,19 +484,19 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
     currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, slot, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-    CHANNEL_RECORD(scene, slot, 0x85)->frame = 10 << 16;
-    CHANNEL_RECORD(scene, slot, 0x87)->frame = 10 << 16;
+    CHANNEL_RECORD(scene, slot, 0x82)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
+    CHANNEL_RECORD(scene, slot, 0x85)->frame = UI_FRAME(10);
+    CHANNEL_RECORD(scene, slot, 0x87)->frame = UI_FRAME(10);
     CHANNEL_RECORD(scene, slot, 0x85)->playMode = UI_PLAY_STOP;
     CHANNEL_RECORD(scene, slot, 0x87)->playMode = UI_PLAY_STOP;
     overrideUIPartTexture(scene, slot + 0x89, 1, 3, captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, slot + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
-    CHANNEL_RECORD(scene, slot, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, slot, 0x7E)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
     CHANNEL_RECORD(scene, slot, 0x1A)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, slot, 0x1A)->playMode = UI_PLAY_FORWARD;
     CHANNEL_RECORD(scene, slot, 0x80)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x89)->frame = 0;
-    CHANNEL_RECORD(scene, slot, 0x8B)->frame = 10 << 16;
+    CHANNEL_RECORD(scene, slot, 0x8B)->frame = UI_FRAME(10);
     CHANNEL_RECORD(scene, slot, 0x78)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x7C)->frame = 0;
     CHANNEL_RECORD(scene, slot, 0x80)->playMode = UI_PLAY_FORWARD;
@@ -559,7 +559,7 @@ void teamSelectionSetChemStars(MenuScene *scene, s32 channel) {
     }
     Static_Stats_Tables.startingChemStars[channel] = level;
     for (i = 0; i < MAX_TEAM_STARS; i++) {
-        if (STAR_RECORD(scene, 0x6E, i, channel)->frame >> 16 == 30) {
+        if (UI_FRAME_NUMBER(STAR_RECORD(scene, 0x6E, i, channel)->frame) == 30) {
             STAR_RECORD(scene, 0x6E, i, channel)->playMode = UI_PLAY_FORWARD;
         }
     }
@@ -631,7 +631,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0xB2)->playMode = UI_PLAY_FORWARD;
         variant = css_getVariantColor(character);
         CHANNEL_RECORD(scene, channel, 0xAE)->flags |= UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xAE)->frame = variant << 16;
+        CHANNEL_RECORD(scene, channel, 0xAE)->frame = UI_FRAME(variant);
     } else {
         CHANNEL_RECORD(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
 #if VERSION >= VERSION_US
@@ -649,7 +649,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         pitching = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.PitchingStatBar;
         fielding = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.FieldingStatBar;
         CHANNEL_RECORD(scene, channel, 0xB0)->flags |= UI_FLAG_VISIBLE;
-        CHANNEL_RECORD(scene, channel, 0xB0)->frame = character << 16;
+        CHANNEL_RECORD(scene, channel, 0xB0)->frame = UI_FRAME(character);
         CHANNEL_RECORD(scene, channel, 0xAC)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xAC)->playMode = UI_PLAY_FORWARD;
     } else {
@@ -673,9 +673,9 @@ void css_setStatBar(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     CHANNEL_RECORD(scene, channel, 0x97)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, channel, 0x97)->frame = 0;
     CHANNEL_RECORD(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
-    STAT_RECORD(scene, 0x9B, bar, channel)->frame = (rating - 1) << 16;
+    STAT_RECORD(scene, 0x9B, bar, channel)->frame = UI_FRAME(rating - 1);
     rgba = getUIPartColor(scene, 0xAB, 0, (rating + 1) / 2 - 1);
-    STAT_RECORD(scene, 0xA3, bar, channel)->frame = (rating - 1) << 16;
+    STAT_RECORD(scene, 0xA3, bar, channel)->frame = UI_FRAME(rating - 1);
     STAT_RECORD(scene, 0xA3, bar, channel)->rgba = rgba;
 }
 
@@ -794,8 +794,8 @@ void mainMenu_updateButtonScene(void) {
     case CHAR_SELECT_PROCESS_MAIN_MENU_IDLE:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             handle = cursor + US_JP(0x11, 0x13);
-            SCENE_RECORD(scene, handle)->frame = 14 << 16;
-            SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, handle)->frame = UI_FRAME(14);
+            UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
@@ -809,15 +809,15 @@ void mainMenu_updateButtonScene(void) {
             } else {
                 handle = cursor + US_JP(0x11, 0x13);
                 if (isAnimationDone(scene, handle, 55) == TRUE) {
-                    SCENE_RECORD(scene, handle)->frame = 14 << 16;
-                    SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, handle)->frame = UI_FRAME(14);
+                    UI_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
                 }
             }
         }
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
-            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = 55 << 16;
+            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = UI_FRAME(55);
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
@@ -855,8 +855,8 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         }
-        SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
-        SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+        UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
@@ -918,17 +918,17 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 MAIN_MENU_MOVE_HELD = 1;
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 14 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(14);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 10 << 16;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = UI_FRAME(10);
+                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_STOP;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_STOP;
             } else {
                 s32 frame;
                 s32 mode;
@@ -938,26 +938,26 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 mode = mainMenu_getCursorPlayMode(current);
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = frame << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(frame);
                     CHANNEL_RECORD(scene, i, 3)->playMode = mode;
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 if (mainMenuCursorShown == 0 && current == MAIN_MENU_OPTIONS - 1 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 8 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(8);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_BACKWARD;
                 } else if (mainMenuCursorShown == MAIN_MENU_OPTIONS - 1 && current == 0 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
-                    CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->frame = UI_FRAME(45);
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
                 }
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 10 << 16;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->frame = UI_FRAME(10);
                 overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
                 overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
-                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_FORWARD;
             }
         }
         CHANNEL_RECORD(scene, current, US_JP(0x18, 0x1B))->frame = 0;
@@ -1110,8 +1110,8 @@ void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
     }
     currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-    CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = UI_FRAME(captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
     overrideUIPartTexture(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
 }

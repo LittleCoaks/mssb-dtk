@@ -111,17 +111,17 @@ u8 lbl_2_data_2AAB4[0x28] = {
 };
 
 UIRecordDescriptor cssOverlayLayout[12] = {
-    { 0, 47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
-    { 0, 52, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
-    { 0, 51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 0 },
-    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 1 },
-    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 2 },
-    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 3 },
-    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 4 },
-    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 5 },
-    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 6 },
-    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 7 },
-    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 8 },
+    UI_DESC(47, UI_DESC_STOPPED, 2, UI_NO_PARENT, 9, 0),
+    UI_DESC(52, UI_DESC_PLAYING, 5, UI_NO_PARENT, 9, 0),
+    UI_DESC(51, UI_DESC_STOPPED, 2, 0, 9, 0),
+    UI_DESC(49, UI_DESC_STOPPED, 2, 0, 9, 1),
+    UI_DESC(49, UI_DESC_STOPPED, 2, 0, 9, 2),
+    UI_DESC(49, UI_DESC_STOPPED, 2, 0, 9, 3),
+    UI_DESC(49, UI_DESC_STOPPED, 2, 0, 9, 4),
+    UI_DESC(46, UI_DESC_STOPPED, 2, 0, 9, 5),
+    UI_DESC(46, UI_DESC_STOPPED, 2, 0, 9, 6),
+    UI_DESC(46, UI_DESC_STOPPED, 2, 0, 9, 7),
+    UI_DESC(46, UI_DESC_STOPPED, 2, 0, 9, 8),
     { UI_DESC_END },
 };
 
@@ -188,9 +188,9 @@ void css_updateOverlay(void) {
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
     case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_OPEN:
         if (difficultyStepIsClear()) {
-            SCENE_RECORD(scene, 0)->frame = 0;
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->frame = 0;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
             for (i = 0; i < CSS_CPU_DIFFICULTY_PART_COUNT; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
@@ -214,7 +214,7 @@ void css_updateOverlay(void) {
         break;
     case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL:
         if (difficultyStepIsClear()) {
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
@@ -250,7 +250,7 @@ void css_updateOverlay(void) {
         break;
     case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM:
         if (difficultyStepIsClear()) {
-            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }

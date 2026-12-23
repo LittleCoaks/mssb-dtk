@@ -19,8 +19,6 @@
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
-#define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
-
 // Returns the roster slot plus 1, which is how teamManagement_cursorPos counts.
 s8 teamManagement_getCursorPosForPosition(u8 team, int position) {
     int i;
@@ -153,9 +151,9 @@ void changeMenuScreen(u16 screen) {
 }
 
 BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
-    UIRecord* record = SCENE_RECORD(scene, handle);
+    UIRecord* record = UI_RECORD(scene, handle);
 
-    if ((s32)(record->frame >> 16) >= frame) {
+    if ((s32)UI_FRAME_NUMBER(record->frame) >= frame) {
         record->playMode = UI_PLAY_STOP;
         return TRUE;
     }
@@ -163,9 +161,9 @@ BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
 }
 
 BOOL stopUIRecordAtFrame(MenuScene* scene, int handle, int frame) {
-    UIRecord* record = SCENE_RECORD(scene, handle);
+    UIRecord* record = UI_RECORD(scene, handle);
 
-    if ((s32)(record->frame >> 16) == frame) {
+    if ((s32)UI_FRAME_NUMBER(record->frame) == frame) {
         record->playMode = UI_PLAY_STOP;
         return TRUE;
     }

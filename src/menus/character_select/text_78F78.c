@@ -24,33 +24,33 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
     s32 cpuPort;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 0x1C)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1D)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1E)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1F)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x78)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x79)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7C)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7D)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x80)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, 0x1C)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1D)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1E)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1F)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x78)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x79)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7C)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7D)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x80)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x81)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;
         CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x76;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             ROSTER_RECORD(scene, 0x22, i, channel)->flags &= ~UI_FLAG_VISIBLE;
         }
-        SCENE_RECORD(scene, channel)->elementIndex = 0x48;
+        UI_RECORD(scene, channel)->elementIndex = 0x48;
         CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x48;
         CHANNEL_RECORD(scene, channel, 4)->elementIndex = 0x51;
-        SCENE_RECORD(scene, channel)->frame = 0;
+        UI_RECORD(scene, channel)->frame = 0;
         CHANNEL_RECORD(scene, channel, 2)->frame = 0;
         CHANNEL_RECORD(scene, channel, 4)->frame = 0;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0x12)->frame = 10 << 16;
+        CHANNEL_RECORD(scene, channel, 0x12)->frame = UI_FRAME(10);
         CHANNEL_RECORD(scene, channel, 0x12)->playMode = UI_PLAY_BACKWARD;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             CHANNEL_RECORD(scene, channel, 0x1C)->frame = 0;
@@ -95,16 +95,17 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
                 if (cursorPositions.roster.rosterCharID[channel][i] != CHAR_ID_NONE) {
                     ROSTER_RECORD(scene, 0x34, position, channel)->flags |= UI_FLAG_VISIBLE;
                     if (i == cssWork.lineupCursor[channel]) {
-                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = 10 << 16;
+                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = UI_FRAME(10);
                         ROSTER_RECORD(scene, 0x34, position, channel)->playMode = UI_PLAY_STOP;
                         ROSTER_RECORD(scene, 0x22, position, channel)->flags |= UI_FLAG_VISIBLE;
                         ROSTER_RECORD(scene, 0x22, position, channel)->playMode = UI_PLAY_FORWARD;
                     } else {
-                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = 20 << 16;
+                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = UI_FRAME(20);
                         ROSTER_RECORD(scene, 0x34, position, channel)->playMode = UI_PLAY_STOP;
                         ROSTER_RECORD(scene, 0x22, position, channel)->flags &= ~UI_FLAG_VISIBLE;
                     }
-                    ROSTER_RECORD(scene, 0x58, position, channel)->frame = cursorPositions.roster.rosterCharID[channel][i] << 16;
+                    ROSTER_RECORD(scene, 0x58, position, channel)->frame =
+                        UI_FRAME(cursorPositions.roster.rosterCharID[channel][i]);
                     ROSTER_RECORD(scene, 0x58, position, channel)->playMode = UI_PLAY_STOP;
                 } else {
                     ROSTER_RECORD(scene, 0x34, position, channel)->flags &= ~UI_FLAG_VISIBLE;
@@ -138,9 +139,9 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x7A)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x7A)->playMode = UI_PLAY_STOP;
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;
-            SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x97)->frame = 0;
-            SCENE_RECORD(scene, 0x97)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x97)->frame = 0;
+            UI_RECORD(scene, 0x97)->flags &= ~UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0xB0)->flags &= ~UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0x89)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
@@ -172,14 +173,15 @@ void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
                 if (cursorPositions.roster.rosterCharID[channel][i] != CHAR_ID_NONE) {
                     ROSTER_RECORD(scene, 0x34, position, channel)->flags |= UI_FLAG_VISIBLE;
                     if (i == cssWork.lineupCursor[channel]) {
-                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = 10 << 16;
+                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = UI_FRAME(10);
                         ROSTER_RECORD(scene, 0x34, position, channel)->playMode = UI_PLAY_STOP;
                     } else {
-                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = 20 << 16;
+                        ROSTER_RECORD(scene, 0x34, position, channel)->frame = UI_FRAME(20);
                         ROSTER_RECORD(scene, 0x34, position, channel)->playMode = UI_PLAY_STOP;
                     }
                     position = *(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i];
-                    ROSTER_RECORD(scene, 0x58, position, channel)->frame = cursorPositions.roster.rosterCharID[channel][i] << 16;
+                    ROSTER_RECORD(scene, 0x58, position, channel)->frame =
+                        UI_FRAME(cursorPositions.roster.rosterCharID[channel][i]);
                     ROSTER_RECORD(scene, 0x58, position, channel)->playMode = UI_PLAY_STOP;
                 } else {
                     ROSTER_RECORD(scene, 0x34, i, channel)->flags &= ~UI_FLAG_VISIBLE;
@@ -254,29 +256,29 @@ void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
 void css_startExitAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
 #if VERSION <= VERSION_JP
-        SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
-        SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
 #endif
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
-        CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, channel)->frame = UI_FRAME(20);
+        CHANNEL_RECORD(scene, channel, 2)->frame = UI_FRAME(20);
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_BACKWARD;
-        CHANNEL_RECORD(scene, channel, 4)->frame = 30 << 16;
+        CHANNEL_RECORD(scene, channel, 4)->frame = UI_FRAME(30);
         CHANNEL_RECORD(scene, channel, 4)->playMode = UI_PLAY_BACKWARD;
-        CHANNEL_RECORD(scene, channel, 0x85)->frame = 10 << 16;
+        CHANNEL_RECORD(scene, channel, 0x85)->frame = UI_FRAME(10);
         CHANNEL_RECORD(scene, channel, 0x85)->playMode = UI_PLAY_BACKWARD;
-        CHANNEL_RECORD(scene, channel, 0x89)->frame = 5 << 16;
+        CHANNEL_RECORD(scene, channel, 0x89)->frame = UI_FRAME(5);
         CHANNEL_RECORD(scene, channel, 0x89)->playMode = UI_PLAY_BACKWARD;
-        CHANNEL_RECORD(scene, channel, 0x6A)->frame = 10 << 16;
+        CHANNEL_RECORD(scene, channel, 0x6A)->frame = UI_FRAME(10);
         CHANNEL_RECORD(scene, channel, 0x6A)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 0x34)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_BACKWARD;
@@ -301,22 +303,22 @@ void css_endExitAnim(MenuScene *scene, int channel) {
         ready += isAnimationDone(scene, channel + 0x85, 0);
         ready += isAnimationDone(scene, channel + 0x6A, 0);
         if (ready == 4) {
-            SCENE_RECORD(scene, channel)->elementIndex = 0x47;
+            UI_RECORD(scene, channel)->elementIndex = 0x47;
             CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x47;
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
             CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
 #if VERSION >= VERSION_US
-            SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
 #endif
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
@@ -327,15 +329,15 @@ void css_endExitAnim(MenuScene *scene, int channel) {
 // .text:0x0007A5B8 size:0x190 mapped:0x806B964C
 void css_startLeaveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
-        CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, channel)->frame = UI_FRAME(20);
+        CHANNEL_RECORD(scene, channel, 2)->frame = UI_FRAME(20);
+        UI_RECORD(scene, channel)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0x85)->frame = 20 << 16;
+        CHANNEL_RECORD(scene, channel, 0x85)->frame = UI_FRAME(20);
         CHANNEL_RECORD(scene, channel, 0x85)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0x1C)->frame = 20 << 16;
+        CHANNEL_RECORD(scene, channel, 0x1C)->frame = UI_FRAME(20);
         CHANNEL_RECORD(scene, channel, 0x1C)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, channel, 0x6A)->frame = 30 << 16;
+        CHANNEL_RECORD(scene, channel, 0x6A)->frame = UI_FRAME(30);
         CHANNEL_RECORD(scene, channel, 0x6A)->playMode = UI_PLAY_FORWARD;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || channel == 0) {
             CHANNEL_RECORD(scene, channel, 0x93)->flags &= ~UI_FLAG_VISIBLE;
@@ -381,13 +383,13 @@ void css_startRosterCompleteAnim(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0x95)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_FORWARD;
         if (previous == CSS_LINEUP_CURSOR_RANDOM) {
-            CHANNEL_RECORD(scene, channel, 0x91)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x91)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_BACKWARD;
         } else if (previous != CSS_LINEUP_CURSOR_DONE) {
-            ROSTER_RECORD(scene, 0x46, previous, channel)->frame = 15 << 16;
+            ROSTER_RECORD(scene, 0x46, previous, channel)->frame = UI_FRAME(15);
             ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             if (cursorPositions.roster.rosterCharID[channel][rosterSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][rosterSlot] != NUM_CHOOSABLE_CHARACTERS) {
-                ROSTER_RECORD(scene, 0x34, previous, channel)->frame = 10 << 16;
+                ROSTER_RECORD(scene, 0x34, previous, channel)->frame = UI_FRAME(10);
                 ROSTER_RECORD(scene, 0x34, previous, channel)->playMode = UI_PLAY_FORWARD;
             }
         }
@@ -439,16 +441,16 @@ void css_startCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
             }
         }
         if (previous == CSS_LINEUP_CURSOR_DONE) {
-            CHANNEL_RECORD(scene, channel, 0x95)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x95)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_BACKWARD;
         } else if (previous == CSS_LINEUP_CURSOR_RANDOM) {
-            CHANNEL_RECORD(scene, channel, 0x91)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x91)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_BACKWARD;
         }
         ROSTER_RECORD(scene, 0x46, current, channel)->frame = 0;
         ROSTER_RECORD(scene, 0x46, current, channel)->playMode = UI_PLAY_FORWARD;
         if (cursorPositions.roster.rosterCharID[channel][rosterSlot] != CHAR_ID_NONE) {
-            ROSTER_RECORD(scene, 0x34, current, channel)->frame = 20 << 16;
+            ROSTER_RECORD(scene, 0x34, current, channel)->frame = UI_FRAME(20);
             ROSTER_RECORD(scene, 0x34, current, channel)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(channel);
@@ -494,7 +496,7 @@ void css_startRandomFillAnim(MenuScene *scene, s32 channel) {
             ROSTER_RECORD(scene, 0x34, slot, channel)->flags |= UI_FLAG_VISIBLE;
             ROSTER_RECORD(scene, 0x34, slot, channel)->frame = 0;
             ROSTER_RECORD(scene, 0x34, slot, channel)->playMode = UI_PLAY_FORWARD;
-            ROSTER_RECORD(scene, 0x58, slot, channel)->frame = character << 16;
+            ROSTER_RECORD(scene, 0x58, slot, channel)->frame = UI_FRAME(character);
         }
         teamSelectionSetChemStars(scene, channel);
         if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_DONE) {
@@ -502,7 +504,7 @@ void css_startRandomFillAnim(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_FORWARD;
             CHANNEL_RECORD(scene, channel, 0x95)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, channel, 0x91)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x91)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(channel);
@@ -541,7 +543,7 @@ void css_startCursorToDoneAnim(MenuScene *scene, s32 channel) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             ROSTER_RECORD(scene, 0x46, i, channel)->playMode = UI_PLAY_BACKWARD;
         }
-        CHANNEL_RECORD(scene, channel, 0x95)->frame = 10 << 16;
+        CHANNEL_RECORD(scene, channel, 0x95)->frame = UI_FRAME(10);
         CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_FORWARD;
     }
 }
@@ -557,10 +559,10 @@ void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 channel) {
         if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_DONE) {
             CHANNEL_RECORD(scene, channel, 0x95)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, channel, 0x91)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x91)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_BACKWARD;
         } else if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_RANDOM) {
-            CHANNEL_RECORD(scene, channel, 0x95)->frame = 10 << 16;
+            CHANNEL_RECORD(scene, channel, 0x95)->frame = UI_FRAME(10);
             CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_BACKWARD;
             CHANNEL_RECORD(scene, channel, 0x91)->frame = 0;
             CHANNEL_RECORD(scene, channel, 0x91)->playMode = UI_PLAY_FORWARD;
@@ -574,12 +576,12 @@ void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 channel) {
 
         if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_DONE) {
             expected = 2;
-            ready = (CHANNEL_RECORD(scene, channel, 0x95)->frame >> 16 >= 10) +
-                (CHANNEL_RECORD(scene, channel, 0x91)->frame >> 16 == 0);
+            ready = (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x95)->frame) >= 10) +
+                (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x91)->frame) == 0);
         } else if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_RANDOM) {
             expected = 2;
-            ready = (CHANNEL_RECORD(scene, channel, 0x95)->frame >> 16 == 0) +
-                (CHANNEL_RECORD(scene, channel, 0x91)->frame >> 16 >= 10);
+            ready = (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x95)->frame) == 0) +
+                (UI_FRAME_NUMBER(CHANNEL_RECORD(scene, channel, 0x91)->frame) >= 10);
         }
         if (ready == expected) {
             cssWork.lineupCursorPrev[channel] = cssWork.lineupCursor[channel];

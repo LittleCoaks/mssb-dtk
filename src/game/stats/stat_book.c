@@ -209,9 +209,6 @@ struct {
 };
 
 
-#define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
-#define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
-
 // .text:0x0015F410 size:0x164 mapped:0x8079E4A4
 void animateMVP_GameEnd(void) {
     if (g_GameLogic.gameStatusStep >= MVP_END_GAME_STEP_START) {
@@ -264,17 +261,17 @@ void mvpScoreboard_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpScoreboardRecords);
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
-        REC(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0xE;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0xE;
     }
     if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
-        REC(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_TIE;
-        REC(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_TIE;
+        UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_TIE;
+        UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_TIE;
     } else if (StatsScreenScores.mvpKind == MVP_KIND_LOST) {
-        REC(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_LOST;
-        REC(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
+        UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_LOST;
+        UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
     }
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
-        REC(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
     }
     scene->state = 0;
     currentDrawingItem->func = mvpScoreboard_update;
@@ -289,22 +286,22 @@ void mvpScoreboard_update(void) {
         goto remove;
     }
     if (pauseControl.cursor == 0) {
-        REC(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_FORWARD;
-        REC(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_BACKWARD;
-        if ((REC(scene, MVP_SCOREBOARD_OPTION_1)->frame >> 16) > 10) {
-            REC(scene, MVP_SCOREBOARD_OPTION_1)->frame = 10 << 16;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_BACKWARD;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame) > 10) {
+            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->frame = UI_FRAME(10);
         }
     } else {
-        REC(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_BACKWARD;
-        if ((REC(scene, MVP_SCOREBOARD_OPTION_0)->frame >> 16) > 10) {
-            REC(scene, MVP_SCOREBOARD_OPTION_0)->frame = 10 << 16;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->playMode = UI_PLAY_BACKWARD;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame) > 10) {
+            UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->frame = UI_FRAME(10);
         }
-        REC(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, MVP_SCOREBOARD_OPTION_1)->playMode = UI_PLAY_FORWARD;
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
-        REC(scene, MVP_SCOREBOARD_MENU)->playMode = UI_PLAY_BACKWARD;
-        REC(scene, MVP_SCOREBOARD_RESULT)->playMode = UI_PLAY_BACKWARD;
-        REC(scene, MVP_SCOREBOARD_BACKDROP)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, MVP_SCOREBOARD_MENU)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->flags &= ~UI_FLAG_VISIBLE;
         scene->state++;
         if (scene->state >= FRAMES(45)) {
             goto remove;
@@ -323,14 +320,14 @@ void statBook_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, statBookRecords);
-    REC(scene, STAT_BOOK_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
-    REC(scene, STAT_BOOK_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    REC(scene, STAT_BOOK_LOGO_TEAM_0)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, STAT_BOOK_LOGO_TEAM_1)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_GameLogic.scoreBook_teamDisplayed == 0) {
-        REC(scene, STAT_BOOK_LOGO_TEAM_1)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        REC(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
     }
     team = g_GameLogic.homeTeamInd ^ g_GameLogic.scoreBook_teamDisplayed;
     if (g_GameLogic.teamIsCPU[team] != 0) {
@@ -345,9 +342,9 @@ void statBook_init(void) {
                               statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
     }
     if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
-        REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
     } else {
-        REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+        UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
     }
     g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 0;
     scene->timer = 0;
@@ -381,30 +378,30 @@ void statBook_update(void) {
     } else if (scene->state == STAT_BOOK_STATE_OPENING) {
         g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->statsDisplayed == 0) {
-            sprite = REC(scene, STAT_BOOK_BATTING_TAB);
-            if ((sprite->frame >> 16) >= 10) {
+            sprite = UI_RECORD(scene, STAT_BOOK_BATTING_TAB);
+            if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
                 sprite->playMode = UI_PLAY_STOP;
             }
-            sprite = REC(scene, STAT_BOOK_PITCHING_TAB);
-            if ((sprite->frame >> 16) >= 5) {
+            sprite = UI_RECORD(scene, STAT_BOOK_PITCHING_TAB);
+            if (UI_FRAME_NUMBER(sprite->frame) >= 5) {
                 sprite->playMode = UI_PLAY_STOP;
             }
         } else {
-            sprite = REC(scene, STAT_BOOK_BATTING_TAB);
-            if ((sprite->frame >> 16) >= 5) {
+            sprite = UI_RECORD(scene, STAT_BOOK_BATTING_TAB);
+            if (UI_FRAME_NUMBER(sprite->frame) >= 5) {
                 sprite->playMode = UI_PLAY_STOP;
             }
-            sprite = REC(scene, STAT_BOOK_PITCHING_TAB);
-            if ((sprite->frame >> 16) >= 10) {
+            sprite = UI_RECORD(scene, STAT_BOOK_PITCHING_TAB);
+            if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
                 sprite->playMode = UI_PLAY_STOP;
             }
         }
-        sprite = REC(scene, STAT_BOOK_TEAM_LOGO);
-        if ((sprite->frame >> 16) >= 10) {
+        sprite = UI_RECORD(scene, STAT_BOOK_TEAM_LOGO);
+        if (UI_FRAME_NUMBER(sprite->frame) >= 10) {
             sprite->playMode = UI_PLAY_STOP;
         }
         if (scene->timer >= 30) {
-            REC(scene, STAT_BOOK_PAGE)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, STAT_BOOK_PAGE)->playMode = UI_PLAY_STOP;
             scene->state++;
         }
     } else if (scene->state == STAT_BOOK_STATE_IDLE) {
@@ -430,25 +427,25 @@ void statBook_update(void) {
         transitionDone = FALSE;
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 0) {
             if (scene->timer == 1) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x15 << 16;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x15);
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
             }
-            if ((REC(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) >= 0x1F) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) >= 0x1F) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
                 transitionDone = TRUE;
             }
         } else {
             if (scene->timer == 1) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_FORWARD;
             }
-            if ((REC(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) >= 0x14) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) >= 0x14) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
                 transitionDone = TRUE;
             }
         }
         for (i = STAT_BOOK_PLAYERS; i <= STAT_BOOK_AVERAGE + STAT_BOOK_TOTAL_ROW; i++) {
-            REC(scene, i)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, i)->playMode = UI_PLAY_BACKWARD;
         }
         if (transitionDone) {
             scene->state = STAT_BOOK_STATE_LOGO_FADE_IN;
@@ -461,11 +458,11 @@ void statBook_update(void) {
 
             scene->teamDisplayed = g_GameLogic.scoreBook_teamDisplayed;
             if (scene->teamDisplayed == 0) {
-                REC(scene, STAT_BOOK_LOGO_TEAM_0)->flags |= UI_FLAG_VISIBLE;
-                REC(scene, STAT_BOOK_LOGO_TEAM_1)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->flags &= ~UI_FLAG_VISIBLE;
             } else {
-                REC(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
-                REC(scene, STAT_BOOK_LOGO_TEAM_1)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->flags |= UI_FLAG_VISIBLE;
             }
             team = g_GameLogic.homeTeamInd ^ scene->teamDisplayed;
             if (g_GameLogic.teamIsCPU[team] != 0) {
@@ -479,27 +476,27 @@ void statBook_update(void) {
         }
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 1) {
             if (scene->timer == 1) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x1F << 16;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x1F);
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((REC(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) <= 0x15) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) <= 0x15) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
                 transitionDone = TRUE;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
             }
         } else {
             if (scene->timer == 1) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 0x14 << 16;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(0x14);
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((REC(scene, STAT_BOOK_TEAM_LOGO)->frame >> 16) <= 10) {
-                REC(scene, STAT_BOOK_TEAM_LOGO)->frame = 10 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame) <= 10) {
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->frame = UI_FRAME(10);
                 transitionDone = TRUE;
-                REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_STOP;
             }
         }
         for (i = STAT_BOOK_PLAYERS; i <= STAT_BOOK_AVERAGE + STAT_BOOK_TOTAL_ROW; i++) {
-            REC(scene, i)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, i)->playMode = UI_PLAY_FORWARD;
         }
         if (transitionDone) {
             scene->state = STAT_BOOK_STATE_IDLE;
@@ -509,30 +506,30 @@ void statBook_update(void) {
         g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             for (i = STAT_BOOK_NUMBERS; i <= STAT_BOOK_BATTING_TAB - 1; i++) {
-                REC(scene, i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         if (scene->statsDisplayed == 0) {
-            if ((REC(scene, STAT_BOOK_BATTING_TAB)->frame >> 16) <= 5) {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame) <= 5) {
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
             } else {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((REC(scene, STAT_BOOK_PITCHING_TAB)->frame >> 16) >= 10) {
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame) >= 10) {
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
             } else {
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            if ((REC(scene, STAT_BOOK_PITCHING_TAB)->frame >> 16) <= 5) {
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->frame) <= 5) {
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_STOP;
             } else {
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_BACKWARD;
             }
-            if ((REC(scene, STAT_BOOK_BATTING_TAB)->frame >> 16) >= 10) {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->frame) >= 10) {
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_STOP;
             } else {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_FORWARD;
             }
         }
         if (scene->timer >= 8) {
@@ -544,16 +541,16 @@ void statBook_update(void) {
         if (scene->timer == 1) {
             scene->statsDisplayed = g_GameLogic.scoreBook_batter_pitcherStatsDisplayed;
             for (i = STAT_BOOK_NUMBERS; i <= STAT_BOOK_BATTING_TAB - 1; i++) {
-                REC(scene, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, i)->playMode = UI_PLAY_FORWARD;
             }
             for (i = 0; i < STAT_BOOK_STATS; i++) {
                 overrideUIPartTexture(scene, STAT_BOOK_COLUMN_ICONS + i, 1, STAT_BOOK_ELEMENT_COLUMN_ICON_TEXTURES,
                                       statBookColumnIconFrames[scene->statsDisplayed][i]);
             }
             if (scene->statsDisplayed == 0) {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
             } else {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
             }
             compileStatsForBook(scene);
         }
@@ -568,7 +565,7 @@ void statBook_update(void) {
                 if (i != STAT_BOOK_HITS + STAT_BOOK_TOTAL_ROW && i != STAT_BOOK_RBI + STAT_BOOK_TOTAL_ROW &&
                     i != STAT_BOOK_HOME_RUNS + STAT_BOOK_TOTAL_ROW && i != STAT_BOOK_STEALS + STAT_BOOK_TOTAL_ROW &&
                     i != STAT_BOOK_STAR_HITS + STAT_BOOK_TOTAL_ROW && i != STAT_BOOK_AVERAGE + STAT_BOOK_TOTAL_ROW) {
-                    REC(scene, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD(scene, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
         }
@@ -581,7 +578,7 @@ void statBook_update(void) {
         if (scene->timer == 1) {
             scene->scrollIndex = g_GameLogic.scoreBook_scrollIndex;
             for (i = STAT_BOOK_PLAYERS; i <= STAT_BOOK_AVERAGE + STAT_BOOK_TOTAL_ROW; i++) {
-                REC(scene, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, i)->playMode = UI_PLAY_FORWARD;
             }
             compileStatsForBook(scene);
         }
@@ -593,72 +590,74 @@ void statBook_update(void) {
         int frame;
 
         g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
-        REC(scene, STAT_BOOK_PAGE)->playMode = UI_PLAY_BACKWARD;
-        frame = REC(scene, STAT_BOOK_PAGE)->frame >> 16;
+        UI_RECORD(scene, STAT_BOOK_PAGE)->playMode = UI_PLAY_BACKWARD;
+        frame = UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PAGE)->frame);
         if (frame == 10) {
-            REC(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
-            REC(scene, STAT_BOOK_UNKNOWN_51)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, STAT_BOOK_TEAM_LOGO)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, STAT_BOOK_UNKNOWN_51)->playMode = UI_PLAY_BACKWARD;
             if (scene->statsDisplayed == 0) {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
-                REC(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_BACKWARD;
             } else {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
-                REC(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->playMode = UI_PLAY_FORWARD;
             }
         }
         if (frame <= statBookRowCloseFrames[0] + 5) {
             if (scene->statsDisplayed == 0) {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_FORWARD;
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_BACKWARD;
             } else {
-                REC(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_BACKWARD;
-                REC(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, STAT_BOOK_BATTING_TAB)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_PITCHING_TAB)->playMode = UI_PLAY_FORWARD;
             }
         }
         for (i = 0; i < STAT_BOOK_VISIBLE_ROWS; i++) {
             if (frame <= statBookRowCloseFrames[i] + 5) {
-                REC(scene, STAT_BOOK_PLAYERS + i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, STAT_BOOK_PLAYERS + i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < STAT_BOOK_STATS; i++) {
             if (frame <= statBookRowCloseFrames[i] + 5) {
-                REC_AT(scene, STAT_BOOK_COLUMN_ICONS, i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT(scene, STAT_BOOK_COLUMN_ICONS, i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < STAT_BOOK_STATS; i++) {
             if (frame <= statBookRowCloseFrames[i] + 5) {
                 for (j = 0; j < STAT_BOOK_COLUMN_SIZE; j++) {
-                    REC_AT(scene, STAT_BOOK_NUMBERS + j, i * STAT_BOOK_COLUMN_SIZE)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, STAT_BOOK_NUMBERS + j, i * STAT_BOOK_COLUMN_SIZE)->playMode = UI_PLAY_BACKWARD;
                 }
             }
         }
-        if ((REC(scene, STAT_BOOK_PAGE)->frame >> 16) == 0) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_PAGE)->frame) == 0) {
             goto remove;
         }
     }
 
     if (scene->state >= STAT_BOOK_STATE_IDLE) {
         if (scene->statsDisplayed == 0) {
-            if ((REC(scene, STAT_BOOK_UNKNOWN_53)->frame >> 16) >= 0x2D) {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 5 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame) >= 0x2D) {
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(5);
             }
         } else {
-            if ((REC(scene, STAT_BOOK_UNKNOWN_53)->frame >> 16) >= 0x5D) {
-                REC(scene, STAT_BOOK_UNKNOWN_53)->frame = 0x33 << 16;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame) >= 0x5D) {
+                UI_RECORD(scene, STAT_BOOK_UNKNOWN_53)->frame = UI_FRAME(0x33);
             }
         }
     }
     if (scene->scrollIndex == 0) {
-        if ((REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0x12E || (REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) < 0xCA) {
-            REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0xCA << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0x12E ||
+            UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) < 0xCA) {
+            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = UI_FRAME(0xCA);
         }
     } else if (scene->scrollIndex == 4) {
-        if ((REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0xC9 || (REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) < 0x65) {
-            REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0x65 << 16;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0xC9 ||
+            UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) < 0x65) {
+            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = UI_FRAME(0x65);
         }
     } else {
-        if ((REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame >> 16) >= 0x64) {
-            REC(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame) >= 0x64) {
+            UI_RECORD(scene, STAT_BOOK_SCROLL_ARROWS)->frame = 0;
         }
     }
     return;
@@ -828,11 +827,11 @@ void compileStatsForBook(StatBookScene* scene) {
 void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
     ((void (*)(void*))clearUITextureOverrides)(scene); // the call leaves out the handle
     if (type == STAT_BOOK_FORMAT_BLANK_SHORT) {
-        REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
+        UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
         overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
         overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
     } else if (type == STAT_BOOK_FORMAT_BLANK_LONG) {
-        REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THREE_DIGITS;
+        UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THREE_DIGITS;
         overrideUIPartTexture(scene, handle, 3, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
         overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
         overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
@@ -841,7 +840,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
         overrideUIPartTexture(scene, handle, 4, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);
     } else if (type == STAT_BOOK_FORMAT_AVERAGE) {
         if (value >= 1000) {
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_AVERAGE_PERFECT;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_AVERAGE_PERFECT;
             overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, 1);
             overrideUIPartTexture(scene, handle, 3, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, 0);
             overrideUIPartTexture(scene, handle, 4, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, 0);
@@ -854,7 +853,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             int hundreds;
             int tens;
 
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_AVERAGE;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_AVERAGE;
             hundreds = value / 100;
             overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, hundreds);
             tens = value / 10 % 10;
@@ -874,7 +873,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             if (value >= 10000) {
                 value = 9999;
             }
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ERA_TWO_DIGITS;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ERA_TWO_DIGITS;
             thousands = value / 1000;
             overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, thousands);
             hundreds = value / 100 % 10;
@@ -891,7 +890,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             int hundreds;
             int tens;
 
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ERA;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ERA;
             hundreds = value / 100 % 10;
             overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, hundreds);
             tens = value / 10 % 10;
@@ -908,7 +907,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             int whole = value / 3;
 
             if (value == 0) {
-                REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THIRDS;
+                UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THIRDS;
                 overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_THIRDS);
                 overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_THIRDS);
                 return;
@@ -918,7 +917,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
                     int tens;
                     int ones;
 
-                    REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_TWO_DIGITS_THIRDS;
+                    UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_TWO_DIGITS_THIRDS;
                     tens = whole / 10;
                     overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, tens);
                     ones = whole % 10;
@@ -930,7 +929,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
                     overrideUIPartTexture(scene, handle, 6, STAT_BOOK_ELEMENT_DIGIT_TEXTURES,
                                           STAT_BOOK_DIGIT_THIRDS + rem);
                 } else if (whole != 0) {
-                    REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT_THIRDS;
+                    UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT_THIRDS;
                     overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, whole);
                     overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES,
                                           STAT_BOOK_DIGIT_THIRDS + rem);
@@ -938,7 +937,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
                     overrideUIPartTexture(scene, handle, 4, STAT_BOOK_ELEMENT_DIGIT_TEXTURES,
                                           STAT_BOOK_DIGIT_THIRDS + rem);
                 } else {
-                    REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THIRDS;
+                    UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THIRDS;
                     overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES,
                                           STAT_BOOK_DIGIT_THIRDS + rem);
                     overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES,
@@ -949,7 +948,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             value = whole;
         }
         if (value < 10) {
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
             overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, value);
             overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, value);
         } else if (type == STAT_BOOK_FORMAT_TWO_DIGIT || value < 100) {
@@ -959,7 +958,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             if (value >= 100) {
                 value = 99;
             }
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_TWO_DIGITS;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_TWO_DIGITS;
             ones = value % 10;
             overrideUIPartTexture(scene, handle, 2, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, ones);
             tens = value / 10;
@@ -974,7 +973,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             if (value >= 1000) {
                 value = 999;
             }
-            REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THREE_DIGITS;
+            UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_THREE_DIGITS;
             ones = value % 10;
             overrideUIPartTexture(scene, handle, 3, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, ones);
             tens = value / 10 % 10;
@@ -994,9 +993,9 @@ void mvpBanner_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpBannerRecords.rec);
     if (StatsScreenScores.mvpKind == MVP_KIND_LOST) {
-        REC(scene, 0)->elementIndex = MVP_ELEMENT_BANNER_LOST;
+        UI_RECORD(scene, 0)->elementIndex = MVP_ELEMENT_BANNER_LOST;
     } else if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
-        REC(scene, 0)->elementIndex = MVP_ELEMENT_BANNER_TIE;
+        UI_RECORD(scene, 0)->elementIndex = MVP_ELEMENT_BANNER_TIE;
     }
     currentDrawingItem->func = mvpBanner_update;
 }

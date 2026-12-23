@@ -10,8 +10,6 @@
 // (docs/splits.md, 2026-12-04 round 3).
 
 
-#define REC(task, n) ((UIRecord*)graphicsRelatedArray[(task)->firstHandle + (n)].object)
-
 void drawLoadingTipTexture(SceneTransitionTask* task) {
     Quaternion c[4];
     Mtx trans;
@@ -33,7 +31,7 @@ void drawLoadingTipTexture(SceneTransitionTask* task) {
         sceneTransition.textureAlpha = a;
     }
 
-    REC(task, 4)->rgba = (REC(task, 4)->rgba & ~0xFF) | sceneTransition.textureAlpha;
+    UI_RECORD(task, 4)->rgba = (UI_RECORD(task, 4)->rgba & ~0xFF) | sceneTransition.textureAlpha;
     text_setPtrToWhereCharsAreStored(task->captionBlock, TEXT_BANK_MENUS, sceneTransition.textureFile + TEXT_MENUS_LOADING_CAPTION_BASE);
     setTextRenderingMode(SPRITE_BLEND_ALPHA);
 

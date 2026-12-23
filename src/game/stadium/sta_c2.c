@@ -2465,11 +2465,11 @@ void palaceHitMarker_queueSlot2(void) {
     int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2;
 
     palaceHitMarkerStates[idx] = HIT_MARKER_QUEUED;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.x =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.x =
         g_Ball.ballPosition.x;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.y =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.y =
         -g_Ball.ballPosition.y;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.z =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.z =
         g_Ball.ballPosition.z;
 }
 
@@ -2880,11 +2880,11 @@ void palaceHitMarker_queueSlot8(void) {
     int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 8;
 
     palaceHitMarkerStates[idx] = HIT_MARKER_QUEUED;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.x =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.x =
         g_Ball.ballPosition.x;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.y =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.y =
         -g_Ball.ballPosition.y;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.z =
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.z =
         g_Ball.ballPosition.z;
 }
 
@@ -2894,9 +2894,9 @@ void palaceHitMarker_setScreenPos(Vec* p, int idx) {
     s16 sy;
 
     worldToScreen(p->x, p->y, p->z, &sx, &sy);
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.x = sx;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.y = sy;
-    HIT_MARKER_RECORD(palaceHitMarkerScene, idx)->pos.z = 0.0f;
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.x = sx;
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.y = sy;
+    UI_RECORD(palaceHitMarkerScene, idx)->pos.z = 0.0f;
 }
 
 // .text:0x000CE954 size:0x268 mapped:0x8070D9E8
@@ -2912,11 +2912,11 @@ void palaceHitMarker_update(void) {
             s16 sy;
             s16 sx;
             worldToScreen(v->x, v->y, v->z, &sx, &sy);
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.x = sx;
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.y = sy;
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.z = 0.0f;
-            HIT_MARKER_RECORD(item, i)->frame = 0;
-            HIT_MARKER_RECORD(item, i)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.x = sx;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.y = sy;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.z = 0.0f;
+            UI_RECORD(item, i)->frame = 0;
+            UI_RECORD(item, i)->flags |= UI_FLAG_VISIBLE;
             *state = HIT_MARKER_PLAYING;
             break;
         }
@@ -2924,14 +2924,14 @@ void palaceHitMarker_update(void) {
             s16 sy;
             s16 sx;
             worldToScreen(v->x, v->y, v->z, &sx, &sy);
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.x = sx;
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.y = sy;
-            HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.z = 0.0f;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.x = sx;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.y = sy;
+            UI_RECORD(palaceHitMarkerScene, i)->pos.z = 0.0f;
             {
-                int diff = UI_RECORD_ANIM_DONE - HIT_MARKER_RECORD(item, i)->animResult;
+                int diff = UI_RECORD_ANIM_DONE - UI_RECORD(item, i)->animResult;
                 BOOL isZero = diff ? 0 : 1;
                 if (isZero) {
-                    HIT_MARKER_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
                     *state = HIT_MARKER_OFF;
                 }
             }
