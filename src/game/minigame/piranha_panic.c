@@ -304,7 +304,7 @@ void pP_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1BE), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
         }
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
@@ -479,7 +479,7 @@ void pP_UpdateThrownBall(int p) {
         } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[VIDEO_RATE][23]) {
             victim = -1 - g_Minigame.pP_ballTarget[p];
             piranhaPanic_spawnBombExplosion((Vec*)&PP_BALL_POS(p));
-            callSfx(0x309);
+            callSfx(SOUND_ID(0x309));
             bobOmbFuseSpark_removeFollow(p);
             if (g_Minigame.pP_playerState[victim] == PP_CROUCH_STATE_STANDING && g_Minigame.pP_hitState[victim] == PP_HIT_STATE_NONE) {
                 fielder = &g_Fielders[(s8)g_Minigame.playerSlots.fielderIndex[victim]];
@@ -537,9 +537,9 @@ void pP_UpdateThrownBall(int p) {
                     spawnFlareBurstAtPos((Vec*)&hitPos);
                 }
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
-                    callSfx(0x309);
+                    callSfx(SOUND_ID(0x309));
                 } else {
-                    callSfx(0x2DC);
+                    callSfx(SOUND_ID(0x2DC));
                 }
                 remaining = sp->hitsLeft - gain;
                 if ((s16)remaining <= 0) {
@@ -743,7 +743,7 @@ void pP_UpdatePlayers(void) {
             if (input->buttonInput & INPUT_BUTTON_DOWN) {
                 g_Minigame.pP_playerState[i] = PP_CROUCH_STATE_CROUCHING;
                 g_Minigame.pP_downFrames[i] = 0;
-                callSfx(0x2DB);
+                callSfx(SOUND_ID(0x2DB));
             }
         }
     }
@@ -835,7 +835,7 @@ void pP_ReleaseThrow(int p) {
     }
     g_Minigame.pP_ballFrames[target] = 0;
     if (g_Minigame.pP_ballKind[target] == PP_BALL_KIND_BOMB) {
-        callSfx(0x308);
+        callSfx(SOUND_ID(0x308));
     }
 }
 
@@ -1031,7 +1031,7 @@ void pP_PiranhaSpit(int idx) {
             sp->bigSpitFrames = 0;
             for (i = 0; i < PP_PLAYER_COUNT; i++) {
                 pP_SpawnProjectile(idx, i);
-                callSfx(0x2DA);
+                callSfx(SOUND_ID(0x2DA));
             }
             sp->spitPendingInd = 1;
         }
@@ -1048,7 +1048,7 @@ void pP_PiranhaSpit(int idx) {
                 sp->spitPendingInd = 0;
             }
             sp->spitWindupFrames = 0;
-            callSfx(0x2DA);
+            callSfx(SOUND_ID(0x2DA));
         }
     }
 }

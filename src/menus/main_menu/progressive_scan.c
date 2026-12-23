@@ -46,7 +46,7 @@ void progressiveScanScreen(void) {
 #if VERSION >= VERSION_US
         messageBox_setAutoConfirm(0x258);
 #endif
-        mcardShowMessage(&cardCheck, 0, US_JP(0x4A, 0x42), EU_VALUE(OSGetEuRgb60Mode() == 0, 0), 0);
+        mcardShowMessage(&cardCheck, 0, US_JP_DEMO(0x4A, 0x42, 0x3A), EU_VALUE(OSGetEuRgb60Mode() == 0, 0), 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_ANSWER;
         break;
     case PROGRESSIVE_STATE_WAIT_ANSWER:
@@ -86,11 +86,11 @@ void progressiveScanScreen(void) {
         }
         break;
     case PROGRESSIVE_STATE_SAY_ON:
-        mcardShowMessage(&cardCheck, 0, US_JP(0x4B, 0x43), 0, 0);
+        mcardShowMessage(&cardCheck, 0, US_JP_DEMO(0x4B, 0x43, 0x3B), 0, 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
     case PROGRESSIVE_STATE_SAY_OFF:
-        mcardShowMessage(&cardCheck, 0, US_JP(0x4C, 0x44), 0, 0);
+        mcardShowMessage(&cardCheck, 0, US_JP_DEMO(0x4C, 0x44, 0x3C), 0, 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
     case PROGRESSIVE_STATE_WAIT_CLOSE:

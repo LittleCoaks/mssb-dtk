@@ -40,21 +40,21 @@ BOOL isSoundPlaying(SND_VOICEID voice) {
 }
 
 int pushDictionaryAudioGroup(void) {
-    pushSoundGroup(0, audioFileDescriptors.files[4]);
+    pushSoundGroup(SOUND_GROUP_ID(0), audioFileDescriptors.files[4]);
     return 0;
 }
 
 int pushChallengeSoundGroup(void) {
-    pushSoundGroup(0x31, audioFileDescriptors.files[0x26]);
+    pushSoundGroup(SOUND_GROUP_ID(0x31), audioFileDescriptors.files[0x26]);
     return 0;
 }
 
 void pushMenuSoundGroupWhenLoaded(AudioGroupRequest* request) {
-    pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
+    pushSoundGroup(SOUND_GROUP_ID(0x20), audioFileDescriptors.files[0x25]);
 }
 
 int pushMenuSoundGroup(void) {
-    pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
+    pushSoundGroup(SOUND_GROUP_ID(0x20), audioFileDescriptors.files[0x25]);
     return 0;
 }
 

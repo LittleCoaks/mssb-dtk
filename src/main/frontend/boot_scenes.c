@@ -639,7 +639,7 @@ void titleScreenUITask(void) {
             UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_FORWARD;
             UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
-            scene->titleVoice = sndFXStartEx(0x318, 0x6E, 0xFF, 0);
+            scene->titleVoice = sndFXStartEx(SOUND_ID(0x318), 0x6E, 0xFF, 0);
             scene->timer = 0x12C;
             scene->step++;
         }

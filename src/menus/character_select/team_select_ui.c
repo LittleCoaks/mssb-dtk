@@ -104,11 +104,11 @@ static MatchFileDescriptor MenuCommonTexFiles_teamSelectUi[16] = {
 };
 
 UIRecordDescriptor menuBackgroundLayout[6] = {
-    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_PLAYING, 22, 0, 1, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 22, 1, 1, 0),
-    UI_DESC(EU_US_JP(303, 302, 298), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(302, US_JP_DEMO(301, 297, 296)), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(302, US_JP_DEMO(301, 297, 296)), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_PLAYING, 22, 0, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 22, 1, 1, 0),
+    UI_DESC(EU_VALUE(303, US_JP_DEMO(302, 298, 297)), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
     { UI_DESC_END },
 };
 
@@ -125,14 +125,14 @@ UIRecordDescriptor cssTeamPanelLayout[237] = {
     UI_DESC(75, UI_DESC_STOPPED, 19, 1, 1, 0),
     UI_DESC(76, UI_DESC_HIDDEN, 19, 0, 1, 1),
     UI_DESC(76, UI_DESC_HIDDEN, 19, 1, 1, 0),
-    UI_DESC(EU_US_JP(307, 306, 302), UI_DESC_STOPPED, 19, 0, 1, 1),
-    UI_DESC(EU_US_JP(307, 306, 302), UI_DESC_STOPPED, 19, 1, 1, 0),
-    UI_DESC(EU_US_JP(308, 307, 303), UI_DESC_STOPPED, 7, 12, 1, 0),
-    UI_DESC(EU_US_JP(308, 307, 303), UI_DESC_STOPPED, 7, 13, 1, 0),
+    UI_DESC(EU_VALUE(307, US_JP_DEMO(306, 302, 301)), UI_DESC_STOPPED, 19, 0, 1, 1),
+    UI_DESC(EU_VALUE(307, US_JP_DEMO(306, 302, 301)), UI_DESC_STOPPED, 19, 1, 1, 0),
+    UI_DESC(EU_VALUE(308, US_JP_DEMO(307, 303, 302)), UI_DESC_STOPPED, 7, 12, 1, 0),
+    UI_DESC(EU_VALUE(308, US_JP_DEMO(307, 303, 302)), UI_DESC_STOPPED, 7, 13, 1, 0),
     UI_DESC(2, UI_DESC_STOPPED, 7, 14, 15, 0),
     UI_DESC(2, UI_DESC_STOPPED, 7, 15, 15, 0),
-    UI_DESC(EU_US_JP(310, 309, 305), UI_DESC_STOPPED, 6, 0, 1, 1),
-    UI_DESC(EU_US_JP(310, 309, 305), UI_DESC_STOPPED, 6, 1, 1, 0),
+    UI_DESC(EU_VALUE(310, US_JP_DEMO(309, 305, 304)), UI_DESC_STOPPED, 6, 0, 1, 1),
+    UI_DESC(EU_VALUE(310, US_JP_DEMO(309, 305, 304)), UI_DESC_STOPPED, 6, 1, 1, 0),
     UI_DESC(0, UI_DESC_STOPPED, 6, 18, 15, 0),
     UI_DESC(0, UI_DESC_STOPPED, 6, 19, 15, 0),
     UI_DESC(69, UI_DESC_STOPPED, 18, 2, 1, 1),
@@ -475,8 +475,8 @@ void menuBackground_updateTask(void) {
     if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
         UI_RECORD(scene, REC_MENU_BG_IN)->frame = 0;
         UI_RECORD(scene, REC_MENU_BG_OUT)->frame = UI_FRAME(40);
-        UI_RECORD(scene, REC_MENU_BG_CURRENT)->elementIndex = g_MatchInfo.menuBackground + EU_US_JP(0x124, 0x123, 0x11F);
-        UI_RECORD(scene, REC_MENU_BG_PREVIOUS)->elementIndex = g_MatchInfo.prevMenuBackground + EU_US_JP(0x124, 0x123, 0x11F);
+        UI_RECORD(scene, REC_MENU_BG_CURRENT)->elementIndex = g_MatchInfo.menuBackground + EU_VALUE(0x124, US_JP_DEMO(0x123, 0x11F, 0x11E));
+        UI_RECORD(scene, REC_MENU_BG_PREVIOUS)->elementIndex = g_MatchInfo.prevMenuBackground + EU_VALUE(0x124, US_JP_DEMO(0x123, 0x11F, 0x11E));
         UI_RECORD(scene, REC_MENU_BG_IN)->playMode = UI_PLAY_FORWARD;
         UI_RECORD(scene, REC_MENU_BG_OUT)->playMode = UI_PLAY_BACKWARD;
         g_MatchInfo.menuBackgroundChangeRequested = 0;

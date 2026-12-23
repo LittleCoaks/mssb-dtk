@@ -910,7 +910,7 @@ typedef struct {
 void practiceCompleteBanner_init(void) {
     addGraphicsElementToScene(currentDrawingItem, practiceCompleteBanner_uiRecords);
     if (audioFileDescriptors.enableMusic == TRUE) {
-        playSoundEffect(0x1AD);
+        playSoundEffect(SOUND_ID(0x1AD));
     }
     currentDrawingItem->func = practiceCompleteBanner_update;
 }

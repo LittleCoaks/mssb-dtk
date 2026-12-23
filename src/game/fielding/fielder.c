@@ -4214,7 +4214,7 @@ void bobbleDirection(int fielderIndex) {
 
         if (bestChemIdx >= 0) {
             assistMode = (fielder->action != FIELDER_ACTION_NONE) ? 2 : 1;
-            playSoundEffect(0x1ab);
+            playSoundEffect(SOUND_ID(0x1ab));
         }
     }
 
@@ -4336,7 +4336,7 @@ void bobbleDirection(int fielderIndex) {
         playCharacterSound(fielder->CharID, 0xa);
     }
 
-    playSoundEffect(0x16f);
+    playSoundEffect(SOUND_ID(0x16f));
     g_Ball.currentStarSwing = 0;
 }
 
@@ -15084,7 +15084,7 @@ void updateVariablesPostCatch(int fielderIndex) {
         starSparks_startMagikoopaBall();
     }
 
-    playSoundEffectAtPosition(0x16c, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+    playSoundEffectAtPosition(SOUND_ID(0x16c), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                        g_Ball.ballPosition.z);
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

@@ -206,7 +206,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void bB_TransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(SOUND_ID(0x1bd), menuFxVolumes[6], SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -468,7 +468,7 @@ void barrelBatterUpdateTurnOver(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1be), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -533,7 +533,7 @@ void barrelBatterLiveBallSubFun(void) {
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(SOUND_ID(0x1be), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -622,10 +622,10 @@ void bB_dropBarrel(int barrelIndex) {
             pos.z = pos.z - 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(0x2e4);
+                callSfx(SOUND_ID(0x2e4));
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(0x2e5);
+                callSfx(SOUND_ID(0x2e5));
             }
         }
         barrel->barrelState = BB_BARREL_STATE_NEUTRAL;
@@ -808,10 +808,10 @@ void bB_updateBarrelBounce(int barrelIndex) {
             pos.y = -barrel->bounceFloorY;
             if (0.0f == barrel->bounceFloorY) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(0x2e4);
+                callSfx(SOUND_ID(0x2e4));
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(0x2e5);
+                callSfx(SOUND_ID(0x2e5));
             }
         }
     }

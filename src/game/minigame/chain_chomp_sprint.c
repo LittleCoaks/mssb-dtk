@@ -354,7 +354,7 @@ void ccs_updateGameEnd(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1BE), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
             clearAllActorTevCallbacks();
@@ -473,7 +473,7 @@ void ccs_updateChompWait(void) {
             g_Minigame.ccs.chompStateTimer = 0;
             g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].launchVelocityY;
             chainChomp_spawnLaunchFlash();
-            callSfx(0x2E0);
+            callSfx(SOUND_ID(0x2E0));
         }
     }
 }
@@ -490,7 +490,7 @@ void ccs_updateChompJump(void) {
         g_Minigame.ccs.chompVelocity.y = 0.0f;
         g_Minigame.ccs.chompPos.y = 0.0f;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-        callSfx(0x2DF);
+        callSfx(SOUND_ID(0x2DF));
         ccs_startCameraShake(CCS_CAMERA_SHAKE_CHOMP_LAND);
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             rumblePlayer(i, 1);
@@ -600,12 +600,12 @@ void ccs_updateChompChase(void) {
         g_Minigame.ccs.chompPos.y = 0.0f;
         g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].chaseHopVelocityY;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-        callSfx(0x2DF);
+        callSfx(SOUND_ID(0x2DF));
     } else {
         f32 vy = g_Minigame.ccs.chompVelocity.y;
         g_Minigame.ccs.chompVelocity.y = vy - ccs_gameplayConsts[VIDEO_RATE].gravity;
         if (vy > 0.0f && g_Minigame.ccs.chompVelocity.y <= 0.0f) {
-            callSfx(0x2DE);
+            callSfx(SOUND_ID(0x2DE));
         }
     }
     dz = runner->position.z - g_Minigame.ccs.chompPos.z;
@@ -667,7 +667,7 @@ void ccs_updateChompReturn(void) {
             g_Minigame.ccs.chompPos.y = 0.0f;
             g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].returnHopVelocityY;
             spawnDust((Vec*)&g_Minigame.ccs.chompPos);
-            callSfx(0x2DF);
+            callSfx(SOUND_ID(0x2DF));
         } else {
             g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts[VIDEO_RATE].gravity;
         }
@@ -943,10 +943,10 @@ void chainChompSpringPoints(void) {
                 g_Minigame.coinState[coin] += 100;
                 chainChomp_flyItemSparklesToScore(coin, who);
                 if (type == 2) {
-                    callSfx(0x2EA);
+                    callSfx(SOUND_ID(0x2EA));
                     playCharacterSound(g_Runners[who].charID, 0);
                 } else {
-                    callSfx(0x2DD);
+                    callSfx(SOUND_ID(0x2DD));
                 }
                 if (!g_d_GameSettings.exhibitionMatchInd && who == scoutState.humanTeam) {
                     starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT, type, 0);
@@ -1113,7 +1113,7 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
         g_Minigame.powerupHoldFrames = ccs_powerupTimers[VIDEO_RATE][2];
         powerup->activeInd = FALSE;
         powerup->timer = ccs_powerupTimers[VIDEO_RATE][0];
-        callSfx(0x2F6);
+        callSfx(SOUND_ID(0x2F6));
         kinoko_startRibbon(who);
     } else {
         if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_PICK_TARGETS && g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {

@@ -186,7 +186,7 @@ void makeThrowVariables(int fielderIndex) {
     if (g_FieldingLogic.IsChemistryThrow != 0) {
         if (g_FieldingLogic.throwSpeedType != THROW_SPEED_TYPE_BOOST_3 && g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_NORMAL) {
             g_FieldingLogic.throwSpeedType = g_FieldingLogic.throwSpeedType - 1;
-            playSoundEffect(0x1ab);
+            playSoundEffect(SOUND_ID(0x1ab));
         } else {
             g_FieldingLogic.IsChemistryThrow = 2;
         }
@@ -255,10 +255,10 @@ void makeThrowVariables(int fielderIndex) {
     }
     liveBallHitPhysics(LIVE_BALL_PHYSICS_NO_FRAME);
     if (g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_BOOST_1 && g_FieldingLogic.smash0_normalThrow1 == 0) {
-        playSoundEffectAtPosition(0x16e, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SOUND_ID(0x16e), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     } else {
-        playSoundEffectAtPosition(0x16d, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SOUND_ID(0x16d), g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     }
     checkForLateThrowError(fielderIndex);

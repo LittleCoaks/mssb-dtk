@@ -117,9 +117,12 @@ typedef enum _HUD_BANNER {
     HUD_BANNER_MERCY_END = 17,
     HUD_BANNER_BALL_DEAD = 20,
     HUD_BANNER_TOY_FIELD_NEXT_TURN = 21,
-    HUD_BANNER_BUNT_STRIKEOUT = 22, // foul bunt with two strikes
-    HUD_BANNER_DOUBLE_PLAY = 23,
-    HUD_BANNER_TRIPLE_PLAY = 24
+#if VERSION >= VERSION_JP // the demos have no banner for a bunt strikeout
+    HUD_BANNER_BUNT_STRIKEOUT, // 22, foul bunt with two strikes
+#endif
+    HUD_BANNER_DOUBLE_PLAY,
+    HUD_BANNER_TRIPLE_PLAY,
+    HUD_BANNER_COUNT // 25
 } HUD_BANNER;
 
 // A HUD that is opened by one flag and then reports back: the flag is 1 to ask for it, and 2 once it is open.

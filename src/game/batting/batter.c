@@ -701,9 +701,9 @@ void ifSwing(void) {
         sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
         if (g_Batter.framesSinceStartOfSwing == swingTimingFrames[VIDEO_RATE][g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
-                playSoundEffect(0x169); // charge swing
+                playSoundEffect(SOUND_ID(0x169)); // charge swing
             } else {
-                playSoundEffect(0x168); // slap swing
+                playSoundEffect(SOUND_ID(0x168)); // slap swing
             }
         }
 
@@ -989,7 +989,7 @@ void calculateHitVariables(void) {
                 }
             }
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR || g_Batter.didNonCaptainStarSwingConnect) {
-                playSoundEffect(0x19E); // star swing
+                playSoundEffect(SOUND_ID(0x19E)); // star swing
                 g_Batter.captainStarSwingActivated = g_Batter.captainStarHitPitch;
                 g_Batter.lightFireballStunID = 0;
             }
@@ -998,10 +998,10 @@ void calculateHitVariables(void) {
     calculateContactAndHitType();
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
         if (g_Practice.baserunningPracticeBuntInd) {
-            playSoundEffect(0x153); // bunt
+            playSoundEffect(SOUND_ID(0x153)); // bunt
             g_Ball.buntInd = TRUE;
         } else {
-            playSoundEffect(0x183); // hit
+            playSoundEffect(SOUND_ID(0x183)); // hit
             g_Ball.buntInd = FALSE;
         }
         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;

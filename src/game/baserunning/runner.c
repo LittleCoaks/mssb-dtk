@@ -630,9 +630,12 @@ void running_recordOut(int runnerIdx) {
             g_BallsStrikesOuts.outs++;
         }
 
+#if VERSION >= VERSION_JP // the demos have no banner for a bunt strikeout
         if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             QueueTextToDisplay(HUD_BANNER_BUNT_STRIKEOUT, 0);
-        } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
+        } else
+#endif
+        if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
             QueueTextToDisplay(HUD_BANNER_OUT, 1);
         } else {
             QueueTextToDisplay(HUD_BANNER_OUT, 0);
@@ -2883,7 +2886,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] < 0.0f ||
                     runner->groundVelocity[2] < 0.0f || runner->groundVelocity[3] < 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(0x174);
+                    playSoundEffect(SOUND_ID(0x174));
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -2917,7 +2920,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] > 0.0f ||
                     runner->groundVelocity[2] > 0.0f || runner->groundVelocity[3] > 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(0x174);
+                    playSoundEffect(SOUND_ID(0x174));
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -3902,7 +3905,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
             }
             starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], FIELDING_ABILITY_BODY_CHECK);
             playCharacterSound(runner->charID, 10);
-            playSoundEffect(0x19C);
+            playSoundEffect(SOUND_ID(0x19C));
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,
                                                                     0.0f,
                                                                     base_MoundCoordinates[runner->baseRunningTowards].z);

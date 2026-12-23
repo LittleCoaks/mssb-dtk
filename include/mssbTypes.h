@@ -103,6 +103,32 @@ typedef enum _CHAR_ID {
 // The pan argument of sndFXStartEx: 0 is left, 0x7F right.
 #define SOUND_PAN_CENTER 0x3F
 
+/* Sound numbers. The demos number the 55 sound groups, and the sounds in them, from the other end. Sounds keep their
+ * order inside a group, so every group moves by its own amount. Write a number as the finished game has it. */
+#if VERSION >= VERSION_JP
+#define SOUND_GROUP_ID(id) (id)
+#define SOUND_ID(id) (id)
+#define VOICE_ID_BASE(id) (id)
+#else
+#define SOUND_GROUP_ID(id) (0x36 - (id))
+#define SOUND_ID_IN_GROUP(id, first, last) ((id) - (first) - (last) + 792)
+#define SOUND_ID(id)                                           \
+    ((id) < 16    ? SOUND_ID_IN_GROUP(id, 1, 15)               \
+     : (id) < 24  ? SOUND_ID_IN_GROUP(id, 16, 23)              \
+     : (id) < 64  ? SOUND_ID_IN_GROUP(id, 34, 63)              \
+     : (id) < 439 ? SOUND_ID_IN_GROUP(id, 337, 438) /* match */ \
+     : (id) < 452 ? SOUND_ID_IN_GROUP(id, 439, 451) /* menus */ \
+     : (id) < 487 ? SOUND_ID_IN_GROUP(id, 452, 486) /* character select */ \
+     : (id) < 586 ? SOUND_ID_IN_GROUP(id, 584, 585)            \
+     : (id) < 594 ? SOUND_ID_IN_GROUP(id, 586, 593)            \
+     : (id) < 601 ? SOUND_ID_IN_GROUP(id, 594, 600)            \
+     : (id) < 713 ? SOUND_ID_IN_GROUP(id, 644, 712) /* Challenge */ \
+     : (id) < 783 ? SOUND_ID_IN_GROUP(id, 726, 782) /* minigames */ \
+     : (id) < 791 ? SOUND_ID_IN_GROUP(id, 783, 790)            \
+                  : SOUND_ID_IN_GROUP(id, 792, 792)) /* title */
+#define VOICE_ID_BASE(id) SOUND_ID_IN_GROUP(id, id, (id) + 12) // a voice group has 13 sounds
+#endif
+
 /* Challenge mode */
 #define CHALLENGE_CAPTAIN_COUNT 6    // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
 #define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3

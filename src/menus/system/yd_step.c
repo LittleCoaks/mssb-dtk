@@ -80,6 +80,6 @@ void endStepWithState(s16 state) {
 
 // .text:0x000010FC size:0x34 mapped:0x80640190
 int loadMenuAudioGroup(void) {
-    pushSoundGroup(0x1F, audioFileDescriptors.files[2]);
+    pushSoundGroup(SOUND_GROUP_ID(0x1F), audioFileDescriptors.files[2]);
     return 0;
 }

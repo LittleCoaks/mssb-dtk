@@ -1851,7 +1851,7 @@ void contactWord_update(void) {
                 UI_REC(7)->z = 0.0f;
                 UI_REC(7)->flags |= 2;
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
-                playSoundEffect(0x1A5);
+                playSoundEffect(SOUND_ID(0x1A5));
             } else if (UI_FRAME_NUMBER(UI_REC(7)->frame) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
@@ -1867,7 +1867,7 @@ void contactWord_update(void) {
                     UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | alpha;
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
                     contactBurst_startAtBatter();
-                    playSoundEffect(0x1A6);
+                    playSoundEffect(SOUND_ID(0x1A6));
                 } else {
                     g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
@@ -1937,12 +1937,12 @@ void contactWord_update(void) {
                 UI_REC(4)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
-                playSoundEffect(0x1A5);
+                playSoundEffect(SOUND_ID(0x1A5));
             } else if (UI_FRAME_NUMBER(UI_REC(4)->frame) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
-                playSoundEffect(0x1A6);
+                playSoundEffect(SOUND_ID(0x1A6));
             }
         }
     }
@@ -2602,11 +2602,11 @@ void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     fireworkColorSeed += rand();
     slot->radius = savedRadius;
     if (pattern == 13) {
-        callSfx(0x2D9);
+        callSfx(SOUND_ID(0x2D9));
     } else if (pattern >= 4 && pattern <= 7) {
-        callSfx(0x2D7);
+        callSfx(SOUND_ID(0x2D7));
     } else {
-        callSfx(0x2D8);
+        callSfx(SOUND_ID(0x2D8));
     }
 }
 
@@ -2723,7 +2723,7 @@ void updateSceneEffects(void) {
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
         if (getMarioHandFireStarted()) {
-            playSoundEffect(0x1B6);
+            playSoundEffect(SOUND_ID(0x1B6));
         }
     }
 }

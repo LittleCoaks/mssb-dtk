@@ -1470,7 +1470,7 @@ void runnerAnimation_general(int runnerIdx) {
                         AnimateCharacter(idx, CHARACTER_ANIM_SLIDE_HOME_OR_BACK, 0, 1, 1, FRAMES(runnerCharConsts.byChar[runner->charID].backOrHomeSlideAnimFrames) - runner->actionFrames_countDown, 0, -1);
                     }
                     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                        playSoundEffect(0x171);
+                        playSoundEffect(SOUND_ID(0x171));
                     }
                 }
             } else if (runner->actionStage == RUNNER_ACTION_STAGE_RECOVERING) {

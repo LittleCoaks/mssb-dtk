@@ -367,15 +367,15 @@ enum {
     REC_MSG_BOX_TEXT = 8,        // the message text
 };
 UIRecordDescriptor messageBoxUIRecords[10] = {
-    UI_DESC(US_JP(209, 207), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_BACKGROUND
-    UI_DESC(US_JP(223, 220), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_PANEL
+    UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_BACKGROUND
+    UI_DESC(US_JP_DEMO(223, 220, 219), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_PANEL
     UI_DESC(195, UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(226, 223), UI_DESC_PLAYING, 2, 1, 1, 0),  // REC_MSG_BOX_CURSOR
-    UI_DESC(US_JP(202, 201), UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(204, 203), UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(211, 209), UI_DESC_STOPPED, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_WAIT_PROMPT
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_PLAYING, 2, 1, 1, 0),  // REC_MSG_BOX_CURSOR
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(211, 209, 208), UI_DESC_STOPPED, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_WAIT_PROMPT
     UI_DESC(188, UI_DESC_PLAYING, 2, 6, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 2, 1, 1, 0.0f, FALSE, 1, 0 },  // REC_MSG_BOX_TEXT
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 2, 1, 1, 0.0f, FALSE, 1, 0 },  // REC_MSG_BOX_TEXT
     { UI_DESC_END },
 };
 #if VERSION >= VERSION_US
@@ -694,7 +694,7 @@ void messageBox_init(void) {
         UI_RECORD((MenuScene*)item, 4)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD((MenuScene*)item, 5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        overrideUIPartTexture(item, 4, 1, US_JP(0xCD, 0xCC), messageBox.cursor);
+        overrideUIPartTexture(item, 4, 1, US_JP_DEMO(0xCD, 0xCC, 0xCB), messageBox.cursor);
         UI_RECORD((MenuScene*)item, REC_MSG_BOX_CURSOR)->flags &= ~UI_FLAG_VISIBLE;
     }
 
@@ -706,7 +706,7 @@ void messageBox_init(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        sndFXStartEx(0x1C2, menuFxVolumes[11], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(SOUND_ID(0x1C2), menuFxVolumes[11], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
         sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);

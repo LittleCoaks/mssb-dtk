@@ -720,7 +720,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo) {
     strncpy(name, fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
-        OSPanic("mcard.c", US_JP(0xA6A, 0xA69), "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", US_JP_DEMO(0xA6A, 0xA69, 0x9CD), "MemoryCard FileName Error!!");
     }
     task = (McardFindTask*)insertSceneTask(mcardCheckFileTask, 0xFF);
     memset(&task->step, 0, 0x2C);

@@ -750,7 +750,7 @@ void challenge_endingTextTask(void) {
     switch (cur->phase) {
     case ENDING_TEXT_PHASE_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        cur->timer = US_JP(0x26AE, 0x22BD);
+        cur->timer = US_JP_DEMO(0x26AE, 0x22BD, 0x19CA);
         cur->arg = 0;
         SHOW_GROUP(1) = TRUE;
         cur->phase = ENDING_TEXT_PHASE_SCROLL;

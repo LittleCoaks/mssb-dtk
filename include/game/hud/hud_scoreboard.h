@@ -2,6 +2,7 @@
 #define __GAME_HUD_HUD_SCOREBOARD_H_
 
 #include "mssbTypes.h"
+#include "game/hud/match_hud_state.h"
 #include "main/ui/ui_records.h"
 
 typedef struct HudEventTiming {
@@ -132,7 +133,7 @@ extern u16 practiceInstruction_diagramElements[];
 extern UIRecordDescriptor practiceGoalHud_uiRecords[];
 extern UIRecordDescriptor practiceCompleteBanner_uiRecords[];
 extern UIRecordDescriptor practiceGuidedMessage_uiRecords[];
-extern HudEventTiming hudEventTimings[25];
+extern HudEventTiming hudEventTimings[HUD_BANNER_COUNT];
 // The rows of ballStrikeOutHudRecords. The lights are rows 1 to 7.
 enum {
     REC_BSO_STRIKE_1 = 1,

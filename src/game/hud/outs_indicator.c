@@ -52,7 +52,7 @@ void outsIndicator_init(void) {
         if (outs >= i + 1) {
             state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
         }
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, i + 1, i + 1, US_JP(0x107, 0x101), state);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, i + 1, i + 1, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), state);
     }
     scene->shownOuts = outs;
 
@@ -89,7 +89,7 @@ void outsIndicator_update(void) {
                 if (total >= i + 1) {
                     state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
                 }
-                setUIPartTextureFromElement(cur, i + 1, i + 1, US_JP(0x107, 0x101), state);
+                setUIPartTextureFromElement(cur, i + 1, i + 1, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), state);
             }
         }
         ((OutIndicatorScene*)cur)->shownOuts = total;
@@ -111,7 +111,7 @@ void outsIndicator_setLamps(DrawingSceneStruct *node) {
             if (total >= i + 1) {
                 state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
             }
-            setUIPartTextureFromElement(node, i + 1, i + 1, US_JP(0x107, 0x101), state);
+            setUIPartTextureFromElement(node, i + 1, i + 1, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), state);
         }
     }
     ((OutIndicatorScene*)node)->shownOuts = total;

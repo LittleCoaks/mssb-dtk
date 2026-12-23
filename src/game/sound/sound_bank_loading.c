@@ -32,15 +32,15 @@ typedef enum _TWO_CHARACTER_LOAD_STEP {
 
 // .text:0x000910AC size:0x48
 int soundBank_pushMinigameGroups(void) {
-    pushSoundGroup(0x1C, audioFileDescriptors.files[SOUND_FILE_MINIGAME]);
-    pushSoundGroup(0x1D, audioFileDescriptors.files[SOUND_FILE_MINIGAME]);
+    pushSoundGroup(SOUND_GROUP_ID(0x1C), audioFileDescriptors.files[SOUND_FILE_MINIGAME]);
+    pushSoundGroup(SOUND_GROUP_ID(0x1D), audioFileDescriptors.files[SOUND_FILE_MINIGAME]);
     return 0;
 }
 
 // .text:0x00091064 size:0x48
 int soundBank_pushPracticeGroups(void) {
-    pushSoundGroup(0x1C, audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
-    pushSoundGroup(0x36, audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_ID(0x1C), audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_ID(0x36), audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
     return 0;
 }
 
@@ -290,7 +290,7 @@ int soundBank_pushStadiumGroup(void) {
 
 // .text:0x00090764 size:0x34
 int soundBank_pushMinigameStadiumGroup(void) {
-    pushSoundGroup(0x33, audioFileDescriptors.files[0x2E]);
+    pushSoundGroup(SOUND_GROUP_ID(0x33), audioFileDescriptors.files[0x2E]);
     return 0;
 }
 

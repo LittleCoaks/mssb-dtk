@@ -186,7 +186,7 @@ void wallBallInitializeValues(void) {
 
 // .text:0x00115BDC size:0x48
 void wallBallTransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(SOUND_ID(0x1bd), menuFxVolumes[6], SOUND_PAN_CENTER, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -459,7 +459,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(SOUND_ID(0x1be), menuFxVolumes[7], SOUND_PAN_CENTER, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
             g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;
@@ -809,7 +809,7 @@ void wallBallDropInNewWalls(void) {
                     wall->pos.y = wall->targetPos.y;
                     wall->state = WALL_BALL_WALL_STATE_STANDING;
                     spawnColoredDust((Vec*)&wall->targetPos.x, TRUE);
-                    callSfx(0x2F4);
+                    callSfx(SOUND_ID(0x2F4));
                 }
                 active++;
             }
@@ -859,7 +859,7 @@ void wallBallHandleWallHit(void) {
             wall->tiltAngle = 0.0f;
             wall->tiltVelocity = wallBall_wallMotionConsts[VIDEO_RATE][0];
             wall->tiltAcceleration = wallBall_wallMotionConsts[VIDEO_RATE][1];
-            callSfx(0x2E1);
+            callSfx(SOUND_ID(0x2E1));
             wallBallBounceBallOffWall();
         }
         return;

@@ -264,17 +264,17 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         if (g_DiskLoader.loadType == DISK_LOAD_DECOMPRESS || g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS) {
             destination = (s32)_OSAllocFromHeap(0x20, ALIGN_NEXT(g_DiskLoader.diskSize & 0x0FFFFFFF, ARQ_DMA_ALIGNMENT));
         } else if (g_DiskLoader.loadType == DISK_LOAD_TO_ARAM) {
-            OSPanic("dvdsys.c", US_JP(554, 543), "ARAM直接転送の場合は読込先アドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP_DEMO(554, 543, 540), "ARAM直接転送の場合は読込先アドレスが必須です。\n");
         } else {
             destination = (s32)_OSAllocFromHeap(0x20, size);
         }
     }
     if ((u32)aram == 0) {
         if (g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS) {
-            OSPanic("dvdsys.c", US_JP(564, 553), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP_DEMO(564, 553, 550), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
         if (g_DiskLoader.loadType == DISK_LOAD_ARAM_RAW) {
-            OSPanic("dvdsys.c", US_JP(568, 557), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP_DEMO(568, 557, 554), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
     }
     g_DiskLoader.readSize = size;

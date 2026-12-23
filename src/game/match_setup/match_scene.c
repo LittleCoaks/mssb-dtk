@@ -247,7 +247,7 @@ void pauseOptionList_init(void) {
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
         }
-        overrideUIPartTexture(scene, i + REC_PAUSE_OPTION_ROWS, 1, US_JP(0xCF, 0xCE), icon);
+        overrideUIPartTexture(scene, i + REC_PAUSE_OPTION_ROWS, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), icon);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.pauseMenuActive != 0) {
@@ -510,8 +510,8 @@ void pauseMenu_ControlsMenu(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        overrideUIPartTexture(scene, i + REC_PAUSE_CONTROLS_OPTION_TEAM_0, 1, EU_US_JP(0x11B, 0x11A, 0x116), i);
-        overrideUIPartTexture(scene, i + REC_PAUSE_CONTROLS_OPTION_TEAM_1, 1, EU_US_JP(0x11B, 0x11A, 0x116), i);
+        overrideUIPartTexture(scene, i + REC_PAUSE_CONTROLS_OPTION_TEAM_0, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), i);
+        overrideUIPartTexture(scene, i + REC_PAUSE_CONTROLS_OPTION_TEAM_1, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), i);
     }
     for (i = 0; i < 2; i++) {
         if (i == 0) {
@@ -519,23 +519,23 @@ void pauseMenu_ControlsMenu(void) {
         } else {
             base = REC_PAUSE_CONTROLS_TOGGLE_TEAM_1;
         }
-        overrideUIPartTexture(scene, base, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[0]);
-        overrideUIPartTexture(scene, base, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[1]);
+        overrideUIPartTexture(scene, base, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[0]);
+        overrideUIPartTexture(scene, base, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[1]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
             UI_RECORD(scene, base)->frame = UI_FRAME(10);
         }
-        overrideUIPartTexture(scene, base + 1, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[2]);
-        overrideUIPartTexture(scene, base + 1, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[3]);
+        overrideUIPartTexture(scene, base + 1, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[2]);
+        overrideUIPartTexture(scene, base + 1, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[3]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
             UI_RECORD(scene, base + 1)->frame = UI_FRAME(10);
         }
-        overrideUIPartTexture(scene, base + 2, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[4]);
-        overrideUIPartTexture(scene, base + 2, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[5]);
+        overrideUIPartTexture(scene, base + 2, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[4]);
+        overrideUIPartTexture(scene, base + 2, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[5]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
             UI_RECORD(scene, base + 2)->frame = UI_FRAME(10);
         }
-        overrideUIPartTexture(scene, base + 3, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[7]);
-        overrideUIPartTexture(scene, base + 3, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[6]);
+        overrideUIPartTexture(scene, base + 3, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[7]);
+        overrideUIPartTexture(scene, base + 3, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), controlOptionLabelFrames[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
             UI_RECORD(scene, base + 3)->frame = UI_FRAME(10);
         }
@@ -744,7 +744,7 @@ void animateMatchScene(void) {
                     } else {
                         insertSceneTask(starChanceVsHud_init, 2);
                     }
-                    playSoundEffect(0x1A7);
+                    playSoundEffect(SOUND_ID(0x1A7));
                     g_MatchHudState[MATCH_HUD_SPLIT_SCREEN] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {

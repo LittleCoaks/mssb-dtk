@@ -136,3 +136,17 @@ pair   menus saveSelect_animateClose 0x87D88
 size   menus saveSelect_animateClose 0x2f4
 pair   menus title_checkMemoryCard 0x8DDF0
 size   menus title_checkMemoryCard 0x48
+
+# challenge_save_select_ui.c: the file record table has three more rows.
+pair   menus saveSelectFileRecords 0x2ECEC
+size   menus saveSelectFileRecords 0x920
+pair   menus saveSelectMenuRecords5 0x2F60C
+pair   menus saveSelectMenuRecords4 0x2F72C
+pair   menus saveSelectMenuRecords2 0x2F82C
+pair   menus fileOptionNames_saveSelectUI 0x2F8EC
+size   menus fileOptionNames_saveSelectUI 0xC0
+
+# hud_scoreboard.c: 24 banner rows, not 25.
+size   game hudEventTimings 0xC0
+pair   game homeRunBannerElements 0xBE60
+size   game homeRunBannerElements 0x14

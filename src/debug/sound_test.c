@@ -82,9 +82,9 @@ enum AUDIO_FILE {
     AUDIO_FILE_GROUP_51 = 49,
 };
 
-#define SE_FX_FIRST 0x151
-#define SE_FX_LAST 0x1B6
-#define TRAINING_SE_FX_FIRST 0x1AD
+#define SE_FX_FIRST SOUND_ID(0x151)
+#define SE_FX_LAST SOUND_ID(0x1B6)
+#define TRAINING_SE_FX_FIRST SOUND_ID(0x1AD)
 #define VOICES_PER_CHARACTER 13
 #define MENU_SOUND_LAST 0x44
 
@@ -974,14 +974,14 @@ s32 sndTestPushVoice2Group(void) {
 
 // .text:0x0000A880 size:0x34
 s32 sndTestPushSeGroup(void) {
-    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
+    pushSoundGroup(SOUND_GROUP_ID(28), audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 sndTestPushTrainingSeGroups(void) {
-    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
-    pushSoundGroup(54, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_ID(28), audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_ID(54), audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
     return 0;
 }
 
@@ -995,13 +995,13 @@ s32 sndTestPushSurroundGroup(void) {
 
 // .text:0x0000A7B0 size:0x34
 s32 sndTestPushGroup51(void) {
-    pushSoundGroup(51, audioFileDescriptors.files[AUDIO_FILE_GROUP_51]);
+    pushSoundGroup(SOUND_GROUP_ID(51), audioFileDescriptors.files[AUDIO_FILE_GROUP_51]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
 s32 sndTestPushSeGroup2(void) {
-    pushSoundGroup(49, audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
+    pushSoundGroup(SOUND_GROUP_ID(49), audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
     return 0;
 }
 

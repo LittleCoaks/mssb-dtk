@@ -202,7 +202,7 @@ BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
 }
 
 /* The common sound group, pushed first. */
-#define COMMON_SOUND_GROUP_ID 0x1E
+#define COMMON_SOUND_GROUP_ID SOUND_GROUP_ID(0x1E)
 
 BOOL pushCommonSoundGroup(void) {
     AudioGroupHeader* header = audioFileDescriptors.files[0];

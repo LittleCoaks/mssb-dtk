@@ -107,7 +107,7 @@ static inline s16 abs16(int v) {
 UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
     { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     UI_DESC(82, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(63, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(69, UI_DESC_STOPPED, 7, UI_NO_PARENT, 8, 0),
@@ -132,41 +132,41 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 2),
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 1),
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 0),
-    UI_DESC(US_JP(213, 211), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(213, 211, 210), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(190, UI_DESC_STOPPED, 6, 27, 1, 0),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 7),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 6),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 5),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 4),
-    UI_DESC(US_JP(220, 218), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 7),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 6),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 5),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 4),
+    UI_DESC(US_JP_DEMO(220, 218, 217), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(199, UI_DESC_STOPPED, 6, 33, 1, 2),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 33, 1, 3),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 33, 1, 0.0f, FALSE, 1, 2 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 33, 1, 3),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 33, 1, 0.0f, FALSE, 1, 2 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 37, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 37, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 37, 1, 0),
-    UI_DESC(US_JP(202, 201), UI_DESC_STOPPED, 6, 37, 1, 0),
-    UI_DESC(US_JP(220, 218), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 37, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 37, 1, 0),
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_STOPPED, 6, 37, 1, 0),
+    UI_DESC(US_JP_DEMO(220, 218, 217), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(199, UI_DESC_STOPPED, 6, 42, 1, 2),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 42, 1, 3),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 42, 1, 0.0f, FALSE, 1, 2 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 42, 1, 3),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 42, 1, 0.0f, FALSE, 1, 2 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 46, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 46, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 46, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 49, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 49, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 49, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 52, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 52, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 52, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 52, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 52, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 52, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 52, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 57, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 57, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 57, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 57, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 57, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 57, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 57, 1, 0),
     UI_DESC(93, UI_DESC_STOPPED, 7, UI_NO_PARENT, 8, 0),
     UI_DESC(92, UI_DESC_STOPPED, 7, 62, 8, 0),
     UI_DESC(89, UI_DESC_STOPPED, 8, 63, 8, 0),
@@ -229,7 +229,7 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 7),
     UI_DESC(31, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(30, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(54, UI_DESC_STOPPED, 6, 125, 21, 31),
     UI_DESC(36, UI_DESC_STOPPED, 6, 126, 21, 0),
@@ -527,11 +527,11 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(70, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
-    UI_DESC(US_JP(225, 222), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(225, 222, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(197, UI_DESC_STOPPED, 6, 422, 1, 0),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 422, 1, 1),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 422, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 422, 1, 1),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 422, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(2, UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(20, UI_DESC_STOPPED, 6, 427, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
@@ -730,11 +730,11 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(63, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(61, UI_DESC_STOPPED, 6, 622, 21, 0),
     UI_DESC(64, UI_DESC_STOPPED, 6, 622, 21, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 6, 625, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 625, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 625, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 625, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 625, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 625, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 625, 1, 0),
     UI_DESC(33, UI_DESC_STOPPED, 6, UI_NO_PARENT, 8, 0),
     UI_DESC(32, UI_DESC_STOPPED, 6, 630, 8, 0),
     UI_DESC(40, UI_DESC_STOPPED, 6, 630, 8, 1),
@@ -1457,31 +1457,31 @@ s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT] = {
 };
 
 UIRecordDescriptor challengeEndingUILayout[316] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
     UI_DESC(3, UI_DESC_STOPPED, 9, UI_NO_PARENT, 12, 0),
     UI_DESC(4, UI_DESC_STOPPED, 9, 2, 12, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 5, 4, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 4, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 4, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 5, 7, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 7, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 7, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 5, 10, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 10, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 10, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 5, 10, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 10, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 10, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 5, 10, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 5, 15, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 15, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 15, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 5, 15, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 15, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 15, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 5, 15, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
     UI_DESC(196, UI_DESC_STOPPED, 5, 20, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 20, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 20, 1, 0),
-    UI_DESC(US_JP(202, 201), UI_DESC_STOPPED, 5, 20, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 20, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 20, 1, 0),
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_STOPPED, 5, 20, 1, 0),
     UI_DESC(6, UI_DESC_STOPPED, 7, UI_NO_PARENT, 12, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, UI_NO_PARENT, 12, 0),
     UI_DESC(10, UI_DESC_STOPPED, 7, 25, 12, 0),
@@ -1572,7 +1572,7 @@ UIRecordDescriptor challengeEndingUILayout[316] = {
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(70, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(2, UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(20, UI_DESC_STOPPED, 6, 116, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
@@ -2093,7 +2093,7 @@ MenuEntryDef challengeEndingMenuEntries[314] = {
 };
 
 UIRecordDescriptor challengeEndingOverlayUILayout[3] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
     { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 24, 0.0f, FALSE, 0, 0 },
     {UI_DESC_END},
 };
@@ -2125,8 +2125,8 @@ s16 challengeEndingOverlayCloseFrames[4][6] = {
 };
 
 UIRecordDescriptor challengeCreditsUILayout[3] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    { 0, US_JP(100, 89), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP_DEMO(100, 89, 83), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     {UI_DESC_END},
 };
 
@@ -2137,7 +2137,7 @@ MenuEntryDef challengeCreditsMenuEntries[2] = {
 
 UIRecordDescriptor challengeMovieUILayout[9] = {
     { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
@@ -5356,26 +5356,26 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].minDifficulty;
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C8, 0x1C5, 0x1B6));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C8, US_JP_DEMOS(0x1C5, 0x1B6, 0x1AA, 0x1A4)));
             }
         } else if (textAlt != -1 && (s32)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == TRUE &&
                    character->inGameMissionTracker[menuWork->starIndex].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
             }
@@ -6193,7 +6193,7 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_VALUE(0x1CA, US_JP_DEMOS(0x1c7, 0x1B8, 0x1AC, 0x1A6)), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[0] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
@@ -6229,7 +6229,7 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_VALUE(0x1CA, US_JP_DEMOS(0x1c7, 0x1B8, 0x1AC, 0x1A6)), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[1] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;

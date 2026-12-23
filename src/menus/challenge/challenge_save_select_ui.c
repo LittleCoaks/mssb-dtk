@@ -75,7 +75,7 @@ u8 lbl_2_data_2ECBC[0x28] = {
     7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-static UIRecordDescriptor saveSelectFileRecords[70] = {
+static UIRecordDescriptor saveSelectFileRecords[VERSION < VERSION_JP ? 73 : 70] = {
     UI_DESC(14, UI_DESC_PLAYING, 20, UI_NO_PARENT, 8, 0), // REC_SAVE_FILE_ROOT
     UI_DESC(15, UI_DESC_PLAYING, 19, 0, 8, 2),
     UI_DESC(15, UI_DESC_PLAYING, 19, 0, 8, 1),
@@ -102,30 +102,30 @@ static UIRecordDescriptor saveSelectFileRecords[70] = {
     UI_DESC(22, UI_DESC_PLAYING, 7, 1, 8, 1),
     UI_DESC(22, UI_DESC_PLAYING, 7, 2, 8, 1),
     UI_DESC(22, UI_DESC_PLAYING, 7, 3, 8, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 0), // REC_SAVE_FILE_PLAYER
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 2),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 3),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 4),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 5),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 6),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 23, 1, 7),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 0),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 2),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 3),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 4),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 5),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 6),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 24, 1, 7),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 0),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 2),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 3),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 4),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 5),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 6),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 25, 1, 7),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 0), // REC_SAVE_FILE_PLAYER
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 1),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 2),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 3),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 4),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 5),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 6),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 23, 1, 7),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 0),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 1),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 2),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 3),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 4),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 5),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 6),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 24, 1, 7),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 0),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 1),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 2),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 3),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 4),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 5),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 6),
+    UI_DESC(US_JP_DEMO(131, 131, 130), UI_DESC_STOPPED, 7, 25, 1, 7),
     UI_DESC(23, UI_DESC_PLAYING, 7, 1, 8, 5), // REC_SAVE_FILE_SHOP_ITEM
     UI_DESC(23, UI_DESC_PLAYING, 7, 2, 8, 5),
     UI_DESC(23, UI_DESC_PLAYING, 7, 3, 8, 5),
@@ -145,38 +145,43 @@ static UIRecordDescriptor saveSelectFileRecords[70] = {
     UI_DESC(0, UI_DESC_HIDDEN, 7, 1, 8, 0), // REC_SAVE_FILE_COPY_MARK
     UI_DESC(0, UI_DESC_HIDDEN, 7, 2, 8, 0),
     UI_DESC(0, UI_DESC_HIDDEN, 7, 3, 8, 0),
+#if VERSION < VERSION_JP // the demos have three more rows, one per slot
+    UI_DESC(21, UI_DESC_STOPPED, 7, 1, 8, 0),
+    UI_DESC(21, UI_DESC_STOPPED, 7, 2, 8, 0),
+    UI_DESC(21, UI_DESC_STOPPED, 7, 3, 8, 0),
+#endif
     { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords5[9] = {
-    UI_DESC(US_JP(209, 207), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
-    UI_DESC(US_JP(216, 214), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
-    UI_DESC(192, UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 5), // REC_SAVE_MENU_OPTION
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 4),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 3),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 2),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 1),
+    UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(216, 214, 213), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
+    UI_DESC(US_JP_DEMO(192, 192, 191), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 5), // REC_SAVE_MENU_OPTION
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 4),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 3),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 2),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 1),
     { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords4[8] = {
-    UI_DESC(US_JP(209, 207), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
-    UI_DESC(US_JP(215, 213), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
-    UI_DESC(192, UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 4), // REC_SAVE_MENU_OPTION
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 3),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 2),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 1),
+    UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(215, 213, 212), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
+    UI_DESC(US_JP_DEMO(192, 192, 191), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 4), // REC_SAVE_MENU_OPTION
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 3),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 2),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 1),
     { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords2[6] = {
-    UI_DESC(US_JP(209, 207), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
-    UI_DESC(US_JP(214, 212), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
-    UI_DESC(191, UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 2), // REC_SAVE_MENU_OPTION
-    UI_DESC(US_JP(206, 205), UI_DESC_PLAYING, 2, 1, 1, 1),
+    UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(214, 212, 211), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_SAVE_MENU_PANEL
+    UI_DESC(US_JP_DEMO(191, 191, 190), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 2), // REC_SAVE_MENU_OPTION
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_PLAYING, 2, 1, 1, 1),
     { UI_DESC_END },
 };
 
@@ -468,27 +473,27 @@ void saveSelect_updateFileMenuScene(void) {
             UI_RECORD_AT((MenuScene*)node, REC_SAVE_MENU_PANEL, 0)->playMode = UI_PLAY_FORWARD;
             switch (saveSelectWork.menuKind) {
             case FILE_MENU_EMPTY_FILE:
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP(0xCF, 0xCE), 0x13);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP(0xCF, 0xCE), 0x18);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x13);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x18);
                 break;
             case FILE_MENU_IN_PROGRESS:
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP(0xCF, 0xCE), 0x14);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP(0xCF, 0xCE), 0x16);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP(0xCF, 0xCE), 0x17);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP(0xCF, 0xCE), 0x18);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x14);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x16);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x17);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x18);
                 break;
             case FILE_MENU_CLEARED:
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP(0xCF, 0xCE), 0x15);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP(0xCF, 0xCE), 0x16);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP(0xCF, 0xCE), 0x17);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP(0xCF, 0xCE), 0x18);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x15);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x16);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x17);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x18);
                 break;
             case FILE_MENU_CLEARED_IN_PROGRESS:
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP(0xCF, 0xCE), 0x14);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP(0xCF, 0xCE), 0x15);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP(0xCF, 0xCE), 0x16);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP(0xCF, 0xCE), 0x17);
-                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 4, 1, US_JP(0xCF, 0xCE), 0x18);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x14);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 1, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x15);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 2, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x16);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 3, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x17);
+                overrideUIPartTexture(node, REC_SAVE_MENU_OPTION + 4, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), 0x18);
                 break;
             }
             for (k = 0; k < n; k++) {

@@ -48,7 +48,7 @@ void stopMenuMusic(void) {
 void startMenuMusic(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing) {
-            menuMusic.handle = sndFXStartEx(0x1E4, menuMusicStartVolume, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            menuMusic.handle = sndFXStartEx(SOUND_ID(0x1E4), menuMusicStartVolume, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             menuMusic.playing = TRUE;
             menuMusic.stopping = FALSE;
             menuMusic.fade = 0;
