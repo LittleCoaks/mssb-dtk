@@ -11,7 +11,7 @@
 #include "main/effects/particle_effects.h"
 #include "main/system/video_rate.h"
 #include "Dolphin/stl.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "main/system/sub.h"
 
 

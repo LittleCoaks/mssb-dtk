@@ -30,7 +30,7 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/ball_water.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/minigame_tables.h"
 
@@ -1603,7 +1603,7 @@ void liveBallHitPhysics(int mode) {
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.bODQualifyingHitInd != 0) {
-        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts._00;
+        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts.gravity;
     } else {
         g_Ball.physicsSubstruct.velocity.y -= g_Ball.physicsSubstruct.gravity;
         adjustVeloByAirResistance();

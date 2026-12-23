@@ -14,7 +14,7 @@
 #include "game/replay/replay_inputs.h"
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "game/minigame/toy_field.h"
 #include "main/team_management/team_management.h"
@@ -364,7 +364,7 @@ void setFielderValues(int rosterID, int fielderIndex) {
     fielder->hitbox[1] = 0.01f * FielderHitboxConsts[charID].groundRadius * charSizeMultipliers[charID][0];
     fielder->hitbox[2] = 0.01f * FielderHitboxConsts[charID].centredCatchRadius * charSizeMultipliers[charID][0];
     fielder->hitbox[3] = 0.01f * FielderHitboxConsts[charID].height * charSizeMultipliers[charID][0];
-    fielder->hitbox[6] = 0.01f * FielderHitboxConsts[charID]._0A * charSizeMultipliers[charID][0];
+    fielder->hitbox[6] = 0.01f * FielderHitboxConsts[charID].runnerCheckHeight * charSizeMultipliers[charID][0];
     fielder->hitbox[7] = 0.01f * FielderHitboxConsts[charID].diveRange * charSizeMultipliers[charID][0];
     fielder->hitbox[8] = 0.01f * FielderHitboxConsts[charID].infieldDiveHeight * charSizeMultipliers[charID][0];
     width = 0.01f * FielderHitboxConsts[charID].centredCatchRadius * charSizeMultipliers[charID][0];
@@ -384,8 +384,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
     if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].diveCatchDistance) {
         fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].diveCatchDistance;
     }
-    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A) {
-        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A;
+    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].runnerCheckHeight) {
+        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].runnerCheckHeight;
     }
 
     fielder->height =

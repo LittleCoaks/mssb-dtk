@@ -52,7 +52,7 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "game/minigame/minigame_tables.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/match_setup/match_loading.h"
 
