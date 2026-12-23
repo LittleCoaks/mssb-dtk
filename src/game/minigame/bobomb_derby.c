@@ -183,7 +183,9 @@ void bOD_LoadGame(void) {
     if (g_GameLogic.gameStatusStep == BOD_LOAD_STEP_SETUP) {
         int i;
 
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame.minigameElapsedFrames = 0;
 

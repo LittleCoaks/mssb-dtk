@@ -97,7 +97,9 @@ void wallBallInitializeValues(void) {
     u8 strength;
 
     if (g_GameLogic.gameStatusStep == WALL_BALL_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
@@ -241,7 +243,9 @@ void wallBallPrepareNextPitch(void) {
     } else if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
         g_Minigame.wallBallPitcherRotationCounter = 0;
         g_Minigame.wallBallRotatePitchersInd = TRUE;
+#if VERSION >= VERSION_JP // the demos place the pitchers in the next frame's update
         wallBallRotatePitchers(0);
+#endif
     } else {
         g_GameLogic.playersJustReset = FALSE;
     }
@@ -257,7 +261,9 @@ void wallBallResetPlayState(void) {
     setDefaultInMemPitcher();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
+#if VERSION >= VERSION_JP // the demos don't turn the animation effects back on here
     setAnimEffectsEnabled(TRUE);
+#endif
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -274,6 +280,9 @@ void wallBallCheckRoundsLeft(void) {
 
 // .text:0x00115828 size:0x88
 void wallBallPostgame(void) {
+#if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
+    sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
     minigameCalculateRankings();
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
         g_Minigame.multiPlayerInd == 0) {
@@ -425,9 +434,16 @@ void wallBallCalculatePointsAndEndTurn(void) {
             starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_WALL_BALL_NOTE_BLOCKS, delta, g_Minigame.wallBall_hitNoteBlock);
         }
 
-#if VERSION >= VERSION_JP // the demos do not keep the last pitcher position
+#if VERSION >= VERSION_JP // the demos move the player's fielder to where the pitcher stood
         g_Minigame.wallBall_lastPitcherX = g_Pitcher.pitcherCoord.x;
         g_Minigame.wallBall_lastPitcherZ = g_Pitcher.pitcherCoord.z;
+#else
+        if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE || g_Minigame.multiPlayerInd != 0) {
+            int fielder = g_Minigame.playerSlots.fielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
+
+            g_Fielders[fielder].pos.x = g_Pitcher.pitcherCoord.x;
+            g_Fielders[fielder].pos.z = g_Pitcher.pitcherCoord.z;
+        }
 #endif
         g_Minigame.turnNumberWithinRound++;
 
@@ -459,7 +475,9 @@ void wallBallCalculatePointsAndEndTurn(void) {
         wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in wallBallPostgame
             sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
             g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;

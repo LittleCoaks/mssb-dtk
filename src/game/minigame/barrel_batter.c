@@ -150,7 +150,9 @@ void bB_LoadGame(void) {
     int i;
 
     if (g_GameLogic.gameStatusStep == BB_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 

@@ -132,7 +132,9 @@ void ccs_loadGame(void) {
     s32 i;
 
     if (g_GameLogic.gameStatusStep == CCS_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.ccs_timePhase = CCS_TIME_PHASE_EARLY;
@@ -302,6 +304,9 @@ void chainChompSprintEndGame(void) {
     g_Minigame.ccs.chompVelocity.z = 0.0f;
     g_Minigame.ccs.chompStateTimer = 0;
     g_Minigame.ccs.chompYaw = 0xE00;
+#if VERSION < VERSION_JP // the demos start the dust effect again when the game ends
+    chainChomp_spawnTrailEffect(g_Minigame.ccs.chompWaitFrames);
+#endif
     for (k = 0; k < ARRAY_SIZE(g_Minigame.coinState); k++) {
         g_Minigame.coinState[k] = 0;
         g_Minigame.coinFrameCounter[k] = 0;
@@ -366,7 +371,10 @@ void ccs_updateGameEnd(void) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
             g_GameLogic.CountdownUntilFade = ccs_timingConsts[VIDEO_RATE].turnOverFadeFrames;
         }
-        if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {
+#if VERSION >= VERSION_JP // the demos count down during a chase too
+        if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE)
+#endif
+        {
             g_GameLogic.CountdownUntilFade--;
         }
         if (g_GameLogic.CountdownUntilFade == 7) {
@@ -403,6 +411,9 @@ void ccs_finishAfterFade(void) {
     g_Minigame.ccs.chompVelocity.z = 0.0f;
     g_Minigame.ccs.chompStateTimer = 0;
     g_Minigame.ccs.chompYaw = 0xE00;
+#if VERSION < VERSION_JP // the demos start the dust effect again when the game ends
+    chainChomp_spawnTrailEffect(g_Minigame.ccs.chompWaitFrames);
+#endif
     for (k = 0; k < ARRAY_SIZE(g_Minigame.coinState); k++) {
         g_Minigame.coinState[k] = 0;
         g_Minigame.coinFrameCounter[k] = 0;
