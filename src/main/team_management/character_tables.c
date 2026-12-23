@@ -127,7 +127,9 @@ s8 loadingScreenWeights[17][3] = {
     { 1, 30, 5 },
 };
 
+#if VERSION >= VERSION_JP // the demos give superstars no bonus in the minigames
 SuperstarStatBonus superstarStatBonus = { 50, 50, 50, 50, 50, 50, 50, 20, 20, 50, 50, 50 };
+#endif
 
 GameInitVariables g_d_GameSettings = {
     0, 0, 0, GAME_TYPE_EXHIBITION_GAME, 1, STADIUM_ID_MARIO_STADIUM, 0, 0, { 0, 1 }, 1,
@@ -141,7 +143,7 @@ InningSettings inningSetting = {
         { 0, 0, 0, 0, 1, 1, 0 },
         { 0, 0, 0, 0, 1, 1, 0 },
     },
-    { 1, 0, 1 },
+    { 1, 0, DEMO_VALUE(0, 1) },
 };
 
 MenuControl g_MenuControl = {
@@ -149,19 +151,25 @@ MenuControl g_MenuControl = {
 };
 
 __declspec(section ".rodata") const char marioStreamPath[] = "snd/my_snd_h/mario_01_h.adp";
+#if VERSION >= VERSION_JP // the demos have the music of Mario Stadium and Peach Garden only
 __declspec(section ".rodata") const char koopaStreamPath[] = "snd/my_snd_h/koopa_h.adp";
 __declspec(section ".rodata") const char warioStreamPath[] = "snd/my_snd_h/wario_h.adp";
 __declspec(section ".rodata") const char yoshiStreamPath[] = "snd/my_snd_h/yoshi_h.adp";
+#endif
 __declspec(section ".rodata") const char peachStreamPath[] = "snd/my_snd_h/peach_h.adp";
+#if VERSION >= VERSION_JP
 __declspec(section ".rodata") const char donkeyStreamPath[] = "snd/my_snd_h/donkey_h.adp";
+#endif
 __declspec(section ".rodata") const char replayStreamPath[] = "snd/my_snd_h/replay_h.adp";
 __declspec(section ".rodata") const char resultStreamPath[] = "snd/my_snd_h/result_h.adp";
 __declspec(section ".rodata") const char challengeVictoryStreamPath[] = "snd/my_snd_h/cha_victry_h.adp";
+#if VERSION >= VERSION_JP // the demos have no music of their own for these
 __declspec(section ".rodata") const char toyStreamPath[] = "snd/my_snd_h/toy_h.adp";
 __declspec(section ".rodata") const char challengeMapStreamPath[] = "snd/my_snd_h/cha_map_h.adp";
 __declspec(section ".rodata") const char challengeDemoStreamPath[] = "snd/my_snd_h/cha_demo_h.adp";
 __declspec(section ".rodata") const char challengeEndStreamPath[] = "snd/my_snd_h/cha_end_jin_h.adp";
 __declspec(section ".rodata") const char challengeStaffRollStreamPath[] = "snd/my_snd_h/cha_s_roll_h.adp";
+#endif
 __declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
 #if VERSION <= VERSION_JP
 // main() in main/system/main.c reports these.
@@ -172,12 +180,19 @@ __declspec(section ".rodata") const char restartMessage[] = "########< Restart!!
 __declspec(section ".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";
 #endif
 
-StreamDescriptor streamDescriptors[15] = {
+StreamDescriptor streamDescriptors[] = {
     { marioStreamPath, 0x1070000, 0, 0x1070000 },
+#if VERSION >= VERSION_JP // the demos play Mario Stadium's music in place of a file that they lack
     { koopaStreamPath, 0x1040000, 0, 0x1040000 },
     { warioStreamPath, 0x1020000, 0, 0x1020000 },
     { yoshiStreamPath, 0x1070000, 0, 0x1070000 },
+#else
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+#endif
     { peachStreamPath, 0x1088000, 0, 0x1088000 },
+#if VERSION >= VERSION_JP
     { donkeyStreamPath, 0x1040000, 0, 0x1040000 },
     { replayStreamPath, 0xA18000, 0, 0xA18000 },
     { resultStreamPath, 0xA18000, 0, 0xA18000 },
@@ -187,12 +202,25 @@ StreamDescriptor streamDescriptors[15] = {
     { challengeDemoStreamPath, 0x198000, 0, 0x198000 },
     { challengeEndStreamPath, 0x38000, 0, 0x38000 },
     { challengeStaffRollStreamPath, 0xC40000, 0, 0xC40000 },
+#else // the demos have one stream less here
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { replayStreamPath, 0x8B8000, 0, 0x8B8000 },
+    { resultStreamPath, 0x8B8000, 0, 0x8B8000 },
+    { challengeVictoryStreamPath, 0x5E8000, 0, 0x5E8000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+#endif
     { homeInStreamPath, 0x40000, 0, 0x40000 },
 };
 
 u8 streamVolumes[] = {
     127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64,
-    127, 64, 127, 64, 127, 64,   0,  0, 127, 64, 127, 64, 127, 64,   0,  0,
+    127, 64, 127, 64, 127, 64,   0,  0, 127, 64, 127, 64,
+#if VERSION >= VERSION_JP // the demos have one stream less
+    127, 64,   0,  0,
+#endif
 };
 
 DefaultResultEntry defaultMinigameScores[6][5] = {
@@ -204,11 +232,11 @@ DefaultResultEntry defaultMinigameScores[6][5] = {
         { 1000, 240, CHAR_ID_BOWSERJR },
     },
     {
-        { 2500, 0, CHAR_ID_PEACH },
-        { 2000, 0, CHAR_ID_DAISY },
-        { 1500, 0, CHAR_ID_LUIGI },
-        { 1000, 0, CHAR_ID_BABYMARIO },
-        { 500, 0, CHAR_ID_TOAD_RED },
+        { DEMO_VALUE(3000, 2500), 0, CHAR_ID_PEACH },
+        { DEMO_VALUE(2500, 2000), 0, CHAR_ID_DAISY },
+        { DEMO_VALUE(2000, 1500), 0, CHAR_ID_LUIGI },
+        { DEMO_VALUE(1500, 1000), 0, CHAR_ID_BABYMARIO },
+        { DEMO_VALUE(1000, 500), 0, CHAR_ID_TOAD_RED },
     },
     {
         { 3000, 0, CHAR_ID_MARIO },
