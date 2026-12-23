@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/match_loading.h"
 #include "game/hud/match_hud_state.h"
 #include "main/file/dvd_cancel.h"

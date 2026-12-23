@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/pitching/pitcher_stamina.h"
 #include "game/baserunning/runner_types.h"
 #include "game/data_only/gameplay_tables.h"

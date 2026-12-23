@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/camera/camera_script.h"
 #include "game/animation/anim_object.h"
 #include "main/graphics/screen_size.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/team_management/team_management_screens.h"
 #include "main/team_management/team_management_load.h"
 #include "main/challenge/unlocks.h"

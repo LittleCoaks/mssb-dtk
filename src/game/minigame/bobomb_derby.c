@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/minigame/bobomb_derby.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"

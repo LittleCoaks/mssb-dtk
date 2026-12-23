@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/loading_state.h"
 #include "main/file/hand_item_queue.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_loadingState

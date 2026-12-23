@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_chainChompSprint
 #include "game/minigame/chain_chomp_sprint.h"
 #include "game/challenge/star_missions.h"
