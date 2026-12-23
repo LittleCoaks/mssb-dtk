@@ -65,7 +65,11 @@ void adjustTotalBasesOnHit(void) {
     if (g_Runners[RUNNER_SLOT_BATTER].currentBase == -storedInningInfo.tentativeBatterBase && storedInningInfo.tentativeBatterBase != 0) {
         storedInningInfo.tentativeBatterBase *= -1;
         if ((s8)g_Runners[RUNNER_SLOT_BATTER].baseOfFailedBodyCheck == storedInningInfo.tentativeBatterBase) {
+#if VERSION >= VERSION_JP // the demos turn the result into "at most first base"
             storedInningInfo.tentativeBatterBase--;
+#else
+            storedInningInfo.tentativeBatterBase = -1;
+#endif
         }
         storedInningInfo.batterResultBase = storedInningInfo.tentativeBatterBase;
         return;
@@ -86,8 +90,10 @@ void adjustTotalBasesOnHit(void) {
 
 // .text:0x00079414 size:0x194 mapped:0x806B84A8
 void runnerResultCd_bunt(void) {
+#if VERSION >= VERSION_JP
     int advanced;
     int nForced;
+#endif
     int i;
     InMemRunnerType* runner;
 
@@ -115,6 +121,7 @@ void runnerResultCd_bunt(void) {
         return;
     }
 
+#if VERSION >= VERSION_JP // the demos never look at force outs or at who advanced, only at the batter
     advanced = 0;
     nForced = 0;
     for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
@@ -144,6 +151,21 @@ void runnerResultCd_bunt(void) {
     if (advanced != 0 && nForced == 0) {
         storedInningInfo.playResultCode = PLAY_RESULT_CODE_ALL_RUNNERS_SAFE;
     }
+#else
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
+        runner = &g_Runners[i];
+        if (runner->currentBase <= runner->startingBase_baseAchieved &&
+            runner->runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY &&
+            runner->runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
+            storedInningInfo.playResultCode = PLAY_RESULT_CODE_FIELDERS_CHOICE;
+            break;
+        }
+    }
+    if (g_Runners[RUNNER_SLOT_BATTER].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY &&
+        g_Runners[RUNNER_SLOT_BATTER].fractionalBasesRan < 1.0f) {
+        storedInningInfo.playResultCode = PLAY_RESULT_CODE_ALL_RUNNERS_SAFE;
+    }
+#endif
 }
 
 // .text:0x00079338 size:0xDC mapped:0x806B83CC
@@ -538,10 +560,10 @@ void checkForLateThrowError(int throwingFielder) {
 // .text:0x00077914 size:0xC60 mapped:0x806B69A8
 void postPlayTrackStats(void) {
     int pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0];
+    StatisticsPitcher* pitcherStats = &PitcherStats_P1_P2[g_GameLogic.teamFielding][pitcher];
     s16 result = AT_BAT_RESULT_NONE;
     int fielder = -1;
     int rbis = 0;
-    StatisticsPitcher* pitcherStats = &PitcherStats_P1_P2[g_GameLogic.teamFielding][pitcher];
     u8 end;
     s8 base;
     int team;
@@ -707,7 +729,12 @@ void postPlayTrackStats(void) {
                 }
                 if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_SAC_FLY_SCORED) {
                     result = AT_BAT_RESULT_SAC_FLY;
+#if VERSION >= VERSION_JP // the demos also count it when the play result is still open
                 } else if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_ALL_RUNNERS_SAFE) {
+#else
+                } else if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_ALL_RUNNERS_SAFE ||
+                           storedInningInfo.playResultCode == PLAY_RESULT_CODE_PLAY_ONGOING) {
+#endif
                     result = AT_BAT_RESULT_BUNT;
                 } else if (g_FieldingLogic.processErrorCode == FIELDING_ERROR_CONFIRMED) {
                     fielder = g_FieldingLogic.lastThrowingFielder;

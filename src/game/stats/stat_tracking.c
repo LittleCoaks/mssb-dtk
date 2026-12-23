@@ -468,7 +468,10 @@ void postPitchStatUpdating(int liveBallInd) {
         pitcherStats->maxPitchSpeed = g_Pitcher.pitchSpeed;
     }
 
-    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
+#if VERSION >= VERSION_JP // the demos tire the pitcher after a pickoff or steal too
+    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE)
+#endif
+    {
         if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
             getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[1]);
             if (PitcherStats_P1_P2[g_GameLogic.teamFielding]

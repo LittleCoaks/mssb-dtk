@@ -46,8 +46,8 @@ static inline void mvpAddStatPoints(int* score, int team, int k) {
 // .text:0x00076D08 size:0xC0C mapped:0x806B5D9C
 void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis) {
     int pitcherSlot;
-    StatisticsPitcher* pitcher;
     StatisticsBatter* batter;
+    StatisticsPitcher* pitcher;
     int count;
     int idx;
     int i;
@@ -177,7 +177,11 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             SAT_INC_U8(BatterStats_P1_P2[g_GameLogic.teamBatting][g_Runners[i].rosterID].runs);
             count--;
+#if VERSION >= VERSION_JP // the demos count the CPU team's runs for the star missions too
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.teamBatting == scoutState.humanTeam) {
+#else
+            if (g_d_GameSettings.exhibitionMatchInd == 0) {
+#endif
                 starMissionsQuantityBased(STAR_MISSION_EVENT_RUN_SCORED, g_Runners[i].rosterID);
             }
         }
@@ -286,7 +290,9 @@ void stats_recordHomeRunHitter(void) {
 // .text:0x00076A9C size:0x1DC mapped:0x806B5B30
 void steal_pickoff_incrementSteal_runsStats(void) {
     int i;
+#if VERSION >= VERSION_JP
     int runs;
+#endif
 
     for (i = 1; i < 4; i++) {
         if ((g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD ||
@@ -304,6 +310,7 @@ void steal_pickoff_incrementSteal_runsStats(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos don't count the runs scored on a steal or pickoff
     runs = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
     for (i = 3; i >= 0; i--) {
         if (runs <= 0) {
@@ -317,6 +324,7 @@ void steal_pickoff_incrementSteal_runsStats(void) {
             }
         }
     }
+#endif
 }
 
 // .text:0x00076558 size:0x544 mapped:0x806B55EC
@@ -663,7 +671,11 @@ mvpChosen: // goto: skips the found path into the shared tail
             (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER && mvpTeam == 1)) {
             if (g_Scores.inningLimit >= 5 && StatsScreenScores.mvpKind == MVP_KIND_WON) {
                 if (g_d_GameSettings.exhibitionMatchInd != 0) {
+#if VERSION >= VERSION_JP // the demos index this by character, not by the character's place in the records
                     g_SaveMirror[0xCF18 + characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx] = 1;
+#else
+                    g_SaveMirror[0xCF18 + StatsScreenScores.mvpCharID] = 1;
+#endif
                 }
                 g_GameLogic.humanMvpInd = 1;
             }

@@ -181,3 +181,6 @@ size   game fielderAINormalThrowProb 0x4
 size   game fielderReactionFrameOffsets 0x4
 size   game toyFieldCpuWanderDurationRange 0x4
 size   game wallJumpAnimLeadFrames 0x36
+
+# scene_effects.c: only the demos have this function.
+symbol game extendFootSkidMarks = .text:0x000BB0D8; // type:function size:0x124

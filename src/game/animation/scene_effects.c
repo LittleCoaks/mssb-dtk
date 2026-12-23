@@ -526,11 +526,14 @@ static SunLayerSet sunLayers[15] = {
 
 static f32 footprintDirZ = -1.0f;
 
-static s32 lbl_3_data_12CB8[18] = {
+static s32 lbl_3_data_12CB8[13] = {
     0, 0, 2, 80000, 30000, 78000,
     50, 5, 109000, 101000, 40, 12800000,
-    8000000, 0, 0, 40000, 128, 64,
+    8000000,
 };
+
+// Only the demos have code that uses this one.
+static SkidMarkParams footSkidMarkParams = { NULL, 0, 40000, 128, 64 };
 
 /* Firework shapes. debug/character_viewer.c has a copy. */
 static FireworkPoint fireworkPoints0[147] = {
@@ -1231,7 +1234,10 @@ int batterSwingTrail_draw(void) {
         batterSwingTrailState = state + 1;
         break;
     case BATTER_SWING_TRAIL_STATE_FADE_IN:
-        if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole, only its counters
+        if (g_System.animationsFrozen == 0)
+#endif
+        {
             batterSwingTrailAlpha += (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount += (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailAlpha >= 0xFF) {
@@ -1241,7 +1247,10 @@ int batterSwingTrail_draw(void) {
         }
         break;
     case BATTER_SWING_TRAIL_STATE_FADE_OUT:
-        if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP
+        if (g_System.animationsFrozen == 0)
+#endif
+        {
             batterSwingTrailAlpha -= (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount -= (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailPointCount < 2) {
@@ -1252,7 +1261,10 @@ int batterSwingTrail_draw(void) {
         }
         break;
     }
-    if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP
+    if (g_System.animationsFrozen == 0)
+#endif
+    {
         boneIndex = actor->partBones[batterSwingTrailParams[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
@@ -1692,8 +1704,12 @@ void contactWord_loadModels(void) {
             }
         }
         g_SceneEffects.hudLoaded = 0;
+#if VERSION >= VERSION_JP // the demos keep the same task, with its own priority
         insertSceneTask(contactWord_init, 6);
         removeCurrentDrawingItem();
+#else
+        currentDrawingItem->func = contactWord_init;
+#endif
     }
 }
 
@@ -1769,7 +1785,9 @@ void contactWord_update(void) {
     Vec pos;
     SceneAnimModel* pitcherModel;
     AnimObject* actor;
+#if VERSION >= VERSION_JP
     u8 alpha;
+#endif
     int i;
 
     if (g_SceneEffects.sceneItem == NULL) {
@@ -1826,9 +1844,21 @@ void contactWord_update(void) {
                 }
             }
             if (pitcherModel != NULL && (pitcherModel->list->drawFlags & ACT_DRAW_ANY_VIEW(ACT_DRAW_ON_SCREEN)) == 0) {
+#if VERSION >= VERSION_JP
                 alpha = 0;
+#else // the demos change the overlay's alpha on every frame, not only when a part starts
+                UI_REC(7)->rgba &= 0xFFFFFF00;
+                UI_REC(8)->rgba &= 0xFFFFFF00;
+                UI_REC(9)->rgba &= 0xFFFFFF00;
+#endif
             } else {
+#if VERSION >= VERSION_JP
                 alpha = 0xFF;
+#else
+                UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | 0xFF;
+#endif
             }
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
@@ -1850,7 +1880,9 @@ void contactWord_update(void) {
                 UI_REC(7)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
                 UI_REC(7)->z = 0.0f;
                 UI_REC(7)->flags |= 2;
+#if VERSION >= VERSION_JP
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
+#endif
                 playSoundEffect(SOUND_ID(0x1A5));
             } else if (UI_FRAME_NUMBER(UI_REC(7)->frame) == 0x23) {
                 UI_REC(7)->flags &= ~2;
@@ -1864,8 +1896,10 @@ void contactWord_update(void) {
                     UI_REC(9)->z = 0.0f;
                     UI_REC(8)->flags |= 2;
                     UI_REC(9)->flags |= 2;
+#if VERSION >= VERSION_JP
                     UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | alpha;
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
+#endif
                     contactBurst_startAtBatter();
                     playSoundEffect(SOUND_ID(0x1A6));
                 } else {
@@ -2589,6 +2623,37 @@ void footprints_setSizeForCharacter(int blobIndex, int charId) {
     setShadowBlobTexScale(blobIndex, footprintSizes[charId][0], footprintSizes[charId][1]);
 }
 
+#if VERSION < VERSION_JP // only in the demos, and nothing calls it: leaves skid marks at both feet of a character
+BOOL fn_8001AE44(int objIndex, int part, Mtx out);
+
+void extendFootSkidMarks(int objIndex) {
+    AnimObject* actor = ANIM_OBJ(objIndex);
+    Mtx foot;
+    Vec pos;
+
+    if (actor == NULL || actor->displayState == 0) {
+        return;
+    }
+    if (actor->charId == CHAR_ID_BOO || actor->charId == CHAR_ID_KINGBOO) {
+        return;
+    }
+    fn_8001AE44(objIndex, 0x22, foot);
+    pos.x = foot[0][3];
+    pos.y = -0.001f;
+    pos.z = foot[2][3];
+    if (!extendSkidMark(&pos, objIndex * 2)) {
+        spawnSkidMark(&pos, objIndex * 2, &footSkidMarkParams);
+    }
+    fn_8001AE44(objIndex, 0x1E, foot);
+    pos.x = foot[0][3];
+    pos.y = -0.001f;
+    pos.z = foot[2][3];
+    if (!extendSkidMark(&pos, objIndex * 2 + 1)) {
+        spawnSkidMark(&pos, objIndex * 2 + 1, &footSkidMarkParams);
+    }
+}
+#endif
+
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
 void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     FireworkParams* slot = &fireworkParams;
@@ -2681,6 +2746,9 @@ void updateSceneEffects(void) {
     case GAME_STATUS_PAUSED:
     case GAME_STATUS_0xC:
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
+#if VERSION < VERSION_JP // the demos also pause the effects on the MVP screen
+    case GAME_STATUS_MVP_END_GAME:
+#endif
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
     case GAME_STATUS_0x10:
     case GAME_STATUS_0x11:
@@ -2722,9 +2790,11 @@ void updateSceneEffects(void) {
     setAnimEventLoopHook((void*)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
+#if VERSION >= VERSION_JP // the demos have no sound for Mario's hand catching fire
         if (getMarioHandFireStarted()) {
             playSoundEffect(SOUND_ID(0x1B6));
         }
+#endif
     }
 }
 
