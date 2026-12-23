@@ -15,7 +15,7 @@
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/ui/spani_default.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
@@ -57,6 +57,7 @@
 #include "main/system/video_rate.h"
 #include "game/match_setup/character_constants.h"
 #include "main/effects/terrain_effects.h"
+#include "main/system/sub.h"
 
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
@@ -424,7 +425,7 @@ void mm_CleanupResources(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         hugeAnimStruct.actorCount = 0;
     }
-    hugeAnimStruct._307E = 0;
+    hugeAnimStruct.stadiumVisible = 0;
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();
@@ -1373,7 +1374,7 @@ void mm_AddFlameSprites(void) {
 
     addGraphicsElementToScene(node, flameSpriteRecords);
     for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
-        ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
+        UI_RECORD((MenuScene*)node, i)->frame = UI_FRAME(2);
     }
     currentDrawingItem->func = mm_UpdateFlameSprites;
 }
@@ -1389,12 +1390,12 @@ void mm_UpdateFlameSprites(void) {
     } else {
         for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
             if (g_Minigame.sD_fireBarFlames[i].active == 0) {
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, i)->flags &= ~UI_FLAG_VISIBLE;
             } else {
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags |= UI_FLAG_VISIBLE;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.x = g_Minigame.sD_fireBarFlames[i].pos.x;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.y = -g_Minigame.sD_fireBarFlames[i].pos.y;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.z = g_Minigame.sD_fireBarFlames[i].pos.z;
+                UI_RECORD((MenuScene*)node, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD((MenuScene*)node, i)->pos.x = g_Minigame.sD_fireBarFlames[i].pos.x;
+                UI_RECORD((MenuScene*)node, i)->pos.y = -g_Minigame.sD_fireBarFlames[i].pos.y;
+                UI_RECORD((MenuScene*)node, i)->pos.z = g_Minigame.sD_fireBarFlames[i].pos.z;
             }
         }
     }

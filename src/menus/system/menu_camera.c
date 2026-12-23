@@ -11,7 +11,7 @@
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"
 #include "main/graphics/camera_projection.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 
 
 static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {

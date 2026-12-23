@@ -112,7 +112,7 @@ void gameSettingsControllerInputs(u8 port) {
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_START_MATCH);
             gameSettings.exitStep = GAME_SETTINGS_EXIT_BEGIN;
         } else {
-            Static_Stats_Tables._48AF[1] = 1;
+            Static_Stats_Tables._48B0 = 1;
             gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
             popAllButCommonSoundGroup();

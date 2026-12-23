@@ -1,9 +1,15 @@
-/* The retail build's date stamp. Nothing reads it. It sits in .BINARY, the section mwld gives a raw file on its
- * command line, so the original was probably a file the build script wrote, not source. */
+/* The build's date stamp. Nothing reads it. It sits in .BINARY, the section mwld gives a raw file on its
+ * command line, so the original was probably a file the build script wrote, not source.
+ * A mod can set its own with configure.py --build-date. */
 #include "BuildSettings.h"
+#ifdef USE_CUSTOM_BUILD_DATE
+#include "custom_build_date.h" // written by configure.py
+#endif
 
 #pragma section R ".BINARY"
-#if VERSION >= VERSION_EU
+#ifdef USE_CUSTOM_BUILD_DATE
+__declspec(section ".BINARY") const char buildDate[] = CUSTOM_BUILD_DATE;
+#elif VERSION >= VERSION_EU
 __declspec(section ".BINARY") const char buildDate[] = "Ver.05/09/23-17:32:56";
 #elif VERSION >= VERSION_US
 __declspec(section ".BINARY") const char buildDate[] = "Ver.05/07/23-11:48:04";

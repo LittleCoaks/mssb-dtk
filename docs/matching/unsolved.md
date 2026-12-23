@@ -53,7 +53,7 @@ seen: menus/menus/challenge/challenge_save_select, menus/menus/main_menu/main_me
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
 particle_effects spawnFlareBurstAtBone keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
-seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/challenge/rep_08E8, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
+seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/challenge/challenge_common, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
 The target for `captainSelect_getChallengeCaptainIndex` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree. The same function forms its base with the binary's only `lis r31, X@ha; addi r31, r31, X@l`, so the whole function was probably hand-written asm (diagnostics.md).
@@ -77,7 +77,7 @@ seen: debug/debug/character_viewer, main/Unknown/File_0x80024974, main/Unknown/F
 
 ### extab and extabindex 0% with a Large Frame target → cause not known
 The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours differs in the data. Several units show 0% for extab and extabindex even where the code matches. Compare the frame flags and the saved GPR list first.
-seen: main/main/frontend/set_menu_number, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
+seen: main/main/frontend/set_menu_number, main/main/frontend/start_game, main/main/team_management/check_stars_exit_view
 
 ### Callee-saved register count or set differs by one → no lever yet
 Ours saves one more register than the target in `fn_1_25F98`, `waveTest_update` and `bodySim_handleMenu`, and reordering locals did not move it. In `ccs_loadPalaceObjects` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.

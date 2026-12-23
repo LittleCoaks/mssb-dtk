@@ -8,7 +8,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/ui/scene_transition.h"
 #include "main/challenge/challenge_progress.h"
-#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/challenge/challenge_work.h"
 #include "main/frontend/menu_header.h"
@@ -17,8 +17,7 @@
 #include "main/sound/sound_setup.h"
 #include "main/team_management/character_tables.h"
 #include "menus/challenge/challenge_map_object_states.h"
-#include "menus/challenge/rep_08E8.h"
-#include "menus/records/text_579B4.h"
+#include "menus/records/records_screen.h"
 #include "musyx/musyx.h"
 
 typedef enum ChallengeGrowthPhase {
@@ -248,7 +247,7 @@ void challenge_playerGrowthTask(void) {
         menuWork->gridRow = 0;
         SHOW_GROUP(US_JP(49, 48)) = TRUE;
         SHOW_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
-        menuNumber.unk3 = challengeState->difficulty;
+        menuNumber.challengeDifficulty = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
         menuNumber.screen = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
         setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
@@ -533,7 +532,7 @@ void challenge_showPostGameGrowthTask(void) {
     case POST_GAME_PHASE_SHOW_HEADER:
         cur->timer = 40;
         if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
-            menuNumber.unk3 = challengeState->difficulty;
+            menuNumber.challengeDifficulty = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneJoined == TRUE) {
                 if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -553,7 +552,7 @@ void challenge_showPostGameGrowthTask(void) {
             }
             menuWork->growthPage = FALSE;
         } else {
-            menuNumber.unk3 = challengeState->difficulty;
+            menuNumber.challengeDifficulty = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneEarnedStar == TRUE) {
                 setMenu(43);

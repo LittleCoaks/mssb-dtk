@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_map_models.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -32,7 +32,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/texture_header.h"
 #include "main/model/actor_draw_table.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/bone_callbacks.h"
 #include "main/model/hand_items.h"
 #include "main/model/model.h"
@@ -187,7 +187,7 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
-/* Unreferenced; model.c and challenge_star_missions.c have the same pair of pointers. */
+/* Unreferenced; model.c and challenge_common.c have the same pair of pointers. */
 MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;
 MatchFileDescriptor *handPoseFiles_mapModels = HandPoseEventSetFiles;
 
@@ -488,7 +488,7 @@ void mapModels_allocActors(void) {
 
     initActorArray(menuWork->actorCount);
     allocHandItemSets(menuWork->actorCount);
-    hugeAnimStructPtr->_013C = initHandItemActorBuffers();
+    hugeAnimStructPtr->handItemActors = initHandItemActorBuffers();
 
     for (i = 0; i < menuWork->actorCount; i++) {
         hugeAnimStructPtr->poolObjects[i].actorSlot = i;
@@ -504,7 +504,7 @@ void mapModels_allocActors(void) {
         hugeAnimStructPtr->runnerCharId[i] = -1;
     }
     hugeAnimStructPtr->loadState = CHAR_LOAD_IDLE;
-    hugeAnimStructPtr->_2D7A[1] = 0;
+    hugeAnimStructPtr->lineupLoadStep = 0;
 }
 #pragma dont_inline reset
 
@@ -515,7 +515,7 @@ void mapModels_allocArchives(void) {
     s32 stride;
 
     for (i = 0; i < CHALLENGE_MAP_CHARACTER_FILE_COUNT; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
@@ -535,7 +535,7 @@ void mapModels_allocAnimBanks(void) {
     u32 stride;
 
     for (i = 0; i < menuWork->actorCount; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i].flagsAndSize & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;

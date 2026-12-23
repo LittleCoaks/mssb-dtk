@@ -10,8 +10,6 @@
 #include "main/system/scene_task_list.h"
 
 #define SCENE_FX_STADIUM_STAR 4 // bit in g_SceneEffects.flags
-// Frames left before the star disappears. scene_fx.h has no name for it yet.
-#define STADIUM_STAR_FRAMES_LEFT(marker) (*(s16*)&(marker)._1C[4])
 
 #define STADIUM_STAR_FRAMES 80
 #define STADIUM_STAR_MAX_STARS 5
@@ -24,7 +22,7 @@ void stadiumStar_award(f32 x, f32 y, f32 z) {
     g_SceneEffects.starMarker.rot.z = 0.0f;
     g_SceneEffects.starMarker.rot.y = 0.0f;
     g_SceneEffects.starMarker.rot.x = 0.0f;
-    STADIUM_STAR_FRAMES_LEFT(g_SceneEffects.starMarker) = STADIUM_STAR_FRAMES;
+    g_SceneEffects.starMarker.framesLeft = STADIUM_STAR_FRAMES;
     g_SceneEffects.starMarker.active = TRUE;
     g_SceneEffects.flags |= SCENE_FX_STADIUM_STAR;
     insertSceneTask(stadiumStar_update, (u16)(currentDrawingItem->priority + 1));
@@ -38,14 +36,14 @@ void stadiumStar_award(f32 x, f32 y, f32 z) {
 // .text:0x000CB7D4 size:0x14 mapped:0x8070A868
 // Not called.
 void stadiumStar_stop(void) {
-    STADIUM_STAR_FRAMES_LEFT(g_SceneEffects.starMarker) = 0;
+    g_SceneEffects.starMarker.framesLeft = 0;
 }
 
 // .text:0x000CB738 size:0x9C mapped:0x8070A7CC
 void stadiumStar_update(void) {
     SceneFx* fx = &g_SceneEffects;
 
-    if (g_d_GameSettings._55 != 0 || fx->paused || STADIUM_STAR_FRAMES_LEFT(fx->starMarker)-- == 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || fx->paused || fx->starMarker.framesLeft-- == 0) {
         fx->starMarker.active = FALSE;
         removeCurrentDrawingItem();
     } else {

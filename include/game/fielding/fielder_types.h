@@ -74,7 +74,7 @@ typedef struct {
     /*0x00f2*/ s16 fieldersWhoCanCatchBall_bitIndicators;
     /*0x00f4*/ s16 rundownRunner;
     /*0x00f6*/ s16 bodyCheckStageCountdown;
-    /*0x00f8*/ E(u8, FIELDER_MOVEMENT_CODE) fielderAutoMovementCode[9];
+    /*0x00f8*/ E(u8, FIELDER_MOVEMENT_CODE) fielderAutoMovementCode[PLAYERS_PER_TEAM];
     /*0x0101*/ u8 baseCoveredInd[4]; // by COVER_LOCATION_HOME..THIRD
     /*0x0105*/ u8 playerAtMoundCutoffLocation;
     /*0x0106*/ E(u8, THROW_SPEED_TYPE) throwSpeedType;
@@ -360,7 +360,7 @@ typedef struct _InMemFielder {
     /*0x078*/ f32 distanceFromBallLastFrame;
     /*0x07C*/ f32 groundDistanceFromBall;
     /*0x080*/ f32 distanceFromLandingSpot;
-    /*0x084*/ f32 distanceFromEachFielder[9];
+    /*0x084*/ f32 distanceFromEachFielder[PLAYERS_PER_TEAM];
     /*0x0A8*/ f32 distanceToBases[4];
     /*0x0B8*/ f32 distanceToMound;
     /*0x0BC*/ f32 desiredMovementDirectionFPrev1;

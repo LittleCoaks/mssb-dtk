@@ -12,8 +12,6 @@ void endDemo(void) {
     g_System.demoState = DEMO_STATE_ENDED;
 }
 
-#define SCENE_RECORD(scene, n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (n)].object)
-
 void demoOverlay_removeWhenEnded(void) {
     if (g_System.demoState == DEMO_STATE_ENDED) {
         removeCurrentDrawingItem();
@@ -24,8 +22,8 @@ void demoOverlay_showWhenRunning(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     if (g_System.demoState != DEMO_STATE_NONE) {
-        SCENE_RECORD(item, 0)->frame = 0;
-        SCENE_RECORD(item, 0)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD((MenuScene*)item, 0)->frame = 0;
+        UI_RECORD((MenuScene*)item, 0)->flags |= UI_FLAG_VISIBLE;
         currentDrawingItem->func = demoOverlay_removeWhenEnded;
     }
 }

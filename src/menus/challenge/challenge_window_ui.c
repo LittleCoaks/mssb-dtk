@@ -3,7 +3,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/ui/ui_records.h"
 #include "menus/challenge/challenge_work.h"
-#include "menus/system/menu_tables.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"
 #include "main/ui/spani_default.h"
 #include "menus/challenge/challenge_board.h"
@@ -99,7 +99,7 @@ void menuMessage_updateScreenDim(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) == 0) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -132,7 +132,7 @@ void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) == 0) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -160,7 +160,7 @@ void menuMessage_updateBubble(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageBubbleOpenFrames[entry->index]) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) >= messageBubbleOpenFrames[entry->index]) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -171,7 +171,7 @@ void menuMessage_updateBubble(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageBubbleCloseFrames[entry->index]) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) >= messageBubbleCloseFrames[entry->index]) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -233,7 +233,7 @@ void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) == 0) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -267,7 +267,7 @@ void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x15) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) >= 0x15) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_SHOWN;
         }
@@ -277,7 +277,7 @@ void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) == 0) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -423,7 +423,7 @@ void challengePauseMenu_updateRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+        if (UI_FRAME_NUMBER(nodeFrame(nodeOf(scene, entry))) == 0) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }

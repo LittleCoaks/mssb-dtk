@@ -6,7 +6,7 @@
 #include "main/file/dvd_cancel.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/actor_object.h"
 #include "Dolphin/stl.h"
 #include "game/match_setup/match_loading.h"

@@ -13,7 +13,7 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/frontend/game_settings_screen.h"
 #include "menus/system/after_match.h"
-#include "menus/system/menu_tables.h"
+#include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_screen.h"
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "menus/main_menu/progressive_scan.h"

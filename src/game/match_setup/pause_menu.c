@@ -496,7 +496,7 @@ void pauseMenu_updateBattingTeamMenu(void) {
         if (sceneTransition.covered != FALSE) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
-            g_d_GameSettings._13 = TRUE;
+            g_d_GameSettings.quitFromPause = TRUE;
             freeUIContainer(0x13);
             messageBox_forceClosed();
         }
@@ -610,7 +610,7 @@ void pauseMenu_resumeMatch(void) {
     }
     camScript_stop();
     camScript_releaseFov();
-    hugeAnimStruct._307E = TRUE;
+    hugeAnimStruct.stadiumVisible = TRUE;
     g_GameLogic.playersResetPending = TRUE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_DEFAULT);
@@ -718,7 +718,7 @@ void pauseMenu_updateFieldingTeamMenu(void) {
         if (sceneTransition.covered != FALSE) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
-            g_d_GameSettings._13 = TRUE;
+            g_d_GameSettings.quitFromPause = TRUE;
             freeUIContainer(0x13);
             messageBox_forceClosed();
         }
@@ -869,7 +869,7 @@ void pauseMenu_resumeAfterLineupChange(void) {
         setBatterContactConstants();
         camScript_stop();
         camScript_releaseFov();
-        hugeAnimStruct._307E = TRUE;
+        hugeAnimStruct.stadiumVisible = TRUE;
         g_GameLogic.playersResetPending = TRUE;
         for (i = 0; i < TEAMS_PER_GAME; i++) {
             pauseMenu_applyTeamControlOptions(i);

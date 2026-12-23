@@ -374,8 +374,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
     if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].height) {
         fielder->hitbox[6] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].height;
     }
-    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._08) {
-        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._08;
+    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].diveCatchDistance) {
+        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].diveCatchDistance;
     }
     if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A) {
         fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A;

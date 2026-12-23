@@ -28,6 +28,7 @@
 #include "main/mcard/mcard_scene.h"
 
 // The calls here use the u8 result as an int, without extending it again.
+// Cast: getSavedOptionValue returns u8; this macro is typed as returning int.
 #define SAVED_OPTION ((int (*)(s32))getSavedOptionValue)
 
 enum {

@@ -89,8 +89,8 @@ The addressing mode of each loop decides the source form. `*++p` gave lbzu (79.4
 seen: main/Unknown/File_0x8001fc4c, pitcher_fire_effect, main/main/frontend/set_menu_number, captainSelect_handleCursor, and 1 more
 
 ### Nested loops do not match → nest with the inner loop unrolled, or write the inner body longhand; measure a flat loop too
-Nested captain loops of 5 by 3 with the inner loop unrolled went 72.23 to 100 (challenge/challenge_results). A flat 15-check body unrolled differently. A nested 9 by 6 alloc loop scored below one 54-iteration loop (allocMenuModelData). Nested 4 by 4 loops stayed rolled under every counter form; writing the 16 pixels out gave 49 to 93.5 (fn_800E1708). Where the target's inner region has no bdnz, the inner body is straight-line code (css_checkPresetsAgainstCaptain, 66.71 to 72.53).
-seen: menus/menus/challenge/challenge_results, menus/menus/character_select/character_select, main/HVQM4/hvqm4dec, main/main/model/model
+Nested captain loops of 5 by 3 with the inner loop unrolled went 72.23 to 100 (challenge/challenge_common). A flat 15-check body unrolled differently. A nested 9 by 6 alloc loop scored below one 54-iteration loop (allocMenuModelData). Nested 4 by 4 loops stayed rolled under every counter form; writing the 16 pixels out gave 49 to 93.5 (fn_800E1708). Where the target's inner region has no bdnz, the inner body is straight-line code (css_checkPresetsAgainstCaptain, 66.71 to 72.53).
+seen: menus/menus/challenge/challenge_common, menus/menus/character_select/character_select, main/HVQM4/hvqm4dec, main/main/model/model
 
 ### Short table walked by hand (2 to 4 entries) → write a `for` loop over the table; MWCC unrolls it
 `for (p = 0; p < 4; p++) if (cursorPos[p] == j && ...) { claim = p + 1; break; }` matched where the hand-unrolled chain did not (frontend/character_select). `for (i = 1; i < 4; i++)` over base_MoundCoordinates gave bdnz with no hoisted pointer (97.64 to 99.50), and reading the entries directly with lfsx reached 99.99. A one-entry list walked as a one-iteration loop gave the target's fmr shape (97.42 to 97.89). fn_2_1A88 went from 41 to 100 as two loops with `ports[n++]`.
@@ -126,11 +126,11 @@ seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, g
 
 ### Variable-count copy loop gets the wrong unroll form → chain the initialisers, `offset = k = 0; for (; k < count; k++)`
 `offset = 0;` as a separate statement unrolled with `cmpwi n,8; subi`. The target's `srwi.`/`mtctr`/`andi.` form, with both pointers carried into the remainder, came from the chained form (minigameCharLoadQueueUpdate 87.5 to 96.9). `for (idx = j = 0; ...)` did the same for minigames_setupChallengeRoster (93.8 to 97.0). Counting down on the length variable, `for (; len >= pos; len--)`, moved the copy loop's preheader out of line as in the target.
-seen: minigame_framework, low-match game REL pass (rebaseStadiumPointerTable), menus/menus/challenge/rep_08E8
+seen: minigame_framework, low-match game REL pass (rebaseStadiumPointerTable), menus/menus/challenge/challenge_common
 
 ### Loop unrolls 8x where the target unrolls 4x or 2x → count down with `c > 0; c--`, or use `while (count-- != 0)`
 A count-up lerp loop unrolled 8x and added 480 bytes. `for (c = comps; c > 0; c--)` gave the target's 4x and 2x. In a byte-append loop, `while (count-- != 0)` gave the target's 4x `srwi.`/`andi.` unroll, and `i < count` gave 8x. A global index such as `arr[0x473 + n++]` gives `add` and `stb` with a displacement. For the s8 blend the target uses 4x and the s16 blend 2x, and our build gave 8x for both. This is still open.
-seen: main/main/model/actor_util, main/Unknown/File_0x80024fa4, unit not recorded (byte-append loop)
+seen: main/main/model/morph_tracks, main/Unknown/File_0x80024fa4, unit not recorded (byte-append loop)
 
 ### Early-exit loop has the wrong mtctr value, or copies that end `li rResult, N; b end` → `while` form for mtctr, `for` with break for copies
 `for (i = 0; i < N; i += step) { ...; if (cond) break; }` gave mtctr = trip/5 with five unrolled bodies. `while (i < N) { ...; if (cond) { i += step; } else break; }` gave mtctr = trip, which matched a target with mtctr 30. A hand-written scan with the same test repeated and `li; b end` copies matched `for (i = 0; i < 4; i++) { if (...) { result = i; break; } }` (setRunnerChasingAfter 77.33 to 99.27). A do/while that the target runs with mtctr/bdnz needed `for`.
@@ -193,7 +193,7 @@ seen: main/main/frontend/game_setup_screen
 
 ### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 In challenge_buildEndingTeamLists the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
-seen: menus/menus/challenge/challenge_star_missions
+seen: menus/menus/challenge/challenge_common
 
 ### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in the order it first meets them in the body. In winningPitcher the target steps the `pitchingInfo_A_H[winner][j]` walker before the pitcher-stats walker. An explicit `candidate++` walk, or `candidate = &pitchers[j]` at the top of the body, put the pitcher walker first (99.69, 99.87). Assigning `candidate = &pitchers[j]` inside the tie-break branch that reads it, after the `pitchingInfo_A_H[winner][j]` reads, gave 100%. The order also fixed a saved-register swap that 30,000 permuter tries had not.

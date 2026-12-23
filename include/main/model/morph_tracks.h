@@ -1,5 +1,5 @@
-#ifndef __MODEL_ACTOR_UTIL_H_
-#define __MODEL_ACTOR_UTIL_H_
+#ifndef __MAIN_MODEL_MORPH_TRACKS_H_
+#define __MAIN_MODEL_MORPH_TRACKS_H_
 
 #include "mssbTypes.h"
 
@@ -233,4 +233,4 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot);
 void bindMorphFile(void* file, void* effect);
 void fn_80026130(void);
 
-#endif // !__MODEL_ACTOR_UTIL_H_
+#endif // !__MAIN_MODEL_MORPH_TRACKS_H_

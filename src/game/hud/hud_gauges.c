@@ -43,7 +43,6 @@ typedef struct HudGaugeScene {
     /*0x1C*/ u16 burstShown;
 } HudGaugeScene;
 
-#define HUD_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 // Frame at which the charge gauge is full.
 #define CHARGE_GAUGE_FULL_FRAME 106
 #define CHARGE_GAUGE_FULL_FRAME_F 106.0f
@@ -145,7 +144,7 @@ void init_BallStrikeOutHud(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         scene->hideOuts = 1;
         for (i = 0; i < 8; i++) {
-            HUD_RECORD(scene, i)->pos.y = -30.0f;
+            UI_RECORD(scene, i)->pos.y = -30.0f;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_FIELDING && g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
@@ -155,11 +154,11 @@ void init_BallStrikeOutHud(void) {
 
     if (scene->hideOuts != 0) {
         for (i = 1; i < 6; i++) {
-            HUD_RECORD(scene, i)->elementIndex = US_JP(0x104, 0x0FE);
+            UI_RECORD(scene, i)->elementIndex = US_JP(0x104, 0x0FE);
         }
-        HUD_RECORD(scene, 0)->elementIndex = US_JP(0x103, 0x0FD);
-        HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 0)->elementIndex = US_JP(0x103, 0x0FD);
+        UI_RECORD(scene, REC_BSO_OUT_1)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_BSO_OUT_2)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     scene->shownOuts = 9;
@@ -167,7 +166,7 @@ void init_BallStrikeOutHud(void) {
     scene->shownStrikes = 9;
 
     for (i = 1; i < 8; i++) {
-        HUD_RECORD(scene, i)->frame = (i - 1) << 16;
+        UI_RECORD(scene, i)->frame = UI_FRAME(i - 1);
     }
 
     updateBallStrikeOutHud((DrawingSceneStruct*)scene);
@@ -191,11 +190,12 @@ void update_BallStrikeOutHud(void) {
 
     if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] < 0xFF) {
         for (i = 0; i < 8; i++) {
-            HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
+            UI_RECORD(scene, i)->rgba =
+                (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
         }
     } else {
         for (i = 1; i < 8; i++) {
-            HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
         }
     }
 }
@@ -252,56 +252,56 @@ void draw_ScoreInningHud(void) {
     ScoreHudScene* scene = (ScoreHudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreInningHudRecords);
-    HUD_RECORD(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-    HUD_RECORD(scene, 6)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    HUD_RECORD(scene, 5)->frame = g_GameLogic.logo[0].variationID << 16;
-    HUD_RECORD(scene, 6)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, REC_SCORE_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    UI_RECORD(scene, REC_SCORE_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+    UI_RECORD(scene, REC_SCORE_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, REC_SCORE_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
 
     if (g_Scores.halfInning != 0) {
-        HUD_RECORD(scene, 1)->elementIndex = US_JP(0x11B, 0x115);
-        HUD_RECORD(scene, 2)->elementIndex = US_JP(0x119, 0x113);
-        HUD_RECORD(scene, 3)->elementIndex = US_JP(0x116, 0x110);
+        UI_RECORD(scene, 1)->elementIndex = US_JP(0x11B, 0x115);
+        UI_RECORD(scene, 2)->elementIndex = US_JP(0x119, 0x113);
+        UI_RECORD(scene, REC_SCORE_INNING_SUFFIX)->elementIndex = US_JP(0x116, 0x110);
     }
 
 #if VERSION >= VERSION_US
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
 #endif
 
     if (g_Scores.Inning >= 10) {
-        HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 9)->frame = 0;
-        HUD_RECORD(scene, 8)->frame = 1 << 16;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 1, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 2, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 4, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
+        UI_RECORD(scene, REC_SCORE_INNING_ONE_DIGIT)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_INNING_ONES)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_INNING_TENS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_INNING_TENS)->frame = 0;
+        UI_RECORD(scene, REC_SCORE_INNING_ONES)->frame = UI_FRAME(1);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 1, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 2, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 4, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 5, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
     } else {
-        HUD_RECORD(scene, 7)->frame = 2 << 16;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 3, US_JP(0x112, 0x10C), g_Scores.Inning);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 6, US_JP(0x112, 0x10C), g_Scores.Inning);
+        UI_RECORD(scene, REC_SCORE_INNING_ONE_DIGIT)->frame = UI_FRAME(2);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 3, US_JP(0x112, 0x10C), g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 6, US_JP(0x112, 0x10C), g_Scores.Inning);
     }
 
     if (g_Scores.scores[0].total >= 10) {
-        HUD_RECORD(scene, 10)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 11)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 12)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 12)->frame = 2 << 16;
-        HUD_RECORD(scene, 11)->frame = 3 << 16;
+        UI_RECORD(scene, REC_SCORE_TEAM_0_ONE_DIGIT)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_0_ONES)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_0_TENS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_0_TENS)->frame = UI_FRAME(2);
+        UI_RECORD(scene, REC_SCORE_TEAM_0_ONES)->frame = UI_FRAME(3);
     } else {
-        HUD_RECORD(scene, 10)->frame = 0;
+        UI_RECORD(scene, REC_SCORE_TEAM_0_ONE_DIGIT)->frame = 0;
     }
 
     if (g_Scores.scores[1].total >= 10) {
-        HUD_RECORD(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 14)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 15)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 15)->frame = 4 << 16;
-        HUD_RECORD(scene, 14)->frame = 5 << 16;
+        UI_RECORD(scene, REC_SCORE_TEAM_1_ONE_DIGIT)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_1_ONES)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_1_TENS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCORE_TEAM_1_TENS)->frame = UI_FRAME(4);
+        UI_RECORD(scene, REC_SCORE_TEAM_1_ONES)->frame = UI_FRAME(5);
     } else {
-        HUD_RECORD(scene, 13)->frame = 1 << 16;
+        UI_RECORD(scene, REC_SCORE_TEAM_1_ONE_DIGIT)->frame = UI_FRAME(1);
     }
 
     scoreInningHud_setScoreDigits((DrawingSceneStruct*)scene);
@@ -330,11 +330,12 @@ void scoreInningHud_update(void) {
 
     if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] < 0xFF) {
         for (i = 0; i < 16; i++) {
-            HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
+            UI_RECORD(scene, i)->rgba =
+                (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
         }
     } else {
         for (i = 4; i <= 15; i++) {
-            HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
         }
     }
 }
@@ -342,23 +343,23 @@ void scoreInningHud_update(void) {
 // .text:0x0009B108 size:0x218 mapped:0x806DA19C
 void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
     if (g_Scores.scores[0].total >= 10) {
-        setHudRecordSlotState(node, 11, 4, g_Scores.scores[0].total % 10);
-        setHudRecordSlotState(node, 12, 3, g_Scores.scores[0].total / 10);
-        setHudRecordSlotState(node, 11, 10, g_Scores.scores[0].total % 10);
-        setHudRecordSlotState(node, 12, 9, g_Scores.scores[0].total / 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONES, 4, g_Scores.scores[0].total % 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_TENS, 3, g_Scores.scores[0].total / 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONES, 10, g_Scores.scores[0].total % 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_TENS, 9, g_Scores.scores[0].total / 10);
     } else {
-        setHudRecordSlotState(node, 10, 1, g_Scores.scores[0].total);
-        setHudRecordSlotState(node, 10, 7, g_Scores.scores[0].total);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONE_DIGIT, 1, g_Scores.scores[0].total);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONE_DIGIT, 7, g_Scores.scores[0].total);
     }
 
     if (g_Scores.scores[1].total >= 10) {
-        setHudRecordSlotState(node, 14, 6, g_Scores.scores[1].total % 10);
-        setHudRecordSlotState(node, 15, 5, g_Scores.scores[1].total / 10);
-        setHudRecordSlotState(node, 14, 12, g_Scores.scores[1].total % 10);
-        setHudRecordSlotState(node, 15, 11, g_Scores.scores[1].total / 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONES, 6, g_Scores.scores[1].total % 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_TENS, 5, g_Scores.scores[1].total / 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONES, 12, g_Scores.scores[1].total % 10);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_TENS, 11, g_Scores.scores[1].total / 10);
     } else {
-        setHudRecordSlotState(node, 13, 2, g_Scores.scores[1].total);
-        setHudRecordSlotState(node, 13, 8, g_Scores.scores[1].total);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONE_DIGIT, 2, g_Scores.scores[1].total);
+        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONE_DIGIT, 8, g_Scores.scores[1].total);
     }
 }
 
@@ -369,86 +370,88 @@ void draw_initStarGaugeHud(void) {
     s32 i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, starGaugeHudRecords[g_Batter.batterHand]);
-    HUD_RECORD(scene, 9)->frame = inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharID << 16;
-    HUD_RECORD(scene, 10)->frame = inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharID << 16;
+    UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_PITCHER)->frame = UI_FRAME(inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharID);
+    UI_RECORD(scene, REC_STAR_GAUGE_BATTER)->frame = UI_FRAME(inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharID);
 
     next = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] + 1;
     if (next > PLAYERS_PER_TEAM) {
         next = 1;
     }
     next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][next][0];
-    HUD_RECORD(scene, 6)->frame = inMemRoster[g_GameLogic.teamBatting][next].stats.CharID << 16;
+    UI_RECORD(scene, REC_STAR_GAUGE_NEXT_BATTER)->frame = UI_FRAME(inMemRoster[g_GameLogic.teamBatting][next].stats.CharID);
 
-    overrideUIPartTexture(scene, 13, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
-    overrideUIPartTexture(scene, 14, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
+    overrideUIPartTexture(scene, REC_STAR_GAUGE_FIELDING_CLASS, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
+    overrideUIPartTexture(scene, REC_STAR_GAUGE_BATTING_CLASS, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
 
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
-        HUD_RECORD(scene, 15)->frame = (g_GameLogic.teamPort[g_GameLogic.teamFielding] + TEAM_PORT_ICON_CPU_FRAME_OFFSET) << 16;
+        UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_PORT)->frame =
+            UI_FRAME(g_GameLogic.teamPort[g_GameLogic.teamFielding] + TEAM_PORT_ICON_CPU_FRAME_OFFSET);
     } else {
-        HUD_RECORD(scene, 15)->frame = g_GameLogic.teamPort[g_GameLogic.teamFielding] << 16;
+        UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_PORT)->frame = UI_FRAME(g_GameLogic.teamPort[g_GameLogic.teamFielding]);
     }
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] != 0) {
-        HUD_RECORD(scene, 16)->frame = (g_GameLogic.teamPort[g_GameLogic.teamBatting] + TEAM_PORT_ICON_CPU_FRAME_OFFSET) << 16;
+        UI_RECORD(scene, REC_STAR_GAUGE_BATTING_PORT)->frame =
+            UI_FRAME(g_GameLogic.teamPort[g_GameLogic.teamBatting] + TEAM_PORT_ICON_CPU_FRAME_OFFSET);
     } else {
-        HUD_RECORD(scene, 16)->frame = g_GameLogic.teamPort[g_GameLogic.teamBatting] << 16;
+        UI_RECORD(scene, REC_STAR_GAUGE_BATTING_PORT)->frame = UI_FRAME(g_GameLogic.teamPort[g_GameLogic.teamBatting]);
     }
 
     for (i = 0; i < MAX_TEAM_STARS; i++) {
         if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] > i) {
-            ((UIRecord*)graphicsRelatedArray[scene->firstHandle + 0x22 + i].object)->frame = 3 << 16;
+            UI_RECORD_AT(scene, REC_STAR_GAUGE_FIELDING_STARS, i)->frame = UI_FRAME(3);
         }
         if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] > i) {
-            ((UIRecord*)graphicsRelatedArray[scene->firstHandle + 0x27 + i].object)->frame = 3 << 16;
+            UI_RECORD_AT(scene, REC_STAR_GAUGE_BATTING_STARS, i)->frame = UI_FRAME(3);
         }
     }
 
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[0]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[0]);
-        HUD_RECORD(scene, 3)->rgba = (HUD_RECORD(scene, 3)->rgba & 0xFF) | 0xBEBEBE00;
-        HUD_RECORD(scene, 4)->rgba = (HUD_RECORD(scene, 4)->rgba & 0xFF) | 0xBEBEBE00;
+        overrideUIPartTexture(scene, REC_STAR_GAUGE_FIELDING_STAR_ICON, 1, 0x22, starGaugeIconFrames[0]);
+        overrideUIPartTexture(scene, REC_STAR_GAUGE_BATTING_STAR_ICON, 1, 0x22, starGaugeIconFrames[0]);
+        UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_STAR_ICON)->rgba = (UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_STAR_ICON)->rgba & 0xFF) | 0xBEBEBE00;
+        UI_RECORD(scene, REC_STAR_GAUGE_BATTING_STAR_ICON)->rgba = (UI_RECORD(scene, REC_STAR_GAUGE_BATTING_STAR_ICON)->rgba & 0xFF) | 0xBEBEBE00;
         for (i = 0x18; i <= 0x2B; i++) {
-            HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, REC_STAR_GAUGE_FIELDING_STAR_ICON, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, REC_STAR_GAUGE_BATTING_STAR_ICON, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
     if (g_GameLogic.starChanceState != STAR_CHANCE_STATE_NONE) {
-        HUD_RECORD(scene, 21)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_VS_MATCHUP)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_CHEM_LINKS)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        HUD_RECORD(scene, 22)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_STAR_CHANCE)->flags &= ~UI_FLAG_VISIBLE;
         if (g_Batter.chemLinksOnBase == 0) {
-            HUD_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_CHEM_LINKS)->flags &= ~UI_FLAG_VISIBLE;
         }
         if (g_MatchHudState[MATCH_HUD_VS_MATCHUP] == 0 || g_MatchHudState[MATCH_HUD_VS_MATCHUP_PITCHER] != g_Pitcher.rosterID) {
-            HUD_RECORD(scene, 21)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_VS_MATCHUP)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
 
-    HUD_RECORD(scene, 46)->frame = 30 << 16;
-    HUD_RECORD(scene, 47)->frame = 30 << 16;
+    UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame = UI_FRAME(30);
+    UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->frame = UI_FRAME(30);
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         if (g_Challenge.charIsSuperstar[g_Pitcher.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
-            HUD_RECORD(scene, 48)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
         if (g_Challenge.charIsSuperstar[g_Batter.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0) {
-            HUD_RECORD(scene, 49)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_BATTING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
     } else {
         if (Static_Stats_Tables.charIsStarred[g_GameLogic.teamFielding][g_Pitcher.rosterID] != 0) {
-            HUD_RECORD(scene, 48)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
         if (Static_Stats_Tables.charIsStarred[g_GameLogic.teamBatting][g_Batter.rosterID] != 0) {
-            HUD_RECORD(scene, 49)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_STAR_GAUGE_BATTING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel != 7) {
-        HUD_RECORD(scene, 20)->flags &= ~UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 20)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     scene->frameCount = 0;
@@ -489,11 +492,13 @@ void draw_ongoingStarGaugeHud(void) {
         }
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] < 0xFF) {
             for (i = 0; i < 50; i++) {
-                HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
+                UI_RECORD(scene, i)->rgba =
+                    (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
             }
         } else {
             for (i = 0; i < 50; i++) {
-                HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
+                UI_RECORD(scene, i)->rgba =
+                    (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN];
             }
         }
     }
@@ -504,7 +509,8 @@ void draw_ongoingStarGaugeHud(void) {
         }
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] < 0xFF) {
             for (i = 0; i < 50; i++) {
-                HUD_RECORD(scene, i)->rgba = (HUD_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
+                UI_RECORD(scene, i)->rgba =
+                    (UI_RECORD(scene, i)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
             }
         }
     }
@@ -512,12 +518,12 @@ void draw_ongoingStarGaugeHud(void) {
     for (team = 0; team < 2; team++) {
         for (i = 0; i < MAX_TEAM_STARS; i++) {
             if (team == g_GameLogic.teamFielding) {
-                slot = i + 0x22;
+                slot = i + REC_STAR_GAUGE_FIELDING_STARS;
             } else {
-                slot = i + 0x27;
+                slot = i + REC_STAR_GAUGE_BATTING_STARS;
             }
             stars = g_GameLogic.TeamStars[team];
-            frame = HUD_RECORD(scene, slot)->frame >> 16;
+            frame = UI_FRAME_NUMBER(UI_RECORD(scene, slot)->frame);
             if (g_Batter.moonShotInd != 0 && g_Ball.framesSinceHit == 0 && team == g_GameLogic.teamBatting) {
                 for (stars = 0; stars < MAX_TEAM_STARS; stars++) {
                     if (moonShotStarDrainFrames[stars] > g_GameLogic.PauseSimulationFrameCount) {
@@ -529,23 +535,23 @@ void draw_ongoingStarGaugeHud(void) {
             if (stars > i) {
                 if (scene->shownTeamStars[team] <= i) {
                     if (frame == 0) {
-                        bannerFrame = HUD_RECORD(scene, 44)->frame >> 16;
+                        bannerFrame = UI_FRAME_NUMBER(UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->frame);
                         if (bannerFrame == 0) {
                             gainTeam = team;
                         } else if (bannerFrame == 25) {
-                            HUD_RECORD(scene, slot)->frame = 4 << 16;
-                            HUD_RECORD(scene, slot)->playMode = UI_PLAY_FORWARD;
+                            UI_RECORD(scene, slot)->frame = UI_FRAME(4);
+                            UI_RECORD(scene, slot)->playMode = UI_PLAY_FORWARD;
                         }
                     } else if (frame >= 20) {
-                        HUD_RECORD(scene, slot)->frame = 3 << 16;
-                        HUD_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
+                        UI_RECORD(scene, slot)->frame = UI_FRAME(3);
+                        UI_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
                         scene->shownTeamStars[team]++;
                     }
                 } else if (frame >= 3) {
-                    HUD_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
                 }
             } else if (stars < scene->shownTeamStars[team] && frame >= 3) {
-                HUD_RECORD(scene, slot)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD(scene, slot)->playMode = UI_PLAY_BACKWARD;
                 loseTeam = team;
                 scene->shownTeamStars[team]--;
                 if (newStars >= 0 && newStars != 4) {
@@ -556,51 +562,51 @@ void draw_ongoingStarGaugeHud(void) {
     }
 
     if (gainTeam >= 0) {
-        HUD_RECORD(scene, 44)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 44)->playMode = UI_PLAY_FORWARD;
-        HUD_RECORD(scene, 45)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->playMode = UI_PLAY_FORWARD;
         if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
             if (gainTeam == g_GameLogic.teamFielding) {
-                HUD_RECORD(scene, 45)->anchorSub = 1;
+                UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->anchorSub = 1;
             } else {
-                HUD_RECORD(scene, 45)->anchorSub = 0;
+                UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->anchorSub = 0;
             }
         } else if (gainTeam == g_GameLogic.teamFielding) {
-            HUD_RECORD(scene, 45)->anchorSub = 3;
+            UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->anchorSub = 3;
         } else {
-            HUD_RECORD(scene, 45)->anchorSub = 2;
+            UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->anchorSub = 2;
         }
-    } else if (hudRecordFinished(HUD_RECORD(scene, 44))) {
-        HUD_RECORD(scene, 44)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 44)->playMode = UI_PLAY_STOP;
-        HUD_RECORD(scene, 44)->frame = 0;
-        HUD_RECORD(scene, 45)->playMode = UI_PLAY_STOP;
-        HUD_RECORD(scene, 45)->frame = 0;
-        HUD_RECORD(scene, 44)->flags &= ~UI_FLAG_VISIBLE;
+    } else if (hudRecordFinished(UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER))) {
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->frame = 0;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_TEXT)->frame = 0;
+        UI_RECORD(scene, REC_STAR_GAUGE_GAIN_BANNER)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     if (loseTeam >= 0) {
-        HUD_RECORD(scene, 46)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 46)->playMode = UI_PLAY_BACKWARD;
-        HUD_RECORD(scene, 47)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->playMode = UI_PLAY_BACKWARD;
         if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
             if (loseTeam == g_GameLogic.teamFielding) {
-                HUD_RECORD(scene, 47)->anchorSub = 1;
+                UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->anchorSub = 1;
             } else {
-                HUD_RECORD(scene, 47)->anchorSub = 0;
+                UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->anchorSub = 0;
             }
         } else if (loseTeam == g_GameLogic.teamFielding) {
-            HUD_RECORD(scene, 47)->anchorSub = 3;
+            UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->anchorSub = 3;
         } else {
-            HUD_RECORD(scene, 47)->anchorSub = 2;
+            UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->anchorSub = 2;
         }
-    } else if ((HUD_RECORD(scene, 46)->frame >> 16) == 0) {
-        HUD_RECORD(scene, 46)->flags |= UI_FLAG_VISIBLE;
-        HUD_RECORD(scene, 46)->playMode = UI_PLAY_STOP;
-        HUD_RECORD(scene, 46)->frame = 30 << 16;
-        HUD_RECORD(scene, 47)->playMode = UI_PLAY_STOP;
-        HUD_RECORD(scene, 47)->frame = 30 << 16;
-        HUD_RECORD(scene, 46)->flags &= ~UI_FLAG_VISIBLE;
+    } else if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame) == 0) {
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame = UI_FRAME(30);
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->frame = UI_FRAME(30);
+        UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->flags &= ~UI_FLAG_VISIBLE;
     }
     return;
 
@@ -617,13 +623,13 @@ void draw_OnBaseChemLinks(void) {
 
     addGraphicsElementToScene(node, onBaseChemLinksRecords);
     if (!(g_Batter.runnersOnBase & 1)) {
-        HUD_RECORD((HudGaugeScene*)node, 3)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_FIRST_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (!(g_Batter.runnersOnBase & 2)) {
-        HUD_RECORD((HudGaugeScene*)node, 2)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_SECOND_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (!(g_Batter.runnersOnBase & 4)) {
-        HUD_RECORD((HudGaugeScene*)node, 1)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_THIRD_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
         playSoundEffect(0x1ab);
@@ -636,7 +642,7 @@ void onBaseChemLinkHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] != 0) {
-        HUD_RECORD(scene, 0)->rgba = (HUD_RECORD(scene, 0)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
+        UI_RECORD(scene, REC_CHEM_LINKS_GROUP)->rgba = (UI_RECORD(scene, REC_CHEM_LINKS_GROUP)->rgba & ~0xFF) | g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT];
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
@@ -649,9 +655,9 @@ void pitchChargeGaugeHud_init(void) {
 
     addGraphicsElementToScene(node, pitchChargeGaugeHudRecords);
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-        HUD_RECORD((HudGaugeScene*)node, 0)->frame = 3 << 16;
+        UI_RECORD((HudGaugeScene*)node, 0)->frame = UI_FRAME(3);
     } else {
-        HUD_RECORD((HudGaugeScene*)node, 0)->frame = 2 << 16;
+        UI_RECORD((HudGaugeScene*)node, 0)->frame = UI_FRAME(2);
     }
     ((HudGaugeScene*)node)->burstShown = 0;
     currentDrawingItem->func = pitchChargeGaugeHud_update;
@@ -681,56 +687,56 @@ void pitchChargeGaugeHud_update(void) {
         if (ratio >= 1.0f) {
             ratio = 1.0f;
         }
-        HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->playMode = UI_PLAY_STOP;
         frame = CHARGE_GAUGE_FULL_FRAME_F * ratio;
         if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
-            HUD_RECORD(scene, 3)->frame = CHARGE_GAUGE_FULL_FRAME << 16;
-            rec = HUD_RECORD(scene, 2);
-            if ((int)(rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
-                rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
+            UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->frame = UI_FRAME(CHARGE_GAUGE_FULL_FRAME);
+            rec = UI_RECORD(scene, REC_PITCH_CHARGE_PERFECT);
+            if ((int)UI_FRAME_NUMBER(rec->frame) < CHARGE_GAUGE_FULL_FRAME) {
+                rec->frame = UI_FRAME(CHARGE_GAUGE_FULL_FRAME);
             } else {
                 rec->playMode = UI_PLAY_FORWARD;
             }
             frame = CHARGE_GAUGE_FULL_FRAME;
         } else if (g_Pitcher.overChargeInd != 0) {
             frame = CHARGE_GAUGE_FULL_FRAME_F * g_Pitcher.pitchChargeUp;
-            HUD_RECORD(scene, 3)->frame = frame << 16;
+            UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->frame = UI_FRAME(frame);
         } else {
-            HUD_RECORD(scene, 3)->frame = frame << 16;
+            UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->frame = UI_FRAME(frame);
         }
     } else {
-        HUD_RECORD(scene, 3)->frame = 0;
-        HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-        HUD_RECORD(scene, 2)->frame = 0;
+        UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->frame = 0;
+        UI_RECORD(scene, REC_PITCH_CHARGE_FILL)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, REC_PITCH_CHARGE_PERFECT)->frame = 0;
     }
 
     if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
-        HUD_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
+        UI_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
         if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
-            HUD_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
         } else {
-            HUD_RECORD(scene, 5)->frame = (frame + 10) << 16;
+            UI_RECORD(scene, 5)->frame = UI_FRAME(frame + 10);
         }
     } else {
-        if ((HUD_RECORD(scene, 5)->frame >> 16) < 10) {
-            HUD_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, 5)->frame) < 10) {
+            UI_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
         } else {
-            HUD_RECORD(scene, 5)->frame = 10 << 16;
-            HUD_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 5)->frame = UI_FRAME(10);
+            UI_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
         }
     }
 
     // Slider and perfect charge pitches (CHARGE_PITCH_TYPE_SLIDER and CHARGE_PITCH_TYPE_PERFECT).
     if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
         if (scene->burstShown == 0) {
-            HUD_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
-            HUD_RECORD(scene, 6)->frame = frame << 16;
-            HUD_RECORD(scene, 7)->frame = 0;
-            HUD_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_PITCH_CHARGE_BURST)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_PITCH_CHARGE_BURST)->frame = UI_FRAME(frame);
+            UI_RECORD(scene, REC_PITCH_CHARGE_BURST_ANIM)->frame = 0;
+            UI_RECORD(scene, REC_PITCH_CHARGE_BURST_ANIM)->playMode = UI_PLAY_FORWARD;
             scene->burstShown = 1;
         }
     } else {
-        HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_PITCH_CHARGE_BURST)->flags &= ~UI_FLAG_VISIBLE;
         scene->burstShown = 0;
     }
     return;
@@ -747,9 +753,9 @@ void chargeGaugeHud_init(void) {
 
     addGraphicsElementToScene(node, chargeGaugeHudRecords);
     if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-        HUD_RECORD((HudGaugeScene*)node, 0)->frame = 0;
+        UI_RECORD((HudGaugeScene*)node, 0)->frame = 0;
     } else {
-        HUD_RECORD((HudGaugeScene*)node, 0)->frame = 1 << 16;
+        UI_RECORD((HudGaugeScene*)node, 0)->frame = UI_FRAME(1);
     }
     ((HudGaugeScene*)node)->burstShown = 0;
     currentDrawingItem->func = chargeGaugeHud_update;
@@ -764,63 +770,63 @@ void chargeGaugeHud_update(void) {
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] != 0) {
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
             if (g_Batter.chargeUp < 1.0f) {
-                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x49, 0x48);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = US_JP(0x49, 0x48);
                 frame = 75.0f * g_Batter.chargeUp;
             } else {
-                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x48, 0x47);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = US_JP(0x48, 0x47);
                 frame = (int)(31.0f * g_Batter.chargeDown) + 75;
             }
             if (g_Batter.chargeDown >= 1.0f) {
-                HUD_RECORD(scene, 3)->frame = CHARGE_GAUGE_FULL_FRAME << 16;
-                rec = HUD_RECORD(scene, 2);
-                if ((rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
-                    rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_FILL)->frame = UI_FRAME(CHARGE_GAUGE_FULL_FRAME);
+                rec = UI_RECORD(scene, REC_CHARGE_GAUGE_BAR);
+                if (UI_FRAME_NUMBER(rec->frame) < CHARGE_GAUGE_FULL_FRAME) {
+                    rec->frame = UI_FRAME(CHARGE_GAUGE_FULL_FRAME);
                 } else {
                     rec->playMode = UI_PLAY_FORWARD;
                 }
                 frame = CHARGE_GAUGE_FULL_FRAME;
             } else {
-                HUD_RECORD(scene, 3)->frame = frame << 16;
-                HUD_RECORD(scene, 2)->frame = 0;
-                HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_FILL)->frame = UI_FRAME(frame);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->frame = 0;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->playMode = UI_PLAY_STOP;
             }
         } else {
-            HUD_RECORD(scene, 3)->frame = 0;
-            HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-            HUD_RECORD(scene, 2)->frame = 0;
+            UI_RECORD(scene, REC_CHARGE_GAUGE_FILL)->frame = 0;
+            UI_RECORD(scene, REC_CHARGE_GAUGE_FILL)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->frame = 0;
         }
 
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
-            HUD_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
             if (g_Batter.swingInd != 0 && g_Batter.chargeDown >= 1.0f) {
-                rec = HUD_RECORD(scene, 5);
-                if ((rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
-                    rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
+                rec = UI_RECORD(scene, 5);
+                if (UI_FRAME_NUMBER(rec->frame) < CHARGE_GAUGE_FULL_FRAME) {
+                    rec->frame = UI_FRAME(CHARGE_GAUGE_FULL_FRAME);
                 } else {
                     rec->playMode = UI_PLAY_FORWARD;
                 }
             } else {
-                HUD_RECORD(scene, 5)->frame = (frame + 10) << 16;
+                UI_RECORD(scene, 5)->frame = UI_FRAME(frame + 10);
             }
         } else {
-            if ((HUD_RECORD(scene, 5)->frame >> 16) < 10) {
-                HUD_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
+            if (UI_FRAME_NUMBER(UI_RECORD(scene, 5)->frame) < 10) {
+                UI_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
             } else {
-                HUD_RECORD(scene, 5)->frame = 10 << 16;
-                HUD_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
+                UI_RECORD(scene, 5)->frame = UI_FRAME(10);
+                UI_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
             }
         }
 
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE && g_Batter.swingInd != 0) {
             if (scene->burstShown == 0) {
-                HUD_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
-                HUD_RECORD(scene, 6)->frame = frame << 16;
-                HUD_RECORD(scene, 7)->frame = 0;
-                HUD_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BURST)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BURST)->frame = UI_FRAME(frame);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BURST_ANIM)->frame = 0;
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BURST_ANIM)->playMode = UI_PLAY_FORWARD;
                 scene->burstShown = 1;
             }
         } else {
-            HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_CHARGE_GAUGE_BURST)->flags &= ~UI_FLAG_VISIBLE;
             scene->burstShown = 0;
         }
     } else {

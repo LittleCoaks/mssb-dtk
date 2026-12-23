@@ -12,9 +12,6 @@ typedef struct StadiumScene {
     /* 0x18 */ u16 previewTimer; // the stadium preview shows its next picture every 100 frames
 } StadiumScene;
 
-void menuBackground_updateTask(void);
-void menuBackground_initTask(void);
-void startTeamPanelTasks(void);
 void challengeDifficulty_updateScene(void);
 void challengeDifficulty_initScene(void);
 void stadiumSelect_startUiTasks(void);

@@ -43,7 +43,7 @@ static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
-u8 lbl_803CBD24[8];
+MbSubfuncWork mbSubfuncWork;
 u8 streamFadeOutRate;
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
@@ -292,22 +292,22 @@ void setCaptainLocInRoster(void) {
     }
 }
 
-// lbl_803CBD24[0] in loadTestTextFile
+// mbSubfuncWork.loadTestTextStep
 enum {
     TEST_TEXT_LOAD_START = 0,
     TEST_TEXT_LOAD_WAIT = 1,
 };
 
 BOOL loadTestTextFile(void) {
-    switch (*(u16*)lbl_803CBD24) {
+    switch (mbSubfuncWork.loadTestTextStep) {
     case TEST_TEXT_LOAD_START:
         screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
-        (*(u16*)lbl_803CBD24)++;
+        mbSubfuncWork.loadTestTextStep++;
         break;
     case TEST_TEXT_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
-            *(u16*)lbl_803CBD24 = TEST_TEXT_LOAD_START;
+            mbSubfuncWork.loadTestTextStep = TEST_TEXT_LOAD_START;
             return FALSE;
         }
         break;
@@ -669,7 +669,7 @@ void draftRandomDemoTeam(u8 team) {
                 }
             }
         }
-    found:
+    found: // goto: leaves two loops. A search helper does not match.
         cursorPositions.roster.rosterCharID[team][slot] = pick;
         cursorPositions.roster.chemWCaptain[team][slot] =
             Static_Stats_Tables.characterStats[pick / CHAR_STATS_PER_ROW][pick % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
@@ -864,7 +864,7 @@ u8 teamCompositionLogos(int team, int captain) {
                     }
                 }
             }
-        next:;
+        next:; // goto: leaves two loops. A search helper does not match.
         }
         for (i = 0; i < TEAM_LOGO_CHARACTERS; i++) {
             found[i] = FALSE;
@@ -1350,7 +1350,7 @@ void assignFieldingPositions(u8 team) {
                         }
                     }
                 }
-            placedCaptain:;
+            placedCaptain:; // goto: leaves the lineup and slot loops.
             }
         }
     }
@@ -1434,7 +1434,7 @@ void assignFieldingPositions(u8 team) {
                 }
             }
         }
-    placedOther:;
+    placedOther:; // goto: leaves the lineup and slot loops. A helper for the spot does not match.
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         cursorPositions.roster.positionSwapMapping[team][i] = positions[i];
@@ -1460,7 +1460,7 @@ void setPortOfEachPlayer(void) {
     }
 }
 
-int fn_80064918(s16 charID) {
+int zMenu_getIconFrame(s16 charID) {
     switch (charID) {
     case CHAR_ID_MARIO:
     case CHAR_ID_LUIGI:

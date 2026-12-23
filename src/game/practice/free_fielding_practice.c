@@ -33,13 +33,13 @@ void freeFieldingPracticeControl(void) {
 void freeFieldingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
-        HUGE_ANIM_FLAG(0x2D77) = 0;
-        HUGE_ANIM_FLAG(0x2D7B) = 0;
-        HUGE_ANIM_FLAG(0x2D7C) = 0;
+        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
+        hugeAnimStruct.endOfGameLineup = 0;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         g_Practice.characterLoadStarted = 0;
         g_Practice.completionMenuActive = 0;
-        hugeAnimStruct._307D = 0;
+        hugeAnimStruct.pitchOnlyMode = 0;
         freeFieldingPracticeLoadCharacters();
         fieldingPractice_resetMem();
         releaseAnimObject(ACTOR_SLOT_BATTER);

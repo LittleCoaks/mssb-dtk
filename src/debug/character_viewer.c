@@ -46,7 +46,7 @@
 #include "main/model/hand_items.h"
 #include "main/effects/dust.h"
 #include "main/graphics/screen_size.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/character_anims.h"
 #include "game/stadium/stadium_hazards.h"
@@ -64,6 +64,7 @@
 #define TRACK_IN_USE(state) (*(u16 *)&(state)->s08 != 0)
 
 /* It takes no arguments and does nothing, but the viewer still passes some. */
+// Cast: fn_80026130 is declared with no arguments; this call passes three.
 #define CALL_80026130(a, p, f) ((void (*)(s32, void *, f32))fn_80026130)(a, p, f)
 
 
@@ -3956,8 +3957,8 @@ void charView_updateModels(void) {
     hugeAnimStruct.actorTables[0]->entries[0].applyControl = TRUE;
     charView_applyAnimation(hugeAnimStruct.actorTables[0], gCharViewScene.view);
     hugeAnimStruct.actorTables[0]->entries[0].applyControl = (gHideModel == 0) & (gCharViewSlot == 0);
-    if (hugeAnimStruct._3083 != 0) {
-        startTrackedBody(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], &hugeAnimStruct.actorTables[0]->entries[hugeAnimStruct._3084], 0);
+    if (hugeAnimStruct.charViewTrackedBodyOn != 0) {
+        startTrackedBody(&hugeAnimStruct.poolObjects[hugeAnimStruct.charViewTrackedSlot], &hugeAnimStruct.actorTables[0]->entries[hugeAnimStruct.charViewTrackedSlot], 0);
     }
     setParticleViewMtx(gCharViewCamera.view);
 }
@@ -5260,23 +5261,23 @@ void charView_trackedBodyPage(void) {
         } else if (g_PadInput[0].rep & INPUT_BUTTON_A) {
             gMotionPaused = 0;
             trackedBodyStop();
-            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.charViewTrackedSlot = gCharViewSlot;
             hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
             gTrackedBodyPageState = TRACKED_BODY_PLAYING;
         }
         break;
     default:
         if (gTrackedBodyPageState - TRACKED_BODY_PLAYING == gTrackedBodyStartFrame * 2) {
-            hugeAnimStruct._3083 = 1;
+            hugeAnimStruct.charViewTrackedBodyOn = 1;
         }
         gTrackedBodyPageState++;
         if (g_PadInput[0].trg & INPUT_BUTTON_B) {
             gTrackedBodyPageState = TRACKED_BODY_SETUP;
-            hugeAnimStruct._3083 = 0;
+            hugeAnimStruct.charViewTrackedBodyOn = 0;
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             dbgSetFrame(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], 0.0f);
             trackedBodyStop();
-            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.charViewTrackedSlot = gCharViewSlot;
             hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
             gTrackedBodyPageState = TRACKED_BODY_PLAYING;
         }

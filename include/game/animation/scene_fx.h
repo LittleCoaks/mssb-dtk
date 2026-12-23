@@ -5,7 +5,7 @@
 
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/model/actor_object.h"
 #include "main/system/scene_task_list.h"
 
@@ -29,7 +29,9 @@ typedef struct _SceneStarMarker {
     /*0x00*/ u32 _00;
     /*0x04*/ VecXYZ pos;
     /*0x10*/ VecXYZ rot;
-    /*0x1C*/ u8 _1C[0xA];
+    /*0x1C*/ u8 _1C[4];
+    /*0x20*/ s16 framesLeft;
+    /*0x22*/ u8 _22[4];
     /*0x26*/ u8 active;
     /*0x27*/ u8 _27;
 } SceneStarMarker;

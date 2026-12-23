@@ -119,7 +119,7 @@ MWCC keeps a call's float return in f1. Assign the return straight to the variab
 seen: game/game/animation/animation_dispatch, debug/debug/character_viewer, general
 
 ### Stored float converted again (frsp) → re-read the stored field instead of the local
-MWCC forwards a just-stored value and rounds it. Reading the field back matched (95.59% to 96.12%). `fn_3_70838` reached 100 with dx, dy, dz computed before the store. Not every site: re-reading in pitchSetPhysicsConstants scored lower.
+MWCC forwards a just-stored value and rounds it. Reading the field back matched (95.59% to 96.12%). `fn_3_70838` reached 100 with dx, dy, dz computed before the store.
 seen: game/game/ball/ball_physics, game/game/pitching/pitcher, debug/debug/test_scenes
 
 ### Inlined sqrt keeps a sign test → write the caller's own check first

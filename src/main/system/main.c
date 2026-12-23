@@ -51,7 +51,7 @@ static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
 MenuControl* menuControlVariables;
-u8 lbl_803CBBC4[8];
+u8 challengeSelectState[8];
 u8 resetButtonPressed;
 u8 resetComboTriggered;
 u8 drawBufferIndex;
@@ -286,9 +286,11 @@ void main(void) {
         if (mode != cur) {
 #if VERSION >= VERSION_US
             if (cur == 0) {
+                // Cast: checkResetRequested returns s32 with no arguments; restoreMasterVolume takes a void(void) callback.
                 ret = restoreMasterVolume((void (*)(void))checkResetRequested);
                 mutedForDiscError = 0;
             } else {
+                // Cast: checkResetRequested returns s32 with no arguments; muteMasterVolume takes a void(void) callback.
                 ret = muteMasterVolume((void (*)(void))checkResetRequested);
                 mutedForDiscError = 1;
             }
@@ -339,6 +341,7 @@ void main(void) {
             VIFlush();
             VIWaitForRetrace();
 #if VERSION >= VERSION_EU
+            // Cast: blackScreenCallback is declared void(void), but the code passes an s32 flag to it.
             ((void (*)(s32))blackScreenCallback)(videoIs50Hz != 1);
 #else
             getProgressiveMode();
@@ -378,7 +381,7 @@ void main(void) {
 
     if (g_System.consoleMenuRequested != 0) {
 #if VERSION <= VERSION_JP
-        OSReport(lbl_800E4DCC);
+        OSReport(gotoIplMessage);
 #endif
         stopMotors();
         OSResetSystem(1, 0, 1);
@@ -394,7 +397,7 @@ void main(void) {
         }
         mode = (mode == 0);
 #else
-        OSReport(lbl_800E4DEC);
+        OSReport(restartMessage);
 #endif
         stopMotors();
 #if VERSION >= VERSION_EU

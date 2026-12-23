@@ -88,7 +88,7 @@ seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/run
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
-seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/rep_08E8, menus/menus/system/menu_boot and 8 more
+seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/challenge/challenge_common, menus/menus/system/menu_boot and 8 more
 
 ### Empty stub callee is inlined away with its call → implement the callee
 An empty `return;` or `return 0;` callee loses its call and test in the caller, and the caller's score falls. MWCC removes a same-file stub as having no effect. A cross-file stub keeps the call. A partial body of about 1.5 KB kept the call and took two callers from 23% and 59% to 100%. Judge callers only after their callees have bodies.
@@ -116,7 +116,7 @@ seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/minigame/
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. clearModelState split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: challenge/cap_application extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/text_744C8, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/team_select_ui, main/main/system/scene_task_list, menus/menus/system/model_state_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -193,11 +193,11 @@ seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
 The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and initMenuModelLights reached 100%.
-seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
+seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/challenge_common
 
 ### Unused call result looks redundant → keep the call
 The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
-seen: menus/menus/character_select/text_7E380
+seen: menus/menus/character_select/team_select_ui
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch
 An inline helper for the challenge bonus predicate scored 47.19, and a lookup shared by both branches scored 33.39. Both drops were large, so the original most likely keeps each test inside its own branch.
@@ -267,8 +267,10 @@ seen: main/Dolphin/os/OSExec
 An `int` index passed to a `static inline` getter whose parameter is `s32` (`long`) seems to keep a copy of the index that copy propagation does not remove, which changes the register numbering. running_triggerSlideOrBodyCheck read `g_Fielders[fielderIdx].Weight` beside a table address and stayed at 99.85% (99.94% under a pragma) through many statement, type and pragma variants. `bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight]` with `getFielder(s32)` matched at 100% with no pragma. The same getter with an `int` parameter scored 99.94%, and using it for the following stores too scored 99.91%. When an accessor gets close, try its parameter width.
 seen: game/game/baserunning/runner
 
-### Float registers permuted in one expression → identity inline around it
-`static inline f32 floatIdentity(f32 x) { return x; }` wrapped around one subtraction changes the order MWCC colours the float temporaries. pitchSetPhysicsConstants had five FPRs permuted at 99.69% through statement orders, helpers, pragmas and compiler versions. decomp-permuter found `dz = floatIdentity(ballZ - targetZ)` (99.84), and with a separate change that made the velocity products read the veloZ local (99.85 alone) the function matched at 100%. Two near misses can combine into a match: when two changes each move different registers, measure them together. Comment the helper as a register-order device.
+### Float registers permuted in one expression → inline helper that takes the variable by pointer
+MWCC 2.6 merges the two sides of a register copy only when both are compiler temporaries. A by-value parameter of an inlined helper is one, and so is a reused local after its first assignment. A local that is declared and assigned once is not, so a copy into it stays. pitchSetPhysicsConstants had three float registers permuted. It matched in all three releases when the loop helper took the velocity as `f32* veloZ` and changed it in place, because the inliner then works on the caller's own variable. Declared locals get the lowest register numbers, in reverse order of declaration, and here the higher number was coloured first.
+An identity inline, `static inline f32 floatIdentity(f32 x) { return x; }`, also moves float registers. decomp-permuter found it for this function, and it matched the USA release but not the European one. Treat it as a hint about which value should be a temporary, not as the source.
+seen: game/game/pitching/pitcher
 
 ### Inlined helper copies the caller's variable into r3 before storing it → read the parameter, bump a separate local
 The target stored a new object straight from the caller's cursor (`stw r24, 0x54(r1)`, then `mr r3, r24` for the call). Ours copied the cursor into r3 first and stored r3 after the cursor update. MWCC's inliner substitutes the caller's argument for a parameter that is never assigned or address-taken, so `*obj = (T*)cursor;` stores the caller's own register. Reading the value back through an address-taken cursor (`*heap`, or an alloc helper on `heap`) gives a forwarded load whose copy still points at the argument register r4, so value numbering cannot fold it and it is coalesced into r3. Read the parameter for the object and for the error path's `return cursor;`, and bump a separate local: `u8* next = cursor; u8** heap = &next;` (f_InitActorWithLayout 97.00 to 100; returning `next` from the error path took f_InitBone to 98.24). f_InitBone's copy matched with both the old and the new helper, because calls in its loop overwrite the argument register first.

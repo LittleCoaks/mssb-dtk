@@ -43,6 +43,7 @@
 #include "game/data_only/gameplay_tables.h"
 #include "main/model/model.h"
 #include "main/sound/sound_setup.h"
+#include "main/system/main.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */

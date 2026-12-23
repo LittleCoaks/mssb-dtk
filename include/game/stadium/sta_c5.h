@@ -94,7 +94,7 @@ typedef struct _DKJungleCarrier {
     /*0x256*/ u8 _256[4];
     /*0x25A*/ u8 fieldingArm;
     /*0x25B*/ u8 _25B[2];
-    /*0x25D*/ u8 _25D;
+    /*0x25D*/ u8 drawMode;
 } DKJungleCarrier;
 
 // Barrel object in stadiumObjectCollision.objects; shares its leading layout with DKJungleKlaptrap.
@@ -126,7 +126,7 @@ typedef struct _DKJungleBarrel {
 
 typedef struct _DKJungleCannonEmitter {
     /*0x00*/ u8 _00[8];
-    /*0x08*/ u32 _08;
+    /*0x08*/ u32 update;
 } DKJungleCannonEmitter;
 
 // Cannon object in stadiumObjectCollision.objects; shares its leading layout with DKJungleBarrel.
@@ -201,7 +201,6 @@ typedef struct _DKJungleDrawFuncTable {
 } DKJungleDrawFuncTable; // size: 0x10
 
 
-void addDrawCallback(s32 arg0, void* arg1);
 
 void dkJungle_updateAmbientSound(void);
 int dkJungle_getComponentSize(u8 flags);
@@ -213,7 +212,9 @@ void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
 void dkJungle_drawDistortion(void);
 void dkJungle_distortionTask(void);
-void dkJungle_disableZWrite(void);
+void dkJungle_disableZWrite(StadiumObject* obj);
+// Takes void*: sta_c5.c passes entries that are not DrawCallbackNode, so graphic.h does not fit.
+void addDrawCallback(s32 arg0, void* arg1);
 void fn_3_EEFD0(void);
 void dkKlaptrapOnHitByBall(int idx);
 void fn_3_EF218(void);
@@ -254,7 +255,7 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter);
 void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter);
 void dkBarrelSpawnSmoke(void);
 void dkCannonOnHitByBall(void);
-void fn_3_F469C(void);
+void fn_3_F469C(StadiumObject* obj);
 void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o);
 void dkCannonRecoilUpdate(DKJungleCannon* cannon);
 void dkCannonStartRecoil(DKJungleCannon* cannon);

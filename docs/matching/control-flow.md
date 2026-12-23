@@ -44,7 +44,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (applyMorphTrack).
 
 For a loop, check the branch to the increment separately. A plain `continue` after the combined guard gives one `beq next` in minigameCharSelectUpdate (99.93%). A ternary that records the confirmation flag before the `continue` keeps `bne body; b next` (100%). The compiler removes the assignment itself. Several ternaries give the same bytes. The extra jump identifies the block, but cannot identify the original expression.
-seen: main/main/model/actor_util, game/game/minigame/minigame_framework
+seen: main/main/model/morph_tracks, game/game/minigame/minigame_framework
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -224,7 +224,7 @@ the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
 `blr` at 0x4A064. Check direct branches and REL relocations before removing a
 stub. Compare the compiled bytes to the two adjacent retail ranges.
 For `glyphStrInsert`, all 0xEC bytes match. The next function starts at 0x4A068.
-seen: menus challenge/challenge_message, menus/menus/challenge/rep_08E8
+seen: menus challenge/challenge_message, menus/menus/challenge/challenge_common
 
 ### Compares whose results nothing reads → a static inline that gives the same value on both paths
 DrawSprite's target compares the first vertex colour (`cmplwi`) and the quad's corners against 0.0f (reloaded for each corner), then never branches on or stores the results. A plain test, an empty `if`, a dead flag store, an empty inline call and `do { } while (0)` with breaks are all deleted. An inline whose two paths return or assign the same live variable keeps the compares and drops the branches: `count = check(count, v)`, returning `count` either way. A `for` loop over the vertices kept the compares but loaded 0.0f once.

@@ -10,7 +10,7 @@
 #include "C3/control.h"
 #include "C3/actor.h"
 #include "main/model/actor_object.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/ui_records.h"
 
@@ -202,7 +202,6 @@ extern u16 stadiumHazardSoundIDBases[16];
 
 extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
 extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
-extern u8 drawBufferIndex;
 extern u8 crowdFrameSequence[];
 extern u8 crowdAltFrameSequence[];
 extern u8 crowdFrameTiles[];
@@ -221,15 +220,12 @@ void fn_800B3F20(StadiumModelNode* root);
 void fn_800B313C(StadiumModelNode* root);
 void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
 void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
-void castleLightning_stop(void);
-void scoreboardDigits_stop(void);
 void clearCameraShakeCallback(void);
 extern f32 randomSoundAngles[5];
 
 int playStadiumSoundAtRandomAngle(int soundId, int arg);
 void setTextureAlphaShadowTev(void);
 void drawShadowedObjectModel(StadiumModel* model, Mtx m);
-void drawDisplayObjectFlat(struct DODisplayObj* dispObj, Mtx m, int arg);
 s32 getShadowedObject(void);
 void setShadowedObject(s32 value);
 void drawStadiumObjectShadows(void);
@@ -255,7 +251,6 @@ void updateGameStatusFlag(void);
 void fn_3_B93C4(void);
 void fn_3_B93C8(int arg);
 void updateStadiumObjects(void);
-void resetAllFielderSplashes(void);
 void fn_3_B950C(void);
 void markIndirectTevStage(s32 stage);
 void releaseIndirectTexBuffer(void);

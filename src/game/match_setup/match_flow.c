@@ -180,7 +180,7 @@ void baseballMatchSimulation(void) {
         championshipScreen();
         break;
     case GAME_STATUS_0x18:
-        fn_3_230D4();
+        vsScreenSetup_update();
         break;
     case GAME_STATUS_MVP_END_GAME:
         matchEndGameScreenFunction();
@@ -309,7 +309,7 @@ void gameStartMovie_update(void) {
             u32 state = g_GameLogic.gameStatusStep;
 
             if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD) {
-                hugeAnimStruct._3082 = 1;
+                hugeAnimStruct.lineupLoadStopped = 1;
             }
             if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -337,8 +337,8 @@ void gameStartMovie_update(void) {
         highLevelSimulationFlag[2] = 0;
         highLevelSimulationFlag[3] = 0;
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-        HUGE_ANIM_FLAG(0x2D7B) = 0;
-        HUGE_ANIM_FLAG(0x2D7C) = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
+        hugeAnimStruct.endOfGameLineup = 0;
         break;
     case GAME_START_MOVIE_STEP_RELOAD_FIELD:
         if (reloadFieldModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
@@ -1143,7 +1143,7 @@ void inningChange(void) {
         g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] = 0;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[3] = 0;
-        hugeAnimStruct._3087 = 0;
+        hugeAnimStruct.shadowMapOn = 0;
         g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_LOAD_FIELDING_TEAM;
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_LOAD_FIELDING_TEAM) {
         if (loadFieldingTeamGraphics() != 0) {
@@ -1185,7 +1185,7 @@ void inningChange(void) {
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_PREPARE_NEXT_PLAY) {
         pauseAnimations();
         spawnStadiumAmbientParticles();
-        hugeAnimStruct._3087 = 1;
+        hugeAnimStruct.shadowMapOn = 1;
         camScript_stop();
         camScript_releaseFov();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);

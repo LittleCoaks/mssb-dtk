@@ -31,7 +31,7 @@
 #include "main/team_management/team_management.h"
 #include "menus/captain_select/captain_select_overlay.h"
 #include "menus/stadium_select/stadium_select.h"
-#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/team_select_ui.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"
 
@@ -284,23 +284,6 @@ void debugUnlocks_updateDifficultyPage(controllerInputStruct *input) {
     }
 }
 
-static inline void initCaptainGridCursors(void) {
-    s8 controllers[4];
-    memset(controllers, 2, sizeof(controllers));
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
-        if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
-            controllers[1] = 2;
-        } else {
-            controllers[0] = 2;
-        }
-    } else {
-        controllers[Static_Stats_Tables.playerNumberByPort[1]] = 1;
-        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
-    }
-    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
-}
-
 void captainSelectScreen_manager(void) {
     s32 team;
     s32 player;
@@ -342,8 +325,8 @@ void captainSelectScreen_manager(void) {
                 break;
             }
             captainLoadFlags.leaving = TRUE;
-            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         }
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_LEAVE_WAIT;
@@ -384,15 +367,15 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._4744[0x11] = 3;
+            Static_Stats_Tables.captainModelSource = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
             unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
@@ -400,10 +383,10 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            Static_Stats_Tables._4744[0x11] = 3;
+            Static_Stats_Tables.captainModelSource = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
-                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
                 clearModelState();
                 for (team = 0; team < TEAMS_PER_GAME; team++) {
                     for (player = 0; player < PLAYERS_PER_TEAM; player++) {
@@ -419,7 +402,7 @@ void captainSelectScreen_manager(void) {
                 setPortOfEachPlayer();
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
             } else {
-                Static_Stats_Tables._48AF[0] = 1;
+                Static_Stats_Tables.removeMenuBackground = 1;
                 setPortOfEachPlayer();
                 if (hugeAnimStruct.poolObjects[0].charId != Static_Stats_Tables.captainSelectedID[0]) {
                     capSelectState.modelLoadRequested[0] = 1;
@@ -427,16 +410,16 @@ void captainSelectScreen_manager(void) {
                 copyTeam0RosterToInMemRoster();
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
                 menuNumber.removeNow = 1;
-                Static_Stats_Tables._48AF[3] = 1;
-                Static_Stats_Tables._48AF[0] = 1;
-                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+                Static_Stats_Tables.removeTeamPanelsAtOnce = 1;
+                Static_Stats_Tables.removeMenuBackground = 1;
+                setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
                 clearModelState();
                 stopMenuMusic();
                 freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
                 freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
                 freeUIContainer(MENU_UI_TAG_HELP_TEXT);
                 freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-                setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
+                setMemoryStackRange((s32)Static_Stats_Tables.menuStackLo, (s32)Static_Stats_Tables.menuStackHi);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = CHALLENGE_SCENE_NEW;
@@ -468,25 +451,14 @@ void captainSelectScreen_manager(void) {
             if (cardCheck.cardDeclined != 0) {
                 menuNumber.removeNow = 1;
             }
-            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
-            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
+            stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
+            setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
             changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
         } else {
             menuNumber.removeNow = 1;
             fn_80021AC4();
-            Static_Stats_Tables._48AD = 1;
-            Static_Stats_Tables._4744[0x11] = 3;
-            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
-            gameSetUpStep.portCaptainSlot[1] = 0;
-            gameSetUpStep.portCaptainSlot[0] = 0;
-            Static_Stats_Tables.sceneAlive = 0xFF;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
-            memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
-            menuNumber.removeNow = 1;
-            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-            g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
+            captainSelect_resetForMainMenu();
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
@@ -495,7 +467,7 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_MESSAGE;
         break;
     case CAPTAIN_SELECT_STATE_MESSAGE:
-        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[mbSubfuncWork.startMatchConfirmPort]].newInput)) {
         case MESSAGE_BOX_NO_INPUT:
             break;
         case MESSAGE_BOX_CONFIRMED:
@@ -508,7 +480,7 @@ void captainSelectScreen_manager(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_DONE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_DONE);
             captainLoadFlags.leaving = TRUE;
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
@@ -518,7 +490,7 @@ void captainSelectScreen_manager(void) {
             messageBox_close();
             break;
         case MESSAGE_BOX_CLOSED_NO:
-            lbl_803CBD24[4] = 0;
+            mbSubfuncWork.startMatchConfirmPort = 0;
             menuControlVariables->currentState = CAPTAIN_SELECT_STATE_INPUT;
             g_TeamManagement.loadMatchRelInd = 0;
             break;
@@ -540,7 +512,7 @@ void captainSelect_initScreen(void) {
         capSelectState.modelSlotCount = 2;
     }
     gameSetUpStep.screen = SET_UP_SCREEN_CAPTAIN_SELECT;
-    Static_Stats_Tables._4744[0x11] = 0;
+    Static_Stats_Tables.captainModelSource = 0;
     captainSelect_saveMemoryStackRange();
     captainSelectLoadScreen();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -550,7 +522,7 @@ void captainSelect_initScreen(void) {
         challengeCaptainGrid_initValues(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]);
         challengeCaptainGrid_setCursor(0, menuCursors.captain[0]);
     }
-    Static_Stats_Tables._4700[1] = 1;
+    Static_Stats_Tables.screenVisited[1] = 1;
 }
 
 void captainSelect_countFrames(void) {
@@ -635,13 +607,13 @@ void captainSelect_resetModelLoadState(void) {
 }
 
 void captainSelect_saveMemoryStackRange(void) {
-    Static_Stats_Tables._46E8[0] = g_MemoryStack.lo;
-    Static_Stats_Tables._46E8[1] = g_MemoryStack.hi;
+    Static_Stats_Tables.captainSelectStackLo = g_MemoryStack.lo;
+    Static_Stats_Tables._46EC = g_MemoryStack.hi;
 }
 
 void saveMenuMemoryStackRange(void) {
-    Static_Stats_Tables._46E8[2] = g_MemoryStack.lo;
-    Static_Stats_Tables._46E8[3] = g_MemoryStack.hi;
+    Static_Stats_Tables.menuStackLo = g_MemoryStack.lo;
+    Static_Stats_Tables.menuStackHi = g_MemoryStack.hi;
 }
 
 void captainSelect_initState(void) {
@@ -682,7 +654,7 @@ void captainSelect_initState(void) {
             startTeamPanelTasks();
             insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
-            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
+            challengeSelectState[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
         }
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
@@ -690,7 +662,7 @@ void captainSelect_initState(void) {
         menuCursors.captain[1] = 1;
         captainSelect_setShowModelOnLoad(0, 1);
         captainSelect_setShowModelOnLoad(1, 0);
-        initCaptainGridCursors();
+        captainSelect_initGridCursors();
     } else {
         s32 slot;
         s32 cursor;
@@ -716,7 +688,7 @@ void captainSelect_initState(void) {
             }
         }
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            initCaptainGridCursors();
+            captainSelect_initGridCursors();
         }
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -757,4 +729,107 @@ void captainSelect_loadChallengeCaptainRoster(void) {
         cursorPositions.roster.positionSwapMapping[0][i] = i;
     }
     teamLogoDetermination(0);
+}
+
+// .text:0x0001216C size:0xCC mapped:0x80651200
+void captainSelect_initGridCursors(void) {
+    s8 controllers[4];
+
+    memset(controllers, 2, sizeof(controllers));
+
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
+        if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
+            controllers[1] = 2;
+        } else {
+            controllers[0] = 2;
+        }
+    } else {
+        controllers[Static_Stats_Tables.playerNumberByPort[1]] = 1;
+        controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
+    }
+
+    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
+}
+
+// .text:0x000120D0 size:0x9C mapped:0x80651164
+void captainSelect_resetForMainMenu(void) {
+    Static_Stats_Tables._48AD = 1;
+    Static_Stats_Tables.captainModelSource = 3;
+    gameSetUpStep.screen = SET_UP_SCREEN_NONE;
+    gameSetUpStep.portCaptainSlot[1] = 0;
+    gameSetUpStep.portCaptainSlot[0] = 0;
+    Static_Stats_Tables.sceneAlive = 0xFF;
+    Static_Stats_Tables.removeMenuBackground = 1;
+    Static_Stats_Tables.removeTeamPanels = 1;
+    memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
+    menuNumber.removeNow = 1;
+    setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
+    g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
+}
+
+// .text:0x00011EA8 size:0x228 mapped:0x80650F3C
+void copyTeam0RosterToInMemRoster(void) {
+    CharacterStats* dst;
+    CharacterStats* src;
+    int i;
+    s8 id;
+
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        id = cursorPositions.roster.rosterCharID[0][i];
+        src = &Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW];
+        dst = &inMemRoster[0][i];
+
+        memcpy(&dst->stats, &src->stats, 0x1E);
+
+        dst->stats.CharID = src->stats.CharID;
+        dst->stats.FieldingArm = src->stats.FieldingArm;
+        dst->stats.BattingStance = src->stats.BattingStance;
+
+        memcpy(&dst->stats.SlapContactSize, &src->stats.SlapContactSize, 2);
+        memcpy(&dst->stats.SlapHitPower, &src->stats.SlapHitPower, 2);
+
+        dst->stats.BuntingContactSize = src->stats.BuntingContactSize;
+        dst->stats.HitTrajectoryPushPull = src->stats.HitTrajectoryPushPull;
+        dst->stats.HitTrajectoryHighLow = src->stats.HitTrajectoryHighLow;
+        dst->stats.Speed = src->stats.Speed;
+        dst->stats.ThrowingArm = src->stats.ThrowingArm;
+        dst->stats.CharacterClass = src->stats.CharacterClass;
+        dst->stats.Weight = src->stats.Weight;
+        dst->stats.Captain = src->stats.Captain;
+        dst->stats.CaptainStarHitPitch = src->stats.CaptainStarHitPitch;
+
+        memcpy(&dst->stats.NonCaptainStarSwing, &src->stats.NonCaptainStarSwing, 2);
+
+        dst->stats.FieldingStats = src->stats.FieldingStats;
+
+        memcpy(&dst->stats.BattingStatBar, &src->stats.BattingStatBar, 4);
+        memcpy(&dst->chemistry, &src->chemistry, sizeof(ChemistryTable));
+
+        dst->BytesAfterChemistry[0] = src->BytesAfterChemistry[0];
+
+        dst->UnusedShorts[0] = src->UnusedShorts[0];
+        dst->UnusedShorts[1] = src->UnusedShorts[1];
+        dst->UnusedShorts[2] = src->UnusedShorts[2];
+        dst->UnusedShorts[3] = src->UnusedShorts[3];
+        dst->UnusedShorts[4] = src->UnusedShorts[4];
+        dst->UnusedShorts[5] = src->UnusedShorts[5];
+        dst->UnusedShorts[6] = src->UnusedShorts[6];
+        dst->UnusedShorts[7] = src->UnusedShorts[7];
+        dst->UnusedShorts[8] = src->UnusedShorts[8];
+        dst->UnusedShorts[9] = src->UnusedShorts[9];
+        dst->UnusedShorts[10] = src->UnusedShorts[10];
+        dst->UnusedShorts[11] = src->UnusedShorts[11];
+        dst->UnusedShorts[12] = src->UnusedShorts[12];
+        dst->UnusedShorts[13] = src->UnusedShorts[13];
+        dst->UnusedShorts[14] = src->UnusedShorts[14];
+        dst->UnusedShorts[15] = src->UnusedShorts[15];
+        dst->UnusedShorts[16] = src->UnusedShorts[16];
+        dst->UnusedShorts[17] = src->UnusedShorts[17];
+        dst->UnusedShorts[18] = src->UnusedShorts[18];
+        dst->UnusedShorts[19] = src->UnusedShorts[19];
+        dst->UnusedShorts[20] = src->UnusedShorts[20];
+
+        ((u8*)lineUpInfoStruct)[i * 4 + 0] = ((u8*)lineUpInfoStruct)[i * 4 + 1] = ((u8*)lineUpInfoStruct)[i * 4 + 2] = i;
+    }
 }

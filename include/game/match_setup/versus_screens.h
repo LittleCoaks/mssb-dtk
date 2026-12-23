@@ -47,7 +47,7 @@ BOOL vsScreen_isHumanTrailing(void);
 int vsScreen_getTyingRunThreat(void);
 void versusScreen_emptyLoop(void);
 void championshipScreen(void);
-void fn_3_230D4(void);
+void vsScreenSetup_update(void);
 void starChanceVsScreen(void);
 void homeRunTrot(void);
 void homeRunEnd(void);
@@ -62,7 +62,7 @@ extern s32 homeRunCameraMotionIDs[CHARACTER_TABLE_LENGTH];
 extern s32 singleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
 extern s32 doubleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
 extern s32 tripleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
-extern s32 lbl_3_data_3B1C[6];
+extern s32 captainCameraMotionIDs[6];
 extern s32 championshipCameraMotionIDs[6];
 extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS]; // model part the camera looks at
 

@@ -91,7 +91,7 @@ typedef enum _CHAMPIONSHIP_STEP {
     CHAMPIONSHIP_STEP_EXIT_TO_MENU = 5,
 } CHAMPIONSHIP_STEP;
 
-// Steps inside gameStatusStep for fn_3_230D4, a short VS scene. Step 2 ends the scene when its last frame plays.
+// Steps inside gameStatusStep for vsScreenSetup_update, a short VS scene. Step 2 ends the scene when its last frame plays.
 typedef enum _VS_SCREEN_SETUP_STEP {
     VS_SCREEN_SETUP_STEP_EXIT_WHEN_LOADED = 0,
     VS_SCREEN_SETUP_STEP_START_CAMERA = 1,
@@ -401,7 +401,7 @@ s32 tripleCameraMotionIDs[CHARACTER_TABLE_LENGTH] = {
     0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
 };
 
-s32 lbl_3_data_3B1C[6] = {
+s32 captainCameraMotionIDs[6] = {
     0x11C, 0x11D, 0x11E, 0x11A, 0x11F, 0x11B,
 };
 
@@ -825,7 +825,7 @@ void starChanceVsScreen(void) {
 }
 
 // .text:0x000230D4 size:0x3E8 mapped:0x80662168
-void fn_3_230D4(void) {
+void vsScreenSetup_update(void) {
     GameInitVariables *settings = &g_d_GameSettings;
     s32 i;
 

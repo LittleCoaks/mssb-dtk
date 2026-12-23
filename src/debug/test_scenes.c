@@ -527,7 +527,9 @@ static u32 TexTestStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD}
 };
+// Cast: bodySim_editForce takes four arguments; the table type passes one s16. See the BUG note where it is called.
 static s16 (*gBodySimEditFuncs[1])(s16) = {(s16 (*)(s16))bodySim_editForce};
+// Cast: bodySim_drawForceParams takes no arguments; the table type passes one s16.
 static void (*gBodySimDrawFuncs[1])(s16) = {(void (*)(s16))bodySim_drawForceParams};
 static s32 gBodySimParamCounts[1] = {BODY_SIM_FORCE_ROW_COUNT};
 static u32 TileAnimStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
@@ -2702,6 +2704,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
     layout = (u8 *)file + layoutOffset;
     geo = (u8 *)file + geoOffset;
 
+    // Cast: ActorObjectInitTable takes one count argument; this call passes three.
     gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(CHAIN_ACTOR_COUNT, layoutOffset, file);
 
     LoadActorLayout(layout);

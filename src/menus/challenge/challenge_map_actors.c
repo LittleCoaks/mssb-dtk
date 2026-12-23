@@ -18,7 +18,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
 #include "main/sound/menu_sound.h"
-#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/challenge_common.h"
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 // menuWork->talkFacing: which way a host faces while it talks to the player.

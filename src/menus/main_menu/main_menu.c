@@ -21,8 +21,7 @@
 #include "main/team_management/team_management.h"
 #include "menus/captain_select/teamselect.h"
 #include "menus/character_select/character_select.h"
-#include "menus/character_select/text_744C8.h"
-#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/character_select/team_select_ui.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"
 #include "menus/character_select/menu_cursors.h"
@@ -151,7 +150,7 @@ u32 lbl_2_data_544_GYQJ01[1] = { 0 };
 char mainMenuModeNames[8][0x20] = {
     "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "BASEBALL DICTIONARY", "RECORD", "GAME OPTION",
 };
-char lbl_2_data_648[2][0x20] = { "NEW_GAME", "CONTINUE" };
+char newGameContinueLabels[2][0x20] = { "NEW_GAME", "CONTINUE" };
 static MatchFileDescriptor lbl_2_data_688[1] = {
     { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP },
 };
@@ -304,7 +303,7 @@ void mainMenuScreen(void) {
             mainMenuStep[0] = MAIN_MENU_STEP_RUN;
             return;
         case MENU_SCREEN_CHALLENGE_SAVE_SELECT:
-            if (Static_Stats_Tables._4744[0x12] == 0) {
+            if (Static_Stats_Tables.saveSelectMode == 0) {
                 mainMenuStep[0] = MAIN_MENU_STEP_RUN;
                 return;
             }
@@ -313,15 +312,15 @@ void mainMenuScreen(void) {
 
         resetMenuMusic();
         mainMenu_resetSceneFlags();
-        Static_Stats_Tables._4700[0] = 0;
-        Static_Stats_Tables._4700[1] = 0;
-        Static_Stats_Tables._4700[2] = 0;
-        Static_Stats_Tables._4700[3] = 0;
+        Static_Stats_Tables.screenVisited[0] = 0;
+        Static_Stats_Tables.screenVisited[1] = 0;
+        Static_Stats_Tables.screenVisited[2] = 0;
+        Static_Stats_Tables.screenVisited[3] = 0;
         Static_Stats_Tables.gameSettingsInitialized = 0;
         Static_Stats_Tables._4705[0] = 0;
         Static_Stats_Tables._4705[1] = 0;
         Static_Stats_Tables._4705[2] = 0;
-        Static_Stats_Tables._4700[0] = 1;
+        Static_Stats_Tables.screenVisited[0] = 1;
 
         if (menuControlVariables->previousScreen != MENU_SCREEN_TITLE) {
             requestMenuSoundGroupLoad(currentDrawingItem);
@@ -525,7 +524,7 @@ static inline void unloadMainMenuFiles(void) {
     freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
     freeUIContainer(MENU_UI_TAG_HELP_TEXT);
     freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
-    setMemoryStackRange((int)Static_Stats_Tables._46E8[2], (int)Static_Stats_Tables._46E8[3]);
+    setMemoryStackRange((int)Static_Stats_Tables.menuStackLo, (int)Static_Stats_Tables.menuStackHi);
 }
 
 static inline void clearGameSetupState(void) {
@@ -547,9 +546,9 @@ void mainMenu_update(void) {
 
         clearGameSetupState();
 #if VERSION >= VERSION_US
-        memset(&Static_Stats_Tables._4711[1], 0, 2);
-        menuCursors.mainMenu = Static_Stats_Tables._4711[1];
-        menuCursors.mainMenuPrev = Static_Stats_Tables._4711[2];
+        memset(&Static_Stats_Tables.savedMainMenuCursor, 0, 2);
+        menuCursors.mainMenu = Static_Stats_Tables.savedMainMenuCursor;
+        menuCursors.mainMenuPrev = Static_Stats_Tables.savedMainMenuPrevCursor;
 #else
         menuCursors.mainMenu = 0;
         menuCursors.mainMenuPrev = 0;
@@ -576,8 +575,8 @@ void mainMenu_update(void) {
             break;
         }
 #if VERSION >= VERSION_US
-        Static_Stats_Tables._4711[1] = menuCursors.mainMenu;
-        Static_Stats_Tables._4711[2] = menuCursors.mainMenuPrev;
+        Static_Stats_Tables.savedMainMenuCursor = menuCursors.mainMenu;
+        Static_Stats_Tables.savedMainMenuPrevCursor = menuCursors.mainMenuPrev;
 
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case MAIN_MENU_OPTION_EXHIBITION:
@@ -592,21 +591,21 @@ void mainMenu_update(void) {
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
             break;
         case MAIN_MENU_OPTION_OPTIONS:
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_RECORDS:
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
-            Static_Stats_Tables._4744[0x12] = 0;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.saveSelectMode = 0;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
@@ -637,30 +636,30 @@ void mainMenu_update(void) {
             break;
         case MAIN_MENU_OPTION_OPTIONS:
             Static_Stats_Tables.sceneAlive = 0;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_DICTIONARY:
             Static_Stats_Tables.sceneAlive = 0;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_DICTIONARY;
             break;
         case MAIN_MENU_OPTION_RECORDS:
             Static_Stats_Tables.sceneAlive = 0;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
             Static_Stats_Tables.sceneAlive = 0;
-            Static_Stats_Tables._4744[0x12] = 0;
-            Static_Stats_Tables._48AF[0] = 1;
-            Static_Stats_Tables._48AF[2] = 1;
+            Static_Stats_Tables.saveSelectMode = 0;
+            Static_Stats_Tables.removeMenuBackground = 1;
+            Static_Stats_Tables.removeTeamPanels = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
@@ -710,8 +709,8 @@ void mainMenu_update(void) {
         break;
 
     case MAIN_MENU_LEAVE_FOR_GAME:
-        Static_Stats_Tables._48AF[0] = 1;
-        Static_Stats_Tables._48AF[2] = 1;
+        Static_Stats_Tables.removeMenuBackground = 1;
+        Static_Stats_Tables.removeTeamPanels = 1;
         menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
         break;
 
@@ -818,9 +817,9 @@ void moveCursorVertical(int *cursor, u8 port, int count) {
 // .text:0x00001D28 size:0x2C mapped:0x80640DBC
 void mainMenu_resetSceneFlags(void) {
     Static_Stats_Tables.sceneAlive = 0xFF;
-    Static_Stats_Tables._4744[0x12] = 0;
-    Static_Stats_Tables._4744[0x10] = 0;
-    Static_Stats_Tables._4744[0x11] = 3;
+    Static_Stats_Tables.saveSelectMode = 0;
+    Static_Stats_Tables.selectedChallengeFile = 0;
+    Static_Stats_Tables.captainModelSource = 3;
     Static_Stats_Tables.menuMusicStopRequested = 0;
 }
 

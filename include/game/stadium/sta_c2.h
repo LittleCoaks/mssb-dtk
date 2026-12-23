@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "game/stadium/stadium_framework.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 
 struct _HazardParticle;
 struct _HazardParticleGroup;

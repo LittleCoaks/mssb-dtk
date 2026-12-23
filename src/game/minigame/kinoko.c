@@ -18,6 +18,7 @@
 #include "main/system/system_state.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/sound/m_sound.h"
+#include "main/system/main.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -262,7 +263,7 @@ void kinoko_updateRibbons(void) {
     u32 count;
     u8 alpha;
 
-    if (g_d_GameSettings._55 != 0 || g_Minigame.minigameInactiveInd != 0) {
+    if (g_d_GameSettings.matchUnloaded != 0 || g_Minigame.minigameInactiveInd != 0) {
         removeCurrentDrawingItem();
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;

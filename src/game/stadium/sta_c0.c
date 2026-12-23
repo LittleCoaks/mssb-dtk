@@ -15,7 +15,7 @@
 #include "game/sound/m_sound.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/sub.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 #include "main/graphics/camera_projection.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/actor_object.h"

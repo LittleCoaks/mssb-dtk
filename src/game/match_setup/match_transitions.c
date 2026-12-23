@@ -20,12 +20,12 @@ BOOL loadFieldingTeamGraphics(void) {
     if (g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] == 0) {
         releaseFielderObjects();
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
-        HUGE_ANIM_FLAG(0x2D7B) = 0;
-        HUGE_ANIM_FLAG(0x2D7C) = 0;
+        hugeAnimStruct.lineupLoadStep = 0;
+        hugeAnimStruct.endOfGameLineup = 0;
 
         g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] = 1;
         if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
-            HUGE_ANIM_FLAG(0x2D7C) = 1;
+            hugeAnimStruct.endOfGameLineup = 1;
             for (team = 0; team < TEAMS_PER_GAME; team++) {
                 for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                     StatTable* stats = &inMemRoster[team][slot].stats;
@@ -48,20 +48,20 @@ BOOL loadRunnerActors(void) {
     int cur;
 
     if (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] == 0) {
-        HUGE_ANIM_FLAG(0x2D7A) = 0;
+        hugeAnimStruct.runnerLoadIndex = 0;
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 1;
     }
 
     do {
-        int runner = NUM_BASES - 1 - HUGE_ANIM_FLAG(0x2D7A);
+        int runner = NUM_BASES - 1 - hugeAnimStruct.runnerLoadIndex;
         if (g_Runners[runner].rosterID >= 0) {
             if (loadRunnerActor(g_GameLogic.teamBatting, g_Runners[runner].rosterID, runner + ACTOR_SLOT_BATTER) == 0) {
                 return FALSE;
             }
         }
-        HUGE_ANIM_FLAG(0x2D7A)++;
-    } while ((u8)HUGE_ANIM_FLAG(0x2D7A) < NUM_BASES);
+        hugeAnimStruct.runnerLoadIndex++;
+    } while ((u8)hugeAnimStruct.runnerLoadIndex < NUM_BASES);
 
     mode = g_d_GameSettings.GameModeSelected;
 

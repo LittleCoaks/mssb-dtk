@@ -34,6 +34,7 @@
 #include "main/frontend/boot_scenes.h"
 #include "main/sound/sound_setup.h"
 #include "main/ui/scene_transition.h"
+#include "game/animation/scene_effects.h"
 
 #define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
@@ -337,12 +338,12 @@ void loadMinigameFiles(void) {
         break;
     case MINIGAME_LOAD_STEP_START_MODEL_INIT:
         setupStadiumAndPropLights();
-        HUGE_ANIM_FLAG(0x2D7D) = 0;
+        hugeAnimStruct.modelInitDone = 0;
         startMinigameModelInit();
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_WAIT_FOR_MODEL_INIT:
-        if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
+        if (hugeAnimStruct.modelInitDone != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -483,12 +484,12 @@ void loadPracticeFiles(void) {
         setupStadiumAndPropLights();
         practice_loadCharacterData();
         initMatchModelMemory(MODEL_MEMORY_PRACTICE);
-        HUGE_ANIM_FLAG(0x2D7D) = 0;
+        hugeAnimStruct.modelInitDone = 0;
         startMatchModelInit();
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_MODEL_INIT:
-        if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
+        if (hugeAnimStruct.modelInitDone != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -537,7 +538,7 @@ void loadToyFieldCharacterFiles(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             AnimObject* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (void*)(u32)player->secondaryModelData, 0, 0, (HandItemCallback)toyFieldCharacterFile_onLoaded, (u32)player);
+            queueFileLoad(&CharacterFiles[player->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MODEL_LOD], (void*)(u32)player->secondaryModelData, 0, 0, (HandItemCallback)toyFieldCharacterFile_onLoaded, (u32)player);
         }
     }
 }

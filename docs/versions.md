@@ -10,7 +10,7 @@ One source tree builds every version. `python configure.py --version GYQJ01` pic
 | `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
 | `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
 
-`GYQE01` and `GYQJ01` are fully linked from source. `GYQP01` is linked except for one file, `pitcher.c`. All three pass their sha1 checks. The demos only split and rebuild so far.
+`GYQE01`, `GYQJ01` and `GYQP01` are fully linked from source. All three pass their sha1 checks. The demos only split and rebuild so far.
 
 ## How the source handles a difference
 
@@ -91,11 +91,10 @@ The Japanese release was built about a month before the USA one. Most difference
 
 | File | Difference |
 |---|---|
-| `main_menu.c`, `text_744C8.c` | The main menu has eight entries against seven. The extra one opens the dictionary |
-| `text_744C8.c` | The blue Dry Bones gives another colour index |
-| `lineup_and_z_menu.c` | Added: a check for captain stars on the captain select screen |
-| `text_78F78.c` | The panels change when the exit starts. In the USA release they change when it ends |
-| `team_panels.c` | Has its own copy of `css_endExitAnim`, which the compiler inlined there |
+| `main_menu.c`, `team_select_ui.c` | The main menu has eight entries against seven. The extra one opens the dictionary |
+| `team_select_ui.c` | The blue Dry Bones gives another colour index |
+| `team_select_ui.c` | Added: a check for captain stars on the captain select screen |
+| `team_select_ui.c` | The panels change when the exit starts. In the USA release they change when it ends |
 | `progressive_scan.c`, `stadium_select_ui.c` | The menus module sets progressive mode itself. The USA release moved that function to the DOL |
 | `challenge_board.c` | Added: four rows. The text ids differ in each row |
 | `challenge_windows.c` | The first two message box cases share a flag, so the flags after it are one lower |
@@ -186,12 +185,6 @@ These are the differences besides the rows for 50 Hz.
 | SDK | `OSGetEuRgb60Mode` and `OSSetEuRgb60Mode` take the place of the two progressive mode functions. Added: `PADControlAllMotors` and `GXGetYScaleFactor` |
 
 ## What is left
-
-`GYQP01` needs one more function: `pitchSetPhysicsConstants` in `pitcher.c`. Only three float registers are in the wrong order, for `veloZ`, its value before rounding, and `dz`. Until it matches, `pitcher.c` is linked from the original object.
-
-- The target has `veloZ` in f9, its value before rounding in f10 and `dz` in f11. Ours has f11, f9 and f10.
-- About 4,500 variants and the tracer didn't solve it. One form gets all three right: a separate local (`vz = pitchSpeed / pitchSpeedScaler; vz = -vz; ballVelocity.z = vz;`), a plain `dz` without `floatIdentity`, and `veloZ = floatIdentity(g_Pitcher.ballVelocity.z)`. It lacks one `fmr f3,f9` before the loop of `findFrameWhenUnhittable`, because the compiler merges the loop's variable with `veloZ`, and it breaks the USA release.
-- Next: start from that form and look for what keeps the loop's variable separate. `floatIdentity` came from the permuter, so the original is probably written differently.
 
 Two things in the config of `GYQJ01` and `GYQP01` are still open:
 

@@ -80,10 +80,10 @@ void initMatchAnimationState(void) {
     resetPlayAnimationStates();
     initMatchHud();
     if (g_d_GameSettings.minigamesEnabled) {
-        hugeAnimStruct._307E = 0;
+        hugeAnimStruct.stadiumVisible = 0;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
-        hugeAnimStruct._307E = 1;
+        hugeAnimStruct.stadiumVisible = 1;
     }
 }
 

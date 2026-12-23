@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 
 struct ANIMBank;
 
@@ -12,6 +12,9 @@ struct ANIMBank;
 
 /* The files of one character in CharacterFiles, and its hand models in CharacterHandFiles. */
 #define CHARACTER_FILE_COUNT 19
+/* Some of the files of one character, as an index from its first entry in CharacterFiles. */
+#define CHAR_FILE_MODEL_LOD 1
+#define CHAR_FILE_ANIM_CUTSCENE_SELECT 15
 #define HAND_FILES_PER_CHARACTER 6
 
 /* Some of the part ids that CharacterModel.partBones is indexed by. The left and
@@ -136,7 +139,7 @@ typedef struct CharacterModel {
     /* 0x26F */ u8 freezeFrame; // holds the animation for one update
     /* 0x270 */ u8 _270[3];
     /* 0x273 */ u8 _273;
-    /* 0x274 */ u8 _274;
+    /* 0x274 */ u8 isHoldingBall;
     /* 0x275 */ u8 surfaceType; // ground under the feet
     /* 0x276 */ u8 footFlags;
     /* 0x277 */ u8 alpha; // of the body and its shadow; 0 draws neither

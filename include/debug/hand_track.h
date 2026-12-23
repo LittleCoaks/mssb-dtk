@@ -2,7 +2,7 @@
 #define __UNUSED_REL_HAND_TRACK_H_
 
 #include "mssbTypes.h"
-#include "main/model/actor_util.h"
+#include "main/model/morph_tracks.h"
 
 void handTrack_reset(MorphTrackState *track);
 MorphTrack *handTrack_setRef(MorphTrack *src, s32 idx);

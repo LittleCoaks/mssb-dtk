@@ -76,18 +76,22 @@ typedef enum _EVENT_BANNER_PHASE {
 #define SFX_HUD_FAIR 0x166
 #define SFX_HUD_INFIELD_FLY 0x167
 
+// The rows of toyFieldBasesMiniMapRecords, indexed by base: 0 is home plate, 1 to 3 are the bases
+enum {
+    REC_TOY_MINIMAP_BASE = 1,  // four rows
+};
 UIRecordDescriptor toyFieldBasesMiniMapRecords[] = {
-    { 0x0, US_JP(0xA1, 0x9B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA4, 0x9E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, UI_NO_PARENT, 0xE, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xA1, 0x9B), UI_DESC_PLAYING, 8, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xA4, 0x9E), UI_DESC_HIDDEN_PLAYING, 7, UI_NO_PARENT, 2, 0), // REC_TOY_MINIMAP_BASE
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0),
+    UI_DESC(0x8, UI_DESC_HIDDEN_PLAYING, 6, UI_NO_PARENT, 14, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor toyFieldBallResultBannerRecords[] = {
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, 0.0f, 0, 1, 0 },
+    UI_DESC(0x30, UI_DESC_PLAYING, 5, UI_NO_PARENT, 14, 0),
     { UI_DESC_END },
 };
 
@@ -97,19 +101,19 @@ s16 toyFieldBallResultBannerElements[] = {
 };
 
 UIRecordDescriptor toyFieldMiniMapRecords[] = {
-    { 0x0, US_JP(0x49, 0x47), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x48, 0x46), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x3, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x49, 0x47), UI_DESC_PLAYING, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x48, 0x46), UI_DESC_PLAYING, 7, 0, 3, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor toyFieldCoinsX2Records[] = {
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0xE, 0.0f, 0, 1, 0 },
+    UI_DESC(0x7, UI_DESC_STOPPED, 7, UI_NO_PARENT, 14, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor toyFieldRunsScoredBannerRecords[] = {
-    { 0x0, 0x27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, 0.0f, 0, 1, 0 },
-    { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0xE, 0.0f, 0, 1, 0 },
+    UI_DESC(0x27, UI_DESC_PLAYING, 5, UI_NO_PARENT, 14, 0),
+    UI_DESC(0x23, UI_DESC_PLAYING, 5, 0, 14, 0),
     { UI_DESC_END },
 };
 
@@ -118,23 +122,23 @@ u16 toyFieldRunsScoredBannerElements[] = {
 };
 
 UIRecordDescriptor toyFieldTurnEndBannerRecords[] = {
-    { 0x0, 0x3C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3C, UI_DESC_PLAYING, 5, UI_NO_PARENT, 14, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor toyFieldOffScreenCharacterRecords[] = {
-    { 0x0, US_JP(0x16B, 0x16D), { 100.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x16B, 0x16D), { 200.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x16B, 0x16D), { 300.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x16C, 0x16E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x3, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0x16C, 0x16E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 1, 0x3, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0x16C, 0x16E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 2, 0x3, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0x16D, 0x16F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x16D, 0x16F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 1, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x16D, 0x16F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 2, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 1, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 2, 0x1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(0x16B, 0x16D), { 100.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN, 8, UI_NO_PARENT, 3, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP(0x16B, 0x16D), { 200.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN, 8, UI_NO_PARENT, 3, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP(0x16B, 0x16D), { 300.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN, 8, UI_NO_PARENT, 3, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP(0x16C, 0x16E), UI_DESC_STOPPED, 8, 0, 3, 1),
+    UI_DESC(US_JP(0x16C, 0x16E), UI_DESC_STOPPED, 8, 1, 3, 1),
+    UI_DESC(US_JP(0x16C, 0x16E), UI_DESC_STOPPED, 8, 2, 3, 1),
+    UI_DESC(US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 0, 3, 0),
+    UI_DESC(US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 1, 3, 0),
+    UI_DESC(US_JP(0x16D, 0x16F), UI_DESC_STOPPED, 8, 2, 3, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 8, 0, 1, 2),
+    UI_DESC(0x83, UI_DESC_STOPPED, 8, 1, 1, 2),
+    UI_DESC(0x83, UI_DESC_STOPPED, 8, 2, 1, 2),
     { UI_DESC_END },
 };
 
@@ -143,7 +147,7 @@ u16 offScreenArrowFrames[8] = {
 };
 
 UIRecordDescriptor minigameHudEventBannerRecords[] = {
-    { 0x0, US_JP(0xFB, 0xFA), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x4, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xFB, 0xFA), UI_DESC_HIDDEN, 4, UI_NO_PARENT, 3, 0),
     { UI_DESC_END },
 };
 
@@ -152,11 +156,11 @@ u16 minigameHudEventBannerElements[] = {
 };
 
 UIRecordDescriptor minigameHudBannerRecords[] = {
-    { 0x0, EU_US_JP(0x12E, 0x12D, 0x129), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x16, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x124, 0x123, 0x11F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x16, 0, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x12E, 0x12D, 0x129), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x16, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x124, 0x123, 0x11F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x16, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x12F, 0x12E, 0x12A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x15, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
+    UI_DESC(EU_US_JP(0x12E, 0x12D, 0x129), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0x124, 0x123, 0x11F), UI_DESC_STOPPED, 22, 0, 1, 0),
+    UI_DESC(EU_US_JP(0x12E, 0x12D, 0x129), UI_DESC_HIDDEN, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0x124, 0x123, 0x11F), UI_DESC_STOPPED, 22, 2, 1, 0),
+    UI_DESC(EU_US_JP(0x12F, 0x12E, 0x12A), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
     { UI_DESC_END },
 };
 
@@ -165,13 +169,13 @@ u16 minigameHudBannerElements[] = {
 };
 
 UIRecordDescriptor minigameHudSelectInfoRecords[] = {
-    { 0x0, 0x63, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x62, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x61, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x5E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 2, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x5B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 2, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x37, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 5, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x63, UI_DESC_PLAYING, 8, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x62, UI_DESC_PLAYING, 7, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x61, UI_DESC_PLAYING, 7, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x5E, UI_DESC_STOPPED, 7, 2, 9, 1),
+    UI_DESC(0x5B, UI_DESC_STOPPED, 7, 2, 9, 0),
+    UI_DESC(0x2E, UI_DESC_PLAYING, 7, UI_NO_PARENT, 11, 0),
+    UI_DESC(0x37, UI_DESC_PLAYING, 7, 5, 11, 0),
     { UI_DESC_END },
 };
 
@@ -221,79 +225,79 @@ u16 minigameHudSelectInfoPracticeFrames[][2] = {
 };
 
 UIRecordDescriptor minigameHudCharSelectRecords[] = {
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x13, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 5, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 6, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 7, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 8, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 18, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 19, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 20, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 21, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 26, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 27, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 28, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 29, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 34, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 35, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 36, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 37, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x50, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x50, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x50, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x50, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x4F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 42, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x4F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 43, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x4F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 44, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x4F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 45, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x52, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x52, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x52, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x52, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 54, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 55, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 56, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 57, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 46, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 47, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 48, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 49, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 17, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 67, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 67, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 67, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 67, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x41, 0x3F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
+    UI_DESC(0x46, UI_DESC_PLAYING, 19, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 3),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 2),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 1),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 0),
+    UI_DESC(0x42, UI_DESC_STOPPED, 19, 0, 9, 3),
+    UI_DESC(0x42, UI_DESC_STOPPED, 19, 0, 9, 2),
+    UI_DESC(0x42, UI_DESC_STOPPED, 19, 0, 9, 1),
+    UI_DESC(0x42, UI_DESC_STOPPED, 19, 0, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 19, 5, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 19, 6, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 19, 7, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 19, 8, 9, 0),
+    UI_DESC(0x47, UI_DESC_STOPPED, 19, 0, 9, 3),
+    UI_DESC(0x47, UI_DESC_STOPPED, 19, 0, 9, 2),
+    UI_DESC(0x47, UI_DESC_STOPPED, 19, 0, 9, 1),
+    UI_DESC(0x47, UI_DESC_STOPPED, 19, 0, 9, 0),
+    UI_DESC(0x46, UI_DESC_PLAYING, 7, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x48, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x48, UI_DESC_STOPPED, 7, 17, 9, 2),
+    UI_DESC(0x48, UI_DESC_STOPPED, 7, 17, 9, 1),
+    UI_DESC(0x48, UI_DESC_STOPPED, 7, 17, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 7, 18, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 7, 19, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 7, 20, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 7, 21, 9, 0),
+    UI_DESC(0x44, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x44, UI_DESC_STOPPED, 7, 17, 9, 2),
+    UI_DESC(0x44, UI_DESC_STOPPED, 7, 17, 9, 1),
+    UI_DESC(0x44, UI_DESC_STOPPED, 7, 17, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 7, 26, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 7, 27, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 7, 28, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 7, 29, 9, 0),
+    UI_DESC(0x3F, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x3F, UI_DESC_STOPPED, 7, 17, 9, 2),
+    UI_DESC(0x3F, UI_DESC_STOPPED, 7, 17, 9, 1),
+    UI_DESC(0x3F, UI_DESC_STOPPED, 7, 17, 9, 0),
+    UI_DESC(0x3E, UI_DESC_PLAYING, 7, 34, 9, 0),
+    UI_DESC(0x3E, UI_DESC_PLAYING, 7, 35, 9, 0),
+    UI_DESC(0x3E, UI_DESC_PLAYING, 7, 36, 9, 0),
+    UI_DESC(0x3E, UI_DESC_PLAYING, 7, 37, 9, 0),
+    UI_DESC(0x50, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 3),
+    UI_DESC(0x50, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 2),
+    UI_DESC(0x50, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 1),
+    UI_DESC(0x50, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 0),
+    UI_DESC(0x53, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 3),
+    UI_DESC(0x53, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 2),
+    UI_DESC(0x53, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 1),
+    UI_DESC(0x53, UI_DESC_HIDDEN_PLAYING, 7, 17, 9, 0),
+    UI_DESC(0x4F, UI_DESC_STOPPED, 7, 42, 9, 0),
+    UI_DESC(0x4F, UI_DESC_STOPPED, 7, 43, 9, 0),
+    UI_DESC(0x4F, UI_DESC_STOPPED, 7, 44, 9, 0),
+    UI_DESC(0x4F, UI_DESC_STOPPED, 7, 45, 9, 0),
+    UI_DESC(0x52, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x52, UI_DESC_STOPPED, 7, 17, 9, 2),
+    UI_DESC(0x52, UI_DESC_STOPPED, 7, 17, 9, 1),
+    UI_DESC(0x52, UI_DESC_STOPPED, 7, 17, 9, 0),
+    UI_DESC(0x51, UI_DESC_STOPPED, 7, 54, 9, 0),
+    UI_DESC(0x51, UI_DESC_STOPPED, 7, 55, 9, 0),
+    UI_DESC(0x51, UI_DESC_STOPPED, 7, 56, 9, 0),
+    UI_DESC(0x51, UI_DESC_STOPPED, 7, 57, 9, 0),
+    UI_DESC(0x82, UI_DESC_STOPPED, 7, 46, 1, 0),
+    UI_DESC(0x82, UI_DESC_STOPPED, 7, 47, 1, 0),
+    UI_DESC(0x82, UI_DESC_STOPPED, 7, 48, 1, 0),
+    UI_DESC(0x82, UI_DESC_STOPPED, 7, 49, 1, 0),
+    UI_DESC(0x39, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x3B, UI_DESC_STOPPED, 7, 17, 9, 3),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 7, 67, 9, 3),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 7, 67, 9, 2),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 7, 67, 9, 1),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 7, 67, 9, 0),
+    UI_DESC(US_JP(0x41, 0x3F), UI_DESC_HIDDEN_PLAYING, 7, UI_NO_PARENT, 3, 0),
     { UI_DESC_END },
 };
 
@@ -320,14 +324,14 @@ u16 minigameHudCharSelectChallengeElements[] = {
 };
 
 UIRecordDescriptor minigameHudExtraOpponentRecords[] = {
-    { 0x0, 0x34, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x33, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
+    UI_DESC(0x34, UI_DESC_PLAYING, 6, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 6, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x33, UI_DESC_PLAYING, 6, 1, 9, 0),
+    UI_DESC(0x31, UI_DESC_PLAYING, 6, 1, 9, 0),
+    UI_DESC(0x2E, UI_DESC_STOPPED, 6, 1, 9, 0),
+    UI_DESC(0x2E, UI_DESC_STOPPED, 6, 1, 9, 0),
+    UI_DESC(0x2E, UI_DESC_STOPPED, 6, 1, 9, 0),
+    UI_DESC(0x2E, UI_DESC_STOPPED, 6, 1, 9, 0),
     { UI_DESC_END },
 };
 
@@ -363,52 +367,52 @@ MinigameDifficultyRecords minigameHudDifficultyRecords = {
 };
 
 UIRecordDescriptor minigameHudChallengeDifficultyRecords[] = {
-    { 0x0, 0x6C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x68, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x65, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x66, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x67, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 0 },
+    UI_DESC(0x6C, UI_DESC_PLAYING, 6, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x68, UI_DESC_PLAYING, 6, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x65, UI_DESC_STOPPED, 6, 1, 9, 2),
+    UI_DESC(0x66, UI_DESC_STOPPED, 6, 1, 9, 1),
+    UI_DESC(0x67, UI_DESC_STOPPED, 6, 1, 9, 0),
     { UI_DESC_END },
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x14, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x13, 0, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x6, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x6, 5, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x6, 5, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x6, 5, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 10, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 11, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 12, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 13, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 18, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 19, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 20, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 21, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x42, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 26, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 27, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 28, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x41, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 29, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 5, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 35, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 35, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 35, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 35, 0x9, 0.0f, 0, 1, 0 },
+    UI_DESC(0x46, UI_DESC_STOPPED, 20, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 3),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 2),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 1),
+    UI_DESC(0x45, UI_DESC_STOPPED, 19, 0, 9, 0),
+    UI_DESC(0x46, UI_DESC_STOPPED, 8, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x47, UI_DESC_HIDDEN, 6, 5, 9, 3),
+    UI_DESC(0x47, UI_DESC_HIDDEN, 6, 5, 9, 2),
+    UI_DESC(0x47, UI_DESC_HIDDEN, 6, 5, 9, 1),
+    UI_DESC(0x47, UI_DESC_HIDDEN, 6, 5, 9, 0),
+    UI_DESC(0x48, UI_DESC_STOPPED, 6, 5, 9, 3),
+    UI_DESC(0x48, UI_DESC_STOPPED, 6, 5, 9, 2),
+    UI_DESC(0x48, UI_DESC_STOPPED, 6, 5, 9, 1),
+    UI_DESC(0x48, UI_DESC_STOPPED, 6, 5, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 6, 10, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 6, 11, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 6, 12, 9, 0),
+    UI_DESC(0x49, UI_DESC_STOPPED, 6, 13, 9, 0),
+    UI_DESC(0x44, UI_DESC_STOPPED, 6, 5, 9, 3),
+    UI_DESC(0x44, UI_DESC_STOPPED, 6, 5, 9, 2),
+    UI_DESC(0x44, UI_DESC_STOPPED, 6, 5, 9, 1),
+    UI_DESC(0x44, UI_DESC_STOPPED, 6, 5, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 6, 18, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 6, 19, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 6, 20, 9, 0),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 6, 21, 9, 0),
+    UI_DESC(0x42, UI_DESC_STOPPED, 6, 5, 9, 3),
+    UI_DESC(0x42, UI_DESC_STOPPED, 6, 5, 9, 2),
+    UI_DESC(0x42, UI_DESC_STOPPED, 6, 5, 9, 1),
+    UI_DESC(0x42, UI_DESC_STOPPED, 6, 5, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 6, 26, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 6, 27, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 6, 28, 9, 0),
+    UI_DESC(0x41, UI_DESC_STOPPED, 6, 29, 9, 0),
+    UI_DESC(0x39, UI_DESC_STOPPED, 5, 5, 9, 3),
+    UI_DESC(0x3B, UI_DESC_STOPPED, 5, 5, 9, 3),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 5, 35, 9, 3),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 5, 35, 9, 2),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 5, 35, 9, 1),
+    UI_DESC(0x3A, UI_DESC_STOPPED, 5, 35, 9, 0),
     { UI_DESC_END },
 };
 
@@ -417,30 +421,30 @@ u8 charSelect_handednessIconFrames[] = {
 };
 
 UIRecordDescriptor minigameHudSelectMenuRecords[] = {
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 1, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 2, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 3, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 4, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 5, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 6, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 7, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 8, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 9, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 10, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 11, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 12, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x37, 0x35), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 13, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x139, 0x138, 0x134), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x138, 0x137, 0x133), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 21, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x137, 0x136, 0x132), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 21, 0x1, 0.0f, 0, 1, 1 },
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x30, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 0, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 1, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 2, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 3, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 4, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 5, 3, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 7, 6, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 7, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 8, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 9, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 10, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 11, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 12, 3, 0),
+    UI_DESC(US_JP(0x37, 0x35), UI_DESC_STOPPED, 7, 13, 3, 0),
+    UI_DESC(EU_US_JP(0x139, 0x138, 0x134), UI_DESC_PLAYING, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0x138, 0x137, 0x133), UI_DESC_PLAYING, 6, 21, 1, 0),
+    UI_DESC(EU_US_JP(0x137, 0x136, 0x132), UI_DESC_PLAYING, 6, 21, 1, 1),
     { UI_DESC_END },
 };
 
@@ -471,10 +475,10 @@ u16 minigameHudSelectMenuGameElements[] = {
 };
 
 UIRecordDescriptor minigameHudResultBannerRecords[] = {
-    { 0x0, US_JP(0xDF, 0xDD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x5, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xDF, 0xDD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x5, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xDF, 0xDD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x5, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xDF, 0xDD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x5, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xDF, 0xDD), UI_DESC_HIDDEN_PLAYING, 5, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0xDF, 0xDD), UI_DESC_HIDDEN_PLAYING, 5, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0xDF, 0xDD), UI_DESC_HIDDEN_PLAYING, 5, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0xDF, 0xDD), UI_DESC_HIDDEN_PLAYING, 5, UI_NO_PARENT, 3, 0),
     { UI_DESC_END },
 };
 
@@ -484,48 +488,48 @@ u16 minigameHudResultBannerElements[] = {
 };
 
 UIRecordDescriptor minigameHudHelpRecords[] = {
-    { 0x0, EU_US_JP(0x139, 0x138, 0x134), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x138, 0x137, 0x133), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x137, 0x136, 0x132), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x11, 0.0f, 0, 1, 0 },
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 3, 0x11, 0.0f, 0, 1, 0 },
-    { 0x0, 0xA, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 3, 0x11, 0.0f, 0, 1, 0 },
-    { 0x0, 0xBA, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0xA, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x11, 0.0f, 0, 1, 0 },
-    { 0x0, 0x5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 9, 0x3, 0.0f, 0, 1, 3 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 9, 0x3, 0.0f, 0, 1, 2 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 9, 0x3, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 9, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 10, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 11, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 12, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 13, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 10, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 11, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 12, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 13, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 10, 0x3, 0.0f, 0, 1, 2 },
-    { 0x0, 0x6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 11, 0x3, 0.0f, 0, 1, 2 },
-    { 0x0, 0x6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 12, 0x3, 0.0f, 0, 1, 2 },
-    { 0x0, 0x6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 13, 0x3, 0.0f, 0, 1, 2 },
-    { 0x0, 0x3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 26, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0xF6, 0xF5, 0xF1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0xF5, 0xF4, 0xF0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 28, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0xF7, 0xF6, 0xF2), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 28, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0xF4, 0xF3, 0xEF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 28, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0xF2, 0xF1, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 31, 0x1, 0.0f, 0, 1, 4 },
-    { 0x0, EU_US_JP(0xF2, 0xF1, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 31, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0xF2, 0xF1, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 31, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0xF2, 0xF1, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 31, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0xF2, 0xF1, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 31, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0xA, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0xB, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 37, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 37, 0x3, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 39, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 37, 0x3, 0.0f, 0, 1, 0 },
+    UI_DESC(EU_US_JP(0x139, 0x138, 0x134), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0x138, 0x137, 0x133), UI_DESC_PLAYING, 6, 0, 1, 0),
+    UI_DESC(EU_US_JP(0x137, 0x136, 0x132), UI_DESC_PLAYING, 6, 0, 1, 1),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, UI_NO_PARENT, 17, 0),
+    UI_DESC(0x7, UI_DESC_STOPPED, 7, 3, 17, 0),
+    UI_DESC(0xA, UI_DESC_PLAYING, 6, 3, 17, 0),
+    UI_DESC(0xBA, UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0xA, UI_DESC_STOPPED, 6, UI_NO_PARENT, 17, 0),
+    UI_DESC(0x5, UI_DESC_STOPPED, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(0x1, UI_DESC_STOPPED, 6, 9, 3, 3),
+    UI_DESC(0x1, UI_DESC_STOPPED, 6, 9, 3, 2),
+    UI_DESC(0x1, UI_DESC_STOPPED, 6, 9, 3, 1),
+    UI_DESC(0x1, UI_DESC_STOPPED, 6, 9, 3, 0),
+    UI_DESC(0x7, UI_DESC_STOPPED, 6, 10, 3, 0),
+    UI_DESC(0x7, UI_DESC_STOPPED, 6, 11, 3, 0),
+    UI_DESC(0x7, UI_DESC_STOPPED, 6, 12, 3, 0),
+    UI_DESC(0x7, UI_DESC_STOPPED, 6, 13, 3, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 6, 10, 1, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 6, 11, 1, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 6, 12, 1, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 6, 13, 1, 1),
+    UI_DESC(0x6, UI_DESC_STOPPED, 6, 10, 3, 2),
+    UI_DESC(0x6, UI_DESC_STOPPED, 6, 11, 3, 2),
+    UI_DESC(0x6, UI_DESC_STOPPED, 6, 12, 3, 2),
+    UI_DESC(0x6, UI_DESC_STOPPED, 6, 13, 3, 2),
+    UI_DESC(0x3, UI_DESC_PLAYING, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(0x15, UI_DESC_STOPPED, 6, 26, 1, 0),
+    UI_DESC(EU_US_JP(0xF6, 0xF5, 0xF1), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0xF5, 0xF4, 0xF0), UI_DESC_STOPPED, 6, 28, 1, 0),
+    UI_DESC(EU_US_JP(0xF7, 0xF6, 0xF2), UI_DESC_STOPPED, 6, 28, 1, 1),
+    UI_DESC(EU_US_JP(0xF4, 0xF3, 0xEF), UI_DESC_STOPPED, 6, 28, 1, 1),
+    UI_DESC(EU_US_JP(0xF2, 0xF1, 0xED), UI_DESC_STOPPED, 6, 31, 1, 4),
+    UI_DESC(EU_US_JP(0xF2, 0xF1, 0xED), UI_DESC_STOPPED, 6, 31, 1, 3),
+    UI_DESC(EU_US_JP(0xF2, 0xF1, 0xED), UI_DESC_STOPPED, 6, 31, 1, 2),
+    UI_DESC(EU_US_JP(0xF2, 0xF1, 0xED), UI_DESC_STOPPED, 6, 31, 1, 1),
+    UI_DESC(EU_US_JP(0xF2, 0xF1, 0xED), UI_DESC_STOPPED, 6, 31, 1, 0),
+    UI_DESC(0xA, UI_DESC_STOPPED, 6, UI_NO_PARENT, 3, 0),
+    UI_DESC(0xB, UI_DESC_STOPPED, 6, 37, 3, 0),
+    UI_DESC(0xE, UI_DESC_STOPPED, 6, 37, 3, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 6, 39, 1, 0),
+    UI_DESC(0xF, UI_DESC_HIDDEN_PLAYING, 6, 37, 3, 0),
     { UI_DESC_END },
 };
 
@@ -652,8 +656,8 @@ u16 minigameHudHelpParticipantElements[] = {
 };
 
 UIRecordDescriptor minigameHudPauseHelpBannerRecords[] = {
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x2, UI_NO_PARENT, 0x11, 0.0f, 0, 1, 0 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x2, 0, 0x11, 0.0f, 0, 1, 0 },
+    UI_DESC(0x1, UI_DESC_PLAYING, 2, UI_NO_PARENT, 17, 0),
+    UI_DESC(0x0, UI_DESC_STOPPED, 2, 0, 17, 0),
     { UI_DESC_END },
 };
 
@@ -754,22 +758,22 @@ u16 minigameHudPauseHelpBannerElements[][2] = {
 };
 
 UIRecordDescriptor practiceMenu_typeIcons_uiRecords[] = {
-    { 0x0, 0x3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 4 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 3 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 2 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 2, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 3, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 4, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 5, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 4 },
-    { 0x0, 0x2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 3 },
-    { 0x0, 0x2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 2 },
-    { 0x0, 0x2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3, UI_DESC_PLAYING, 8, UI_NO_PARENT, 11, 0),
+    UI_DESC(0x1, UI_DESC_STOPPED, 7, 0, 11, 4),
+    UI_DESC(0x1, UI_DESC_STOPPED, 7, 0, 11, 3),
+    UI_DESC(0x1, UI_DESC_STOPPED, 7, 0, 11, 2),
+    UI_DESC(0x1, UI_DESC_STOPPED, 7, 0, 11, 1),
+    UI_DESC(0x1, UI_DESC_STOPPED, 7, 0, 11, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, 1, 11, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, 2, 11, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, 3, 11, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, 4, 11, 0),
+    UI_DESC(0x8, UI_DESC_STOPPED, 7, 5, 11, 0),
+    UI_DESC(0x2, UI_DESC_STOPPED, 7, 0, 11, 4),
+    UI_DESC(0x2, UI_DESC_STOPPED, 7, 0, 11, 3),
+    UI_DESC(0x2, UI_DESC_STOPPED, 7, 0, 11, 2),
+    UI_DESC(0x2, UI_DESC_STOPPED, 7, 0, 11, 1),
+    UI_DESC(0x2, UI_DESC_STOPPED, 7, 0, 11, 0),
     { UI_DESC_END },
 };
 
@@ -782,42 +786,42 @@ u16 practiceMenu_typeTitleElements[] = {
 };
 
 UIRecordDescriptor practiceMenu_charSelect_uiRecords[] = {
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x13, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x45, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x13, 0, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 4, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x44, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 6, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x50, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x4F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 8, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x52, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 2, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 11, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 9, 0x1, 0.0f, 0, 1, 0 },
+    UI_DESC(0x46, UI_DESC_PLAYING, 19, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x45, UI_DESC_PLAYING, 19, 0, 9, 3),
+    UI_DESC(0x46, UI_DESC_PLAYING, 7, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x47, UI_DESC_PLAYING, 6, 2, 9, 3),
+    UI_DESC(0x48, UI_DESC_PLAYING, 6, 2, 9, 3),
+    UI_DESC(0x49, UI_DESC_STOPPED, 6, 4, 9, 0),
+    UI_DESC(0x44, UI_DESC_PLAYING, 6, 2, 9, 3),
+    UI_DESC(0x43, UI_DESC_HIDDEN_PLAYING, 6, 6, 9, 0),
+    UI_DESC(0x50, UI_DESC_HIDDEN_PLAYING, 7, 2, 9, 3),
+    UI_DESC(0x53, UI_DESC_HIDDEN_PLAYING, 7, 2, 9, 3),
+    UI_DESC(0x4F, UI_DESC_STOPPED, 7, 8, 9, 0),
+    UI_DESC(0x52, UI_DESC_STOPPED, 7, 2, 9, 3),
+    UI_DESC(0x51, UI_DESC_STOPPED, 7, 11, 9, 0),
+    UI_DESC(0x82, UI_DESC_STOPPED, 7, 9, 1, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor practiceMenu_subMenu_uiRecords[] = {
-    { 0x0, 0x74, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x73, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x76, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 11 },
-    { 0x0, 0x76, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 10 },
-    { 0x0, 0x76, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 9 },
-    { 0x0, 0x76, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 8 },
-    { 0x0, 0x75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0x9, 0.0f, 0, 1, 3 },
-    { 0x0, 0x75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0x9, 0.0f, 0, 1, 2 },
-    { 0x0, 0x75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0x9, 0.0f, 0, 1, 1 },
-    { 0x0, 0x75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0x9, 0.0f, 0, 1, 0 },
-    { 0x0, 0x71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 7 },
-    { 0x0, 0x71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 6 },
-    { 0x0, 0x71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 5 },
-    { 0x0, 0x71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 1, 0x9, 0.0f, 0, 1, 4 },
-    { 0x1, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x1, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x1, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
-    { 0x1, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x9, 0.0f, 0, 1, 0 },
+    UI_DESC(0x74, UI_DESC_PLAYING, 8, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x73, UI_DESC_PLAYING, 7, UI_NO_PARENT, 9, 0),
+    UI_DESC(0x76, UI_DESC_STOPPED, 6, 1, 9, 11),
+    UI_DESC(0x76, UI_DESC_STOPPED, 6, 1, 9, 10),
+    UI_DESC(0x76, UI_DESC_STOPPED, 6, 1, 9, 9),
+    UI_DESC(0x76, UI_DESC_STOPPED, 6, 1, 9, 8),
+    UI_DESC(0x75, UI_DESC_STOPPED, 7, 1, 9, 3),
+    UI_DESC(0x75, UI_DESC_STOPPED, 7, 1, 9, 2),
+    UI_DESC(0x75, UI_DESC_STOPPED, 7, 1, 9, 1),
+    UI_DESC(0x75, UI_DESC_STOPPED, 7, 1, 9, 0),
+    UI_DESC(0x71, UI_DESC_STOPPED, 6, 1, 9, 7),
+    UI_DESC(0x71, UI_DESC_STOPPED, 6, 1, 9, 6),
+    UI_DESC(0x71, UI_DESC_STOPPED, 6, 1, 9, 5),
+    UI_DESC(0x71, UI_DESC_STOPPED, 6, 1, 9, 4),
+    { UI_DESC_TEXT, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 9, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 9, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 9, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 0x72, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 9, 0.0f, FALSE, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -840,21 +844,21 @@ s16 practiceMenu_subMenuTextIds[][4] = {
 };
 
 UIRecordDescriptor practiceInstruction_uiRecords[] = {
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x36, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0xB, 0.0f, 0, 1, 4 },
-    { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x33, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 0, 0xB, 0.0f, 0, 1, 2 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 0, 0xB, 0.0f, 0, 1, 3 },
-    { 0x0, 0x20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 5, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0xB, 0.0f, 0, 1, 5 },
-    { 0x0, 0x25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x1, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x1, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 0, 0xB, 0.0f, 0, 1, 2 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0xB, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 11, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 11, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 11, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3E, UI_DESC_PLAYING, 6, UI_NO_PARENT, 11, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 6, 0, 11, 0),
+    UI_DESC(0x36, UI_DESC_PLAYING, 6, 0, 11, 4),
+    UI_DESC(0x23, UI_DESC_PLAYING, 6, 0, 11, 1),
+    UI_DESC(0x33, UI_DESC_STOPPED, 6, 0, 11, 2),
+    UI_DESC(0x3F, UI_DESC_STOPPED, 6, 0, 11, 3),
+    UI_DESC(0x20, UI_DESC_STOPPED, 6, 5, 11, 0),
+    UI_DESC(0x3C, UI_DESC_PLAYING, 6, 0, 11, 5),
+    UI_DESC(0x25, UI_DESC_PLAYING, 6, UI_NO_PARENT, 11, 0),
+    { UI_DESC_TEXT, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, UI_NO_PARENT, 11, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 0, 11, 0.0f, FALSE, 1, 2 },
+    UI_DESC(0xC, UI_DESC_PLAYING, 6, UI_NO_PARENT, 11, 0),
+    UI_DESC(0xB, UI_DESC_STOPPED, 6, 11, 11, 0),
+    UI_DESC(0xD, UI_DESC_PLAYING, 6, 11, 11, 0),
+    UI_DESC(0xF, UI_DESC_PLAYING, 6, 11, 11, 0),
     { UI_DESC_END },
 };
 
@@ -864,42 +868,42 @@ u16 practiceInstruction_diagramElements[] = {
 };
 
 UIRecordDescriptor practiceGoalHud_uiRecords[] = {
-    { 0x0, 0x3A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x38, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0xB, 0.0f, 0, 1, 4 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0xB, 0.0f, 0, 1, 3 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0xB, 0.0f, 0, 1, 2 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x39, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x34, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 2, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x34, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 3, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x34, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 4, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x34, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 5, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 2, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 3, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 4, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x3F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 5, 0xB, 0.0f, 0, 1, 1 },
-    { 0x0, 0x20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 10, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 11, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 12, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 13, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 2, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 3, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 4, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 5, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3A, UI_DESC_PLAYING, 7, UI_NO_PARENT, 11, 0),
+    UI_DESC(0x38, UI_DESC_PLAYING, 7, 0, 11, 4),
+    UI_DESC(0x39, UI_DESC_PLAYING, 7, 0, 11, 3),
+    UI_DESC(0x39, UI_DESC_PLAYING, 7, 0, 11, 2),
+    UI_DESC(0x39, UI_DESC_PLAYING, 7, 0, 11, 1),
+    UI_DESC(0x39, UI_DESC_PLAYING, 7, 0, 11, 0),
+    UI_DESC(0x34, UI_DESC_PLAYING, 7, 2, 11, 0),
+    UI_DESC(0x34, UI_DESC_PLAYING, 7, 3, 11, 0),
+    UI_DESC(0x34, UI_DESC_PLAYING, 7, 4, 11, 0),
+    UI_DESC(0x34, UI_DESC_PLAYING, 7, 5, 11, 0),
+    UI_DESC(0x3F, UI_DESC_PLAYING, 7, 2, 11, 1),
+    UI_DESC(0x3F, UI_DESC_PLAYING, 7, 3, 11, 1),
+    UI_DESC(0x3F, UI_DESC_PLAYING, 7, 4, 11, 1),
+    UI_DESC(0x3F, UI_DESC_PLAYING, 7, 5, 11, 1),
+    UI_DESC(0x20, UI_DESC_STOPPED, 7, 10, 11, 0),
+    UI_DESC(0x20, UI_DESC_STOPPED, 7, 11, 11, 0),
+    UI_DESC(0x20, UI_DESC_STOPPED, 7, 12, 11, 0),
+    UI_DESC(0x20, UI_DESC_STOPPED, 7, 13, 11, 0),
+    UI_DESC(0x31, UI_DESC_PLAYING, 7, 2, 11, 0),
+    UI_DESC(0x31, UI_DESC_PLAYING, 7, 3, 11, 0),
+    UI_DESC(0x31, UI_DESC_PLAYING, 7, 4, 11, 0),
+    UI_DESC(0x31, UI_DESC_PLAYING, 7, 5, 11, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor practiceCompleteBanner_uiRecords[] = {
-    { 0x0, 0x35, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x35, UI_DESC_PLAYING, 5, UI_NO_PARENT, 11, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor practiceGuidedMessage_uiRecords[] = {
-    { 0x0, 0x3E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x2F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, 0, 0xB, 0.0f, 0, 1, 0 },
-    { 0x0, 0x36, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, 0, 0xB, 0.0f, 0, 1, 4 },
-    { 0x0, 0x3C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, 0, 0xB, 0.0f, 0, 1, 5 },
-    { 0x1, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, UI_NO_PARENT, 0xB, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3E, UI_DESC_PLAYING, 4, UI_NO_PARENT, 11, 0),
+    UI_DESC(0x2F, UI_DESC_PLAYING, 4, 0, 11, 0),
+    UI_DESC(0x36, UI_DESC_PLAYING, 4, 0, 11, 4),
+    UI_DESC(0x3C, UI_DESC_PLAYING, 4, 0, 11, 5),
+    { UI_DESC_TEXT, 0x30, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, UI_NO_PARENT, 11, 0.0f, FALSE, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -935,33 +939,50 @@ u16 homeRunBannerElements[10] = {
     US_JP(156, 150), US_JP(114, 112), US_JP(115, 113), US_JP(124, 122), US_JP(151, 143), US_JP(153, 147), US_JP(129, 127), US_JP(131, 129), US_JP(152, 144), 0,
 };
 
+// The row of hudEventBannerRecords
+enum {
+    REC_EVENT_BANNER = 0,
+};
 UIRecordDescriptor hudEventBannerRecords[2] = {
-    { 0x0, US_JP(0xFB, 0xF5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
+    { 0, US_JP(0xFB, 0xF5), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 }, // REC_EVENT_BANNER
     { UI_DESC_END },
 };
 
+// The rows of ballLandingMarkerRecords. Each row is the marker for one kind of popup.
+enum {
+    REC_BALL_LANDING_PERFECT_PITCH = 0,
+    REC_BALL_LANDING_HIT_CONTACT = 1,  // the element is set to 1 or 2 when the hit is shown
+    REC_BALL_LANDING_BIG_PLAY = 2,
+};
 UIRecordDescriptor ballLandingMarkerRecords[] = {
-    { 0x0, 0x3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(0x3, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 2, 0), // REC_BALL_LANDING_PERFECT_PITCH
+    UI_DESC(0x1, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 2, 0), // REC_BALL_LANDING_HIT_CONTACT
+    UI_DESC(0x0, UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 2, 0), // REC_BALL_LANDING_BIG_PLAY
     { UI_DESC_END },
 };
 
+// The rows of diamondMiniMapRecords. The runner markers, rows 1 to 4, are not named.
+enum {
+    REC_MINIMAP_RUNNER_PORTRAIT = 5,  // four rows: the portrait of each runner
+    REC_MINIMAP_BASE = 9,             // three rows: the base markers, base 1 first
+    REC_MINIMAP_STEAL = 12,           // the steal arrow; its element changes with the steal
+    REC_MINIMAP_AUTO_RUN = 13,        // shown when the batting team runs automatically
+};
 UIRecordDescriptor diamondMiniMapRecords[] = {
-    { 0x0, US_JP(0xA1, 0x9B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 1, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 4, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA3, 0x9D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA6, 0xA0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xA0, 0x9A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xA1, 0x9B), UI_DESC_PLAYING, 8, UI_NO_PARENT, 2, 0),
+    { 0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP(0xA7, 0xA1), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
+    UI_DESC(0x83, UI_DESC_STOPPED, 7, 1, 1, 0), // REC_MINIMAP_RUNNER_PORTRAIT
+    UI_DESC(0x83, UI_DESC_STOPPED, 7, 2, 1, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 7, 3, 1, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 7, 4, 1, 0),
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0), // REC_MINIMAP_BASE
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xA3, 0x9D), UI_DESC_HIDDEN, 8, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xA6, 0xA0), UI_DESC_HIDDEN_PLAYING, 6, UI_NO_PARENT, 2, 0), // REC_MINIMAP_STEAL
+    UI_DESC(US_JP(0xA0, 0x9A), UI_DESC_HIDDEN_PLAYING, 6, UI_NO_PARENT, 2, 0), // REC_MINIMAP_AUTO_RUN
     { UI_DESC_END },
 };
 
@@ -969,148 +990,152 @@ f32 diamondMiniMapTransform[] = {
     556.0f, 102.0f, 2.29999995f, 2.29999995f, 1.27101526e-37f, 1.60161778e-37f, 1.27100517e-37f, 9.36725424e-38f,
 };
 
+// The row of offscreenFielderIndicatorRecords
+enum {
+    REC_OFFSCREEN_FIELDER = 0,
+};
 UIRecordDescriptor offscreenFielderIndicatorRecords[] = {
-    { 0x0, US_JP(0x10B, 0x105), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x9, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
+    { 0, US_JP(0x10B, 0x105), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_HIDDEN_PLAYING, 9, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 }, // REC_OFFSCREEN_FIELDER
     { UI_DESC_END },
 };
 
 UIRecordDescriptor ballStrikeOutHudRecords[] = {
-    { 0x0, US_JP(0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x105, 0x0FF), UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0),
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_STRIKE_1
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_STRIKE_2
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_BALL_1
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_BALL_2
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_BALL_3
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_OUT_1
+    { 0, US_JP(0x106, 0x100), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_BSO_OUT_2
     { UI_DESC_END },
 };
 
 UIRecordDescriptor scoreInningHudRecords[] = {
-    { 0x0, US_JP(0x114, 0x10E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x118, 0x112), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x11A, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x115, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x117, 0x111), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, 4, 0xF, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, 4, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x114, 0x10E), UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x118, 0x112), UI_DESC_PLAYING, 6, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x11A, 0x114), UI_DESC_PLAYING, 6, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x115, 0x10F), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0), // REC_SCORE_INNING_SUFFIX
+    { 0, US_JP(0x117, 0x111), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 },
+    { 0, 0x1, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, 4, 15, 0.0f, FALSE, 1, 1 }, // REC_SCORE_LOGO_TEAM_0
+    { 0, 0x1, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, 4, 16, 0.0f, FALSE, 1, 0 }, // REC_SCORE_LOGO_TEAM_1
+    { 0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_INNING_ONE_DIGIT
+    { 0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_INNING_ONES
+    { 0, US_JP(0x111, 0x10B), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_INNING_TENS
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_0_ONE_DIGIT
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_0_ONES
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_0_TENS
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_1_ONE_DIGIT
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_1_ONES
+    { 0, US_JP(0x113, 0x10D), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 1, 0 }, // REC_SCORE_TEAM_1_TENS
     { UI_DESC_END },
 };
 
 UIRecordDescriptor starGaugeHudRecords[2][51] = {
     {
-        { 0x0, 0x2C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x1C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x1A, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 2 },
-        { 0x0, 0x21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 8 },
-        { 0x0, 0x21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 9 },
-        { 0x0, 0x1E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 12 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 5, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x1D, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 15 },
-        { 0x0, 0x1D, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 14 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 7, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 8, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x29, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 19 },
-        { 0x0, 0x2B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 18 },
-        { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 5 },
-        { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 4 },
-        { 0x0, 0x25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0x2, 0.0f, 0, 1, 23 },
-        { 0x0, 0x25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0x2, 0.0f, 0, 1, 22 },
-        { 0x0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 17, 0x2, 0.0f, 0, 1, 4 },
-        { 0x0, 0x12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 17, 0x2, 0.0f, 0, 1, 5 },
-        { 0x0, 0x1F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 26 },
-        { 0x0, 0x24, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 28 },
-        { 0x0, 0x26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 30 },
-        { 0x0, US_JP(0x2E, 0x2D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 14 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 13 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 12 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 11 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 10 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 4 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 3 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 2 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 1 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 14 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 13 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 12 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 11 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 10 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 4 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 3 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 2 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 1 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, US_JP(0x2F, 0x2E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 44, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, US_JP(0x2F, 0x2E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 46, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 0, 0x2, 0.0f, 0, 1, 33 },
-        { 0x0, 0x27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 0, 0x2, 0.0f, 0, 1, 32 },
+        UI_DESC(0x2C, UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0),
+        UI_DESC(0x1C, UI_DESC_PLAYING, 7, 0, 2, 0),
+        UI_DESC(0x1A, UI_DESC_PLAYING, 7, 0, 2, 2),
+        UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 8), // REC_STAR_GAUGE_FIELDING_STAR_ICON
+        UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 9), // REC_STAR_GAUGE_BATTING_STAR_ICON
+        UI_DESC(0x1E, UI_DESC_PLAYING, 7, 0, 2, 12),
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
+        UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 15),
+        UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 14),
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
+        UI_DESC(0x29, UI_DESC_PLAYING, 7, 0, 2, 19),
+        UI_DESC(0x2B, UI_DESC_PLAYING, 7, 0, 2, 18),
+        UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 5), // REC_STAR_GAUGE_FIELDING_CLASS
+        UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 4), // REC_STAR_GAUGE_BATTING_CLASS
+        UI_DESC(0x25, UI_DESC_STOPPED, 7, 0, 2, 23), // REC_STAR_GAUGE_FIELDING_PORT
+        UI_DESC(0x25, UI_DESC_STOPPED, 7, 0, 2, 22), // REC_STAR_GAUGE_BATTING_PORT
+        UI_DESC(0x10, UI_DESC_STOPPED, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_CHEM_LINKS
+        UI_DESC(0x11, UI_DESC_PLAYING, 7, 17, 2, 4),
+        UI_DESC(0x12, UI_DESC_PLAYING, 7, 17, 2, 5),
+        UI_DESC(0x1F, UI_DESC_PLAYING, 7, 0, 2, 26),
+        UI_DESC(0x24, UI_DESC_PLAYING, 7, 0, 2, 28), // REC_STAR_GAUGE_VS_MATCHUP
+        UI_DESC(0x26, UI_DESC_PLAYING, 7, 0, 2, 30), // REC_STAR_GAUGE_STAR_CHANCE
+        UI_DESC(US_JP(0x2E, 0x2D), UI_DESC_STOPPED, 7, UI_NO_PARENT, 2, 0),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 14),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 13),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 12),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 11),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 10),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 4),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 3),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 2),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 1),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 0),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 14), // REC_STAR_GAUGE_FIELDING_STARS
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 13),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 12),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 11),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 10),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 4), // REC_STAR_GAUGE_BATTING_STARS
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 3),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 2),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 1),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 0),
+        UI_DESC(US_JP(0x2F, 0x2E), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_GAIN_BANNER
+        UI_DESC(0x16, UI_DESC_STOPPED, 7, 44, 2, 0), // REC_STAR_GAUGE_GAIN_TEXT
+        UI_DESC(US_JP(0x2F, 0x2E), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_LOSE_BANNER
+        UI_DESC(0x16, UI_DESC_STOPPED, 7, 46, 2, 0), // REC_STAR_GAUGE_LOSE_TEXT
+        UI_DESC(0x27, UI_DESC_HIDDEN_PLAYING, 7, 0, 2, 33), // REC_STAR_GAUGE_FIELDING_SUPERSTAR
+        UI_DESC(0x27, UI_DESC_HIDDEN_PLAYING, 7, 0, 2, 32), // REC_STAR_GAUGE_BATTING_SUPERSTAR
         { UI_DESC_END },
     },
     {
-        { 0x0, 0x2C, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x1B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 1 },
-        { 0x0, 0x19, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 3 },
-        { 0x0, 0x21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 10 },
-        { 0x0, 0x21, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 11 },
-        { 0x0, 0x1E, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 13 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 5, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x1D, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 17 },
-        { 0x0, 0x1D, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 16 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 7, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 8, 0x1, 0.0f, 0, 1, 0 },
-        { 0x0, 0x29, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 21 },
-        { 0x0, 0x2B, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 20 },
-        { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 7 },
-        { 0x0, 0x23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 6 },
-        { 0x0, 0x25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0x2, 0.0f, 0, 1, 25 },
-        { 0x0, 0x25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 0, 0x2, 0.0f, 0, 1, 24 },
-        { 0x0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 17, 0x2, 0.0f, 0, 1, 6 },
-        { 0x0, 0x12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 17, 0x2, 0.0f, 0, 1, 7 },
-        { 0x0, 0x1F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 27 },
-        { 0x0, 0x24, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 29 },
-        { 0x0, 0x26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, 0.0f, 0, 1, 31 },
-        { 0x0, US_JP(0x2E, 0x2D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 19 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 18 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 17 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 16 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 15 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 9 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 8 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 7 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 6 },
-        { 0x0, 0x17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, 23, 0x2, 0.0f, 0, 1, 5 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 19 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 18 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 17 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 16 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 15 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 9 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 8 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 7 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 6 },
-        { 0x0, 0x18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 23, 0x2, 0.0f, 0, 1, 5 },
-        { 0x0, US_JP(0x2F, 0x2E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 44, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, US_JP(0x2F, 0x2E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x7, 46, 0x2, 0.0f, 0, 1, 0 },
-        { 0x0, 0x27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 0, 0x2, 0.0f, 0, 1, 35 },
-        { 0x0, 0x27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, 0, 0x2, 0.0f, 0, 1, 34 },
+        UI_DESC(0x2C, UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0),
+        UI_DESC(0x1B, UI_DESC_PLAYING, 7, 0, 2, 1),
+        UI_DESC(0x19, UI_DESC_PLAYING, 7, 0, 2, 3),
+        UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 10), // REC_STAR_GAUGE_FIELDING_STAR_ICON
+        UI_DESC(0x21, UI_DESC_PLAYING, 7, 0, 2, 11), // REC_STAR_GAUGE_BATTING_STAR_ICON
+        UI_DESC(0x1E, UI_DESC_PLAYING, 7, 0, 2, 13),
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 5, 1, 0), // REC_STAR_GAUGE_NEXT_BATTER
+        UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 17),
+        UI_DESC(0x1D, UI_DESC_PLAYING, 7, 0, 2, 16),
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 7, 1, 0), // REC_STAR_GAUGE_FIELDING_PITCHER
+        UI_DESC(0x83, UI_DESC_STOPPED, 7, 8, 1, 0), // REC_STAR_GAUGE_BATTER
+        UI_DESC(0x29, UI_DESC_PLAYING, 7, 0, 2, 21),
+        UI_DESC(0x2B, UI_DESC_PLAYING, 7, 0, 2, 20),
+        UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 7), // REC_STAR_GAUGE_FIELDING_CLASS
+        UI_DESC(0x23, UI_DESC_PLAYING, 7, 0, 2, 6), // REC_STAR_GAUGE_BATTING_CLASS
+        UI_DESC(0x25, UI_DESC_STOPPED, 7, 0, 2, 25), // REC_STAR_GAUGE_FIELDING_PORT
+        UI_DESC(0x25, UI_DESC_STOPPED, 7, 0, 2, 24), // REC_STAR_GAUGE_BATTING_PORT
+        UI_DESC(0x10, UI_DESC_STOPPED, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_CHEM_LINKS
+        UI_DESC(0x11, UI_DESC_PLAYING, 7, 17, 2, 6),
+        UI_DESC(0x12, UI_DESC_PLAYING, 7, 17, 2, 7),
+        UI_DESC(0x1F, UI_DESC_PLAYING, 7, 0, 2, 27),
+        UI_DESC(0x24, UI_DESC_PLAYING, 7, 0, 2, 29), // REC_STAR_GAUGE_VS_MATCHUP
+        UI_DESC(0x26, UI_DESC_PLAYING, 7, 0, 2, 31), // REC_STAR_GAUGE_STAR_CHANCE
+        UI_DESC(US_JP(0x2E, 0x2D), UI_DESC_STOPPED, 7, UI_NO_PARENT, 2, 0),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 19),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 18),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 17),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 16),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 15),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 9),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 8),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 7),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 6),
+        UI_DESC(0x17, UI_DESC_PLAYING, 7, 23, 2, 5),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 19), // REC_STAR_GAUGE_FIELDING_STARS
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 18),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 17),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 16),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 15),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 9), // REC_STAR_GAUGE_BATTING_STARS
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 8),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 7),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 6),
+        UI_DESC(0x18, UI_DESC_STOPPED, 7, 23, 2, 5),
+        UI_DESC(US_JP(0x2F, 0x2E), UI_DESC_STOPPED, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_GAIN_BANNER
+        UI_DESC(0x16, UI_DESC_STOPPED, 7, 44, 2, 0), // REC_STAR_GAUGE_GAIN_TEXT
+        UI_DESC(US_JP(0x2F, 0x2E), UI_DESC_HIDDEN, 7, UI_NO_PARENT, 2, 0), // REC_STAR_GAUGE_LOSE_BANNER
+        UI_DESC(0x16, UI_DESC_STOPPED, 7, 46, 2, 0), // REC_STAR_GAUGE_LOSE_TEXT
+        UI_DESC(0x27, UI_DESC_HIDDEN_PLAYING, 7, 0, 2, 35), // REC_STAR_GAUGE_FIELDING_SUPERSTAR
+        UI_DESC(0x27, UI_DESC_HIDDEN_PLAYING, 7, 0, 2, 34), // REC_STAR_GAUGE_BATTING_SUPERSTAR
         { UI_DESC_END },
     },
 };
@@ -1129,45 +1154,45 @@ u8 moonShotStarDrainFrames[] = {
 };
 
 UIRecordDescriptor pitchChargeGaugeHudRecords[] = {
-    { 0x0, US_JP(0x4B, 0x4A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x47, 0x46), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x48, 0x47), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4A, 0x49), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4F, 0x4E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x46, 0x45), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4D, 0x4C), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4C, 0x4B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 6, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x4B, 0x4A), UI_DESC_STOPPED, 8, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x47, 0x46), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x48, 0x47), UI_DESC_STOPPED, 8, 0, 2, 0), // REC_PITCH_CHARGE_PERFECT
+    UI_DESC(US_JP(0x4A, 0x49), UI_DESC_STOPPED, 8, 0, 2, 0), // REC_PITCH_CHARGE_FILL
+    UI_DESC(US_JP(0x4F, 0x4E), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x46, 0x45), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x4D, 0x4C), UI_DESC_STOPPED, 8, 0, 2, 0), // REC_PITCH_CHARGE_BURST
+    UI_DESC(US_JP(0x4C, 0x4B), UI_DESC_PLAYING, 8, 6, 2, 0), // REC_PITCH_CHARGE_BURST_ANIM
     { UI_DESC_END },
 };
 
 UIRecordDescriptor chargeGaugeHudRecords[] = {
-    { 0x0, US_JP(0x4B, 0x4A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x47, 0x46), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x49, 0x48), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4A, 0x49), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4E, 0x4D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x46, 0x45), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4D, 0x4C), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x4C, 0x4B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 6, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x50, 0x4F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x4B, 0x4A), UI_DESC_STOPPED, 8, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x47, 0x46), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x49, 0x48), UI_DESC_PLAYING, 8, 0, 2, 0), // REC_CHARGE_GAUGE_BAR
+    UI_DESC(US_JP(0x4A, 0x49), UI_DESC_STOPPED, 8, 0, 2, 0), // REC_CHARGE_GAUGE_FILL
+    UI_DESC(US_JP(0x4E, 0x4D), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x46, 0x45), UI_DESC_PLAYING, 8, 0, 2, 0),
+    UI_DESC(US_JP(0x4D, 0x4C), UI_DESC_STOPPED, 8, 0, 2, 0), // REC_CHARGE_GAUGE_BURST
+    UI_DESC(US_JP(0x4C, 0x4B), UI_DESC_PLAYING, 8, 6, 2, 0), // REC_CHARGE_GAUGE_BURST_ANIM
+    UI_DESC(US_JP(0x50, 0x4F), UI_DESC_PLAYING, 8, 0, 2, 0),
     { UI_DESC_END },
-    { 0x0, US_JP(0x108, 0x102), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x108, 0x102), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor onBaseChemLinksRecords[] = {
-    { 0x0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0x11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, 0x12, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, 0.0f, 0, 1, 3 },
+    UI_DESC(0x10, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0), // REC_CHEM_LINKS_GROUP
+    UI_DESC(0x11, UI_DESC_PLAYING, 6, 0, 2, 0), // REC_CHEM_LINKS_THIRD_BASE
+    UI_DESC(0x11, UI_DESC_PLAYING, 6, 0, 2, 1), // REC_CHEM_LINKS_SECOND_BASE
+    UI_DESC(0x11, UI_DESC_PLAYING, 6, 0, 2, 2), // REC_CHEM_LINKS_FIRST_BASE
+    UI_DESC(0x12, UI_DESC_PLAYING, 6, 0, 2, 3),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor outsIndicatorRecords[] = {
-    { 0x0, US_JP(0xD5, 0xCF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
-    { 0x0, US_JP(0xD4, 0xCE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
-    { 0x0, US_JP(0xD4, 0xCE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
+    { 0, US_JP(0xD5, 0xCF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 },
+    { 0, US_JP(0xD4, 0xCE), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 },
+    { 0, US_JP(0xD4, 0xCE), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 },
     { UI_DESC_END },
 };
 
@@ -1176,21 +1201,21 @@ s16 offScreenCharacterBounds[8] = {
 };
 
 UIRecordDescriptor pauseOptionListRecords[] = {
-    { 0x0, US_JP(0xD1, 0xCF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x2, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xDA, 0xD8), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x2, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0xBE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x2, 1, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xCE, 0xCD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x2, 1, 0x1, 0.0f, 0, 1, 1 },
+    UI_DESC(US_JP(0xD1, 0xCF), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP(0xDA, 0xD8), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0), // REC_PAUSE_OPTION_PANEL
+    UI_DESC(0xBE, UI_DESC_STOPPED, 2, 1, 1, 0), // REC_PAUSE_OPTION_LABEL
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1), // REC_PAUSE_OPTION_ROWS
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
+    UI_DESC(US_JP(0xCE, 0xCD), UI_DESC_HIDDEN, 2, 1, 1, 1),
     { UI_DESC_END },
 };
 
 UIRecordDescriptor pauseSubPanelRecords[] = {
-    { 0x0, US_JP(0xD1, 0xCF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xD1, 0xCF), UI_DESC_PLAYING, 8, UI_NO_PARENT, 1, 0), // REC_PAUSE_SUB_PANEL
     { UI_DESC_END },
 };
 
@@ -1235,8 +1260,8 @@ u8 pauseOptionExitFrames[][7] = {
 };
 
 UIRecordDescriptor pausePageIndicatorRecords[] = {
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x13, 0.0f, 0, 1, 0 },
-    { 0x0, 0xB, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 0, 0x13, 0.0f, 0, 1, 0 },
+    UI_DESC(0xC, UI_DESC_STOPPED, 5, UI_NO_PARENT, 19, 0), // REC_PAUSE_PAGE_FADE
+    UI_DESC(0xB, UI_DESC_STOPPED, 5, 0, 19, 0), // REC_PAUSE_PAGE_DOTS
     { UI_DESC_END },
 };
 
@@ -1250,57 +1275,57 @@ u16 pausePageIndicatorFrames[][3] = {
 };
 
 UIRecordDescriptor pauseControlsMenuRecords[] = {
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x11E, 0x11D, 0x119), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x115, 0x114, 0x110), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 2, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x11D, 0x11C, 0x118), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 13, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 14, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 15, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 16, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 13, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 14, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 15, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 16, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x113, 0x112, 0x10E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 2, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 25, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x115, 0x114, 0x110), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x11D, 0x11C, 0x118), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x114, 0x113, 0x10F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x116, 0x115, 0x111), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 3 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 2 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x11A, 0x119, 0x115), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 27, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 37, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 38, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 39, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x118, 0x117, 0x113), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 40, 0x1, 0.0f, 0, 1, 1 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 37, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 38, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 39, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x119, 0x118, 0x114), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 40, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, EU_US_JP(0x113, 0x112, 0x10E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 49, 0x1, 0.0f, 0, 1, 0 },
+    UI_DESC(0x1, UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(0x16, UI_DESC_PLAYING, 5, 0, 1, 0),
+    UI_DESC(EU_US_JP(0x11E, 0x11D, 0x119), UI_DESC_PLAYING, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_US_JP(0x115, 0x114, 0x110), UI_DESC_PLAYING, 5, 2, 1, 1),
+    UI_DESC(EU_US_JP(0x11D, 0x11C, 0x118), UI_DESC_STOPPED, 5, 2, 1, 1), // REC_PAUSE_CONTROLS_PORT_TEAM_0
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 3, 1, 3), // REC_PAUSE_CONTROLS_OPTION_TEAM_0
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 3, 1, 2),
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 3, 1, 1),
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 3, 1, 3), // REC_PAUSE_CONTROLS_TOGGLE_TEAM_0
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 3, 1, 2),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 3, 1, 1),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 3, 1, 3),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 3, 1, 2),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 3, 1, 1),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 3, 1, 0),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 13, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 14, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 15, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 16, 1, 1),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 13, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 14, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 15, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 16, 1, 0),
+    UI_DESC(EU_US_JP(0x113, 0x112, 0x10E), UI_DESC_PLAYING, 5, 2, 1, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 5, 25, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_0
+    UI_DESC(EU_US_JP(0x115, 0x114, 0x110), UI_DESC_PLAYING, 5, 2, 1, 0),
+    UI_DESC(EU_US_JP(0x11D, 0x11C, 0x118), UI_DESC_STOPPED, 5, 2, 1, 0), // REC_PAUSE_CONTROLS_PORT_TEAM_1
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 27, 1, 3), // REC_PAUSE_CONTROLS_OPTION_TEAM_1
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 27, 1, 2),
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 27, 1, 1),
+    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 5, 27, 1, 0),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 27, 1, 3), // REC_PAUSE_CONTROLS_TOGGLE_TEAM_1
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 27, 1, 2),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 27, 1, 1),
+    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 5, 27, 1, 0),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 27, 1, 3),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 27, 1, 2),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 27, 1, 1),
+    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 5, 27, 1, 0),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 37, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 38, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 39, 1, 1),
+    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 5, 40, 1, 1),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 37, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 38, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 39, 1, 0),
+    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 5, 40, 1, 0),
+    UI_DESC(EU_US_JP(0x113, 0x112, 0x10E), UI_DESC_PLAYING, 5, 2, 1, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 5, 49, 1, 0), // REC_PAUSE_CONTROLS_CAPTAIN_TEAM_1
     { UI_DESC_END },
 };
 
@@ -1308,21 +1333,41 @@ u16 controlOptionLabelFrames[8] = {
     0x1, 0x0, 0x1, 0xE, 0x1, 0xE, 0x3, 0x2,
 };
 
+// The row of starChanceHudRecords
+enum {
+    REC_STAR_CHANCE_BANNER = 0,
+};
 UIRecordDescriptor starChanceHudRecords[] = {
-    { 0x0, US_JP(0x35, 0x34), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x35, 0x34), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0), // REC_STAR_CHANCE_BANNER
     { UI_DESC_END },
 };
 
 UIRecordDescriptor starChanceVsHudRecords[] = {
-    { 0x0, US_JP(0x9F, 0x99), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x9F, 0x99), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
     { UI_DESC_END },
 };
 
+// The rows of scoutMissionIntroDescriptors. Rows 0, 1 and 3 are not named.
+enum {
+    REC_SCOUT_INTRO_MISSION_NAME = 2,  // the mission name, its frame from scoutMissionBannerFrames
+};
+// The rows of scoutMissionStartDescriptors. Rows 0 and 1 are not named.
+enum {
+    REC_SCOUT_START_MISSION_NAME = 2,  // the mission name, its frame from scoutMissionBannerFrames
+};
+// The rows of scoutMissionBannerDescriptors. Rows 0 and 1 are not named.
+enum {
+    REC_SCOUT_BANNER_MISSION_NAME = 2,  // the mission name, its frame from scoutMissionBannerFrames
+};
+// The row of scoutMissionCountdownDescriptors.
+enum {
+    REC_SCOUT_COUNTDOWN_MESSAGE = 0,  // the message; its element changes when the mission failed
+};
 UIRecordDescriptor scoutMissionIntroDescriptors[] = {
-    { 0x0, US_JP(0x5B, 0x59), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5C, 0x5A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x65, 0x63), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x65, 0x63), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 1, 0x2, 0.0f, 0, 1, 1 },
+    UI_DESC(US_JP(0x5B, 0x59), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x65, 0x63), UI_DESC_STOPPED, 4, 1, 2, 0), // REC_SCOUT_INTRO_MISSION_NAME
+    UI_DESC(US_JP(0x65, 0x63), UI_DESC_STOPPED, 4, 1, 2, 1),
     { UI_DESC_END },
 };
 
@@ -1336,161 +1381,221 @@ struct {
     u8 tail[28];
 } scoutMissionCountdownDescriptors = {
     {
-        { 0x0, US_JP(0x59, 0x57), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+        { 0x0, US_JP(0x59, 0x57), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 }, // REC_SCOUT_COUNTDOWN_MESSAGE
         { UI_DESC_END },
     },
     { 0x6, 0xFF, 0xFF, 0xFF, 0xFF, 0x1, 0x2, 0xFF, 0xFF, 0xFF, 0x5, 0x6, 0x7, 0xFF, 0xFF, 0x0, 0x1, 0x2, 0x3, 0xFF, 0x4, 0x5, 0x6, 0x7, 0x8, 0x0, 0x0, 0x0 },
 };
 
 UIRecordDescriptor scoutMissionStartDescriptors[] = {
-    { 0x0, US_JP(0x5D, 0x5B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5E, 0x5C), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x65, 0x63), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 1, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x5D, 0x5B), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x5E, 0x5C), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x65, 0x63), UI_DESC_STOPPED, 4, 1, 2, 0), // REC_SCOUT_START_MISSION_NAME
     { UI_DESC_END },
 };
 
 UIRecordDescriptor scoutMissionBannerDescriptors[] = {
-    { 0x0, US_JP(0x66, 0x64), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x67, 0x65), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x65, 0x63), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x66, 0x64), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x67, 0x65), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x65, 0x63), UI_DESC_STOPPED, 5, 1, 2, 0), // REC_SCOUT_BANNER_MISSION_NAME
     { UI_DESC_END },
 };
 
+// The rows of scoutMissionProgressDescriptors. Each player shown has a block of six rows: its portrait, then
+// five slots, which are not named. Row 0 is not named either.
+enum {
+    REC_SCOUT_PROGRESS_PANEL = 1,       // frame: the number of players shown, less one
+    REC_SCOUT_PROGRESS_ROW_0 = 2,       // one row for each player shown, the parent of its block
+    REC_SCOUT_PROGRESS_ROW_1 = 3,
+    REC_SCOUT_PROGRESS_ROW_2 = 4,
+    REC_SCOUT_PROGRESS_ROW_3 = 5,
+    REC_SCOUT_PROGRESS_PORTRAIT_0 = 6,  // the portrait of each player shown, its frame the tracker index
+    REC_SCOUT_PROGRESS_PORTRAIT_1 = 12,
+    REC_SCOUT_PROGRESS_PORTRAIT_2 = 18,
+    REC_SCOUT_PROGRESS_PORTRAIT_3 = 24,
+};
 UIRecordDescriptor scoutMissionProgressDescriptors[] = {
-    { 0x0, US_JP(0x60, 0x5E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x62, 0x60), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x61, 0x5F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 1, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0x61, 0x5F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 1, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0x61, 0x5F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 1, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0x61, 0x5F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 2, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 3, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 4, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0x5F, 0x5D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x3, 5, 0x2, 0.0f, 0, 1, 1 },
+    UI_DESC(US_JP(0x60, 0x5E), UI_DESC_STOPPED, 3, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x62, 0x60), UI_DESC_STOPPED, 3, UI_NO_PARENT, 2, 0), // REC_SCOUT_PROGRESS_PANEL
+    UI_DESC(US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 3), // REC_SCOUT_PROGRESS_ROW_0
+    UI_DESC(US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 2), // REC_SCOUT_PROGRESS_ROW_1
+    UI_DESC(US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 1), // REC_SCOUT_PROGRESS_ROW_2
+    UI_DESC(US_JP(0x61, 0x5F), UI_DESC_STOPPED, 3, 1, 2, 0), // REC_SCOUT_PROGRESS_ROW_3
+    UI_DESC(0x83, UI_DESC_STOPPED, 3, 2, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_0
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 5),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 2, 2, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 3, 3, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_1
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 5),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 3, 2, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 3, 4, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_2
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 5),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 4, 2, 1),
+    UI_DESC(0x83, UI_DESC_STOPPED, 3, 5, 1, 0), // REC_SCOUT_PROGRESS_PORTRAIT_3
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 5),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), UI_DESC_STOPPED, 3, 5, 2, 1),
     { UI_DESC_END },
 };
 
 u8 scoutMissionProgressRowBases[] = {
-    0x6, 0xC, 0x12, 0x18,
+    REC_SCOUT_PROGRESS_PORTRAIT_0, REC_SCOUT_PROGRESS_PORTRAIT_1, REC_SCOUT_PROGRESS_PORTRAIT_2, REC_SCOUT_PROGRESS_PORTRAIT_3,
 };
 
+// The rows of teamLogosHudRecords
+enum {
+    REC_TEAM_LOGOS_TEAM_0 = 3,  // the team logos, from g_GameLogic.logo
+    REC_TEAM_LOGOS_TEAM_1 = 4,
+};
 UIRecordDescriptor teamLogosHudRecords[] = {
-    { 0x0, US_JP(0xB7, 0xB1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xB3, 0xAD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xB4, 0xAE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, 0.0f, 0, 1, 0 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xB5, 0xAF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xB6, 0xB0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xB7, 0xB1), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xB3, 0xAD), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xB4, 0xAE), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(0x0, UI_DESC_STOPPED, 5, 1, 15, 0), // REC_TEAM_LOGOS_TEAM_0
+    UI_DESC(0x0, UI_DESC_STOPPED, 5, 2, 16, 0), // REC_TEAM_LOGOS_TEAM_1
+    UI_DESC(US_JP(0xB5, 0xAF), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xB6, 0xB0), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
     { UI_DESC_END },
 };
 
+// The rows of endOfGameRecords
+enum {
+    REC_END_GAME_WINNER_TEXT = 1,           // the winner text; its element depends on the winner
+    REC_END_GAME_WINNER_SUBTEXT = 2,        // the line under the winner text
+    REC_END_GAME_LOGO_TEAM_0 = 3,           // three rows: the team logo
+    REC_END_GAME_LOGO_TEAM_1 = 6,           // three rows: the team logo
+    REC_END_GAME_TIE_SIGN = 9,              // the sign between the scores; the tie element when the totals are equal
+    REC_END_GAME_SCORE_TEAM_0_TENS = 10,    // g_Scores.scores[0]: hidden under ten
+    REC_END_GAME_SCORE_TEAM_0_ONES = 11,    // g_Scores.scores[0]: the digit, or the ones from ten on
+    REC_END_GAME_SCORE_TEAM_1_TENS = 12,    // g_Scores.scores[1]: the digit, or the tens from ten on
+    REC_END_GAME_SCORE_TEAM_1_ONES = 13,    // g_Scores.scores[1]: hidden under ten
+};
 UIRecordDescriptor endOfGameRecords[] = {
-    { 0x0, US_JP(0xE1, 0xDB), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xEC, 0xE6), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0xED, 0xE7), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, 0.0f, 0, 1, 2 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x10, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 2, 0x10, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0xE5, 0xDF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 6 },
-    { 0x0, US_JP(0xEB, 0xE5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 8 },
-    { 0x0, US_JP(0xEB, 0xE5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 7 },
-    { 0x0, US_JP(0xEB, 0xE5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0xEB, 0xE5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0xE7, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 9 },
-    { 0x0, US_JP(0xB9, 0xB3), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xB9, 0xB3), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xE2, 0xDC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, 0.0f, 0, 1, 10 },
+    UI_DESC(US_JP(0xE1, 0xDB), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xEC, 0xE6), UI_DESC_PLAYING, 5, 0, 2, 3), // REC_END_GAME_WINNER_TEXT
+    UI_DESC(US_JP(0xED, 0xE7), UI_DESC_PLAYING, 5, 0, 2, 2), // REC_END_GAME_WINNER_SUBTEXT
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 1, 15, 0), // REC_END_GAME_LOGO_TEAM_0
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 1, 15, 1),
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 1, 15, 2),
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 2, 16, 0), // REC_END_GAME_LOGO_TEAM_1
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 2, 16, 1),
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 2, 16, 2),
+    UI_DESC(US_JP(0xE5, 0xDF), UI_DESC_PLAYING, 5, 0, 2, 6), // REC_END_GAME_TIE_SIGN
+    UI_DESC(US_JP(0xEB, 0xE5), UI_DESC_PLAYING, 5, 0, 2, 8), // REC_END_GAME_SCORE_TEAM_0_TENS
+    UI_DESC(US_JP(0xEB, 0xE5), UI_DESC_PLAYING, 5, 0, 2, 7), // REC_END_GAME_SCORE_TEAM_0_ONES
+    UI_DESC(US_JP(0xEB, 0xE5), UI_DESC_PLAYING, 5, 0, 2, 5), // REC_END_GAME_SCORE_TEAM_1_TENS
+    UI_DESC(US_JP(0xEB, 0xE5), UI_DESC_PLAYING, 5, 0, 2, 4), // REC_END_GAME_SCORE_TEAM_1_ONES
+    UI_DESC(US_JP(0xE7, 0xE1), UI_DESC_PLAYING, 5, 0, 2, 9),
+    UI_DESC(US_JP(0xB9, 0xB3), UI_DESC_PLAYING, 5, 0, 2, 0),
+    UI_DESC(US_JP(0xB9, 0xB3), UI_DESC_PLAYING, 5, 0, 2, 1),
+    UI_DESC(US_JP(0xE2, 0xDC), UI_DESC_PLAYING, 5, 0, 2, 10),
     { UI_DESC_END },
 };
 
+// The rows of rbiScoreUpdateRecords
+enum {
+    REC_RBI_LOGO_TEAM_0 = 2,           // the team logos, from g_GameLogic.logo
+    REC_RBI_LOGO_TEAM_1 = 3,
+    REC_RBI_TEAM_0_ONE_DIGIT = 4,      // g_Scores.scores[0] under ten
+    REC_RBI_TEAM_0_TENS = 5,           // from ten on: the tens digit
+    REC_RBI_TEAM_0_ONES = 6,           // from ten on: the ones digit
+    REC_RBI_TEAM_1_ONE_DIGIT = 7,      // g_Scores.scores[1] under ten
+    REC_RBI_TEAM_1_TENS = 8,           // from ten on: the tens digit
+    REC_RBI_TEAM_1_ONES = 9,           // from ten on: the ones digit
+};
 UIRecordDescriptor rbiScoreUpdateRecords[] = {
-    { 0x0, US_JP(0xF5, 0xEF), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF3, 0xED), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 1, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xF4, 0xEE), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xF5, 0xEF), UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xF3, 0xED), UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 1, 15, 1), // REC_RBI_LOGO_TEAM_0
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 1, 16, 0), // REC_RBI_LOGO_TEAM_1
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_0_ONE_DIGIT
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_0_TENS
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_0_ONES
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_STOPPED, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_1_ONE_DIGIT
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_1_TENS
+    UI_DESC(US_JP(0xF4, 0xEE), UI_DESC_HIDDEN, 5, UI_NO_PARENT, 2, 0), // REC_RBI_TEAM_1_ONES
     { UI_DESC_END },
 };
 
+// The rows of homeRunScoreTickerRecords. Each team has a shown score and a target score, three digit rows each.
+enum {
+    REC_HR_TICKER_LOGO_TEAM_0 = 1,  // the team logos, from g_GameLogic.logo
+    REC_HR_TICKER_LOGO_TEAM_1 = 2,
+    REC_HR_TICKER_TARGET = 5,       // six rows: the target digits of team 0, then team 1
+    REC_HR_TICKER_SHOWN = 11,       // six rows: the shown digits of team 0, then team 1
+};
 UIRecordDescriptor homeRunScoreTickerRecords[18] = {
-    { 0x0, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 0, 0xF, 0.0f, 0, 1, 1 },
-    { 0x0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x5, 0, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0xF, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x2, 0x5, 4, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, 0xC, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, 4, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(0xE, UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 0, 15, 1), // REC_HR_TICKER_LOGO_TEAM_0
+    UI_DESC(0x1, UI_DESC_STOPPED, 5, 0, 16, 0), // REC_HR_TICKER_LOGO_TEAM_1
+    UI_DESC(0xD, UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(0xF, UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 5), // REC_HR_TICKER_TARGET
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 3),
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 4),
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 2),
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 1),
+    UI_DESC(0xC, UI_DESC_HIDDEN, 5, 4, 2, 0),
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 5), // REC_HR_TICKER_SHOWN
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 3),
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 4),
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 2),
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 1),
+    UI_DESC(0xC, UI_DESC_PLAYING, 5, 4, 2, 0),
     { UI_DESC_END },
 };
 
+// The rows of scoreboardRecords. Each team has nine inning rows, then its runs and its hits.
+enum {
+    REC_SCOREBOARD_BOARD = 0,            // the board; its element depends on the number of innings
+    REC_SCOREBOARD_LOGO_TEAM_0 = 4,      // the team logos, from g_GameLogic.logo
+    REC_SCOREBOARD_LOGO_TEAM_1 = 5,
+    REC_SCOREBOARD_TEAM_0_COLUMNS = 6,   // eleven rows for team 0: nine innings, then runs and hits
+    REC_SCOREBOARD_TEAM_0_RUNS = 15,
+    REC_SCOREBOARD_TEAM_0_HITS = 16,
+    REC_SCOREBOARD_TEAM_1_COLUMNS = 17,  // eleven rows for team 1, as for team 0
+    REC_SCOREBOARD_TEAM_1_RUNS = 26,
+    REC_SCOREBOARD_TEAM_1_HITS = 27,
+};
 UIRecordDescriptor scoreboardRecords[29] = {
-    { 0x0, US_JP(0xC6, 0xC0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC1, 0xBB), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xD2, 0xCC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 1, 0x2, 0.0f, 0, 1, 15 },
-    { 0x0, US_JP(0xD2, 0xCC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x6, 1, 0x2, 0.0f, 0, 1, 14 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 2, 0xF, 0.0f, 0, 1, 0 },
-    { 0x0, 0x0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x6, 3, 0x10, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 13 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 12 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 11 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 10 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 9 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 8 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 7 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 6 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 5 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 4 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 3 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 2 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 1 },
-    { 0x0, US_JP(0xC3, 0xBD), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x6, 1, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0xC6, 0xC0), UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0), // REC_SCOREBOARD_BOARD
+    UI_DESC(US_JP(0xC1, 0xBB), UI_DESC_PLAYING, 7, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0xD2, 0xCC), UI_DESC_PLAYING, 6, 1, 2, 15),
+    UI_DESC(US_JP(0xD2, 0xCC), UI_DESC_PLAYING, 6, 1, 2, 14),
+    UI_DESC(0x0, UI_DESC_STOPPED, 6, 2, 15, 0), // REC_SCOREBOARD_LOGO_TEAM_0
+    UI_DESC(0x0, UI_DESC_STOPPED, 6, 3, 16, 0), // REC_SCOREBOARD_LOGO_TEAM_1
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 13), // REC_SCOREBOARD_TEAM_0_COLUMNS
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 12),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 11),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 10),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 9),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 8), // REC_SCOREBOARD_TEAM_0_RUNS
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 7), // REC_SCOREBOARD_TEAM_0_HITS
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 6), // REC_SCOREBOARD_TEAM_1_COLUMNS
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 5),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 4),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 3),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 2),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0),
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 1), // REC_SCOREBOARD_TEAM_1_RUNS
+    UI_DESC(US_JP(0xC3, 0xBD), UI_DESC_HIDDEN_PLAYING, 6, 1, 2, 0), // REC_SCOREBOARD_TEAM_1_HITS
     { UI_DESC_END },
 };
 
@@ -1506,15 +1611,20 @@ u8 wideScoreboardAnchorSubs[24] = {
     0x7, 0x6, 0x5, 0x4, 0x3, 0x2, 0x1, 0x0,
 };
 
+// The rows of upcomingBattersHudRecords. Rows 0, 2, 3 and 4 are not named.
+enum {
+    REC_UPCOMING_BATTERS_STADIUM = 1,   // the stadium picture, its frame from g_d_GameSettings.StadiumID
+    REC_UPCOMING_BATTERS_PORTRAIT = 5,  // three rows: the portrait of each of the next three batters
+};
 UIRecordDescriptor upcomingBattersHudRecords[] = {
-    { 0x0, US_JP(0x3E, 0x3D), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0xB, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x40, 0x3F), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x42, 0x41), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, US_JP(0x43, 0x42), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 2, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 3, 0x1, 0.0f, 0, 1, 0 },
-    { 0x0, 0x83, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x0, 0x4, 4, 0x1, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x3E, 0x3D), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(0xB, UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0), // REC_UPCOMING_BATTERS_STADIUM
+    UI_DESC(US_JP(0x40, 0x3F), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x42, 0x41), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(US_JP(0x43, 0x42), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 4, 2, 1, 0), // REC_UPCOMING_BATTERS_PORTRAIT: three rows, 5 to 7
+    UI_DESC(0x83, UI_DESC_STOPPED, 4, 3, 1, 0),
+    UI_DESC(0x83, UI_DESC_STOPPED, 4, 4, 1, 0),
     { UI_DESC_END },
 };
 
@@ -1523,18 +1633,26 @@ u16 upcomingBattersStadiumElements[] = {
 };
 
 UIRecordDescriptor replayPendingHudRecords[] = {
-    { 0x0, US_JP(0xB1, 0xAB), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
+    { 0, US_JP(0xB1, 0xAB), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 },
     { UI_DESC_END },
 };
 
+// The rows of replayHudRecords. Row 1 is not named.
+enum {
+    REC_REPLAY_BANNER = 0,  // the replay text; row 1 shows from frame 75 of this row
+};
 UIRecordDescriptor replayHudRecords[] = {
-    { 0x0, US_JP(0xB0, 0xAA), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, 0.0f, 0, 0, 0 },
-    { 0x0, US_JP(0xB2, 0xAC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    { 0, US_JP(0xB0, 0xAA), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0.0f, FALSE, 0, 0 }, // REC_REPLAY_BANNER
+    UI_DESC(US_JP(0xB2, 0xAC), UI_DESC_HIDDEN_PLAYING, 4, UI_NO_PARENT, 2, 0),
     { UI_DESC_END },
 };
 
+// The row of championshipHudRecords
+enum {
+    REC_CHAMPIONSHIP_BANNER = 0,
+};
 UIRecordDescriptor championshipHudRecords[] = {
-    { 0x0, US_JP(0x6D, 0x6B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
+    UI_DESC(US_JP(0x6D, 0x6B), UI_DESC_PLAYING, 4, UI_NO_PARENT, 2, 0), // REC_CHAMPIONSHIP_BANNER
     { UI_DESC_END },
 };
 
@@ -1603,10 +1721,8 @@ typedef struct HudDigitScene {
 #define SHOWN(scene, t) ((scene)->counts[(t)])
 #define TARGET(scene, t) ((scene)->counts[2 + (t)])
 
-#define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_PREV(scene, i) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i)])[-1].object)
 #define REC_PREV_AT(scene, i, off) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i) + (off)])[-1].object)
-#define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
     return rec->animResult == UI_ANIM_ENDED ? TRUE : FALSE;
@@ -1744,7 +1860,7 @@ void inGameEventBanner_init(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, hudEventBannerRecords);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        REC(scene, 0)->pos.y = hudEventTimings[scene->eventId].yOffset;
+        UI_RECORD(scene, REC_EVENT_BANNER)->pos.y = hudEventTimings[scene->eventId].yOffset;
     }
     scene->frameCount = 0;
     scene->holdFrames = 0;
@@ -1765,7 +1881,7 @@ void inGameEventBanner_update(void) {
         goto remove;
     }
     if (scene->eventId == HUD_BANNER_HOME_RUN) {
-        if (REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+        if (UI_RECORD(scene, REC_EVENT_BANNER)->animResult == UI_ANIM_ENDED) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
@@ -1776,7 +1892,7 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_PLAYING_OUT) {
-        if (REC(scene, 0)->animResult == UI_ANIM_ENDED ||
+        if (UI_RECORD(scene, REC_EVENT_BANNER)->animResult == UI_ANIM_ENDED ||
             g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
@@ -1792,13 +1908,13 @@ void inGameEventBanner_update(void) {
         }
     }
     if (scene->phase == EVENT_BANNER_PHASE_PLAYING_IN) {
-        if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_EVENT_BANNER)->frame) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
             scene->phase = EVENT_BANNER_PHASE_HOLD;
-            REC(scene, 0)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, REC_EVENT_BANNER)->playMode = UI_PLAY_STOP;
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_HOLD) {
         if (g_HudEventQueue.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0)) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_EVENT_BANNER)->playMode = UI_PLAY_FORWARD;
             scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
         } else {
             if (scene->holdFrames < 0xFFFE) {
@@ -1807,7 +1923,7 @@ void inGameEventBanner_update(void) {
                 scene->holdFrames = 0xFFFF;
             }
             if (scene->holdFrames >= hudEventTimings[scene->eventId].holdFrames) {
-                REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, REC_EVENT_BANNER)->playMode = UI_PLAY_FORWARD;
                 scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
             }
         }
@@ -1852,25 +1968,25 @@ void drawDiamondMiniMap_init(void) {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldBasesMiniMapRecords);
         for (i = 1; i < 4; i++) {
             if ((&g_Minigame.toyField_runnerOnHome)[i] != 0) {
-                REC_AT(scene, 1, i)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, 1, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, REC_TOY_MINIMAP_BASE, i)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, REC_TOY_MINIMAP_BASE, i)->playMode = UI_PLAY_STOP;
                 scene->slots[i] = i;
             } else {
                 scene->slots[i] = TOY_MINIMAP_SLOT_EMPTY;
             }
-            REC_AT(scene, 1, i)->frame = (i - 1) << 16;
+            UI_RECORD_AT(scene, REC_TOY_MINIMAP_BASE, i)->frame = UI_FRAME(i - 1);
         }
         if (g_Minigame.toyField_basesLoadedTurns != 0) {
-            REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, diamondMiniMapRecords);
         for (i = 9; i < 12; i++) {
-            REC(scene, i)->frame = (i - 9) << 16;
+            UI_RECORD(scene, i)->frame = UI_FRAME(i - 9);
         }
         for (i = 0; i < 4; i++) {
             if (g_Runners[i].charID >= 0) {
-                REC_AT(scene, 5, i)->frame = g_Runners[i].charID << 16;
+                UI_RECORD_AT(scene, REC_MINIMAP_RUNNER_PORTRAIT, i)->frame = UI_FRAME(g_Runners[i].charID);
             }
         }
     }
@@ -1887,11 +2003,11 @@ static inline void setMiniMapAlpha(MiniMapScene* scene, int alpha) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 1; i < 6; i++) {
-            REC(scene, i)->rgba = (REC(scene, i)->rgba & ~0xFF) | alpha;
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | alpha;
         }
     } else {
         for (i = 1; i < 14; i++) {
-            REC(scene, i)->rgba = (REC(scene, i)->rgba & ~0xFF) | alpha;
+            UI_RECORD(scene, i)->rgba = (UI_RECORD(scene, i)->rgba & ~0xFF) | alpha;
         }
     }
 }
@@ -1940,7 +2056,7 @@ void drawDiamondMiniMap_ongoing(void) {
         }
         if (scene->phase != 0) {
             for (i = 0; i < 4; i++) {
-                REC_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, REC_TOY_MINIMAP_BASE, i)->flags &= ~UI_FLAG_VISIBLE;
             }
             phase = (scene->phase - 1) % 45;
             // In the records below, % NUM_BASES maps home plate (4) to 0, the first base record.
@@ -1953,9 +2069,10 @@ void drawDiamondMiniMap_ongoing(void) {
                         scene->slots[i] = TOY_MINIMAP_SLOT_REACHED + BASE_HOME_SCORING;
                     } else if (state < (&g_Minigame.toyField_runnerBase0)[i]) {
                         scene->slots[i]++;
-                        REC(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES
+                            + 1)->flags |= UI_FLAG_VISIBLE;
                     } else if (state > 0 && state < BASE_HOME_SCORING && state == (&g_Minigame.toyField_runnerBase0)[i]) {
-                        REC(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
                         if (scene->slots[i] < TOY_MINIMAP_SLOT_REACHED) {
                             scene->slots[i] += TOY_MINIMAP_SLOT_REACHED;
                         }
@@ -1969,20 +2086,20 @@ void drawDiamondMiniMap_ongoing(void) {
 
                 if (slot <= (&g_Minigame.toyField_runnerBase0)[i]) {
                     if (bit == 1) {
-                        REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                     } else if (phase <= 15 || phase > 30) {
-                        REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                     }
                     g_Minigame._1925 |= 1 << (bit - 1);
                 } else if (slot >= TOY_MINIMAP_SLOT_REACHED) {
                     g_Minigame._1925 |= 1 << (bit - 1);
-                    REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, bit)->flags |= UI_FLAG_VISIBLE;
                 }
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
-            REC_AT(scene, 9, i)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD_AT(scene, REC_MINIMAP_BASE, i)->flags &= ~UI_FLAG_VISIBLE;
         }
         for (i = 0; i < 4; i++) {
             InMemRunnerType* runner = &g_Runners[i];
@@ -1990,7 +2107,7 @@ void drawDiamondMiniMap_ongoing(void) {
             int base;
 
             if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING)) {
-                REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 if (i == 0) {
                     int sinceHit = g_Ball.framesSinceHit;
@@ -1999,27 +2116,27 @@ void drawDiamondMiniMap_ongoing(void) {
                         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD ||
                             runner->runnerStatus == RUNNER_STATUS_WALK_WHILE_STEALING) {
                             if (sinceHit < 16) {
-                                REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | (sinceHit << 4);
+                                UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | (sinceHit << 4);
                             } else {
-                                REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | 0xFF;
+                                UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | 0xFF;
                             }
                         }
                     } else {
-                        REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
+                        UI_RECORD(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
                         continue;
                     }
                 } else {
-                    REC(scene, idx)->rgba = (REC(scene, idx)->rgba & ~0xFF) | 0xFF;
+                    UI_RECORD(scene, idx)->rgba = (UI_RECORD(scene, idx)->rgba & ~0xFF) | 0xFF;
                 }
-                REC(scene, idx)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, idx)->flags |= UI_FLAG_VISIBLE;
                 {
                     f32 mapX = diamondMiniMapTransform[2] * runner->position.x;
                     f32 mapY = diamondMiniMapTransform[3] * -runner->position.z;
 
                     mapX += diamondMiniMapTransform[0];
                     mapY += diamondMiniMapTransform[1];
-                    REC(scene, idx)->pos.x = mapX;
-                    REC(scene, idx)->pos.y = mapY;
+                    UI_RECORD(scene, idx)->pos.x = mapX;
+                    UI_RECORD(scene, idx)->pos.y = mapY;
                 }
                 base = runner->currentBase;
                 if (base >= BASE_FIRST && base <= BASE_THIRD) {
@@ -2027,30 +2144,30 @@ void drawDiamondMiniMap_ongoing(void) {
                 }
             }
         }
-        REC(scene, 12)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_MINIMAP_STEAL)->flags &= ~UI_FLAG_VISIBLE;
         if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
             for (i = 1; i < 4; i++) {
                 if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                    REC(scene, 12)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, REC_MINIMAP_STEAL)->flags |= UI_FLAG_VISIBLE;
                     for (j = i; j < 4; j++) {
                         if (g_Runners[j].stealingStatus == STEALING_STATUS_PERFECT_STEAL) {
                             break;
                         }
                     }
                     if (j < 4) {
-                        REC(scene, 12)->elementIndex = US_JP(0xA2, 0x9C);
+                        UI_RECORD(scene, REC_MINIMAP_STEAL)->elementIndex = US_JP(0xA2, 0x9C);
                     } else {
-                        REC(scene, 12)->elementIndex = US_JP(0xA6, 0xA0);
+                        UI_RECORD(scene, REC_MINIMAP_STEAL)->elementIndex = US_JP(0xA6, 0xA0);
                     }
                     break;
                 }
             }
         }
-        REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_MINIMAP_AUTO_RUN)->flags &= ~UI_FLAG_VISIBLE;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
             g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0 &&
             g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != 0) {
-            REC(scene, 13)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_MINIMAP_AUTO_RUN)->flags |= UI_FLAG_VISIBLE;
         }
     }
     if (scene->frameCount <= 0x10) {
@@ -2106,39 +2223,39 @@ void offscreenFielderIndicator_update(void) {
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING ||
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             if (g_Practice.frames_sincePracticeCompleted != 0) {
-                REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
                 return;
             }
         } else {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
             return;
         }
     }
     if (g_Stats.replayInd != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
                g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if ((selected = g_FieldingLogic.selectedFielder) < 0) {
-        REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else {
         fielder = &g_Fielders[selected];
-        REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags |= UI_FLAG_VISIBLE;
         screenY = -2.0f - fielder->actionYOffset;
         projectWorldToScreen(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
         screenX = x;
         screenY = y;
-        REC(scene, 0)->pos.x = screenX;
-        REC(scene, 0)->pos.y = screenY;
-        REC(scene, 0)->rgba = (REC(scene, 0)->rgba & 0xFF) | 0xFFFFFF00;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->pos.x = screenX;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->pos.y = screenY;
+        UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->rgba = (UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->rgba & 0xFF) | 0xFFFFFF00;
     }
 }
 
@@ -2153,7 +2270,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, REC_STAR_CHANCE_BANNER)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2180,8 +2297,8 @@ void scoutMissionIntro_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionIntroDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
-    REC(scene, 3)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, REC_SCOUT_INTRO_MISSION_NAME)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
+    UI_RECORD(scene, 3)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
     g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
     currentDrawingItem->func = scoutMissionIntro_update;
@@ -2207,7 +2324,7 @@ void scoutMissionCountdown_init(void) {
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionCountdownDescriptors.records);
         if (scoutState.scoutResult == SCOUT_RESULT_FAILED) {
-            REC(scene, 0)->elementIndex = US_JP(0x5A, 0x58);
+            UI_RECORD(scene, REC_SCOUT_COUNTDOWN_MESSAGE)->elementIndex = US_JP(0x5A, 0x58);
         }
         g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 1;
         currentDrawingItem->func = scoutMissionCountdown_update;
@@ -2220,14 +2337,14 @@ void scoutMissionCountdown_update(void) {
 
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_COUNTDOWN_MESSAGE)->playMode = UI_PLAY_FORWARD;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP) {
             return;
         }
     } else {
         if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_COUNTDOWN_MESSAGE)->playMode = UI_PLAY_FORWARD;
         }
         if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && scoutState.scoutCountdown != 0 &&
             (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL)) {
@@ -2244,7 +2361,7 @@ void scoutMissionStart_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionStartDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, REC_SCOUT_START_MISSION_NAME)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     currentDrawingItem->func = scoutMissionStart_update;
 }
 
@@ -2252,7 +2369,7 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || UI_RECORD(scene, 0)->animResult == UI_ANIM_ENDED) {
         insertSceneTask(scoutMissionBanner_init, 2);
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2265,7 +2382,7 @@ void scoutMissionBanner_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionBannerDescriptors);
-    REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
+    UI_RECORD(scene, REC_SCOUT_BANNER_MISSION_NAME)->frame = UI_FRAME(scoutMissionBannerFrames[scoutState.scoutMissionID]);
     scene->missionId = scoutState.scoutMissionID;
     currentDrawingItem->func = scoutMissionBanner_update;
 }
@@ -2280,14 +2397,14 @@ void scoutMissionBanner_update(void) {
           (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION && scoutState.scoutResult != SCOUT_RESULT_PENDING) ||
           (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT && scoutState.scoutResult == SCOUT_RESULT_SUCCEEDED))) {
         if (g_Stats.replayInd != 0) {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
         } else if (g_GameLogic.gameStatus <= GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-            REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         } else {
-            REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            UI_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2315,26 +2432,26 @@ void scoutMissionProgress_init(void) {
         if (scoutState.entries[i].active != 0) {
             int base = scoutMissionProgressRowBases[shown];
 
-            REC(scene, base)->frame = scoutState.entries[i].trackerIdx << 16;
+            UI_RECORD(scene, base)->frame = UI_FRAME(scoutState.entries[i].trackerIdx);
             for (k = 0; k < 5; k++) {
                 int slot = base + k + 1;
 
                 if (k >= scoutState.entries[i].max) {
-                    REC(scene, slot)->flags &= ~UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, slot)->flags &= ~UI_FLAG_VISIBLE;
                 } else {
-                    REC(scene, slot)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, slot)->playMode = UI_PLAY_STOP;
-                    REC(scene, slot)->frame = 0;
+                    UI_RECORD(scene, slot)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, slot)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, slot)->frame = 0;
                     achieved = *(const s8*)&scoutState.entries[i].achieved;
                     if (k < achieved) {
-                        REC(scene, slot)->frame = US_JP(1, 60) << 16;
+                        UI_RECORD(scene, slot)->frame = UI_FRAME(US_JP(1, 60));
                     } else if (k < scoutState.entries[i].amount + achieved) {
                         if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
-                            REC(scene, slot)->frame = 40 << 16;
+                            UI_RECORD(scene, slot)->frame = UI_FRAME(40);
                         } else {
-                            REC(scene, slot)->frame = US_JP(60, 1) << 16;
+                            UI_RECORD(scene, slot)->frame = UI_FRAME(US_JP(60, 1));
                         }
-                        REC(scene, slot)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD(scene, slot)->playMode = UI_PLAY_FORWARD;
                     }
                 }
             }
@@ -2344,7 +2461,7 @@ void scoutMissionProgress_init(void) {
     if (shown < 0) {
         removeCurrentDrawingItem();
     } else {
-        REC(scene, 1)->frame = (shown - 1) << 16;
+        UI_RECORD(scene, REC_SCOUT_PROGRESS_PANEL)->frame = UI_FRAME(shown - 1);
         scene->rowCount = shown;
         currentDrawingItem->func = scoutMissionProgress_update;
     }
@@ -2358,11 +2475,11 @@ void scoutMissionProgress_update(void) {
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
         if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-            REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 2)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 3)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 4)->playMode = UI_PLAY_FORWARD;
-            REC(scene, 5)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_PROGRESS_ROW_0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_PROGRESS_ROW_1)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_PROGRESS_ROW_2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(scene, REC_SCOUT_PROGRESS_ROW_3)->playMode = UI_PLAY_FORWARD;
         }
         if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] == 0) {
@@ -2378,8 +2495,8 @@ void scoutMissionProgress_update(void) {
         if (scene->openReason != SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             for (i = 0; i < scene->rowCount; i++) {
                 for (k = 1; k <= 5; k++) {
-                    if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
-                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = US_JP(60, 1) << 16;
+                    if (UI_FRAME_NUMBER(graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame) > 40) {
+                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = UI_FRAME(US_JP(60, 1));
                     }
                 }
             }
@@ -2402,7 +2519,8 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP ||
+        UI_RECORD(scene, REC_CHAMPIONSHIP_BANNER)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2417,10 +2535,10 @@ void teamLogosHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, teamLogosHudRecords);
-    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
-    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
+    UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
     overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
     currentDrawingItem->func = teamLogosHud_update;
@@ -2444,68 +2562,68 @@ void endOfGameHud_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, endOfGameRecords);
     if (g_Scores.scores[0].total == g_Scores.scores[1].total) {
-        REC(scene, 9)->elementIndex = US_JP(0xE6, 0xE0);
+        UI_RECORD(scene, REC_END_GAME_TIE_SIGN)->elementIndex = US_JP(0xE6, 0xE0);
     }
     if (g_GameLogic.winType != WIN_TYPE_5 && g_GameLogic.winType != WIN_TYPE_6) {
-        REC(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     }
     for (i = 0; i < 3; i++) {
-        REC_AT(scene, 3, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-        REC_AT(scene, 6, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-        REC_AT(scene, 3, i)->frame = g_GameLogic.logo[0].variationID << 16;
-        REC_AT(scene, 6, i)->frame = g_GameLogic.logo[1].variationID << 16;
+        UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_0, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+        UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_1, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+        UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_0, i)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+        UI_RECORD_AT(scene, REC_END_GAME_LOGO_TEAM_1, i)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     }
 
     if (g_Scores.scores[0].total < 10) {
-        REC(scene, 10)->flags &= ~UI_FLAG_VISIBLE;
-        overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
+        UI_RECORD(scene, REC_END_GAME_SCORE_TEAM_0_TENS)->flags &= ~UI_FLAG_VISIBLE;
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
         if (score > HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        overrideUIPartTexture(scene, 0xA, 1, US_JP(0xF6, 0xF0), score / 10);
-        overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), score % 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_TENS, 1, US_JP(0xF6, 0xF0), score / 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_0_ONES, 1, US_JP(0xF6, 0xF0), score % 10);
     }
 
     if (g_Scores.scores[1].total < 10) {
         if (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6) {
-            overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
-            overrideUIPartTexture(scene, 0xD, 1, US_JP(0xF6, 0xF0), 10);
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP(0xF6, 0xF0), 10);
         } else {
-            overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
-            REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
+            overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
+            UI_RECORD(scene, REC_END_GAME_SCORE_TEAM_1_ONES)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
         score = g_Scores.scores[1].total;
         if (score > HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), score / 10);
-        overrideUIPartTexture(scene, 0xD, 1, US_JP(0xF6, 0xF0), score % 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_TENS, 1, US_JP(0xF6, 0xF0), score / 10);
+        overrideUIPartTexture(scene, REC_END_GAME_SCORE_TEAM_1_ONES, 1, US_JP(0xF6, 0xF0), score % 10);
     }
 
     if (g_Scores.winnerCd == 0) {
-        REC(scene, 1)->elementIndex = US_JP(0xEC, 0xE6);
-        REC(scene, 2)->elementIndex = US_JP(0xE9, 0xE3);
-        REC(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 4)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xEC, 0xE6);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xE9, 0xE3);
+        UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 4)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 5)->flags |= UI_FLAG_VISIBLE;
     } else if (g_Scores.winnerCd == 1) {
-        REC(scene, 1)->elementIndex = US_JP(0xE8, 0xE2);
-        REC(scene, 2)->elementIndex = US_JP(0xED, 0xE7);
-        REC(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 7)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xE8, 0xE2);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xED, 0xE7);
+        UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 7)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
     } else {
-        for (i = 10; i < 14; i++) {
-            REC(scene, i)->elementIndex = US_JP(0xEA, 0xE4);
+        for (i = REC_END_GAME_SCORE_TEAM_0_TENS; i < REC_END_GAME_SCORE_TEAM_1_ONES + 1; i++) {
+            UI_RECORD(scene, i)->elementIndex = US_JP(0xEA, 0xE4);
         }
-        REC(scene, 1)->elementIndex = US_JP(0xE3, 0xDD);
-        REC(scene, 2)->elementIndex = US_JP(0xE4, 0xDE);
-        REC(scene, 14)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_END_GAME_WINNER_TEXT)->elementIndex = US_JP(0xE3, 0xDD);
+        UI_RECORD(scene, REC_END_GAME_WINNER_SUBTEXT)->elementIndex = US_JP(0xE4, 0xDE);
+        UI_RECORD(scene, 14)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
     }
     currentDrawingItem->func = endOfGameHud_update;
 }
@@ -2525,16 +2643,16 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, rbiScoreUpdateRecords);
-    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    REC(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 3)->frame = g_GameLogic.logo[1].variationID << 16;
-    REC(scene, 4)->frame = 0 << 16;
-    REC(scene, 5)->frame = 1 << 16;
-    REC(scene, 6)->frame = 2 << 16;
-    REC(scene, 7)->frame = 3 << 16;
-    REC(scene, 8)->frame = 4 << 16;
-    REC(scene, 9)->frame = 5 << 16;
+    UI_RECORD(scene, REC_RBI_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    UI_RECORD(scene, REC_RBI_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+    UI_RECORD(scene, REC_RBI_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, REC_RBI_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
+    UI_RECORD(scene, REC_RBI_TEAM_0_ONE_DIGIT)->frame = UI_FRAME(0);
+    UI_RECORD(scene, REC_RBI_TEAM_0_TENS)->frame = UI_FRAME(1);
+    UI_RECORD(scene, REC_RBI_TEAM_0_ONES)->frame = UI_FRAME(2);
+    UI_RECORD(scene, REC_RBI_TEAM_1_ONE_DIGIT)->frame = UI_FRAME(3);
+    UI_RECORD(scene, REC_RBI_TEAM_1_TENS)->frame = UI_FRAME(4);
+    UI_RECORD(scene, REC_RBI_TEAM_1_ONES)->frame = UI_FRAME(5);
 
     updateRBIScoreDigits(scene);
     g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 1;
@@ -2578,16 +2696,16 @@ void updateRBIScoreDigits(HudScene* scene) {
         if (score >= HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 6)->flags |= UI_FLAG_VISIBLE;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 5, 2, US_JP(0xF6, 0xF0), score / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 6, 3, US_JP(0xF6, 0xF0), score % 10);
+        UI_RECORD(scene, REC_RBI_TEAM_0_ONE_DIGIT)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_0_TENS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_0_ONES)->flags |= UI_FLAG_VISIBLE;
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_0_TENS, 2, US_JP(0xF6, 0xF0), score / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_0_ONES, 3, US_JP(0xF6, 0xF0), score % 10);
     } else {
-        REC(scene, 4)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 4, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
+        UI_RECORD(scene, REC_RBI_TEAM_0_ONE_DIGIT)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_0_TENS)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_0_ONES)->flags &= ~UI_FLAG_VISIBLE;
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_0_ONE_DIGIT, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     }
 
     score = g_Scores.scores[1].total;
@@ -2595,16 +2713,16 @@ void updateRBIScoreDigits(HudScene* scene) {
         if (score >= HUD_SCORE_MAX) {
             score = HUD_SCORE_MAX;
         }
-        REC(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 9)->flags |= UI_FLAG_VISIBLE;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, US_JP(0xF6, 0xF0), score / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 6, US_JP(0xF6, 0xF0), score % 10);
+        UI_RECORD(scene, REC_RBI_TEAM_1_ONE_DIGIT)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_1_TENS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_1_ONES)->flags |= UI_FLAG_VISIBLE;
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_1_TENS, 5, US_JP(0xF6, 0xF0), score / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_1_ONES, 6, US_JP(0xF6, 0xF0), score % 10);
     } else {
-        REC(scene, 7)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 9)->flags &= ~UI_FLAG_VISIBLE;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 4, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
+        UI_RECORD(scene, REC_RBI_TEAM_1_ONE_DIGIT)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_1_TENS)->flags &= ~UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_RBI_TEAM_1_ONES)->flags &= ~UI_FLAG_VISIBLE;
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_RBI_TEAM_1_ONE_DIGIT, 4, US_JP(0xF6, 0xF0), g_Scores.scores[1].total);
     }
 }
 
@@ -2613,10 +2731,10 @@ void homeRunScoreTicker_init(void) {
     HudDigitScene* scene = (HudDigitScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, homeRunScoreTickerRecords);
-    REC(scene, 1)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
-    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
-    REC(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, REC_HR_TICKER_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    UI_RECORD(scene, REC_HR_TICKER_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
+    UI_RECORD(scene, REC_HR_TICKER_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, REC_HR_TICKER_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_GameLogic.battingTeamIsHome == 0) {
         SHOWN(scene, 0) = g_Scores.battingTeamScoreAtStartOfPlay;
         SHOWN(scene, 1) = g_Scores.scores[1].total;
@@ -2643,10 +2761,10 @@ void homeRunScoreTicker_update(void) {
     }
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
         scoreTicker_update(scene);
-        if (scene->settled == 0 && (REC(scene, 0)->frame >> 16) >= 21) {
-            REC(scene, 0)->playMode = UI_PLAY_STOP;
-            REC(scene, 3)->playMode = UI_PLAY_STOP;
-            REC(scene, 4)->playMode = UI_PLAY_STOP;
+        if (scene->settled == 0 && UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) >= 21) {
+            UI_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
+            UI_RECORD(scene, 4)->playMode = UI_PLAY_STOP;
             scene->settled = 1;
         }
         if (scene->frameCount >= 30 && (scene->frameCount - 30) % 27 == 0) {
@@ -2678,76 +2796,76 @@ void scoreTicker_update(HudDigitScene* scene) {
         }
     }
     if (scene->settled == 0) {
-        if ((REC(scene, 11)->frame >> 16) >= 20 || (REC(scene, 12)->frame >> 16) >= 20) {
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_HR_TICKER_SHOWN)->frame) >= 20 || UI_FRAME_NUMBER(UI_RECORD(scene, 12)->frame) >= 20) {
             for (i = 0; i < 6; i++) {
-                REC_AT(scene, 11, i)->playMode = UI_PLAY_STOP;
-                REC_AT(scene, 11, i)->frame = 20 << 16;
+                UI_RECORD_AT(scene, REC_HR_TICKER_SHOWN, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, REC_HR_TICKER_SHOWN, i)->frame = UI_FRAME(20);
             }
         }
     }
     for (t = 0; t < 2; t++) {
         if (t == 0) {
-            firstDigit = 11;
-            secondDigit = 5;
+            firstDigit = REC_HR_TICKER_SHOWN;
+            secondDigit = REC_HR_TICKER_TARGET;
         } else {
-            firstDigit = 14;
-            secondDigit = 8;
+            firstDigit = REC_HR_TICKER_SHOWN + 3;
+            secondDigit = REC_HR_TICKER_TARGET + 3;
         }
         if (TARGET(scene, t) == SHOWN(scene, t)) {
             if (SHOWN(scene, t) < 10) {
-                REC_AT(scene, firstDigit, 1)->flags &= ~UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 2)->flags &= ~UI_FLAG_VISIBLE;
-                REC(scene, firstDigit)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 1)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 2)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD(scene, firstDigit)->flags |= UI_FLAG_VISIBLE;
                 overrideUIPartTexture(scene, firstDigit, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t));
             } else {
-                REC(scene, firstDigit)->flags &= ~UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 1)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, firstDigit, 2)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, firstDigit)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 1)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, 2)->flags |= UI_FLAG_VISIBLE;
                 overrideUIPartTexture(scene, firstDigit + 1, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t) / 10);
                 overrideUIPartTexture(scene, firstDigit + 2, 1, US_JP(0xF6, 0xF0), SHOWN(scene, t) % 10);
             }
             for (i = 0; i < 3; i++) {
-                REC_AT(scene, firstDigit, i)->frame = 20 << 16;
-                REC_AT(scene, secondDigit, i)->frame = 45 << 16;
-                REC_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, firstDigit, i)->frame = UI_FRAME(20);
+                UI_RECORD_AT(scene, secondDigit, i)->frame = UI_FRAME(45);
+                UI_RECORD_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
             done = 0;
             if (SHOWN(scene, t) < 10) {
-                REC(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
-                sprite = REC(scene, firstDigit);
-                if ((int)(sprite->frame >> 16) >= 45) {
+                UI_RECORD(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
+                sprite = UI_RECORD(scene, firstDigit);
+                if ((int)UI_FRAME_NUMBER(sprite->frame) >= 45) {
                     done = 1;
                     sprite->playMode = UI_PLAY_STOP;
                 }
             } else {
-                REC_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
-                REC_AT(scene, firstDigit, 2)->playMode = UI_PLAY_FORWARD;
-                if ((REC_AT(scene, firstDigit, 1)->frame >> 16) >= 45) {
+                UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_FORWARD;
+                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, firstDigit, 1)->frame) >= 45) {
                     done = 1;
-                    REC_AT(scene, firstDigit, 1)->playMode = UI_PLAY_STOP;
-                    REC_AT(scene, firstDigit, 2)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, firstDigit, 1)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, firstDigit, 2)->playMode = UI_PLAY_STOP;
                 }
             }
             if (TARGET(scene, t) < 10) {
-                REC(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
-                REC(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit, 1, US_JP(0xF6, 0xF0), TARGET(scene, t));
-                if ((REC(scene, secondDigit)->frame >> 16) >= 70) {
-                    REC(scene, secondDigit)->playMode = UI_PLAY_STOP;
+                if (UI_FRAME_NUMBER(UI_RECORD(scene, secondDigit)->frame) >= 70) {
+                    UI_RECORD(scene, secondDigit)->playMode = UI_PLAY_STOP;
                     done++;
                 }
             } else {
-                REC_AT(scene, secondDigit, 1)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, secondDigit, 2)->flags |= UI_FLAG_VISIBLE;
-                REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_FORWARD;
-                REC_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, secondDigit, 1)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, secondDigit, 2)->flags |= UI_FLAG_VISIBLE;
+                UI_RECORD_AT(scene, secondDigit, 1)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
                 overrideUIPartTexture(scene, secondDigit + 1, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) / 10);
                 overrideUIPartTexture(scene, secondDigit + 2, 1, US_JP(0xF6, 0xF0), TARGET(scene, t) % 10);
-                if ((REC_AT(scene, secondDigit, 1)->frame >> 16) >= 70) {
+                if (UI_FRAME_NUMBER(UI_RECORD_AT(scene, secondDigit, 1)->frame) >= 70) {
                     done++;
-                    REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
-                    REC_AT(scene, secondDigit, 2)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
+                    UI_RECORD_AT(scene, secondDigit, 2)->playMode = UI_PLAY_STOP;
                 }
             }
             if (done >= 2) {
@@ -2761,20 +2879,20 @@ void scoreTicker_update(HudDigitScene* scene) {
 
 #define SHOW_INNING_COLUMN(scene, col, inning, runs)                                                        \
     do {                                                                                                    \
-        REC_PREV_AT((scene), 6, (col))->flags |= UI_FLAG_VISIBLE;                                           \
+        REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_0_COLUMNS, (col))->flags |= UI_FLAG_VISIBLE;                                           \
         (runs) = g_Scores.scores[0].byInning[(inning) - 1];                                                 \
         if ((runs) >= HUD_SCORE_MAX) {                                                                      \
             (runs) = HUD_SCORE_MAX;                                                                         \
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
-            REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
+            REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_0_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
             overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs));                        \
         } else {                                                                                            \
             overrideUIPartTexture((scene), (col) + 5, 2, US_JP(0xC4, 0xBE), (runs) % 10);                   \
             overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs) / 10);                   \
         }                                                                                                   \
         if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) { \
-            REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
+            REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
             if ((runs) >= HUD_SCORE_MAX) {                                                                  \
                 (runs) = HUD_SCORE_MAX;                                                                     \
@@ -2785,7 +2903,7 @@ void scoreTicker_update(HudDigitScene* scene) {
                     overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), 0xB);                \
                     overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
                 } else {                                                                                    \
-                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];        \
+                    REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];        \
                     overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
                 }                                                                                           \
             } else {                                                                                        \
@@ -2793,8 +2911,8 @@ void scoreTicker_update(HudDigitScene* scene) {
                 overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs) / 10);            \
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
-            REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
-            REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                \
+            REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->flags |= UI_FLAG_VISIBLE;                                    \
+            REC_PREV_AT((scene), REC_SCOREBOARD_TEAM_1_COLUMNS, (col))->elementIndex = scoreboardOneDigitElements[0];                \
             overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), 10);                         \
         }                                                                                                   \
     } while (0)
@@ -2808,88 +2926,88 @@ void manageScoreboardGraphic(void) {
     int runs;
 
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 12) {
-        scoreboardRecords[0].elementIndex = US_JP(0xC9, 0xC3);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC9, 0xC3);
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 11) {
-        scoreboardRecords[0].elementIndex = US_JP(0xC8, 0xC2);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC8, 0xC2);
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 10) {
-        scoreboardRecords[0].elementIndex = US_JP(0xC7, 0xC1);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC7, 0xC1);
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
     } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] > 5 || g_Scores.inningLimit > 5) {
-        scoreboardRecords[0].elementIndex = US_JP(0xC6, 0xC0);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xC6, 0xC0);
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = US_JP(0xC1, 0xBB);
     } else {
-        scoreboardRecords[0].elementIndex = US_JP(0xCA, 0xC4);
+        scoreboardRecords[REC_SCOREBOARD_BOARD].elementIndex = US_JP(0xCA, 0xC4);
         scoreboardRecords[1].elementIndex = US_JP(0xC5, 0xBF);
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreboardRecords);
     if (wideBoard) {
-        REC(scene, 2)->anchorSub = wideScoreboardAnchorSubs[0];
-        REC(scene, 3)->anchorSub = wideScoreboardAnchorSubs[12];
+        UI_RECORD(scene, 2)->anchorSub = wideScoreboardAnchorSubs[0];
+        UI_RECORD(scene, 3)->anchorSub = wideScoreboardAnchorSubs[12];
         for (value = 0; value < 11; value++) {
-            REC_AT(scene, 6, value)->anchorSub = wideScoreboardAnchorSubs[value + 1];
-            REC_AT(scene, 0x11, value)->anchorSub = wideScoreboardAnchorSubs[value + 13];
+            UI_RECORD_AT(scene, REC_SCOREBOARD_TEAM_0_COLUMNS, value)->anchorSub = wideScoreboardAnchorSubs[value + 1];
+            UI_RECORD_AT(scene, REC_SCOREBOARD_TEAM_1_COLUMNS, value)->anchorSub = wideScoreboardAnchorSubs[value + 13];
         }
     }
-    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
-    REC(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
-    REC(scene, 4)->frame = g_GameLogic.logo[0].variationID << 16;
-    REC(scene, 5)->frame = g_GameLogic.logo[1].variationID << 16;
+    UI_RECORD(scene, REC_SCOREBOARD_LOGO_TEAM_0)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    UI_RECORD(scene, REC_SCOREBOARD_LOGO_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
+    UI_RECORD(scene, REC_SCOREBOARD_LOGO_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
+    UI_RECORD(scene, REC_SCOREBOARD_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 1) {
-        REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_RUNS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_HITS)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[0].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, 0xF, 1, US_JP(0xC4, 0xBE), value);
+            UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_RUNS)->elementIndex = scoreboardOneDigitElements[0];
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, 0xF, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, 0xF, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 2, US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_RUNS, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[0].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, 0x10, 1, US_JP(0xC4, 0xBE), value);
+            UI_RECORD(scene, REC_SCOREBOARD_TEAM_0_HITS)->elementIndex = scoreboardOneDigitElements[0];
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, 0x10, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, 0x10, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 2, US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_0_HITS, 1, US_JP(0xC4, 0xBE), value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 2 || g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0) {
-        REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
-        REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_RUNS)->flags |= UI_FLAG_VISIBLE;
+        UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_HITS)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[1].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, 0x1A, 1, US_JP(0xC4, 0xBE), value);
+            UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_RUNS)->elementIndex = scoreboardOneDigitElements[0];
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, 0x1A, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, 0x1A, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 2, US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_RUNS, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[1].total;
         if (value >= HUD_SCORE_MAX) {
             value = HUD_SCORE_MAX;
         }
         if (value < 10) {
-            REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
-            overrideUIPartTexture(scene, 0x1B, 1, US_JP(0xC4, 0xBE), value);
+            UI_RECORD(scene, REC_SCOREBOARD_TEAM_1_HITS)->elementIndex = scoreboardOneDigitElements[0];
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, US_JP(0xC4, 0xBE), value);
         } else {
-            overrideUIPartTexture(scene, 0x1B, 2, US_JP(0xC4, 0xBE), value % 10);
-            overrideUIPartTexture(scene, 0x1B, 1, US_JP(0xC4, 0xBE), value / 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 2, US_JP(0xC4, 0xBE), value % 10);
+            overrideUIPartTexture(scene, REC_SCOREBOARD_TEAM_1_HITS, 1, US_JP(0xC4, 0xBE), value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 10) {
@@ -2930,17 +3048,17 @@ void scoreboardHud_update(void) {
             break;
         }
         if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
-            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            frame = REC(scene, 1)->frame >> 16;
+            UI_RECORD(scene, REC_SCOREBOARD_BOARD)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            frame = UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame);
             for (i = 0; i < 11; i++) {
                 if (frame <= scoreboardColumnCloseFrames[i]) {
                     if (i == 0) {
-                        REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
-                        REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+                        UI_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
                     }
-                    REC_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
-                    REC_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, REC_SCOREBOARD_TEAM_0_COLUMNS, i)->playMode = UI_PLAY_BACKWARD;
+                    UI_RECORD_AT(scene, REC_SCOREBOARD_TEAM_1_COLUMNS, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
             scene->holdFrames++;
@@ -2963,20 +3081,20 @@ void upcomingBattersHud_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, upcomingBattersHudRecords);
-    REC(scene, 3)->elementIndex = upcomingBattersStadiumElements[g_d_GameSettings.StadiumID];
+    UI_RECORD(scene, 3)->elementIndex = upcomingBattersStadiumElements[g_d_GameSettings.StadiumID];
     for (i = 0; i < 3; i++) {
         int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
         if (slot > PLAYERS_PER_TEAM) {
             slot -= PLAYERS_PER_TEAM;
         }
-        REC_AT(scene, 5, i)->frame =
+        UI_RECORD_AT(scene, REC_UPCOMING_BATTERS_PORTRAIT, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]
                        [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][slot][0]]
                            .stats.CharID
             << 16;
     }
-    overrideUIPartTexture(scene, 1, 4, 7, g_d_GameSettings.StadiumID);
+    overrideUIPartTexture(scene, REC_UPCOMING_BATTERS_STADIUM, 4, 7, g_d_GameSettings.StadiumID);
     currentDrawingItem->func = upcomingBattersHud_update;
 }
 
@@ -3002,8 +3120,8 @@ void replayHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
-        if ((REC(scene, 0)->frame >> 16) >= 75) {
-            REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, REC_REPLAY_BANNER)->frame) >= 75) {
+            UI_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
         if ((g_Stats.replayInd != 0 || g_Stats.replayPending != REPLAY_PENDING_NONE) && g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION &&
             g_GameLogic.gameStatus != GAME_STATUS_PAUSED && g_GameLogic.gameStatus != GAME_STATUS_MVP_END_GAME) {
@@ -3073,33 +3191,33 @@ void ballLandingMarker_update(void) {
             switch (g_HudEventQueue.hudPopupCode) {
             case HUD_POPUP_CODE_PERFECT_PITCH:
                 if (scene->markerShown[0] == 0) {
-                    REC(scene, 0)->frame = 0;
-                    REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 0)->pos.x = x;
-                    REC(scene, 0)->pos.y = y;
+                    UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->frame = 0;
+                    UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->pos.x = x;
+                    UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->pos.y = y;
                     scene->markerShown[0] = 1;
                 }
                 break;
             case HUD_POPUP_CODE_HIT_CONTACT:
                 if (scene->markerShown[1] == 0) {
-                    REC(scene, 1)->frame = 0;
-                    REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 1)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 1)->elementIndex = 1;
-                    REC(scene, 1)->pos.x = x;
-                    REC(scene, 1)->pos.y = y;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->frame = 0;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->elementIndex = 1;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->pos.x = x;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->pos.y = y;
                     scene->markerShown[1] = 1;
                 }
                 break;
             case HUD_POPUP_CODE_HIT_CONTACT_ALT:
                 if (scene->markerShown[1] == 0) {
-                    REC(scene, 1)->frame = 0;
-                    REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 1)->playMode = UI_PLAY_FORWARD;
-                    REC(scene, 1)->elementIndex = 2;
-                    REC(scene, 1)->pos.x = x;
-                    REC(scene, 1)->pos.y = y;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->frame = 0;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->elementIndex = 2;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->pos.x = x;
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->pos.y = y;
                     scene->markerShown[1] = 1;
                 }
                 break;
@@ -3109,11 +3227,11 @@ void ballLandingMarker_update(void) {
                     return;
                 }
                 if (scene->markerShown[2] == 0) {
-                    REC(scene, 2)->frame = 0;
-                    REC(scene, 2)->flags |= UI_FLAG_VISIBLE;
-                    REC(scene, 2)->playMode = UI_PLAY_STOP;
-                    REC(scene, 2)->pos.x = 0.0f;
-                    REC(scene, 2)->pos.y = 0.0f;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->frame = 0;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->flags |= UI_FLAG_VISIBLE;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->pos.x = 0.0f;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->pos.y = 0.0f;
                     scene->markerShown[2] = 1;
                 }
                 break;
@@ -3121,23 +3239,23 @@ void ballLandingMarker_update(void) {
             scene->frameCount = 0;
             g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
         } else {
-            if (scene->markerShown[0] != 0 && hudRecordFinished(REC(scene, 0))) {
-                REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
+            if (scene->markerShown[0] != 0 && hudRecordFinished(UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH))) {
+                UI_RECORD(scene, REC_BALL_LANDING_PERFECT_PITCH)->flags &= ~UI_FLAG_VISIBLE;
                 scene->markerShown[0] = 0;
             }
             if (scene->markerShown[1] != 0) {
-                if (hudRecordFinished(REC(scene, 1))) {
-                    REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
+                if (hudRecordFinished(UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT))) {
+                    UI_RECORD(scene, REC_BALL_LANDING_HIT_CONTACT)->flags &= ~UI_FLAG_VISIBLE;
                     scene->markerShown[1] = 0;
                 }
             }
             if (scene->markerShown[2] != 0) {
                 if (scene->frameCount == 30) {
                     playSoundEffect(0x1AC);
-                    REC(scene, 2)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->playMode = UI_PLAY_FORWARD;
                 }
-                if (hudRecordFinished(REC(scene, 2))) {
-                    REC(scene, 2)->flags &= ~UI_FLAG_VISIBLE;
+                if (hudRecordFinished(UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY))) {
+                    UI_RECORD(scene, REC_BALL_LANDING_BIG_PLAY)->flags &= ~UI_FLAG_VISIBLE;
                     scene->markerShown[2] = 0;
                 }
             }

@@ -44,7 +44,7 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 What exists:
 
 - All five versions split and rebuild, and pass their sha1 checks.
-- `GYQE01` and `GYQJ01` are linked from our source, and `GYQP01` except for `pitcher.c`. [versions.md](versions.md) lists the differences and what is left.
+- `GYQE01`, `GYQJ01` and `GYQP01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `objects.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
@@ -52,7 +52,6 @@ What exists:
 
 To do:
 
-- Match `pitchSetPhysicsConstants` for `GYQP01`.
 - Do the same for the demos: run the carry-over script and compile the shared source.
 
 ## 2. Organization
@@ -61,8 +60,8 @@ To do:
 
 **Round 2, after naming.** Names for the functions and data show what is left.
 
-- **File names:** rename the remaining placeholders (11 in menus with code or data, 6 in `data_only/`, 3 elsewhere) and correct names that turned out wrong ([naming.md](naming.md)).
-- **File boundaries:** the `text_XXXXX.c` files were cut by address, so some are parts of one original file. [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
+- **File names:** rename the remaining placeholders (4 in `data_only/` in menus, which have no code to name them by) and correct names that turned out wrong ([naming.md](naming.md)).
+- **File boundaries:** [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 - **Headers:** some headers collect unrelated declarations (`UnknownHomes_Static.h`, `UnknownHomes_Game.h`). Move each declaration to the header of the file that defines it.
 
 Move files in their own pull request, with one commit per folder and no other changes in it, and update [file_map.md](file_map.md) in the same one.
