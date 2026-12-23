@@ -786,6 +786,7 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 ## src/main/model/model.c
 
 - Two reads stay as casts because the typed form changes the code: `FILE_ENTRY_SIZE`, and the `ACTGetBonePosition` call that takes its actor from `actorTables[0]` with raw offsets. barrelBatter_attachExplosionToBone in minigame_effects.c has the same kind of read, for the same reason.
+
 **Scale matrix copies**
 
 The [matrix split](splits.md#model-y-scale-matrices) preserves the four exact copies.
