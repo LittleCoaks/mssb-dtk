@@ -68,6 +68,10 @@ Read from the compiler (GC/2.6, `CInline.c` in mwcc-tools' source) and checked a
 
 Under `-inline deferred` the order of the definitions makes no difference. Under plain `-inline auto` only functions defined above the caller can be inlined.
 
+**The SDK's older compilers.** GC/1.2.5 and GC/1.2.5n decide in another way: they work from the caller down, and the cost and the budget don't count. The 30-statement test still does. A call written in the function itself is inlined if the callee is a candidate. For a call that came in with an inlined function, the callee can have at most 10 statements one level down, 7 two levels down and 3 three levels down. Labels count here.
+
+`DBQueryData` (DebuggerDriver.c) shows it. It calls `checkMailbox`, which is inlined, and the two readers in that have 11 statements, so they stay calls. `DBWrite` calls one of the same readers itself, and there it is inlined. Before `checkMailbox` was split off, the function needed a `dont_inline` pragma.
+
 **Seeing the numbers.** `python tools/match_inline.py SRC` lists the callers whose calls differ from the target. `SRC CALLER` prints the cost of each callee, our decision, the target's and the limit. Add `--total` for the caller's expanded size. `--statements FUNCTION` counts one function as the first test does; the count in the tracer's own output includes labels and empty statements, so it can be higher. `--drop-pragmas` shows what happens without the file's `dont_inline` brackets, and `--variant FILE` measures an edited copy. The cost table needs the mwcc-tools tracer; the rest only needs the compiler.
 
 **Reading the target.** Sort the callees of one caller by cost. The target's limit lies between its most expensive inlined callee and its cheapest call. That gives one of these:

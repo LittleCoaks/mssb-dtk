@@ -74,6 +74,13 @@ static inline void teamManagement_setRosterView(u8 team, u8 view) {
     }
 }
 
+static inline void closeZMenu(s32 team) {
+    g_TeamManagement.zMenuOpen[team] = 0;
+#if VERSION >= VERSION_JP // the demos close the Z menu without a sound
+    sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+#endif
+}
+
 void teamManagement_takeInputs(s32 playerIndex) {
     s32 team;
     s32 i;
@@ -124,15 +131,14 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (input.newInput & PAD_TRIGGER_Z) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
         if (g_TeamManagement.teamManagement_cursorPos[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 1;
             g_TeamManagement.zMenuActive[team] = 1;
             g_TeamManagement.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
         }
         return;
     }
@@ -209,8 +215,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (input.newInput & PAD_TRIGGER_R) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
@@ -222,9 +227,11 @@ void teamManagement_takeInputs(s32 playerIndex) {
         if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             return;
         }
+#if VERSION >= VERSION_JP // the demos play the page change even if the page is already open
         if (g_TeamManagement.rosterView[team] == ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
             return;
         }
+#endif
         teamManagement_setRosterView(team, ROSTER_VIEW_DEFENSIVE_ALIGNMENT);
         return;
     }
@@ -237,8 +244,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
              : g_TeamManagement.playerInputs[playerIndex].newInput) & PAD_TRIGGER_L) {
 #endif
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
@@ -250,22 +256,25 @@ void teamManagement_takeInputs(s32 playerIndex) {
         if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             return;
         }
+#if VERSION >= VERSION_JP // as above
         if (g_TeamManagement.rosterView[team] == ROSTER_VIEW_BATTING_ORDER) {
             return;
         }
+#endif
         teamManagement_setRosterView(team, ROSTER_VIEW_BATTING_ORDER);
         return;
     }
 
     if (input.newInput & PAD_BUTTON_X) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
+#if VERSION >= VERSION_JP // the demos also ask for the change when the cursor is on the confirm button
         if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
             return;
         }
+#endif
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
             return;
         }
@@ -284,12 +293,21 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (input.newInput & PAD_BUTTON_Y) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
+#if VERSION >= VERSION_JP
         slot = g_TeamManagement.teamManagement_cursorPos[team];
         if (slot != 0 && g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
+#else // the demos only refuse this during a Challenge game, and only on two of the menus
+        slot = g_TeamManagement.teamManagement_cursorPos[team];
+        if (slot != 0) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.activeRel == ACTIVE_REL_GAME &&
+                (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP ||
+                 g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_FIELDER_SWAP)) {
+                return;
+            }
+#endif
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 if (g_TeamManagement.starMenuOpen == 0) {
                     g_TeamManagement.starMenuCharID =
@@ -300,12 +318,18 @@ void teamManagement_takeInputs(s32 playerIndex) {
                     g_TeamManagement.starMenuCursorPos = 0;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_OPEN;
                     g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_STAR_MENU_UNUSED;
-                    sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+#if VERSION >= VERSION_JP // the demos open it without a sound
+                    sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
+#endif
                 }
+#if VERSION >= VERSION_JP
             } else if (superstarUnlocked[inMemRoster[team][slot - 1].stats.CharID] != 0 &&
                        g_TeamManagement.inProgress_superStarAPlayer[team] == 0) {
+#else // the demos do not check here that the character has a superstar version
+            } else if (g_TeamManagement.inProgress_superStarAPlayer[team] == 0) {
+#endif
                 g_TeamManagement.inProgress_superStarAPlayer[team] = 1;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
             }
         }
         return;
@@ -313,8 +337,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (input.newInput & PAD_BUTTON_A) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
         if (g_TeamManagement.teamConfirmed[team] != 0) {
@@ -374,12 +397,16 @@ void teamManagement_takeInputs(s32 playerIndex) {
             } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
                 g_TeamManagement.teamConfirmed[team] = 1;
                 if (g_TeamManagement.teamConfirmed[0] != 0 && g_TeamManagement.teamConfirmed[1] != 0) {
+#if VERSION >= VERSION_JP
                     if (g_TeamManagement.waitingForOtherTeam[team ^ 1] != 0) {
                         g_TeamManagement.teamConfirmed[team] = 0;
                         return;
                     }
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_TM_EXIT);
                     updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_TM_EXIT);
+#else // the demos start the match at once and only let the last team play its exit animation
+                    updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_EXIT);
+#endif
                     g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_1;
                 } else {
                     g_TeamManagement.waitingForOtherTeam[team] = 1;
@@ -407,8 +434,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (input.newInput & PAD_BUTTON_B) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
-            g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+            closeZMenu(team);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.scoutFlagHelpOpen != 0) {
@@ -486,6 +512,9 @@ void teamManagement_takeInputs(s32 playerIndex) {
 }
 
 
+// BUG: the demos copy only 4 of the 9 bytes.
+#define HIGH_CHEM_COPY_SIZE DEMO_VALUE(4, PLAYERS_PER_TEAM)
+
 // First press (charSelected 0): copies the character under the cursor. Second press: swaps it
 // with the one under the cursor. Returns the roster slot of the first one.
 u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team) {
@@ -509,13 +538,13 @@ u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team) {
                     copyCharacterStats(&inMemRoster[team][swapRosterSlot[team]], &inMemRoster[team][i]);
                     lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition = lineUpInfoStruct[team][i].fieldingPosition;
                     memcpy(Static_Stats_Tables.highChemTeammates[team][swapRosterSlot[team]],
-                           Static_Stats_Tables.highChemTeammates[team][i], PLAYERS_PER_TEAM);
+                           Static_Stats_Tables.highChemTeammates[team][i], HIGH_CHEM_COPY_SIZE);
                     copyCharacterStats(&inMemRoster[team][i], &swapCharacterStats[team]);
                     lineUpInfoStruct[team][i].fieldingPosition = swapLineUpInfo[team].fieldingPosition;
                     old = swapHighChemTeammates[team][i];
                     swapHighChemTeammates[team][i] = swapHighChemTeammates[team][swapRosterSlot[team]];
                     swapHighChemTeammates[team][swapRosterSlot[team]] = old;
-                    memcpy(Static_Stats_Tables.highChemTeammates[team][i], swapHighChemTeammates[team], PLAYERS_PER_TEAM);
+                    memcpy(Static_Stats_Tables.highChemTeammates[team][i], swapHighChemTeammates[team], HIGH_CHEM_COPY_SIZE);
                     old = swapCharIsStarred[team][i];
                     swapCharIsStarred[team][i] = swapCharIsStarred[team][swapRosterSlot[team]];
                     swapCharIsStarred[team][swapRosterSlot[team]] = old;
@@ -570,6 +599,11 @@ void initTeamManagementScreen(void) {
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams == 0) {
             fillChallengeOpponentRoster();
             assignFieldingPositions(1);
+#if VERSION < VERSION_JP // the demos also set the player's batting order again after resuming
+            if (g_TeamManagement.challengeLoadingNormalMatchInd != 0) {
+                assignBattingOrder(0);
+            }
+#endif
             assignBattingOrder(1);
         }
 
@@ -699,7 +733,7 @@ void updateTeamManagementProcess(void) {
                 assignBattingOrder(1);
                 selectRandomStadium();
                 menuNumber.removeNow = 1;
-                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+                changeScene(SCENE_TRANSITION_TO_MATCH, 6);
                 mbSubfuncWork.startMatchConfirmPort = 0;
                 startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
@@ -752,9 +786,11 @@ void updateTeamManagementProcess(void) {
                     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                         g_Challenge.savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
                         g_Challenge.savedLineup[i].battingOrder = lineUpInfoStruct[0][i].battingOrder;
-                        g_Challenge.savedLineup[i].fieldingPosition = lineUpInfoStruct[0][i].fieldingPosition;
+                        g_Challenge.savedLineup[i].signedFieldingPosition = lineUpInfoStruct[0][i].fieldingPosition;
+#if VERSION >= VERSION_JP // the demos do not save changed batting and throwing hands
                         g_Challenge.savedLineup[i].handedness =
                             inMemRoster[0][i].stats.BattingStance + (inMemRoster[0][i].stats.FieldingArm << 1);
+#endif
                     }
                     g_TeamManagement.challengeLoadingNormalMatchInd = 0;
                 }
@@ -790,6 +826,9 @@ void updateTeamManagementProcess(void) {
                 }
                 g_TeamManagement.onMainPauseMenu = 1;
                 g_TeamManagement.editingCpuTeam = 0;
+#if VERSION < VERSION_JP // the demos close the menu header here
+                menuNumber.closeRequest = 1;
+#endif
             } else {
                 menuControlVariables->previousScreen = menuControlVariables->currentScreen;
                 menuControlVariables->previousState = menuControlVariables->currentState;

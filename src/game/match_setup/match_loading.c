@@ -203,6 +203,7 @@ void loadMatchFiles(void) {
         // fallthrough
     case MATCH_LOAD_STEP_LOAD_TRANSITION_TEXTURE:
         g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
+#if VERSION >= VERSION_JP // the demos have no loading tip
         if (isLoadingTransitionActive()) {
             if (loadSceneTransitionTexture(sceneTransition.textureFileLast)) {
                 g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
@@ -211,10 +212,13 @@ void loadMatchFiles(void) {
         } else {
             g_SimulationControl.loadStep++;
         }
+#else
+        g_SimulationControl.loadStep++;
+#endif
         break;
     case MATCH_LOAD_STEP_START_SOUND_GROUPS:
         item->state = 0;
-        startAudioFileLoaderTask(1, soundBank_pushMinigameGroups);
+        startAudioFileLoaderTask(SOUND_FILE_MATCH, soundBank_pushMatchGroups);
         g_SimulationControl.loadStep++;
         break;
     case MATCH_LOAD_STEP_WAIT_FOR_SOUND_GROUPS:
@@ -225,7 +229,7 @@ void loadMatchFiles(void) {
         break;
     case MATCH_LOAD_STEP_START_CHARACTER_BANK: {
         s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors._399[1]));
-        startAudioFileLoaderTask(charID + 5, soundBank_pushCharacterGroup);
+        startAudioFileLoaderTask(charID + SOUND_FILE_VOICE_BASE, soundBank_pushCharacterGroup);
         g_SimulationControl.loadStep++;
         break;
     }
@@ -242,7 +246,7 @@ void loadMatchFiles(void) {
         }
         break;
     case MATCH_LOAD_STEP_START_STADIUM_BANK:
-        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
+        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + SOUND_FILE_STADIUM_BASE, soundBank_pushStadiumGroup);
         g_SimulationControl.loadStep++;
         break;
     case MATCH_LOAD_STEP_WAIT_FOR_STADIUM_BANK:
@@ -312,14 +316,14 @@ void loadMinigameFiles(void) {
     switch (g_SimulationControl.loadStep) {
     case MINIGAME_LOAD_STEP_RESET:
         item->state = 0;
-        g_MatchHudState[0xD8] = 0;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)] = 0;
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_START_STADIUM_SOUND_GROUP:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            startAudioFileLoaderTask(0x2D, soundBank_pushStadiumGroup);
+            startAudioFileLoaderTask(SOUND_FILE_STADIUM_BASE + STADIUM_ID_TOY_FIELD, soundBank_pushStadiumGroup);
         } else {
-            startAudioFileLoaderTask(0x2E, soundBank_pushMinigameStadiumGroup);
+            startAudioFileLoaderTask(SOUND_FILE_MINIGAME, soundBank_pushMinigameGroup);
         }
         g_SimulationControl.loadStep++;
         break;
@@ -422,7 +426,7 @@ void loadPracticeFiles(void) {
     switch (g_SimulationControl.loadStep) {
     case PRACTICE_LOAD_STEP_START_PRACTICE_SOUND_GROUPS:
         item->state = 0;
-        startAudioFileLoaderTask(3, soundBank_pushPracticeGroups);
+        startAudioFileLoaderTask(SOUND_FILE_PRACTICE, soundBank_pushPracticeGroups);
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_PRACTICE_SOUND_GROUPS:
@@ -432,7 +436,7 @@ void loadPracticeFiles(void) {
         }
         break;
     case PRACTICE_LOAD_STEP_START_STADIUM_SOUND_GROUP:
-        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
+        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + SOUND_FILE_STADIUM_BASE, soundBank_pushStadiumGroup);
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_STADIUM_SOUND_GROUP:
@@ -478,7 +482,7 @@ void loadPracticeFiles(void) {
         }
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_MENU_SOUND_GROUP:
-        if (soundBank_loadMenuGroupStep()) {
+        if (soundBank_loadCharacterSelectGroupStep()) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.loadStep++;
         }
@@ -589,12 +593,14 @@ void QueueTextToDisplay(int banner, int unused) {
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.frames_sincePracticeCompleted != 0) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos do not stop a second side over banner in the toy field
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && banner == HUD_BANNER_SIDE_OVER) {
         if (g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
             return;
         }
         g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
     }
+#endif
     if (g_GameLogic.playOver != 0) {
         return;
     }

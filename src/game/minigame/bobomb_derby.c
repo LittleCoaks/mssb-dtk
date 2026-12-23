@@ -183,7 +183,9 @@ void bOD_LoadGame(void) {
     if (g_GameLogic.gameStatusStep == BOD_LOAD_STEP_SETUP) {
         int i;
 
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame.minigameElapsedFrames = 0;
 
@@ -259,7 +261,7 @@ void bOD_LoadGame(void) {
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
 void bOD_TransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_START, MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -376,8 +378,10 @@ void bOD_ResetPlayState(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
+#if VERSION >= VERSION_JP // the demos don't restart the animations between pitches
     pauseAnimations();
     setAnimEffectsEnabled(1);
+#endif
 
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
@@ -396,7 +400,7 @@ void bOD_EndTurn(void) {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 
-    g_MatchHudState[0xB7] = 1;
+    g_MatchHudState[MATCH_HUD_BYTE(0xB7)] = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174
@@ -410,6 +414,9 @@ void bOD_CheckRoundsLeft(void) {
 
 // .text:0x00112070 size:0x70 mapped:0x80751104
 void bOD_Postgame(void) {
+#if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
+    sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame.bOD_fireworksTimer = rand() % 30 + 15;
@@ -493,14 +500,16 @@ void bOD_AtBatOutcome(void) {
         }
         g_GameLogic.CountdownUntilFade--;
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bOD_Postgame
         if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
-            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
+#endif
 
         if (g_GameLogic.CountdownUntilFade == 7) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -643,14 +652,16 @@ void bOD_LiveBallOutcome(void) {
         if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.hudEventBannerActiveInd == 0) {
             g_GameLogic.CountdownUntilFade--;
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bOD_Postgame
             if (g_Minigame.batterTurnOverInd != 0 &&
                 (g_Minigame.multiPlayerInd == 0 ||
                  (g_Minigame.multiPlayerInd != 0 &&
                   g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
                   g_Scores.Inning >= g_Scores.inningLimit)) &&
                 g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
-                sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
             }
+#endif
 
             if (g_GameLogic.CountdownUntilFade == 7) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);

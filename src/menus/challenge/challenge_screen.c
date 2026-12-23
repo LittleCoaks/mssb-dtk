@@ -551,7 +551,7 @@ void challenge_unloadScreenFiles(void) {
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void challenge_unloadEndingFiles(void) {
-    stopMenuStream(0xD);
+    stopMenuStream(DEMO_VALUE(0xA, 0xD));
     menuWork->slotTaskExit = 1;
     menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
@@ -676,7 +676,9 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_CREDITS;
         break;
     case SCREEN_CREDITS:
+#if VERSION >= VERSION_JP // the demos have no music here
         playStream(13);
+#endif
         fresh = insertSceneTask(challenge_endingTextTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;

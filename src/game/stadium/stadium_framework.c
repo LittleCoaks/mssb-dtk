@@ -267,7 +267,7 @@ f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
 static void (*stadiumCleanupFunc[4])(void);
 StadiumObjectCollision stadiumObjectCollision;
-static u8 indirectTexBuffer[0x8000];
+static u8 indirectTexBuffer[0x8000] ATTRIBUTE_ALIGN(32);
 static StadiumBounds meshBounds;
 static s32 shadowedObject;
 static f32 farObjectFade;

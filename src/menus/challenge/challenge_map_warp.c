@@ -46,7 +46,7 @@ void challengeMap_warpTask(void) {
             item->phase = WARP_PHASE_JUMP_IN;
             break;
         case WARP_PHASE_JUMP_IN:
-            if (item->timer == 0xc) {
+            if (item->timer == DEMO_VALUE(18, 12)) {
                 if (challengeState->currentNode == NODE_WARP_A_END) {
                     mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_USE);
                 } else {
@@ -54,7 +54,7 @@ void challengeMap_warpTask(void) {
                 }
             }
             if (item->timer-- == 0) {
-                playMenuSound(0xb);
+                playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             }
             if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);

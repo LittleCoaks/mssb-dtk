@@ -45,13 +45,22 @@ CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
 MbSubfuncWork mbSubfuncWork;
+#if VERSION < VERSION_JP // the demos fade each channel by a fixed step a frame
+u8 streamFadeOutRateLeft;
+u8 streamFadeOutRateRight;
+#else
 u8 streamFadeOutRate;
+#endif
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 u8 streamFadeInFrame;
+#endif
 u8 streamFadeInActive;
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 u16 lbl_803CBD1A;
 u8 streamFadeOutFrame;
+#endif
 u8 streamFadeOutActive;
 
 
@@ -81,20 +90,25 @@ u8 secondaryCharacterArray[SECONDARY_CHARACTER_COUNT] = {
 };
 
 u16 characterSelectedSounds[] = {
-    0x01C4, 0x01C5, 0x01CA, 0x01CB, 0x01C6, 0x01C7, 0x01CC, 0x01DE, 0x01DF, 0x01CE, 0x01C8,
-    0x01C9, 0x01DB, 0x01D4, 0x01D6, 0x01D5, 0x01DD, 0x01CD, 0x01D0, 0x01CF, 0x01DC, 0x01D1,
-    0x01D2, 0x01E1, 0x01D3, 0x01E3, 0x01D7, 0x01D8, 0x01E2, 0x01D9, 0x01DA, 0x01E0, 0x01E5,
+    SFX_SELECTED_MARIO, SFX_SELECTED_LUIGI, SFX_SELECTED_DK, SFX_SELECTED_DIDDY, SFX_SELECTED_PEACH,
+    SFX_SELECTED_DAISY, SFX_SELECTED_YOSHI, SFX_SELECTED_BABYMARIO, SFX_SELECTED_BABYLUIGI, SFX_SELECTED_BOWSER,
+    SFX_SELECTED_WARIO, SFX_SELECTED_WALUIGI, SFX_SELECTED_KOOPA_GREEN, SFX_SELECTED_TOAD_RED, SFX_SELECTED_BOO,
+    SFX_SELECTED_TOADETTE, SFX_SELECTED_SHYGUY_RED, SFX_SELECTED_BIRDO, SFX_SELECTED_MONTY, SFX_SELECTED_BOWSERJR,
+    SFX_SELECTED_PARATROOPA_RED, SFX_SELECTED_PIANTA_BLUE, SFX_SELECTED_NOKI_BLUE, SFX_SELECTED_BRO_HAMMER,
+    SFX_SELECTED_TOADSWORTH, SFX_SELECTED_MAGIKOOPA_BLUE, SFX_SELECTED_KINGBOO, SFX_SELECTED_PETEY,
+    SFX_SELECTED_DIXIE, SFX_SELECTED_GOOMBA, SFX_SELECTED_PARAGOOMBA, SFX_SELECTED_DRYBONES_GRAY,
+    SFX_SELECTED_BIRDO_ALT,
 };
 CHECK_ROWS(characterSelectedSounds, (NUM_BASE_CHARACTERS + 1));
 
-u16 menuSoundIDs[69] = {
-    0x0284, 0x0285, 0x0286, 0x0287, 0x0288, 0x0289, 0x028A, 0x028B, 0x028C, 0x028D,
-    0x028E, 0x028F, 0x0290, 0x0291, 0x0292, 0x0293, 0x0294, 0x0295, 0x0296, 0x0297,
-    0x0298, 0x0299, 0x029A, 0x029B, 0x029C, 0x029D, 0x029E, 0x029F, 0x02A0, 0x02A1,
-    0x02A2, 0x02A3, 0x02A4, 0x02A5, 0x02A6, 0x02A7, 0x02A8, 0x02A9, 0x02AA, 0x02AB,
-    0x02AC, 0x02AD, 0x02AE, 0x02AF, 0x02B0, 0x02B1, 0x02B2, 0x02B3, 0x02B4, 0x02B5,
-    0x02B6, 0x02B7, 0x02B8, 0x02B9, 0x02BA, 0x02BB, 0x02BC, 0x02BD, 0x02BE, 0x02BF,
-    0x02C0, 0x02C1, 0x02C2, 0x02C3, 0x02C4, 0x02C5, 0x02C6, 0x02C7, 0x02C8,
+u16 challengeSoundIDs[69] = {
+    SOUND_ID(0x0284), SOUND_ID(0x0285), SOUND_ID(0x0286), SOUND_ID(0x0287), SOUND_ID(0x0288), SOUND_ID(0x0289), SOUND_ID(0x028A), SOUND_ID(0x028B), SOUND_ID(0x028C), SOUND_ID(0x028D),
+    SOUND_ID(0x028E), SOUND_ID(0x028F), SOUND_ID(0x0290), SOUND_ID(0x0291), SOUND_ID(0x0292), SOUND_ID(0x0293), SOUND_ID(0x0294), SOUND_ID(0x0295), SOUND_ID(0x0296), SOUND_ID(0x0297),
+    SOUND_ID(0x0298), SOUND_ID(0x0299), SOUND_ID(0x029A), SOUND_ID(0x029B), SOUND_ID(0x029C), SOUND_ID(0x029D), SOUND_ID(0x029E), SOUND_ID(0x029F), SOUND_ID(0x02A0), SOUND_ID(0x02A1),
+    SOUND_ID(0x02A2), SOUND_ID(0x02A3), SOUND_ID(0x02A4), SOUND_ID(0x02A5), SOUND_ID(0x02A6), SOUND_ID(0x02A7), SOUND_ID(0x02A8), SOUND_ID(0x02A9), SOUND_ID(0x02AA), SOUND_ID(0x02AB),
+    SOUND_ID(0x02AC), SOUND_ID(0x02AD), SOUND_ID(0x02AE), SOUND_ID(0x02AF), SOUND_ID(0x02B0), SOUND_ID(0x02B1), SOUND_ID(0x02B2), SOUND_ID(0x02B3), SOUND_ID(0x02B4), SOUND_ID(0x02B5),
+    SOUND_ID(0x02B6), SOUND_ID(0x02B7), SOUND_ID(0x02B8), SOUND_ID(0x02B9), SOUND_ID(0x02BA), SOUND_ID(0x02BB), SOUND_ID(0x02BC), SOUND_ID(0x02BD), SOUND_ID(0x02BE), SOUND_ID(0x02BF),
+    SOUND_ID(0x02C0), SOUND_ID(0x02C1), SOUND_ID(0x02C2), SOUND_ID(0x02C3), SOUND_ID(0x02C4), SOUND_ID(0x02C5), SOUND_ID(0x02C6), SOUND_ID(0x02C7), SOUND_ID(0x02C8),
 };
 
 u8 captainIDOrderedOnCapSS[] = {
@@ -198,7 +212,7 @@ u8 classPreferredLineupSpots[2][CHARACTER_CLASS_COUNT][LINEUP_CHOICES_PER_CLASS]
 
 
 void pushTitleSoundGroup(void) {
-    pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
+    pushSoundGroup(SOUND_GROUP_TITLE, audioFileDescriptors.files[SOUND_FILE_TITLE]);
 }
 
 #if VERSION >= VERSION_EU
@@ -397,6 +411,8 @@ static inline void sortHighChemTeammates(int team, CharacterStats* roster) {
     }
 }
 
+
+#if VERSION >= VERSION_JP // the demos have no helper for this
 static inline void tryAddRecruit(s8* avail, u8* count, s32 i) {
     int row;
 
@@ -416,6 +432,7 @@ static inline void tryAddRecruit(s8* avail, u8* count, s32 i) {
         avail[(*count)++] = i;
     }
 }
+#endif
 
 void setupChallengeTeams(void) {
     s8 avail[NUM_CHOOSABLE_CHARACTERS];
@@ -432,12 +449,38 @@ void setupChallengeTeams(void) {
     s8 tmp;
     s16 charID;
     u8 captainIndex;
+#if VERSION >= VERSION_JP // the demos don't save who bats or throws left-handed
     int handedness;
+#else
+    int side;
+    int player;
+    int a;
+    int b;
+    int swap;
+    u8* chemRow;
+    s8 list[10];
+#endif
 
     count = 0;
     memset(avail, CHAR_ID_NONE, sizeof(avail));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+#if VERSION >= VERSION_JP // the demos have no helper for this
         tryAddRecruit(avail, &count, i);
+#else
+        if ((int)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
+            if (setVariantsSelected(0, i, 1)) {
+                for (k = 0; k < CSS_VARIANT_GROUPS; k++) {
+                    if (i == variantPairs[k][0]) {
+                        break;
+                    }
+                }
+                if (k == CSS_VARIANT_GROUPS) {
+                    continue;
+                }
+            }
+            avail[count++] = i;
+        }
+#endif
     }
     Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_BOWSERJR;
     if (g_Challenge.resumeSavedTeams) {
@@ -462,19 +505,33 @@ void setupChallengeTeams(void) {
         }
         sortCharactersByCaptainChemistry(0);
         sortCharactersByCaptainChemistry(1);
+#if VERSION >= VERSION_JP // the demos also place the player's own team again
         assignFieldingPositions(1);
         assignBattingOrder(1);
+#else
+        assignFieldingPositions(0);
+        assignFieldingPositions(1);
+        assignBattingOrder(0);
+        assignBattingOrder(1);
+#endif
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             g_Challenge.savedLineup[slot].charID = inMemRoster[0][slot].stats.CharID;
             g_Challenge.savedLineup[slot].battingOrder = lineUpInfoStruct[0][slot].battingOrder;
-            g_Challenge.savedLineup[slot].fieldingPosition = lineUpInfoStruct[0][slot].fieldingPosition;
+            g_Challenge.savedLineup[slot].DEMO_VALUE(signedFieldingPosition, fieldingPosition) = lineUpInfoStruct[0][slot].fieldingPosition;
+#if VERSION >= VERSION_JP // the demos do not save which hand a player uses
             g_Challenge.savedLineup[slot].handedness = inMemRoster[0][slot].stats.BattingStance + inMemRoster[0][slot].stats.FieldingArm * 2;
+#endif
         }
     } else {
         for (team = 0; team < TEAMS_PER_GAME; team++) {
             for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                 if (team == 0) {
                     charID = g_Challenge.savedLineup[slot].charID;
+#if VERSION < VERSION_JP // the demos set the player's own team here
+                    lineUpInfoStruct[team][slot].rosterSlot = slot;
+                    lineUpInfoStruct[team][slot].battingOrder = g_Challenge.savedLineup[slot].battingOrder;
+                    lineUpInfoStruct[team][slot].fieldingPosition = g_Challenge.savedLineup[slot].signedFieldingPosition;
+#endif
                 } else {
                     charID = Static_Stats_Tables.challengeRosters[11].charID[slot];
                     if (charID != CHAR_ID_BOWSERJR && (n = count) != 0) {
@@ -499,6 +556,7 @@ void setupChallengeTeams(void) {
                 statRow = charID / CHAR_STATS_PER_ROW;
                 statCol = charID % CHAR_STATS_PER_ROW;
                 copyCharacterStats(&inMemRoster[team][slot], &Static_Stats_Tables.characterStats[statRow][statCol]);
+#if VERSION >= VERSION_JP // the demos don't save who bats or throws left-handed
                 if (team == 0) {
                     handedness = g_Challenge.savedLineup[slot].handedness;
                     lineUpInfoStruct[team][slot].rosterSlot = slot;
@@ -507,18 +565,53 @@ void setupChallengeTeams(void) {
                     inMemRoster[team][slot].stats.FieldingArm = handedness / 2U;
                     inMemRoster[team][slot].stats.BattingStance = handedness % 2;
                 }
+#endif
                 cursorPositions.roster.rosterCharID[team][slot] = charID;
             }
             if (team != 0) {
+#if VERSION < VERSION_JP // the demos sort only the other team
+                sortCharactersByCaptainChemistry(1);
+#endif
                 assignFieldingPositions(1);
                 assignBattingOrder(1);
             }
         }
+#if VERSION >= VERSION_JP // the demos sort only the other team
         sortCharactersByCaptainChemistry(0);
         sortCharactersByCaptainChemistry(1);
+#endif
     }
+#if VERSION >= VERSION_JP // the demos sort the good teammates here
     sortHighChemTeammates(0, (CharacterStats*)inMemRoster);
     setCaptainLocInRoster();
+#else
+    setCaptainLocInRoster();
+    // The demos do both teams, and also copy the character numbers for the cursors.
+    for (side = 0; side < TEAMS_PER_GAME; side++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
+            chemRow = inMemRoster[side][player].chemistryByCharacter;
+            for (a = 0; a < PLAYERS_PER_TEAM; a++) {
+                if (chemRow[inMemRoster[side][a].stats.CharID] < CHEM_HIGH_MIN ||
+                    chemRow[inMemRoster[side][a].stats.CharID] == CHEM_PERFECT) {
+                    list[a] = CHAR_ID_NONE;
+                } else {
+                    list[a] = inMemRoster[side][a].stats.CharID;
+                }
+            }
+            for (a = 0; a < PLAYERS_PER_TEAM; a++) {
+                for (b = 0; b < 10; b++) {
+                    if (list[a] > list[b]) {
+                        swap = list[side]; // BUG: should be list[a] (original code)
+                        list[a] = list[b];
+                        list[b] = swap;
+                    }
+                }
+            }
+            memcpy(Static_Stats_Tables.highChemTeammates[side][player], list, PLAYERS_PER_TEAM);
+            cursorPositions.roster.rosterCharID[side][player] = inMemRoster[side][player].stats.CharID;
+        }
+    }
+#endif
     setPortOfEachPlayer();
     setCaptainLocInRoster();
     teamLogoDetermination(0);
@@ -550,6 +643,7 @@ void stopMenuStream(u8 index) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos change the volume by a fixed step in each frame
 BOOL fadeOutStream(u32 frames, u8 target) {
     u8 volume = jukeboxGetVolume() >> 8;
 
@@ -606,6 +700,47 @@ BOOL fadeInStream(u32 frames, u8 target) {
     streamFadeInFrame++;
     return TRUE;
 }
+#else
+BOOL fadeOutStream(u32 frames, u8 target) {
+    u16 volume = jukeboxGetVolume();
+    u8 left = volume >> 8;
+    u8 right = volume & 0xFF;
+    s16 newLeft = left;
+
+    if (streamFadeOutActive == 0) {
+        streamFadeOutActive = 1;
+        streamFadeOutRateLeft = left / frames;
+        streamFadeOutRateRight = right / frames;
+    }
+    newLeft -= streamFadeOutRateLeft;
+    if (newLeft <= target || frames == 1) {
+        streamFadeOutActive = 0;
+        return FALSE;
+    }
+    jukeboxSetVolume(newLeft, right - streamFadeOutRateRight);
+    return TRUE;
+}
+
+BOOL fadeInStream(u32 frames, u8 target) {
+    u8 volume = jukeboxGetVolume() >> 8;
+
+    streamFadeInVolume = volume;
+    if (volume == target) {
+        return FALSE;
+    }
+    if (streamFadeInActive == 0) {
+        streamFadeInRate = target / frames;
+        streamFadeInActive = 1;
+    }
+    streamFadeInVolume += streamFadeInRate;
+    jukeboxSetVolume(streamFadeInVolume, streamFadeInVolume);
+    if (streamFadeInVolume >= target) {
+        streamFadeInVolume = target;
+        return FALSE;
+    }
+    return TRUE;
+}
+#endif
 
 void pickRandomDemoCaptains(void) {
     int* ids = Static_Stats_Tables.captainSelectedID;
@@ -730,9 +865,11 @@ u8 setVariantsSelected(u8 port, u8 charID, u8 flag) {
     int i;
     int k;
 
+#if VERSION >= VERSION_JP // the demos don't check for an empty slot
     if (charID == -1) {
         return FALSE;
     }
+#endif
     for (row = 0; row < CSS_VARIANT_GROUPS; row++) {
         for (i = 0; i < CSS_VARIANTS_PER_GROUP; i++) {
             if (charID == variantPairs[row][i]) {
@@ -801,6 +938,46 @@ void teamLogoDetermination(int team) {
     } else {
         Static_Stats_Tables.teamName[team] = logo - 1 + group * 4;
     }
+#if VERSION < VERSION_JP // in the trial every team keeps its captain's first name
+    switch (captain) {
+    case CHAR_ID_MARIO:
+        Static_Stats_Tables.teamName[team] = 3;
+        break;
+    case CHAR_ID_LUIGI:
+        Static_Stats_Tables.teamName[team] = 7;
+        break;
+    case CHAR_ID_PEACH:
+        Static_Stats_Tables.teamName[team] = 11;
+        break;
+    case CHAR_ID_DAISY:
+        Static_Stats_Tables.teamName[team] = 15;
+        break;
+    case CHAR_ID_YOSHI:
+        Static_Stats_Tables.teamName[team] = 19;
+        break;
+    case CHAR_ID_BIRDO:
+        Static_Stats_Tables.teamName[team] = 23;
+        break;
+    case CHAR_ID_WARIO:
+        Static_Stats_Tables.teamName[team] = 27;
+        break;
+    case CHAR_ID_WALUIGI:
+        Static_Stats_Tables.teamName[team] = 31;
+        break;
+    case CHAR_ID_DK:
+        Static_Stats_Tables.teamName[team] = 35;
+        break;
+    case CHAR_ID_DIDDY:
+        Static_Stats_Tables.teamName[team] = 39;
+        break;
+    case CHAR_ID_BOWSER:
+        Static_Stats_Tables.teamName[team] = 43;
+        break;
+    case CHAR_ID_BOWSERJR:
+        Static_Stats_Tables.teamName[team] = 47;
+        break;
+    }
+#endif
 }
 
 static inline int findVariantRow(int charID) {
@@ -924,6 +1101,7 @@ u8 teamClassTypeLogos(int team, int captain) {
     return 0;
 }
 
+#if VERSION >= VERSION_JP
 void selectRandomStadium(void) {
     u8 stadium;
 
@@ -936,6 +1114,21 @@ void selectRandomStadium(void) {
     }
     g_d_GameSettings.StadiumID = stadium;
 }
+#else // the trial picks between Mario Stadium and Peach Garden
+void selectRandomStadium(void) {
+    u32 side = nextRandSeed() & 1;
+    u8 stadium;
+
+    if (side == 0) {
+        stadium = STADIUM_ID_MARIO_STADIUM;
+    } else if (side == 1) {
+        stadium = STADIUM_ID_PEACH_GARDEN;
+    } else {
+        stadium = STADIUM_ID_DK_JUNGLE;
+    }
+    g_d_GameSettings.StadiumID = stadium;
+}
+#endif
 
 void calcStartingChemStars(u8 team) {
     int i;
@@ -1517,38 +1710,41 @@ int zMenu_getIconFrame(s16 charID) {
     }
 }
 
+// These numbers are one lower in the demos.
+#define STAR_MOVE_EFFECT(id) ((id) - DEMO_VALUE(1, 0))
+
 int translateStarSwing(int starSwing) {
     switch ((u8)starSwing) {
     case 0:
-        return 0x84;
+        return STAR_MOVE_EFFECT(0x84);
     case 1:
-        return 0x86;
+        return STAR_MOVE_EFFECT(0x86);
     case 2:
-        return 0x90;
+        return STAR_MOVE_EFFECT(0x90);
     case 3:
-        return 0x92;
+        return STAR_MOVE_EFFECT(0x92);
     case 4:
-        return 0x98;
+        return STAR_MOVE_EFFECT(0x98);
     case 5:
-        return 0x9A;
+        return STAR_MOVE_EFFECT(0x9A);
     case 6:
-        return 0x8C;
+        return STAR_MOVE_EFFECT(0x8C);
     case 7:
-        return 0x8E;
+        return STAR_MOVE_EFFECT(0x8E);
     case 8:
-        return 0x88;
+        return STAR_MOVE_EFFECT(0x88);
     case 9:
-        return 0x8A;
+        return STAR_MOVE_EFFECT(0x8A);
     case 10:
-        return 0x94;
+        return STAR_MOVE_EFFECT(0x94);
     case 11:
-        return 0x96;
+        return STAR_MOVE_EFFECT(0x96);
     case 12:
-        return 0x9D;
+        return STAR_MOVE_EFFECT(0x9D);
     case 13:
-        return 0x9E;
+        return STAR_MOVE_EFFECT(0x9E);
     case 14:
-        return 0x9F;
+        return STAR_MOVE_EFFECT(0x9F);
     }
     return starSwing;
 }
@@ -1556,35 +1752,35 @@ int translateStarSwing(int starSwing) {
 int translateStarPitch(int starPitch) {
     switch ((u8)starPitch) {
     case 0:
-        return 0x85;
+        return STAR_MOVE_EFFECT(0x85);
     case 1:
-        return 0x87;
+        return STAR_MOVE_EFFECT(0x87);
     case 2:
-        return 0x91;
+        return STAR_MOVE_EFFECT(0x91);
     case 3:
-        return 0x93;
+        return STAR_MOVE_EFFECT(0x93);
     case 4:
-        return 0x99;
+        return STAR_MOVE_EFFECT(0x99);
     case 5:
-        return 0x9B;
+        return STAR_MOVE_EFFECT(0x9B);
     case 6:
-        return 0x8D;
+        return STAR_MOVE_EFFECT(0x8D);
     case 7:
-        return 0x8F;
+        return STAR_MOVE_EFFECT(0x8F);
     case 8:
-        return 0x89;
+        return STAR_MOVE_EFFECT(0x89);
     case 9:
-        return 0x8B;
+        return STAR_MOVE_EFFECT(0x8B);
     case 10:
-        return 0x95;
+        return STAR_MOVE_EFFECT(0x95);
     case 11:
-        return 0x97;
+        return STAR_MOVE_EFFECT(0x97);
     case 12:
-        return 0xA1;
+        return STAR_MOVE_EFFECT(0xA1);
     case 13:
-        return 0xA0;
+        return STAR_MOVE_EFFECT(0xA0);
     case 14:
-        return 0xA2;
+        return STAR_MOVE_EFFECT(0xA2);
     }
     return starPitch;
 }

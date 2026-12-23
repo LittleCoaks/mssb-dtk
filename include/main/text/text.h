@@ -30,9 +30,9 @@
 #define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE US_JP(0x8C, 0x8A) // + level (1-3): message box, a minigame level unlocked
 #define TEXT_MENUS_GRAND_PRIX_UNLOCKED US_JP(0x91, 0x8F)       // message box: Grand Prix unlocked
 #define TEXT_MENUS_LOADING_CAPTION_BASE US_JP(0x92, 0x90)      // + loading picture (sceneTransition.textureFile): its caption
-#define TEXT_MENUS_SCOUT_FLAG_HELP EU_US_JP(0x1C4, 0x1C1, 0x1B2)          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
-#define TEXT_MENUS_STAR_MISSION_HIDDEN EU_US_JP(0x1C8, 0x1C5, 0x1B6)      // a star mission not yet shown, open at this difficulty
-#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY EU_US_JP(0x1C9, 0x1C6, 0x1B7) // a star mission whose minScoutRow is above the difficulty
+#define TEXT_MENUS_SCOUT_FLAG_HELP EU_VALUE(0x1C4, US_JP_DEMOS(0x1C1, 0x1B2, 0x1A6, 0x1A0))          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
+#define TEXT_MENUS_STAR_MISSION_HIDDEN EU_VALUE(0x1C8, US_JP_DEMOS(0x1C5, 0x1B6, 0x1AA, 0x1A4))      // a star mission not yet shown, open at this difficulty
+#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)) // a star mission whose minScoutRow is above the difficulty
 #define TEXT_RECORDS_CHARACTER_PROFILE_BASE 0x217 // + character: the Records screen's character profile
 
 // ScreenText.state
@@ -202,6 +202,9 @@ void DrawText(s32 blockIndex);
 void initDiscErrorTexture(void);
 
 void setDiscErrorScreen(s32 arg0);
+#if VERSION < VERSION_JP // only the demos end after a time
+void showTrialEndedScreen(void);
+#endif
 void setTextSkipPorts(int a, int b, int c, int d);
 void detachSceneText(void* scene);
 

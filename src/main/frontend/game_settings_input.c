@@ -1,5 +1,5 @@
 #include "main/frontend/game_settings_input.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/game_settings_values.h"
 #include "main/frontend/process_code_update.h"
@@ -106,7 +106,9 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
+#if VERSION >= VERSION_JP // the demos have no sound for the R trigger
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+#endif
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if (gameSettings.cursor[0] != 0) {
             return;
@@ -122,7 +124,7 @@ void gameSettingsControllerInputs(u8 port) {
             popAllButCommonSoundGroup();
             gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }
-        changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+        changeScene(SCENE_TRANSITION_TO_MATCH, 6);
         gameSettings.step = GAME_SETTINGS_STEP_EXIT;
         gameSettings.startMatch = 1;
         playMenuInputSound(0x100);

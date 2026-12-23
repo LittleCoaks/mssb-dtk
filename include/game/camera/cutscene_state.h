@@ -45,7 +45,9 @@ typedef struct CutsceneState {
     /*0x23C*/ s16 frame;
     /*0x23E*/ s16 endFrame;
     /*0x240*/ s16 setupEntry[CUTSCENE_SLOT_COUNT]; // last anim setup row applied to the slot, -1 for none
+#if VERSION >= VERSION_JP // the demos have no wait for the championship pose
     /*0x25A*/ s16 championshipPoseFrame;
+#endif
     /*0x25C*/ u8 activeInd;
     /*0x25D*/ u8 kind; // CUTSCENE_KIND
     /*0x25E*/ u8 _25E; // only set by animSetup_startScript, from its script
@@ -58,8 +60,10 @@ typedef struct CutsceneState {
     /*0x27D*/ u8 _27D; // cleared, never read
     /*0x27E*/ s8 shakeCameraInd; // DK's and Bowser's steps shake the camera during a home run trot
     /*0x27F*/ s8 walkMode; // CUTSCENE_WALK_MODE
+#if VERSION >= VERSION_JP // the demos can always skip the championship scene
     /*0x280*/ s8 skipAllowedInd;
     /*0x281*/ u8 _281[3];
+#endif
 } CutsceneState; // size: 0x284
 
 extern CutsceneState* g_pCutsceneState;

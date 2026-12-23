@@ -55,7 +55,7 @@ StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 AbResultList abResultList;
 InputStruct g_Controls[4];
-u8 g_MatchHudState[0x124];
+u8 g_MatchHudState[MATCH_HUD_STATE_SIZE];
 HudEventQueue g_HudEventQueue;
 u8 g_CameraYawWhenUpdated[0xD4];
 
@@ -630,9 +630,12 @@ void running_recordOut(int runnerIdx) {
             g_BallsStrikesOuts.outs++;
         }
 
+#if VERSION >= VERSION_JP // the demos have no banner for a bunt strikeout
         if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             QueueTextToDisplay(HUD_BANNER_BUNT_STRIKEOUT, 0);
-        } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
+        } else
+#endif
+        if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
             QueueTextToDisplay(HUD_BANNER_OUT, 1);
         } else {
             QueueTextToDisplay(HUD_BANNER_OUT, 0);
@@ -691,10 +694,13 @@ void running_updateForceStatus(void) {
             continue;
         }
         runner->forceOutCd = FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE;
+#if VERSION >= VERSION_JP // in the demos an infield fly still forces the runners
         if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_IN_AIR || g_FieldingLogic.infieldFlyIndicator != 0) {
+#else
+        if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_IN_AIR) {
+#endif
             continue;
-        }
-        if (state != 0) {
+        } else if (state != 0) {
             if (runner->runnerStatus == RUNNER_STATUS_NONE) {
                 state = 1;
             }
@@ -841,7 +847,9 @@ void running_checkForOuts(void) {
 // .text:0x00088228 size:0x1E0 mapped:0x806C72BC
 void running_beginFrame_checkForceOut(void) {
     if (g_Ball.baseBallAndFielderAreOn >= 0 && g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_IN_AIR &&
+#if VERSION >= VERSION_JP // the demos also call force outs after a catch
         g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_CAUGHT &&
+#endif
         g_Fielders[g_Ball.fielderWBallIndex].always0_blocksForceOut == 0) {
         int index = (g_Ball.baseBallAndFielderAreOn + 3) & 3;
 
@@ -1187,10 +1195,17 @@ void running_beginFrame_updateTaggedStates(void) {
             }
             if (g_FieldingLogic.framesRunnerIsOutBy < 5 && runner->actionCode != RUNNER_ACTION_NONE) {
                 runner->taggedState = RUNNER_TAGGED_IN_ACTION;
+#if VERSION < VERSION_JP // in the demos only a tag on a sliding runner counts for the star mission
+                if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
+                    starMissionsQuantityBased(STAR_MISSION_EVENT_TAG, g_Fielders[g_Ball.fielderWBallIndex].rosterLocation);
+                }
+#endif
             }
+#if VERSION >= VERSION_JP // the demos only count the tag on a runner in an action, above
             if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                 starMissionsQuantityBased(STAR_MISSION_EVENT_TAG, g_Fielders[g_Ball.fielderWBallIndex].rosterLocation);
             }
+#endif
         }
     }
 }
@@ -1334,11 +1349,17 @@ void running_updateMovementRestrictions(void) {
             } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {
                 gap -= 0.1f;
             }
+#if VERSION >= VERSION_JP // the demos don't look at which way the runner ahead goes
             if (preceding->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
                 gap -= 0.05f;
             }
+#endif
+#if VERSION >= VERSION_JP // the demos add this also when the runner ahead stands on a base
             if (runner->currentBase != preceding->currentBase && preceding->baseStandingOn < 0) {
-                gap -= 0.15f;
+#else
+            if (runner->currentBase != preceding->currentBase) {
+#endif
+                gap -= DEMO_VALUE(0.1f, 0.15f);
             }
             if (gap < 0.3f) {
                 runner->movementRestrictions |= RUNNER_RESTRICTION_NO_FORWARD;
@@ -1411,7 +1432,9 @@ void running_updateMovementRestrictions(void) {
 int runnerAI_gradeHitDropChance(void) {
     int bestTime = 9999;
     int bestFrame = 0;
+#if VERSION >= VERSION_JP // the demos don't look at the reach of the fielder who gets there first
     int bestFielder = -1;
+#endif
     int frame;
     int i;
     int j;
@@ -1485,9 +1508,11 @@ int runnerAI_gradeHitDropChance(void) {
             if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
                 if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
+#if VERSION >= VERSION_JP // the demos don't look at the fielder's reach
                     if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
                         return 1;
                     }
+#endif
                     if (g_Fielders[i].distanceFromHomePlate >
                         1.5f * g_Fielders[i].groundDistanceFromBall + g_Ball.ballDistanceFromHome) {
                         return 1;
@@ -1523,7 +1548,9 @@ int runnerAI_gradeHitDropChance(void) {
                         bestTime = time + 15;
                     }
                 }
+#if VERSION >= VERSION_JP // the demos don't look at the reach of the fielder who gets there first
                 bestFielder = i;
+#endif
             } else {
                 int landingTime = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                                                  g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z) -
@@ -1574,9 +1601,11 @@ int runnerAI_gradeHitDropChance(void) {
             return 3;
         }
     }
+#if VERSION >= VERSION_JP // the demos don't look at how high the ball is
     if (bestFielder >= 0 && g_Ball.ballPosition.y < g_Fielders[bestFielder].hitbox[6]) {
         return 3;
     }
+#endif
     if (diff < 20) {
         return 4;
     }
@@ -1633,11 +1662,13 @@ void runnerAI_setRunningDirection(int runnerIdx, int actionCode) {
         return;
     }
     if (runner->actionCode != RUNNER_ACTION_NONE && runner->actionStage != RUNNER_ACTION_STAGE_NONE) {
+#if VERSION >= VERSION_JP // the demos leave the base as it was
         if (runner->actionInForwardDirectionInd == TRUE) {
             runner->baseRunningTowards = runner->nextBase;
         } else {
             runner->baseRunningTowards = runner->currentBase;
         }
+#endif
         return;
     }
     if (actionCode == RUNNER_DIRECTION_REQUEST_ADVANCE) {
@@ -2745,9 +2776,11 @@ void running_calcSpeedVariables(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     int turnaroundCode = runner->turnaroundCode;
 
+#if VERSION >= VERSION_JP // the demos don't check the pause here
     if (pauseControl.isPaused != FALSE) {
         return;
     }
+#endif
     runner->groundVelocity[3] = runner->groundVelocity[2];
     runner->groundVelocity[2] = runner->groundVelocity[1];
     runner->groundVelocity[1] = runner->groundVelocity[0];
@@ -2883,7 +2916,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] < 0.0f ||
                     runner->groundVelocity[2] < 0.0f || runner->groundVelocity[3] < 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(0x174);
+                    playSoundEffect(SFX_RUNNER_TURNAROUND);
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -2917,7 +2950,7 @@ void running_calcSpeedVariables(int runnerIdx) {
                 if (turnaroundCode == TURNAROUND_CODE_WAIT_TO_REVERSE || runner->groundVelocity[1] > 0.0f ||
                     runner->groundVelocity[2] > 0.0f || runner->groundVelocity[3] > 0.0f) {
                     runner->turningAroundInd = TRUE;
-                    playSoundEffect(0x174);
+                    playSoundEffect(SFX_RUNNER_TURNAROUND);
                 } else {
                     runner->turningAroundInd = FALSE;
                 }
@@ -3253,9 +3286,13 @@ void running_updateBaseArrival(int runnerIdx) {
             running_placeRunnerOnBase(runnerIdx, newBase);
         }
 
+#if VERSION >= VERSION_JP // the demos skip runners who score on a foul
         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD ||
             (runner->runnerStatus == RUNNER_STATUS_SCORED_DEAD_BALL &&
              g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL)) {
+#else
+        if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
+#endif
                 runner->baseStandingOn = -1;
             if (runner->fractionalBasesRan > 0.5f ||
                 g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
@@ -3345,9 +3382,11 @@ void running_updateBaseArrival(int runnerIdx) {
                     g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
                     runner->slideHomeFrames_CountDown = runnerTimingConsts[VIDEO_RATE].slideHomeFrames;
                 }
+#if VERSION >= VERSION_JP // not in the demos
             } else if (runner->fractionalBasesRan >= 4.0f && g_GameLogic.EventTriggers_EndOfGame != 0 &&
                        runner->actionCode != RUNNER_ACTION_NONE) {
                 runner->runningToDugoutInd = 2;
+#endif
             }
         }
     }
@@ -3667,8 +3706,16 @@ void running_updateRunner_chooseDirection(int runnerIdx) {
     int override;
 
     if ((runner->runningToDugoutInd == 0 || runner->runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_NONE) && runner->actionCode == RUNNER_ACTION_NONE) {
+#if VERSION < VERSION_JP // during the cooldown the demos also hold back the game's own direction changes
+        if (runner->framesSinceLastDirectionChange < runnerTimingConsts[VIDEO_RATE].directionChangeCooldown &&
+            (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS)) {
+            return;
+        }
+        {
+#else
         if (runner->framesSinceLastDirectionChange >= runnerTimingConsts[VIDEO_RATE].directionChangeCooldown ||
             (runner->runningDirectionCode != RUNNER_MOVEMENT_FORWARDS && runner->runningDirectionCode != RUNNER_MOVEMENT_BACKWARDS)) {
+#endif
             u8 desired = runner->runningDirectionDesired;
 
             if (desired != RUNNER_MOVEMENT_NONE) {
@@ -3752,14 +3799,22 @@ int running_getDirectionOverride(int runnerIdx) {
         if ((runner->baseRoundingState != BASE_ROUNDING_STATE_OVERRUN_1B || runner->overrun1BStage == OVERRUN_STAGE_NONE) && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
             return RUNNER_MOVEMENT_STOPPED;
         }
+#if VERSION >= VERSION_JP // the demos only hold back a runner who has stopped
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_FORWARDS) {
+#else
+        if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_FORWARDS && runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {
+#endif
             return RUNNER_MOVEMENT_STOPPED;
         }
     } else if (prevent & RUNNER_RESTRICTION_NO_BACKWARD) {
         if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
             return RUNNER_MOVEMENT_STOPPED;
         }
+#if VERSION >= VERSION_JP // the demos hold back only a runner who has stopped
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_BACKWARDS) {
+#else
+        if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_BACKWARDS && runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {
+#endif
             return RUNNER_MOVEMENT_STOPPED;
         }
     } else if (runner->movementRestrictions_stored & RUNNER_RESTRICTION_NO_CROSSING_PLATE) {
@@ -3879,7 +3934,9 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
             checkFieldingStat(g_GameLogic.teamBatting, runner->rosterID, FIELDING_ABILITY_BODY_CHECK) &&
             g_FieldingLogic.baseCoveredInd[runner->baseRunningTowards] != FALSE &&
             ((g_Ball.fielderWBallIndex >= 0 &&
+#if VERSION >= VERSION_JP // in the demos any fielder with the ball counts
               g_Ball.fielderWBallIndex == g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards] &&
+#endif
               g_Ball.timeSinceBallPickedUp <= 9) ||
              (g_FieldingLogic.locationThrownTo == runner->baseRunningTowards &&
               g_Ball.framesUntilThrowReachesDest < 15))) {
@@ -3901,8 +3958,8 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                 }
             }
             starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], FIELDING_ABILITY_BODY_CHECK);
-            playCharacterSound(runner->charID, 10);
-            playSoundEffect(0x19C);
+            playCharacterSound(runner->charID, VOICE_DEAD_BALL);
+            playSoundEffect(SFX_BODY_CHECK);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,
                                                                     0.0f,
                                                                     base_MoundCoordinates[runner->baseRunningTowards].z);

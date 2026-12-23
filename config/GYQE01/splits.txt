@@ -23,20 +23,14 @@ main/system/build_date.c:
 	.BINARY     start:0x800E6380 end:0x800E6396
 
 main/system/main.c:
-	extab       start:0x80005600 end:0x80005630
-	extabindex  start:0x80006C60 end:0x80006CA8
-	.text       start:0x80008E00 end:0x800096DC
+	extab       start:0x80005600 end:0x80005638
+	extabindex  start:0x80006C60 end:0x80006CB4
+	.text       start:0x80008E00 end:0x800097A0
+	.rodata     start:0x800E6550 end:0x800E6588
 	.bss        start:0x801181A0 end:0x80118220
 	.bss        start:0x80366158 end:0x80366188 align:4 common
-	.sbss       start:0x803CBBA0 end:0x803CBBD0
+	.sbss       start:0x803CBBA0 end:0x803CBBD8
 	.sbss2      start:0x803CD300 end:0x803CD308
-
-main/system/loader_files.c:
-	extab       start:0x80005630 end:0x80005638
-	extabindex  start:0x80006CA8 end:0x80006CB4
-	.text       start:0x800096DC end:0x800097A0
-	.rodata     start:0x800E6550 end:0x800E6588
-	.sbss       start:0x803CBBD0 end:0x803CBBD8
 
 main/system/rel_loader.c:
 	extab       start:0x80005638 end:0x80005640

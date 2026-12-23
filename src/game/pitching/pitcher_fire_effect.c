@@ -191,8 +191,8 @@ static FireEmitterConfig fireBurstEmitterConfig = {
         0x00, 0x00, 0x00, 0x00,
     },
 };
-static u32 lbl_3_bss_9FDC[0xF];
-static u32 lbl_3_bss_9FD8;
+static u32 lbl_3_bss_9FDC[DEMO_VALUE(0xC, 0xF)];
+static u32 lbl_3_bss_9FD0[DEMO_VALUE(2, 3)]; // nothing reads it
 
 
 // .text:0x000CB6EC size:0x4C

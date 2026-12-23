@@ -296,12 +296,14 @@ void __CARDUnlockedHandler(s32 channel, OSContext* context);
 // Other CARD BIOS functions.
 s32 __CARDEnableInterrupt(s32 channel, BOOL enable);
 s32 __CARDReadStatus(s32 channel, u8* status);
+s32 __CARDReadVendorID(s32 channel, u16* id); // in the demos' library only
 s32 __CARDClearStatus(s32 channel);
 s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback);
 s32 __CARDReadSegment(s32 channel, CARDCallback callback);
 s32 __CARDWritePage(s32 channel, CARDCallback callback);
 s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback);
 u16 __CARDGetFontEncode();
+BOOL CARDGetFastMode(void); // in the demos' library only
 void __CARDSetDiskID(const DVDDiskID* diskID);
 s32 __CARDGetControlBlock(s32 channel, CARDControl** card);
 s32 __CARDPutControlBlock(CARDControl* card, s32 result);

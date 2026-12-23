@@ -1,5 +1,5 @@
 #include "main/mcard/mcard_message_box.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/character_select.h"
 #include "menus/system/menu_boot.h"
@@ -9,6 +9,8 @@
 #include "main/system/input_types.h"
 #include "main/system/system_state.h"
 #include "main/sound/sound_setup.h"
+#include "main/mcard/save.h"
+#include "main/text/text.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
@@ -35,9 +37,17 @@ typedef struct MessageBoxEntry {
     /* 0x00 */ u16 textId;
     /* 0x02 */ E(u8, MESSAGE_BOX_TYPE) type;
     /* 0x03 */ u8 style;
+#if VERSION >= VERSION_JP // the demos have no choice of the first answer
     /* 0x04 */ u8 initialCursor;
     /* 0x05 */ u8 altChoiceElement;
-} MessageBoxEntry; // size 0x6
+#endif
+} MessageBoxEntry; // size 0x6, 0x4 in the demos
+
+#if VERSION >= VERSION_JP
+#define INITIAL_CURSOR(source) (source).initialCursor
+#else // the demos have no choice of the first answer: it is always the first
+#define INITIAL_CURSOR(source) 0
+#endif
 
 /* The box tasks are drawing-script nodes; the header matches DrawingSceneStruct. */
 typedef struct MessageBoxTask {
@@ -179,6 +189,71 @@ MessageBoxEntry mcardMessageBoxEntries[78] = {
 #endif
     { 168, MESSAGE_BOX_TYPE_WAITING, 10, 0, 0 },
 };
+#elif VERSION < VERSION_JP // the demos have no messages 57 to 64
+MessageBoxEntry mcardMessageBoxEntries[62] = {
+    { 166, 3, 9 },
+    { 167, 2, 7 },
+    { 168, 1, 2 },
+    { 169, 2, 7 },
+    { 170, 2, 7 },
+    { 171, 1, 6 },
+    { 172, 1, 5 },
+    { 173, 2, 7 },
+    { 174, 3, 9 },
+    { 175, 2, 7 },
+    { 176, 2, 7 },
+    { 177, 1, 4 },
+    { 178, 3, 9 },
+    { 179, 2, 7 },
+    { 180, 1, 5 },
+    { 181, 1, 5 },
+    { 182, 3, 9 },
+    { 183, 2, 7 },
+    { 184, 1, 4 },
+    { 185, 3, 7 },
+    { 186, 2, 7 },
+    { 187, 2, 7 },
+    { 188, 3, 9 },
+    { 189, 2, 7 },
+    { 190, 2, 7 },
+    { 191, 1, 2 },
+    { 192, 1, 2 },
+    { 193, 1, 0 },
+    { 194, 1, 0 },
+    { 195, 1, 4 },
+    { 196, 1, 4 },
+    { 197, 1, 0 },
+    { 198, 2, 7 },
+    { 199, 2, 7 },
+    { 200, 3, 9 },
+    { 201, 1, 4 },
+    { 202, 1, 4 },
+    { 203, 2, 7 },
+    { 204, 1, 4 },
+    { 205, 2, 7 },
+    { 206, 3, 9 },
+    { 207, 1, 4 },
+    { 208, 2, 7 },
+    { 209, 2, 7 },
+    { 210, 3, 9 },
+    { 211, 2, 7 },
+    { 212, 1, 2 },
+    { 213, 1, 2 },
+    { 214, 2, 7 },
+    { 215, 3, 7 },
+    { 216, 3, 9 },
+    { 217, 2, 7 },
+    { 218, 1, 4 },
+    { 219, 1, 4 },
+    { 220, 2, 7 },
+    { 221, 2, 7 },
+    { 222, 2, 7 },
+    { 0, 1, 4 },
+    { LANG_US_JP(419, 413), 1, 2 },
+    { LANG_US_JP(420, 414), 2, 7 },
+    { LANG_US_JP(421, 415), 2, 7 },
+    { 166, 3, 9 },
+};
 #else
 MessageBoxEntry mcardMessageBoxEntries[70] = {
     { 166, 3, 9, 0, 0 },
@@ -270,7 +345,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
     owner->callerCursor = cursor;
     owner->boxState = MCARD_BOX_STATE_OPEN;
     if (mcardMessageBoxEntries[msgId].style == MESSAGE_BOX_STYLE_WAITING) {
-#if VERSION <= VERSION_JP
+#if VERSION == VERSION_JP // only the Japanese release does this
         g_System.resetAllowed = 0;
 #endif
         if (cardCheck.waitingMessageShown != 0) {
@@ -283,7 +358,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
                 messageBox_setText(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, textBank, mcardMessageBoxEntries[msgId].textId);
+            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, INITIAL_CURSOR(mcardMessageBoxEntries[msgId]), textBank, mcardMessageBoxEntries[msgId].textId);
 #if VERSION >= VERSION_US
             if (mcardMessageBoxEntries[msgId].altChoiceElement != 0) {
                 messageBox.altChoiceElement = 1;
@@ -302,7 +377,9 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
         }
         cardCheck.style = mcardMessageBoxEntries[msgId].style;
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
+#if VERSION >= VERSION_JP // the demos have no choice of the first answer
         cardCheck.initialCursor = mcardMessageBoxEntries[msgId].initialCursor;
+#endif
 #if VERSION >= VERSION_US
         cardCheck.altChoiceElement = mcardMessageBoxEntries[msgId].altChoiceElement;
 #endif
@@ -356,7 +433,7 @@ void mcardMessageBox_okTask(void) {
         task->step++;
         break;
     case OK_BOX_OPEN:
-        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, INITIAL_CURSOR(cardCheck), cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;
@@ -373,9 +450,11 @@ void mcardMessageBox_okTask(void) {
         if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
             cardCheck.closeRequested = 0;
-            task->result = MCARD_ANSWER_NONE;
+            task->result = DEMO_VALUE(MCARD_ANSWER_YES, MCARD_ANSWER_NONE);
             task->step = OK_BOX_FINISH;
+#if VERSION >= VERSION_JP // the demos still handle the input of this frame
             break;
+#endif
         }
         switch (messageBox_handleInput(input)) {
         case MESSAGE_BOX_INPUT_NONE:
@@ -421,11 +500,13 @@ void mcardMessageBox_yesNoTask(void) {
     case YES_NO_BOX_RESET:
         cardCheck.boxDone = 0;
         cardCheck.result = MCARD_ANSWER_NONE;
+#if VERSION >= VERSION_JP // the demos can't be asked to close this box
         cardCheck.closeRequested = 0;
+#endif
         task->step++;
         break;
     case YES_NO_BOX_OPEN:
-        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, INITIAL_CURSOR(cardCheck), cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_EU
         if (task->isVideoRate) {
             messageBox.altChoiceElement = 2;
@@ -440,6 +521,7 @@ void mcardMessageBox_yesNoTask(void) {
         task->step++;
         break;
     case YES_NO_BOX_WAIT_INPUT:
+#if VERSION >= VERSION_JP // in the demos this box can't be asked to close
         if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
             cardCheck.closeRequested = 0;
@@ -447,8 +529,17 @@ void mcardMessageBox_yesNoTask(void) {
             task->step = YES_NO_BOX_FORCED_CLOSE;
             break;
         }
+#else
+        screenTextArray.blocks[0].verticalAlign = TEXT_ALIGN_MIDDLE;
+#endif
         switch (messageBox_handleInput(input)) {
         case MESSAGE_BOX_INPUT_NONE:
+#if VERSION < VERSION_JP // a waiting message closes itself when the card timer runs out
+            if (task->unk1B == 0 && !getMemoryCardTimer()) {
+                cardCheck.result = MCARD_ANSWER_YES;
+                messageBox_forceClosed();
+            }
+#endif
             task->result = MCARD_ANSWER_NONE;
             break;
         case MESSAGE_BOX_INPUT_PICK_FIRST:
@@ -496,7 +587,7 @@ void mcardMessageBox_buttonTask(void) {
         task->step++;
         break;
     case BUTTON_BOX_OPEN:
-        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, INITIAL_CURSOR(cardCheck), cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;

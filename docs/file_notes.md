@@ -157,10 +157,6 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 - The local storage at .bss+0x16AC..0x1727 has no known references. The trail table passes the address at header + 4 + 0x20 * index to SetDisplayStateTexture. Its byte at +0x0D is wrapT in TextureBody.
 
-## src/game/baserunning/play_result_tracking.c
-
-- The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
-
 ## src/game/baserunning/runner.c
 
 - Identify baseRoundingState values 1 and 2. The overrun stage uses a separate enum.
@@ -328,7 +324,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/stadium/sta_c0.c
 
-- bss base lbl_3_bss_9F38. Statics are declared in reverse address order: 9F38 u32 (unused), 9F3C seaScrollDelay, 9F40 emitterID, 9F44 seagullEmitterID, 9F48 noiseTex, 9F4C noiseTexObj, 9F6C emitterPaused, 9F70 marioSeaMorph (0x5C), 9FCC 0xC (unreferenced).
+- bss base lbl_3_bss_9F38. Statics are declared in reverse address order: 9F38 u32 (unused), 9F3C seaScrollDelay, 9F40 emitterID, 9F44 seagullEmitterID, 9F48 noiseTex, 9F4C noiseTexObj, 9F6C emitterPaused, 9F70 marioSeaMorph (0x5C).
 
 ## src/game/stadium/sta_c1.c
 
@@ -372,8 +368,9 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - drawInningScores walks the two byInning rows with `s16* runs[2]`, indexed 2 and 21 from `(s16*)&g_Scores`. The original spelling is unknown. The spellings through the struct fields (`&g_Scores.scores[t].byInning[i - 1]`) scored 93.78 to 98.64.
 
-## src/game/stats/result_stats.c
+## src/game/stats/stat_tracking.c
 
+- The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
 - MVPPointWeights at game.rel .data +0x60F8 has ten byte weights and two trailing zeros. The byte at +3 gives five points per unit of StatisticsBatter._22. Its meaning remains unknown.
 - On a tie the retail MVP routine leaves the roster side at -1. At .text +0x75AF4 through +0x75B0C it uses a random side for the captain slot but reads the character from the preceding 0x5A0 bytes. Check whether this initial choice can affect the final award.
 - winningPitcher reads the winning side's starter through `readStarter` and writes the unchanged byte back after the relief-pitcher loop. Both are needed for the match; the original source shape behind them is unknown.
@@ -871,7 +868,7 @@ YUV2RGB and YUV2RGB_ flush the finished tile's cache lines with `asm { dcbf 0, l
 - Left as literals: the audio file sizes and ARAM addresses, the `lbl_800EFBC0` values (200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0), and the `menuFxVolumes` volumes.
 - `audioFileDescriptors._399[0]` is an unnamed flag byte (when set, file 1 loads to a fixed ARAM address). `inningSetting._pad_23[0..1]` have no field names. `audioFileDescriptors.soundModeSetting` has no name.
 - `audioFileDescriptors._000` is never accessed. `files` starts at 0x4 and has one pointer per `audioFileTable` entry (48): every indexed read in the DOL and the three RELs uses displacement 4 on `base + index * 4`, the lowest direct access is 0x4, and the index passed to `fn_800216F8` is the index later read from `files`.
-- `sndTestPushGroup51` in debug/sound_test reads `files[0x31]` (0xC8) for group 0x33, one word past the 48 entries and inside `reverb`. The game REL reads the same group from `files[0x2E]`. The debug sound test may predate a shorter file list.
+- `sndTestPushMinigameGroup` in debug/sound_test reads `files[0x31]` (0xC8) for group 0x33, one word past the 48 entries and inside `reverb`. The game REL reads the same group from `files[0x2E]`. The debug sound test may predate a shorter file list.
 
 ## src/main/system/main.c
 

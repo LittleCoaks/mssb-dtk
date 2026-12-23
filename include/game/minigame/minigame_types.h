@@ -343,8 +343,10 @@ typedef struct _MiniGameStruct {
     /*0x1A44*/ u8 difficultyUnlockedInd;
     /*0x1A45*/ u8 grandPrixUnlockedInd;
     /*0x1A46*/ u8 grandPrixNewBestInd[2]; // [0]: a grand prix best record was beaten
+#if VERSION >= VERSION_JP // the demos do not keep the last pitcher position
     /*0x1A48*/ f32 wallBall_lastPitcherX;
     /*0x1A4C*/ f32 wallBall_lastPitcherZ;
+#endif
     /*0x1A50*/ VecXZ wallBallWaitingLocations[MINIGAME_PLAYER_COUNT];
     /*0x1A70*/ s16 wallBallPitcherRotationCounter;
     /*0x1A72*/ s16 postBallStoppedCounter;

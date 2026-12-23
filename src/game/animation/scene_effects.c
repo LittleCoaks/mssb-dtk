@@ -526,11 +526,14 @@ static SunLayerSet sunLayers[15] = {
 
 static f32 footprintDirZ = -1.0f;
 
-static s32 lbl_3_data_12CB8[18] = {
+static s32 lbl_3_data_12CB8[13] = {
     0, 0, 2, 80000, 30000, 78000,
     50, 5, 109000, 101000, 40, 12800000,
-    8000000, 0, 0, 40000, 128, 64,
+    8000000,
 };
+
+// Only the demos have code that uses this one.
+static SkidMarkParams footSkidMarkParams = { NULL, 0, 40000, 128, 64 };
 
 /* Firework shapes. debug/character_viewer.c has a copy. */
 static FireworkPoint fireworkPoints0[147] = {
@@ -1179,7 +1182,7 @@ void sceneFx_clearPaused(void) {
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void batterSwingTrail_start(void) {
-    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, 0x80, 0, 0, 0, 0x10) != NULL) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, DEMO_VALUE(1, PARTICLE_PRIORITY_DEFAULT), 0, 0, 0, 0x10) != NULL) {
         batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
     }
 }
@@ -1231,7 +1234,10 @@ int batterSwingTrail_draw(void) {
         batterSwingTrailState = state + 1;
         break;
     case BATTER_SWING_TRAIL_STATE_FADE_IN:
-        if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole, only its counters
+        if (g_System.animationsFrozen == 0)
+#endif
+        {
             batterSwingTrailAlpha += (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount += (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailAlpha >= 0xFF) {
@@ -1241,7 +1247,10 @@ int batterSwingTrail_draw(void) {
         }
         break;
     case BATTER_SWING_TRAIL_STATE_FADE_OUT:
-        if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole
+        if (g_System.animationsFrozen == 0)
+#endif
+        {
             batterSwingTrailAlpha -= (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount -= (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailPointCount < 2) {
@@ -1252,7 +1261,10 @@ int batterSwingTrail_draw(void) {
         }
         break;
     }
-    if (g_System.animationsFrozen == 0) {
+#if VERSION >= VERSION_JP // the demos don't freeze the trail as a whole
+    if (g_System.animationsFrozen == 0)
+#endif
+    {
         boneIndex = actor->partBones[batterSwingTrailParams[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
@@ -1692,8 +1704,12 @@ void contactWord_loadModels(void) {
             }
         }
         g_SceneEffects.hudLoaded = 0;
+#if VERSION >= VERSION_JP // the demos keep the same task, with its own priority
         insertSceneTask(contactWord_init, 6);
         removeCurrentDrawingItem();
+#else
+        currentDrawingItem->func = contactWord_init;
+#endif
     }
 }
 
@@ -1707,7 +1723,11 @@ void sceneFx_clearAnimEventHooks(void) {
 void pauseAnimations(void) {
     int i;
 
+#if VERSION >= VERSION_JP // the demos start the particle system over
     resetParticleSystem();
+#else
+    initParticleSystem();
+#endif
     chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
     i = HUGE_ANIM_OBJECT_COUNT - 1;
@@ -1769,7 +1789,9 @@ void contactWord_update(void) {
     Vec pos;
     SceneAnimModel* pitcherModel;
     AnimObject* actor;
+#if VERSION >= VERSION_JP // the demos change the overlay's alpha at once
     u8 alpha;
+#endif
     int i;
 
     if (g_SceneEffects.sceneItem == NULL) {
@@ -1826,9 +1848,21 @@ void contactWord_update(void) {
                 }
             }
             if (pitcherModel != NULL && (pitcherModel->list->drawFlags & ACT_DRAW_ANY_VIEW(ACT_DRAW_ON_SCREEN)) == 0) {
+#if VERSION >= VERSION_JP
                 alpha = 0;
+#else // the demos change the overlay's alpha on every frame, not only when a part starts
+                UI_REC(7)->rgba &= 0xFFFFFF00;
+                UI_REC(8)->rgba &= 0xFFFFFF00;
+                UI_REC(9)->rgba &= 0xFFFFFF00;
+#endif
             } else {
+#if VERSION >= VERSION_JP // the demos change the overlay's alpha at once
                 alpha = 0xFF;
+#else
+                UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | 0xFF;
+                UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | 0xFF;
+#endif
             }
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
@@ -1850,8 +1884,10 @@ void contactWord_update(void) {
                 UI_REC(7)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
                 UI_REC(7)->z = 0.0f;
                 UI_REC(7)->flags |= 2;
+#if VERSION >= VERSION_JP // the demos have already set the alpha above
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
-                playSoundEffect(0x1A5);
+#endif
+                playSoundEffect(SFX_STAR_EFFECT_START);
             } else if (UI_FRAME_NUMBER(UI_REC(7)->frame) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
@@ -1864,10 +1900,12 @@ void contactWord_update(void) {
                     UI_REC(9)->z = 0.0f;
                     UI_REC(8)->flags |= 2;
                     UI_REC(9)->flags |= 2;
+#if VERSION >= VERSION_JP // the demos have already set the alpha above
                     UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | alpha;
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
+#endif
                     contactBurst_startAtBatter();
-                    playSoundEffect(0x1A6);
+                    playSoundEffect(SFX_CAPTAIN_STAR_BURST);
                 } else {
                     g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
@@ -1937,12 +1975,12 @@ void contactWord_update(void) {
                 UI_REC(4)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
-                playSoundEffect(0x1A5);
+                playSoundEffect(SFX_STAR_EFFECT_START);
             } else if (UI_FRAME_NUMBER(UI_REC(4)->frame) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
-                playSoundEffect(0x1A6);
+                playSoundEffect(SFX_CAPTAIN_STAR_BURST);
             }
         }
     }
@@ -2589,6 +2627,35 @@ void footprints_setSizeForCharacter(int blobIndex, int charId) {
     setShadowBlobTexScale(blobIndex, footprintSizes[charId][0], footprintSizes[charId][1]);
 }
 
+#if VERSION < VERSION_JP // only in the demos, and nothing calls it: leaves skid marks at both feet of a character
+void extendFootSkidMarks(int objIndex) {
+    AnimObject* actor = ANIM_OBJ(objIndex);
+    Mtx foot;
+    Vec pos;
+
+    if (actor == NULL || actor->displayState == 0) {
+        return;
+    }
+    if (actor->charId == CHAR_ID_BOO || actor->charId == CHAR_ID_KINGBOO) {
+        return;
+    }
+    getCharacterPartMtx(objIndex, 0x22, &foot);
+    pos.x = foot[0][3];
+    pos.y = -0.001f;
+    pos.z = foot[2][3];
+    if (!extendSkidMark(&pos, objIndex * 2)) {
+        spawnSkidMark(&pos, objIndex * 2, &footSkidMarkParams);
+    }
+    getCharacterPartMtx(objIndex, 0x1E, &foot);
+    pos.x = foot[0][3];
+    pos.y = -0.001f;
+    pos.z = foot[2][3];
+    if (!extendSkidMark(&pos, objIndex * 2 + 1)) {
+        spawnSkidMark(&pos, objIndex * 2 + 1, &footSkidMarkParams);
+    }
+}
+#endif
+
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
 void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     FireworkParams* slot = &fireworkParams;
@@ -2602,11 +2669,11 @@ void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     fireworkColorSeed += rand();
     slot->radius = savedRadius;
     if (pattern == 13) {
-        callSfx(0x2D9);
+        callSfx(SFX_MINI_FIREWORK_KING_BOMB);
     } else if (pattern >= 4 && pattern <= 7) {
-        callSfx(0x2D7);
+        callSfx(SFX_MINI_FIREWORK_SMALL);
     } else {
-        callSfx(0x2D8);
+        callSfx(SFX_MINI_FIREWORK_BIG);
     }
 }
 
@@ -2681,6 +2748,9 @@ void updateSceneEffects(void) {
     case GAME_STATUS_PAUSED:
     case GAME_STATUS_0xC:
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
+#if VERSION < VERSION_JP // the demos also pause the effects on the MVP screen
+    case GAME_STATUS_MVP_END_GAME:
+#endif
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
     case GAME_STATUS_0x10:
     case GAME_STATUS_0x11:
@@ -2722,15 +2792,17 @@ void updateSceneEffects(void) {
     setAnimEventLoopHook((void*)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
+#if VERSION >= VERSION_JP // the demos have no sound for Mario's hand catching fire
         if (getMarioHandFireStarted()) {
-            playSoundEffect(0x1B6);
+            playSoundEffect(SFX_MARIO_HAND_FIRE);
         }
+#endif
     }
 }
 
 // .text:0x000BBBC4 size:0x3D0 mapped:0x806FAC58
 void screenParticles_startFromScript(void) {
-    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, PARTICLE_PRIORITY_DEFAULT, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
         screenParticles_init(effect);
@@ -2739,7 +2811,7 @@ void screenParticles_startFromScript(void) {
 
 // .text:0x000BB7F4 size:0x3D0 mapped:0x806FA888
 void screenParticles_start(void) {
-    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, PARTICLE_PRIORITY_DEFAULT, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
         screenParticles_init(effect);

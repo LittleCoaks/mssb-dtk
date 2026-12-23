@@ -1,0 +1,429 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+# Until every file with common .bss is linked from source.
+nocommon main
+nocommon game
+nocommon menus
+nocommon debug
+
+# stadium_scoreboard_digits.c: three values, not nine.
+pair   game scoreboardDigitValues 0xD6F0
+size   game scoreboardDigitValues 0xC
+
+# text.c: one width table, with one more glyph than the Japanese release.
+nopair main altFontWidths
+pair   main fontWidths 0x800E4320
+size   main fontWidths 0xB6
+
+# text.c: the disc-error screens.
+pair   main discErrorTextureFile 0x800E4420
+size   main discErrorTextureFile 0x3060
+pair   main discErrorPositions 0x800E7480
+size   main discErrorPositions 0x438
+pair   main discErrorTexCoords 0x800E78C0
+size   main discErrorTexCoords 0x234
+pair   main discErrorLayouts 0x800E9770
+pair   main discCoverOpenDisplayList 0x800E7B00
+size   main discCoverOpenDisplayList 0x360
+pair   main discInsertDisplayList 0x800E7E60
+size   main discInsertDisplayList 0x1C0
+pair   main discReadErrorDisplayList 0x800E8020
+size   main discReadErrorDisplayList 0x460
+pair   main discFatalErrorDisplayList 0x800E8480
+size   main discFatalErrorDisplayList 0x500
+pair   main trialEndedDisplayList 0x800E8980
+size   main trialEndedDisplayList 0x120
+pair   main dvdBusyDisplayList 0x800E8AA0
+size   main dvdBusyDisplayList 0x1A0
+pair   main dvdWaitingDisplayList 0x800E8C40
+size   main dvdWaitingDisplayList 0x1C0
+pair   main dvdCoverClosedDisplayList 0x800E8E00
+size   main dvdCoverClosedDisplayList 0x200
+pair   main dvdMotorStoppedDisplayList 0x800E9000
+size   main dvdMotorStoppedDisplayList 0x200
+pair   main dvdPausingDisplayList 0x800E9200
+size   main dvdPausingDisplayList 0x1C0
+pair   main dvdIgnoredDisplayList 0x800E93C0
+size   main dvdIgnoredDisplayList 0x1C0
+pair   main dvdCanceledDisplayList 0x800E9580
+size   main dvdCanceledDisplayList 0x1C0
+extract discErrorTextureFile text/discErrorTextureFile.inc
+extract discCoverOpenDisplayList text/discCoverOpenDisplayList.inc
+extract discInsertDisplayList text/discInsertDisplayList.inc
+extract discReadErrorDisplayList text/discReadErrorDisplayList.inc
+extract discFatalErrorDisplayList text/discFatalErrorDisplayList.inc
+extract trialEndedDisplayList text/trialEndedDisplayList.inc
+extract dvdBusyDisplayList text/dvdBusyDisplayList.inc
+extract dvdWaitingDisplayList text/dvdWaitingDisplayList.inc
+extract dvdCoverClosedDisplayList text/dvdCoverClosedDisplayList.inc
+extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
+extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
+extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
+extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
+
+# Functions between the same neighbours as in the USA release, with different code.
+pair   main spawnFootstepDust 0x80049A6C
+size   main spawnFootstepDust 0x2a8
+pair   main starMissionMenu_moveCursor 0x80056074
+size   main starMissionMenu_moveCursor 0x5ac
+pair   main teamManagement_animateSwap 0x80058AF8
+size   main teamManagement_animateSwap 0xa58
+pair   main teamManagement_startRosterViewChange 0x8005A3D4
+size   main teamManagement_startRosterViewChange 0x944
+pair   main teamManagementGraphics_initialLoad 0x8005D044
+size   main teamManagementGraphics_initialLoad 0x17cc
+pair   main __VIInit 0x80077408
+size   main __VIInit 0x204
+pair   main DBWrite 0x8009CD98
+size   main DBWrite 0x260
+pair   main DBRead 0x8009CFF8
+size   main DBRead 0x8c
+pair   main DBQueryData 0x8009D084
+size   main DBQueryData 0x9c
+pair   main DBInitInterrupts 0x8009D120
+size   main DBInitInterrupts 0x54
+pair   main DBInitComm 0x8009D174
+size   main DBInitComm 0x78
+pair   main DBGHandler 0x8009D1EC
+size   main DBGHandler 0x40
+pair   main MWCallback 0x8009D22C
+size   main MWCallback 0x3c
+pair   main DBGReadStatus 0x8009D268
+size   main DBGReadStatus 0xac
+pair   main DBGWrite 0x8009D314
+size   main DBGWrite 0xdc
+pair   main DBGRead 0x8009D3F0
+size   main DBGRead 0xdc
+pair   main DBGReadMailbox 0x8009D4CC
+size   main DBGReadMailbox 0xac
+pair   main DBGEXIImm 0x8009D578
+size   main DBGEXIImm 0x298
+pair   game setBallInactiveVariables 0x657C
+size   game setBallInactiveVariables 0x24
+pair   game checkForButtonPressToSkip 0x6BB24
+size   game checkForButtonPressToSkip 0x218
+pair   game stopStreamedMusic 0x8AD6C
+size   game stopStreamedMusic 0x2c
+pair   game queueSceneMusic 0x8AD98
+size   game queueSceneMusic 0x1f4
+pair   game sound_initMatchSound 0x8DC8C
+size   game sound_initMatchSound 0x24
+pair   game dkJungle_distortionTask 0xED12C
+size   game dkJungle_distortionTask 0x110
+pair   game minigames_loadCharStats 0x10A0CC
+size   game minigames_loadCharStats 0x1ac
+pair   game minigames_fillRoster 0x10A278
+size   game minigames_fillRoster 0x280
+pair   game starMissionsQuantityBased 0x15E964
+size   game starMissionsQuantityBased 0x9f0
+pair   game starMissionsOffensive_StarChange_DoublePlay 0x15F5DC
+size   game starMissionsOffensive_StarChange_DoublePlay 0x7b8
+pair   menus mainMenu_selectMode 0x1CA8
+size   menus mainMenu_selectMode 0x1dc
+pair   menus mainMenu_startOpenAnim 0x73B68
+size   menus mainMenu_startOpenAnim 0x194
+pair   menus css_updateLineupEditExitAnim 0x77F84
+size   menus css_updateLineupEditExitAnim 0x284
+pair   menus saveSelect_animateClose 0x87D88
+size   menus saveSelect_animateClose 0x2f4
+pair   menus title_checkMemoryCard 0x8DDF0
+size   menus title_checkMemoryCard 0x48
+
+# challenge_save_select_ui.c: the file record table has three more rows.
+pair   menus saveSelectFileRecords 0x2ECEC
+size   menus saveSelectFileRecords 0x920
+pair   menus saveSelectMenuRecords5 0x2F60C
+pair   menus saveSelectMenuRecords4 0x2F72C
+pair   menus saveSelectMenuRecords2 0x2F82C
+pair   menus fileOptionNames_saveSelectUI 0x2F8EC
+size   menus fileOptionNames_saveSelectUI 0xC0
+
+# minigame_framework.c: four functions of one shape, in the finished game's order.
+pair   game minigame_getAIDrivenInputInd 0x105DC4
+size   game minigame_getAIDrivenInputInd 0x44
+pair   game AI_getPort 0x105E08
+size   game AI_getPort 0x44
+pair   game minigame_getCcsAIControlledInd 0x105E4C
+size   game minigame_getCcsAIControlledInd 0x44
+pair   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x105E90
+size   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x44
+
+# camera_script.c: four more scripts before camScene_toyFieldTurnEnd.
+pair   game camScene_toyFieldTurnEnd 0x21144
+size   game camScene_toyFieldTurnEnd 0x70
+pair   game camScene_gameResults 0x211B4
+size   game camScene_gameResults 0x7C
+pair   game camScene_soloMinigameResults 0x21230
+size   game camScene_soloMinigameResults 0x7C
+pair   game camScene_starChancePlayOver 0x212AC
+size   game camScene_starChancePlayOver 0xF8
+pair   game camScene_starChanceSetup1 0x213A4
+size   game camScene_starChanceSetup1 0x10
+pair   game camScene_unusedSplit 0x213B4
+size   game camScene_unusedSplit 0x14
+pair   game camSceneScripts 0x213C8
+size   game camSceneScripts 0x1C8
+size   game camScene_championship 0x1F0
+
+# menu_layouts.c: four more records, and two more in the match version.
+size   main teamManagementUIRecords 0x41A0
+size   main teamManagementInGameUIRecords 0x3420
+
+# team_select_ui.c: four more records.
+size   menus cssTeamPanelLayout 0x1E20
+
+# minigame_hud.c: one more record.
+size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# sta_c5.c: the demos have the Japanese release's flag below these.
+symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEE8; // type:object size:0x1 scope:local data:byte
+pair   game ambientEmitterB 0xAEEC
+pair   game ambientEmitterA 0xAEF0
+pair   game zoomVelocity 0xAEF4
+
+# ai_tables.c and character_constants.c: tables that dtk ends at the second element, because code reads it on its own.
+size   game pitcherAIStarPitchProbAdjust 0x4
+size   game fielderAINormalThrowProb 0x4
+size   game fielderReactionFrameOffsets 0x4
+size   game toyFieldCpuWanderDurationRange 0x4
+size   game wallJumpAnimLeadFrames 0x36
+
+# scene_effects.c: only the demos have this function.
+symbol game extendFootSkidMarks = .text:0x000BB0D8; // type:function size:0x124
+
+# challenge_movie.c: the state holds the two file records, which are empty in the demos.
+size   menus movieWork 0x34
+
+# character_select_overlay.c: its data starts after 4 bytes of padding.
+split  menus menus/challenge/challenge_map_actors.c .data 0x2A100 0x2A2D4
+split  menus menus/character_select/character_select_overlay.c .data 0x2A2D8 0x2AB64
+pair   menus debugMenuText_characterSelectOverlay 0x2A2D8
+pair   menus cssOverlayLayout 0x2AA04
+size   menus cssOverlayLayout 0x160
+
+# The DOL has no setProgressiveMode in the demos, as in Japan.
+symbol menus menuSetProgressiveMode = .text:0x00084370; // type:function size:0x4C
+pair   main resetGameSettingsToDefaults 0x800473A8
+size   main resetGameSettingsToDefaults 0x1B4
+
+# team_select_ui.c: the main menu keeps the dictionary row, as in Japan.
+size   menus mainMenuButtonLayout 0x4E0
+
+# character_select.c: a file record that USA dropped.
+symbol menus TeamSetupBackgroundTexFiles_characterSelect = .data:0x00000E5C; // type:object size:0x10
+
+# stadium_select.c: its data ends before 4 bytes of padding.
+split  menus menus/stadium_select/stadium_select.c .data 0x1058 0x161C
+
+# character_viewer.c: one set of motion files, not two, and no hand models.
+pair   debug CharacterMotionFiles_debug 0x1F88
+size   debug CharacterMotionFiles_debug 0x4020
+pair   debug DebugBallFiles 0x5FA8
+pair   debug HandPoseEventSetFiles_debug 0x5FC8
+pair   debug DebugCharacterHandFiles 0x61A8
+size   debug DebugCharacterHandFiles 0x10
+
+# CARDBios.c: the April 2004 card library writes some cards in pages of 512 bytes.
+symbol main __CARDReadVendorID = .text:0x8007E2B0; // type:function size:0xF0
+symbol main CARDGetFastMode = .text:0x8007F2B4; // type:function size:0x1C
+symbol main __CARDFastMode = .sbss:0x803C3992; // type:object size:0x2 scope:local data:2byte
+
+# Functions with a second return at the end, which the analyser cuts off.
+size   main Run 0x3C
+size   main InitMetroTRK 0x98
+
+# DebuggerDriver.c: the demos have the same functions in the opposite order.
+split  main Dolphin/odenotstub/odenotstub.c .text 0x8009CD88 0x8009CD90
+split  main Dolphin/OdemuExi2/DebuggerDriver.c .text 0x8009CD90 0x8009D810
+pair   main DBClose 0x8009CD90
+pair   main DBOpen 0x8009CD94
+
+# vi.c: one more TV format, and data that ends before 4 bytes of padding.
+split  main Dolphin/vi/vi.c .data 0x801080B8 0x8010849C
+size   main @724 0x20
+
+# star_missions.c: only the demos have these two functions.
+symbol game fn_3_160964 = .text:0x00160848; // type:function size:0xB8
+symbol game fn_3_160A1C = .text:0x00160900; // type:function size:0xA0
+
+# camera_script.c: one set of catch motions for both sides, no championshipPoseFrames, and the four more scripts.
+nopair game camMotionsCatchHitLeft
+nopair game camMotionsCatchHitRight
+symbol game camMotionsCatch = .data:0x0001D768; // type:object size:0x10
+pair   game camMotionsSoloMinigameResultsEnd 0x1D7E0
+size   game camMotionsSoloMinigameResultsEnd 0x8
+pair   game camMotionSets 0x1D7E8
+size   game camMotionSets 0x10C
+pair   game characterWalkStopFrames 0x1F0F0
+size   game characterWalkStopFrames 0xD8
+pair   game camMotionsToyFieldStart1 0x1D778
+size   game camMotionsToyFieldStart1 0xC
+pair   game camMotionsToyFieldStart2 0x1D784
+size   game camMotionsToyFieldStart2 0x10
+pair   game camMotionsToyFieldStart3 0x1D794
+size   game camMotionsToyFieldStart3 0xC
+pair   game camMotionsToyFieldInningChange1 0x1D7A0
+size   game camMotionsToyFieldInningChange1 0x8
+pair   game camMotionsToyFieldInningChange2 0x1D7A8
+size   game camMotionsToyFieldInningChange2 0x8
+pair   game camMotionsToyFieldInningChange3 0x1D7B0
+size   game camMotionsToyFieldInningChange3 0x8
+pair   game camMotionsResults 0x1D7B8
+size   game camMotionsResults 0x8
+pair   game camMotionsGameResultsEnd 0x1D7C0
+size   game camMotionsGameResultsEnd 0x8
+pair   game camMotionsStarChancePlayOver 0x1D7C8
+size   game camMotionsStarChancePlayOver 0xC
+nopair game championshipPoseFrames
+symbol game camScene_demo103 = .data:0x0002084C; // type:object size:0x1F0
+symbol game camScene_demo104 = .data:0x00020A3C; // type:object size:0x258
+symbol game camScene_demo105 = .data:0x00020C94; // type:object size:0x258
+symbol game camScene_demo106 = .data:0x00020EEC; // type:object size:0x258
+
+# match_end.c: the whole jump table.
+nopair game jumptable_3_data_6510
+symbol game jumptable_3_data_6510 = .data:0x000064D8; // type:object size:0x30 scope:local
+split  game game/match_setup/match_end.c .data 0x64D8 0x6508
+
+# gameplay_tables.c: one more number than the finished game.
+size   game challenge_baseCoinsAwarded 0x22
+
+# character_tables.c: the demos have the music of two stadiums only, and give superstars no bonus.
+pair   main marioStreamPath 0x800E1820
+size   main marioStreamPath 0x1C
+nopair main koopaStreamPath
+nopair main warioStreamPath
+nopair main yoshiStreamPath
+nopair main donkeyStreamPath
+nopair main toyStreamPath
+nopair main challengeMapStreamPath
+nopair main challengeDemoStreamPath
+nopair main challengeEndStreamPath
+nopair main challengeStaffRollStreamPath
+nopair main superstarStatBonus
+size   main loadingScreenWeights 0x33
+
+# sound_setup.c: most of these have the record of group 42 in the first 48 rows, and their own in 10 more.
+size   main audioFileTable 0x3A0
+asset audio/group_43.dat 0x195A800 0x353E0 0x000353E0 0 0
+asset audio/group_44.dat 0x1990000 0x20FA0 0x00020FA0 0 0
+asset audio/group_52.dat 0x19B1000 0x444E0 0x000444E0 0 0
+asset audio/group_01.dat 0x19F5800 0x44CA0 0x00044CA0 0 0
+asset audio/group_06.dat 0x1A3A800 0x10F6A0 0x0010F6A0 0 0
+
+# shadow_blob.c and mcard_scene.c: the demos have no saveBackupRequest.
+nopair main saveBackupRequest
+size   main g_ShadowBlobTable 0xD3C
+split  main main/graphics/shadow_blob.c .bss 0x802CEB60 0x802CF8A0
+
+# hand_foot_effects.c: the demos have no switch that turns the effects off.
+nopair main animEffectsEnabled
+size   main gxPerfSelected 0xC
+split  main main/graphics/gx_perf_overlay.c .sdata 0x803C31D8 0x803C31E8
+split  main main/effects/hand_foot_effects.c .sdata 0x803C31E8 0x803C31F8
+
+# team_management_screens.c: two variables that the later releases dropped.
+split  main main/graphics/camera_projection.c .sbss 0x803C3668 0x803C3670
+split  main main/team_management/team_management_screens.c .sbss 0x803C3670 0x803C3678
+
+split  main main/mcard/mcard_scene.c .bss 0x802CF8A0 0x802DCEC0
+
+# process_code_update.c: a shorter message.
+size   main lbl_800E6970 0x2C
+
+# main.c: the end of the trial, and what follows a match.
+symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
+symbol main returnToMenuAfterMatch = .sbss:0x803C3528; // type:object size:0x4 scope:global data:4byte
+nopair main mutedForDiscError
+nopair main resetEnabled
+nopair main resetComboReleasedFrames
+symbol main idleFrames = .sbss:0x803C3508; // type:object size:0x4 scope:global data:4byte
+symbol main trialEndedState = .sbss:0x803C350C; // type:object size:0x4 scope:global data:4byte
+pair   main resetComboHeldFrames 0x803C3510
+size   main resetComboHeldFrames 0x1
+symbol main showTrialEndedScreen = .text:0x8000EF84; // type:function size:0x50 scope:global
+
+# menu_header.c: the end rows belong to the two tables.
+nopair main lbl_800F9C40
+nopair main lbl_800FA230
+size   main menuHeaderUIRecords 0x460
+size   main menuHeaderScreens 0x5E0
+
+# orderchange.c: mb_subfunc.c calls this one too in the demos.
+symbol main nextRandSeed = .text:0x80040440; // type:function size:0x1C scope:global
+
+size   main menuFxVolumes 0x11
+nopair main lbl_800EAC14
+
+# slide_effect.c: carried over 0x50 bytes too early.
+nopair main ballDashDustParams
+pair   main walkGrassParams 0x800F7658
+size   main walkGrassParams 0x54
+
+# save_data.c: only the demos have this one.
+symbol main getMemoryCardTimer = .text:0x8003EC98; // type:function size:0x8 scope:global
+
+# sprt.c: the demos' layer records are larger.
+size   main spriteLayerCallbacks 0x300
+
+# jukebox.c: a function that only the demos have.
+symbol main jukeboxNext = .text:0x800A4370; // type:function size:0xA4 scope:global
+
+# movie.c: this is movie_stop; the demos have no movie_pause.
+symbol main movie_stop = .text:0x800A8F04; // type:function size:0x30 scope:global
+
+# boot_scenes.c: the movie record is an empty static here, after mb_subfunc.c's array; one colour more in .sdata.
+nopair main attractPlaysDemoNext
+split  main main/frontend/mb_subfunc.c .bss 0x802DD0A8 0x802DD5A8
+split  main main/frontend/boot_scenes.c .bss 0x802DD5A8 0x802DD5C0
+symbol main BootSequenceFiles = .bss:0x802DD5A8; // type:object size:0x10 scope:local
+symbol main artworkTexturesFileDescriptor = .data:0x801040F8; // type:object size:0x10
+symbol main artworkUIRecords = .data:0x801041C8; // type:object size:0x40
+symbol main unused_bootColor = .sdata:0x803C3264; // type:object size:0x4
+symbol main artworkUITask = .text:0x80066F78; // type:function size:0x250 scope:global
+symbol main bootScenes_updateArtwork = .text:0x800671C8; // type:function size:0xB8 scope:global
+
+# character_select.c: the word after the message box tables is padding.
+nopair main messageBoxAutoConfirmTimer
+size   main messageBoxLayoutAnchors 0x14
+
+# hand_foot_effects.c: no flag for the first frame of Mario's hand fire; the tables are one word and three bytes shorter.
+nopair main marioHandFireStarted
+size   main animEffectTypes 0x75
+size   main lbl_803CB850 0xC
+
+split  main main/frontend/mb_subfunc.c .sdata 0x803C3260 0x803C3264
+split  main main/frontend/boot_scenes.c .sdata 0x803C3264 0x803C3270
+
+# mb_subfunc.c: the fade out has one step for each channel.
+nopair main streamFadeOutRate
+symbol main streamFadeOutRateRight = .sbss:0x803C367C; // type:object size:0x1 data:byte
+symbol main streamFadeOutRateLeft = .sbss:0x803C367D; // type:object size:0x1 data:byte
+
+# team_management_screens.c
+symbol main teamManagement_startCursorToConfirmInGame = .text:0x80057C30; // type:function size:0x378
+
+# model.c: a function that nothing calls.
+symbol main getCharacterPartMtx = .text:0x8001AE44; // type:function size:0xE4
+
+# mcard_scene.c: no backup of the save image, so no table before the icon; the card texts are in .rodata.
+nopair main lbl_800F7B00
+pair main sCardIcon 0x800F2B60
+size main sCardIcon 0x2380
+pair main sCardBanner 0x800F4EE0
+nopair main sCardTitle
+nopair main sCardComment
+symbol main sCardTitle = .rodata:0x800E1CE0; // type:object size:0x19 scope:local
+symbol main sCardComment = .rodata:0x800E1CFC; // type:object size:0xF scope:local
+extract sCardTitle card/sCardTitle.inc
+extract sCardComment card/sCardComment.inc
+symbol main unused_startLoadSaveSlotTask = .text:0x8003C704; // type:function size:0x90
+pair main applyLoadedSaveData 0x8003E730
+split main main/mcard/mcard_scene.c extab 0x80005F38 0x80005F88
+split main main/mcard/mcard_scene.c extabindex 0x80007994 0x80007A0C
+split main main/mcard/mcard_scene.c .text 0x8003A218 0x8003E730
+split main main/mcard/save_data.c extab 0x80005F88 0x80005FA0
+split main main/mcard/save_data.c extabindex 0x80007A0C 0x80007A30
+split main main/mcard/save_data.c .text 0x8003E730 0x8003F840
+# The memory card banner's pixel data (sCardBanner) holds words that read as pointers.
+block 0x800F4EE0 0x800F5D40

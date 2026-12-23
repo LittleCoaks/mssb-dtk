@@ -1,8 +1,13 @@
 #include "Dolphin/exi.h"
+#include "BuildSettings.h"
 
 #pragma scheduling off
 
+#if VERSION >= VERSION_JP
 char* __EXIVersion = "<< Dolphin SDK - EXI\trelease build: Apr 17 2003 12:33:17 (0x2301) >>";
+#else // the demos link the April 2004 build
+char* __EXIVersion = "<< Dolphin SDK - EXI\trelease build: Apr  5 2004 04:14:14 (0x2301) >>";
+#endif
 
 static EXIControl Ecb[EXI_MAX_CHAN];
 static u32 IDSerialPort1;

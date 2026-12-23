@@ -134,7 +134,7 @@ one unit went to that unit: `0x118-0x1D0` -> `rep_0.c`, `0x273E0-0x27C98` ->
 merged because `fn_3_C937C`'s codegen depends on the full size),
 `0x2A448-0x2A4A8` -> `rep_4138.c`, `0x10AB0-0x111A8` (per-stadium tables) ->
 `stadium_framework.c`, `0xF4A8-0xF4E0` -> `hud_gauges.c`, and `.bss
-0x9FD8-0xA018` -> `pitcher_fire_effect.c`.
+0x9FD0-0xA018` -> `pitcher_fire_effect.c`.
 
 Four large shared tables have no code unit between their link-order
 neighbours, so each became a data-only unit (two were later found to be code
@@ -258,13 +258,14 @@ and every unit with `.rodata` has exactly one. So `fielder.c` (214 KB),
 original TU, and the theme-based splits proposed for them were not made: the pause UI half of `match_scene.c`
 (`0x978DC-0x993A8`), the home-run celebrations in `versus_screens.c`
 (`0x23890-0x24598`), scout flags out of `star_missions.c` (from `0x163948`).
-Eleven code units have no table and no `.rodata` at all, and use no float
+Nine code units have no table and no `.rodata` at all, and use no float
 constants, so the test cannot place them: `at_bat_results`, `at_bat_setup`,
 `sound_bank_loading`, `match_transitions`,
-`scene_skip`, `pitcher_stamina`, `replay_state`, `result_stats`,
-`run_scoring`, `stat_lookups`, `stat_tracking`. Each is either a TU that never
+`scene_skip`, `pitcher_stamina`, `replay_state`, `run_scoring`,
+`stat_lookups`. Each is either a TU that never
 included the shared header or the tail of its link-order predecessor; all
-were cut from unowned gaps.
+were cut from unowned gaps. `result_stats`, `play_result_tracking` and `stat_tracking` turned out to be one
+TU (now `stat_tracking.c`): the demos inline functions across the two boundaries.
 (`match_loading` and
 `match_flow` were on this list until 2026-10-18, when they took the last four
 header-only tables; see below.)
@@ -1534,7 +1535,7 @@ contradictory `0x8004AC00` region), `Musyx/hardware.c`'s `.sdata2`
 
 | unit | sections | was | evidence |
 |---|---|---|---|
-| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `pushChallengeSoundGroup`, `pushMenuSoundGroupWhenLoaded`, `pushMenuSoundGroup`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `menuVoiceVolumes` (`playPlayerSelectedSound`), `menuSoundVolumes` (`fn_80062890`), `menuSoundGroupRequest` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
+| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `pushChallengeSoundGroup`, `pushCharacterSelectSoundGroupWhenLoaded`, `pushCharacterSelectSoundGroup`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `menuVoiceVolumes` (`playPlayerSelectedSound`), `challengeSoundVolumes` (`fn_80062890`), `menuSoundGroupRequest` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
 | `effects/terrain_effects.c` (`NonMatching`) | `.text 0x80062BE4-0x80062F38`, `extab 0x800063E8-0x80006410`, `extabindex 0x8000813C-0x80008178`, `.data 0x80108B90-0x80108D30`, `.sdata2 0x803CC8D0-0x803CC8D8` | `spawnFlareBurstAtPos`, `spawnFadingFlareAtPos`, `flareBurstEffect`, `spawnActorFlareBurst`, `runCharacterAnimEffect`, `setShyGuyMirrorBones` | the rest of that `.data` run, up to the 4-byte hole at `0x80108D2C`, is read only by this code: `flareBurstParams` (`spawnFlareBurstAtPos`, `flareBurstEffect`, `spawnActorFlareBurst`), `flareBurstBones` (`flareBurstEffect`, `spawnActorFlareBurst`), `characterAnimEffectTypes` (`runCharacterAnimEffect`) and `setShyGuyMirrorBones`'s jump table last; `flareBurstEffect`'s `0.5f` is the 8-byte pool between `graphics/camera_projection`'s and `model/bone_matrix`'s. `magikoopaMirrorBoneCallback`/`setMagikoopaMirrorCallback` (no data) stay unowned: they may open `model/bone_matrix`'s TU |
 | `effects/ball_water.c` (`NonMatching`) | `.text 0x800639BC-0x80064534`, `extab 0x80006448-0x80006460`, `extabindex 0x800081CC-0x800081F0`, `.data 0x80108D30-0x80108DB8`, `.sdata 0x803CB898-0x803CB8D0`, `.sdata2 0x803CC8F0-0x803CC8F8` | `updateFielderSplash` + `File_0x80064344` (`handleBallRollInWater`) + `File_0x80064430` (`spawnScaledWaterSplash`, `Matching`) | the pool `0x803CC8F0` (`0.0f`, `updateFielderSplash`), `0x803CC8F4` (`3.0f`, `handleBallRollInWater`) is followed by `frontend/boot_scenes`'s at `0x803CC8F8`; `0x803CC8F4` cannot start a TU, so both readers share one; `.data splashParams` is read by `handleBallRollInWater` and `spawnScaledWaterSplash`, after `updateFielderSplash`'s `smallSplashCharacters` and before `mb_subfunc.c`'s `0x80108DB8`; the `.sdata` run `0x803CB898-0x803CB8D0` is read only by `updateFielderSplash` and ends at `mb_subfunc.c`'s |
 
@@ -1574,7 +1575,10 @@ calls `fn_80008E08` and `PostRetraceCallback`). `.bss lbl_801181A0` (read only
 by `main`) is the first `.bss` object; `.sbss2 0x803CD300` (read only by
 `main`, claimed for `File_0x80009180` earlier today) moves with it.
 `s32DataId`/`s32ProgId` (`0x803CBBD0`, read by `PrepFilesToBeLoaded` and
-`handleLoadingProcess`) start the next TU and stay unowned.
+`handleLoadingProcess`) follow it, and so does `PrepFilesToBeLoaded`
+(`0x800096DC-0x800097A0`), which was `system/loader_files.c` until 2026-12-23.
+In both demos `s32DataId` is at `0x803C39CC`, right after the last word of
+`main`. A new object would start at a multiple of 8, so they are one TU.
 
 | section | range |
 |---|---|
@@ -2626,8 +2630,8 @@ start at the beginning of each section.
 |---|---|---|
 | `hud/hud_gauges.c` | `.data 0xF4A8-0xF4E0` | The first table has 40 bytes. Including the four zeros at `0xF4A4` duplicated the linker's alignment padding. |
 | `match_setup/pause_menu.c` | `.data 0xF510-0xFA68` | The first 40-byte table starts on an eight-byte boundary. `CommonUIFiles_pauseMenu` follows at `0xF538`. Leave `0xF50C-0xF510` unassigned. |
-| `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
-| `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
+| `stadium/sta_c0.c` | `.bss 0x9F38-0x9FCC` | `marioSeaMorph` is the last object. |
+| `pitching/pitcher_fire_effect.c` | `.bss 0x9FD0-0xA018` | Nothing reads the 12 bytes before the texture array at `0x9FDC`. In the demos there are 8 bytes there, so the unit starts at `0x9FD0`: the next multiple of 8 would leave no room for them. |
 | `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6B8` | The unused byte at `0xB698` and firework toggle at `0xB699` come first. The unreferenced rest was added in the fifth pass (2026-12-20). |
 | `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB790` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last referenced `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`. The unreferenced rest up to `chain_chomp_sprint.c` was added in the fifth pass (2026-12-20). |
 | `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
@@ -2673,7 +2677,7 @@ from the extracted object. Its internal boundaries remain provisional.
 `relFileTable` has three entries at `0x800E8AA8`, `textFileTable` has
 three at `0x800E8AD8` and `loaderFileTable` has 62 at `0x800E8B08`.
 The last group ends at `0x800E8EE8`. Two file entries follow, then the
-jump table at `0x800E8F08`. `system/loader_files.c` keeps the paths
+jump table at `0x800E8F08`. `system/main.c` keeps the paths
 in `.rodata`. Its `PrepFilesToBeLoaded` reads those two entries through
 externs. It no longer owns `.data 0x800E8EE8-0x800E8F08`.
 
@@ -2744,13 +2748,13 @@ In `challenge_common.c`, the descriptor block has a relocation at
 `0x13320` to `drawMenuActorTable`. Its pointer at `0x13374` refers to the particle record
 at `0x13324`.
 
-## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x11300`
+## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x112E8`
 
 `movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by
 `movie_player.c`, which links between `particle_editor.c` and `bat_sim.c`, the units on
-either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
-part of the same object: with only the descriptor, `bat_sim`'s `.data` linked
-at `0x112E8` and debug.rel failed, so they are not alignment padding.
+either side of the range. The 24 zero bytes after it are alignment padding (2026-12-23). `bat_sim.c` has a GX
+display list, which has to be aligned to 32 bytes. In the demos the padding is 8 bytes,
+and it ends on a multiple of 32 there too.
 
 The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
 `collision_draw.c` (2026-12-20, fifth pass). The attempt here to give that split

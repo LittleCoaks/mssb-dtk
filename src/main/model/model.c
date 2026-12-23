@@ -143,7 +143,7 @@ typedef struct ModelLoadTask {
 /* Commons. The linker counts all three in the first one's slot:
  * 0x44 + 0x204C + 0x3154 = 0x51E4. */
 StadiumLights sceneLights;
-u8 destAnimStructs[0x204C]; // copy of hugeAnimStruct.pool
+u8 destAnimStructs[DEMO_VALUE(0x2018, 0x204C)]; // copy of hugeAnimStruct.pool
 HugeAnimStruct hugeAnimStruct;
 
 // The linker lays out a file's commons in first-use order. This unreferenced
@@ -305,7 +305,7 @@ enum {
  * reads byte 0x2D7F + i.
  * The slot callers pass 9 and 12, which land on hugeAnimStruct.bankObject (0x2D88) and 0x2D8B (runnerCharId[2]). Kept as it is. */
 #define LINEUP_ANIM_BANK_FIRST 5
-#define BANK_CHAR_ID(i) (hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + (i)])
+#define BANK_CHAR_ID(i) (hugeAnimStruct.slotOwner[HUGE_ANIM_BANK_CHAR_INDEX + (i)])
 /* hugeAnimStruct.loadSlots[i].state. Other files test it against 0 for a load in progress. */
 enum LOAD_SLOT_STATE {
     LOAD_SLOT_IDLE,
@@ -374,9 +374,10 @@ typedef struct BallModelArchive {
 } BallModelArchive; // size: 0x140
 
 /* The morph state of the two animated entries of actorTables[1]. */
-#define PROP_MORPH(i) ((MorphEffect*)HA(0x309C + (i) * sizeof(MorphEffect)))
+#define PROP_MORPH_OFFSET DEMO_VALUE(0x3068, 0x309C)
+#define PROP_MORPH(i) ((MorphEffect*)HA(PROP_MORPH_OFFSET + (i) * sizeof(MorphEffect)))
 /* The address of one member, for the places where &PROP_MORPH(i)->member does not match. */
-#define PROP_MORPH_MEMBER(i, member) HA(0x309C + (i) * sizeof(MorphEffect) + (u32)&((MorphEffect*)0)->member)
+#define PROP_MORPH_MEMBER(i, member) HA(PROP_MORPH_OFFSET + (i) * sizeof(MorphEffect) + (u32)&((MorphEffect*)0)->member)
 #define PROP_EFFECTS ((PMEffect*)hugeAnimStruct.ballModels)
 #define HA_U32(off) (*(u32*)HA(off))
 /* Size of one of the files of character `i`. */
@@ -704,7 +705,7 @@ static inline void clearBankFlags(void) {
     s32 i;
 
     for (i = 0; i < HUGE_ANIM_FIELDER_COUNT; i++) {
-        hugeAnimStruct.slotOwner[0x2D7F - 0x2D6A + i] = -1;
+        hugeAnimStruct.slotOwner[HUGE_ANIM_BANK_CHAR_INDEX + i] = -1;
     }
     hugeAnimStruct.runnerCharId[0] = -1;
     hugeAnimStruct.runnerCharId[1] = -1;
@@ -1174,7 +1175,9 @@ void updateSpecialCharacterParts(void) {
             updateGoombaBatAttach(obj);
             break;
         case CHAR_ID_PETEY:
+#if VERSION >= VERSION_JP // the demos leave blendScale as fn_80017DBC set it
             entry->actor->blendScale = 1;
+#endif
         case CHAR_ID_MONTY:
             updateSpecialBatAttach(obj, entry);
             break;
@@ -1182,6 +1185,7 @@ void updateSpecialCharacterParts(void) {
         case CHAR_ID_KINGBOO:
             updateBooFade(obj, entry);
             break;
+#if VERSION >= VERSION_JP // the demos set this once, when the character is loaded
         case CHAR_ID_YOSHI:
         case CHAR_ID_WARIO:
         case CHAR_ID_KOOPA_GREEN:
@@ -1199,6 +1203,7 @@ void updateSpecialCharacterParts(void) {
                 entry->actor->blendScale = 1;
             }
             break;
+#endif
         }
     }
 }
@@ -1351,7 +1356,7 @@ void releaseRunnerObjects(void) {
 }
 
 void releaseObjectParts(int index) {
-    CharacterModel** slot = &((CharacterModel**)HA(0x2C50))[index];
+    CharacterModel** slot = &((CharacterModel**)HA(OFFSET_OF(HugeAnimStruct, objects)))[index];
     HandPart* pose;
     HandItemSet* items;
 
@@ -1376,7 +1381,7 @@ void releaseObjectParts(int index) {
 }
 
 void releaseAnimObject(int index) {
-    CharacterModel** slot = &((CharacterModel**)HA(0x2C50))[index];
+    CharacterModel** slot = &((CharacterModel**)HA(OFFSET_OF(HugeAnimStruct, objects)))[index];
     HandPart* pose;
     HandItemSet* items;
     s32 i;
@@ -1565,11 +1570,11 @@ BOOL LoadModel(void* objPtr) {
     s32 i;
 
     if (obj == NULL) {
-        OSPanic("model.c", EU_VALUE(0x22FD, 0x22E6), " Character Data None \n");
+        OSPanic("model.c", EU_VALUE(0x22FD, DEMO_VALUE(0x2269, 0x22E6)), " Character Data None \n");
         return FALSE;
     }
     if (obj->handItems == NULL) {
-        OSPanic("model.c", EU_VALUE(0x2301, 0x22EA), " Character Parts Data None \n");
+        OSPanic("model.c", EU_VALUE(0x2301, DEMO_VALUE(0x226D, 0x22EA)), " Character Parts Data None \n");
         return FALSE;
     }
 
@@ -1818,6 +1823,7 @@ BOOL loadHandItems(void* actorPtr) {
                     break;
                 }
             }
+#if VERSION >= VERSION_JP // the demos do not take over the set of a character that is gone
             if (i == HUGE_ANIM_OBJECT_COUNT) {
                 for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                     rec = &hugeAnimStruct.recordObjects[i];
@@ -1839,6 +1845,7 @@ BOOL loadHandItems(void* actorPtr) {
                     }
                 }
             }
+#endif
         }
         ((HandItemSet*)handItemLoadOwner)->blocks[1].effect.enabled = FALSE;
         ((HandItemSet*)handItemLoadOwner)->blocks[0].effect.enabled = FALSE;
@@ -2144,6 +2151,7 @@ int loadRunnerActor(int team, int idx, int slot) {
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_ANIM_BANK) {
         if (loadRunnerAnimBank(hugeAnimStruct.currentSlot)) {
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
             if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handPose != NULL) {
                 if (hugeAnimStruct.objectPtrs[slot]->handItems == NULL) {
                     hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
@@ -2152,6 +2160,7 @@ int loadRunnerActor(int team, int idx, int slot) {
                 hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
                 return 1;
             }
+#endif
             if (handPoseGroupWanted[3] != 0) {
                 hugeAnimStruct.loadState = CHAR_LOAD_HAND_POSE;
             } else if (handPoseGroupWanted[4] != 0 && slot == ACTOR_SLOT_BATTER) {
@@ -2167,10 +2176,12 @@ int loadRunnerActor(int team, int idx, int slot) {
     if (hugeAnimStruct.loadState == CHAR_LOAD_HAND_POSE) {
         if (findOrLoadHandPose((CharacterModel*)hugeAnimStruct.objects[slot],
                                      ((CharacterModel*)hugeAnimStruct.objects[slot])->charId, slot)) {
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
             if (hugeAnimStruct.modelAlreadyLoaded != 0 && hugeAnimStruct.objectPtrs[slot]->handItems != NULL) {
                 hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
                 return 1;
             }
+#endif
             hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
         } else {
             return 0;
@@ -2185,6 +2196,7 @@ int loadRunnerActor(int team, int idx, int slot) {
         return 0;
     }
 
+#if VERSION >= VERSION_JP // the demos do not check for a model that is loaded already
     if (slot == ACTOR_SLOT_BATTER) {
         hugeAnimStruct.modelAlreadyLoaded = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
     } else {
@@ -2202,6 +2214,18 @@ int loadRunnerActor(int team, int idx, int slot) {
         }
     }
     return result;
+#else
+    if (slot == ACTOR_SLOT_BATTER) {
+        result = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
+    } else {
+        result = requestCharacterModel(team, idx, 1, slot, 0, CHAR_ID_NONE);
+    }
+    if (result != 0 && hugeAnimStruct.objectPtrs[slot]->handItems == NULL) {
+        hugeAnimStruct.loadState = CHAR_LOAD_HAND_ITEMS;
+        return 0;
+    }
+    return result;
+#endif
 }
 
 int loadLineupFieldingBanks(int team) {
@@ -2446,13 +2470,22 @@ static inline u8 loadSlotEffect(s16 charId, int slot, int index) {
     return FALSE;
 }
 
+#if VERSION >= VERSION_JP
 int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
+#else // the demos always use the lineup's first entry
+int loadSingleCharacter(int charId, int slot, int handedness) {
+    s32 objIndex;
+
+#endif
     if (hugeAnimStruct.loadState == CHAR_LOAD_DONE) {
         return TRUE;
     }
     if (hugeAnimStruct.loadState == CHAR_LOAD_MODEL_PENDING) {
         return FALSE;
     }
+#if VERSION < VERSION_JP // the demos keep a copy of the slot, as loadPoolCharacter does
+    objIndex = slot;
+#endif
     if (hugeAnimStruct.loadState == CHAR_LOAD_MODEL_READY) {
         hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
         hugeAnimStruct.objectPtrs[slot]->fieldingArm = handedness;
@@ -2462,6 +2495,7 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
     }
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_ANIM_BANK) {
+#if VERSION >= VERSION_JP // in the demos the last object has the same bank as the others
         /* Slot 12 is the last object. It loads only its end-of-game bank (loadExtraSlotAnimBank). */
         if (slot == 12) {
             if (!loadExtraSlotAnimBank(slot)) {
@@ -2472,6 +2506,11 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
                 return FALSE;
             }
         }
+#else
+        if (!loadSlotAnimBank(slot)) {
+            return FALSE;
+        }
+#endif
         hugeAnimStruct.loadState = CHAR_LOAD_HAND_POSE;
     }
 
@@ -2489,7 +2528,11 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         return TRUE;
     }
+#if VERSION >= VERSION_JP // the demos always use the lineup's first entry
     requestCharacterModel(0, lineupIndex, 1, slot, 1, charId);
+#else
+    requestCharacterModel(0, 0, 1, objIndex, 1, charId);
+#endif
     return FALSE;
 }
 
@@ -3095,6 +3138,20 @@ void fn_80017DBC(CharacterModel* obj, int slot) {
     case CHAR_ID_BOWSERJR:
         hideBowserJrSpareHandPart(obj, entry);
         break;
+#if VERSION < VERSION_JP // the release sets this every frame, in updateSpecialCharacterParts
+    case CHAR_ID_KOOPA_GREEN:
+    case CHAR_ID_KOOPA_RED:
+    case CHAR_ID_PIANTA_BLUE:
+    case CHAR_ID_PIANTA_RED:
+    case CHAR_ID_PIANTA_YELLOW:
+        entry->actor->blendScale = 1;
+        break;
+    case CHAR_ID_NOKI_BLUE:
+    case CHAR_ID_NOKI_RED:
+    case CHAR_ID_NOKI_GREEN:
+        entry->actor->blendScale = 1;
+        break;
+#endif
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
         setParatroopaMirrorCallback(obj, (Actor**)entry);
@@ -3424,19 +3481,19 @@ void allocMinigameAnimBanks(void) {
         u32* set = (u32*)HA(i * 0x14);
         u8* rec = HA(i * HUGE_ANIM_OBJECT_SIZE);
 
-        set[(0x2CEC / 4) + 0] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 0] = cursor;
         cursor += maxA;
-        set[(0x2CEC / 4) + 1] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 1] = cursor;
         cursor += maxB;
-        set[(0x2CEC / 4) + 2] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 2] = cursor;
         cursor += maxC;
         if (i == 0) {
-            set[(0x2CEC / 4) + 3] = cursor;
+            set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 3] = cursor;
             cursor += maxD;
         } else {
-            set[(0x2CEC / 4) + 3] = SLOT_ANIM_BANK(0, SLOT_BANK_BATTING);
+            set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 3] = SLOT_ANIM_BANK(0, SLOT_BANK_BATTING);
         }
-        set[(0x2CEC / 4) + 4] = cursor;
+        set[(OFFSET_OF(HugeAnimStruct, slotAnimBanks) / 4) + 4] = cursor;
         cursor += maxE;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x10) = 0;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x1C) = 0;
@@ -3978,7 +4035,11 @@ void drawActorShadow(StadiumModel* model, Mtx camera) {
     color.a = toyFieldShadowAlpha;
     LITSetAmbientOverride(1, color);
     PSMTXConcat(camera, trans, world);
+#if VERSION >= VERSION_JP // the demos call the function without an instance number
     drawActorEntry((ActorObjectEntry*)model, 0, world);
+#else
+    drawActorObjectEntry(model, world);
+#endif
 }
 
 void drawShadowMap(void) {
@@ -4065,7 +4126,7 @@ void restoreAnimationStructures(void) {
         obj = hugeAnimStruct.objects[i];
         if (obj != NULL) {
             if (obj->drawMode != DRAW_MODE_HIDDEN || i <= HUGE_ANIM_FIELDER_COUNT - 1) {
-                applyCharacterAnimation(i, obj->animId, obj->loop, obj->keepRootMotion, obj->framesInAnim + 1, obj->mirrored, 0);
+                applyCharacterAnimation(i, obj->animId, obj->loop, obj->keepRootMotion, DEMO_VALUE(obj->framesInAnim, obj->framesInAnim + 1), obj->mirrored, 0);
             }
         }
     }
@@ -4180,6 +4241,27 @@ void setCharacterRootMotion(int index, BOOL alt) {
         }
     }
 }
+
+#if VERSION < VERSION_JP // nothing calls this
+s32 getCharacterPartMtx(int objIndex, int part, Mtx* out) {
+    CharacterModel* obj = hugeAnimStruct.objects[objIndex];
+    int bone;
+
+    if (obj == NULL) {
+        return 0;
+    }
+    bone = getPartBone(obj, part);
+    if (bone == NO_BONE) {
+        return 0;
+    }
+    ACTGetBoneMtx(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + 0x34), bone, *out);
+    // BUG: adds to the first element of matrix rows past the end of out, as out is a pointer to the matrix.
+    *out[0][3] += obj->pos.x;
+    *out[1][3] += obj->pos.y;
+    *out[2][3] += obj->pos.z;
+    return 0;
+}
+#endif
 
 BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     CharacterModel* obj;
@@ -4544,11 +4626,13 @@ void advanceCharacterAnimations(u32* changedMask) {
             animTime = ACTGetBoneAnimTimeLeft(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
         }
         obj->animFrame = (s16)(animTime / obj->speed);
+#if VERSION >= VERSION_JP // the demos have no forced frame
         next = obj->forcedAnimFrame;
         if (next >= 0) {
             obj->animFrame = next;
         }
         obj->forcedAnimFrame = -1;
+#endif
 
         if (obj->nextStart == ANIM_START_NOW || (obj->nextStart == ANIM_START_AFTER_CURRENT && obj->animFrame == 0 && obj->framesInAnim > 1) ||
             obj->animId == -1) {
@@ -5320,7 +5404,9 @@ void drawScene3D(void) {
             } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER) {
                 drawActorsOffCenter();
             } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
+#if VERSION >= VERSION_JP // the demos don't set where the depth is compared
                 GXSetZCompLoc(GX_FALSE);
+#endif
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
             } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY) {
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
@@ -5395,7 +5481,7 @@ void resetGameStadiumStateOnExit(void) {
     for (i = 0; i < 16; i++) {
         hugeAnimStruct.words2C84[10 + i] = 0;
         for (j = 0; j < 4; j++) {
-            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
+            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + OFFSET_OF(HugeAnimStruct, slotAnimBanks)) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
         }
     }
 
@@ -5440,7 +5526,9 @@ void resetAnimObjects(void) {
         obj->rotation.x = 0.0f;
         obj->rotation.y = 0.0f;
         obj->rotation.z = 0.0f;
+#if VERSION >= VERSION_JP // the demos have no forced frame
         obj->forcedAnimFrame = -1;
+#endif
     }
     for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (hugeAnimStruct.objects[i] != NULL) {

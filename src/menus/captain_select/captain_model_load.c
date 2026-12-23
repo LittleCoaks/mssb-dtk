@@ -620,7 +620,11 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || cpuCode != 0 ||
                 menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
                 captainSelect_setModelAnim(task->index, CAP_MODEL_ANIM_DESELECT);
+#if VERSION >= VERSION_JP
             } else if (capSelectState.captainLocked[0] != 0) {
+#else // the demos do this even if the first captain isn't locked
+            } else {
+#endif
                 captainSelect_setModelAnim(task->index, task->index != 0);
             }
             task->loadStep = CAP_TRANSFER_STEP_START;

@@ -114,7 +114,9 @@ void pP_LoadGame(void) {
     s32 k;
 
     if (g_GameLogic.gameStatusStep == PP_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups before a game
         clearHudPopupQueue();
+#endif
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
@@ -286,7 +288,7 @@ void piranhaPanicLiveBall(void) {
     if (g_Minigame.minigameFramesRemaining != 0) {
         g_Minigame.minigameFramesRemaining--;
         if (g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
-            callSfx(minigameSoundIDs[0x28]);
+            callSfx(minigameSoundIDs[0x28]); // SFX_MINI_COUNTDOWN_TICK
         }
     }
     pP_UpdateBalls();
@@ -304,7 +306,7 @@ void pP_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
@@ -479,7 +481,7 @@ void pP_UpdateThrownBall(int p) {
         } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[VIDEO_RATE][23]) {
             victim = -1 - g_Minigame.pP_ballTarget[p];
             piranhaPanic_spawnBombExplosion((Vec*)&PP_BALL_POS(p));
-            callSfx(0x309);
+            callSfx(SFX_MINI_BOMB_EXPLODE);
             bobOmbFuseSpark_removeFollow(p);
             if (g_Minigame.pP_playerState[victim] == PP_CROUCH_STATE_STANDING && g_Minigame.pP_hitState[victim] == PP_HIT_STATE_NONE) {
                 fielder = &g_Fielders[(s8)g_Minigame.playerSlots.fielderIndex[victim]];
@@ -537,9 +539,9 @@ void pP_UpdateThrownBall(int p) {
                     spawnFlareBurstAtPos((Vec*)&hitPos);
                 }
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
-                    callSfx(0x309);
+                    callSfx(SFX_MINI_BOMB_EXPLODE);
                 } else {
-                    callSfx(0x2DC);
+                    callSfx(SFX_MINI_PIRANHA_BALL_HIT);
                 }
                 remaining = sp->hitsLeft - gain;
                 if ((s16)remaining <= 0) {
@@ -743,7 +745,7 @@ void pP_UpdatePlayers(void) {
             if (input->buttonInput & INPUT_BUTTON_DOWN) {
                 g_Minigame.pP_playerState[i] = PP_CROUCH_STATE_CROUCHING;
                 g_Minigame.pP_downFrames[i] = 0;
-                callSfx(0x2DB);
+                callSfx(SFX_MINI_PIRANHA_CROUCH);
             }
         }
     }
@@ -835,7 +837,7 @@ void pP_ReleaseThrow(int p) {
     }
     g_Minigame.pP_ballFrames[target] = 0;
     if (g_Minigame.pP_ballKind[target] == PP_BALL_KIND_BOMB) {
-        callSfx(0x308);
+        callSfx(SFX_MINI_BOMB_THROW);
     }
 }
 
@@ -1031,7 +1033,7 @@ void pP_PiranhaSpit(int idx) {
             sp->bigSpitFrames = 0;
             for (i = 0; i < PP_PLAYER_COUNT; i++) {
                 pP_SpawnProjectile(idx, i);
-                callSfx(0x2DA);
+                callSfx(SFX_MINI_PIRANHA_SPIT);
             }
             sp->spitPendingInd = 1;
         }
@@ -1048,7 +1050,7 @@ void pP_PiranhaSpit(int idx) {
                 sp->spitPendingInd = 0;
             }
             sp->spitWindupFrames = 0;
-            callSfx(0x2DA);
+            callSfx(SFX_MINI_PIRANHA_SPIT);
         }
     }
 }

@@ -115,7 +115,11 @@ BOOL pitcherRelief_pickReliever(void) {
         return 0;
     }
     for (i = 0, nCand = 0; i < 9; i++) {
+#if VERSION >= VERSION_JP // the demos leave out a pitcher who is exactly at the limit
         if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) >= pitcherStaminaChangesAndPenalties[3]) {
+#else
+        if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) > pitcherStaminaChangesAndPenalties[3]) {
+#endif
             cand[nCand].rosterID = i;
             nCand++;
         }
@@ -123,7 +127,11 @@ BOOL pitcherRelief_pickReliever(void) {
     if (nCand == 0) {
         return 0;
     }
+#if VERSION >= VERSION_JP // the demos read the class of the wrong character: i is one past the last roster slot here
     pitcherClass = inMemRoster[team][pitcher].stats.CharacterClass;
+#else
+    pitcherClass = inMemRoster[team][i].stats.CharacterClass;
+#endif
     for (i = 0, nDiff = 0; i < nCand; i++) {
         cand[i].differentClass = 0;
         if (pitcherClass != inMemRoster[team][cand[i].rosterID].stats.CharacterClass) {

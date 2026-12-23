@@ -236,10 +236,12 @@ typedef struct MenuWorkBuffer {
     /* 0x19769C */ s32 previewSlot; // hugeAnimStruct.poolObjects index of the previewed character
     /* 0x1976A0 */ s32 debugMenuCursor;
     /* 0x1976A4 */ s32 debugSubMenuCursor;
-    /* 0x1976A8 */ s32 playingSound; // voice id from playMenuSound
+    /* 0x1976A8 */ s32 playingSound; // voice id from playChallengeSound
     /* 0x1976AC */ u8 _1976AC[0x1976B0 - 0x1976AC];
     /* 0x1976B0 */ s32 movieFrame;
+#if VERSION >= VERSION_JP // the demos do not count ticks
     /* 0x1976B4 */ u32 movieTicks;
+#endif
     /* 0x1976B8 */ u32 movieCueIndex;
     /* 0x1976BC */ BOOL movieCueActive;
     /* 0x1976C0 */ s32 challengeFrames;

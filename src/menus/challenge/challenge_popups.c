@@ -40,7 +40,7 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        overrideUIPartTexture(scene, entry->handle, 1, US_JP(0xCF, 0xCE), entry->index);
+        overrideUIPartTexture(scene, entry->handle, 1, US_JP_DEMO(0xCF, 0xCE, 0xCD), entry->index);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -362,7 +362,7 @@ void difficultyUnlockPopup_updateDifficultyIcon(TextScene *scene, MenuEntry *ent
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
-        overrideUIPartTexture(scene, entry->handle, 1, US_JP(0xCD, 0xCC), challengeState->difficulty - 1);
+        overrideUIPartTexture(scene, entry->handle, 1, US_JP_DEMO(0xCD, 0xCC, 0xCB), challengeState->difficulty - 1);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;

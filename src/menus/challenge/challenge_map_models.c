@@ -96,6 +96,10 @@ typedef enum MapModelsLoadCupsPhase {
 } MapModelsLoadCupsPhase;
 
 
+#if VERSION < VERSION_JP // the demos have no character models for the map: both tables hold one empty entry
+MatchFileDescriptor ChallengeMapCharacterFiles[1] = { { 0 } };
+MatchFileDescriptor CharacterChallengeMapModelFiles[1] = { { 0 } };
+#else
 MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUNT] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_PEACH },
@@ -170,6 +174,7 @@ MatchFileDescriptor CharacterChallengeMapModelFiles[] = {
     { ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO },
 };
 CHECK_ROWS(CharacterChallengeMapModelFiles, NUM_CHOOSABLE_CHARACTERS);
+#endif
 
 /*
  * Records screen character (menuWork->selectedCharacter, 0..31: one per
@@ -206,6 +211,7 @@ u8 mapModelHandParts[8] = {
     0x05, 0x06, 0x09, 0x0B, 0x07, 0x08, 0x0A, 0x0C,
 };
 
+#if VERSION >= VERSION_JP // the demos use the animation's own number as the hand pose
 // Hand pose that goes with each animation sequence, as selectMorphTrack's category and animation.
 u32 mapModelHandPoseCategories[10] = {
     1, 1, 5, 5, 5, 5, 5, 5, 2, 5,
@@ -214,6 +220,7 @@ u32 mapModelHandPoseCategories[10] = {
 u32 mapModelHandPoseAnims[10] = {
     2, 0xB, 4, 7, 0xA, 2, 8, 0xB, 0x26, 0,
 };
+#endif
 
 Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 
@@ -499,7 +506,7 @@ void mapModels_allocActors(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        ((s8 *)hugeAnimStructPtr->flags)[0x2D7F - 0x2D6A + i] = -1;
+        ((s8 *)hugeAnimStructPtr->flags)[HUGE_ANIM_BANK_CHAR_INDEX + i] = -1;
     }
     for (i = 0; i < 4; i++) {
         hugeAnimStructPtr->runnerCharId[i] = -1;
@@ -756,10 +763,12 @@ void mapModels_setupActor(u8 idx) {
     case CHAR_ID_DK:
         setDonkeyKongMirrorCallback(obj, (Actor**)entry);
         break;
+#if VERSION >= VERSION_JP // the demos have no case for Yoshi and Wario
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
         entry->actor->blendScale = 1;
         break;
+#endif
     case CHAR_ID_MAGIKOOPA_BLUE:
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
@@ -877,12 +886,15 @@ void mapModels_updateActorAnims(void) {
 void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMotion, s16 frame, u8 mirrored, u8 blendFrames) {
     f32 scale = 0.0f;
     CharacterModel *obj = hugeAnimStructPtr->objectPtrs[slot];
+#if VERSION >= VERSION_JP // the demos always use hand category 5
     u32 tableA;
     u32 tableB;
+#endif
     ActorObjectEntry *entry;
     u16 bone;
     ANIMBank *anim;
 
+#if VERSION >= VERSION_JP // the demos always use hand category 5
     if (slot == 4) {
         tableA = 1;
         tableB = 0;
@@ -890,6 +902,7 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
         tableA = mapModelHandPoseCategories[sequence];
         tableB = mapModelHandPoseAnims[sequence];
     }
+#endif
     if (obj == NULL) {
         return;
     }
@@ -903,17 +916,19 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
     } else {
         bone = getBoneIndex(slot, 4);
         ACTSetBoneBlendFlags(obj->actor, bone, BONE_BLEND_LINEAR);
+#if VERSION >= VERSION_JP // the demos don't restart the blend here
         bone = getBoneIndex(slot, 4);
         ACTSetBoneBlendFlags(entry->actor, bone, BONE_BLEND_LINEAR);
         ACTSetBlendStep(entry->actor, 0.125f);
         entry->actor->blendWeight = 0.0f;
+#endif
     }
     if (obj->handPose != NULL) {
-        selectMorphTrack(&obj->handPose->effect, tableA, tableB);
+        selectMorphTrack(&obj->handPose->effect, DEMO_VALUE(5, tableA), DEMO_VALUE(sequence, tableB));
     }
     if (obj->handItems != NULL && obj->handItems->ready) {
-        selectMorphTrack(&obj->handItems->blocks[1].effect, tableA, tableB);
-        selectMorphTrack(&obj->handItems->blocks[0].effect, tableA, tableB);
+        selectMorphTrack(&obj->handItems->blocks[1].effect, DEMO_VALUE(5, tableA), DEMO_VALUE(sequence, tableB));
+        selectMorphTrack(&obj->handItems->blocks[0].effect, DEMO_VALUE(5, tableA), DEMO_VALUE(sequence, tableB));
     }
     anim = obj->banks[0];
     if (anim != NULL) {
@@ -938,7 +953,9 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
     entry->frame = frame * obj->speed;
     entry->framePending = TRUE;
     setCharacterRootMotion(slot, keepRootMotion);
+#if VERSION >= VERSION_JP // the demos ignore mirrored
     setCharacterMirrored(slot, mirrored);
+#endif
     obj->rootMotionKept = keepRootMotion;
 }
 

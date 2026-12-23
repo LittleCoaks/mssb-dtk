@@ -83,7 +83,9 @@ void menuWork_reset(void) {
     menuWork->debugSubMenuCursor = 0;
     menuWork->playingSound = 0;
     menuWork->movieFrame = 0;
+#if VERSION >= VERSION_JP // the demos do not count ticks
     menuWork->movieTicks = 0;
+#endif
     menuWork->movieCueIndex = 0;
     menuWork->movieCueActive = FALSE;
     menuWork->_1976C4 = 0;

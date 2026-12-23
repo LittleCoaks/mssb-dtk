@@ -20,11 +20,13 @@
 #define GRAND_PRIX_RANK_BELOW_ALL 6
 #define GRAND_PRIX_LAST_PLACE 3
 
-f32 minigameScoreFactors[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
+f32 minigameScoreFactors[6] = {
+    DEMO_VALUE(0.28f, 0.29f), 3.3f, DEMO_VALUE(0.27f, 0.3f), 20.0f, 9.1f, DEMO_VALUE(9.0f, 8.3f),
+};
 s16 grandPrixRankThresholds[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
 s16 minigameScoreCaps[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
 s16 grandPrixPlacePoints[4] = { 999, 600, 200, 0 };
-s16 grandPrixTotalFactor[4] = { 15, 0, 0, 0 };
+s16 grandPrixTotalFactor[4] = { DEMO_VALUE(10, 15), 0, 0, 0 };
 
 // The capped and scaled score of mini-game `game` (1-6).
 static inline s16 scaledScore(MiniGrandPrixScoreInput* input, u8 game) {

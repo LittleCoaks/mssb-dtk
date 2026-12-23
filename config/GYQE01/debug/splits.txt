@@ -76,11 +76,11 @@ debug/particle_editor.c:
 debug/movie_player.c:
 	.text       start:0x000282F4 end:0x0002858C
 	.rodata     start:0x00007BA0 end:0x00007BF0
-	.data       start:0x000112D8 end:0x00011300
+	.data       start:0x000112D8 end:0x000112E8
 	.bss        start:0x00047058 end:0x00047068
 
 debug/bat_sim.c:
 	.text       start:0x0002858C end:0x00029C5C
 	.rodata     start:0x00007BF0 end:0x00007E3C
-	.data       start:0x00011300 end:0x00011934
+	.data       start:0x00011300 end:0x00011934 align:32
 	.bss        start:0x00047068 end:0x000472B4

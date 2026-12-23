@@ -5,3 +5,509 @@ Sections:
 	.rodata     type:rodata align:8
 	.data       type:data align:32
 	.bss        type:bss align:32
+
+game/match_setup/game_rel_entry.c:
+	.text       start:0x00000000 end:0x000004FC
+	.rodata     start:0x00000000 end:0x00000060
+	.data       start:0x00000000 end:0x000001D0
+	.bss        start:0x00000000 end:0x00000018
+
+game/match_setup/loading_state.c:
+	.text       start:0x000004FC end:0x000008DC
+	.rodata     start:0x00000060 end:0x000000D0
+	.data       start:0x000001D0 end:0x000001F8
+
+game/ball/collision_primitives.c:
+	.text       start:0x000008DC end:0x000014AC
+	.rodata     start:0x000000D0 end:0x00000140
+	.data       start:0x000001F8 end:0x00000228
+
+game/math/spline.c:
+	.text       start:0x000014AC end:0x000035DC
+	.rodata     start:0x00000140 end:0x000001C0
+
+game/stadium/stadium_draw.c:
+	.text       start:0x000035DC end:0x00006530
+	.rodata     start:0x000001C0 end:0x00000540
+	.data       start:0x00000228 end:0x00000A18
+	.bss        start:0x00000018 end:0x00000030
+
+game/ball/ball_physics.c:
+	.text       start:0x00006530 end:0x000100A0
+	.rodata     start:0x00000540 end:0x00000680
+	.data       start:0x00000A18 end:0x00000A38
+
+game/batting/batter.c:
+	.text       start:0x000100A0 end:0x00014954
+	.rodata     start:0x00000680 end:0x00000720
+	.bss        start:0x00000030 end:0x00000040
+
+game/camera/camera.c:
+	.text       start:0x00014954 end:0x0001D60C
+	.rodata     start:0x00000720 end:0x00000868
+	.data       start:0x00000A38 end:0x00001880
+	.bss        start:0x00000040 end:0x00000098
+
+game/match_setup/ai_tables.c:
+	.data       start:0x00001880 end:0x00001D18
+
+game/pitching/pitcher_stamina.c:
+	.text       start:0x0001D60C end:0x0001DCC0
+
+game/match_setup/ai_defaults.c:
+	.text       start:0x0001DCC0 end:0x0001DF5C
+	.rodata     start:0x00000868 end:0x000008C8
+
+game/match_setup/at_bat_setup.c:
+	.text       start:0x0001DF5C end:0x0001E1F4
+
+game/batting/batter_ai.c:
+	.text       start:0x0001E1F4 end:0x00020938
+	.rodata     start:0x000008C8 end:0x00000940
+
+game/pitching/pitcher_ai.c:
+	.text       start:0x00020938 end:0x00021728
+	.rodata     start:0x00000940 end:0x000009B0
+
+game/hud/runner_items.c:
+	.text       start:0x00021728 end:0x000219EC
+	.rodata     start:0x000009B0 end:0x00000A00
+
+game/match_setup/versus_screens.c:
+	.text       start:0x000219EC end:0x00024408
+	.rodata     start:0x00000A00 end:0x00000A78
+	.data       start:0x00001D18 end:0x00003C18
+	.bss        start:0x00000098 end:0x000000C8
+
+game/animation/animation_init.c:
+	.text       start:0x00024408 end:0x00024BB0
+	.rodata     start:0x00000A78 end:0x00000AC8
+
+game/fielding/fielder.c:
+	.text       start:0x00024BB0 end:0x000593DC
+	.rodata     start:0x00000AC8 end:0x00000CC8
+	.data       start:0x00003C18 end:0x00003D38
+	.bss        start:0x000000C8 end:0x00000200
+
+game/match_setup/match_loading.c:
+	.text       start:0x000593DC end:0x0005A0D8
+	.rodata     start:0x00000CC8 end:0x00000D18
+	.data       start:0x00003D38 end:0x00004268
+
+game/data_only/gameplay_tables.c:
+	.data       start:0x00004268 end:0x000064D8
+
+game/match_setup/match_main.c:
+	.text       start:0x0005A0D8 end:0x0005AC14
+	.rodata     start:0x00000D18 end:0x00000D68
+
+game/match_setup/match_end.c:
+	.text       start:0x0005AC14 end:0x0005BBD0
+	.rodata     start:0x00000D68 end:0x00000DB8
+	.data       start:0x000064D8 end:0x00006508
+
+game/match_setup/match_flow.c:
+	.text       start:0x0005BBD0 end:0x0005FE7C
+	.rodata     start:0x00000DB8 end:0x00000E28
+	.data       start:0x00006508 end:0x000065B4
+
+game/animation/animation_dispatch.c:
+	.text       start:0x0005FE7C end:0x00066A58
+	.rodata     start:0x00000E28 end:0x00000EC0
+	.data       start:0x000065B8 end:0x000067CC
+
+game/ball/ball_visuals.c:
+	.text       start:0x00066A58 end:0x000697D0
+	.rodata     start:0x00000EC0 end:0x00000FA0
+	.data       start:0x000067E0 end:0x00006980
+	.bss        start:0x00000200 end:0x00001728
+
+game/match_setup/character_constants.c:
+	.data       start:0x00006980 end:0x00007FD0
+
+game/batting/star_hit_sprites.c:
+	.text       start:0x000697D0 end:0x0006A3CC
+	.rodata     start:0x00000FA0 end:0x00001000
+
+game/animation/defence_animation.c:
+	.text       start:0x0006A3CC end:0x0006A9D4
+	.rodata     start:0x00001000 end:0x00001058
+
+game/match_setup/match_transitions.c:
+	.text       start:0x0006A9D4 end:0x0006B0C8
+
+game/match_setup/transition_init.c:
+	.text       start:0x0006B0C8 end:0x0006B614
+	.rodata     start:0x00001058 end:0x000010B0
+
+game/animation/offence_animation.c:
+	.text       start:0x0006B614 end:0x0006BA58
+	.rodata     start:0x000010B0 end:0x00001108
+
+game/match_setup/scene_skip.c:
+	.text       start:0x0006BA58 end:0x0006BE24
+
+game/match_setup/controller_input.c:
+	.text       start:0x0006BE24 end:0x0006C600
+	.rodata     start:0x00001108 end:0x000011A8
+
+game/stats/stat_lookups.c:
+	.text       start:0x0006C600 end:0x0006C77C
+
+game/match_setup/roster_init.c:
+	.text       start:0x0006C77C end:0x0006E590
+	.rodata     start:0x000011A8 end:0x00001220
+
+game/pitching/pitcher.c:
+	.text       start:0x0006E590 end:0x00074A38
+	.rodata     start:0x00001220 end:0x000012F0
+	.data       start:0x00007FD0 end:0x00007FF8
+	.bss        start:0x00001728 end:0x00001748
+
+game/stats/stat_tracking.c:
+	.text       start:0x00074A38 end:0x0007AD6C
+	.rodata     start:0x000012F0 end:0x00001350
+	.data       start:0x00007FF8 end:0x00008060
+
+game/replay/replay_inputs.c:
+	.text       start:0x0007AD6C end:0x0007BF98
+	.rodata     start:0x00001350 end:0x000013D8
+	.data       start:0x00008060 end:0x00008098
+	.bss        start:0x00001748 end:0x00001760
+
+game/replay/replay_state.c:
+	.text       start:0x0007BF98 end:0x0007C880
+
+game/baserunning/runner.c:
+	.text       start:0x0007C880 end:0x0008A008
+	.rodata     start:0x000013D8 end:0x00001528
+
+game/sound/m_sound.c:
+	.text       start:0x0008A008 end:0x0008F1E4
+	.rodata     start:0x00001528 end:0x00001630
+	.data       start:0x00008098 end:0x00008CD8
+	.bss        start:0x00001760 end:0x000017F0
+
+game/sound/sound_bank_loading.c:
+	.text       start:0x0008F1E4 end:0x0008FB84
+
+game/hud/outs_indicator.c:
+	.text       start:0x0008FB84 end:0x0008FECC
+	.rodata     start:0x00001630 end:0x00001688
+
+game/hud/toyfield_score_update.c:
+	.text       start:0x0008FECC end:0x0008FFB0
+	.rodata     start:0x00001688 end:0x000016D8
+
+game/hud/hud_scoreboard.c:
+	.text       start:0x0008FFB0 end:0x00095B30
+	.rodata     start:0x000016D8 end:0x00001740
+	.data       start:0x00008CD8 end:0x0000F3C8
+
+game/match_setup/match_scene.c:
+	.text       start:0x00095B30 end:0x00097CBC
+	.rodata     start:0x00001740 end:0x00001790
+
+game/hud/hud_gauges.c:
+	.text       start:0x00097CBC end:0x0009AFF4
+	.rodata     start:0x00001790 end:0x00001800
+	.data       start:0x0000F3C8 end:0x0000F400
+
+game/stats/run_scoring.c:
+	.text       start:0x0009AFF4 end:0x0009B350
+
+game/ball/ball_trajectory.c:
+	.text       start:0x0009B350 end:0x0009B5F0
+	.rodata     start:0x00001800 end:0x00001858
+
+game/batting/at_bat_results.c:
+	.text       start:0x0009B5F0 end:0x0009D344
+
+game/math/game_math.c:
+	.text       start:0x0009D344 end:0x0009E8FC
+	.rodata     start:0x00001858 end:0x00001908
+
+game/fielding/fielder_ai.c:
+	.text       start:0x0009E8FC end:0x000AB1E8
+	.rodata     start:0x00001908 end:0x00001AA0
+	.data       start:0x0000F400 end:0x0000F42C
+	.bss        start:0x000017F0 end:0x00001900
+
+game/match_setup/pause_menu.c:
+	.text       start:0x000AB1E8 end:0x000AE52C
+	.rodata     start:0x00001AA0 end:0x00001AF0
+	.data       start:0x0000F430 end:0x0000F988
+
+game/practice/batting_practice.c:
+	.text       start:0x000AE52C end:0x000AF2C8
+	.rodata     start:0x00001AF0 end:0x00001B40
+	.data       start:0x0000F988 end:0x0000F9A8
+
+game/practice/fielding_practice.c:
+	.text       start:0x000AF2C8 end:0x000B0408
+	.rodata     start:0x00001B40 end:0x00001B90
+	.data       start:0x0000F9A8 end:0x0000F9C8
+
+game/practice/guided_practice.c:
+	.text       start:0x000B0408 end:0x000B3278
+	.rodata     start:0x00001B90 end:0x00001BE8
+	.data       start:0x0000F9C8 end:0x00010950
+
+game/practice/practice_menu.c:
+	.text       start:0x000B3278 end:0x000B46F0
+	.rodata     start:0x00001BE8 end:0x00001C38
+	.data       start:0x00010950 end:0x000109B0
+
+game/practice/pitching_practice.c:
+	.text       start:0x000B46F0 end:0x000B58F0
+	.rodata     start:0x00001C38 end:0x00001C88
+	.data       start:0x000109B0 end:0x000109D0
+
+game/practice/baserunning_practice.c:
+	.text       start:0x000B58F0 end:0x000B6220
+	.rodata     start:0x00001C88 end:0x00001CD8
+
+game/ball/foul_detection.c:
+	.text       start:0x000B6220 end:0x000B6764
+	.rodata     start:0x00001CD8 end:0x00001D78
+
+game/stadium/stadium_framework.c:
+	.text       start:0x000B6764 end:0x000B89C4
+	.rodata     start:0x00001D78 end:0x00001E28
+	.data       start:0x000109D0 end:0x000110C8
+	.bss        start:0x00001900 end:0x00009950 align:32
+
+game/animation/scene_effects.c:
+	.text       start:0x000B89C4 end:0x000BF26C
+	.rodata     start:0x00001E28 end:0x00001F80
+	.data       start:0x000110C8 end:0x000170C0
+	.bss        start:0x00009950 end:0x00009D20
+
+game/batting/charge_effects.c:
+	.text       start:0x000BF26C end:0x000C01F4
+	.rodata     start:0x00001F80 end:0x00002000
+	.data       start:0x000170C0 end:0x00017380
+	.bss        start:0x00009D20 end:0x00009D80
+
+game/stadium/sta_c1.c:
+	.text       start:0x000C01F4 end:0x000C77C8
+	.rodata     start:0x00002000 end:0x00002220
+	.data       start:0x00017380 end:0x00017710
+	.bss        start:0x00009D80 end:0x00009F20
+
+game/animation/keyframed_sprite_effect.c:
+	.text       start:0x000C77C8 end:0x000C7B90
+	.rodata     start:0x00002220 end:0x000022B0
+	.data       start:0x00017710 end:0x00017A10
+	.bss        start:0x00009F20 end:0x00009F38
+
+game/stadium/sta_c0.c:
+	.text       start:0x000C7B90 end:0x000C8FFC
+	.rodata     start:0x000022B0 end:0x00002330
+	.data       start:0x00017A10 end:0x00017B80
+	.bss        start:0x00009F38 end:0x00009FCC
+
+game/pitching/perfect_pitch_gfx.c:
+	.text       start:0x000C8FFC end:0x000C97F4
+	.rodata     start:0x00002330 end:0x000023B8
+	.data       start:0x00017B80 end:0x00017C38
+
+game/pitching/pitcher_fire_effect.c:
+	.text       start:0x000C97F4 end:0x000C9B80
+	.rodata     start:0x000023B8 end:0x00002410
+	.data       start:0x00017C38 end:0x00018138
+	.bss        start:0x00009FCC end:0x0000A008
+
+game/stadium/stadium_star.c:
+	.text       start:0x000C9B80 end:0x000C9CE8
+	.rodata     start:0x00002410 end:0x00002470
+
+game/stadium/sta_c2.c:
+	.text       start:0x000C9CE8 end:0x000D6DCC
+	.rodata     start:0x00002470 end:0x000028D0
+	.data       start:0x00018138 end:0x0001875C
+	.bss        start:0x0000A008 end:0x0000ADF0
+
+game/minigame/toy_field.c:
+	.text       start:0x000D6DCC end:0x000DE9DC
+	.rodata     start:0x000028D0 end:0x00002968
+	.data       start:0x00018760 end:0x00018C10
+
+game/minigame/minigame_fielder_anim.c:
+	.text       start:0x000DE9DC end:0x000DFE6C
+	.rodata     start:0x00002968 end:0x000029C0
+	.data       start:0x00018C10 end:0x00018D48
+
+game/stadium/sta_c3.c:
+	.text       start:0x000DFE6C end:0x000E3A70
+	.rodata     start:0x000029C0 end:0x00002B68
+	.data       start:0x00018D48 end:0x00018E90
+	.bss        start:0x0000ADF0 end:0x0000AE40
+
+game/stadium/sta_c6.c:
+	.text       start:0x000E3A70 end:0x000E7310
+	.rodata     start:0x00002B68 end:0x00002C20
+	.data       start:0x00018E90 end:0x000195E8
+	.bss        start:0x0000AE40 end:0x0000AED0
+
+game/minigame/toy_field_hud.c:
+	.text       start:0x000E7310 end:0x000EC18C
+	.rodata     start:0x00002C20 end:0x00002C88
+	.data       start:0x000195E8 end:0x0001B698
+
+game/stadium/sta_c5.c:
+	.text       start:0x000EC18C end:0x000F6644
+	.rodata     start:0x00002C88 end:0x00002F90
+	.data       start:0x0001B698 end:0x0001B8F0
+	.bss        start:0x0000AED0 end:0x0000B568
+
+game/stadium/sta_c4.c:
+	.text       start:0x000F6644 end:0x000F9F78
+	.rodata     start:0x00002F90 end:0x000030B8
+	.data       start:0x0001B8F0 end:0x0001BF10
+	.bss        start:0x0000B568 end:0x0000B670
+
+game/camera/camera_script.c:
+	.text       start:0x000F9F78 end:0x00104E0C
+	.rodata     start:0x000030B8 end:0x000031C8
+	.data       start:0x0001BF10 end:0x00021828
+	.bss        start:0x0000B670 end:0x0000B690
+
+game/minigame/minigame_framework.c:
+	.text       start:0x00104E0C end:0x0010E37C
+	.rodata     start:0x000031C8 end:0x00003218
+	.data       start:0x00021828 end:0x00022AA8
+
+game/minigame/bobomb_derby.c:
+	.text       start:0x0010E37C end:0x00111058
+	.rodata     start:0x00003218 end:0x000032B8
+	.data       start:0x00022AA8 end:0x00022B14
+	.bss        start:0x0000B690 end:0x0000B6B0
+
+game/minigame/wall_ball.c:
+	.text       start:0x00111058 end:0x0011431C
+	.rodata     start:0x000032B8 end:0x00003338
+	.data       start:0x00022B18 end:0x00022BB0
+
+game/minigame/minigame_models.c:
+	.text       start:0x0011431C end:0x0011B3CC
+	.rodata     start:0x00003338 end:0x00003470
+	.data       start:0x00022BB0 end:0x00022CA0
+	.bss        start:0x0000B6B0 end:0x0000B700
+
+game/minigame/minigame_hud.c:
+	.text       start:0x0011B3CC end:0x0012B5A4
+	.rodata     start:0x00003470 end:0x000034D8
+	.data       start:0x00022CA0 end:0x00026AEC
+
+game/minigame/barrel_batter.c:
+	.text       start:0x0012B5A4 end:0x0013051C
+	.rodata     start:0x000034D8 end:0x00003548
+	.data       start:0x00026AF0 end:0x00026B5C
+
+game/minigame/star_dash.c:
+	.text       start:0x0013051C end:0x00139D58
+	.rodata     start:0x00003548 end:0x000036F4
+	.data       start:0x00026B60 end:0x00026BD0
+	.bss        start:0x0000B700 end:0x0000B790 align:32
+
+game/minigame/chain_chomp_sprint.c:
+	.text       start:0x00139D58 end:0x0013F1F0
+	.rodata     start:0x000036F8 end:0x000037C8
+	.data       start:0x00026BD0 end:0x00026C78
+	.bss        start:0x0000B790 end:0x0000B7C0
+
+game/minigame/piranha_panic.c:
+	.text       start:0x0013F1F0 end:0x001448F8
+	.rodata     start:0x000037C8 end:0x000038A0
+	.data       start:0x00026C78 end:0x00026C88
+	.bss        start:0x0000B7C0 end:0x0000B850
+
+game/minigame/minigame_effects.c:
+	.text       start:0x001448F8 end:0x001553AC
+	.rodata     start:0x000038A0 end:0x00003A68
+	.data       start:0x00026C88 end:0x000274E0
+	.bss        start:0x0000B850 end:0x0000B9B8
+
+game/practice/practice_scene.c:
+	.text       start:0x001553AC end:0x00158298
+	.rodata     start:0x00003A68 end:0x00003AB8
+
+game/practice/free_fielding_practice.c:
+	.text       start:0x00158298 end:0x00158C34
+	.rodata     start:0x00003AB8 end:0x00003B08
+	.data       start:0x000274E0 end:0x00027558
+
+game/batting/star_swing_peach_daisy.c:
+	.text       start:0x00158C34 end:0x001596B4
+	.rodata     start:0x00003B08 end:0x00003B90
+	.data       start:0x00027558 end:0x00027788
+
+game/batting/star_effect_glow.c:
+	.text       start:0x001596B4 end:0x00159A78
+	.rodata     start:0x00003B90 end:0x00003BF8
+	.data       start:0x00027788 end:0x000279BC
+
+game/stats/stat_book.c:
+	.text       start:0x00159A78 end:0x0015C984
+	.rodata     start:0x00003BF8 end:0x00003C48
+	.data       start:0x000279C0 end:0x00028278
+
+game/batting/star_swing_bowser.c:
+	.text       start:0x0015C984 end:0x0015CA58
+	.rodata     start:0x00003C48 end:0x00003CA0
+	.data       start:0x00028278 end:0x00028338
+
+game/ball/ball_collision_burst.c:
+	.text       start:0x0015CA58 end:0x0015CC84
+	.rodata     start:0x00003CA0 end:0x00003D00
+	.data       start:0x00028338 end:0x0002848C
+
+game/minigame/minigame_winner_spotlight.c:
+	.text       start:0x0015CC84 end:0x0015D91C
+	.rodata     start:0x00003D00 end:0x00003D70
+	.data       start:0x000284A0 end:0x000287D0
+
+game/batting/star_swing_wario_waluigi.c:
+	.text       start:0x0015D91C end:0x0015DC94
+	.rodata     start:0x00003D70 end:0x00003DC8
+	.data       start:0x000287D0 end:0x000289F8
+	.bss        start:0x0000B9B8 end:0x0000B9E0
+
+game/challenge/star_missions.c:
+	.text       start:0x0015DC94 end:0x0016325C
+	.rodata     start:0x00003DC8 end:0x00003E18
+	.data       start:0x000289F8 end:0x00028AC0
+
+game/practice/practice_model_load.c:
+	.text       start:0x0016325C end:0x001634C4
+	.rodata     start:0x00003E18 end:0x00003E70
+	.data       start:0x00028AC0 end:0x00028AE0
+
+game/animation/star_sparks.c:
+	.text       start:0x001634C4 end:0x00165684
+	.rodata     start:0x00003E70 end:0x00003F78
+	.data       start:0x00028AE0 end:0x00028B80
+	.bss        start:0x0000B9E0 end:0x0000BA00
+
+game/animation/actor_transform.c:
+	.text       start:0x00165684 end:0x001663EC
+	.rodata     start:0x00003F78 end:0x00003FF0
+	.data       start:0x00028B80 end:0x00028F00
+
+game/minigame/kinoko.c:
+	.text       start:0x001663EC end:0x00169794
+	.rodata     start:0x00003FF0 end:0x00004090
+	.data       start:0x00028F00 end:0x0002A9DC
+	.bss        start:0x0000BA00 end:0x0000D6E0
+
+game/ball/ball_fielder_collision.c:
+	.text       start:0x00169794 end:0x0016AA40
+	.rodata     start:0x00004090 end:0x00004138
+	.data       start:0x0002A9E0 end:0x0002AA20
+
+game/stadium/stadium_scoreboard_digits.c:
+	.text       start:0x0016AA40 end:0x0016B4D0
+	.rodata     start:0x00004138 end:0x000041B8
+	.data       start:0x0002AA20 end:0x0002AA80
+	.bss        start:0x0000D6E0 end:0x0000D6FC

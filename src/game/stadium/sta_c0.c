@@ -97,7 +97,6 @@ static u8 marioStadiumFileTypes[16] = {
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
-static u8 lbl_3_bss_9FCC[0xC];
 static MorphEffect marioSeaMorph;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;
@@ -509,7 +508,9 @@ void marioStadium_updateCrowdForCamera(void) {
     if (wave == NULL) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos leave the depth test before texturing
     GXSetZCompLoc(GX_DISABLE);
+#endif
     mode = getCurrentDrawView();
     switch (g_GameLogic.gameStatus) {
     default:
@@ -556,9 +557,9 @@ void marioStadium_updateSoundEmitters(void) {
             }
         } else if (emitterPaused) {
             ambientEmitterID =
-                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 1, NULL, NULL, 1);
+                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + MARIO_SOUND_AMBIENT_LOOP, NULL, NULL, 1);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                seagullEmitterID = playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID], 0);
+                seagullEmitterID = playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + MARIO_SOUND_SEAGULL, 0);
             }
             emitterPaused = FALSE;
         } else {

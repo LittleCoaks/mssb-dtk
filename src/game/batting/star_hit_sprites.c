@@ -45,13 +45,13 @@ typedef enum _PITCHER_CHARGE_PHASE {
 } PITCHER_CHARGE_PHASE;
 
 typedef struct _AtBatEffectState {
-    /*0x00*/ u8 _00[0xC8];
+    /*0x00*/ u8 _00[MATCH_HUD_BYTE(0xC8)];
     /*0xC8*/ u8 pitcherChargePhase; // 0 not started, 1 playing, 2 over for this pitch
     /*0xC9*/ E(u8, BOOL) batterChargeActive;
     /*0xCA*/ E(u8, CAPTAIN_STAR_EFFECT) captainStarEffect;
-    /*0xCB*/ u8 _CB[0xD4 - 0xCB];
+    /*0xCB*/ u8 _CB[MATCH_HUD_BYTE(0xD4) - MATCH_HUD_BYTE(0xCB)];
     /*0xD4*/ E(u8, BOOL) dryBonesHitByPitchActive;
-    /*0xD5*/ u8 _D5[0x124 - 0xD5];
+    /*0xD5*/ u8 _D5[MATCH_HUD_STATE_SIZE - MATCH_HUD_BYTE(0xD5)];
 } AtBatEffectState;
 
 typedef struct _CameraAngleState {
@@ -247,6 +247,16 @@ void animateStarHits_Pitches(void) {
             return;
         }
     }
+#if VERSION < VERSION_JP // the demos don't start the effect of a star hit while the star pitch's effect is still on
+    if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
+        captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
+        if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
+            && g_Ball.currentStarSwing == 0) {
+            captainStarEffect_stop();
+            AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
+        }
+    } else
+#endif
     if (g_Ball.framesSinceHit == 1) {
         switch (g_Ball.currentStarSwing) {
             case CAPTAIN_STAR_TYPE_MARIO:
@@ -275,6 +285,7 @@ void animateStarHits_Pitches(void) {
                 break;
         }
     }
+#if VERSION >= VERSION_JP // the demos do this before they start the effect of a star hit
     if (AT_BAT_EFFECTS.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
         captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
@@ -283,6 +294,7 @@ void animateStarHits_Pitches(void) {
             AT_BAT_EFFECTS.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
         }
     }
+#endif
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494

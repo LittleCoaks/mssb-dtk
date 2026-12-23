@@ -3,13 +3,7 @@
 
 #include "mssbTypes.h"
 #include "main/ui/ui_records.h"
-#include "menus/system/menu_sounds.h"
-
-/* Sound effects of the team management menus. The menu sounds are MENU_SFX_*. */
-typedef enum _TM_SOUND {
-    TM_SOUND_SCOUT_FLAG = 0x1B1,       // a scout flag lit (activeRel == ACTIVE_REL_GAME)
-    TM_SOUND_SCOUT_FLAG_MENU = 0x1E6,  // a scout flag lit (activeRel != ACTIVE_REL_GAME)
-} TM_SOUND;
+#include "main/sound/sound_ids.h"
 
 // The top of a stat bar in the team management stat views and the Challenge stat caps.
 #define STAT_BAR_MAX 10
@@ -18,6 +12,9 @@ typedef enum _TM_SOUND {
 s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
 int randRangeInclusive(int a, int b);
+#if VERSION < VERSION_JP // only in the demos
+u32 nextRandSeed(void);
+#endif
 void playMenuInputSound(u16 input);
 void changeMenuScreen(u16 screen);
 BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);

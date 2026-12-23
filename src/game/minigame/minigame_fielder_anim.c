@@ -109,7 +109,11 @@ void graphicsFunction_minigames(void) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME || g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU ||
                g_GameLogic.gameStatus == GAME_STATUS_0x24 || g_GameLogic.gameStatus == GAME_STATUS_0x26 ||
                g_GameLogic.gameStatus == GAME_STATUS_0x27) {
+#if VERSION >= VERSION_JP // the demos use the plain shadows for the results of every mode
         hugeAnimStruct.shadowMapOn = g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD;
+#else
+        hugeAnimStruct.shadowMapOn = FALSE;
+#endif
         minigameUpdateResultsScene();
         mm_ResetModels();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_LOAD_GAME) {
@@ -143,6 +147,8 @@ void toyFieldInitCoinModels(void) {
 void updateMinigameFielderAnimations(void) {
     E(u8, GAME_STATUS) status = g_GameLogic.gameStatus;
     int i;
+    AnimSlot *animSlot;
+    int j;
 
     if (status != GAME_STATUS_DEFAULT && status != GAME_STATUS_AT_BAT && status != GAME_STATUS_LIVE_BALL &&
         status != GAME_STATUS_TRANSITION && status != GAME_STATUS_INNING_TRANSITION &&
@@ -165,14 +171,13 @@ void updateMinigameFielderAnimations(void) {
         }
     }
 
-    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-        s8 ctrlByte = g_Minigame.playerSlots.characterIndex[i];
-        AnimSlot *animSlot;
+    for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
+        s8 ctrlByte = g_Minigame.playerSlots.characterIndex[j];
+        int runnerIdx;
         AnimObject *obj;
         InMemFielder *fielder;
         AnimObject *runnerObj;
         InMemRunnerType *runner;
-        int runnerIdx;
         int fielderIdx;
         s8 fielderSlot;
         E(u8, GAME_STATUS) curStatus;
@@ -190,9 +195,9 @@ void updateMinigameFielderAnimations(void) {
             continue;
         }
 
-        if (g_Minigame.playerSlots.batterInd[i] == 0) {
+        if (g_Minigame.playerSlots.batterInd[j] == 0) {
             /* "assigned fielder" path */
-            fielderIdx = g_Minigame.minigameFielderIndex[i];
+            fielderIdx = g_Minigame.minigameFielderIndex[j];
             if ((s8)fielderIdx < 0) {
                 return;
             }
@@ -203,6 +208,7 @@ void updateMinigameFielderAnimations(void) {
                 continue;
             }
 
+#if VERSION >= VERSION_JP // the demos show the fielder's actor at every moment, in the minigames too
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 switch (curStatus) {
                 case GAME_STATUS_DEFAULT:
@@ -220,6 +226,9 @@ void updateMinigameFielderAnimations(void) {
                     break;
                 }
             }
+#else
+            obj = (struct AnimObject*)selectToyFieldActor((CharacterModel*)obj, TRUE);
+#endif
 
             obj->displayState = 1;
             obj->firstRunner = 0;
@@ -239,11 +248,11 @@ void updateMinigameFielderAnimations(void) {
             }
             obj->terrain = fielder->terrainUnderfoot;
 
-            if (g_Fielders[i]._0263 != 0) {
+            if (g_Fielders[j]._0263 != 0) {
                 obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == SD_STUN_RECOVERING &&
+                if (fielder->onFire == 0 && g_Minigame.starDashStunType[j] == SD_STUN_RECOVERING &&
                     (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
                     obj->displayState = 2;
                 }
@@ -251,10 +260,10 @@ void updateMinigameFielderAnimations(void) {
         } else {
             /* "runner" path */
 
-            if ((s8)g_Minigame.rosterID == i) {
+            if ((s8)g_Minigame.rosterID == j) {
                 runnerIdx = 0;
             } else {
-                runnerIdx = i;
+                runnerIdx = j;
                 if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
                     g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
                     continue;
@@ -277,7 +286,7 @@ void updateMinigameFielderAnimations(void) {
                 }
             }
 
-            if ((s8)g_Minigame.rosterID == i) {
+            if ((s8)g_Minigame.rosterID == j) {
                 runnerObj->firstRunner = 1;
             }
 
@@ -291,9 +300,9 @@ void updateMinigameFielderAnimations(void) {
             runnerObj->rotation.z = 0.0f;
 
             if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
-                runnerObj->pos.x += ccs_resultsRunnerOffsets[i][0];
-                runnerObj->pos.z += ccs_resultsRunnerOffsets[i][1];
-                if (g_Minigame.ccs.runnerChompHitState[i] == 3 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
+                runnerObj->pos.x += ccs_resultsRunnerOffsets[j][0];
+                runnerObj->pos.z += ccs_resultsRunnerOffsets[j][1];
+                if (g_Minigame.ccs.runnerChompHitState[j] == 3 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
                     runnerObj->displayState = 2;
                 }
             }
@@ -409,18 +418,26 @@ void minigameUpdateResultsScene(void) {
     AnimObject* obj;
     Vec v;
     s32 values[4];
+#if VERSION >= VERSION_JP // the demos show the winners without waiting
     BOOL showWinners = FALSE;
+#endif
     BOOL canShow = TRUE;
     BOOL tWon = g_Minigame.challenge_minigame_haven_tWonYetIndicator;
     int i;
     int count;
     s32* out;
+#if VERSION >= VERSION_JP // the same two variables, the other way round in the demos
     int best;
     int j;
+#else
+    int j;
+    int best;
+#endif
     int idx;
     int k;
     int participants;
 
+#if VERSION >= VERSION_JP // the demos look for the status in the secondary mode, so they never hide the characters, and don't wait for the save
     if (g_d_GameSettings.minigamesEnabled != 0) {
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_START) {
             showWinners = TRUE;
@@ -432,6 +449,9 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME || showWinners) {
+#else
+    if (g_GameLogic.secondaryGameMode == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME) {
+#endif
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
@@ -458,6 +478,7 @@ void minigameUpdateResultsScene(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos show the winners on the first frame in every mode
     showWinners = FALSE;
     if (g_d_GameSettings.minigamesEnabled != 0) {
         if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == 1) ||
@@ -470,6 +491,10 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (showWinners) {
+#else
+    if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == 1) ||
+        (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == 1)) {
+#endif
         count = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 || g_Minigame.grandPrixFinalInd != 0) {
             best = -1;
@@ -515,7 +540,9 @@ void minigameUpdateResultsScene(void) {
                     count++;
                 }
             }
+#if VERSION >= VERSION_JP // the demos keep the last game's MVP
             StatsScreenScores.mvpKind = MVP_KIND_NONE;
+#endif
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             if (g_Minigame.newRecordRank == 1 || g_Minigame.newRecordInd != 0) {
                 count = 1;
@@ -524,14 +551,22 @@ void minigameUpdateResultsScene(void) {
         } else {
             values[0] = g_Minigame.playerSlots.characterIndex[0];
             if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
+#if VERSION >= VERSION_JP // the demos keep the last game's MVP
                 StatsScreenScores.mvpKind = MVP_KIND_NONE;
+#endif
                 count = 1;
             }
         }
 
+#if VERSION >= VERSION_JP // the demos light the winner in Toy Field too, and set no winners after a lost game
         if (tWon == FALSE || count == 1) {
             minigameWinnerStars_setWinners(values, count);
             if (canShow && g_d_GameSettings.minigamesEnabled != 0) {
+#else
+        if ((tWon == FALSE || count == 1) && canShow) {
+            minigameWinnerStars_setWinners(values, count);
+            {
+#endif
                 if (count == 1) {
                     values[1] = values[0];
                     count = 2;
@@ -565,7 +600,10 @@ void minigameUpdateResultsScene(void) {
                 }
             }
             if (ok) {
-                if (g_d_GameSettings.minigamesEnabled != 0) {
+#if VERSION >= VERSION_JP // the demos show the spotlight in Toy Field too
+                if (g_d_GameSettings.minigamesEnabled != 0)
+#endif
+                {
                     minigameWinnerSpotlight_show();
                 }
                 minigameWinnerStars_spawn();

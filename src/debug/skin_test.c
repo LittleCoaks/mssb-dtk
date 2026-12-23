@@ -53,6 +53,7 @@ static inline f64 fabs(f64 x) {
 
 static char gSkinTestModeNames[7][0x20] = {"CAMERA", "MODEL", "OFF", "ON", "MIX", "BONE_ONLY", "MODEL_ONLY"};
 
+#if VERSION >= VERSION_JP
 static u32 SkinTestModelFiles[24][4] = {
     {ASSET_PROP_SKIN_TEST_MARIO00},
     {ASSET_PROP_SKIN_TEST_BOWSER_T00},
@@ -79,6 +80,9 @@ static u32 SkinTestModelFiles[24][4] = {
     {ASSET_PROP_SKIN_TEST_TEST06},
     {ASSET_PROP_SKIN_TEST_TEST07},
 };
+#else // the demos have no models for this test
+static u32 SkinTestModelFiles[1][4] = {{0}};
+#endif
 
 static DrawCallbackNode gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
 static DrawCallbackNode gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};

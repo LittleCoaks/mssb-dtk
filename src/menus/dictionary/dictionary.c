@@ -138,7 +138,7 @@ u32 RecordsBookFiles[2][4] = {
 
 UIRecordDescriptor dictionaryUIRecords[49] = {
     { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     UI_DESC(24, UI_DESC_STOPPED, 17, UI_NO_PARENT, 10, 0),
     UI_DESC(13, UI_DESC_STOPPED, 19, UI_NO_PARENT, 10, 0),
     UI_DESC(17, UI_DESC_STOPPED, 8, UI_NO_PARENT, 10, 0),
@@ -1127,7 +1127,9 @@ static inline void finishDictionaryFrame(void) {
             updateMenuSceneActors();
         }
     }
+#if VERSION >= VERSION_JP // the demos don't set this after drawing the models
     GXSetZCompLoc(FALSE);
+#endif
 }
 
 void dictionaryScreen(void) {
@@ -1176,7 +1178,7 @@ void dictionaryScreen(void) {
         break;
 
     case DICTIONARY_STEP_START:
-        insertSceneTask(menuMusicTask, 2);
+        insertSceneTask(dictionaryMusicTask, 2);
         changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         mapActors_reset();
         insertSceneTask(mapActors_updateTask, 2);
@@ -1450,7 +1452,7 @@ void dictionary_loadTask(void) {
         break;
     case DICTIONARY_LOAD_LOAD_VOICES:
         item->childState = 0;
-        startAudioFileLoaderTask(4, (void*)pushDictionaryAudioGroup);
+        startAudioFileLoaderTask(SOUND_FILE_DICTIONARY, (void*)pushDictionaryAudioGroup);
         item->phase = DICTIONARY_LOAD_WAIT_VOICES;
         break;
     case DICTIONARY_LOAD_WAIT_VOICES:

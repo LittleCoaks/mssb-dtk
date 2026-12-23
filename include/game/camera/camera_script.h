@@ -225,6 +225,12 @@ enum CAM_SCENE {
     /* 100 */ CAM_SCENE_SPLIT_RIGHT_HANDED_A,
     /* 101 */ CAM_SCENE_CHAMPIONSHIP_WALK_OFF,
     /* 102 */ CAM_SCENE_CHAMPIONSHIP,
+#if VERSION < VERSION_JP // the demos have four more scripts here; 104 is the championship, the use of the others is unknown
+    CAM_SCENE_DEMO_103,
+    CAM_SCENE_DEMO_104,
+    CAM_SCENE_DEMO_105,
+    CAM_SCENE_DEMO_106,
+#endif
     /* 103 */ CAM_SCENE_TOY_FIELD_TURN_END,
     /* 104 */ CAM_SCENE_GAME_RESULTS,
     /* 105 */ CAM_SCENE_SOLO_MINIGAME_RESULTS,
@@ -292,8 +298,12 @@ enum CAM_MOTIONS {
     /* 52 */ CAM_MOTIONS_UNUSED52,
     /* 53 */ CAM_MOTIONS_UNUSED53,
     /* 54 */ CAM_MOTIONS_UNUSED54,
+#if VERSION < VERSION_JP // the demos have one set for both sides, so the sets after it are one lower
+    CAM_MOTIONS_CATCH,
+#else
     /* 55 */ CAM_MOTIONS_CATCH_HIT_LEFT,
     /* 56 */ CAM_MOTIONS_CATCH_HIT_RIGHT,
+#endif
     /* 57 */ CAM_MOTIONS_TOY_FIELD_START1,
     /* 58 */ CAM_MOTIONS_TOY_FIELD_START2,
     /* 59 */ CAM_MOTIONS_TOY_FIELD_START3,

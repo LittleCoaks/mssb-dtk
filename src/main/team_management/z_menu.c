@@ -18,8 +18,8 @@ enum {
     REC_INGAME_HIT_HIGH = 287,
     REC_INGAME_HIT_LOW = 288,
     REC_INGAME_STAR_PAGE = 303,          // parent of the star moves page
-    REC_INGAME_STAR_SWING_ICON = 305,    // elementIndex: the swing star
-    REC_INGAME_STAR_PITCH_ICON = 306,    // elementIndex: the pitch star
+    REC_INGAME_STAR_SWING_ICON = DEMO_VALUE(306, 305), // elementIndex: the swing star
+    REC_INGAME_STAR_PITCH_ICON = DEMO_VALUE(307, 306), // elementIndex: the pitch star
 };
 
 // The rows of teamManagementUIRecords (menu_layouts.c). portRecord adds the port, so port 1 uses the next row.
@@ -31,8 +31,8 @@ enum {
     REC_TEAM_HIT_LEVEL = 0x1A6,          // the high/low icons: level, high, low
     REC_TEAM_HIT_HIGH = 0x1A8,
     REC_TEAM_HIT_LOW = 0x1AA,
-    REC_TEAM_STAR_SWING_ICON = 0x1CC,    // elementIndex: the swing star
-    REC_TEAM_STAR_PITCH_ICON = 0x1CE,    // elementIndex: the pitch star
+    REC_TEAM_STAR_SWING_ICON = DEMO_VALUE(0x1CE, 0x1CC), // elementIndex: the swing star
+    REC_TEAM_STAR_PITCH_ICON = DEMO_VALUE(0x1D0, 0x1CE), // elementIndex: the pitch star
 };
 
 void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
@@ -64,6 +64,10 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     group = charID / CHAR_STATS_PER_ROW;
     member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
+#if VERSION < VERSION_JP // the demos also show the character's portrait on this page
+    UI_RECORD(scene, 304)->frame = 0;
+    UI_RECORD(scene, 308)->frame = UI_FRAME(charID);
+#endif
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
         pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
@@ -88,9 +92,12 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->elementIndex = pitchIcon;
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->frame = 0;
     UI_RECORD(scene, REC_INGAME_STAR_PITCH_ICON)->playMode = UI_PLAY_FORWARD;
-    UI_RECORD(scene, 307)->flags |= UI_FLAG_VISIBLE;
-    UI_RECORD(scene, 307)->playMode = UI_PLAY_FORWARD;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->flags |= UI_FLAG_VISIBLE;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
+#if VERSION < VERSION_JP // the demos have one more record on this page
+    UI_RECORD(scene, 304)->playMode = UI_PLAY_FORWARD;
+#endif
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
 
@@ -185,11 +192,16 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     UI_RECORD(scene, 302)->flags |= UI_FLAG_VISIBLE;
     UI_RECORD(scene, 302)->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, REC_INGAME_MAIN_PAGE)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos do not restart this animation
     UI_RECORD(scene, 289)->frame = 0;
+#endif
     UI_RECORD(scene, 289)->playMode = UI_PLAY_FORWARD;
-    UI_RECORD(scene, 307)->flags &= ~UI_FLAG_VISIBLE;
-    UI_RECORD(scene, 307)->playMode = UI_PLAY_STOP;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->flags &= ~UI_FLAG_VISIBLE;
+    UI_RECORD(scene, DEMO_VALUE(309, 307))->playMode = UI_PLAY_STOP;
     UI_RECORD(scene, REC_INGAME_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
+#if VERSION < VERSION_JP // the demos have one more record on this page
+    UI_RECORD(scene, 304)->playMode = UI_PLAY_BACKWARD;
+#endif
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
 
@@ -218,6 +230,10 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     group = charID / CHAR_STATS_PER_ROW;
     member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
+#if VERSION < VERSION_JP // the demos also show the character's portrait on this page
+    portRecord(scene, port, 0x1CA)->frame = 0;
+    portRecord(scene, port, 0x1D2)->frame = UI_FRAME(charID);
+#endif
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
         pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
@@ -242,9 +258,12 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->elementIndex = pitchIcon;
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->frame = 0;
     portRecord(scene, port, REC_TEAM_STAR_PITCH_ICON)->playMode = UI_PLAY_FORWARD;
-    portRecord(scene, port, 0x1D0)->flags |= UI_FLAG_VISIBLE;
-    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags |= UI_FLAG_VISIBLE;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_FORWARD;
+#if VERSION < VERSION_JP // the demos have one more record on this page
+    portRecord(scene, port, 0x1CA)->playMode = UI_PLAY_FORWARD;
+#endif
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }
 
@@ -267,6 +286,9 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     pushPull = inMemRoster[port][slot].stats.HitTrajectoryPushPull;
     highLow = inMemRoster[port][slot].stats.HitTrajectoryHighLow;
     stance = inMemRoster[port][slot].stats.BattingStance;
+#if VERSION < VERSION_JP // the demos start this animation again
+    portRecord(scene, port, 0x19A)->frame = 0;
+#endif
     portRecord(scene, port, 0x19A)->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_CHAR_PORTRAIT)->frame = UI_FRAME(charID);
     iconFrame = zMenu_getIconFrame(charID);
@@ -335,10 +357,15 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1C6)->flags |= UI_FLAG_VISIBLE;
     portRecord(scene, port, 0x1C6)->playMode = UI_PLAY_FORWARD;
     portRecord(scene, port, REC_TEAM_MAIN_PAGE)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos do not restart this animation
     portRecord(scene, port, 0x1AC)->frame = 0;
+#endif
     portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_FORWARD;
-    portRecord(scene, port, 0x1D0)->flags &= ~UI_FLAG_VISIBLE;
-    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_STOP;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->flags &= ~UI_FLAG_VISIBLE;
+    portRecord(scene, port, DEMO_VALUE(0x1D4, 0x1D0))->playMode = UI_PLAY_STOP;
     portRecord(scene, port, REC_TEAM_STAR_PAGE)->playMode = UI_PLAY_BACKWARD;
+#if VERSION < VERSION_JP // the demos have one more record on this page
+    portRecord(scene, port, 0x1CA)->playMode = UI_PLAY_BACKWARD;
+#endif
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }

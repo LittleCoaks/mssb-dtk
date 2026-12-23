@@ -64,10 +64,15 @@ void StartThreadForReadingFromDisk()
 
 void *ReadDataFromDisk(void *)
 {
+#if VERSION >= VERSION_JP // the demos do it for every file, below
     OSInitSemaphore(gDataDecompressorValues.s, 3);
+#endif
     while (1)
     {
         gDataDecompressorValues.ShouldWriteDataFlag = FALSE;
+#if VERSION < VERSION_JP // the demos set the semaphore up again for every file
+        OSInitSemaphore(gDataDecompressorValues.s, 3);
+#endif
         OSSuspendThread(&gDataDecompressorValues.t);
 
         switch (gDataDecompressorValues.compressedFlag - 1)
@@ -226,6 +231,7 @@ u32 ReadBits(u32 bits)
 
 /*================================================================================*/
 
+#if VERSION >= VERSION_JP // the demos have no read timeout
 s32 setDiskReadTimeout(u8 enable, s32 count)
 {
     s32 prev;
@@ -238,6 +244,7 @@ s32 setDiskReadTimeout(u8 enable, s32 count)
     }
     return prev;
 }
+#endif
 
 void aramWriteChunkCallback(u32 request)
 {

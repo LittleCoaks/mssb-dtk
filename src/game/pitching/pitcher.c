@@ -79,7 +79,6 @@ PitcherWindupFrames pitcherWindupFrames[VIDEO_RATES] = {
 static u32 lbl_3_bss_172C[7];
 
 
-#define SFX_HIT_BY_PITCH 0x170
 
 static u32 pad_05_00001728_bss;
 
@@ -312,7 +311,9 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.pitcherOffCenter = 0;
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
+#if VERSION >= VERSION_JP // the demos don't clear this unused flag
     g_Pitcher.unused_pitcherIsFielder = 0;
+#endif
     windupFrames = &pitcherWindupFrames[VIDEO_RATE];
     // The regular value is overwritten a few lines down by the charge value.
     g_Pitcher.windupCountdownUntilBallReleased = windupFrames->regular;
@@ -334,7 +335,9 @@ void setDefaultInMemPitcher(void) {
     } else {
         g_Pitcher.AIInd = g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome];
     }
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
     sound_crowd_EffectsStruct.pitchSoundPlayed = 0;
+#endif
 }
 
 // .text:0x000750DC size:0xD8 mapped:0x806B4170
@@ -596,18 +599,18 @@ void pitchingWindUpFunction(void) {
                 if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[VIDEO_RATE][CHARGE_PITCH_FRAMES_PERFECT_WINDOW]) {
                     g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_PERFECT;
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-                        playSoundEffect(0x1B5);
+                        playSoundEffect(SFX_CHARGE_RELEASE_PERFECT);
                     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                                (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                                 (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
-                        playSoundEffect(0x1B5);
+                        playSoundEffect(SFX_CHARGE_RELEASE_PERFECT);
                     }
                 } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-                    playSoundEffect(0x1B4);
+                    playSoundEffect(SFX_CHARGE_RELEASE_NORMAL);
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                            (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING ||
                             (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
-                    playSoundEffect(0x1B4);
+                    playSoundEffect(SFX_CHARGE_RELEASE_NORMAL);
                 }
             }
             if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
@@ -781,10 +784,13 @@ void endAtBatNonHit(void) {
         transitionFrames = 120; // not scaled to the video rate
     }
     if (g_Pitcher.framesSinceAtBatEnded == 1) {
+#if VERSION >= VERSION_JP // the demos don't limit the length of the fade
         if (transitionFrames > AT_BAT_END_TRANSITION_FRAMES) {
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = AT_BAT_END_TRANSITION_FRAMES - 1;
-        } else {
+        } else
+#endif
+        {
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = transitionFrames - 1;
         }
@@ -812,9 +818,11 @@ void endAtBatNonHit(void) {
         } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
             advanceForcedRunners();
         }
+#if VERSION >= VERSION_JP // the demos don't stop the streamed music before a replay
         if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
             stopStreamedMusic();
         }
+#endif
     }
 }
 
@@ -1026,7 +1034,7 @@ void pitchBeingReleased(void) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {
-            rumblePlayer(g_GameLogic.teamFielding, 2);
+            rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamFielding), 2);
         }
     }
 }
@@ -1260,7 +1268,7 @@ void pitchInAirFunction(void) {
                 }
                 g_Ball.ballPosition.x += g_Pitcher.starPitchPositionAdjustment.x;
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
-                    playSoundEffect(0x1B2);
+                    playSoundEffect(SFX_STAR_PITCH_SWERVE);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < warioStarPitchOffsetAndDistances[2]) {
@@ -1283,7 +1291,7 @@ void pitchInAirFunction(void) {
                 }
                 g_Ball.ballPosition.x += g_Pitcher.starPitchPositionAdjustment.x;
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
-                    playSoundEffect(0x1B2);
+                    playSoundEffect(SFX_STAR_PITCH_SWERVE);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < waluigiStarPitchOffsetAndDistances[2]) {
@@ -1328,7 +1336,7 @@ void pitchInAirFunction(void) {
                 g_Pitcher.ballVelocity.z = 0.15f * bounceZ;
                 g_Pitcher.pitchCurveAccelX = 0.0f;
                 g_Pitcher.pitchCurveAccelY = 0.0f;
-                playSoundEffect(0x17E);
+                playSoundEffect(SFX_BALL_BOUNCE);
             }
         }
         {
@@ -1362,9 +1370,9 @@ void pitchInAirFunction(void) {
             g_Pitcher.currentStateFrameCounter = 0;
             g_Pitcher.pitchDidntResultInLiveBallInd = 1;
             if (g_Pitcher.pitchSpeed >= 0x91) {
-                playSoundEffect(0x16B);
+                playSoundEffect(SFX_PITCH_MISS_FAST);
             } else {
-                playSoundEffect(0x16A);
+                playSoundEffect(SFX_PITCH_MISS_SLOW);
             }
         }
         {
@@ -1723,7 +1731,7 @@ void handleHitByPitch(void) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
         } else {
-            rumblePlayer(g_GameLogic.teamBatting, 2);
+            rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
         }
     }
     postPitchStatUpdating(0);

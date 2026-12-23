@@ -18,46 +18,46 @@ u8 fielderHiddenAtBat[0x10] = {
 };
 
 UIRecordDescriptor flameSpriteRecords[0x520 / sizeof(UIRecordDescriptor)] = {
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
-    { 0, US_JP(0x107, 0x101), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
+    { 0, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 4, UI_NO_PARENT, 2, 0.03f, FALSE, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -74,23 +74,23 @@ BatterReachStruct BatterHitbox[] = {
     { -0.75f, 0.55f, -0.1f, 1.7f, -1.8f, -1.3f, 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.55f, -0.1f, 1.8f, -1.9f, -1.15f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 1.45f, 0.1f, 0.2f, -3.6f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.55f, 0.75f, 0.4f, 1.5f, -2.4f, -1.6f, 0.05f, 1.0f, 0.0f },
+    { -0.55f, 0.75f, DEMO_VALUE(0.3f, 0.4f), DEMO_VALUE(1.0f, 1.5f), DEMO_VALUE(-2.6f, -2.4f), DEMO_VALUE(-1.0f, -1.6f), 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.85f, 0.3f, 1.5f, -2.3f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.5f, 0.55f, -0.2f, 1.6f, -2.15f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.95f, 0.55f, -0.1f, 1.8f, -1.7f, -1.0f, 0.05f, 0.75f, 0.0f },
-    { -0.45f, 0.85f, -0.1f, 1.6f, -2.4f, -1.0f, 0.05f, 1.1f, 0.0f },
+    { -0.45f, 0.85f, -0.1f, 1.6f, DEMO_VALUE(-2.7f, -2.4f), -1.0f, 0.05f, DEMO_VALUE(1.0f, 1.1f), 0.0f },
     { -0.65f, 0.5f, -0.1f, 1.7f, -1.8f, -1.0f, 0.05f, 0.75f, 0.0f },
     { -0.55f, 0.65f, -0.1f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.55f, 0.1f, 1.8f, -1.9f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.55f, 0.85f, 0.3f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
+    { -0.55f, 0.85f, 0.3f, 1.4f, DEMO_VALUE(-2.8f, -2.5f), -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.65f, 0.2f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.55f, 0.65f, -0.2f, 1.6f, -2.2f, -1.0f, 0.05f, 1.0f, 0.0f },
+    { -0.55f, 0.65f, -0.2f, 1.6f, DEMO_VALUE(-2.1f, -2.2f), -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.45f, 0.85f, 0.5f, 1.3f, -2.3f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.45f, 0.85f, 0.5f, 1.3f, -2.3f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.45f, 0.85f, 0.5f, 1.3f, -2.3f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, -1.2f, 0.05f, 1.0f, 0.0f },
-    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, -1.2f, 0.05f, 1.0f, 0.0f },
-    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, -1.2f, 0.05f, 1.0f, 0.0f },
+    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, DEMO_VALUE(-1.0f, -1.2f), 0.05f, 1.0f, 0.0f },
+    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, DEMO_VALUE(-1.0f, -1.2f), 0.05f, 1.0f, 0.0f },
+    { -0.65f, 0.65f, 0.1f, 1.4f, -2.0f, DEMO_VALUE(-1.0f, -1.2f), 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.65f, -0.2f, 1.2f, -1.7f, -1.0f, 0.05f, 1.0f, 1.0f },
     { -0.65f, 0.55f, -0.1f, 1.6f, -1.75f, -1.0f, 0.05f, 0.75f, 1.0f },
     { -0.45f, 0.45f, -0.6f, 1.2f, -1.7f, -1.0f, 0.05f, 0.75f, 0.0f },
@@ -101,9 +101,9 @@ BatterReachStruct BatterHitbox[] = {
     { -0.6f, 0.7f, -0.2f, 1.5f, -2.0f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.6f, 0.7f, -0.2f, 1.5f, -2.0f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.6f, 0.7f, -0.2f, 1.5f, -2.0f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.65f, 0.65f, -0.1f, 1.8f, -2.3f, -1.0f, 0.05f, 1.2f, 0.0f },
-    { -0.65f, 0.65f, -0.2f, 1.2f, -1.9f, -1.4f, 0.05f, 1.1f, 0.0f },
-    { -0.65f, 0.55f, 0.2f, 1.7f, -1.6f, -1.0f, 0.05f, 1.2f, 0.0f },
+    { -0.65f, DEMO_VALUE(0.95f, 0.65f), -0.1f, 1.8f, DEMO_VALUE(-2.6f, -2.3f), -1.0f, 0.05f, DEMO_VALUE(1.0f, 1.2f), 0.0f },
+    { -0.65f, 0.65f, -0.2f, 1.2f, -1.9f, DEMO_VALUE(-1.0f, -1.4f), 0.05f, DEMO_VALUE(1.0f, 1.1f), 0.0f },
+    { -0.65f, 0.55f, 0.2f, 1.7f, -1.6f, -1.0f, 0.05f, DEMO_VALUE(1.0f, 1.2f), 0.0f },
     { -0.55f, 0.55f, 0.0f, 1.5f, -2.1f, -1.0f, 0.05f, 0.75f, 0.0f },
     { -0.55f, 0.55f, -0.2f, 1.4f, -2.3f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.5f, 0.55f, -0.2f, 1.6f, -2.15f, -1.0f, 0.05f, 1.0f, 0.0f },
@@ -112,10 +112,10 @@ BatterReachStruct BatterHitbox[] = {
     { -0.55f, 0.65f, -0.1f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.65f, -0.1f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.65f, -0.1f, 1.4f, -2.5f, -1.0f, 0.05f, 1.0f, 0.0f },
-    { -0.75f, 0.55f, -0.1f, 1.3f, -1.9f, -1.1f, 0.05f, 1.0f, 0.0f },
-    { -0.75f, 0.55f, -0.1f, 1.3f, -1.9f, -1.1f, 0.05f, 1.0f, 0.0f },
-    { -0.75f, 0.55f, -0.1f, 1.3f, -1.9f, -1.1f, 0.05f, 1.0f, 0.0f },
-    { -0.75f, 0.55f, -0.1f, 1.3f, -1.9f, -1.1f, 0.05f, 1.0f, 0.0f },
+    { -0.75f, 0.55f, -0.1f, 1.3f, DEMO_VALUE(-1.7f, -1.9f), -1.1f, 0.05f, 1.0f, 0.0f },
+    { -0.75f, 0.55f, -0.1f, 1.3f, DEMO_VALUE(-1.7f, -1.9f), -1.1f, 0.05f, 1.0f, 0.0f },
+    { -0.75f, 0.55f, -0.1f, 1.3f, DEMO_VALUE(-1.7f, -1.9f), -1.1f, 0.05f, 1.0f, 0.0f },
+    { -0.75f, 0.55f, -0.1f, 1.3f, DEMO_VALUE(-1.7f, -1.9f), -1.1f, 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.65f, -0.2f, 1.2f, -1.7f, -1.0f, 0.05f, 1.0f, 1.0f },
     { -0.65f, 0.65f, -0.2f, 1.2f, -1.7f, -1.0f, 0.05f, 1.0f, 1.0f },
 };
@@ -180,14 +180,14 @@ u8 ChargePowerConstants[][2] = {
 CHECK_ROWS(ChargePowerConstants, NUM_CHOOSABLE_CHARACTERS);
 
 u8 hitByPitchHitboxes[0x60] = {
-    0x50, 0x46, 0x0A, 0x1E, 0x28, 0x14, 0x64, 0x50, 0x28, 0x1E, 0x32, 0x32,
+    0x50, 0x46, 0x0A, 0x1E, 0x28, 0x14, 0x64, DEMO_VALUE(0x3C, 0x50), 0x28, 0x1E, 0x32, 0x32,
     0x32, 0x1E, 0x1E, 0x28, 0x28, 0x0A, 0x3C, 0x28, 0x1E, 0x5A, 0x1E, 0x32,
     0x3C, 0x28, 0x1E, 0xB4, 0x78, 0x78, 0x82, 0x50, 0x1E, 0x32, 0x32, 0x0A,
     0x32, 0x32, 0x1E, 0x64, 0x32, 0x00, 0x64, 0x3C, 0x1E, 0x5A, 0x32, 0x00,
     0x46, 0x64, 0x1E, 0x3C, 0x14, 0x28, 0x50, 0x78, 0x1E, 0x5A, 0x32, 0x1E,
-    0x50, 0x3C, 0x1E, 0x6E, 0x46, 0x3C, 0x50, 0x46, 0x1E, 0x64, 0x1E, 0x32,
-    0x50, 0x32, 0x00, 0x32, 0x28, 0x28, 0x82, 0x50, 0x32, 0x78, 0x50, 0x1E,
-    0x14, 0x28, 0x1E, 0x64, 0x5A, 0x0A, 0x64, 0x5A, 0x1E, 0x3C, 0x3C, 0x14,
+    0x50, DEMO_VALUE(0x28, 0x3C), 0x1E, 0x6E, 0x46, 0x3C, 0x50, 0x46, 0x1E, 0x64, 0x1E, 0x32,
+    0x50, 0x32, 0x00, 0x32, 0x28, 0x28, 0x82, DEMO_VALUE(0x3C, 0x50), 0x32, 0x78, 0x50, 0x1E,
+    0x14, 0x28, 0x1E, 0x64, DEMO_VALUE(0x50, 0x5A), 0x0A, 0x64, DEMO_VALUE(0x50, 0x5A), 0x1E, 0x3C, 0x3C, 0x14,
 };
 
 // Frames after contact before the batter-runner may move (copied to delayBeforeStartingToRun).
@@ -378,7 +378,7 @@ CHECK_ROWS(FielderHitboxConsts, NUM_CHOOSABLE_CHARACTERS + 1);
 
 u8 throwWindupReleaseFrames[0x110] = {
     0x07, 0x1E, 0x05, 0x12, 0x0A, 0x07, 0x20, 0x05, 0x12, 0x0A,
-    0x06, 0x21, 0x04, 0x12, 0x0A, 0x07, 0x20, 0x05, 0x12, 0x0E,
+    0x06, DEMO_VALUE(0x1F, 0x21), 0x04, 0x12, 0x0A, 0x07, 0x20, 0x05, 0x12, 0x0E,
     0x06, 0x23, 0x08, 0x11, 0x0B, 0x07, 0x1B, 0x0B, 0x13, 0x0B,
     0x06, 0x16, 0x07, 0x12, 0x0A, 0x07, 0x20, 0x0B, 0x12, 0x09,
     0x07, 0x20, 0x0B, 0x12, 0x09, 0x05, 0x1F, 0x04, 0x08, 0x06,
@@ -465,14 +465,22 @@ u8 bodyCheckAnimFrames[][4] = {
 };
 CHECK_ROWS(bodyCheckAnimFrames, NUM_CHOOSABLE_CHARACTERS);
 
+#if VERSION < VERSION_JP // the demos have one value for each character, all the same
+u8 wallJumpAnimLeadFrames[NUM_CHOOSABLE_CHARACTERS] = {
+    25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
+    25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
+    25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
+};
+#else
 u8 wallJumpAnimLeadFrames[VIDEO_RATES] = {
     25,
 #if VERSION >= VERSION_EU // 50 Hz
     21,
 #endif
 };
+#endif
 
-s16 characterHeightsCm[] __attribute__((aligned(8))) = {
+s16 characterHeightsCm[] = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
     180, 150, 170, 150, 140, 230, 150, 170, 230, 200, 200, 200,
     150, 150, 150, 180, 120, 150, 150, 150, 150, 170, 170, 170,
@@ -481,22 +489,48 @@ s16 characterHeightsCm[] __attribute__((aligned(8))) = {
 };
 CHECK_ROWS(characterHeightsCm, NUM_CHOOSABLE_CHARACTERS);
 
+// One row per character group (requirementRow): frame of the voice after a hit, unknown, frame of the voice after a
+// replay, frame of the voice on the championship screen.
+#if VERSION >= VERSION_JP
+#define CELEBRATION_VOICE(hit, unk, replay, championship) hit, unk, replay, championship
 s16 celebrationVoiceFrames[0x82] = {
-    116, 0, 80, 880, 116, 0, 10, 60,
-    160, 0, 10, 1020, 128, 0, 10, 60,
-    180, 0, 10, 1120, 134, 0, 10, 60,
-    114, 0, 92, 940, 116, 0, 10, 60,
-    132, 0, 10, 60, 180, 0, 38, 850,
-    120, 0, 40, 1220, 160, 0, 100, 60,
-    96, 0, 10, 60, 100, 0, 86, 60,
-    80, 0, 10, 60, 100, 0, 28, 60,
-    80, 0, 10, 60, 96, 0, 90, 60,
-    90, 0, 10, 60, 128, 0, 10, 60,
-    150, 0, 10, 60, 72, 0, 10, 60,
-    120, 0, 10, 60, 120, 0, 42, 60,
-    100, 0, 80, 60, 110, 0, 10, 60,
-    40, 0, 10, 60, 176, 0, 10, 60,
-    126, 0, 50, 60, 100, 0, 10, 60,
-    130, 0, 36, 60, 104, 0, 80, 60,
+#else // the demos have no championship column, and use bytes
+#define CELEBRATION_VOICE(hit, unk, replay, championship) hit, unk, replay
+u8 celebrationVoiceFrames[0x60] = {
+#endif
+    CELEBRATION_VOICE(116, 0, 80, 880),
+    CELEBRATION_VOICE(116, 0, 10, 60),
+    CELEBRATION_VOICE(160, 0, 10, 1020),
+    CELEBRATION_VOICE(128, 0, 10, 60),
+    CELEBRATION_VOICE(180, 0, 10, 1120),
+    CELEBRATION_VOICE(134, 0, 10, 60),
+    CELEBRATION_VOICE(114, 0, 92, 940),
+    CELEBRATION_VOICE(116, 0, 10, 60),
+    CELEBRATION_VOICE(132, 0, 10, 60),
+    CELEBRATION_VOICE(180, 0, 38, 850),
+    CELEBRATION_VOICE(120, 0, 40, 1220),
+    CELEBRATION_VOICE(160, 0, 100, 60),
+    CELEBRATION_VOICE(96, 0, 10, 60),
+    CELEBRATION_VOICE(100, 0, 86, 60),
+    CELEBRATION_VOICE(80, 0, 10, 60),
+    CELEBRATION_VOICE(100, 0, 28, 60),
+    CELEBRATION_VOICE(80, 0, 10, 60),
+    CELEBRATION_VOICE(96, 0, 90, 60),
+    CELEBRATION_VOICE(90, 0, 10, 60),
+    CELEBRATION_VOICE(128, 0, 10, 60),
+    CELEBRATION_VOICE(150, 0, 10, 60),
+    CELEBRATION_VOICE(72, 0, 10, 60),
+    CELEBRATION_VOICE(120, 0, 10, 60),
+    CELEBRATION_VOICE(120, 0, 42, 60),
+    CELEBRATION_VOICE(100, 0, 80, 60),
+    CELEBRATION_VOICE(110, 0, 10, 60),
+    CELEBRATION_VOICE(40, 0, 10, 60),
+    CELEBRATION_VOICE(176, 0, 10, 60),
+    CELEBRATION_VOICE(126, 0, 50, 60),
+    CELEBRATION_VOICE(100, 0, 10, 60),
+    CELEBRATION_VOICE(130, 0, 36, 60),
+    CELEBRATION_VOICE(104, 0, 80, 60),
+#if VERSION >= VERSION_JP // the demos' table ends without these two bytes
     0, 0,
+#endif
 };

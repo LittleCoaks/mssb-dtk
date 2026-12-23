@@ -47,10 +47,12 @@ typedef struct {
     /* 0x6C4 */ u32 aramBase;
     /* 0x6C8 */ u8 aramReqIndex;
     /* 0x6CC */ DriveStatusHandler* driveStatusHandlers; // indexed by DVDGetDriveStatus() + 1
+#if VERSION >= VERSION_JP // the demos have no read timeout
     /* 0x6D0 */ u32 timeoutReset;
     /* 0x6D4 */ u32 timeout;
     /* 0x6D8 */ u8 timeoutOn;
     /* 0x6D9 */ u8 _6D9[0x6DC - 0x6D9];
+#endif
     /* 0x6DC */ DVDFileInfo* fileInfo;
     /* 0x6E0 */ u32 diskSize;
     /* 0x6E4 */ u32 diskOffset;

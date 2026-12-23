@@ -43,8 +43,6 @@ typedef struct MoviePlayerScene {
 u32 movie1FileDescriptorDebug[][4] = {
     {ASSET_MOVIE_MOVIE1},
 };
-// Zero-filled and never referenced by code; part of this file's .data.
-u32 lbl_1_data_112E8[6] = {0};
 
 MoviePlayer gMoviePlayer;
 

@@ -1,5 +1,5 @@
 #include "main/frontend/control_options_screen.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/math/vec_math.h"
 #include "main/system/input_types.h"
 #include "main/system/rel_loader.h"
@@ -108,9 +108,12 @@ void controlOptionsScreen(u8 port) {
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_SETTINGS);
             if (inputs.newInput & INPUT_BUTTON_B) {
                 playMenuInputSound(0x200);
-            } else {
+            }
+#if VERSION >= VERSION_JP // the demos have no sound for the L trigger
+            else {
                 sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
+#endif
         }
     }
 }

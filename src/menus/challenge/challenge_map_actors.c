@@ -92,8 +92,12 @@ MapActorFn mapActorAppearByPlayerSteps[3] = {
     mapActor_appearByPlayer_start, mapActor_appearByPlayer_idle, mapActor_appearByPlayer_idle2,
 };
 
-MapActorFn mapActorRunAwaySteps[4] = {
-    mapActor_runAway_start, mapActor_runAway_firstLeg, mapActor_runAway_lastLeg, mapActor_runAway_end,
+MapActorFn mapActorRunAwaySteps[DEMO_VALUE(3, 4)] = {
+    mapActor_runAway_start,
+#if VERSION >= VERSION_JP // in the demos he runs one leg
+    mapActor_runAway_firstLeg,
+#endif
+    mapActor_runAway_lastLeg, mapActor_runAway_end,
 };
 
 MapActorFn mapActorGreetPlayerSteps[4] = {
@@ -156,9 +160,9 @@ static inline void playFootsteps(MapActor *actor) {
         CharacterModel *model = &hugeAnimStruct.poolObjects[0];
         if (model != NULL && (model->animFrame == cueA || model->animFrame == cueB)) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
-                playMenuSound(1);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP_BOWSER);
             } else {
-                playMenuSound(0);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP);
             }
         }
     }
@@ -280,7 +284,9 @@ typedef enum MapActorAppearByPlayerStep {
 
 typedef enum MapActorRunAwayStep {
     RUN_AWAY_STEP_START,
+#if VERSION >= VERSION_JP // the demos have one leg only
     RUN_AWAY_STEP_FIRST_LEG,
+#endif
     RUN_AWAY_STEP_LAST_LEG,
     RUN_AWAY_STEP_END,
 } MapActorRunAwayStep;
@@ -326,7 +332,6 @@ static inline void startPatrolPause(MapActor *actor, s32 idx) {
     actor->moveMode = MAP_ACTOR_MOVE_STOP_NOW;
     actor->targetDistance = 0.0f;
     actor->speed = 0.0f;
-    actor->step = PATROL_STEP_PAUSE;
 }
 
 // Turns 3 degrees per frame towards the player, then moves on to nextStep.
@@ -887,12 +892,15 @@ void mapActor_patrol_pickNode(MapActor *actor) {
 
             if (((*map)->mapActors[idx].currentNode == chosen && (*map)->mapActors[idx].targetNode == chosen) ||
                 ((*map)->mapActors[idx].currentNode == challengeMapOpponentNodes[idx - 2] && (*map)->mapActors[idx].targetNode == challengeMapOpponentNodes[idx - 2])) {
-                if (actor->targetDistance <= 0.01f) {
+                if (actor->targetDistance <= DEMO_VALUE(0.0f, 0.01f)) {
                     actor->timerFrames = 120;
                     mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
                     actor->moveMode = MAP_ACTOR_MOVE_STOP_NOW;
                     actor->targetDistance = 0.0f;
                     actor->speed = 0.0f;
+#if VERSION < VERSION_JP // the demos put him exactly on the node
+                    memcpy(&actor->pos, &actor->target, sizeof(Vec));
+#endif
                     actor->patrolStep = 0;
                     actor->step = PATROL_STEP_PAUSE;
                     return;
@@ -937,6 +945,10 @@ void mapActor_patrol_walk(MapActor *actor) {
         actor->previousNode = actor->currentNode;
         actor->currentNode = actor->targetNode;
         startPatrolPause(actor, idx);
+#if VERSION < VERSION_JP // the demos put him exactly on the node
+        memcpy(&actor->pos, &actor->target, sizeof(Vec));
+#endif
+        actor->step = PATROL_STEP_PAUSE;
     }
 }
 
@@ -990,6 +1002,7 @@ void mapActor_patrol_turnToPlayer(MapActor *actor) {
     turnToPlayer(actor, PATROL_STEP_WAIT_TALK_END);
     if (MAP->mapActors[MAP_ACTOR_PLAYER].isTalking == 0) {
         startPatrolPause(actor, idx);
+        actor->step = PATROL_STEP_PAUSE;
     }
 }
 
@@ -998,6 +1011,7 @@ void mapActor_patrol_waitTalkEnd(MapActor *actor) {
     s32 idx = actor->index;
     if (MAP->mapActors[MAP_ACTOR_PLAYER].isTalking == 0) {
         startPatrolPause(actor, idx);
+        actor->step = PATROL_STEP_PAUSE;
     }
 }
 
@@ -1030,9 +1044,9 @@ void mapActor_win_start(MapActor *actor) {
     s32 n = actor->index;
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
-        playMenuSound(challengeCaptainWinVoices[MAP->captain]);
+        playChallengeSound(challengeCaptainWinVoices[MAP->captain]);
     } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
-        playMenuSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
+        playChallengeSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
@@ -1043,7 +1057,9 @@ void mapActor_win_start(MapActor *actor) {
 // .text:0x0006D4F8 size:0xDC mapped:0x806AC58C
 void mapActor_win_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
+#if VERSION >= VERSION_JP // the demos have no loops for the three result poses
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_WIN_LOOP);
+#endif
         actor->timerFrames = 0x1E;
         actor->step = RESULT_POSE_STEP_LOOP;
     }
@@ -1064,9 +1080,9 @@ void mapActor_lose_start(MapActor *actor) {
     s32 n = actor->index;
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
-        playMenuSound(challengeCaptainLossVoices[MAP->captain]);
+        playChallengeSound(challengeCaptainLossVoices[MAP->captain]);
     } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
-        playMenuSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
+        playChallengeSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
@@ -1077,7 +1093,9 @@ void mapActor_lose_start(MapActor *actor) {
 // .text:0x0006D298 size:0xDC mapped:0x806AC32C
 void mapActor_lose_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
+#if VERSION >= VERSION_JP // the demos have no looping pose
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_LOSE_LOOP);
+#endif
         actor->timerFrames = 0x1E;
         actor->step = RESULT_POSE_STEP_LOOP;
     }
@@ -1105,7 +1123,9 @@ void mapActor_tie_start(MapActor *actor) {
 // .text:0x0006D088 size:0xDC mapped:0x806AC11C
 void mapActor_tie_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
+#if VERSION >= VERSION_JP // the demos have no looping pose
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_TIE_LOOP);
+#endif
         actor->timerFrames = 0x1E;
         actor->step = RESULT_POSE_STEP_LOOP;
     }
@@ -1214,9 +1234,12 @@ void mapActor_runAway(MapActor *actor) {
 void mapActor_runAway_start(MapActor *actor) {
     s32 idx = actor->index;
     Vec tmp;
+#if VERSION >= VERSION_JP // set if he stops at node 40 first
     s32 flag;
+#endif
     mapActor_setVisible(actor->index, 1);
     actor->moveMode = MAP_ACTOR_MOVE_SPEED_120;
+#if VERSION >= VERSION_JP // in the demos he always runs to node 40, and stops there
     if (MAP->barrierStands == 1) {
         memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
         flag = 1;
@@ -1228,6 +1251,9 @@ void mapActor_runAway_start(MapActor *actor) {
         memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
         flag = 1;
     }
+#else
+    memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
+#endif
     mapActor_setTarget(idx, actor->nodePos.x, actor->nodePos.z);
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -1238,14 +1264,18 @@ void mapActor_runAway_start(MapActor *actor) {
         mapObject_setState(MAP_OBJECT_COINS, MAP_OBJECT_STATE_GIVE_COINS);
         mapObject_setCoinsDropped(MAP_OBJECT_COINS, 1);
     }
+#if VERSION >= VERSION_JP // the demos have one leg only
     if (flag == 1) {
         actor->step = RUN_AWAY_STEP_FIRST_LEG;
-    } else {
+    } else
+#endif
+    {
         actor->step = RUN_AWAY_STEP_LAST_LEG;
     }
 }
 
 // .text:0x0006C348 size:0x298 mapped:0x806AB3DC
+#if VERSION >= VERSION_JP // the demos have no second leg
 void mapActor_runAway_firstLeg(MapActor *actor) {
     s32 idx = actor->index;
     mapActor_updateMovement(idx);
@@ -1262,6 +1292,7 @@ void mapActor_runAway_firstLeg(MapActor *actor) {
         }
     }
 }
+#endif
 
 // .text:0x0006C2E8 size:0x60 mapped:0x806AB37C
 void mapActor_runAway_lastLeg(MapActor *actor) {
@@ -1839,10 +1870,13 @@ void mapActor_updateMovement(s32 idx) {
         actor->speed = 0.12f;
         break;
     case MAP_ACTOR_MOVE_WALK:
+#if VERSION >= VERSION_JP // in the demos every captain walks at the same speed
         if (idx == MAP_ACTOR_PLAYER) {
             kind = MAP->captain;
             actor->speed = challengeCaptainWalkSpeeds[kind];
-        } else {
+        } else
+#endif
+        {
             actor->speed = 0.04f;
         }
         break;

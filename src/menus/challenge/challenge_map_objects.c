@@ -358,7 +358,7 @@ void mapObject_giveCoins_start(MapObject *obj) {
     obj->pos.y = 0.0f;
     obj->rotationY = 0.0f;
     obj->rotationY = 0.0f;
-    playMenuSound(0x40);
+    playChallengeSound(CHALLENGE_SOUND_COINS_GIVEN);
     a = base->mapActors[MAP_ACTOR_PLAYER].pos.x - base->mapActors[MAP_ACTOR_BOWSER_JR].pos.x;
     b = base->mapActors[MAP_ACTOR_PLAYER].pos.z - base->mapActors[MAP_ACTOR_BOWSER_JR].pos.z;
     obj->moveHeading = atan2(-a, -b);

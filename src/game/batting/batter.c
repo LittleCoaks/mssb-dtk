@@ -440,7 +440,9 @@ void batterHumanControlled(void) {
                 if (startSwing) {
                     g_Batter.swingInd = 1;
                     g_Batter.framesSinceStartOfSwing = 0;
+#if VERSION >= VERSION_JP // the demos don't clear this at the start of a swing
                     g_Batter.isStarSwing = FALSE;
+#endif
                     if (!g_d_GameSettings.minigamesEnabled) {
                         if (inputs->buttonInput & INPUT_TRIGGER_R || (ACTIVE_TUTORIAL() && scriptedStarSwing)) {
                             if (inningSetting.starSkillsSetting || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -701,9 +703,9 @@ void ifSwing(void) {
         sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
         if (g_Batter.framesSinceStartOfSwing == swingTimingFrames[VIDEO_RATE][g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
-                playSoundEffect(0x169); // charge swing
+                playSoundEffect(SFX_SWING_CHARGE); // charge swing
             } else {
-                playSoundEffect(0x168); // slap swing
+                playSoundEffect(SFX_SWING_SLAP); // slap swing
             }
         }
 
@@ -749,7 +751,7 @@ void ifSwing(void) {
                     if (g_d_GameSettings.minigamesEnabled) {
                         rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
                     } else {
-                        rumblePlayer(g_GameLogic.teamBatting, 2);
+                        rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
                     }
                 }
             }
@@ -804,7 +806,7 @@ void starSwingSpendStars(void) {
             }
             g_Batter.starSwing_starsHaveBeenSpent = TRUE;
             if (!miniGamesEnabled && g_Batter.aiControlledInd == 0) {
-                rumblePlayer(g_GameLogic.teamBatting, 2);
+                rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
             }
 
             if (g_Batter.aiControlledInd) {
@@ -989,7 +991,7 @@ void calculateHitVariables(void) {
                 }
             }
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR || g_Batter.didNonCaptainStarSwingConnect) {
-                playSoundEffect(0x19E); // star swing
+                playSoundEffect(SFX_STAR_ACTIVATE); // star swing
                 g_Batter.captainStarSwingActivated = g_Batter.captainStarHitPitch;
                 g_Batter.lightFireballStunID = 0;
             }
@@ -998,10 +1000,10 @@ void calculateHitVariables(void) {
     calculateContactAndHitType();
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
         if (g_Practice.baserunningPracticeBuntInd) {
-            playSoundEffect(0x153); // bunt
+            playSoundEffect(SFX_BUNT); // bunt
             g_Ball.buntInd = TRUE;
         } else {
-            playSoundEffect(0x183); // hit
+            playSoundEffect(SFX_BAT_CONTACT); // hit
             g_Ball.buntInd = FALSE;
         }
         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
@@ -1050,9 +1052,11 @@ void calculateHitVariables(void) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
             g_Ball.hardHitIndicator = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
             g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = TRUE;
+#endif
         }
     }
 
@@ -1889,7 +1893,9 @@ static void starHitSetting_unused(void) {
 
     }
 
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     else if (starType == CAPTAIN_STAR_TYPE_PEACH || starType == CAPTAIN_STAR_TYPE_DAISY) {
         g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = true;
     }
+#endif
 }

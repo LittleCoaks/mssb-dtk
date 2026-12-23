@@ -317,12 +317,14 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos do not keep the batter animation time for replays
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
         if (ANIM_OBJ(ACTOR_SLOT_BATTER) != NULL && g_Stats.batterAnimFramesLeft != 0) {
             ANIM_OBJ(ACTOR_SLOT_BATTER)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
             ANIM_OBJ(ACTOR_SLOT_BATTER)->forcedAnimFrame = g_Stats.batterAnimFramesLeft - 1;
         }
     }
+#endif
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
@@ -764,14 +766,14 @@ void minigameEndOfGameAnimations(void) {
             if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_WIN) {
                 AnimateCharacter(idx, CHARACTER_ANIM_WIN, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_MENU_HAPPY, 1, 1, 0, flag, -1);
-                playCharacterSound(charId, 7);
+                playCharacterSound(charId, VOICE_NO_1);
             } else if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_LOSE) {
                 AnimateCharacter(idx, CHARACTER_ANIM_LOSE, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_LOSE_LOOP, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
-                    playCharacterSoundScaled(charId, 9);
+                    playCharacterSoundScaled(charId, VOICE_LOSE);
                 } else {
-                    playCharacterSound(charId, 9);
+                    playCharacterSound(charId, VOICE_LOSE);
                 }
             } else {
                 AnimateCharacter(idx, CHARACTER_ANIM_DRAW, 0, 1, 1, 0, flag, -1);
@@ -790,8 +792,10 @@ void pitcherAnimation(void) {
     int stage;
     AnimObject* obj;
     u8 flag = 0;
+#if VERSION >= VERSION_JP // the demos don't put the pitcher on the ground
     VecSrcDst probe;
     CollisionStruct hit;
+#endif
     u8 status;
 
     if (g_Pitcher.handedness != 0) {
@@ -808,15 +812,17 @@ void pitcherAnimation(void) {
     obj = ANIM_OBJ(idx);
     if (obj != NULL) {
         if (obj->animId == CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER && obj->frame == 1) {
-            playCharacterSound(obj->charId, 4);
+            playCharacterSound(obj->charId, VOICE_STRUCK_OUT);
         } else if (obj->animId == CHARACTER_ANIM_PITCHER_WALKED_BATTER && obj->frame == 1) {
-            playCharacterSound(obj->charId, 3);
+            playCharacterSound(obj->charId, VOICE_SWING_WIDE);
         }
     }
 
     status = g_GameLogic.gameStatus;
     if (!(status == GAME_STATUS_DEFAULT || (u8)(status - GAME_STATUS_AT_BAT) <= 1 || status == GAME_STATUS_STAR_CHANCE_VS ||
+#if VERSION >= VERSION_JP // the demos end the pitcher's animation between Wall Ball turns
           (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) ||
+#endif
           (status == GAME_STATUS_PAUSED && g_PlayAnimState[0] != 0))) {
         if (g_d_GameSettings.minigamesEnabled && status == GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING) {
             AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, -1);
@@ -991,9 +997,12 @@ void pitcherAnimation(void) {
                 f32 z, x;
 
                 if (outcome == AT_BAT_END_STRIKEOUT) {
+#if VERSION >= VERSION_JP // the demos have no exception for the characters of row 0xB
                     if (characterStaticIndexes[obj->charId].requirementRow == 0xB) {
                         AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 1, 1, 0, flag, 0);
-                    } else {
+                    } else
+#endif
+                    {
                         AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 1, 1, 0, flag, -1);
                     }
                     g_PitcherAnimState.state = PITCH_ANIM_STATE_STRUCK_OUT;
@@ -1012,6 +1021,7 @@ void pitcherAnimation(void) {
                     g_Fielders[FIELDING_POSITION_PITCHER].pos.x = x;
                     g_Fielders[FIELDING_POSITION_PITCHER].pos.z = z;
                 }
+#if VERSION >= VERSION_JP // the demos don't put the pitcher on the ground here
                 probe.src.x = g_Fielders[FIELDING_POSITION_PITCHER].pos.x;
                 probe.src.y = -1.0f;
                 probe.src.z = g_Fielders[FIELDING_POSITION_PITCHER].pos.z;
@@ -1021,6 +1031,7 @@ void pitcherAnimation(void) {
                 checkCollision(&probe, &hit, 0, FALSE);
                 g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset = -hit.position.y;
                 g_Fielders[FIELDING_POSITION_PITCHER].storedPosY = g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset;
+#endif
             }
         }
     }
@@ -1053,7 +1064,7 @@ void batterAnimations(void) {
 
     if (obj->animId == 0x5D || (u16)(obj->animId - CHARACTER_ANIM_STRUCK_OUT_SLAP) <= 1 || obj->animId == CHARACTER_ANIM_STRUCK_OUT_CHARGE) {
         if (obj->frame == 1) {
-            playCharacterSound(obj->charId, 10);
+            playCharacterSound(obj->charId, VOICE_DEAD_BALL);
         }
     }
     if (obj->animId == CHARACTER_ANIM_HOME_RUN_WATCH || obj->animId == CHARACTER_ANIM_WATCH_PICKOFF) {
@@ -1270,7 +1281,7 @@ tail:
             if (g_BatterAnimState.reaction == BATTER_REACTION_NONE || g_BatterAnimState.reaction == 5) {
                 AnimateCharacter(idx, CHARACTER_ANIM_HIT_BY_PITCH, 0, 1, 1, 0, hand, -1);
                 g_BatterAnimState.reaction = BATTER_REACTION_HIT_BY_PITCH;
-                playCharacterSound(g_Batter.charID, 10);
+                playCharacterSound(g_Batter.charID, VOICE_DEAD_BALL);
             }
         } else {
             trigger = FALSE;
@@ -1467,13 +1478,17 @@ void runnerAnimation_general(int runnerIdx) {
                     } else {
                         AnimateCharacter(idx, CHARACTER_ANIM_SLIDE_HOME_OR_BACK, 0, 1, 1, FRAMES(runnerCharConsts.byChar[runner->charID].backOrHomeSlideAnimFrames) - runner->actionFrames_countDown, 0, -1);
                     }
+#if VERSION >= VERSION_JP // the demos play the slide's sound in replays and scenes too
                     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                        playSoundEffect(0x171);
+                        playSoundEffect(SFX_RUNNER_SLIDE);
                     }
+#else
+                    playSoundEffect(SFX_RUNNER_SLIDE);
+#endif
                 }
             } else if (runner->actionStage == RUNNER_ACTION_STAGE_RECOVERING) {
                 if (runner->actionFrames_countDown == 1) {
-                    AnimateCharacter(idx, CHARACTER_ANIM_ON_BASE, 1, 1, 1, 0, 0, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_ON_BASE, 1, 1, DEMO_VALUE(0, 1), 0, 0, 0);
                 }
             }
             break;
@@ -1505,7 +1520,7 @@ void runnerAnimation_general(int runnerIdx) {
             break;
         case RUNNER_ANIM_STATE_HIT_BY_CHOMP:
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                playCharacterSound(runner->charID, 10);
+                playCharacterSound(runner->charID, VOICE_DEAD_BALL);
             }
             AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 1, 0, 0, 0x14);
             break;
@@ -1763,7 +1778,11 @@ void fielderAnimations_setAnimation(int fielderIdx) {
     }
 
     animId = obj->animId;
+#if VERSION >= VERSION_JP // the demos don't check that the fielder still has the ball
     if (g_ThrowAnimState[0].fielder == fielderIdx && g_Ball.fielderWBallIndex == fielderIdx) {
+#else
+    if (g_ThrowAnimState[0].fielder == fielderIdx) {
+#endif
         obj->isHoldingBall = 1;
     }
 
@@ -1772,10 +1791,12 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             u8 state = g_Minigame.pP_hitState[fielder->minigamePlayerSlot];
             if (state == 1) {
                 if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                    playCharacterSound(fielder->CharID, 10);
+                    playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                 }
                 AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 1, 1, 0, 0, 0, -1);
+#if VERSION >= VERSION_JP // the demos don't end a throw animation when the fielder is hit, knocked out or on fire
                 slot->throwState = THROW_ANIM_STATE_NONE;
+#endif
                 goto done;
             }
             if (state == 2) {
@@ -1788,7 +1809,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && g_Minigame.starDashStunType[fielder->minigamePlayerSlot] == 2) {
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN && animId != CHARACTER_ANIM_GET_UP) {
-                playCharacterSound(fielder->CharID, 10);
+                playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                 AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, 0, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_GET_UP, 0, 0, 0, 0, 0);
             }
@@ -1799,7 +1820,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
                 if (fielder->knockOutCountUp == 1) {
                     setFielderRootMotion(fielderIdx, 0);
                     if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                        playCharacterSound(fielder->CharID, 10);
+                        playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
                     }
                     AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, -1);
                 }
@@ -1813,7 +1834,9 @@ void fielderAnimations_setAnimation(int fielderIdx) {
                     setFielderRootMotion(fielderIdx, 0);
                 }
             }
+#if VERSION >= VERSION_JP // the demos don't end the throw animation here
             slot->throwState = THROW_ANIM_STATE_NONE;
+#endif
             goto done;
         }
         if (animationsForFielding(fielderIdx)) {
@@ -1823,14 +1846,18 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             goto done;
         }
         if (fielder->onFire != 0) {
+#if VERSION >= VERSION_JP // the demos don't reset the root motion when a fielder catches fire
             if (fielder->onFireCountUp == 0) {
                 setFielderRootMotion(fielderIdx, 0);
             }
+#endif
             AnimateCharacter(idx, CHARACTER_ANIM_ON_FIRE, 1, 1, 0, 0, slot->throwingHandedness, 0);
             if (animId != CHARACTER_ANIM_ON_FIRE) {
-                playCharacterSound(fielder->CharID, 11);
+                playCharacterSound(fielder->CharID, VOICE_FIRE_BALL);
             }
+#if VERSION >= VERSION_JP // the demos don't end the throw animation here
             slot->throwState = THROW_ANIM_STATE_NONE;
+#endif
             goto done;
         }
         if (throwState->fielder == fielderIdx) {
@@ -1872,8 +1899,10 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         if (g_FieldingLogic.bodyCheckStageCountdown <= 1) {
             // BUG: takes a fielder index, but gets the mapped actor slot. They differ in minigames. The calls below repeat it.
             setFielderRootMotion(idx, 0);
+#if VERSION >= VERSION_JP // the demos keep the tag animation's state after a body check
             slot->tagAnimPlaying = 0;
             slot->state = FIELDER_ANIM_STATE_NONE;
+#endif
         }
     } else if (fielder->isJump != 0) {
         AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, 0, slot->throwingHandedness, -1);
@@ -1951,11 +1980,13 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
         }
     } else {
+#if VERSION >= VERSION_JP // in the demos, Wall Ball's pitchers can switch to a fielder's stance
         int blendFrames;
 
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && animId >= CHARACTER_ANIM_PITCHER_STANCE && animId < CHARACTER_ANIM_BATTER_STANCE) {
             return;
         }
+#endif
         anim = CHARACTER_ANIM_STAND;
         if (slot->stanceHint == FIELDER_ANIM_HINT_READY) {
             anim = CHARACTER_ANIM_FIELD_STANCE;
@@ -1980,11 +2011,15 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         } else if (animId == CHARACTER_ANIM_CATCHER_STAND_UP) {
             AnimateCharacter(idx, anim, 1, 2, 1, 0, slot->throwingHandedness, -1);
         } else {
+#if VERSION >= VERSION_JP // the demos blend after a windup too
             blendFrames = -1;
             if (animId == CHARACTER_ANIM_WINDUP || animId == CHARACTER_ANIM_WINDUP_CURVE || animId == CHARACTER_ANIM_PITCH_HOLD || animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
                 blendFrames = 0;
             }
             AnimateCharacter(idx, anim, 1, 1, 1, 0, slot->throwingHandedness, blendFrames);
+#else
+            AnimateCharacter(idx, anim, 1, 1, 1, 0, slot->throwingHandedness, -1);
+#endif
         }
     }
 
@@ -2086,7 +2121,7 @@ BOOL animationsForFielding(int fielderIdx) {
                     anim = CHARACTER_ANIM_SLIDING_CATCH;
                 }
             } else if (state == CATCH_ANIMATION_WALL_JUMP) {
-                AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, wallJumpAnimLeadFrames[VIDEO_RATE] - fielder->wallJumpFramesTillTopOfWallContact,
+                AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, WALL_JUMP_ANIM_LEAD_FRAMES(obj->charId) - fielder->wallJumpFramesTillTopOfWallContact,
                                  slot->throwingHandedness, -1);
                 slot->catchAnimId = CHARACTER_ANIM_JUMP;
                 slot->catchAnimPlaying = 1;
@@ -2345,7 +2380,7 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     if (slot->tagAnimPlaying != 0 && g_ThrowAnimState[0].isTagOutFrame == 0) {
         if (state == FIELDER_ANIM_STATE_BODY_CHECK && fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
-                playCharacterSound(fielder->CharID, 10);
+                playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
             }
             slot->state = FIELDER_ANIM_STATE_BODY_CHECK_KNOCKED_BACK;
             AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, 0);

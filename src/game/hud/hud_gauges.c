@@ -32,7 +32,7 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
-#if VERSION >= VERSION_US
+#if !REGION_JP
 u8 inningOrdinalSuffixFrames[0x10] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
@@ -161,9 +161,9 @@ void init_BallStrikeOutHud(void) {
 
     if (scene->hideOuts != 0) {
         for (i = 1; i < 6; i++) {
-            UI_RECORD(scene, i)->elementIndex = US_JP(0x104, 0x0FE);
+            UI_RECORD(scene, i)->elementIndex = US_JP_DEMOS(0x104, 0x0FE, 0x102, 0x0FC);
         }
-        UI_RECORD(scene, 0)->elementIndex = US_JP(0x103, 0x0FD);
+        UI_RECORD(scene, 0)->elementIndex = US_JP_DEMOS(0x103, 0x0FD, 0x101, 0x0FB);
         UI_RECORD(scene, REC_BSO_OUT_1)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD(scene, REC_BSO_OUT_2)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -246,7 +246,7 @@ void updateBallStrikeOutHud(DrawingSceneStruct* node) {
                 state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
             }
         }
-        setUIPartTextureFromElement(node, i + 1, i + 1, US_JP(0x107, 0x101), state);
+        setUIPartTextureFromElement(node, i + 1, i + 1, US_JP_DEMOS(0x107, 0x101, 0x105, 0x0FF), state);
     }
 
     ((BallStrikeOutScene*)node)->shownStrikes = g_BallsStrikesOuts.strikes;
@@ -265,14 +265,14 @@ void draw_ScoreInningHud(void) {
     UI_RECORD(scene, REC_SCORE_LOGO_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
 
     if (g_Scores.halfInning != 0) {
-        UI_RECORD(scene, 1)->elementIndex = US_JP(0x11B, 0x115);
-        UI_RECORD(scene, 2)->elementIndex = US_JP(0x119, 0x113);
-        UI_RECORD(scene, REC_SCORE_INNING_SUFFIX)->elementIndex = US_JP(0x116, 0x110);
+        UI_RECORD(scene, 1)->elementIndex = US_JP_DEMOS(0x11B, 0x115, 0x119, 0x113);
+        UI_RECORD(scene, 2)->elementIndex = US_JP_DEMOS(0x119, 0x113, 0x117, 0x111);
+        UI_RECORD(scene, REC_SCORE_INNING_SUFFIX)->elementIndex = US_JP_DEMOS(0x116, 0x110, 0x114, 0x10E);
     }
 
-#if VERSION >= VERSION_US
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
-    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+#if !REGION_JP
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 1, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_SUFFIX, 3, DEMO_VALUE(0x10E, 0x110), inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
 #endif
 
     if (g_Scores.Inning >= 10) {
@@ -281,14 +281,14 @@ void draw_ScoreInningHud(void) {
         UI_RECORD(scene, REC_SCORE_INNING_TENS)->flags |= UI_FLAG_VISIBLE;
         UI_RECORD(scene, REC_SCORE_INNING_TENS)->frame = 0;
         UI_RECORD(scene, REC_SCORE_INNING_ONES)->frame = UI_FRAME(1);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 1, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 2, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 4, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 5, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 1, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 2, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_TENS, 4, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONES, 5, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning % 10);
     } else {
         UI_RECORD(scene, REC_SCORE_INNING_ONE_DIGIT)->frame = UI_FRAME(2);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 3, US_JP(0x112, 0x10C), g_Scores.Inning);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 6, US_JP(0x112, 0x10C), g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 3, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, REC_SCORE_INNING_ONE_DIGIT, 6, US_JP_DEMOS(0x112, 0x10C, 0x110, 0x10A), g_Scores.Inning);
     }
 
     if (g_Scores.scores[0].total >= 10) {
@@ -440,6 +440,7 @@ void draw_initStarGaugeHud(void) {
 
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_BANNER)->frame = UI_FRAME(30);
     UI_RECORD(scene, REC_STAR_GAUGE_LOSE_TEXT)->frame = UI_FRAME(30);
+#if VERSION >= VERSION_JP // the demos read the exhibition table in Challenge mode too
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         if (g_Challenge.charIsSuperstar[g_Pitcher.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
@@ -447,7 +448,9 @@ void draw_initStarGaugeHud(void) {
         if (g_Challenge.charIsSuperstar[g_Batter.charID] != 0 && g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_BATTING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
-    } else {
+    } else
+#endif
+    {
         if (Static_Stats_Tables.charIsStarred[g_GameLogic.teamFielding][g_Pitcher.rosterID] != 0) {
             UI_RECORD(scene, REC_STAR_GAUGE_FIELDING_SUPERSTAR)->flags |= UI_FLAG_VISIBLE;
         }
@@ -639,7 +642,7 @@ void draw_OnBaseChemLinks(void) {
         UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_THIRD_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
-        playSoundEffect(0x1ab);
+        playSoundEffect(SFX_CHEMISTRY_LINK);
     }
     currentDrawingItem->func = onBaseChemLinkHud_update;
 }
@@ -777,10 +780,10 @@ void chargeGaugeHud_update(void) {
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] != 0) {
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
             if (g_Batter.chargeUp < 1.0f) {
-                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = US_JP(0x49, 0x48);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = LANG_US_JP(0x49, 0x48);
                 frame = 75.0f * g_Batter.chargeUp;
             } else {
-                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = US_JP(0x48, 0x47);
+                UI_RECORD(scene, REC_CHARGE_GAUGE_BAR)->elementIndex = LANG_US_JP(0x48, 0x47);
                 frame = (int)(31.0f * g_Batter.chargeDown) + 75;
             }
             if (g_Batter.chargeDown >= 1.0f) {

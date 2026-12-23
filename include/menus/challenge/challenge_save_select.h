@@ -18,13 +18,20 @@ typedef enum SaveSelectStep {
     SAVE_SELECT_CONFIRM = 8,
     SAVE_SELECT_SAVING = 9,
     SAVE_SELECT_CLOSE = 10,
-    SAVE_SELECT_LEAVE = 11,
-    SAVE_SELECT_WAIT_MESSAGE = 12, // never set
-    SAVE_SELECT_GO_BACK = 13,
-    SAVE_SELECT_CLOSE_TO_GO_BACK = 14,
-    SAVE_SELECT_CLOSE_DELAY = 15,
-    SAVE_SELECT_WAIT_STRONG_FIRST = 16,
-    SAVE_SELECT_WAIT_SAVE_FAILED = 17
+#if VERSION < VERSION_JP // the demos close and leave in one step, without waiting for the fade
+    SAVE_SELECT_LEAVE = SAVE_SELECT_CLOSE,
+    SAVE_SELECT_WAIT_MESSAGE, // never set
+    SAVE_SELECT_GO_BACK,
+    SAVE_SELECT_CLOSE_TO_GO_BACK = SAVE_SELECT_GO_BACK,
+#else
+    SAVE_SELECT_LEAVE,
+    SAVE_SELECT_WAIT_MESSAGE, // never set
+    SAVE_SELECT_GO_BACK,
+    SAVE_SELECT_CLOSE_TO_GO_BACK,
+#endif
+    SAVE_SELECT_CLOSE_DELAY,
+    SAVE_SELECT_WAIT_STRONG_FIRST,
+    SAVE_SELECT_WAIT_SAVE_FAILED
 } SaveSelectStep;
 
 // SaveSelectWork.anim: animation of the file list.
@@ -149,7 +156,9 @@ u16 glyphTextWidthForFont(u16 *p, u16 idx);
 u16 menuMessage_getStringWidth(s32 idx, u16 mode);
 u32 menuMessage_getString(s32 idx, u16 mode);
 void menuMessage_init(u8 arg0);
+#if VERSION >= VERSION_JP // not in the demos
 void saveSelect_loadSavedTeam(void);
+#endif
 void saveSelect_initFileMenu(void);
 void saveSelect_insertFileMenuTask(void);
 void saveSelect_updateDelete(void);

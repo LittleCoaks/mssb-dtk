@@ -1,5 +1,5 @@
 #include "menus/challenge/challenge_message.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "menus/challenge/menu_message_script.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"
@@ -6686,9 +6686,11 @@ s32 menuMessageScript600[25] = {
     MSG_END,
 };
 
-s32 menuMessageScript601[10] = {
+s32 menuMessageScript601[DEMO_VALUE(9, 10)] = {
     MSG_SET_CANCEL(0, 0),
+#if VERSION >= VERSION_JP // the demos keep the arrows on screen
     MSG_HIDE_ARROWS,
+#endif
     MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(1),
     MSG_WAIT_YES_NO,
@@ -6696,9 +6698,11 @@ s32 menuMessageScript601[10] = {
     MSG_END,
 };
 
-s32 menuMessageScript602[10] = {
+s32 menuMessageScript602[DEMO_VALUE(9, 10)] = {
     MSG_SET_CANCEL(0, 0),
+#if VERSION >= VERSION_JP // the arrows stay on screen in the demos
     MSG_HIDE_ARROWS,
+#endif
     MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(2),
     MSG_WAIT_YES_NO,

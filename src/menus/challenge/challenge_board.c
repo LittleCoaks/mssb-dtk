@@ -2,7 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
 #include "main/sound/jukebox.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_common.h"
 #include "header_rep_data.h"
@@ -105,9 +105,9 @@ static inline s16 abs16(int v) {
 
 
 UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
-    { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    { 0, DEMO_VALUE(195, 196), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, DEMO_VALUE(195, 196), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     UI_DESC(82, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(63, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(69, UI_DESC_STOPPED, 7, UI_NO_PARENT, 8, 0),
@@ -132,41 +132,41 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 2),
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 1),
     UI_DESC(10, UI_DESC_STOPPED, 8, 23, 8, 0),
-    UI_DESC(US_JP(213, 211), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(190, UI_DESC_STOPPED, 6, 27, 1, 0),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 7),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 6),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 5),
-    UI_DESC(US_JP(206, 205), UI_DESC_STOPPED, 6, 27, 1, 4),
-    UI_DESC(US_JP(220, 218), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(199, UI_DESC_STOPPED, 6, 33, 1, 2),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 33, 1, 3),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 33, 1, 0.0f, FALSE, 1, 2 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 37, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 37, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 37, 1, 0),
-    UI_DESC(US_JP(202, 201), UI_DESC_STOPPED, 6, 37, 1, 0),
-    UI_DESC(US_JP(220, 218), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(199, UI_DESC_STOPPED, 6, 42, 1, 2),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 42, 1, 3),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 42, 1, 0.0f, FALSE, 1, 2 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 46, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 46, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 49, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 49, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 52, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 52, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 52, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 52, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 57, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 57, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 57, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 57, 1, 0),
+    UI_DESC(US_JP_DEMO(213, 211, 210), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(189, 190), UI_DESC_STOPPED, 6, 27, 1, 0),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 7),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 6),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 5),
+    UI_DESC(US_JP_DEMO(206, 205, 204), UI_DESC_STOPPED, 6, 27, 1, 4),
+    UI_DESC(US_JP_DEMO(220, 218, 217), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(198, 199), UI_DESC_STOPPED, 6, 33, 1, 2),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 33, 1, 3),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 33, 1, 0.0f, FALSE, 1, 2 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 37, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 37, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 37, 1, 0),
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_STOPPED, 6, 37, 1, 0),
+    UI_DESC(US_JP_DEMO(220, 218, 217), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(198, 199), UI_DESC_STOPPED, 6, 42, 1, 2),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 42, 1, 3),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 42, 1, 0.0f, FALSE, 1, 2 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 46, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 46, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 49, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 49, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 52, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 52, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 52, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 52, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 57, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 57, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 57, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 57, 1, 0),
     UI_DESC(93, UI_DESC_STOPPED, 7, UI_NO_PARENT, 8, 0),
     UI_DESC(92, UI_DESC_STOPPED, 7, 62, 8, 0),
     UI_DESC(89, UI_DESC_STOPPED, 8, 63, 8, 0),
@@ -219,17 +219,17 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(9, UI_DESC_STOPPED, 8, 105, 8, 4),
     UI_DESC(23, UI_DESC_STOPPED, 8, 105, 8, 5),
     UI_DESC(25, UI_DESC_STOPPED, 8, 105, 8, 6),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 0),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 2),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 3),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 4),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 5),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 6),
-    UI_DESC(131, UI_DESC_STOPPED, 8, 108, 1, 7),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 1),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 2),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 3),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 4),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 5),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 6),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 8, 108, 1, 7),
     UI_DESC(31, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
     UI_DESC(30, UI_DESC_STOPPED, 8, UI_NO_PARENT, 8, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(54, UI_DESC_STOPPED, 6, 125, 21, 31),
     UI_DESC(36, UI_DESC_STOPPED, 6, 126, 21, 0),
@@ -527,13 +527,13 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(70, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
-    UI_DESC(US_JP(225, 222), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(197, UI_DESC_STOPPED, 6, 422, 1, 0),
-    UI_DESC(US_JP(226, 223), UI_DESC_STOPPED, 6, 422, 1, 1),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 422, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(US_JP_DEMO(225, 222, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(196, 197), UI_DESC_STOPPED, 6, 422, 1, 0),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_STOPPED, 6, 422, 1, 1),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 422, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(2, UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(20, UI_DESC_STOPPED, 6, 427, 1, 0),
+    UI_DESC(DEMO_VALUE(19, 20), UI_DESC_STOPPED, 6, 427, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(52, UI_DESC_STOPPED, 6, 429, 21, 31),
     UI_DESC(36, UI_DESC_STOPPED, 6, 430, 21, 0),
@@ -730,11 +730,11 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     UI_DESC(63, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(61, UI_DESC_STOPPED, 6, 622, 21, 0),
     UI_DESC(64, UI_DESC_STOPPED, 6, 622, 21, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 6, 625, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 625, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 6, 625, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 6, 625, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 6, 625, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 6, 625, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 6, 625, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 6, 625, 1, 0),
     UI_DESC(33, UI_DESC_STOPPED, 6, UI_NO_PARENT, 8, 0),
     UI_DESC(32, UI_DESC_STOPPED, 6, 630, 8, 0),
     UI_DESC(40, UI_DESC_STOPPED, 6, 630, 8, 1),
@@ -1457,31 +1457,31 @@ s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT] = {
 };
 
 UIRecordDescriptor challengeEndingUILayout[316] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
     UI_DESC(3, UI_DESC_STOPPED, 9, UI_NO_PARENT, 12, 0),
     UI_DESC(4, UI_DESC_STOPPED, 9, 2, 12, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 5, 4, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 4, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 5, 7, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 7, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 5, 10, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 10, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 10, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 5, 10, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 5, 15, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 15, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 15, 1, 0),
-    UI_DESC(US_JP(203, 202), UI_DESC_STOPPED, 5, 15, 1, 0),
-    UI_DESC(US_JP(224, 221), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
-    UI_DESC(196, UI_DESC_STOPPED, 5, 20, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 20, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(US_JP(204, 203), UI_DESC_STOPPED, 5, 20, 1, 0),
-    UI_DESC(US_JP(202, 201), UI_DESC_STOPPED, 5, 20, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 5, 4, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 4, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 5, 7, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 7, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 5, 10, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 10, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 10, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 5, 10, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 5, 15, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 15, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 15, 1, 0),
+    UI_DESC(US_JP_DEMO(203, 202, 201), UI_DESC_STOPPED, 5, 15, 1, 0),
+    UI_DESC(US_JP_DEMO(224, 221, 220), UI_DESC_STOPPED, 5, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(195, 196), UI_DESC_STOPPED, 5, 20, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 5, 20, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_STOPPED, 5, 20, 1, 0),
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_STOPPED, 5, 20, 1, 0),
     UI_DESC(6, UI_DESC_STOPPED, 7, UI_NO_PARENT, 12, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, UI_NO_PARENT, 12, 0),
     UI_DESC(10, UI_DESC_STOPPED, 7, 25, 12, 0),
@@ -1572,9 +1572,9 @@ UIRecordDescriptor challengeEndingUILayout[316] = {
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(71, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
     UI_DESC(70, UI_DESC_STOPPED, 5, UI_NO_PARENT, 21, 0),
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
     UI_DESC(2, UI_DESC_STOPPED, 6, UI_NO_PARENT, 1, 0),
-    UI_DESC(20, UI_DESC_STOPPED, 6, 116, 1, 0),
+    UI_DESC(DEMO_VALUE(19, 20), UI_DESC_STOPPED, 6, 116, 1, 0),
     UI_DESC(55, UI_DESC_STOPPED, 6, UI_NO_PARENT, 21, 0),
     UI_DESC(52, UI_DESC_STOPPED, 6, 118, 21, 31),
     UI_DESC(36, UI_DESC_STOPPED, 6, 119, 21, 0),
@@ -2093,7 +2093,7 @@ MenuEntryDef challengeEndingMenuEntries[314] = {
 };
 
 UIRecordDescriptor challengeEndingOverlayUILayout[3] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
     { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 24, 0.0f, FALSE, 0, 0 },
     {UI_DESC_END},
 };
@@ -2125,8 +2125,8 @@ s16 challengeEndingOverlayCloseFrames[4][6] = {
 };
 
 UIRecordDescriptor challengeCreditsUILayout[3] = {
-    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    { 0, US_JP(100, 89), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
+    { 0, EU_VALUE(292, US_JP_DEMO(291, 287, 286)), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    { 0, US_JP_DEMO(100, 89, 83), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 8, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     {UI_DESC_END},
 };
 
@@ -2136,8 +2136,8 @@ MenuEntryDef challengeCreditsMenuEntries[2] = {
 };
 
 UIRecordDescriptor challengeMovieUILayout[9] = {
-    { 0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    { 0, DEMO_VALUE(195, 196), { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
     { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 19, UI_NO_PARENT, 23, 0.0f, FALSE, 0, 0 },
@@ -2863,7 +2863,7 @@ void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry
     case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
-        overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
+        overrideUIPartTexture(scene, entry->handle, 1, DEMO_VALUE(0x82, 0x83), challengeUnlockedCharacters[challengeState->captain]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
@@ -3037,7 +3037,7 @@ void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
-        overrideUIPartTexture(scene, entry->handle, 1, 0x83, menuWork->newSuperstars[menuWork->newSuperstarSelected]);
+        overrideUIPartTexture(scene, entry->handle, 1, DEMO_VALUE(0x82, 0x83), menuWork->newSuperstars[menuWork->newSuperstarSelected]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
@@ -3297,9 +3297,11 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos don't mark the item the player holds
             } else if (challengeState->currentShopItem == row + idx) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#endif
             } else {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -3309,7 +3311,9 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
+#if VERSION >= VERSION_JP // the demos do not handle this state here
     case ENTRY_STATE_RELOAD:
+#endif
     case ENTRY_STATE_REFRESH: {
         s16 idx = menuWork->shopScroll;
         s16 row = entry->row;
@@ -3317,9 +3321,11 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_JP // the demos do not mark the item held
             } else if (challengeState->currentShopItem == row + idx) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+#endif
             } else {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -3329,6 +3335,22 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
+#if VERSION < VERSION_JP // the demos don't play the mark's animation after a scroll
+    case ENTRY_STATE_RELOAD: {
+        s16 idx = menuWork->shopScroll;
+        s16 row = entry->row;
+        if (challengeState->itemOwned[row + idx] == 1) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            } else {
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        } else {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        break;
+    }
+#endif
     case ENTRY_STATE_HIDE:
         entry->timer = 0xE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -4045,8 +4067,13 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(US_JP(48, 47)) = 1;
             }
-            entry->state = ENTRY_STATE_SHOWING_END;
+            entry->state = DEMO_VALUE(ENTRY_STATE_SHOWN, ENTRY_STATE_SHOWING_END);
         }
+#if VERSION < VERSION_JP // the demos leave the finished lightning on the screen
+        break;
+    case ENTRY_STATE_SHOWING_END:
+        break;
+#else
     case ENTRY_STATE_SHOWING_END: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if (UI_FRAME_NUMBER(obj->frame) >= 0x104) {
@@ -4056,6 +4083,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         }
         break;
     }
+#endif
     case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
@@ -4311,15 +4339,21 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
-        if (challenge_isCharRecruited(charID)) {
+#if VERSION >= VERSION_JP // the demos don't check that the player has the character
+        if (challenge_isCharRecruited(charID))
+#endif
+        {
             if (flag == 1) {
                 ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             }
-        } else {
+        }
+#if VERSION >= VERSION_JP // the demos leave it as it is
+        else {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
+#endif
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
@@ -5356,26 +5390,26 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].minDifficulty;
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C8, 0x1C5, 0x1B6));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C8, US_JP_DEMOS(0x1C5, 0x1B6, 0x1AA, 0x1A4)));
             }
         } else if (textAlt != -1 && (s32)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == TRUE &&
                    character->inGameMissionTracker[menuWork->starIndex].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_VALUE(0x1C9, US_JP_DEMOS(0x1C6, 0x1B7, 0x1AB, 0x1A5)));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
             }
@@ -6163,7 +6197,7 @@ void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
         s8 item = menuWork->newStarItems[row];
-        overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeShopItemCharacters[item]);
+        overrideUIPartTexture(scene, entry->handle, 1, DEMO_VALUE(0x82, 0x83), challengeShopItemCharacters[item]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
@@ -6193,7 +6227,7 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_VALUE(0x1CA, US_JP_DEMOS(0x1c7, 0x1B8, 0x1AC, 0x1A6)), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[0] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
@@ -6229,7 +6263,7 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_VALUE(0x1CA, US_JP_DEMOS(0x1c7, 0x1B8, 0x1AC, 0x1A6)), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[1] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
@@ -6389,7 +6423,7 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING: {
         UIRecord *obj;
         if (UI_FRAME_NUMBER(ENTRY_RECORD(scene, entry)->frame) == 0xDC) {
-            menuWork->playingSound = playMenuSound(0xD);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_TEAM_PHOTO);
         }
         obj = ENTRY_RECORD(scene, entry);
         if (UI_FRAME_NUMBER(obj->frame) >= 0x12C) {
@@ -7618,7 +7652,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_FADE_IN;
         break;
     case BOARD_FADE_IN:
-        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+        GXSetCopyClear(DEMO_VALUE(lbl_2_data_107C4, challengeBlackClearColor), 0xFFFFFF); // green in the demos
         switch (SCENE_MODE) {
         case CHALLENGE_SCENE_NEW:
         case CHALLENGE_SCENE_CONTINUE:
@@ -7854,7 +7888,7 @@ void challenge_boardMain(void) {
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
                 SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
@@ -7949,7 +7983,7 @@ void challenge_boardMain(void) {
         s16 v = item->childResult;
         if (v == 1 && menuWork->yesNoAnswer == 0) {
             FADE_TO_EVENT(challengeState->opponentCaptain, challengeState->matchPlainFade)
-            menuWork->playingSound = playMenuSound(0xB);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             SCENE_STATE = BOARD_MATCH_SOUND;
         } else if (v == 1 && menuWork->yesNoAnswer == 1) {
             SCENE_STATE = BOARD_IDLE;
@@ -8002,7 +8036,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_BOWSERJR:
         if (item->childResult == 1) {
-            menuWork->playingSound = playMenuSound(0xB);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
             SCENE_STATE = BOARD_BOWSERJR_SOUND;
         }
         break;
@@ -8080,7 +8114,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_MINIGAME:
         if (item->childResult == 1) {
-            menuWork->playingSound = playMenuSound(6);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MINIGAME_START);
             SCENE_STATE = BOARD_MINIGAME_SOUND;
         }
         break;
@@ -8136,7 +8170,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_PLAY_TOY_FIELD_SOUND;
         break;
     case BOARD_PLAY_TOY_FIELD_SOUND:
-        menuWork->playingSound = playMenuSound(0xB);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_MATCH_START);
         SCENE_STATE = BOARD_TOY_FIELD_SOUND;
         break;
     case BOARD_TOY_FIELD_SOUND:
@@ -8300,7 +8334,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_ENDING_FADE_OUT:
         if (sceneTransition.covered != 0) {
-            GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+            GXSetCopyClear(DEMO_VALUE(lbl_2_data_107C4, challengeBlackClearColor), 0xFFFFFF);
             SCENE_STATE = BOARD_UNLOAD_ENDING;
         }
         break;
@@ -8361,7 +8395,7 @@ void challenge_boardMain(void) {
         challengeScript_load(48);
         START_CHILD(challengeScript_runTask)
         menuWork->windowSoundOff = 1;
-        menuWork->playingSound = playMenuSound(0x10);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_SHOP_OPEN);
         SCENE_STATE = BOARD_WAIT_SHOP_CHOICE;
         break;
     case BOARD_WAIT_SHOP_CHOICE: {
@@ -8505,7 +8539,8 @@ void challenge_boardMain(void) {
         challenge_saveCarryOver();
         challenge_unlockSuperstars();
         setCurrentTaskState(0);
-        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
+        // The demos use the operation that saves a Challenge file.
+        startMemoryCardTask(0, 0, 0, 0, 1, DEMO_VALUE(MCARD_OPERATION_SAVE_CHALLENGE, MCARD_OPERATION_SAVE_OPTIONS), 1, superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
         SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
     case BOARD_WAIT_SAVE_ENDING:
@@ -8808,7 +8843,9 @@ void challenge_initNewGame(void) {
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables.challengeDifficulty;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = difficulty;
+#endif
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
@@ -8895,7 +8932,9 @@ void challenge_initNewGameKeepItems(void) {
 
     challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables.challengeDifficulty;
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = difficulty;
+#endif
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
@@ -8993,7 +9032,9 @@ void challengeBoard_draw(void) {
             updateMenuSceneActors();
         }
     }
+#if VERSION >= VERSION_JP // the demos don't set this after drawing
     GXSetZCompLoc(FALSE);
+#endif
 }
 
 // .text:0x00020258 size:0x4 mapped:0x8065F2EC
@@ -9227,27 +9268,39 @@ void challengeDebugMenu_task(void) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
                         if (challengeState->coins > 0) {
-                            playMenuSound(0x37);
+#if VERSION >= VERSION_JP // the demos play no sound here
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                             challenge_addCoins(-1);
                         } else {
-                            playMenuSound(0x37);
+#if VERSION >= VERSION_JP // no sound in the demos
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                             challengeState->coins = CHALLENGE_MAX_COINS;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < CHALLENGE_MAX_COINS) {
-                            playMenuSound(0x37);
+#if VERSION >= VERSION_JP // no sound in the demos
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                             challenge_addCoins(1);
                         } else {
-                            playMenuSound(0x37);
+#if VERSION >= VERSION_JP // no sound in the demos
+                            playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                             challengeState->coins = 0;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
-                        playMenuSound(0x37);
+#if VERSION >= VERSION_JP // no sound in the demos
+                        playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        playMenuSound(0x37);
+#if VERSION >= VERSION_JP // no sound in the demos
+                        playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
+#endif
                         challengeState->coins = CHALLENGE_MAX_COINS;
                     }
                 }

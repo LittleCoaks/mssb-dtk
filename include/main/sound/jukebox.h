@@ -59,6 +59,9 @@ E(u32, JUKEBOX_MODE) jukeboxGetMode(void);
 u32 jukeboxGetState(void);
 JukeboxTrack* jukeboxGetCurrent(void);
 void jukeboxSetVolume(u8 left, u8 right);
+#if VERSION < VERSION_JP // only the demos have this one
+void jukeboxNext(void);
+#endif
 u16 jukeboxGetVolume(void);
 BOOL jukeboxTryCmd(s32 cmd);
 extern JukeboxTrack jukeboxWork[16]; // one per stream
@@ -81,7 +84,7 @@ typedef struct StreamDescriptor {
     /* 0x0C */ u32 sizeC;
 } StreamDescriptor; // size 0x10
 
-extern StreamDescriptor streamDescriptors[15];   // 0x800E87B4, 0xF0 bytes
+extern StreamDescriptor streamDescriptors[];   // 0x800E87B4, 0xF0 bytes
 
 void jukeboxCmd(u32 cmd);
 void jukeboxInit(void);

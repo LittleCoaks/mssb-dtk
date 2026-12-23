@@ -1,6 +1,6 @@
 # Roadmap
 
-The USA release (`GYQE01`) is fully matched: all 6,472 functions match, and all of its files are linked from source. This page says what comes next and in what order. It is a draft plan: change it by pull request.
+The USA release (`GYQE01`) is fully matched: all 6,472 functions match. The Japanese and European releases and both demos are matched too, and every file of every version is linked from source. This page says what comes next and in what order. It is a draft plan: change it by pull request.
 
 Counts are from 2026-12-22.
 
@@ -22,7 +22,7 @@ These hold throughout:
 | 1 | [Version support](#1-version-support) | our source compiles for `GYQJ01`, and CI checks every version |
 | 2 | [Organization, round 1](#2-organization) | done: every file in `src/menus` is in a folder named for what it does |
 | 3 | A trial of [naming](#4-naming) and [cleanup](#5-cleanup) on `src/game/batting` | done |
-| 4 | [The other versions](#3-the-other-versions) | each version's sha1 check passes with our source linked |
+| 4 | [The other versions](#3-the-other-versions) | done: all five versions pass their sha1 checks with our source linked |
 | 4 | Naming and cleanup for the rest | first pass done for every folder. What is left is in each section |
 | 5 | Organization, round 2 | file names, merges and headers use what naming found |
 
@@ -44,15 +44,11 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 What exists:
 
 - All five versions split and rebuild, and pass their sha1 checks.
-- `GYQE01`, `GYQJ01` and `GYQP01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
+- All five versions are linked from our source. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `objects.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
 - CI has a job for the other versions. It skips each one until its files are in the private build container ([github_actions.md](github_actions.md)).
-
-To do:
-
-- Do the same for the demos: run the carry-over script and compile the shared source.
 
 ## 2. Organization
 
@@ -67,13 +63,9 @@ Move files in their own pull request, with one commit per folder and no other ch
 
 ## 3. The other versions
 
-Suggested order: `GYQJ01`, `GYQP01`, then the two demos. The Japanese release is by far the closest to `GYQE01`, so it tests the tools with the fewest real differences. The demos are nearly the same as each other.
+Done. The Japanese and European releases and both demos are linked from source ([versions.md](versions.md)).
 
-`GYQJ01` is done, and `GYQP01` is done except for one function ([versions.md](versions.md)).
-
-For each version, get the shared source to compile first, then work through the functions that differ.
-
-This also tests the USA source. A form that matches one version by luck will often fail on another. The first places to check are the guesses that [splits.md](splits.md) marks as tie-breaks, and the blocks that are sized to fill a gap.
+The other versions also test the USA source. A form that matches one version by luck often fails on another.
 
 Version differences go behind `#if` in the shared file. `src/main/system/build_date.c` is one example: every version has its own date stamp.
 

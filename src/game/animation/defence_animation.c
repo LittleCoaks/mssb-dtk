@@ -191,10 +191,10 @@ void hideAllFielderModels(void) {
 
 // .text:0x0006AEC0 size:0x20
 void fn_3_6AEC0(void) {
-    g_MatchHudState[0xC8] = FALSE;
-    g_MatchHudState[0xC9] = FALSE;
-    g_MatchHudState[0xCA] = FALSE;
-    g_MatchHudState[0xD4] = FALSE;
+    g_MatchHudState[MATCH_HUD_BYTE(0xC8)] = FALSE;
+    g_MatchHudState[MATCH_HUD_BYTE(0xC9)] = FALSE;
+    g_MatchHudState[MATCH_HUD_BYTE(0xCA)] = FALSE;
+    g_MatchHudState[MATCH_HUD_BYTE(0xD4)] = FALSE;
 }
 
 const f32 lbl_3_rodata_1030 = 1.5707964f;

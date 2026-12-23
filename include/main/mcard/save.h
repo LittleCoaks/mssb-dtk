@@ -16,7 +16,7 @@
 #define SAVE_BLOCK_MASK_ALL 0xF
 #define SAVE_ICON_BYTES 0x2380   // the save file icon data
 #define SAVE_BANNER_BYTES 0xE60  // the save file banner data: colour-indexed (96 x 32 pixels, 0x200-byte palette)
-#define SAVE_IMAGE_BYTES 0x10000 // the size of the save image
+#define SAVE_IMAGE_BYTES US_JP_DEMO(0x10000, 0x10000, 0xD600) // the size of the save image
 
 // Block header written in front of each checksummed block of the save image.
 typedef struct SaveBlockHeader {
@@ -44,17 +44,29 @@ typedef struct SaveOptions {
 } SaveOptions; // size: 0x5B0
 
 typedef struct SaveChallengeSlot {
+#if VERSION >= VERSION_JP // the demos save no size or CRC per block
     /* 0x0 */ SaveBlockHeader header;
+#endif
     /* 0x4 */ ChallengeState state;
 } SaveChallengeSlot; // size: 0x450C
 
 // Memory card save image (the 0x10000-byte card I/O buffer).
 typedef struct SaveImage {
+#if VERSION >= VERSION_JP // the demos have another order, below
     /* 0x000 */ u8 _000[0x44];
     /* 0x044 */ SaveBlockHeader header;
     /* 0x048 */ SaveOptions options;
     /* 0x5F8 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
     /* 0xD51C */ u8 padding[SAVE_IMAGE_BYTES - 0xD51C];
+#else // the demos put the Challenge slots before the options and have no block headers
+    /* 0x0000 */ u8 _000[0x44];
+    /* 0x0044 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
+    /* 0xCF5C */ SaveOptions options;
+    /* 0xD50C */ u32 dataBytes;  // offset of padding
+    /* 0xD510 */ u8 systemByte1E; // copy of g_System._1E; purpose unknown
+    /* 0xD511 */ u8 _D511[3];
+    /* 0xD514 */ u8 padding[SAVE_IMAGE_BYTES - 0xD514];
+#endif
 } SaveImage; // size: 0x10000
 
 // In-memory copy of the save's Challenge slots and option tables.
@@ -70,11 +82,24 @@ extern SaveImage g_SaveImage;
 // Owner of g_SaveMirror. Other modules also declare it with their own view type.
 extern SaveMirror g_SaveMirror;
 
+// The Challenge slots that the save select screen shows. The demos keep a copy of them for it in g_TeamManagement
+// (main/team_management/team_state.h).
+#if VERSION >= VERSION_JP
+#define SAVE_SELECT_SLOTS g_SaveMirror.challenge
+#define SAVE_SELECT_SLOT_USED g_SaveMirror.challengeSlotUsed
+#else
+#define SAVE_SELECT_SLOTS g_TeamManagement.saveSlots
+#define SAVE_SELECT_SLOT_USED g_TeamManagement.saveSlotUsed
+#endif
+
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);
 u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg);
 void applyLoadedSaveData(u8 mode, u8 slotIdx);
 BOOL validateChallengeSave(void);
 BOOL tickMemoryCardTimer(void);
+#if VERSION < VERSION_JP // only the demos have this function
+u16 getMemoryCardTimer(void);
+#endif
 void setMemoryCardTimer(u16 frames);
 extern u32 saveFileBlocks;
 extern u32 saveBannerSize;

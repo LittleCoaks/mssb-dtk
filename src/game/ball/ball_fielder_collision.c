@@ -113,6 +113,9 @@ void processBallFielderCollision(u8 source) {
 u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
     f32 lowY;
+#if VERSION < VERSION_JP // for the demos' test in two steps
+    f32 otherLowY;
+#endif
 
     if (((CharacterModel**)hugeAnimStruct.objects)[fielderIndex]->footFlags & 6) {
         return TRUE;
@@ -121,7 +124,12 @@ u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     lowY = -offset.y;
     offset.x = offset.y = offset.z = 0.0f;
     getAnimationCollisionOffset(fielderIndex, 0x1F, &offset);
+#if VERSION >= VERSION_JP // the demos do the same test in two steps
     if ((height >= lowY) | (height >= -offset.y)) {
+#else
+    otherLowY = -offset.y;
+    if (height >= lowY || height >= otherLowY) {
+#endif
         return TRUE;
     }
     return FALSE;
@@ -164,7 +172,7 @@ void fielderDust_spawn(Vec* pos, u8 source) {
         tail->next = added->particles;
         existing->count += added->count;
     } else {
-        emitter = allocParticleEffect(fielderDust_draw, 0x80, 0, count, TRUE, 0x1A);
+        emitter = allocParticleEffect(fielderDust_draw, PARTICLE_PRIORITY_DEFAULT, 0, count, TRUE, 0x1A);
         if (emitter != NULL) {
             emitter->count = count;
             fielderDust_initParticles(pos, emitter, count);
@@ -174,14 +182,14 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     }
     if (source) {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            sfx = 5;
+            sfx = PEACH_SOUND_FIELDER_DUST;
         } else {
-            sfx = 14;
+            sfx = 14; // not used, the sound plays only in Peach Garden
         }
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-        sfx = 4;
+        sfx = PEACH_SOUND_BALL_DUST;
     } else {
-        sfx = 13;
+        sfx = 13; // not used, the sound plays only in Peach Garden
     }
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
@@ -246,7 +254,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
     link = &emitter->particles;
     deadTail = NULL;
     deadHead = NULL;
-    GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
+    GXSetZMode(GX_ENABLE, GX_LEQUAL, DEMO_VALUE(GX_ENABLE, GX_DISABLE)); // in the demos the dust hides what is drawn behind it later
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->lifetime != 0) {

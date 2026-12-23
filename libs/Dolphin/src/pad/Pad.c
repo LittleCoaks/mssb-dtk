@@ -1,8 +1,13 @@
 #include "Dolphin/pad.h"
 #include "Dolphin/si.h"
 #include "Dolphin/os.h"
+#include "BuildSettings.h"
 
+#if VERSION >= VERSION_JP
 const char* __PADVersion = "<< Dolphin SDK - PAD\trelease build: Aug  6 2003 04:30:02 (0x2301) >>";
+#else // the demos link the April 2004 build
+const char* __PADVersion = "<< Dolphin SDK - PAD\trelease build: Apr  5 2004 04:14:49 (0x2301) >>";
+#endif
 
 // forward declarations of static functions.
 static void SPEC0_MakeStatus(s32 chan, PADStatus* status, u32 data[2]);

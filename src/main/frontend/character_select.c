@@ -1,5 +1,5 @@
 #include "main/frontend/character_select.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/challenge/unlocks.h"
 #include "musyx/musyx.h"
 #include "game/math/vec_math.h"
@@ -293,6 +293,11 @@ u8 mapCaptainCursorPositionToCharID[] = {
     0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
 };
 CHECK_ROWS(mapCaptainCursorPositionToCharID, NUM_CAPTAINS);
+#if VERSION < VERSION_JP // the demos offer only Mario and Wario
+/* The two entries of mapCaptainCursorPositionToCharID that the trial lets the players pick. */
+#define TRIAL_SLOT_MARIO  0
+#define TRIAL_SLOT_WARIO  10
+#endif
 u8 captainGridNearestColumns[CAPTAINS_PER_PAGE][CAPTAINS_PER_PAGE] = {
     { 0, 1, 2, 3, 4, 5 },
     { 1, 0, 2, 3, 4, 5 },
@@ -367,15 +372,15 @@ enum {
     REC_MSG_BOX_TEXT = 8,        // the message text
 };
 UIRecordDescriptor messageBoxUIRecords[10] = {
-    UI_DESC(US_JP(209, 207), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_BACKGROUND
-    UI_DESC(US_JP(223, 220), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_PANEL
-    UI_DESC(195, UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(226, 223), UI_DESC_PLAYING, 2, 1, 1, 0),  // REC_MSG_BOX_CURSOR
-    UI_DESC(US_JP(202, 201), UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(204, 203), UI_DESC_PLAYING, 2, 1, 1, 0),
-    UI_DESC(US_JP(211, 209), UI_DESC_STOPPED, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_WAIT_PROMPT
-    UI_DESC(188, UI_DESC_PLAYING, 2, 6, 1, 0),
-    { UI_DESC_TEXT, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 2, 1, 1, 0.0f, FALSE, 1, 0 },  // REC_MSG_BOX_TEXT
+    UI_DESC(US_JP_DEMO(209, 207, 206), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_BACKGROUND
+    UI_DESC(US_JP_DEMO(223, 220, 219), UI_DESC_PLAYING, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_PANEL
+    UI_DESC(DEMO_VALUE(194, 195), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(226, 223, 222), UI_DESC_PLAYING, 2, 1, 1, 0),  // REC_MSG_BOX_CURSOR
+    UI_DESC(US_JP_DEMO(202, 201, 200), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(204, 203, 202), UI_DESC_PLAYING, 2, 1, 1, 0),
+    UI_DESC(US_JP_DEMO(211, 209, 208), UI_DESC_STOPPED, 2, UI_NO_PARENT, 1, 0),  // REC_MSG_BOX_WAIT_PROMPT
+    UI_DESC(DEMO_VALUE(187, 188), UI_DESC_PLAYING, 2, 6, 1, 0),
+    { UI_DESC_TEXT, US_JP_DEMO(212, 210, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 2, 1, 1, 0.0f, FALSE, 1, 0 },  // REC_MSG_BOX_TEXT
     { UI_DESC_END },
 };
 #if VERSION >= VERSION_US
@@ -396,18 +401,20 @@ u8 messageBoxLayoutAnchors[11 * 2] = {
     2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
 };
 #else
+#define PANEL(element) ((element) - DEMO_VALUE(1, 0)) // the element numbers are one lower in the demos
 u16 messageBoxLayoutElements[10][3] = {
-    { 0xDA, 0xC7, 0x0 },
-    { 0xDA, 0xC7, 0x0 },
-    { 0xD9, 0xC6, 0x1 },
-    { 0xD9, 0xC6, 0x1 },
-    { 0xDE, 0xC5, 0x2 },
-    { 0xDC, 0xC3, 0x3 },
-    { 0xDB, 0xC8, 0x4 },
-    { 0xDD, 0xC4, 0x3 },
-    { 0xDD, 0xC4, 0x3 },
-    { 0xDD, 0xC4, 0x3 },
+    { PANEL(0xDA), PANEL(0xC7), 0x0 },
+    { PANEL(0xDA), PANEL(0xC7), 0x0 },
+    { PANEL(0xD9), PANEL(0xC6), 0x1 },
+    { PANEL(0xD9), PANEL(0xC6), 0x1 },
+    { PANEL(0xDE), PANEL(0xC5), 0x2 },
+    { PANEL(0xDC), PANEL(0xC3), 0x3 },
+    { PANEL(0xDB), PANEL(0xC8), 0x4 },
+    { PANEL(0xDD), PANEL(0xC4), 0x3 },
+    { PANEL(0xDD), PANEL(0xC4), 0x3 },
+    { PANEL(0xDD), PANEL(0xC4), 0x3 },
 };
+#undef PANEL
 u8 messageBoxLayoutAnchors[10 * 2] = {
     2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
 };
@@ -645,7 +652,9 @@ remove:
     messageBox.isOpen = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
+#if VERSION >= VERSION_JP // in the demos a message box does not touch the reset lock
     g_System.resetAllowed = 1;
+#endif
 }
 
 #define CSS_TEXT_LAYOUT_ELEMENTS messageBoxLayoutElements
@@ -694,7 +703,7 @@ void messageBox_init(void) {
         UI_RECORD((MenuScene*)item, 4)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD((MenuScene*)item, 5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        overrideUIPartTexture(item, 4, 1, US_JP(0xCD, 0xCC), messageBox.cursor);
+        overrideUIPartTexture(item, 4, 1, US_JP_DEMO(0xCD, 0xCC, 0xCB), messageBox.cursor);
         UI_RECORD((MenuScene*)item, REC_MSG_BOX_CURSOR)->flags &= ~UI_FLAG_VISIBLE;
     }
 
@@ -706,10 +715,10 @@ void messageBox_init(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        sndFXStartEx(0x1C2, menuFxVolumes[11], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_MESSAGE_WAIT, MENU_FX_VOLUME(11), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
-        sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 
     ((u16 *)((u8 *)item + 0x18))[0] = 0;
@@ -1121,14 +1130,19 @@ void captainGrid_setSlotTeam(int team, int charID, BOOL add) {
 
 int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pressed, u16 repeat) {
     s32 taken[NUM_CAPTAINS];
-    s32 count;
     s32 i;
     s32 k;
+#if VERSION >= VERSION_JP // the demos always go to the next free captain
+    s32 count;
     s32 r;
     s32 row;
     s32 col;
+#else
+    s32 slot;
+#endif
 
     charSelectStruct.cursorTimer[player] = 3;
+#if VERSION >= VERSION_JP
     for (i = 0, count = NUM_CAPTAINS; i < NUM_CAPTAINS; i++) {
         taken[i] = -1;
         if (charSelectStruct.slotTeam[i] >= 0) {
@@ -1218,6 +1232,38 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
             sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
     }
+#else // only Mario and Wario can be picked in the trial: no random pick, and every direction moves to the next free one
+    for (i = 0; i < NUM_CAPTAINS; i++) {
+        taken[i] = -1;
+        if (charSelectStruct.slotTeam[i] >= 0) {
+            taken[i] = 0;
+        } else if (i != TRIAL_SLOT_MARIO && i != TRIAL_SLOT_WARIO) {
+            taken[i] = 0;
+        } else {
+            for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
+                if (k != player && charSelectStruct.cursorPos[k] == i && charSelectStruct.cursorTimer[k] != 0) {
+                    taken[i] = k + 1;
+                    break;
+                }
+            }
+        }
+    }
+    if ((repeat & INPUT_BUTTON_RIGHT) || (repeat & INPUT_BUTTON_LEFT) || (repeat & INPUT_BUTTON_UP) ||
+        (repeat & INPUT_BUTTON_DOWN)) {
+        slot = charSelectStruct.cursorPos[player];
+        for (i = 0; i < NUM_CAPTAINS; i++) {
+            slot++;
+            if (slot >= NUM_CAPTAINS) {
+                slot = 0;
+            }
+            if (taken[slot] < 0) {
+                break;
+            }
+        }
+        charSelectStruct.cursorPos[player] = slot;
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+    }
+#endif
     charSelectStruct.selectedCharID[player] = mapCaptainCursorPositionToCharID[charSelectStruct.cursorPos[player]];
     if (pressed & INPUT_TRIGGER_L) {
         for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
@@ -1493,6 +1539,11 @@ void captainGrid_init(void) {
 
     for (i = 0; i < NUM_CAPTAINS; i++) {
         overrideUIPartTexture(item, REC_CAPTAIN_ICON + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
+#if VERSION < VERSION_JP // the trial covers the captains that cannot be picked
+        if (i != TRIAL_SLOT_MARIO && i != TRIAL_SLOT_WARIO) {
+            overrideUIPartTexture(item, (u32)i + REC_CAPTAIN_ICON, 1, 0x19, 0x36);
+        }
+#endif
         UI_RECORD_AT((MenuScene*)item, REC_CAPTAIN_ICON, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.captainGridFromCharacters != 0) {
             for (j = 0; j < NUM_CAPTAINS; j++) {
@@ -1777,9 +1828,11 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
         if (charSelectStruct.slotUnavailable[i] != 0 && charSelectStruct.randomTimer[player] >= 0) {
             count--;
             taken[i] = 0;
+#if VERSION >= VERSION_JP // in the demos a random pick can stop on a character that a team already has
         } else if (charSelectStruct.slotTeam[i] >= 0 && charSelectStruct.randomTimer[player] >= 0) {
             count--;
             taken[i] = 0;
+#endif
         } else if (characterIconsOnCSS[i] == (u8)CHAR_ID_NONE) {
             count--;
             taken[i] = 5;

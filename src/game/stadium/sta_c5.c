@@ -225,12 +225,14 @@ static f32 barrelSplashSideOffsets[2][2] = {
     {-3.0f, 0.0f},
 };
 
+#if VERSION >= VERSION_JP // the demos draw it from the lower water surface, see dkJungle_distortionTask
 static DKJungleDrawFuncTable distortionDrawTasks = {
     {
         {0, dkJungle_drawDistortion},
         {0, dkJungle_drawDistortion},
     },
 };
+#endif
 
 static u8 lbl_3_data_1BA6C = 1;
 static u8 pickSwayTarget = 1;
@@ -499,12 +501,14 @@ void loadDKJungle(void** files) {
     obj[1].fadeByDepth = 1;
     obj[1].alpha = 0xFF;
     obj[1].effect = &lowerSurfaceEffect;
-    obj[1].preDraw = dkJungle_disableZWrite;
+    obj[1].preDraw = DEMO_VALUE(dkJungle_distortionTask, dkJungle_disableZWrite);
     obj[1].postDraw = NULL;
     obj[1].facesCamera = 0;
     obj[1].cameraBone = -1;
     obj[1].drawPass = 1;
+#if VERSION >= VERSION_JP // the demos draw the distortion in preDraw
     insertSceneTask(dkJungle_distortionTask, 5);
+#endif
 
     obj[2].type = DK_OBJ_BACKGROUND;
     obj[2].model = getJungleActor(actorIdx + 3);
@@ -889,7 +893,7 @@ int dkJungle_findObjectIndexById(u8 id) {
             return i - 1;
         }
     }
-    OSPanic("sta_c5.c", EU_VALUE(1609, 1591), "//OZ \x96\xDF\x82\xE8\x92\x6C\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1\n");
+    OSPanic("sta_c5.c", EU_VALUE(1609, DEMO_VALUE(1585, 1591)), "//OZ \x96\xDF\x82\xE8\x92\x6C\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1\n");
     return 0;
 }
 
@@ -988,11 +992,13 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
         target.z = g_Ball.ballPosition.z - cannon->pos.z;
         PSVECNormalize(&target, &target);
         dot = PSVECDotProduct(&target, &forward);
+#if VERSION >= VERSION_JP // the demos don't clamp the cosine
         if (dot > 1.0f) {
             dot = 1.0f;
         } else if (dot < -1.0f) {
             dot = -1.0f;
         }
+#endif
         angle = 57.29578f * (f32)acos(dot);
         if (angle > 90.0f) {
             angle = 90.0f;
@@ -1006,9 +1012,11 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
 
     switch (cannon->mode) {
     case DK_CANNON_IDLE:
+#if VERSION >= VERSION_JP // in the demos the cannon can still fire after the ball is fielded
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             break;
         }
+#endif
         if (!barrelChanceRolled) {
             barrelChanceRolled = TRUE;
             if (rng(100) + 1 > 63) {
@@ -1038,7 +1046,7 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
                 PSVECScale(&targetDir, 52.0f, &target);
             }
             dkBarrelLaunch(cannon->barrel, target.x, target.z);
-            playStadiumHazardSound(0);
+            playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
         }
         break;
     case DK_CANNON_FIRE_ON_PASS:
@@ -1057,7 +1065,7 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
             dkCannonStartRecoil(cannon);
             cannon->barrel->state = DK_BARREL_ROLLING;
             cannon->mode = DK_CANNON_RECOIL;
-            playStadiumHazardSound(0);
+            playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
         }
         break;
     }
@@ -1209,7 +1217,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
                 cannon->barrel->state = DK_BARREL_ROLLING;
                 cannon->mode = DK_CANNON_RECOIL;
                 barrelLaunchLocked = TRUE;
-                playStadiumHazardSound(0);
+                playStadiumHazardSound(DK_SOUND_CANNON_FIRE);
             }
             break;
         case DK_CANNON_RECOIL:
@@ -1235,7 +1243,7 @@ void dkCannonOnHitByBall(void) {
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
 void dkBarrelSpawnSmoke(void) {
-    DKJungleSmokeEmitter* emitter = allocParticleEffect((void*)dkBarrelSmokeUpdate, 0x80, 0, 8, 1, 0);
+    DKJungleSmokeEmitter* emitter = allocParticleEffect((void*)dkBarrelSmokeUpdate, PARTICLE_PRIORITY_DEFAULT, 0, 8, 1, 0);
 
     if (emitter != NULL) {
         dkBarrelSmokeInit(emitter);
@@ -1469,7 +1477,7 @@ static inline void checkBarrelKlaptrapCollision(DKJungleBarrel* barrel, DKJungle
     }
     if (alongX <= 3.0 && alongZ <= 1.75) {
         klaptrap->state = DK_KLAPTRAP_FLATTENED;
-        playStadiumHazardSound(0xb);
+        playStadiumHazardSound(DK_SOUND_KLAPTRAP_FLATTEN);
     }
 }
 
@@ -1501,9 +1509,9 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
         next.y = 0.0f;
         barrel->velY = 0.5f * -barrel->velY;
         if (barrel->velY > 0.022f) {
-            playStadiumHazardSound(1);
+            playStadiumHazardSound(DK_SOUND_BARREL_BOUNCE);
         } else if (barrelRollSfxEmitterId == -1) {
-            barrelRollSfxEmitterId = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &next, &vel, 3);
+            barrelRollSfxEmitterId = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_BARREL_ROLL_LOOP, &next, &vel, 3);
         } else {
             updateOrRemoveEmitter(barrelRollSfxEmitterId, &next, &vel);
         }
@@ -1582,7 +1590,7 @@ s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
         alongX = fabsInline(alongX);
         alongZ = fabsInline(alongZ);
         if (alongX <= 3.0 && alongZ <= 1.75) {
-            playStadiumHazardSound(4);
+            playStadiumHazardSound(DK_SOUND_BARREL_HIT_FIELDER);
             return (s8)fielderOrder[i];
         }
     }
@@ -1729,7 +1737,7 @@ void dkBarrelUpdate(DKJungleBarrel* barrel) {
             barrel->state = DK_BARREL_BREAKING;
             updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
             barrelRollSfxEmitterId = -1;
-            playStadiumHazardSound(3);
+            playStadiumHazardSound(DK_SOUND_BARREL_BREAK);
             fn_3_F3A04((StadiumObject*)barrel);
             dkBarrelStartBreak(barrel);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
@@ -1770,7 +1778,7 @@ void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
 void dkBarrelOnHitByBall(void) {
-    playStadiumHazardSound(5);
+    playStadiumHazardSound(DK_SOUND_BARREL_HIT_BY_BALL);
     ballState_thrown_to_holding();
     processFielderAutoCatch();
     g_FieldingLogic.knockoutFinished = 1;
@@ -2045,7 +2053,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
         obj->timer = 0;
         obj->state = DK_KLAPTRAP_ATTACHED;
         if ((u8)isWorldPosOnScreen((Vec*)&fielder->pos)) {
-            playStadiumHazardSound(10);
+            playStadiumHazardSound(DK_SOUND_KLAPTRAP_ATTACH);
         }
         g_Fielders[obj->targetFielder].attachedKlaptrapCount++;
         obj->targetCharId = fielder->CharID;
@@ -2359,7 +2367,7 @@ void dkKlaptrapSpawnSplash(DKJungleKlaptrap* obj) {
         case DK_KLAPTRAP_CHASING:
             if (obj->timer % klaptrapSplashInterval_Chasing == 0) {
                 spawnScaledWaterSplash(&obj->pos, 1, klaptrapSplashSize_Chasing, klaptrapSplashHeight);
-                playStadiumHazardSound(8);
+                playStadiumHazardSound(DK_SOUND_KLAPTRAP_CHASE_SPLASH);
             }
             break;
         }
@@ -2397,8 +2405,10 @@ void dkKlaptrapOnHitByBall(int idx) {
             stadiumStar_award(pos.x, pos.y - 5.0f, pos.z);
             obj->awarded = TRUE;
         }
-        playStadiumHazardSound(9);
+        playStadiumHazardSound(DK_SOUND_KLAPTRAP_HIT);
+#if VERSION >= VERSION_JP // in the demos a Klaptrap hit doesn't change a catch that has started
         dkCannonOnHitByBall();
+#endif
     }
 }
 
@@ -2408,11 +2418,21 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFA4 size:0x2C mapped:0x8072E038
+#if VERSION >= VERSION_JP // the demos draw the distortion from the lower surface, not in its own pass
 void dkJungle_disableZWrite(StadiumObject* obj) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
+#endif
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
+#if VERSION < VERSION_JP // the demos do all of it just before they draw the lower water surface
+void dkJungle_distortionTask(StadiumObject* obj) {
+    screenBlurState.flags = UI_BLUR_CAPTURE_ONCE;
+    captureFullFrame();
+    dkJungle_drawDistortion();
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+}
+#else
 void dkJungle_distortionTask(void) {
     if (hugeAnimStruct.stadiumLoaded == 0) {
         removeCurrentDrawingItem();
@@ -2423,6 +2443,7 @@ void dkJungle_distortionTask(void) {
         addDrawCallback(1, &distortionDrawTasks.entries[drawBufferIndex]);
     }
 }
+#endif
 
 // .text:0x000EEE3C size:0xE8 mapped:0x8072DED0
 void dkJungle_drawDistortion(void) {
@@ -2431,12 +2452,22 @@ void dkJungle_drawDistortion(void) {
     Vec pos;
     MtxPtr m;
 
+#if VERSION >= VERSION_JP // see dkJungle_distortionTask
     screenBlurState.flags = UI_BLUR_CAPTURE_ONCE;
     captureFullFrame();
+#endif
     SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    for (bone = (sBone*)actor->drawPriorityList.Head; bone != NULL;
+#if VERSION >= VERSION_JP // the demos also move the distortion here
+    bone = (sBone*)actor->drawPriorityList.Head;
+#else
+    applyActorControl(distortionActor);
+    bone = (sBone*)actor->drawPriorityList.Head;
+    dkJungle_updateDistortionSway();
+    dkJungle_updateNoiseTexture();
+#endif
+    for (; bone != NULL;
          bone = (sBone*)bone->drawPriorityLink.Next, GXSetTevDirect(GX_TEVSTAGE0)) {
         m = bone->forwardMtx;
         pos.x = m[0][3];
@@ -2465,7 +2496,7 @@ void dkJungle_initNoiseTexture(void) {
     GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
     jungleIndTexData = acquireIndirectTexBuffer(DK_NOISE_SIZE, DK_NOISE_SIZE, &jungleIndTexObj);
     if (jungleIndTexData == NULL) {
-        OSPanic("sta_c5.c", EU_VALUE(4176, 4136), "error\n");
+        OSPanic("sta_c5.c", EU_VALUE(4176, DEMO_VALUE(4028, 4136)), "error\n");
     }
     for (y = 0; y < DK_NOISE_SIZE; y++) {
         for (x = 0; x < DK_NOISE_SIZE; x++) {
@@ -2764,8 +2795,8 @@ void dkJungle_updateAmbientSound(void) {
         return;
     }
     if (ambientSoundPaused) {
-        ambientEmitterA = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
-        ambientEmitterB = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
+        ambientEmitterA = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_AMBIENT_A, NULL, NULL, 4);
+        ambientEmitterB = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + DK_SOUND_AMBIENT_B, NULL, NULL, 5);
         ambientSoundPaused = 0;
     } else {
         updateOrRemoveEmitter(ambientEmitterA, NULL, NULL);

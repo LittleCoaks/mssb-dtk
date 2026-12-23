@@ -23,7 +23,7 @@
 void* sndHookMalloc(u32 size);
 void sndHookFree(void* addr);
 
-MatchFileDescriptor audioFileTable[48] = {
+MatchFileDescriptor audioFileTable[] = {
     {ASSET_AUDIO_GROUP_30},
     {ASSET_AUDIO_GROUP_28},
     {ASSET_AUDIO_GROUP_31},
@@ -64,6 +64,27 @@ MatchFileDescriptor audioFileTable[48] = {
     {ASSET_AUDIO_GROUP_32},
     {ASSET_AUDIO_GROUP_49},
     {ASSET_AUDIO_GROUP_42},
+#if VERSION >= VERSION_JP // the demos load group 42's file for five other groups
+    {ASSET_AUDIO_GROUP_43},
+    {ASSET_AUDIO_GROUP_44},
+    {ASSET_AUDIO_GROUP_52},
+    {ASSET_AUDIO_GROUP_02},
+    {ASSET_AUDIO_GROUP_01},
+    {ASSET_AUDIO_GROUP_06},
+#else
+    {ASSET_AUDIO_GROUP_42},
+    {ASSET_AUDIO_GROUP_42},
+    {ASSET_AUDIO_GROUP_42},
+    {ASSET_AUDIO_GROUP_02},
+    {ASSET_AUDIO_GROUP_42},
+    {ASSET_AUDIO_GROUP_42},
+#endif
+    {ASSET_AUDIO_GROUP_51},
+    {ASSET_AUDIO_GROUP_53},
+#if VERSION < VERSION_JP // the demos have ten more rows, with the files of those groups; no use of them is known
+    {ASSET_AUDIO_GROUP_32},
+    {ASSET_AUDIO_GROUP_49},
+    {ASSET_AUDIO_GROUP_42},
     {ASSET_AUDIO_GROUP_43},
     {ASSET_AUDIO_GROUP_44},
     {ASSET_AUDIO_GROUP_52},
@@ -71,7 +92,7 @@ MatchFileDescriptor audioFileTable[48] = {
     {ASSET_AUDIO_GROUP_01},
     {ASSET_AUDIO_GROUP_06},
     {ASSET_AUDIO_GROUP_51},
-    {ASSET_AUDIO_GROUP_53},
+#endif
 };
 
 AudioFileDescriptors audioFileDescriptors = {
@@ -89,11 +110,23 @@ AudioFileDescriptors audioFileDescriptors = {
     TRUE,
 };
 
-u8 menuFxVolumes[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
+u8 menuFxVolumes[DEMO_VALUE(0x11, 0x10)] = {
+    0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F,
+#if VERSION >= VERSION_JP // the demos have other volumes from here on, see MENU_FX_VOLUME
+    0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50,
+#else // the demos have five more entries here; no sound is known to use them
+    0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
+    0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E,
+#endif
+};
 
 SndConfig gameSndConfig = {64, 48, 16, 1, 1, 0x800000};
 
+#if VERSION >= VERSION_JP // the demos have lower levels here
 u32 lbl_800EFBC0[10] = {200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0};
+#else
+u32 lbl_800EFBC0[9] = {200000, 10000, 50000, 100000, 0, 40000, 120, 95, 100};
+#endif
 
 SND_HOOKS sndHooks = {sndHookMalloc, sndHookFree};
 
@@ -146,7 +179,7 @@ void initSoundHooksAndEffects(void) {
     audioFileDescriptors.reverb.damping = 0.5f;
     audioFileDescriptors.reverb.coloration = 1.0f;
     audioFileDescriptors.reverb.crosstalk = 0.0f;
-    audioFileDescriptors.reverb.mix = 0.8f;
+    audioFileDescriptors.reverb.mix = DEMO_VALUE(0.4f, 0.8f);
     sndAuxCallbackPrepareReverbHI(&audioFileDescriptors.reverb);
     audioFileDescriptors.chorus.baseDelay = 5;
     audioFileDescriptors.chorus.variation = 0;
@@ -201,14 +234,11 @@ BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
-/* The common sound group, pushed first. */
-#define COMMON_SOUND_GROUP_ID 0x1E
-
 BOOL pushCommonSoundGroup(void) {
-    AudioGroupHeader* header = audioFileDescriptors.files[0];
+    AudioGroupHeader* header = audioFileDescriptors.files[SOUND_FILE_MENU];
 
-    if (sndPushGroup(header->projectData, COMMON_SOUND_GROUP_ID, header->samples, header->sampleDir, header->pool)) {
-        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = COMMON_SOUND_GROUP_ID;
+    if (sndPushGroup(header->projectData, SOUND_GROUP_MENU, header->samples, header->sampleDir, header->pool)) {
+        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = SOUND_GROUP_MENU;
     }
     return FALSE;
 }

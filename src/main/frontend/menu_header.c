@@ -13,6 +13,8 @@
 
 #define TICKER_SLOT_FREE 0xFF
 
+#define DEMO_EXTRA_RECORD (VERSION < VERSION_JP) // the demos have one more record before the ticker's
+
 // Record handles in menuHeaderUIRecords.
 // Rows of menuHeaderUIRecords.
 enum {
@@ -24,52 +26,59 @@ enum {
     REC_TITLE = 5,              // the title; its texture comes from element 0xEF
     REC_LABEL = 7,              // frame: the current label
     REC_PREV_LABEL = 8,         // frame: the previous label
-    REC_TICKER_FRAME = 9,       // the ticker window, hidden when the screen has no strings
-    REC_TICKER_SCROLL = 10,     // 10 + i scrolls ticker string i
-    REC_TICKER_OPEN = 21,       // the ticker's open animation; parent of string 0's text
-    REC_TICKER_TEXT = 22,       // 22 + i is the text record of ticker string i
+#if VERSION < VERSION_JP // the demos take the title's colour from a record
+    REC_TITLE_COLOR = 9,        // invisible: its frames hold the title's colours
+#endif
+    REC_TICKER_FRAME = 9 + DEMO_EXTRA_RECORD,       // the ticker window, hidden when the screen has no strings
+    REC_TICKER_SCROLL = 10 + DEMO_EXTRA_RECORD,     // 10 + i scrolls ticker string i
+    REC_TICKER_OPEN = 21 + DEMO_EXTRA_RECORD,       // the ticker's open animation; parent of string 0's text
+    REC_TICKER_TEXT = 22 + DEMO_EXTRA_RECORD,       // 22 + i is the text record of ticker string i
 };
 // Record 5 (layout element 0xF0) is the title: a texture, which overrideUIPartTexture takes from
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
 
-UIRecordDescriptor menuHeaderUIRecords[34] = {
-    UI_DESC(EU_US_JP(0xED, 0xEC, 0xE8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_HEADER_ANIM
-    UI_DESC(0xB8, UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_IN
-    UI_DESC(0xB8, UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_OUT
-    UI_DESC(EU_US_JP(0xE9, 0xE8, 0xE4), UI_DESC_STOPPED, 4, 0, 1, 0),  // REC_SCREEN_ICON
-    UI_DESC(EU_US_JP(0xEE, 0xED, 0xE9), UI_DESC_STOPPED, 4, 0, 1, 1),  // REC_TITLE_PLATE
-    UI_DESC(EU_US_JP(0xF1, 0xF0, 0xEC), UI_DESC_STOPPED, 4, 0, 1, 2),  // REC_TITLE
-    UI_DESC(EU_US_JP(0xEF, 0xEE, 0xEA), UI_DESC_STOPPED, 4, 0, 1, 3),
-    UI_DESC(0xB7, UI_DESC_STOPPED, 4, 1, 1, 0),  // REC_LABEL
-    UI_DESC(0xB7, UI_DESC_STOPPED, 4, 2, 1, 0),  // REC_PREV_LABEL
-    UI_DESC(EU_US_JP(0xEB, 0xEA, 0xE6), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_TICKER_FRAME
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),  // REC_TICKER_SCROLL
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE6, 0xE5, 0xE1), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xE7, 0xE6, 0xE2), UI_DESC_STOPPED, 3, 10, 1, 0),  // REC_TICKER_OPEN
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 21, 1, 0.0f, FALSE, 1, 0 },  // REC_TICKER_TEXT
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 11, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 12, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 13, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 14, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 15, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 16, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 17, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 18, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 19, 1, 0.0f, FALSE, 1, 0 },
-    { UI_DESC_TEXT, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, 20, 1, 0.0f, FALSE, 1, 0 },
+UIRecordDescriptor menuHeaderUIRecords[DEMO_VALUE(35, 34)] = {
+    UI_DESC(EU_VALUE(0xED, US_JP_DEMO(0xEC, 0xE8, 0xE7)), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_HEADER_ANIM
+    UI_DESC(DEMO_VALUE(0xB7, 0xB8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_IN
+    UI_DESC(DEMO_VALUE(0xB7, 0xB8), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_LABEL_OUT
+    UI_DESC(EU_VALUE(0xE9, US_JP_DEMO(0xE8, 0xE4, 0xE3)), UI_DESC_STOPPED, 4, 0, 1, 0),  // REC_SCREEN_ICON
+    UI_DESC(EU_VALUE(0xEE, US_JP_DEMO(0xED, 0xE9, 0xE8)), UI_DESC_STOPPED, 4, 0, 1, 1),  // REC_TITLE_PLATE
+    UI_DESC(EU_VALUE(0xF1, US_JP_DEMO(0xF0, 0xEC, 0xEB)), DEMO_VALUE(UI_DESC_PLAYING, UI_DESC_STOPPED), 4, 0, 1, 2),  // REC_TITLE
+    UI_DESC(EU_VALUE(0xEF, US_JP_DEMO(0xEE, 0xEA, 0xE9)), UI_DESC_STOPPED, 4, 0, 1, 3),
+    UI_DESC(DEMO_VALUE(0xB6, 0xB7), UI_DESC_STOPPED, 4, 1, 1, 0),  // REC_LABEL
+    UI_DESC(DEMO_VALUE(0xB6, 0xB7), UI_DESC_STOPPED, 4, 2, 1, 0),  // REC_PREV_LABEL
+#if VERSION < VERSION_JP // the demos have one more record here, invisible: the title takes its colour
+    { 0, 0xEB, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 9, UI_NO_PARENT, 1, 0.0f, FALSE, 1, 0 },
+#endif
+    UI_DESC(EU_VALUE(0xEB, US_JP_DEMO(0xEA, 0xE6, 0xE5)), UI_DESC_PLAYING, 4, UI_NO_PARENT, 1, 0),  // REC_TICKER_FRAME
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),  // REC_TICKER_SCROLL
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE6, US_JP_DEMO(0xE5, 0xE1, 0xE0)), UI_DESC_STOPPED, 3, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xE7, US_JP_DEMO(0xE6, 0xE2, 0xE1)), UI_DESC_STOPPED, 3, REC_TICKER_SCROLL, 1, 0),  // REC_TICKER_OPEN
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_OPEN, 1, 0.0f, FALSE, 1, 0 },  // REC_TICKER_TEXT
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 1, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 2, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 3, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 4, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 5, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 6, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 7, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 8, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 9, 1, 0.0f, FALSE, 1, 0 },
+    { UI_DESC_TEXT, EU_VALUE(0xE5, US_JP_DEMO(0xE4, 0xE0, 0xDF)), { 0.0f, 0.0f }, 0xFFFFFFFF, UI_DESC_STOPPED, 3, REC_TICKER_SCROLL + 10, 1, 0.0f, FALSE, 1, 0 },
     { UI_DESC_END },
 };
 
+#if VERSION >= VERSION_JP // the demos have their own table, below
 MenuScreenInfo menuHeaderScreens[] = {
     { 0, 0, 0, 0, 2, US_JP(241, 231), US_JP(245, 236), 1 },
     { 0, 1, 0, 0, 3, US_JP(245, 236), US_JP(252, 242), 1 },
@@ -165,6 +174,104 @@ MenuScreenInfo menuHeaderScreens[] = {
     { 7, 3, 7, 7, 2, US_JP(321, 309), US_JP(322, 310), 0 },
     { 6, 21, 6, 6, 2, NO_TICKER, US_JP(65535, 255), 0 },
 };
+#else // the demos have no entries 0x02 and 0x24, three more at the end, and other string numbers
+MenuScreenInfo menuHeaderScreens[] = {
+    { 0, 0, 0, 0, 2, 223, 226, 1 },
+    { 0, 1, 0, 0, 3, 226, 232, 1 },
+    { 0, 4, 0, 0, 2, LANG_US_JP(400, 396), LANG_US_JP(403, 402), 1 },
+    { 0, 4, 0, 0, 2, 232, 238, 1 },
+    { 0, 2, 0, 0, 2, 238, 241, 0 },
+    { 0, 20, 0, 0, 2, 241, 250, 1 },
+    { 0, 36, 0, 0, 1, 250, 257, 1 },
+    { 0, 32, 0, 0, 2, 263, 266, 1 },
+    { 0, 36, 0, 0, 0, 257, 263, 1 },
+    { 0, 8, 0, 0, 2, 377, 380, 1 },
+    { 1, 33, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 7, 1, 1, 2, 313, 314, 0 },
+    { 1, 0, 1, 1, 2, 314, 317, 1 },
+    { 1, 34, 1, 1, 2, 317, 318, 0 },
+    { 1, 34, 1, 1, 2, 318, 319, 0 },
+    { 1, 33, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 35, 1, 1, 2, 348, 349, 1 },
+    { 1, 34, 1, 1, 2, 349, 350, 1 },
+    { 1, 1, 1, 1, 2, 319, 323, 1 },
+    { 1, 20, 1, 1, 2, 329, 332, 1 },
+    { 1, 36, 1, 1, 1, 332, 339, 1 },
+    { 1, 4, 1, 1, 2, 323, 329, 1 },
+    { 1, 5, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 8, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 9, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 8, 28, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 3, 1, 1, 2, 339, 345, 1 },
+    { 1, 3, 1, 1, 2, 345, 348, 1 },
+    { 1, 8, 1, 1, 2, 380, 384, 1 },
+    { 1, 19, 1, 1, 1, LANG_US_JP(396, 394), LANG_US_JP(397, 395), 0 },
+    { 1, 28, 1, 1, 2, LANG_US_JP(397, 395), LANG_US_JP(400, 396), 0 },
+    { 1, 11, 1, 1, 2, 350, 354, 1 },
+    { 1, 18, 1, 1, 2, 354, 358, 1 },
+    { 1, 31, 1, 1, 2, 358, 361, 1 },
+    { 1, 11, 1, 1, 2, 361, 365, 1 },
+    { 1, 18, 1, 1, 2, 365, 368, 1 },
+    { 1, 31, 1, 1, 2, 368, 371, 1 },
+    { 1, 35, 1, 1, 0, 371, 372, 0 },
+    { 1, 35, 1, 1, 0, 372, 373, 0 },
+    { 1, 35, 1, 1, 0, 373, 374, 0 },
+    { 1, 35, 1, 1, 0, 374, 375, 0 },
+    { 1, 35, 1, 1, 0, 375, 376, 0 },
+    { 1, 35, 1, 1, 0, 376, 377, 0 },
+    { 1, 35, 1, 1, 0, 384, LANG_US_JP(387, 385), 0 },
+    { 2, 11, 2, 2, 2, LANG_US_JP(403, 402), LANG_US_JP(408, 407), 1 },
+    { 2, 11, 2, 2, 2, 266, 271, 1 },
+    { 2, 18, 2, 2, 2, 300, 304, 1 },
+    { 2, 5, 2, 2, 2, NO_TICKER, NO_TICKER, 0 },
+    { 2, 31, 2, 2, 2, 304, 307, 1 },
+    { 3, 12, 3, 3, 2, 279, 280, 0 },
+    { 3, 11, 3, 3, 2, LANG_US_JP(408, 407), LANG_US_JP(413, 412), 1 },
+    { 3, 11, 3, 3, 2, 280, 285, 1 },
+    { 3, 7, 3, 3, 2, LANG_US_JP(413, 412), LANG_US_JP(419, 413), 0 },
+    { 3, 18, 3, 3, 2, 307, 310, 1 },
+    { 3, 31, 3, 3, 2, 310, 313, 1 },
+    { 3, 18, 3, 3, 2, LANG_US_JP(387, 385), LANG_US_JP(390, 388), 1 },
+    { 3, 31, 3, 3, 2, LANG_US_JP(390, 388), LANG_US_JP(393, 391), 1 },
+    { 3, 18, 3, 3, 0, LANG_US_JP(393, 391), LANG_US_JP(396, 394), 1 },
+    { 4, 13, 4, 4, 2, 285, 286, 0 },
+    { 4, 14, 4, 4, 2, 286, 287, 0 },
+    { 4, 11, 4, 4, 2, 287, 291, 1 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, NO_TICKER, 0 },
+    { 5, 6, 5, 5, 2, 291, 292, 0 },
+    { 5, 29, 5, 5, 2, 292, 293, 0 },
+    { 5, 15, 5, 5, 2, 294, 295, 0 },
+    { 5, 15, 5, 5, 2, 295, 296, 0 },
+    { 5, 16, 5, 5, 2, 296, 297, 0 },
+    { 5, 17, 5, 5, 2, 298, 299, 0 },
+    { 5, 17, 5, 5, 2, 297, 298, 0 },
+    { 5, 29, 5, 5, 2, 295, 296, 0 },
+    { 7, 3, 7, 7, 2, 299, 300, 0 },
+    { 6, 21, 6, 6, 2, NO_TICKER, NO_TICKER, 0 },
+    { 0, 27, 0, 0, 2, NO_TICKER, NO_TICKER, 0 },
+    { 1, 27, 1, 1, 2, NO_TICKER, NO_TICKER, 0 },
+    { 13, 30, 7, 0, 2, NO_TICKER, NO_TICKER, 0 },
+};
+#endif
 
 void menuHeader_updateTicker(DrawingSceneStruct *node) {
     s32 i;
@@ -300,8 +407,13 @@ void menuHeader_update(void) {
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevChallengeDifficulty != menuNumber.challengeDifficulty) {
                 UI_RECORD((MenuScene*)node, 6)->frame =
                     UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
-                overrideUIPartTexture(node, REC_TITLE, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
+                overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
+#if VERSION >= VERSION_JP
                 UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+#else // the demos play the title's animation again, and set record 6 twice
+                UI_RECORD((MenuScene*)node, REC_TITLE)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+#endif
                 UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
                 UI_RECORD((MenuScene*)node, REC_LABEL_IN)->frame = 0;
                 UI_RECORD((MenuScene*)node, REC_LABEL_OUT)->frame = UI_FRAME(10);
@@ -315,17 +427,23 @@ void menuHeader_update(void) {
                     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.prevLabel);
                 }
                 menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
+#if VERSION >= VERSION_JP // the demos keep the ticker window of a screen without strings, and don't check the text blocks
                 if (menuNumber.tickerCount == 0) {
                     UI_RECORD((MenuScene*)node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
                 }
+#endif
                 for (i = 0; i < TICKER_MAX; i++) {
                     if (i < menuNumber.tickerCount) {
                         UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         if (menuNumber.textBlocks[i] != -1) {
+#endif
                             text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString);
+#if VERSION >= VERSION_JP // the demos expect every ticker text to exist
                         } else {
                             menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
                         }
+#endif
                     } else {
                         UI_RECORD_AT((MenuScene*)node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
@@ -421,8 +539,13 @@ void initMenuHeaderScene(void) {
     clearTextBlocks();
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
+#if VERSION >= VERSION_JP // the demos don't pick a title frame
     UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
-    overrideUIPartTexture(node, REC_TITLE, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
+#endif
+    overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
+#if VERSION < VERSION_JP // the demos colour the title by the screen's category
+    UI_RECORD((MenuScene*)node, REC_TITLE)->rgba = getUIPartColor(node, REC_TITLE_COLOR, 0, menuHeaderScreens[menuNumber.screen].unk6);
+#endif
     UI_RECORD((MenuScene*)node, REC_TITLE_PLATE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
     UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
     menuNumber.isFirstLabel = 1;

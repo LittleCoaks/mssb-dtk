@@ -80,11 +80,11 @@ UIRecordDescriptor optionsUIRecords[39] = {
 };
 
 UIRecordDescriptor optionsOverlayUIRecords[6] = {
-    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(302, 301, 297), UI_DESC_STOPPED, 22, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(300, 299, 295), UI_DESC_PLAYING, 22, 0, 1, 0),
-    UI_DESC(EU_US_JP(300, 299, 295), UI_DESC_STOPPED, 22, 1, 1, 0),
-    UI_DESC(EU_US_JP(303, 302, 298), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(302, US_JP_DEMO(301, 297, 296)), UI_DESC_PLAYING, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(302, US_JP_DEMO(301, 297, 296)), UI_DESC_STOPPED, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(300, US_JP_DEMO(299, 295, 294)), UI_DESC_PLAYING, 22, 0, 1, 0),
+    UI_DESC(EU_VALUE(300, US_JP_DEMO(299, 295, 294)), UI_DESC_STOPPED, 22, 1, 1, 0),
+    UI_DESC(EU_VALUE(303, US_JP_DEMO(302, 298, 297)), UI_DESC_PLAYING, 21, UI_NO_PARENT, 1, 0),
     {UI_DESC_END},
 };
 
@@ -138,7 +138,9 @@ void options_initUITask(void) {
     addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsUIRecords);
     for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
         overrideUIPartTexture(scene, i + OPTIONS_RECORD_ITEM_NAME, 1, 0, i);
+#if VERSION >= VERSION_JP // the demos don't set the second picture of the names
         overrideUIPartTexture(scene, i + OPTIONS_RECORD_ITEM_NAME, 2, 0, i);
+#endif
         overrideUIPartTexture(scene, i + 21, 1, 1, i);
         overrideUIPartTexture(scene, i + 21, 2, 1, i);
         switch (i) {
@@ -157,8 +159,8 @@ void options_initUITask(void) {
             break;
         }
     }
-    overrideUIPartTexture(scene, 4, 1, 3, 0);
-    overrideUIPartTexture(scene, 3, 1, 4, 0);
+    overrideUIPartTexture(scene, DEMO_VALUE(2, 4), 1, 3, 0);
+    overrideUIPartTexture(scene, DEMO_VALUE(2, 3), 1, 4, 0);
     if (optionsWork.music == 0) {
         /* i is 3 here. The frame belongs to record 19. */
         UI_RECORD_AT(scene, 16, i)->frame = 0;
@@ -340,9 +342,11 @@ void options_updateCloseAnim(MenuScene *scene) {
         count = 0;
         count++;
         done += stopUIRecordAtFrame(scene, OPTIONS_RECORD_PANEL, 0) != 0;
+#if VERSION >= VERSION_JP // the demos don't fade when the screen closes
         if (UI_FRAME_NUMBER(UI_RECORD(scene, OPTIONS_RECORD_PANEL)->frame) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         }
+#endif
         if (done == count) {
             optionsWork.closeMenu = TRUE;
             makeCursorMovable(0);
@@ -554,7 +558,9 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+#if VERSION >= VERSION_JP // the demos only hide the mark of the chosen value
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
+#endif
                     for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                         if (optionsWork.soundMode == i) {
@@ -576,7 +582,9 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+#endif
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
                     for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                         if (optionsWork.soundMode == i) {
@@ -601,9 +609,13 @@ void options_startEditToggleAnim(MenuScene *scene) {
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex =
                             OPTIONS_ELEMENT_VALUE_CURRENT;
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS));
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 1));
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 2));
+#else
+                        SET_TRANSPARENT(UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODE_MARKS, i));
+#endif
                     } else {
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE;
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
@@ -619,13 +631,17 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
+#endif
                 } else {
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+#endif
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
                 }
                 break;
@@ -674,7 +690,9 @@ void options_initOverlayTask(void) {
 
     optionsWork.closeOverlay = FALSE;
     addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsOverlayUIRecords);
+#if VERSION >= VERSION_JP // in the demos the overlay's animation starts at frame 0
     UI_RECORD(scene, 0)->frame = UI_FRAME(40);
+#endif
     currentDrawingItem->func = options_updateOverlayTask;
 }
 

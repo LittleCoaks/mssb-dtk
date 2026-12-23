@@ -2,6 +2,7 @@
 #define __GAME_SOUND_M_SOUND_H_
 
 #include "mssbTypes.h"
+#include "main/sound/sound_ids.h"
 #include "Dolphin/vec.h"
 
 extern struct SoundCrowdEffects {
@@ -30,7 +31,9 @@ extern struct SoundCrowdEffects {
     /* 0x31 */ u8 _31;
     /* 0x32 */ u8 scoutMissionMusicState;
     /* 0x33 */ u8 stadiumMusicResumeFrames;
+#if VERSION >= VERSION_JP // the demos do not note that the sound of this pitch has played
     /* 0x34 */ u8 pitchSoundPlayed;
+#endif
 } sound_crowd_EffectsStruct; // size: 0x38
 
 // Minigame sound ids, then a 0 that ends the list.
@@ -97,11 +100,6 @@ u32 playCharacterSoundScaled(int charID, int soundCode);
 u32 playCharacterSound(int charID, int soundCode);
 u32 playSoundEffect(int soundNumber);
 
-// Played when any fielding ability activates (laser, quick throw, sliding,
-// tongue, suction, magical and super catches).
-#define SFX_FIELDING_ABILITY 0x1A8
-// Played when a star is earned or awarded (pitcher.c and stadium_star.c).
-#define SFX_STAR_EARNED 0x19D
 void sound_resetVolume(void);
 void fadeOutMusicOverFrames(long frames);
 void sound_fadeOutMusic(void);

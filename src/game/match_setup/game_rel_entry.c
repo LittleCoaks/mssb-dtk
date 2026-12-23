@@ -3,6 +3,7 @@
 #include "game/math/vec_math.h"
 #include "main/frontend/game_settings_types.h"
 #include "main/system/controller.h"
+#include "main/system/main.h"
 #include "main/system/input_types.h"
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"
@@ -83,9 +84,13 @@ static struct {
 static void* rosterFile[3];
 static u32 lbl_3_bss_0;
 
+
 void _prolog(void) {
     insertSceneTask(initMatchSettingsAndStartLoad, 1);
     sceneFx_queueClearPaused();
+#if VERSION < VERSION_JP // the demos only go back to the menus after a match that was quit; this clears the note of it
+    setReturnToMenuAfterMatch(0);
+#endif
     rebalanceUIPassSizes(uiPassSizes, &uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
     setSpriteLayerSizes(&uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
     resetEffectState();

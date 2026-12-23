@@ -444,7 +444,7 @@ void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
     if (slot == -1) {
         // BUG: prints the slot (always -1), not the id.
         OSReport(" SabNo = %d not to add  \n", slot);
-        OSPanic("spani_default.c", EU_VALUE(0x4A1, 0x49C), "gasSpani No Empty \n");
+        OSPanic("spani_default.c", EU_VALUE(0x4A1, DEMO_VALUE(0x49D, 0x49C)), "gasSpani No Empty \n");
     }
     textureContainerTags[slot] = id;
     textureContainerSlots[slot].buffer = buffer;
@@ -469,7 +469,7 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
         // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
         if (loadingContainerSlot == -1) {
             OSReport(" SabNo = %d not to add  \n", loadingContainerSlot);
-            OSPanic("spani_default.c", EU_VALUE(0x45F, 0x45A), "gasSpani No Empty \n");
+            OSPanic("spani_default.c", EU_VALUE(0x45F, DEMO_VALUE(0x45B, 0x45A)), "gasSpani No Empty \n");
         }
         textureContainerTags[loadingContainerSlot] = (u8)arg1;
         textureContainerSlots[loadingContainerSlot].buffer = ARAMTransfer(arg0, 0, 0, 0);
@@ -515,7 +515,7 @@ void unregisterTransientUIContainers(void) {
     int id;
     int slot;
 
-    for (id = 0; id < 0x19; id++) {
+    for (id = 0; id < DEMO_VALUE(0x1A, 0x19); id++) {
         if ((u32)id > 1) {
             slot = findTextureContainerSlot(id);
             if (slot != -1) {
@@ -586,7 +586,7 @@ LayoutFrameInfo* getUIPartFrame(int id, int handle, u16 index, s16 partSel) {
     s32 count;
 
     if (slot == -1) {
-        OSPanic("spani_default.c", EU_VALUE(0x321, 0x31C), "It is a number not registered. \n");
+        OSPanic("spani_default.c", EU_VALUE(0x321, DEMO_VALUE(0x31D, 0x31C)), "It is a number not registered. \n");
     }
     n = menuGraphicsStructures[handle].elementIndex;
     element = ELEMENT_TABLE(slot)->entries[n];

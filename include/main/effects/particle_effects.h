@@ -264,6 +264,7 @@ void freeParticleGroupsOfType(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
 void* findParticleGroup(int arg0, u8 arg1);
+#define PARTICLE_PRIORITY_DEFAULT US_JP_DEMO(0x80, 0x80, 0) // most effects; the demos pass 0
 void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type);
 
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);

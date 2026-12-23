@@ -33,7 +33,9 @@ typedef struct AnimObject {
     /*0x068*/ s16 framesLeft;
     /*0x06A*/ s16 frame; // frames the current animation has played
     /*0x06C*/ u8 _06C[0x70 - 0x6C];
+#if VERSION >= VERSION_JP // the demos have no forced frame
     /*0x070*/ s16 forcedAnimFrame;
+#endif
     /*0x072*/ u8 _072[0x162 - 0x72];
     /*0x162*/ u16 partBones[(0x252 - 0x162) / 2];
     /*0x252*/ E(s8, CHAR_ID) charId;
@@ -58,7 +60,9 @@ typedef struct AnimObject {
     /*0x277*/ u8 _277;
     /*0x278*/ u8 firstRunner; // set on the batter-runner's object
     /*0x279*/ u8 footLanded;  // feet that touched down this frame: 1 = bone 0x22, 2 = bone 0x1E
+#if VERSION >= VERSION_JP // the demos have no Ball Dash flag here
     /*0x27A*/ u8 _27A[2];
+#endif
 } AnimObject; // size: 0x27C
 
 // AnimSlot.state: the fielder's animation state for the tag, the body check and the knockback. Set in

@@ -23,95 +23,95 @@
 
 u8 unused_gameSettingsCopy[0x10];
 UIRecordDescriptor gameSetupUIRecords[90] = {
-    UI_DESC(EU_US_JP(0x10F, 0x10E, 0x10A), UI_DESC_PLAYING, 19, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0x10E, 0x10D, 0x109), UI_DESC_PLAYING, 7, 0, 1, 0),
-    UI_DESC(EU_US_JP(0x110, 0x10F, 0x10B), UI_DESC_STOPPED, 7, 0, 1, 4),
-    UI_DESC(EU_US_JP(0x110, 0x10F, 0x10B), UI_DESC_STOPPED, 7, 0, 1, 3),
-    UI_DESC(EU_US_JP(0x110, 0x10F, 0x10B), UI_DESC_STOPPED, 7, 0, 1, 2),
-    UI_DESC(EU_US_JP(0x110, 0x10F, 0x10B), UI_DESC_STOPPED, 7, 0, 1, 1),
+    UI_DESC(EU_VALUE(0x10F, US_JP_DEMO(0x10E, 0x10A, 0x109)), UI_DESC_PLAYING, 19, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0x10E, US_JP_DEMO(0x10D, 0x109, 0x108)), UI_DESC_PLAYING, 7, 0, 1, 0),
+    UI_DESC(EU_VALUE(0x110, US_JP_DEMO(0x10F, 0x10B, 0x10A)), UI_DESC_STOPPED, 7, 0, 1, 4),
+    UI_DESC(EU_VALUE(0x110, US_JP_DEMO(0x10F, 0x10B, 0x10A)), UI_DESC_STOPPED, 7, 0, 1, 3),
+    UI_DESC(EU_VALUE(0x110, US_JP_DEMO(0x10F, 0x10B, 0x10A)), UI_DESC_STOPPED, 7, 0, 1, 2),
+    UI_DESC(EU_VALUE(0x110, US_JP_DEMO(0x10F, 0x10B, 0x10A)), UI_DESC_STOPPED, 7, 0, 1, 1),
     UI_DESC(0x6, UI_DESC_STOPPED, 18, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0x10B, 0x10A, 0x106), UI_DESC_STOPPED, 18, 0, 1, 4),
-    UI_DESC(EU_US_JP(0x10B, 0x10A, 0x106), UI_DESC_STOPPED, 18, 0, 1, 3),
-    UI_DESC(EU_US_JP(0x10C, 0x10B, 0x107), UI_DESC_STOPPED, 18, 0, 1, 2),
-    UI_DESC(EU_US_JP(0x10B, 0x10A, 0x106), UI_DESC_STOPPED, 18, 0, 1, 1),
-    UI_DESC(0x15, UI_DESC_STOPPED, 7, 6, 1, 0),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 7, 1, 1),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 7, 1, 0),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 8, 1, 1),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 8, 1, 0),
-    UI_DESC(EU_US_JP(0x109, 0x108, 0x104), UI_DESC_STOPPED, 7, 9, 1, 4),
-    UI_DESC(EU_US_JP(0x109, 0x108, 0x104), UI_DESC_STOPPED, 7, 9, 1, 3),
-    UI_DESC(EU_US_JP(0x109, 0x108, 0x104), UI_DESC_STOPPED, 7, 9, 1, 2),
-    UI_DESC(EU_US_JP(0x109, 0x108, 0x104), UI_DESC_STOPPED, 7, 9, 1, 1),
-    UI_DESC(EU_US_JP(0x109, 0x108, 0x104), UI_DESC_STOPPED, 7, 9, 1, 0),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 10, 1, 1),
-    UI_DESC(EU_US_JP(0x107, 0x106, 0x102), UI_DESC_STOPPED, 7, 10, 1, 0),
-    UI_DESC(EU_US_JP(0x135, 0x134, 0x130), UI_DESC_PLAYING, 7, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0x10B, US_JP_DEMO(0x10A, 0x106, 0x105)), UI_DESC_STOPPED, 18, 0, 1, 4),
+    UI_DESC(EU_VALUE(0x10B, US_JP_DEMO(0x10A, 0x106, 0x105)), UI_DESC_STOPPED, 18, 0, 1, 3),
+    UI_DESC(EU_VALUE(0x10C, US_JP_DEMO(0x10B, 0x107, 0x106)), UI_DESC_STOPPED, 18, 0, 1, 2),
+    UI_DESC(EU_VALUE(0x10B, US_JP_DEMO(0x10A, 0x106, 0x105)), UI_DESC_STOPPED, 18, 0, 1, 1),
+    UI_DESC(DEMO_VALUE(0x14, 0x15), UI_DESC_STOPPED, 7, 6, 1, 0),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 7, 1, 1),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 7, 1, 0),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 8, 1, 1),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 8, 1, 0),
+    UI_DESC(EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103)), UI_DESC_STOPPED, 7, 9, 1, 4),
+    UI_DESC(EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103)), UI_DESC_STOPPED, 7, 9, 1, 3),
+    UI_DESC(EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103)), UI_DESC_STOPPED, 7, 9, 1, 2),
+    UI_DESC(EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103)), UI_DESC_STOPPED, 7, 9, 1, 1),
+    UI_DESC(EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103)), UI_DESC_STOPPED, 7, 9, 1, 0),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 10, 1, 1),
+    UI_DESC(EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101)), UI_DESC_STOPPED, 7, 10, 1, 0),
+    UI_DESC(EU_VALUE(0x135, US_JP_DEMO(0x134, 0x130, 0x12F)), UI_DESC_PLAYING, 7, UI_NO_PARENT, 1, 0),
     UI_DESC(0x1, UI_DESC_STOPPED, 7, 23, 15, 1),
     UI_DESC(0x1, UI_DESC_STOPPED, 7, 23, 15, 0),
-    UI_DESC(EU_US_JP(0x10D, 0x10C, 0x108), UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0x112, 0x111, 0x10D), UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xF8, 0xF7, 0xF3), UI_DESC_STOPPED, 8, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0xFB, 0xFA, 0xF6), UI_DESC_STOPPED, 7, 28, 1, 2),
-    UI_DESC(EU_US_JP(0xFB, 0xFA, 0xF6), UI_DESC_STOPPED, 7, 28, 1, 1),
-    UI_DESC(EU_US_JP(0xFB, 0xFA, 0xF6), UI_DESC_STOPPED, 7, 28, 1, 0),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 5),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 4),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 3),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 5),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 4),
-    UI_DESC(EU_US_JP(0xF9, 0xF8, 0xF4), UI_DESC_STOPPED, 7, 28, 1, 3),
-    UI_DESC(EU_US_JP(0x11E, 0x11D, 0x119), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
-    UI_DESC(EU_US_JP(0x11D, 0x11C, 0x118), UI_DESC_PLAYING, 7, 38, 1, 1),
-    UI_DESC(EU_US_JP(0x11D, 0x11C, 0x118), UI_DESC_PLAYING, 7, 38, 1, 0),
-    UI_DESC(EU_US_JP(0x115, 0x114, 0x110), UI_DESC_STOPPED, 7, 38, 1, 1),
-    UI_DESC(EU_US_JP(0x115, 0x114, 0x110), UI_DESC_STOPPED, 7, 38, 1, 0),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 41, 1, 3),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 41, 1, 2),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 41, 1, 1),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 41, 1, 0),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 42, 1, 3),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 42, 1, 2),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 42, 1, 1),
-    UI_DESC(EU_US_JP(0x114, 0x113, 0x10F), UI_DESC_STOPPED, 7, 42, 1, 0),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 41, 1, 3),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 41, 1, 2),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 41, 1, 1),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 41, 1, 0),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 42, 1, 3),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 42, 1, 2),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 42, 1, 1),
-    UI_DESC(EU_US_JP(0x116, 0x115, 0x111), UI_DESC_STOPPED, 7, 42, 1, 0),
-    UI_DESC(EU_US_JP(0x113, 0x112, 0x10E), UI_DESC_PLAYING, 7, 38, 1, 1),
-    UI_DESC(EU_US_JP(0x113, 0x112, 0x10E), UI_DESC_PLAYING, 7, 38, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 59, 1, 0),
-    UI_DESC(0x83, UI_DESC_STOPPED, 7, 60, 1, 0),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 41, 1, 3),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 42, 1, 3),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 41, 1, 2),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 42, 1, 2),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 41, 1, 1),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 42, 1, 1),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 41, 1, 0),
-    UI_DESC(EU_US_JP(0x11A, 0x119, 0x115), UI_DESC_STOPPED, 19, 42, 1, 0),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 63, 1, 1),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 64, 1, 1),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 63, 1, 0),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 64, 1, 0),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 65, 1, 1),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 66, 1, 1),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 65, 1, 0),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 66, 1, 0),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 67, 1, 1),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 68, 1, 1),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 67, 1, 0),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 68, 1, 0),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 69, 1, 1),
-    UI_DESC(EU_US_JP(0x118, 0x117, 0x113), UI_DESC_PLAYING, 7, 70, 1, 1),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 69, 1, 0),
-    UI_DESC(EU_US_JP(0x119, 0x118, 0x114), UI_DESC_PLAYING, 7, 70, 1, 0),
+    UI_DESC(EU_VALUE(0x10D, US_JP_DEMO(0x10C, 0x108, 0x107)), UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0x112, US_JP_DEMO(0x111, 0x10D, 0x10C)), UI_DESC_STOPPED, 7, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xF8, US_JP_DEMO(0xF7, 0xF3, 0xF2)), UI_DESC_STOPPED, 8, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0xFB, US_JP_DEMO(0xFA, 0xF6, 0xF5)), UI_DESC_STOPPED, 7, 28, 1, 2),
+    UI_DESC(EU_VALUE(0xFB, US_JP_DEMO(0xFA, 0xF6, 0xF5)), UI_DESC_STOPPED, 7, 28, 1, 1),
+    UI_DESC(EU_VALUE(0xFB, US_JP_DEMO(0xFA, 0xF6, 0xF5)), UI_DESC_STOPPED, 7, 28, 1, 0),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 5),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 4),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 3),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 5),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 4),
+    UI_DESC(EU_VALUE(0xF9, US_JP_DEMO(0xF8, 0xF4, 0xF3)), UI_DESC_STOPPED, 7, 28, 1, 3),
+    UI_DESC(EU_VALUE(0x11E, US_JP_DEMO(0x11D, 0x119, 0x118)), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(0x11D, US_JP_DEMO(0x11C, 0x118, 0x117)), UI_DESC_PLAYING, 7, 38, 1, 1),
+    UI_DESC(EU_VALUE(0x11D, US_JP_DEMO(0x11C, 0x118, 0x117)), UI_DESC_PLAYING, 7, 38, 1, 0),
+    UI_DESC(EU_VALUE(0x115, US_JP_DEMO(0x114, 0x110, 0x10F)), UI_DESC_STOPPED, 7, 38, 1, 1),
+    UI_DESC(EU_VALUE(0x115, US_JP_DEMO(0x114, 0x110, 0x10F)), UI_DESC_STOPPED, 7, 38, 1, 0),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 41, 1, 3),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 41, 1, 2),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 41, 1, 1),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 41, 1, 0),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 42, 1, 3),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 42, 1, 2),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 42, 1, 1),
+    UI_DESC(EU_VALUE(0x114, US_JP_DEMO(0x113, 0x10F, 0x10E)), UI_DESC_STOPPED, 7, 42, 1, 0),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 41, 1, 3),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 41, 1, 2),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 41, 1, 1),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 41, 1, 0),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 42, 1, 3),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 42, 1, 2),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 42, 1, 1),
+    UI_DESC(EU_VALUE(0x116, US_JP_DEMO(0x115, 0x111, 0x110)), UI_DESC_STOPPED, 7, 42, 1, 0),
+    UI_DESC(EU_VALUE(0x113, US_JP_DEMO(0x112, 0x10E, 0x10D)), UI_DESC_PLAYING, 7, 38, 1, 1),
+    UI_DESC(EU_VALUE(0x113, US_JP_DEMO(0x112, 0x10E, 0x10D)), UI_DESC_PLAYING, 7, 38, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 59, 1, 0),
+    UI_DESC(DEMO_VALUE(0x82, 0x83), UI_DESC_STOPPED, 7, 60, 1, 0),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 41, 1, 3),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 42, 1, 3),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 41, 1, 2),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 42, 1, 2),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 41, 1, 1),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 42, 1, 1),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 41, 1, 0),
+    UI_DESC(EU_VALUE(0x11A, US_JP_DEMO(0x119, 0x115, 0x114)), UI_DESC_STOPPED, 19, 42, 1, 0),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 63, 1, 1),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 64, 1, 1),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 63, 1, 0),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 64, 1, 0),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 65, 1, 1),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 66, 1, 1),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 65, 1, 0),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 66, 1, 0),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 67, 1, 1),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 68, 1, 1),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 67, 1, 0),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 68, 1, 0),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 69, 1, 1),
+    UI_DESC(EU_VALUE(0x118, US_JP_DEMO(0x117, 0x113, 0x112)), UI_DESC_PLAYING, 7, 70, 1, 1),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 69, 1, 0),
+    UI_DESC(EU_VALUE(0x119, US_JP_DEMO(0x118, 0x114, 0x113)), UI_DESC_PLAYING, 7, 70, 1, 0),
     UI_DESC(0x1F, UI_DESC_STOPPED, 20, UI_NO_PARENT, 6, 0),
-    UI_DESC(0xB9, UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
+    UI_DESC(DEMO_VALUE(0xB8, 0xB9), UI_DESC_STOPPED, 20, UI_NO_PARENT, 1, 0),
     { UI_DESC_END },
 };
 
@@ -135,7 +135,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
     switch (row) {
     case GAME_SETTING_BATTING_ORDER:
         for (i = 0; i < TOGGLE_CHOICES; i++) {
-            rowRecord(scene, i, 0xC)->elementIndex = EU_US_JP(0x107, 0x106, 0x102);
+            rowRecord(scene, i, 0xC)->elementIndex = EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101));
             if (i == selection) {
                 rowRecord(scene, i, 0xC)->playMode = UI_PLAY_FORWARD;
             } else if (row == activeRow) {
@@ -155,7 +155,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         break;
     case GAME_SETTING_STAR_SKILLS:
         for (i = 0; i < TOGGLE_CHOICES; i++) {
-            rowRecord(scene, i, 0xE)->elementIndex = EU_US_JP(0x107, 0x106, 0x102);
+            rowRecord(scene, i, 0xE)->elementIndex = EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101));
             if ((i == selection) ^ 1) {
                 rowRecord(scene, i, 0xE)->playMode = UI_PLAY_FORWARD;
             } else if (row == activeRow) {
@@ -165,32 +165,32 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x20)->frame = 0;
         setupRecord(scene, 0x23)->frame = UI_FRAME(10);
-        overrideUIPartTexture(scene, 0x20, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
-        overrideUIPartTexture(scene, 0x23, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] ^ 1);
+        overrideUIPartTexture(scene, 0x20, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
+        overrideUIPartTexture(scene, 0x23, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] ^ 1);
         setupRecord(scene, 0x20)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x23)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_INNINGS:
         for (i = 0; i < INNINGS_CHOICES; i++) {
             if (i == selection) {
-                rowRecord(scene, i, 0x10)->elementIndex = EU_US_JP(0x109, 0x108, 0x104);
+                rowRecord(scene, i, 0x10)->elementIndex = EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103));
                 rowRecord(scene, i, 0x10)->playMode = UI_PLAY_FORWARD;
             } else if (i == previousSelection && row == activeRow) {
-                rowRecord(scene, i, 0x10)->elementIndex = EU_US_JP(0x109, 0x108, 0x104);
+                rowRecord(scene, i, 0x10)->elementIndex = EU_VALUE(0x109, US_JP_DEMO(0x108, 0x104, 0x103));
                 rowRecord(scene, i, 0x10)->frame = UI_FRAME(10);
                 rowRecord(scene, i, 0x10)->playMode = UI_PLAY_BACKWARD;
             }
         }
         setupRecord(scene, 0x21)->frame = 0;
         setupRecord(scene, 0x24)->frame = UI_FRAME(10);
-        overrideUIPartTexture(scene, 0x21, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_INNINGS] + 2);
-        overrideUIPartTexture(scene, 0x24, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.prevValue[GAME_SETTING_INNINGS] + 2);
+        overrideUIPartTexture(scene, 0x21, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_INNINGS] + 2);
+        overrideUIPartTexture(scene, 0x24, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.prevValue[GAME_SETTING_INNINGS] + 2);
         setupRecord(scene, 0x21)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x24)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_MERCY:
         for (i = 0; i < TOGGLE_CHOICES; i++) {
-            rowRecord(scene, i, 0x15)->elementIndex = EU_US_JP(0x107, 0x106, 0x102);
+            rowRecord(scene, i, 0x15)->elementIndex = EU_VALUE(0x107, US_JP_DEMO(0x106, 0x102, 0x101));
             if ((i == selection) ^ 1) {
                 rowRecord(scene, i, 0x15)->playMode = UI_PLAY_FORWARD;
             } else if (row == activeRow) {
@@ -200,8 +200,8 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x22)->frame = 0;
         setupRecord(scene, 0x25)->frame = UI_FRAME(10);
-        overrideUIPartTexture(scene, 0x22, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_MERCY] ^ 1);
-        overrideUIPartTexture(scene, 0x25, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.prevValue[GAME_SETTING_MERCY] ^ 1);
+        overrideUIPartTexture(scene, 0x22, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_MERCY] ^ 1);
+        overrideUIPartTexture(scene, 0x25, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.prevValue[GAME_SETTING_MERCY] ^ 1);
         setupRecord(scene, 0x22)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x25)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -264,22 +264,22 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {
     case GAME_SETTING_BATTING_ORDER:
-        MENU_REC_AT(scene, 0xC, selection)->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
+        MENU_REC_AT(scene, 0xC, selection)->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
         MENU_REC_AT(scene, 0xC, selection)->frame = UI_FRAME(10);
         MENU_REC_AT(scene, 0xC, selection)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_STAR_SKILLS:
-        MENU_REC_AT(scene, 0xE, (selection ^ 1))->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
+        MENU_REC_AT(scene, 0xE, (selection ^ 1))->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->frame = UI_FRAME(10);
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_INNINGS:
-        MENU_REC_AT(scene, 0x10, selection)->elementIndex = EU_US_JP(0x10A, 0x109, 0x105);
+        MENU_REC_AT(scene, 0x10, selection)->elementIndex = EU_VALUE(0x10A, US_JP_DEMO(0x109, 0x105, 0x104));
         MENU_REC_AT(scene, 0x10, selection)->frame = UI_FRAME(10);
         MENU_REC_AT(scene, 0x10, selection)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_MERCY:
-        MENU_REC_AT(scene, 0x15, (selection ^ 1))->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
+        MENU_REC_AT(scene, 0x15, (selection ^ 1))->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->frame = UI_FRAME(10);
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
         break;
@@ -371,16 +371,22 @@ static inline void setMenuScreen(s16 id) {
 }
 
 void gameSetup_startControlsOpen(MenuScene* scene, int port) {
+#if VERSION >= VERSION_JP // the demos show the same header in Challenge mode
     s8 screen;
+#endif
     s8 previousRow;
     s32 i;
 
     if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_START)) {
+#if VERSION >= VERSION_JP // the demos show the same header in Challenge mode
         screen = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             screen = MENU_HEADER_CONTROL_SETTINGS;
         }
         setMenuScreen(screen);
+#else
+        setMenuScreen(MENU_HEADER_CONTROL_SETTINGS);
+#endif
         setupRecord(scene, 0x26)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x29)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x2A)->playMode = UI_PLAY_FORWARD;
@@ -673,30 +679,30 @@ void gameSetup_init(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, gameSetupUIRecords);
     for (i = 1; i < 5; i++) {
-        overrideUIPartTexture(scene, i + 1, 1, EU_US_JP(0x111, 0x110, 0x10C), i - 1);
+        overrideUIPartTexture(scene, i + 1, 1, EU_VALUE(0x111, US_JP_DEMO(0x110, 0x10C, 0x10B)), i - 1);
         if (i > 1) {
             MENU_REC_AT(scene, 0x1D, i - 2)->frame = UI_FRAME(i - 2);
             MENU_REC_AT(scene, 0x1D, i - 2)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    MENU_REC_AT(scene, 0xC, gameSettings.value[GAME_SETTING_BATTING_ORDER])->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
-    MENU_REC_AT(scene, 0xE, (gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1))->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
-    overrideUIPartTexture(scene, 0x20, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
-    MENU_REC_AT(scene, 0x10, gameSettings.value[GAME_SETTING_INNINGS])->elementIndex = EU_US_JP(0x10A, 0x109, 0x105);
-    overrideUIPartTexture(scene, 0x21, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_INNINGS] + 2);
-    MENU_REC_AT(scene, 0x15, (gameSettings.value[GAME_SETTING_MERCY] ^ 1))->elementIndex = EU_US_JP(0x108, 0x107, 0x103);
-    overrideUIPartTexture(scene, 0x22, 1, EU_US_JP(0xFA, 0xF9, 0xF5), gameSettings.value[GAME_SETTING_MERCY] ^ 1);
+    MENU_REC_AT(scene, 0xC, gameSettings.value[GAME_SETTING_BATTING_ORDER])->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
+    MENU_REC_AT(scene, 0xE, (gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1))->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
+    overrideUIPartTexture(scene, 0x20, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
+    MENU_REC_AT(scene, 0x10, gameSettings.value[GAME_SETTING_INNINGS])->elementIndex = EU_VALUE(0x10A, US_JP_DEMO(0x109, 0x105, 0x104));
+    overrideUIPartTexture(scene, 0x21, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_INNINGS] + 2);
+    MENU_REC_AT(scene, 0x15, (gameSettings.value[GAME_SETTING_MERCY] ^ 1))->elementIndex = EU_VALUE(0x108, US_JP_DEMO(0x107, 0x103, 0x102));
+    overrideUIPartTexture(scene, 0x22, 1, EU_VALUE(0xFA, US_JP_DEMO(0xF9, 0xF5, 0xF4)), gameSettings.value[GAME_SETTING_MERCY] ^ 1);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
-            overrideUIPartTexture(scene, i + 0xC, 1, EU_US_JP(0x117, 0x116, 0x112), 0xD);
+            overrideUIPartTexture(scene, i + 0xC, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 0xD);
         } else {
-            overrideUIPartTexture(scene, i + 0xC, 1, EU_US_JP(0x117, 0x116, 0x112), Static_Stats_Tables.playerNumberByPort[i] + 9);
+            overrideUIPartTexture(scene, i + 0xC, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), Static_Stats_Tables.playerNumberByPort[i] + 9);
         }
-        overrideUIPartTexture(scene, i + 0xE, 1, EU_US_JP(0x117, 0x116, 0x112), i + 2U);
-        overrideUIPartTexture(scene, i + 0x15, 1, EU_US_JP(0x117, 0x116, 0x112), i + 2);
+        overrideUIPartTexture(scene, i + 0xE, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), i + 2U);
+        overrideUIPartTexture(scene, i + 0x15, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), i + 2);
     }
     for (i = 0; i < 5; i++) {
-        overrideUIPartTexture(scene, i + 0x10, 1, EU_US_JP(0x117, 0x116, 0x112), i + 4);
+        overrideUIPartTexture(scene, i + 0x10, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), i + 4);
     }
     for (i = 0; i < 2; i++) {
         MENU_REC_AT(scene, 0x18, i)->frame = UI_FRAME(Static_Stats_Tables.teamName[i]);
@@ -704,12 +710,12 @@ void gameSetup_init(void) {
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
-                overrideUIPartTexture(scene, i + 0x27, 1, 0x46, 5);
+                overrideUIPartTexture(scene, i + 0x27, 1, DEMO_VALUE(0x45, 0x46), 5);
             } else {
-                overrideUIPartTexture(scene, i + 0x27, 1, 0x46, 4);
+                overrideUIPartTexture(scene, i + 0x27, 1, DEMO_VALUE(0x45, 0x46), 4);
             }
         } else {
-            overrideUIPartTexture(scene, i + 0x27, 1, 0x46, Static_Stats_Tables.playerNumberByPort[i]);
+            overrideUIPartTexture(scene, i + 0x27, 1, DEMO_VALUE(0x45, 0x46), Static_Stats_Tables.playerNumberByPort[i]);
         }
         useOpponentCaptain = FALSE;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && i != 0) {
@@ -721,22 +727,22 @@ void gameSetup_init(void) {
             captain = Static_Stats_Tables.captainSelectedID[i];
         }
         MENU_REC_AT(scene, 0x3D, i)->frame = UI_FRAME((u32)captain);
-        overrideUIPartTexture(scene, i * 4 + 0x2B, 1, EU_US_JP(0x11B, 0x11A, 0x116), 0);
-        overrideUIPartTexture(scene, i * 4 + 0x2C, 1, EU_US_JP(0x11B, 0x11A, 0x116), 1);
-        overrideUIPartTexture(scene, i * 4 + 0x2D, 1, EU_US_JP(0x11B, 0x11A, 0x116), 2);
-        overrideUIPartTexture(scene, i * 4 + 0x2E, 1, EU_US_JP(0x11B, 0x11A, 0x116), 3);
+        overrideUIPartTexture(scene, i * 4 + 0x2B, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), 0);
+        overrideUIPartTexture(scene, i * 4 + 0x2C, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), 1);
+        overrideUIPartTexture(scene, i * 4 + 0x2D, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), 2);
+        overrideUIPartTexture(scene, i * 4 + 0x2E, 1, EU_VALUE(0x11B, US_JP_DEMO(0x11A, 0x116, 0x115)), 3);
         for (j = 0; j < 4; j++) {
             if (j == 0) {
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_US_JP(0x117, 0x116, 0x112), 1);
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_US_JP(0x117, 0x116, 0x112), 0);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 1);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 0);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.control[i][j] * UI_FRAME(10);
             } else if (j == 3) {
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_US_JP(0x117, 0x116, 0x112), 2);
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_US_JP(0x117, 0x116, 0x112), 3);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 2);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 3);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.control[i][j] ^ 1) * UI_FRAME(10);
             } else {
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_US_JP(0x117, 0x116, 0x112), 1);
-                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_US_JP(0x117, 0x116, 0x112), 0xE);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 1);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, EU_VALUE(0x117, US_JP_DEMO(0x116, 0x112, 0x111)), 0xE);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.control[i][j] * UI_FRAME(10);
             }
             if (gameSettings.control[i][j] != 0) {

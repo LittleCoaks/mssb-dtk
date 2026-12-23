@@ -896,14 +896,14 @@ void toyField_drawPanel(StadiumObject* object) {
                 memcpy(obj->color, obj->hitColor, 4);
                 obj->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][2];
                 if (!obj->showMarker) {
-                    playStadiumHazardSound(0x14);
+                    playStadiumHazardSound(TOY_FIELD_SOUND_PANEL_HIT);
                 }
                 obj->showMarker = TRUE;
                 if (g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE &&
                     g_Minigame.toyField_ballResult == panelResults[obj->type] &&
                     obj->type >= TOY_TYPE_WALL) {
                     if (!wallPanelHit[obj->prop]) {
-                        playStadiumHazardSound(0x17);
+                        playStadiumHazardSound(TOY_FIELD_SOUND_WALL_PANEL_HIT);
                     }
                     wallPanelHit[obj->prop] = 1;
                 }

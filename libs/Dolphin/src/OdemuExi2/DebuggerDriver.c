@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
+#include "BuildSettings.h"
 
 typedef void (*MTRCallbackType)(int);
 
@@ -121,13 +122,13 @@ void DBGCheckID(void)
  */
 static BOOL DBGWriteMailbox(u32 p1)
 {
-	u32 cmd = 0xc0000000;
-	u32 v;
-	u32 base   = p1;
 	BOOL total = FALSE;
+	u32 v;
 
-	DBGEXISelect(4);
-	v = (base & 0x1fffffff) | (cmd);
+	if (!DBGEXISelect(4)) {
+		return FALSE;
+	}
+	v = (p1 & 0x1fffffff) | 0xc0000000;
 	total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 1));
 	total |= IS_FALSE(DBGEXISync());
 	total |= IS_FALSE(DBGEXIDeselect());
@@ -144,7 +145,9 @@ static BOOL DBGReadMailbox(u32* p1)
 	BOOL total = FALSE;
 	u32 v;
 
-	DBGEXISelect(4);
+	if (!DBGEXISelect(4)) {
+		return FALSE;
+	}
 
 	v = 0x60000000;
 	total |= IS_FALSE(DBGEXIImm(&v, 2, 1));
@@ -157,7 +160,6 @@ static BOOL DBGReadMailbox(u32* p1)
 
 	return IS_FALSE(total);
 }
-#pragma dont_inline reset
 
 /**
  * @note Address: 0x800D03C8
@@ -170,7 +172,9 @@ static BOOL DBGRead(u32 count, u32* buffer, s32 param3)
 	u32 v1;
 	u32 v;
 
-	DBGEXISelect(4);
+	if (!DBGEXISelect(4)) {
+		return FALSE;
+	}
 
 	v1 = (count & 0x1fffc) << 8 | 0x20000000;
 	total |= IS_FALSE(DBGEXIImm(&v1, sizeof(v1), 1));
@@ -203,7 +207,9 @@ static BOOL DBGWrite(u32 count, void* buffer, s32 param3)
 	u32 v1;
 	u32 v;
 
-	DBGEXISelect(4);
+	if (!DBGEXISelect(4)) {
+		return FALSE;
+	}
 
 	v1 = (count & 0x1fffc) << 8 | 0xa0000000;
 	total |= IS_FALSE(DBGEXIImm(&v1, sizeof(v1), 1));
@@ -234,7 +240,9 @@ static BOOL DBGReadStatus(u32* p1)
 	BOOL total = FALSE;
 	u32 v;
 
-	DBGEXISelect(4);
+	if (!DBGEXISelect(4)) {
+		return FALSE;
+	}
 
 	v = 1 << 30;
 	total |= IS_FALSE(DBGEXIImm(&v, 2, 1));
@@ -306,7 +314,26 @@ void DBInitInterrupts(void)
 	__OSUnmaskInterrupts(0x40);
 }
 
-#pragma dont_inline on
+/** Reads the length of the data the debugger has sent, if there is any. */
+static inline void checkMailbox(void)
+{
+	u32 v;
+
+	DBGReadStatus(&v);
+	if (v & 1)
+	{
+		DBGReadMailbox(&v);
+		v &= 0x1fffffff;
+
+		if ((v & 0x1f000000) == 0x1f000000)
+		{
+			SendMailData = v;
+			RecvDataLeng = v & 0x7fff;
+			EXIInputFlag = 1;
+		}
+	}
+}
+
 /**
  * @note Address: 0x800D005C
  * @note Size: 0x9C
@@ -316,26 +343,17 @@ u32 DBQueryData(void)
 	BOOL interrupts;
 	EXIInputFlag = 0;
 	if (!RecvDataLeng) {
-		u32 v;
 		interrupts = OSDisableInterrupts();
-		DBGReadStatus(&v);
-		if (v & 1)
-		{
-			DBGReadMailbox(&v);
-			v &= 0x1fffffff;
-
-			if ((v & 0x1f000000) == 0x1f000000)
-			{
-				SendMailData = v;
-				RecvDataLeng = v & 0x7fff;
-				EXIInputFlag = 1;
-			}
-		}
+		checkMailbox();
+#if VERSION < VERSION_JP // the demos restore interrupts only where they turned them off
+		OSRestoreInterrupts(interrupts);
+#endif
 	}
+#if VERSION >= VERSION_JP // here they are restored even if they were never turned off
 	OSRestoreInterrupts(interrupts);
+#endif
 	return RecvDataLeng;
 }
-#pragma dont_inline reset
 
 /**
  * @note Address: 0x800CFFD0

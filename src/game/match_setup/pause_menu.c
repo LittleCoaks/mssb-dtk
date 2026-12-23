@@ -27,8 +27,9 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/main.h"
 #include "game/sound/m_sound.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/data_only/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_transitions.h"
@@ -73,12 +74,12 @@ void pauseMenu_updateBattingTeamMenu(void);
 // Applies each human team's auto-run and auto-fielding options to the game logic.
 static inline void pauseMenu_applyTeamControlOptions(int i) {
     if (g_GameLogic.teamIsCPU[i] == FALSE) {
-        if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning != FALSE) {
+        if (TEAM_CONTROL_OPTIONS(i).autoRunning != FALSE) {
             g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ i] = TRUE;
         } else {
             g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ i] = FALSE;
         }
-        if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding != FALSE) {
+        if (TEAM_CONTROL_OPTIONS(i).autoFielding != FALSE) {
             g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = TRUE;
             g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = TRUE;
         } else {
@@ -211,8 +212,10 @@ void transitionToPauseScreen(void) {
         pauseControl._00E = 0;
         pauseControl._010 = 0;
         SetGameStatus(GAME_STATUS_PAUSED);
+#if VERSION >= VERSION_JP // the demos don't stop the animations here or restart the stadium's particles
         pauseAnimations();
         spawnStadiumAmbientParticles();
+#endif
     } else {
         atBat_Fielders();
         running_main();
@@ -308,7 +311,9 @@ void pauseMenu_loadChangedPitcherAndCatcher(void) {
     } else if (pauseControl.pendingCatcher >= 0) {
         if (pauseControl.loadedCatcher == pauseControl.loadingCatcher) {
             pauseControl.pendingCatcher = -1;
+#if VERSION >= VERSION_JP // the demos leave this set
             pauseControl.loadingCatcher = -1;
+#endif
         } else if (pauseControl.loadingCatcher < 0) {
             pauseControl.loadingCatcher = pauseControl.pendingCatcher;
             highLevelSimulationFlag[3] = 0;
@@ -502,6 +507,9 @@ void pauseMenu_updateBattingTeamMenu(void) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings.quitFromPause = TRUE;
+#if VERSION < VERSION_JP // the demos only go back to the menus after a match that was quit
+            setReturnToMenuAfterMatch(1);
+#endif
             freeUIContainer(0x13);
             messageBox_forceClosed();
         }
@@ -724,6 +732,9 @@ void pauseMenu_updateFieldingTeamMenu(void) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings.quitFromPause = TRUE;
+#if VERSION < VERSION_JP // the demos only go back to the menus after a match that was quit
+            setReturnToMenuAfterMatch(1);
+#endif
             freeUIContainer(0x13);
             messageBox_forceClosed();
         }
@@ -1374,8 +1385,13 @@ u8 CommonUIFiles_pauseMenu[992] = {
 // [exhibition, challenge][fielding team, batting team]
 PauseOptionList pauseMenuOptions[2][2] = {
     {
+#if VERSION >= VERSION_JP // in the demos an exhibition match can't change the lineup or the control options
         { 5, { PAUSE_OPTION_RESUME, PAUSE_OPTION_LINEUP, PAUSE_OPTION_CONTROLS, PAUSE_OPTION_HOW_TO_PLAY, PAUSE_OPTION_QUIT } },
         { 4, { PAUSE_OPTION_RESUME, PAUSE_OPTION_CONTROLS, PAUSE_OPTION_HOW_TO_PLAY, PAUSE_OPTION_QUIT } },
+#else
+        { 3, { PAUSE_OPTION_RESUME, PAUSE_OPTION_HOW_TO_PLAY, PAUSE_OPTION_QUIT } },
+        { 3, { PAUSE_OPTION_RESUME, PAUSE_OPTION_HOW_TO_PLAY, PAUSE_OPTION_QUIT } },
+#endif
     },
     {
         { 7, { PAUSE_OPTION_RESUME, PAUSE_OPTION_SCOUT_FLAGS, PAUSE_OPTION_STAR_MISSIONS, PAUSE_OPTION_LINEUP,

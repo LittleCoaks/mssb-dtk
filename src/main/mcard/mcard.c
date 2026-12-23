@@ -360,7 +360,7 @@ static inline int mcardFileExists(s32 chan, char* fileName) {
     strncpy(name, fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
-        OSPanic("mcard.c", 0x1FE, "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", DEMO_VALUE(0x1F6, 0x1FE), "MemoryCard FileName Error!!");
     }
     result = CARDOpen(chan, fileName, &fileInfo);
     switch (result) {
@@ -720,7 +720,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo) {
     strncpy(name, fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
-        OSPanic("mcard.c", US_JP(0xA6A, 0xA69), "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", US_JP_DEMO(0xA6A, 0xA69, 0x9CD), "MemoryCard FileName Error!!");
     }
     task = (McardFindTask*)insertSceneTask(mcardCheckFileTask, 0xFF);
     memset(&task->step, 0, 0x2C);
@@ -730,8 +730,10 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo) {
     memcpy(task->fileName, fileName, CARD_FILENAME_MAX);
 #if VERSION >= VERSION_US
     if (useSerialNo) {
-#else
+#elif VERSION >= VERSION_JP // the demos always take the new number
     if (mcardSerialNo[chan] == 0) {
+#else
+    {
 #endif
         mcardSerialNo[chan] = serialNo;
     }
@@ -851,6 +853,7 @@ void mcardCheckFileTask(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos pass the values one by one, without a callback and flags
 void mcardLoad(McardRequest* req, u64 serialNo) {
     char name[CARD_FILENAME_MAX + 1];
     McardLoadTask* task;
@@ -879,12 +882,40 @@ void mcardLoad(McardRequest* req, u64 serialNo) {
     mcardRequestFlags = req->flags;
     currentDrawingItem->state = 0;
 }
+#else
+void mcardLoad(u8 chan, u8 async, void* buffer, s32 size, const char* fileName, u64 serialNo) {
+    char name[CARD_FILENAME_MAX + 1];
+    McardLoadTask* task;
+
+    if (size % CARD_READ_SIZE != 0) {
+        OSPanic("mcard.c", 0x8D6, "MemoryCard LoadSize Error!!");
+    }
+    mcardState.operation = MCARD_JOB_LOAD;
+    strncpy(name, fileName, CARD_FILENAME_MAX);
+    name[CARD_FILENAME_MAX] = '\0';
+    if (strlen(name) >= CARD_FILENAME_MAX) {
+        OSPanic("mcard.c", 0x8DF, "MemoryCard FileName Error!!");
+    }
+    task = (McardLoadTask*)insertSceneTask(mcardLoadTask, 0xFF);
+    memset(&task->fileInfo, 0, 0x2C);
+    task->chan = chan;
+    task->async = async;
+    task->buffer = buffer;
+    task->size = size;
+    task->fileName = mcardFileName;
+    memcpy(task->fileName, fileName, CARD_FILENAME_MAX);
+    mcardSerialNo[chan] = serialNo;
+    currentDrawingItem->state = 0;
+}
+#endif
 
 void mcardLoadTask(void) {
     McardLoadTask* task = (McardLoadTask*)currentDrawingItem;
     McardTask* child;
+#if VERSION >= VERSION_JP // the demos have no callback
     McardCallbackFn callback;
     u32 result;
+#endif
 
     switch (task->step) {
     case MCARD_STEP_PROBE:
@@ -968,6 +999,7 @@ void mcardLoadTask(void) {
         case MCARD_TASK_RUNNING:
             break;
         case MCARD_TASK_OK:
+#if VERSION >= VERSION_JP // the demos have no callback
             callback = mcardCallback;
             if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
                 mcardState.status = result;
@@ -975,6 +1007,10 @@ void mcardLoadTask(void) {
                 task->step = LOAD_UNMOUNT;
                 break;
             }
+#else
+            task->step = LOAD_UNMOUNT;
+            break;
+#endif
         case MCARD_TASK_FAILED:
             task->step = LOAD_FINISH;
             break;
@@ -1001,6 +1037,7 @@ void mcardLoadTask(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos take the values one by one, below
 void mcardSave(McardRequest* req, u64 serialNo) {
     McardSaveTask* task;
     u8 attr;
@@ -1025,6 +1062,28 @@ void mcardSave(McardRequest* req, u64 serialNo) {
     mcardRequestFlags = req->flags;
     currentDrawingItem->state = 0;
 }
+#else
+void mcardSave(u8 chan, u8 async, void* buffer, s32 size, u8 attr, u64 serialNo) {
+    McardSaveTask* task;
+
+    if (size % CARD_READ_SIZE != 0) {
+        OSPanic("mcard.c", 0x7E1, "MemoryCard SaveSize Error!!");
+    }
+    mcardState.operation = MCARD_JOB_SAVE;
+    task = (McardSaveTask*)insertSceneTask(mcardSaveTask, 0xFF);
+    memset(&task->fileInfo, 0, 0x2C);
+    task->chan = chan;
+    task->async = async;
+    task->buffer = buffer;
+    task->size = size;
+    if (attr == 0) {
+        attr = CARD_ATTR_PUBLIC;
+    }
+    task->attr = attr;
+    mcardSerialNo[chan] = serialNo;
+    currentDrawingItem->state = 0;
+}
+#endif
 
 static BOOL mcardLoadOpeningBnr(OpeningBnr* bnr) {
     DVDFileInfo fileInfo;
@@ -1048,7 +1107,7 @@ static void UnpackTexPalette(TEXPalettePtr pal) {
     u16 i;
 
     if (pal->versionNumber != 2142000) {
-        OSPanic("mcard.c", 0x52F, "invalid version number for texture palette");
+        OSPanic("mcard.c", DEMO_VALUE(0x520, 0x52F), "invalid version number for texture palette");
     }
     pal->descriptorArray = (TEXDescriptorPtr)((u32)pal->descriptorArray + (u32)pal);
     for (i = 0; i < pal->numDescriptors; i++) {
@@ -1076,8 +1135,10 @@ static void UnpackTexPalette(TEXPalettePtr pal) {
 void mcardSaveTask(void) {
     McardSaveTask* task = (McardSaveTask*)currentDrawingItem;
     McardTask* child;
+#if VERSION >= VERSION_JP // the demos have no callback
     McardCallbackFn callback;
     u32 result;
+#endif
 
     switch (task->step) {
     case MCARD_STEP_PROBE:
@@ -1151,11 +1212,14 @@ void mcardSaveTask(void) {
         }
         break;
     case SAVE_START:
+#if VERSION >= VERSION_JP // the demos have no callback
         callback = mcardCallback;
         if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
             mcardState.status = result;
             task->step = SAVE_FINISH;
-        } else {
+        } else
+#endif
+        {
             child = (McardTask*)insertSceneTask(mcardWriteTask, 0xFF);
             memset(&child->step, 0, 0x2C);
             task->step = SAVE_WAIT;
@@ -1189,8 +1253,13 @@ void mcardSaveTask(void) {
         }
         break;
     case SAVE_FINISH:
+#if VERSION >= VERSION_JP // in the demos mcardWriteTask frees the image
         freeMemoryBlock(mcardSaveImage);
         mcardEndTask(MCARD_TASK_OK);
+#else
+        task->hdr.parent->state = MCARD_TASK_OK;
+        removeCurrentDrawingItem();
+#endif
         break;
     }
 }
@@ -1359,6 +1428,7 @@ void mcardCheckSpaceTask(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos have no such function
 u16 mcardCrc16(u8* data, s32 length) {
     u16 crc = 0xFFFF;
 
@@ -1367,6 +1437,7 @@ u16 mcardCrc16(u8* data, s32 length) {
     }
     return ~crc;
 }
+#endif
 
 static inline u16 mcardChecksum(s32 length, u8* data) {
     u16 crc = 0xFFFF;
@@ -1462,7 +1533,11 @@ void mcardReadTask(void) {
         }
         break;
     case READ_CHECK_CRC:
+#if VERSION >= VERSION_JP // the demos always check
         if (!(mcardRequestFlags & 1)) {
+#else
+        {
+#endif
             buffer = parent->buffer;
             if (*(u16*)(buffer + 0x40) != mcardChecksum(parent->size - 0x44, buffer + 0x44)) {
                 mcardState.status = MCARD_STATUS_BAD_DATA;
@@ -1472,8 +1547,16 @@ void mcardReadTask(void) {
             }
         }
         task->step++;
+#if VERSION < VERSION_JP // the demos end the task in the next frame
+        break;
+#endif
     case READ_DONE:
+#if VERSION >= VERSION_JP // the demos leave the other task's state to the next frame
         mcardEndTask(MCARD_TASK_OK);
+#else
+        parent->hdr.state = MCARD_TASK_OK;
+        removeCurrentDrawingItem();
+#endif
         break;
     }
 }
@@ -1486,24 +1569,30 @@ void mcardWriteTask(void) {
     char name[CARD_FILENAME_MAX + 1];
     s32 result;
 
+#if VERSION >= VERSION_JP // the demos do not look for a card that was taken out
     if (mcardState.chan[parent->chan].probeResult == CARD_RESULT_NOCARD) {
         task->step = WRITE_FAILED;
     }
+#endif
     switch (task->step) {
     case WRITE_OPEN:
         buffer = parent->buffer;
         memcpy(buffer, mcardComment, sizeof(mcardComment));
+#if VERSION >= VERSION_JP // the demos always check
         if (!(mcardRequestFlags & 1)) {
+#else
+        {
+#endif
             *(u16*)(buffer + 0x40) = mcardChecksum(parent->size - 0x44, (u8*)parent->buffer + 0x44);
         }
         memcpy(mcardDataBuffer, parent->buffer, parent->size);
         if (stat->commentAddr + parent->size > stat->length) {
-            OSPanic("mcard.c", 0x3A4, "MemoryCard SizeOver Error!!");
+            OSPanic("mcard.c", DEMO_VALUE(0x395, 0x3A4), "MemoryCard SizeOver Error!!");
         }
         strncpy(name, stat->fileName, CARD_FILENAME_MAX);
         name[CARD_FILENAME_MAX] = '\0';
         if (strlen(name) >= CARD_FILENAME_MAX) {
-            OSPanic("mcard.c", 0x3AA, "MemoryCard FileName Error!!");
+            OSPanic("mcard.c", DEMO_VALUE(0x39B, 0x3AA), "MemoryCard FileName Error!!");
         }
         result = CARDOpen(parent->chan, stat->fileName, &parent->fileInfo);
         switch (result) {
@@ -1648,9 +1737,15 @@ void mcardWriteTask(void) {
         }
         break;
     case WRITE_DONE:
+#if VERSION < VERSION_JP // the demos free the image here, not in the task that asked
+        freeMemoryBlock(mcardSaveImage);
+#endif
         mcardEndTask(MCARD_TASK_OK);
         break;
     case WRITE_FAILED:
+#if VERSION < VERSION_JP // the demos free the image here, not in the task that asked
+        freeMemoryBlock(mcardSaveImage);
+#endif
         mcardEndTask(MCARD_TASK_FAILED);
         break;
     }
@@ -1677,7 +1772,7 @@ void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* 
     if ((banner == NULL && bannerSize == 0) || title == NULL) {
         openingBnr = _OSAllocFromHeap(0x20, sizeof(OpeningBnr));
         if (!mcardLoadOpeningBnr(openingBnr)) {
-            OSPanic("mcard.c", 0x2F4, "\"opening.bnr\" is not found in the root directory.\n");
+            OSPanic("mcard.c", DEMO_VALUE(0x2EC, 0x2F4), "\"opening.bnr\" is not found in the root directory.\n");
         }
     }
     header = (char*)mcardComment;
@@ -1716,7 +1811,7 @@ void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* 
             dst += CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + MCARD_CLUT_BYTES;
             break;
         default:
-            OSPanic("mcard.c", 0x32E, "Unsupported banner texture format.");
+            OSPanic("mcard.c", DEMO_VALUE(0x326, 0x32E), "Unsupported banner texture format.");
             break;
         }
         freeMemoryBlock(pal);
@@ -1744,7 +1839,7 @@ void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* 
                 dst += CARD_ICON_WIDTH * CARD_ICON_HEIGHT;
                 break;
             default:
-                OSPanic("mcard.c", 0x351, "Unsupported icon texture formant.");
+                OSPanic("mcard.c", DEMO_VALUE(0x349, 0x351), "Unsupported icon texture formant.");
                 break;
             }
             CARDSetIconSpeed(stat, i, speed);
@@ -1858,7 +1953,7 @@ void mcardSetResult(s32 result) {
         }
         break;
     case CARD_RESULT_NAMETOOLONG:
-        OSPanic("mcard.c", 0xEC, "CARD_RESULT_NAMETOOLONG           \n");
+        OSPanic("mcard.c", DEMO_VALUE(0xE7, 0xEC), "CARD_RESULT_NAMETOOLONG           \n");
         break;
     case -0x81:
         mcardState.status = MCARD_STATUS_WRONG_SECTOR_SIZE;

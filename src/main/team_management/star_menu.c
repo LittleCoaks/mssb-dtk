@@ -15,7 +15,7 @@ void starMenu(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, starMissionMenuUIRecords);
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         UI_RECORD_AT(scene, 12, i)->frame = UI_FRAME(i);
-        overrideUIPartTexture(scene, i + 21, 1, 0x83, inMemRoster[0][i].stats.CharID);
+        overrideUIPartTexture(scene, i + 21, 1, DEMO_VALUE(0x82, 0x83), inMemRoster[0][i].stats.CharID);
     }
     currentDrawingItem->func = challengeCheckStarsMenuLoading;
 }

@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_windows.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/game_settings_types.h"
@@ -38,10 +38,12 @@ typedef enum ChallengeNewStarsPhase {
 
 typedef enum ChallengeEndingTextPhase {
     ENDING_TEXT_PHASE_SETUP = 0,
-    ENDING_TEXT_PHASE_SCROLL = 1,
-    ENDING_TEXT_PHASE_FADE_OUT = 2,
-    ENDING_TEXT_PHASE_CHANGE_SCENE = 3,
-    ENDING_TEXT_PHASE_WAIT_COVERED = 4,
+    ENDING_TEXT_PHASE_SCROLL,
+#if VERSION >= VERSION_JP // the demos don't fade the music out
+    ENDING_TEXT_PHASE_FADE_OUT,
+    ENDING_TEXT_PHASE_CHANGE_SCENE,
+#endif
+    ENDING_TEXT_PHASE_WAIT_COVERED,
 } ChallengeEndingTextPhase;
 
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
@@ -267,7 +269,7 @@ void challenge_showDifficultyUnlockedTask(void) {
         if (activate) {
             cur->timer = 18;
             SHOW_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
-            playMenuSound(0x38);
+            playChallengeSound(CHALLENGE_SOUND_UNLOCK);
             cur->phase = DIALOG_PHASE_OPEN_WAIT;
         } else {
             cur->phase = DIALOG_PHASE_FINISH;
@@ -306,7 +308,9 @@ void challenge_showDifficultyUnlockedTask(void) {
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
 void challenge_recordDifficultyCleared(void) {
+#if VERSION >= VERSION_JP // the demos keep no copy of the cleared difficulty
     challengeState->clearedDifficulty = challengeState->difficulty;
+#endif
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
     if (challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
         if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {
@@ -414,7 +418,7 @@ void menuMessage_openWindowsTask(void) {
             SHOW_GROUP(MAP_GROUP_WINDOW_1_ARROW) = TRUE;
         }
         if (menuWork->windowSoundOff == 0) {
-            menuWork->playingSound = playMenuSound(0x11);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_WINDOW);
         }
         menuWork->windowSoundOff = FALSE;
         cur->phase = TIMED_PHASE_WAIT;
@@ -540,7 +544,7 @@ void menuMessage_closeWindowsTask(void) {
                 break;
             }
         }
-        menuWork->playingSound = playMenuSound(0x11);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_WINDOW);
         cur->phase = TIMED_PHASE_WAIT;
         break;
     case TIMED_PHASE_WAIT:
@@ -705,7 +709,7 @@ void challenge_useUpShopItemTask(void) {
         break;
     case USE_ITEM_PHASE_SOUND:
         if (cur->timer == 4) {
-            playMenuSound(0x43);
+            playChallengeSound(CHALLENGE_SOUND_ITEM_USE);
         }
         if (cur->timer-- == 0) {
             cur->phase = USE_ITEM_PHASE_CLEAR;
@@ -748,7 +752,7 @@ void challenge_endingTextTask(void) {
     switch (cur->phase) {
     case ENDING_TEXT_PHASE_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        cur->timer = US_JP(0x26AE, 0x22BD);
+        cur->timer = US_JP_DEMO(0x26AE, 0x22BD, 0x19CA);
         cur->arg = 0;
         SHOW_GROUP(1) = TRUE;
         cur->phase = ENDING_TEXT_PHASE_SCROLL;
@@ -758,11 +762,17 @@ void challenge_endingTextTask(void) {
 
         cur->timer = old - 1;
         if (old == 0) {
+#if VERSION >= VERSION_JP // the demos do not wait for a fade
             cur->phase = ENDING_TEXT_PHASE_FADE_OUT;
+#else
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            cur->phase = ENDING_TEXT_PHASE_WAIT_COVERED;
+#endif
         }
         cur->arg += 1;
         break;
     }
+#if VERSION >= VERSION_JP // the demos do not wait for a fade
     case ENDING_TEXT_PHASE_FADE_OUT:
         if ((u8)fadeOutStream(0x1A4, 0) == 0) {
             cur->phase = ENDING_TEXT_PHASE_CHANGE_SCENE;
@@ -772,6 +782,7 @@ void challenge_endingTextTask(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         cur->phase = ENDING_TEXT_PHASE_WAIT_COVERED;
         break;
+#endif
     case ENDING_TEXT_PHASE_WAIT_COVERED:
         if (sceneTransition.covered) {
             cur->parent->childResult = 1;

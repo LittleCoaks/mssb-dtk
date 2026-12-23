@@ -1,5 +1,5 @@
 #include <string.h>
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "mssbTypes.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
@@ -67,19 +67,32 @@ struct _GXRenderModeObj videoModeProgressive = {
 };
 #endif
 
+#if VERSION >= VERSION_JP // the demos show the artwork screen in place of the opening movie: this record stays empty
 MatchFileDescriptor BootSequenceFiles[1] = {
     { ASSET_MOVIE_MOVIE1 },
 };
+#else
+static MatchFileDescriptor BootSequenceFiles[1];
+#endif
 
 /* The logo texture file (loaded by bootScenes_load). */
 MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
 
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+MatchFileDescriptor artworkTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK };
+#endif
 
 UIRecordDescriptor titleScreenUIRecords[4] = {
+#if VERSION < VERSION_JP // in the demos no record has a parent, and the first two sprites are the other way round
+    UI_DESC(0, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 22, 0),
+    UI_DESC(1, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 22, 0),
+    UI_DESC(2, UI_DESC_HIDDEN_PLAYING, 2, UI_NO_PARENT, 22, 0),
+#else
     UI_DESC(1, UI_DESC_HIDDEN, 20, UI_NO_PARENT, 22, 0),
     UI_DESC(0, UI_DESC_HIDDEN_PLAYING, 20, 0, 22, 1),
     UI_DESC(2, UI_DESC_HIDDEN_PLAYING, 2, 0, 22, 1),
+#endif
     { UI_DESC_END },
 };
 
@@ -88,9 +101,20 @@ UIRecordDescriptor demoOverlayUIRecords[2] = {
     { UI_DESC_END },
 };
 
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+UIRecordDescriptor artworkUIRecords[2] = {
+    UI_DESC(3, UI_DESC_HIDDEN_PLAYING, 20, UI_NO_PARENT, 25, 0),
+    { UI_DESC_END },
+};
+#endif
+
 AudioGroupRequest titleSoundGroupRequest = { 0x2F, (void (*)(AudioGroupRequest*))pushTitleSoundGroup, NULL };
 
+#if VERSION >= VERSION_JP // the demos do not play a demo match from the title screen
 s32 attractPlaysDemoNext = TRUE;
+#else
+GXColor unused_bootColor = { 0, 0, 0, 0 };
+#endif
 GXColor bootClearColor = { 0, 0, 0, 0 };
 
 const struct _GXRenderModeObj* currentVideoMode;
@@ -109,6 +133,9 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
 void bootScenes_updateLogos(void);
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+void bootScenes_updateArtwork(void);
+#endif
 void bootScenes_updateHealthWarning(void);
 void setBootVideoMode(BOOL progressive);
 
@@ -161,6 +188,25 @@ typedef enum _TITLE_STEP {
     TITLE_STEP_DEMO = 6,
 } TITLE_STEP;
 
+/* Records of titleScreenUIRecords. */
+enum {
+    REC_TITLE_FADE = DEMO_VALUE(1, 0),
+    REC_TITLE_ARTWORK = DEMO_VALUE(0, 1),
+    REC_TITLE_LOGO = 2,
+};
+
+#if VERSION < VERSION_JP // the demos show a screen with artwork and a jingle first
+/* BootScene.step in bootScenes_updateArtwork and artworkUITask. */
+typedef enum _BOOT_ARTWORK_STEP {
+    BOOT_ARTWORK_SETUP = 0,
+    BOOT_ARTWORK_SHOW = 1,
+    BOOT_ARTWORK_ANIMATE = 2,
+    BOOT_ARTWORK_HOLD = 3,
+    BOOT_ARTWORK_FADE_OUT = 4,
+    BOOT_ARTWORK_DONE = 5,
+} BOOT_ARTWORK_STEP;
+#endif
+
 /* BootScene.step in bootScenes_updateLogos: red logo, centered logo, last logo, each fades in, holds, fades out. */
 typedef enum _BOOT_LOGO_STEP {
     BOOT_LOGO_RED_IN = 0,
@@ -188,7 +234,10 @@ typedef enum _BOOT_HEALTH_STEP {
 typedef enum _BOOT_LOAD_STEP {
     BOOT_LOAD_START = 0,
     BOOT_LOAD_WAIT_TITLE = 1,
-    BOOT_LOAD_WAIT_BOOT = 2,
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+    BOOT_LOAD_WAIT_ARTWORK,
+#endif
+    BOOT_LOAD_WAIT_BOOT,
 } BOOT_LOAD_STEP;
 
 /* A loaded texture file: offsets on disk, addresses once relocated. */
@@ -211,7 +260,11 @@ typedef struct BootScene {
     /* 0x20 */ u8* movieStreamBuffer;
     /* 0x24 */ u8* movieWorkBuffer;
     /* 0x28 */ BootTextureFile* titleTextures;
+#if VERSION >= VERSION_JP // only the demos have the artwork screen
     /* 0x2C */ u8 _2C[4];
+#else
+    /* 0x2C */ BootTextureFile* artworkTextures;
+#endif
     /* 0x30 */ SND_VOICEID titleVoice;
     /* 0x34 */ s16 step;
     /* 0x36 */ u16 timer;
@@ -441,7 +494,7 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
 #if VERSION < VERSION_EU
     GXRenderModeObj* rm = &videoModeInterlaced;
 #endif
-#if VERSION >= VERSION_US
+#if !REGION_JP
     f32 c;
 #else
     f32 green;
@@ -482,7 +535,7 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
     GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, TRUE, GX_TEVPREV);
     GXSetNumTevStages(2);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-#if VERSION >= VERSION_US
+#if !REGION_JP
     c = 220.0f * alpha;
 #define LOGO_COLOR c, 0, 0, 0xFF
 #else
@@ -566,7 +619,9 @@ void initBootSequence(void) {
         break;
     case BOOT_MOVIE_STEP_OPEN:
         if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, MOVIE_FORMAT_RGB565, 0)) {
+#if VERSION >= VERSION_JP // the demos have no active decoder
             setActiveDecoder(scene->movie);
+#endif
             scene->step++;
         }
         break;
@@ -586,7 +641,9 @@ void initBootSequence(void) {
         }
     case BOOT_MOVIE_STEP_WAIT_STOP:
         if (movie_isStopped(scene->movie)) {
+#if VERSION >= VERSION_JP // the demos keep no active decoder
             setActiveDecoder(NULL);
+#endif
             movie_close(scene->movie);
             movie_quit();
             freeMemoryBlock(scene->movieWorkBuffer);
@@ -618,41 +675,119 @@ void initBootSequence(void) {
     }
 }
 
-void titleScreenUITask(void) {
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+void artworkUITask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     BootScene* scene = (BootScene*)item->currentDrawingItem;
+
+    switch (scene->step) {
+    case BOOT_ARTWORK_SHOW:
+        UI_RECORD((MenuScene*)item, 0)->frame = 0;
+        UI_RECORD((MenuScene*)item, 0)->flags |= UI_FLAG_VISIBLE;
+        scene->voiceFade = 0x6E;
+        scene->titleVoice = sndFXStartEx(SFX_TITLE_ARTWORK, 0x6E, 0xFF, 0);
+        scene->step++;
+        scene->timer = 3;
+        break;
+    case BOOT_ARTWORK_ANIMATE:
+        if (UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 0)->frame) == 0xF4) {
+            if (scene->timer-- == 0) {
+                scene->timer = 600;
+                scene->step++;
+            }
+        }
+        break;
+    case BOOT_ARTWORK_HOLD:
+        if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
+            if (--scene->timer == 0 || (g_PadInput[0].rep & (PAD_BUTTON_START | PAD_BUTTON_A))) {
+                scene->step++;
+            }
+        }
+        break;
+    case BOOT_ARTWORK_FADE_OUT:
+        if (++scene->fade == BOOT_MOVIE_FADE_FRAMES) {
+            UI_RECORD((MenuScene*)item, 0)->playMode = UI_PLAY_STOP;
+            removeGraphicsElementFromScene(item);
+            removeCurrentDrawingItem();
+            scene->step++;
+            scene->fade = 0;
+        }
+        break;
+    }
+
+    if (scene->fade != 0) {
+        DRAW_ITEM(scene)->mode = BOOT_DRAW_FADE_TO_BLACK;
+        DRAW_ITEM(scene)->alpha = (f32)scene->fade;
+        DRAW_ITEM(scene)->node.link = 0;
+        DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
+        addDrawCallback(0xE, &DRAW_ITEM(scene)->node);
+    }
+}
+
+void bootScenes_updateArtwork(void) {
+    BootScene* scene = (BootScene*)currentDrawingItem;
+    DrawingSceneStruct* node;
+
+    switch (scene->step) {
+    case BOOT_ARTWORK_SETUP:
+        if (updateFileLoadQueue() && scene->state != 0) {
+            node = insertSceneTask(artworkUITask, currentDrawingItem->priority);
+            addGraphicsElementToScene(node, artworkUIRecords);
+            scene->step++;
+            scene->fade = 0;
+        }
+        break;
+    case BOOT_ARTWORK_DONE:
+        scene->result = BOOT_RESULT_RUNNING;
+        scene->step = TITLE_STEP_SETUP;
+        scene->fade = 0;
+        scene->promptFade = 0;
+        currentDrawingItem->func = bootScenes_updateTitleScreen;
+        break;
+    }
+}
+#endif
+
+void titleScreenUITask(void) {
+    MenuScene* item = (MenuScene*)currentDrawingItem;
+    BootScene* scene = (BootScene*)currentDrawingItem->currentDrawingItem;
     s32 i;
+#if VERSION < VERSION_JP // the demos take the artwork's colour from the fading record
+    u32 color;
+#endif
 
     switch (scene->step) {
     case TITLE_STEP_INTRO:
         if (scene->timer != 0) {
             scene->timer = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            UI_RECORD((MenuScene*)item, 0)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD((MenuScene*)item, 1)->frame = 0;
-            UI_RECORD((MenuScene*)item, 2)->frame = 0;
-            UI_RECORD((MenuScene*)item, 1)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD((MenuScene*)item, 2)->flags |= UI_FLAG_VISIBLE;
-            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_STOP;
-            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_STOP;
+#if VERSION >= VERSION_JP // the demos take the artwork's colour from the fading record
+            UI_RECORD(item, REC_TITLE_FADE)->flags |= UI_FLAG_VISIBLE;
+#endif
+            UI_RECORD(item, REC_TITLE_ARTWORK)->frame = 0;
+            UI_RECORD(item, REC_TITLE_LOGO)->frame = 0;
+            UI_RECORD(item, REC_TITLE_ARTWORK)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(item, REC_TITLE_LOGO)->flags |= UI_FLAG_VISIBLE;
+            UI_RECORD(item, REC_TITLE_ARTWORK)->playMode = UI_PLAY_STOP;
+            UI_RECORD(item, REC_TITLE_LOGO)->playMode = UI_PLAY_STOP;
         } else if (sceneTransition.done != 0) {
-            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_FORWARD;
-            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(item, REC_TITLE_ARTWORK)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(item, REC_TITLE_LOGO)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
-            scene->titleVoice = sndFXStartEx(0x318, 0x6E, 0xFF, 0);
+            scene->titleVoice = sndFXStartEx(SFX_TITLE, 0x6E, 0xFF, 0);
             scene->timer = 0x12C;
             scene->step++;
         }
         break;
     case TITLE_STEP_LOGO:
-        if (UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 2)->frame) == 0x64) {
+        if (UI_FRAME_NUMBER(UI_RECORD(item, REC_TITLE_LOGO)->frame) == 0x64) {
             scene->step++;
         }
         break;
     case TITLE_STEP_PRESS:
         if (g_PadInput[0].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) {
             for (i = 0; i < 4; i++) {
-                if (g_PadInput[i].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) {
+                if (g_PadInput[i].trg & DEMO_VALUE(PAD_BUTTON_START, (PAD_BUTTON_START | PAD_BUTTON_A))) {
                     g_System.titlePort = i;
                     break;
                 }
@@ -660,23 +795,37 @@ void titleScreenUITask(void) {
             scene->step = TITLE_STEP_START;
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
+#if VERSION >= VERSION_JP
             if (attractPlaysDemoNext != 0) {
                 scene->step = TITLE_STEP_DEMO;
             } else {
                 scene->step = TITLE_STEP_REPLAY;
             }
             attractPlaysDemoNext = attractPlaysDemoNext ^ 1;
+#else // the demos stay on the title screen and start the sound again
+            scene->voiceFade = 8;
+            scene->titleVoice = sndFXStartEx(SFX_TITLE, 0x6E, 0xFF, 0);
+#endif
         }
         if (scene->step != TITLE_STEP_PRESS) {
-            UI_RECORD((MenuScene*)item, 1)->playMode = UI_PLAY_STOP;
-            UI_RECORD((MenuScene*)item, 2)->playMode = UI_PLAY_STOP;
-            UI_RECORD((MenuScene*)item, 0)->frame = 0;
-            UI_RECORD((MenuScene*)item, 0)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD(item, REC_TITLE_ARTWORK)->playMode = UI_PLAY_STOP;
+            UI_RECORD(item, REC_TITLE_LOGO)->playMode = UI_PLAY_STOP;
+            UI_RECORD(item, REC_TITLE_FADE)->frame = 0;
+#if VERSION >= VERSION_JP // the demos take the artwork's colour from the fading record
+            UI_RECORD(item, REC_TITLE_FADE)->playMode = UI_PLAY_FORWARD;
+#else
+            UI_RECORD(item, REC_TITLE_FADE)->flags |= UI_FLAG_VISIBLE;
+#endif
         }
         break;
     case TITLE_STEP_START:
     case TITLE_STEP_REPLAY:
     case TITLE_STEP_DEMO:
+#if VERSION < VERSION_JP // in the demos the other two records take their colour from the fading one
+        color = getUIPartColor(item, REC_TITLE_FADE, 0, UI_FRAME_NUMBER(UI_RECORD(item, REC_TITLE_FADE)->frame));
+        UI_RECORD(item, REC_TITLE_ARTWORK)->rgba = color;
+        UI_RECORD(item, REC_TITLE_LOGO)->rgba = color;
+#endif
         if (sndFXCheck(scene->titleVoice) != SND_ID_ERROR) {
             if (scene->voiceFade > 0) {
                 if (sndFXCtrl(scene->titleVoice, 7, (u8)((--scene->voiceFade * 0x6E) / 8)) != 0) {
@@ -688,13 +837,17 @@ void titleScreenUITask(void) {
                 sndFXKeyOff(scene->titleVoice);
             }
         }
-        if (UI_FRAME_NUMBER(UI_RECORD((MenuScene*)item, 0)->frame) == 0x14) {
-            removeGraphicsElementFromScene(item);
+        if (UI_FRAME_NUMBER(UI_RECORD(item, REC_TITLE_FADE)->frame) == 0x14) {
+            removeGraphicsElementFromScene((DrawingSceneStruct*)item);
             switch (scene->step) {
             case TITLE_STEP_START:
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 freeAlignedMemoryBlock(scene->bootTextures);
+#if VERSION < VERSION_JP // the demos also free the artwork screen's data
+                unregisterUIContainer(0x19);
+                freeAlignedMemoryBlock(scene->artworkTextures);
+#endif
                 unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(scene->titleTextures);
                 freeAlignedMemoryBlock(scene->drawItems);
@@ -709,6 +862,10 @@ void titleScreenUITask(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x25);
                 freeAlignedMemoryBlock(scene->bootTextures);
+#if VERSION < VERSION_JP // the demos also free the artwork screen's data
+                unregisterUIContainer(0x19);
+                freeAlignedMemoryBlock(scene->artworkTextures);
+#endif
                 unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(scene->titleTextures);
                 freeAlignedMemoryBlock(scene->drawItems);
@@ -747,6 +904,9 @@ void bootScenes_updateTitleScreen(void) {
         }
         break;
     case TITLE_STEP_START:
+#if VERSION < VERSION_JP // in the demos this switches on the reset after a minute without input
+        g_System._24 = 1;
+#endif
     case TITLE_STEP_DEMO:
         if (((BootScene*)currentDrawingItem)->result != BOOT_RESULT_RUNNING) {
             scene->step = 0;
@@ -805,7 +965,7 @@ void bootScenes_updateLogos(void) {
 #if VERSION < VERSION_EU
         setBlackScreenCallback((void (*)(void))applyRenderMode);
 #endif
-        currentDrawingItem->func = initBootSequence;
+        currentDrawingItem->func = DEMO_VALUE(bootScenes_updateTitleScreen, initBootSequence); // the demos skip the movie
     } else {
         switch (scene->step) {
         case BOOT_LOGO_LAST_IN:
@@ -827,6 +987,7 @@ void bootScenes_updateLogos(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos have no health warning
 void bootScenes_updateHealthWarning(void) {
     BootScene* scene = (BootScene*)currentDrawingItem;
 
@@ -880,6 +1041,7 @@ void bootScenes_updateHealthWarning(void) {
     DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
     addDrawCallback(0, &DRAW_ITEM(scene)->node);
 }
+#endif
 
 void bootScenes_load(void) {
     BootScene* scene = (BootScene*)currentDrawingItem;
@@ -903,6 +1065,20 @@ void bootScenes_load(void) {
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
             registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+            scene->artworkTextures = allocateAlignedMemoryBlock(0x20, artworkTexturesFileDescriptor.flagsAndSize & 0x0FFFFFFF);
+            ARAMTransfer(&artworkTexturesFileDescriptor, (s32)scene->artworkTextures, 0, 0);
+            scene->step++;
+        }
+        break;
+    case BOOT_LOAD_WAIT_ARTWORK:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
+            file = scene->artworkTextures;
+            file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
+            file = scene->artworkTextures;
+            file->layout = (void*)((u32)file->layout + (u32)file);
+            registerUIContainer(scene->artworkTextures->layout, (TextureHeader*)scene->artworkTextures->textures, 0x19);
+#endif
             scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor.flagsAndSize & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, (s32)scene->bootTextures, 0, 0);
             scene->step++;
@@ -934,14 +1110,21 @@ void bootScenes_load(void) {
         scene->promptFade = 0;
         switch (g_System.bootEntry) {
         case BOOT_ENTRY_COLD:
+#if VERSION >= VERSION_JP // the demos have no health warning
             currentDrawingItem->func = bootScenes_updateHealthWarning;
             break;
+#endif
         case BOOT_ENTRY_RESET:
             currentDrawingItem->func = bootScenes_updateLogos;
             break;
         case BOOT_ENTRY_TITLE:
             currentDrawingItem->func = bootScenes_updateTitleScreen;
             break;
+#if VERSION < VERSION_JP // only the demos have the artwork screen
+        case BOOT_ENTRY_ARTWORK:
+            currentDrawingItem->func = bootScenes_updateArtwork;
+            break;
+#endif
         }
         break;
     }

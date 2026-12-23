@@ -67,9 +67,11 @@ void pitcherAINewBatter(void) {
     } else {
         g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MIN][VIDEO_RATE], pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX][VIDEO_RATE]);
     }
+#if VERSION >= VERSION_JP // in the demos the first pitch of a scout mission doesn't wait longer
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE && g_Pitcher.nPitchesThisAB == 0) {
         g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX][VIDEO_RATE] + 60;
     }
+#endif
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd == 0) {
         g_AiLogic.aIPitcherPickOffInd = 0;
         if (g_RunningLogic.runnersAtStartOfPlayMask != RUNNER_BIT_BATTER && g_RunningLogic.runnersAtStartOfPlayMask != RUNNER_MASK_BASES_LOADED) {
@@ -138,12 +140,16 @@ void pitcherAISelectPitch(void) {
             }
         }
     }
+#if VERSION >= VERSION_JP // the demos have one row of odds, whether or not there are runners
     // runnersOnFieldMask has one bit per runner slot still on the field, not one per base.
     if (g_RunningLogic.runnersOnFieldMask == RUNNER_BIT_BATTER || g_RunningLogic.runnersOnFieldMask == 0x1101 || g_RunningLogic.runnersOnFieldMask == RUNNER_MASK_BASES_LOADED || g_RunningLogic.runnersOnFieldMask == 0x1001) {
         prob = chargePitchProb[0][g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     } else {
         prob = chargePitchProb[1][g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     }
+#else
+    prob = chargePitchProb[0][g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
+#endif
     if (RandomInt_Game(100) < prob) {
         g_AiLogic.aIPitchType = AI_PITCH_TYPE_CHARGE;
         if (RandomInt_Game(100) < changeUpProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak]) {

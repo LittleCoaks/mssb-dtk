@@ -65,9 +65,11 @@ void ballPhysics(void) {
     if (g_Ball.framesSinceBallHitWall != 0) {
         SATURATING_INCREMENT(g_Ball.framesSinceBallHitWall);
     }
+#if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.frameCountdownAfterLeavingPlant != 0) {
         g_Ball.frameCountdownAfterLeavingPlant--;
     }
+#endif
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD || !g_Minigame.TF_ballDespawnedInd) {
         if (g_Ball.groundRuleDoubleInd == 0) {
             if (g_Ball.ballState == BALL_STATE_HELD) {
@@ -158,9 +160,9 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = -1;
     g_Ball.framesSinceBallHitGroundOrWasCaught = -1;
-    g_Ball.Hit_HorizontalPower = EU_US_JP(150, 0x6E, 0x0F);
-    g_Ball.Hit_VerticalAngle = EU_US_JP(320, 0x18D, 0x0E7);
-    g_Ball.Hit_HorizontalAngle = EU_US_JP(1024, 0x272, 0x4E9);
+    g_Ball.Hit_HorizontalPower = EU_VALUE(150, US_JP_DEMO(0x6E, 0x0F, 0xA0));
+    g_Ball.Hit_VerticalAngle = EU_VALUE(320, US_JP_DEMO(0x18D, 0x0E7, 0x24E));
+    g_Ball.Hit_HorizontalAngle = EU_VALUE(1024, US_JP_DEMO(0x272, 0x4E9, 0x400));
     g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
     g_FieldingLogic.humanSelectedPlaceToThrow = COVER_LOCATION_NONE;
     g_BallsStrikesOuts.outs = 0;
@@ -300,7 +302,9 @@ void setDefaultInMemBall(void) {
     g_Ball.IsAntichemistryThrow = 0;
     g_Ball.warioWaluGarlicIsActive = 0;
     g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit = 0;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
+#endif
     g_Ball.fielderActionOccuring = 0;
     g_Ball.catchAnimationTotalFrames = 0;
     g_Ball.always1_ballWillHitWallInd = 1;
@@ -312,26 +316,37 @@ void setDefaultInMemBall(void) {
 
 // Calls a foul: adds a strike, up to two, or strikes the batter out on a foul bunt.
 static inline void recordFoulBall(void) {
+#if VERSION >= VERSION_JP // the demos show the foul text even when a foul bunt is the third strike
     BOOL runnerWasOut;
+#endif
 
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
     g_Ball.ballInitialHitDoneInd = 1;
+#if VERSION >= VERSION_JP // the demos don't look at the foul bunt strikeout
     runnerWasOut = FALSE;
+#endif
     if (g_FieldingLogic.hasProcessedFoulBall != 1) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
+#if VERSION < VERSION_JP // the demos show the foul text before they look for a strikeout
+        QueueTextToDisplay(HUD_BANNER_FOUL, 0);
+#endif
         if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             if (g_Ball.buntInd != 0) {
                 g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);
+#if VERSION >= VERSION_JP // the demos don't look at the foul bunt strikeout
                 runnerWasOut = TRUE;
+#endif
             } else {
                 g_BallsStrikesOuts.strikes = 2;
             }
         }
+#if VERSION >= VERSION_JP // the demos have already shown the foul text
         if (runnerWasOut == 0) {
             QueueTextToDisplay(HUD_BANNER_FOUL, 0);
         }
+#endif
     }
 }
 
@@ -444,6 +459,7 @@ void setLiveBallVariablesAfterContact(void) {
         }
         estimateAndSetFutureCoords(FUTURE_COORDS_MODE_AT_CONTACT);
         classifyHit();
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
         if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit != 0) {
             if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH) {
                 magnitude = RandomF32_Game_Range(fielderActionConstants[VIDEO_RATE][39], fielderActionConstants[VIDEO_RATE][40]);
@@ -456,6 +472,7 @@ void setLiveBallVariablesAfterContact(void) {
             g_Ball.peachDaisyStarHitFielderLoc.z =
                 dirZ * magnitude + g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
         }
+#endif
     }
 }
 
@@ -1658,9 +1675,11 @@ void liveBallHitPhysics(int mode) {
             if (ballHandled || g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 g_Batter.invisibleBallForPeachStarHit = 0;
+#if VERSION >= VERSION_JP // the demos let Daisy's effect run on when the ball is touched early
                 if (daisyStarSwing_getReappearFrame() != 0) {
                     daisyStarSwing_end();
                 }
+#endif
             } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
                 int appearFrame = daisyStarSwing_getReappearFrame();
 
@@ -1682,9 +1701,11 @@ void liveBallHitPhysics(int mode) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
             }
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
             if (g_Batter.invisibleBallForPeachStarHit == 0) {
                 g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
             }
+#endif
         } else if (ballHandled) {
             g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
         } else if (g_Ball.ballIsRollingIndicator != 0) {
@@ -1865,7 +1886,7 @@ void warioWaluStarHit(void) {
         SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit);
 
         if (g_Ball.warioWaluGarlicIsActive == 0) {
-            playSoundEffect(0x1B3);
+            playSoundEffect(SFX_GARLIC_SPLIT);
         }
         g_Ball.warioWaluGarlicIsActive = 1;
     }
@@ -2087,31 +2108,31 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
 
     switch (g_d_GameSettings.StadiumID) {
         case STADIUM_ID_MARIO_STADIUM:
-            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_BOWSERS_CASTLE:
-            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_WARIO_PALACE:
-            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_YOHSI_PARK:
-            playSoundEffectAtPosition(0x1A3, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT_YOSHI_PARK, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_PEACH_GARDEN:
-            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_BALL_HIT_STONE, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_DK_JUNGLE:
-            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_TOY_FIELD:
-            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(SFX_WALL_HIT, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
     }
@@ -2642,8 +2663,10 @@ void ballCollisionLogic(void) {
                     foulBall();
                 } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
                     foulBall();
+#if VERSION >= VERSION_JP // the demos can also call a foul after the ball has landed
                 } else if (g_Ball.AtBat_ContactResult > BALL_RESULT_TYPE_IN_AIR) {
                     deadBallGroundRuleDouble();
+#endif
                 } else if (g_Ball.numberOfThrowsDuringPlay == 0) {
                     if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {
                         if (g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FOUL) {
@@ -2788,7 +2811,9 @@ void setValsForPlantCatches(void) {
 void setBallInactiveVariables(void) {
     g_Ball.pauseBallMovementWhenInPlant = 0;
     g_FieldingLogic.knockoutFinished = 1;
+#if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     g_Ball.frameCountdownAfterLeavingPlant = 3;
+#endif
 }
 
 // .text:0x000065C8 size:0x2C mapped:0x8064565C
@@ -2812,7 +2837,9 @@ void chompCollision_processStarHitVariables(void) {
     g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
     g_Ball.hitStadiumObjectInd = 1;
     g_Ball.warioWaluGarlicIsActive = 0;
+#if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
     g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
+#endif
     g_Ball.physicsSubstruct.acceleration.x = 0.0f;
     g_Ball.physicsSubstruct.acceleration.y = 0.0f;
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;

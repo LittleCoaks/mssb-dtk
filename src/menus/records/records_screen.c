@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_records_screen
 #include "menus/records/records_screen.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/dictionary/dictionary.h"
@@ -72,12 +72,12 @@ void menuCamera_snapToPreset(void);
 
 // Menu headers of the Records sub-screens, set with SET_MENU. MENU_HEADER_RECORDS is the Records menu itself.
 enum {
-    RECORDS_HEADER_MVPS = 0x54,
-    RECORDS_HEADER_TROPHIES = 0x55,
-    RECORDS_HEADER_SUPERSTARS = 0x56,
-    RECORDS_HEADER_TOY_FIELD = 0x57,
-    RECORDS_HEADER_GRAND_PRIX = 0x58,
-    RECORDS_HEADER_MINIGAMES = 0x59,
+    RECORDS_HEADER_MVPS = HEADER_ID(0x54),
+    RECORDS_HEADER_TROPHIES = HEADER_ID(0x55),
+    RECORDS_HEADER_SUPERSTARS = HEADER_ID(0x56),
+    RECORDS_HEADER_TOY_FIELD = HEADER_ID(0x57),
+    RECORDS_HEADER_GRAND_PRIX = HEADER_ID(0x58),
+    RECORDS_HEADER_MINIGAMES = HEADER_ID(0x59),
 };
 
 // Groups of recordsLayout.
@@ -123,9 +123,11 @@ enum {
     RECORDS_SCREEN_LOAD,
     RECORDS_SCREEN_WAIT_LOAD,
     RECORDS_SCREEN_START,
+#if VERSION >= VERSION_JP // the demos fade in before they start the page
     RECORDS_SCREEN_STARTED,
     RECORDS_SCREEN_FADE_IN,
     RECORDS_SCREEN_WAIT_FADE_IN,
+#endif
     RECORDS_SCREEN_RUN,
     RECORDS_SCREEN_EXIT,
 };
@@ -322,7 +324,7 @@ s16 recordsMinigameTabToIconFrame[8] = {
 UIRecordDescriptor recordsUIRecords[738] = {
     { 0, 59, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
     { 0, 59, { 0.0f, 0.0f }, 0xFFFFFF00, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0.0f, FALSE, 1, 0 },
-    UI_DESC(EU_US_JP(292, 291, 287), UI_DESC_STOPPED, 22, UI_NO_PARENT, 1, 0),
+    UI_DESC(EU_VALUE(292, US_JP_DEMO(291, 287, 286)), UI_DESC_STOPPED, 22, UI_NO_PARENT, 1, 0),
     UI_DESC(60, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
     UI_DESC(57, UI_DESC_STOPPED, 7, UI_NO_PARENT, 10, 0),
     UI_DESC(59, UI_DESC_STOPPED, 6, 3, 10, 3),
@@ -515,7 +517,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 183, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 185, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 185, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 187, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 190, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 3),
@@ -530,7 +532,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 198, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 200, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 200, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 202, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 205, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 2),
@@ -545,7 +547,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 213, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 215, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 215, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 217, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 220, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 1),
@@ -560,7 +562,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 228, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 230, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 230, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 232, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 235, 10, 0),
     UI_DESC(23, UI_DESC_STOPPED, 7, 182, 10, 0),
@@ -575,7 +577,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 243, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 245, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 245, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 247, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 250, 10, 0),
     UI_DESC(93, UI_DESC_STOPPED, 19, UI_NO_PARENT, 10, 0),
@@ -743,7 +745,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 410, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 412, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 412, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 414, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 418, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 4),
@@ -763,7 +765,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 430, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 432, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 432, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 434, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 438, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 3),
@@ -783,7 +785,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 450, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 452, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 452, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 454, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 458, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 2),
@@ -803,7 +805,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 470, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 472, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 472, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 474, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 478, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 1),
@@ -823,7 +825,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 8),
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 9),
     UI_DESC(21, UI_DESC_STOPPED, 7, 490, 10, 10),
-    UI_DESC(131, UI_DESC_STOPPED, 7, 492, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 7, 492, 1, 0),
     UI_DESC(11, UI_DESC_STOPPED, 7, 494, 10, 0),
     UI_DESC(8, UI_DESC_STOPPED, 7, 498, 10, 0),
     UI_DESC(5, UI_DESC_STOPPED, 7, 409, 10, 0),
@@ -1052,7 +1054,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     UI_DESC(112, UI_DESC_STOPPED, 6, 705, 10, 10),
     UI_DESC(110, UI_DESC_STOPPED, 7, 705, 10, 0),
     UI_DESC(109, UI_DESC_STOPPED, 6, 705, 10, 1),
-    UI_DESC(131, UI_DESC_STOPPED, 6, 731, 1, 0),
+    UI_DESC(DEMO_VALUE(130, 131), UI_DESC_STOPPED, 6, 731, 1, 0),
     UI_DESC(108, UI_DESC_STOPPED, 6, 705, 10, 21),
     UI_DESC(4, UI_DESC_STOPPED, 6, 705, 10, 18),
     UI_DESC(114, UI_DESC_STOPPED, 6, 705, 10, 20),
@@ -1969,9 +1971,9 @@ void challengeMap_playCaptainStepSound(MapActor *slot) {
     if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
         if (OBJECT_68(player) == step1 || OBJECT_68(player) == step2) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
-                playMenuSound(1);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP_BOWSER);
             } else {
-                playMenuSound(0);
+                playChallengeSound(CHALLENGE_SOUND_FOOTSTEP);
             }
         }
     }
@@ -4378,11 +4380,19 @@ void recordsScreen(void) {
 
     case RECORDS_SCREEN_WAIT_LOAD:
         if (item->state == 1) {
+#if VERSION < VERSION_JP // the demos fade in before the page starts
+            changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
+#endif
             menuControlVariables->currentState = RECORDS_SCREEN_START;
         }
         break;
 
     case RECORDS_SCREEN_START:
+#if VERSION < VERSION_JP // the demos wait for that fade
+        if (sceneTransition.done == 0) {
+            break;
+        }
+#endif
         largeMenuTable->closeRequested = FALSE;
         menuNumber.screen = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
@@ -4413,6 +4423,10 @@ void recordsScreen(void) {
         item->state = 0;
         menuWork->page = RECORDS_PAGE_TROPHIES;
         menuWork->_197732 = 0;
+#if VERSION < VERSION_JP // the demos skip the opening steps
+        menuControlVariables->currentState = RECORDS_SCREEN_RUN;
+        break;
+#else
         menuControlVariables->currentState = RECORDS_SCREEN_STARTED;
         break;
 
@@ -4430,6 +4444,7 @@ void recordsScreen(void) {
             menuControlVariables->currentState = RECORDS_SCREEN_RUN;
         }
         break;
+#endif
 
     case RECORDS_SCREEN_RUN:
         if (item->state == 1) {
@@ -5147,7 +5162,7 @@ void records_grandPrixMedalPageTask(void) {
                 largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
                 records_loadSelectedGrandPrixRecord();
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
@@ -5524,7 +5539,7 @@ void records_mvpPageTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             if (status->wasMvp[recordsCharacterToCharID[menuWork->gridCharacter]] != 0) {
                 largeMenuTable->timer = RECORDS_WAIT_FRAMES;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(8), SOUND_PAN_CENTER, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
@@ -5684,12 +5699,17 @@ void records_mvpPageTask(void) {
         if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     }
+#if VERSION >= VERSION_JP
     if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
         mapActors_updateModels();
         updateMenuSceneCamera();
         updateMenuSceneActors();
     }
     GXSetZCompLoc(GX_FALSE);
+#else // the demos draw with the dictionary's function
+    fn_2_54BAC();
+    dictionary_drawModels();
+#endif
 }
 
 enum {
@@ -6078,8 +6098,12 @@ void records_loadSelectedGrandPrixRecord(void) {
         menuWork->grandPrixRecord.minigameOrder[j] = savedRecords->grandPrixBest[i].minigameOrder[j];
     }
     menuWork->grandPrixRecord.points = savedRecords->grandPrixBest[i].points;
+#if VERSION >= VERSION_JP
     menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[i].charID;
     menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[i].place;
+#else // the demos don't copy the character, and work the place out from the best medal
+    menuWork->grandPrixRecord.place = RECORD_MEDAL_GOLD - savedRecords->grandPrixBestPlace[menuWork->gridCharacter];
+#endif
     calcGrandPrixPoints(menuWork->grandPrixScores, (MiniGrandPrixScoreInput*)&menuWork->grandPrixRecord);
     memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
     memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));

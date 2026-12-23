@@ -194,10 +194,10 @@ typedef struct {
 
 #define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
-#if VERSION >= VERSION_US
-static u8 lbl_3_bss_B6C0[0x40];
-#else
+#if VERSION == VERSION_JP // the demos have the USA size
 static u8 lbl_3_bss_B6C0[0x38];
+#else
+static u8 lbl_3_bss_B6C0[0x40];
 #endif
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
@@ -257,7 +257,7 @@ static inline f32 pmAcosf(f32 value) {
     return acos(value);
 }
 
-/* The step kept in g_MatchHudState[0xD8] while the common archive loads. */
+/* The step kept in g_MatchHudState[MATCH_HUD_BYTE(0xD8)] while the common archive loads. */
 typedef enum _MM_COMMON_ARCHIVE_STEP {
     MM_COMMON_ARCHIVE_STEP_REQUEST,
     MM_COMMON_ARCHIVE_STEP_WAIT_LOAD,
@@ -266,21 +266,21 @@ typedef enum _MM_COMMON_ARCHIVE_STEP {
 } MM_COMMON_ARCHIVE_STEP;
 
 int mm_LoadCommonArchiveStep(void) {
-    switch (g_MatchHudState[0xD8]) {
+    switch (g_MatchHudState[MATCH_HUD_BYTE(0xD8)]) {
     case MM_COMMON_ARCHIVE_STEP_REQUEST:
         hugeAnimStruct.archive = ARAMTransfer(&MinigameCommonFiles_game[4], 0, 0, 0);
-        g_MatchHudState[0xD8]++;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     case MM_COMMON_ARCHIVE_STEP_WAIT_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            g_MatchHudState[0xD8]++;
+            g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         }
         break;
     case MM_COMMON_ARCHIVE_STEP_PARSE:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             mm_ParseCommonArchive();
         }
-        g_MatchHudState[0xD8]++;
+        g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     default:
         return TRUE;
@@ -440,7 +440,7 @@ void mm_CleanupResources(void) {
     freeStadiumFile();
     freeMinigameAnimBanks();
     soundBank_unloadStadium();
-    soundBank_unloadMinigame();
+    soundBank_unloadMatchGroups();
     freeUIContainer(0x11);
 }
 
@@ -634,7 +634,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
                     spawnFadingFlareAtPos((Vec*)&v);
-                    callSfx(0x2D6);
+                    callSfx(SFX_MINI_BOBOMB_LAUNCH);
                 }
                 fx->pos.z += machineRecoil;
                 machineRecoil = machineRecoil - 0.2 * (fx->pos.z - mm_machinePos[2]);
@@ -643,7 +643,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
                     barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_PITCH_WAIT] + bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP], (Vec*)mm_machinePos);
-                    callSfx(0x30E);
+                    callSfx(SFX_MINI_BARREL_MACHINE_SPARKS);
                 } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = 0.4f + bOD_bB_pitchBallPos.y;
@@ -687,19 +687,19 @@ void mm_UpdateWallBallBlocks(void) {
                     v.z = wall->pos.z;
                     mm_StartWallAnim(idx, 3);
                     wallBall_spawnNoteBlockBurst((MGWeatherCtx*)PM_MODEL(idx), (Vec*)&v);
-                    callSfx(0x2EB);
+                    callSfx(SFX_MINI_NOTE_BLOCK_HIT);
                 } else {
                     mm_StartWallAnim(idx, wall->kind);
-                    callSfx(0x2EC);
+                    callSfx(SFX_MINI_NOTE_BLOCK_BREAK);
                 }
             } else if (wall->kind == WALL_BALL_WALL_KIND_NORMAL) {
                 mm_StartWallAnim(idx, wall->kind);
-                callSfx(0x2E2);
+                callSfx(SFX_MINI_WALL_BALL_NORMAL_BREAK);
             } else {
                 if (wall->kind == WALL_BALL_WALL_KIND_BOWSER) {
                     flag = 1;
                 }
-                callSfx(0x2FF);
+                callSfx(SFX_MINI_WALL_BALL_BOWSER_BREAK);
             }
             wallBall_spawnWallHitPuff((Vec*)&wall->pos, flag);
             if (flag) {
@@ -851,7 +851,7 @@ void mm_UpdateBarrels(void) {
                 if (barrel->animationCounter == 0) {
                     mm_StartBarrelAnim(0x10 + i);
                     barrelBatter_spawnBarrelExplosion(i);
-                    callSfx(0x2E3);
+                    callSfx(SFX_MINI_BARREL_EXPLODE);
                 }
                 {
                     u32 t = (u32)ACTGetAnimTimeLeft(PM_MODEL(0x10 + i)->model);
@@ -937,7 +937,7 @@ void mm_UpdateBarrelBatterMachine(void) {
     if (g_System.animationsFrozen == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
         g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP]) {
         mm_StartBarrelMachineAnim();
-        callSfx(0x2E6);
+        callSfx(SFX_MINI_BARREL_MACHINE_WINDUP);
     }
 }
 
@@ -1031,7 +1031,11 @@ void mm_UpdateChainChompItems(void) {
     for (i = 15; i < 35; i++) {
         e = &FX(0x82 + i);
         e->visible = FALSE;
+#if VERSION >= VERSION_JP // the demos keep the scattered coins on screen after the turn ends
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING && g_Minigame.coinState[i] == 1) {
+#else
+        if (g_Minigame.coinState[i] == 1) {
+#endif
             e->visible = TRUE;
             e->pos.x = g_Minigame.coinPos[i].x;
             e->pos.y = -g_Minigame.coinPos[i].y;
@@ -1064,8 +1068,12 @@ void mm_UpdateChainChompPowerup(void) {
     fx->visible = FALSE;
     fx->update = NULL;
     if (g->powerup.activeInd) {
+#if VERSION >= VERSION_JP // the demos let the power-up blink while the Chain Chomps attack too
         if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0 || g->ccs.chompState == CCS_CHOMP_STATE_PICK_TARGETS ||
             g->ccs.chompState == CCS_CHOMP_STATE_CHASE) {
+#else
+        if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0) {
+#endif
             fx->visible = TRUE;
             fx->update = mm_SetPowerupFrame;
             fx->pos.x = g->powerup.pos.x;

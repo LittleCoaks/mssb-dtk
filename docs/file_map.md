@@ -73,14 +73,13 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `perfect_pitch_gfx.c` | `rep_2308` | 8 (1) | 2,040 | Perfect-pitch graphics. | med |
 | `pitcher.c` | `rep_1200` | 42 (23) | 25,812 | Windup, release, curve, physics constants, pickoffs, count/at-bat reset. | high |
 | `pitcher_ai.c` | `rep_940` | 10 (10) | 3,740 | Pitch selection, curve direction, mound movement, and the AI pickoff roll and execution (`pitcherAIDecidePickoff`, `aIPickoff`). | high |
-| `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD8-0xA018` begins one word before the texture array at `0x9FDC`. | med |
+| `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD0-0xA018` begins three words before the texture array at `0x9FDC`. | med |
 | `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`pitcherRelief_pickReliever`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
 
-## baserunning/ — 2 files, 86 fns (55 named)
+## baserunning/ — 1 file, 78 fns (48 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `play_result_tracking.c` | `rep_12D0` | 8 (7) | 7,768 | Post-play bookkeeping: stats, errors, forced-out targeting, total bases. | high |
 | `runner.c` | `rep_13B8` | 78 (48) | 55,544 | Human and AI baserunning: direction input, base rounding, overrun, slide/body-check, position and RBI tracking. | high |
 
 ## fielding/ — 2 files, 284 fns (196 named)
@@ -171,15 +170,14 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `replay_inputs.c` | `rep_1330` | 7 (6) | 4,720 | Replay trigger and playback: `determineIfReplayShouldPlay`, skip button, restore the `g_Stats` snapshot, save live structs, per-frame input playback (`useReplayInputs`). | high |
 | `replay_state.c` | `auto_00_0007CE90` | 6 (6) | 2,316 | `replay_update`, snapshot of every game struct into `g_Stats` at the start of the play (`PlaySnapshot`), last-play stats, per-frame replay input recording. | high |
 
-## stats/ — 5 files, 41 fns (35 named)
+## stats/ — 4 files, 49 fns (42 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `result_stats.c` | `auto_00_000759BC` | 6 (5) | 8,024 | Stats per at-bat result, steals/pickoffs, MVP calculation, winning/losing/save pitcher. | high |
 | `run_scoring.c` | `auto_00_0009C578` | 1 (1) | 860 | `runScored`: score, go-ahead/comeback, pitcher runs-allowed bookkeeping. | high |
 | `stat_book.c` | `rep_3BD8` + `auto_00_0015C5F4` | 11 (11) | 12,160 | Post-game stat book: `compileStatsForBook` (per-player batting/pitching page totals), `drawBookNumbers`, the page/team/scroll state machine (`statBook_init`/`_update`), MVP banner and MVP scoreboard scenes, `animateMVP_GameEnd`. `rep_3BD8` owned only the repHeaderData .rodata block; this code-only gap sits at the matching place in .text order and uses no float constants, so it is that TU's code. `.data 0x273E0-0x27C98` starts at the first UI record. `0x273DC-0x273E0` is an alignment gap. | high |
 | `stat_lookups.c` | `auto_00_0006D4A0` | 3 (3) | 368 | Per-player stat lookups: `getAdjustedPitcherStamina`, `checkFieldingStat`, `calculateChemistry`. | high |
-| `stat_tracking.c` | `auto_00_0007976C` | 20 (15) | 9,396 | In-play stat bookkeeping: pitch counts, total bases, forced outs, save situations, new-inning resets, `initializeStats`. | high |
+| `stat_tracking.c` | `auto_00_000759BC` + `rep_12D0` + `auto_00_0007976C` | 34 (27) | 25,188 | Everything the match counts: stats per at-bat result, steals and pickoffs, MVP, winning/losing/save pitcher, bookkeeping after a play (errors, forced-out targeting, total bases), pitch counts, new-inning resets, `initializeStats`. One file, because the demos inline functions across the three parts. | high |
 
 ## challenge/ — 1 file, 22 fns (20 named)
 
@@ -214,7 +212,7 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FD8` ends where `pitcher_fire_effect.c` begins. | high |
+| `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FCC` ends where `pitcher_fire_effect.c` begins. | high |
 | `sta_c1.c` | `rep_1FD8` | 49 (14) | 31,256 | Bowser Castle — thwomps, fireballs, star pads, screen shake. Filename inferred from the `sta_c<STADIUM_ID>` pattern. | high (name: inferred) |
 | `sta_c2.c` | `sta_c2` | 88 (23) | 53,608 | Wario Palace — chain chomp state machine, sand/star hazards, haze texture. | high |
 | `sta_c3.c` | `rep_2998` | 32 (15) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`parkPlant_drawShadows`). | high (name: inferred) |
@@ -619,8 +617,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
 | `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
 | `game/ball/ball_collision_burst.c` | `game/ball/ball_contact_burst.c` | med | burst on ball-vs-stadium collision, not bat-ball contact |
-| `src/main/system/main.c` | `Unknown/File_0x80008e00.c` | high | main, PostRetraceCallback, checkResetRequested; main's TU by its .sbss |
-| `src/main/system/loader_files.c` | `Unknown/File_0x800096dc.c` | inferred | PrepFilesToBeLoaded only; strings aaaa.dat/ZZZZ.dat, s32ProgId |
+| `src/main/system/main.c` | `Unknown/File_0x80008e00.c` + `system/loader_files.c` | high | main, PostRetraceCallback, checkResetRequested, PrepFilesToBeLoaded; main's TU by its .sbss |
 | `src/main/system/rel_loader.c` | `Unknown/File_0x800097a0.c` | high | handleLoadingProcess: OSLink/OSUnlink, "Load dll. (%d) at %x", relFileTable (rel_loader.md) |
 | `src/main/sound/sound_setup.c` | `Unknown/File_0x800211f0.c` | high | f_initSound, sndSetHooks allocator, audio groups, audioFileLoaderTask |
 | `src/main/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
@@ -629,7 +626,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | memoryCardTask, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
 | `src/main/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
 | `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
-| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
+| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playChallengeSound, playPlayerSelectedSound (file comment) |
 | `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
 | `src/main/file/aram_stack.c` | `Unknown/File_0x800a6304.c` | high | the two-ended ARAM stack `aramStack` and its allocators |
 | `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
@@ -760,7 +757,6 @@ for the exception tables and common symbol layout.
 
 | File in `src/` | Ranges | Purpose and evidence | Confidence |
 |---|---|---|---|
-| `system/loader_files.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
 | `system/rel_loader.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
 | `movie/movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `Matching`, `-inline deferred -common on`. | med |
 | `movie/movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |

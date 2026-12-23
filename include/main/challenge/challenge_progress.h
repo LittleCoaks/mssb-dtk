@@ -11,7 +11,11 @@ void challenge_leftoverTeammatesJoinBowserJr(void);
 void challenge_checkRecruitment(void);
 f32 intermediateStatBuffForScoutFlags(void);
 f32 intermediateStatBuffForCompletedMissions(int charID);
+#if VERSION >= VERSION_JP
 int challenge_getStarRank(int charID);
+#else // the demos have only determineIfMissionDescriptionIsShown, which returns the same
+#define challenge_getStarRank(charID) determineIfMissionDescriptionIsShown(charID)
+#endif
 int determineIfMissionDescriptionIsShown(int charID);
 int countStarMissionsCompleted(int charID);
 

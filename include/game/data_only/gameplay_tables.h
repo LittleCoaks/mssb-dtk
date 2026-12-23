@@ -143,7 +143,7 @@ extern f32 bobbleSlowBallMaxVelocity;
 extern s16 bobbleAngleRanges[2][12];
 extern f32 slidingCatchMultipliers[VIDEO_RATES][6];
 extern s16 slidingCatchFrames[VIDEO_RATES][6];                  // {last frame, first frame, lunge frames}, without and with the ability
-extern f32 fielderActionConstants[VIDEO_RATES][43];
+extern f32 fielderActionConstants[VIDEO_RATES][DEMO_VALUE(39, 43)];
 extern f32 ballEnergyKnockbackBobbleFactors[VIDEO_RATES][11];
 extern f32 knockbackFrameMultiplier[5];
 extern f32 sprintMaxSpeedBonus;
@@ -180,7 +180,7 @@ extern f32 waluigiStarPitchOffsetAndDistances[3];
 
 extern s16 defaultPitcherStats[6];
 extern f32 fielderJoggingSpeeds[VIDEO_RATES][2][22];
-extern s16 challenge_baseCoinsAwarded[16];
+extern s16 challenge_baseCoinsAwarded[DEMO_VALUE(17, 16)];
 extern E(u8, CHAR_ID) challenge_minigames_opponentCharIDs[0x48];
 extern u8 rumbleFramesByStrength[VIDEO_RATES][10];
 extern u8 starChanceProb[1];

@@ -26,7 +26,7 @@
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
 #include "game/practice/practice_scene.h"
 #include "game/match_setup/roster_init.h"
 #include "stl/stdlib.h"
@@ -2101,7 +2101,9 @@ void practice_finishLoading(void) {
     g_Practice.skipHandoverFadeInd = FALSE;
     hugeAnimStruct.stadiumVisible = TRUE;
     hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
+#if VERSION >= VERSION_JP // the demos don't clear these four HUD bytes here
     fn_3_6AEC0();
+#endif
     sound_initMatchSound();
     resetInMemFielders();
 }
@@ -2254,7 +2256,9 @@ void practice_updateCompletionMenu(void) {
             hugeAnimStruct.stadiumVisible = 0;
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
             practice_returnToMenu();
+#if VERSION >= VERSION_JP // the demos let the music play on
             stopStreamedMusic();
+#endif
         }
         break;
     case PRACTICE_COMPLETION_STATE_QUIT_PROMPT: {
@@ -2352,9 +2356,11 @@ BOOL practice_checkForPause(void) {
     if (g_Practice.frames_sincePracticeCompleted != 0 || g_Practice.goalReachedInd != 0) {
         return FALSE;
     }
+#if VERSION >= VERSION_JP // the demos let the player pause during a fade or the first half second
     if (g_GameLogic.framesInGameStatus < 0x1E || sceneTransition.state != SCENE_TRANSITION_NONE) {
         return FALSE;
     }
+#endif
     if (g_Practice.pauseMenuLoading != 0) {
         g_System.animationsFrozen = 1;
         g_Practice.frames_sinceTimeCalled++;
@@ -2449,7 +2455,9 @@ void practice_updatePauseMenu(void) {
         }
         practice_returnToMenu();
         stopAllEffects();
+#if VERSION >= VERSION_JP // the demos let the music play on
         stopStreamedMusic();
+#endif
         break;
     }
     case PRACTICE_PAUSE_STATE_CHARACTER_SELECT_FADE:

@@ -598,8 +598,11 @@ void practiceMenu_charSelect_update(void) {
 
         UI_RECORD(scene, REC_CHAR_SELECT_HANDEDNESS)->frame =
             UI_FRAME(charSelect_handednessIconFrames[g_Minigame.battingHandedness[g_Practice.playerPort]]);
-        if (characterStaticIndexes[charID].variantGroup != 0 &&
-            g_Minigame.selectSlots[g_Practice.playerPort].confirmedInd == 0 && g_Minigame.selectSlots[g_Practice.playerPort].onBottomControlInd == 0) {
+        if (characterStaticIndexes[charID].variantGroup != 0 && g_Minigame.selectSlots[g_Practice.playerPort].confirmedInd == 0
+#if VERSION >= VERSION_JP // the demos have no bottom row here
+            && g_Minigame.selectSlots[g_Practice.playerPort].onBottomControlInd == 0
+#endif
+        ) {
             UI_RECORD(scene, REC_CHAR_SELECT_VARIANT)->flags |= UI_FLAG_VISIBLE;
         } else {
             UI_RECORD(scene, REC_CHAR_SELECT_VARIANT)->flags &= ~UI_FLAG_VISIBLE;
@@ -909,8 +912,11 @@ typedef struct {
 
 void practiceCompleteBanner_init(void) {
     addGraphicsElementToScene(currentDrawingItem, practiceCompleteBanner_uiRecords);
-    if (audioFileDescriptors.enableMusic == TRUE) {
-        playSoundEffect(0x1AD);
+#if VERSION >= VERSION_JP // the demos play the sound with music off too
+    if (audioFileDescriptors.enableMusic == TRUE)
+#endif
+    {
+        playSoundEffect(SFX_PRACTICE_COMPLETE);
     }
     currentDrawingItem->func = practiceCompleteBanner_update;
 }
@@ -994,11 +1000,13 @@ void practiceGuidedMessage_update(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos leave this record as it is
     if (g_Practice.completionMenuActive != 0) {
         UI_RECORD(scene, 3)->flags &= ~UI_FLAG_VISIBLE;
     } else {
         UI_RECORD(scene, 3)->flags |= UI_FLAG_VISIBLE;
     }
+#endif
     if (g_Practice.frames_onGuidedMessage == 1) {
         text_setPtrToWhereCharsAreStored(scene->textChannel, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
     }

@@ -186,7 +186,7 @@ void makeThrowVariables(int fielderIndex) {
     if (g_FieldingLogic.IsChemistryThrow != 0) {
         if (g_FieldingLogic.throwSpeedType != THROW_SPEED_TYPE_BOOST_3 && g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_NORMAL) {
             g_FieldingLogic.throwSpeedType = g_FieldingLogic.throwSpeedType - 1;
-            playSoundEffect(0x1ab);
+            playSoundEffect(SFX_CHEMISTRY_LINK);
         } else {
             g_FieldingLogic.IsChemistryThrow = 2;
         }
@@ -255,19 +255,19 @@ void makeThrowVariables(int fielderIndex) {
     }
     liveBallHitPhysics(LIVE_BALL_PHYSICS_NO_FRAME);
     if (g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_BOOST_1 && g_FieldingLogic.smash0_normalThrow1 == 0) {
-        playSoundEffectAtPosition(0x16e, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SFX_THROW_NORMAL, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     } else {
-        playSoundEffectAtPosition(0x16d, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SFX_THROW_FAST, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     }
     checkForLateThrowError(fielderIndex);
     if (g_FieldingLogic.IsChemistryThrow != 0) {
-        playCharacterSound(fielder->CharID, 0);
+        playCharacterSound(fielder->CharID, VOICE_HAPPY);
     } else if (g_Ball.IsAntichemistryThrow != 0) {
-        playCharacterSound(fielder->CharID, 10);
+        playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);
     } else {
-        playCharacterSound(fielder->CharID, 5);
+        playCharacterSound(fielder->CharID, VOICE_RELEASE_FAST);
     }
 }
 
@@ -742,9 +742,13 @@ void autoMovement10_HasBall(int fielderIndex) {
 
                     fielder->currentVelocity = dolsqrtf2(sqx + sqz);
                 }
+#if VERSION >= VERSION_JP // the demos don't check that this fielder still covers the base
                 if (g_FieldingLogic.locationThrownTo == fielder->locationResponsibleForCovering &&
                     g_FieldingLogic.fielderAssignedLocationIndex[fielder->locationResponsibleForCovering] ==
                         fielderIndex) {
+#else
+                if (g_FieldingLogic.locationThrownTo == fielder->locationResponsibleForCovering) {
+#endif
                     g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
                 }
                 if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_HOME &&
@@ -887,10 +891,12 @@ void fielderKnockback(int fielderIndex) {
     f32 sqz;
 
     if (fielder->timeSinceThrowWasCaught == 0) {
+#if VERSION >= VERSION_JP // the demos start the knockback even if it would end on this frame
         if (fielder->hitKnockbackCountdown <= 1) {
             fielder->knockedBackByBallInd = 0;
             return;
         }
+#endif
         knock.x = g_Ball.pastCoordinates[2].x - g_Ball.pastCoordinates[3].x;
         knock.y = g_Ball.pastCoordinates[2].y - g_Ball.pastCoordinates[3].y;
         knock.z = g_Ball.pastCoordinates[2].z - g_Ball.pastCoordinates[3].z;

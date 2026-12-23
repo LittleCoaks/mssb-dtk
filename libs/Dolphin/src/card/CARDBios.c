@@ -1,13 +1,21 @@
 #include "Dolphin/card.h"
 #include "Dolphin/exi.h"
 #include "types.h"
+#include "BuildSettings.h"
 
+#if VERSION >= VERSION_JP
 const char* __CARDVersion = "<< Dolphin SDK - CARD\trelease build: Apr 17 2003 12:34:19 (0x2301) >>";
+#else // the demos link the April 2004 build, which can write some cards in pages of 512 bytes
+const char* __CARDVersion = "<< Dolphin SDK - CARD\trelease build: Apr  5 2004 04:15:35 (0x2301) >>";
+#endif
 
 CARDControl __CARDBlock[2];
 DVDDiskID __CARDDiskNone;
 
 static u16 __CARDEncode;
+#if VERSION < VERSION_JP // write 512 bytes at a time where the card can; nothing in the demos turns it on
+static u16 __CARDFastMode;
+#endif
 
 s32 __CARDReadStatus(s32 chan, u8* status);
 s32 __CARDClearStatus(s32 chan);
@@ -19,7 +27,7 @@ static OSResetFunctionInfo ResetFunctionInfo = { OnReset, 127 };
 
 // bit manip stuff for __CARDReadSegment, __CARDWritePage, __CARDEraseSector
 #define AD1(x)   ((u8)(((x) >> 17) & 0x7f))
-#define AD1EX(x) ((u8)(AD1(x) | 0x80));
+#define AD1EX(x) ((u8)(AD1(x) | 0x80))
 #define AD2(x)   ((u8)(((x) >> 9) & 0xff))
 #define AD3(x)   ((u8)(((x) >> 7) & 0x03))
 #define BA(x)    ((u8)((x)&0x7f))
@@ -204,6 +212,27 @@ s32 __CARDReadStatus(s32 channel, u8* status)
 	return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
 }
 
+#if VERSION < VERSION_JP // only the demos ask the card for its maker
+s32 __CARDReadVendorID(s32 channel, u16* id)
+{
+	BOOL err;
+	u32 cmd;
+
+	if (!EXISelect(channel, 0, 4)) {
+		return CARD_RESULT_NOCARD;
+	}
+
+	cmd = 0x85000000;
+	err = FALSE;
+	err |= !EXIImm(channel, &cmd, 2, 1, nullptr);
+	err |= !EXISync(channel);
+	err |= !EXIImm(channel, id, 2, 0, nullptr);
+	err |= !EXISync(channel);
+	err |= !EXIDeselect(channel);
+	return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
+}
+#endif
+
 /**
  * @note Address: 0x800D4B70
  * @note Size: 0xAC
@@ -286,6 +315,12 @@ void SetupTimeoutAlarm(CARDControl* card)
 	case 0xF3:
 		break;
 	case 0xF4:
+#if VERSION < VERSION_JP // a write of a 512-byte page gets a time limit by block size
+		if (card->pageSize > CARD_PAGE_SIZE) {
+			OSSetAlarm(&card->alarm, OSSecondsToTicks((OSTime)2) * (card->cBlock / 0x40), TimeoutHandler);
+			break;
+		}
+#endif
 	case 0xF1:
 		OSSetAlarm(&card->alarm, OSSecondsToTicks((OSTime)2) * (card->sectorSize / 0x2000), TimeoutHandler);
 		break;
@@ -326,7 +361,7 @@ s32 Retry(s32 channel)
 		return CARD_RESULT_READY;
 	}
 
-	if (!EXIDma(channel, card->buffer, (s32)((card->cmd[0] == 0x52) ? 512 : 128), card->mode, __CARDTxHandler)) {
+	if (!EXIDma(channel, card->buffer, (s32)((card->cmd[0] == 0x52) ? 512 : DEMO_VALUE(card->pageSize, 128)), card->mode, __CARDTxHandler)) {
 		EXIDeselect(channel);
 		EXIUnlock(channel);
 		return CARD_RESULT_NOCARD;
@@ -471,7 +506,15 @@ s32 __CARDWritePage(s32 channel, CARDCallback callback)
 
 	card         = &__CARDBlock[channel];
 	card->cmd[0] = 0xF2;
+#if VERSION >= VERSION_JP
 	card->cmd[1] = AD1(card->addr);
+#else // bit 7 asks for a 512-byte page
+	if (card->pageSize > CARD_PAGE_SIZE) {
+		card->cmd[1] = AD1EX(card->addr);
+	} else {
+		card->cmd[1] = AD1(card->addr);
+	}
+#endif
 	card->cmd[2] = AD2(card->addr);
 	card->cmd[3] = AD3(card->addr);
 	card->cmd[4] = BA(card->addr);
@@ -483,7 +526,7 @@ s32 __CARDWritePage(s32 channel, CARDCallback callback)
 	if (result == CARD_RESULT_BUSY) {
 		result = CARD_RESULT_READY;
 	} else if (result >= 0) {
-		if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1) || !EXIDma(channel, card->buffer, 128, card->mode, __CARDTxHandler)) {
+		if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1) || !EXIDma(channel, card->buffer, DEMO_VALUE(card->pageSize, 128), card->mode, __CARDTxHandler)) {
 			card->exiCallback = nullptr;
 			EXIDeselect(channel);
 			EXIUnlock(channel);
@@ -505,7 +548,16 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback)
 	CARDControl* card;
 	s32 result;
 
-	card         = &__CARDBlock[channel];
+	card = &__CARDBlock[channel];
+#if VERSION < VERSION_JP // no erase before writing pages of 512 bytes
+	if (card->pageSize > CARD_PAGE_SIZE) {
+		if (callback) {
+			callback(channel, CARD_RESULT_READY);
+		}
+		return CARD_RESULT_READY;
+	}
+#endif
+
 	card->cmd[0] = 0xF1;
 	card->cmd[1] = AD1(addr);
 	card->cmd[2] = AD2(addr);
@@ -773,3 +825,7 @@ BOOL OnReset(BOOL f)
 
 	return TRUE;
 }
+
+#if VERSION < VERSION_JP // only the demos have the 512-byte mode
+BOOL CARDGetFastMode(void) { return __CARDFastMode ? TRUE : FALSE; }
+#endif

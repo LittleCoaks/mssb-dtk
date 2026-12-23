@@ -20,6 +20,7 @@
 
 
 #define MAP_NODES (challengeState->mapNodes)
+#define MAP_EVENT_FADE_FRAMES US_JP_DEMO(120, 120, 60) // the demos fade the music twice as fast
 
 typedef enum ChallengeAnimPhase {
     ANIM_PHASE_START = 0,
@@ -106,7 +107,7 @@ static inline void breakBarrier(void) {
     challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
     challengeState->barrierBreakPending = 0;
     MAP_NODES[CHALLENGE_MAP_NODE_BEHIND_BARRIER].isBlocked = 0; // opens the way behind the barrier
-    playMenuSound(5);
+    playChallengeSound(CHALLENGE_SOUND_BARRIER_BREAK);
 }
 
 // .text:0x000405B4 size:0x1D8 mapped:0x8067F648
@@ -130,7 +131,7 @@ void mapEvent_raiseCaptainMarker(void) {
         break;
     case TIMED_PHASE_WAIT:
         if (task->timer == 150) {
-            playMenuSound(65);
+            playChallengeSound(CHALLENGE_SOUND_CAPTAIN_MARKER_RAISE);
         }
         if (task->timer-- == 0) {
             task->phase = TIMED_PHASE_FINISH;
@@ -156,7 +157,7 @@ void mapEvent_markCaptainNode(void) {
             MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_BEATEN;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
-            playMenuSound(3);
+            playChallengeSound(CHALLENGE_SOUND_CAPTAIN_BEATEN);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -224,7 +225,7 @@ void mapEvent_openNextArea(void) {
                 break;
             }
             largeMenuTable->flags[MENU_REQUEST_RELOAD][15] = TRUE;
-            playMenuSound(4);
+            playChallengeSound(CHALLENGE_SOUND_AREA_OPEN);
             task->phase = OPEN_AREA_PHASE_SHOW;
         } else {
             task->phase = OPEN_AREA_PHASE_FINISH;
@@ -287,7 +288,7 @@ void mapEvent_countCoinsUp(void) {
         menuWork->coinCounterShown += menuWork->coinCounterStep;
         menuWork->coinCounterStep++;
         largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         if (menuWork->coinCounterShown >= menuWork->coinCounterMidpoint || menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
             if (menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
                 menuWork->coinCounterShown -= menuWork->coinCounterStep;
@@ -310,7 +311,7 @@ void mapEvent_countCoinsUp(void) {
             menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
             menuWork->coinCounterShown++;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
-            menuWork->playingSound = playMenuSound(55);
+            menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
             if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
                 menuWork->coinCounterShown = menuWork->coinCounterTarget;
                 task->phase = COIN_COUNT_HOLD;
@@ -357,7 +358,7 @@ void mapEvent_countCoinsDown(void) {
         menuWork->coinCounterShown -= menuWork->coinCounterStep;
         menuWork->coinCounterStep++;
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = COIN_COUNT_HOLD;
@@ -373,7 +374,7 @@ void mapEvent_countCoinsDown(void) {
     case COIN_COUNT_SLOW:
         menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
         menuWork->coinCounterShown--;
-        menuWork->playingSound = playMenuSound(55);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_COIN_COUNT);
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
@@ -411,7 +412,7 @@ void mapEvent_playBowserJrCounterUpSound(void) {
     case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter < CHALLENGE_BOWSER_JR_COUNTER_MAX) {
-            playMenuSound(7);
+            playChallengeSound(CHALLENGE_SOUND_BOWSER_JR_COUNTER_UP);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -440,7 +441,7 @@ void mapEvent_playBowserJrCounterDownSound(void) {
     case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter != 0) {
-            playMenuSound(8);
+            playChallengeSound(CHALLENGE_SOUND_BOWSER_JR_COUNTER_DOWN);
             task->phase = TIMED_PHASE_WAIT;
         } else {
             task->phase = TIMED_PHASE_FINISH;
@@ -513,7 +514,11 @@ void mapEvent_playerWinAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos hold the pose for the time set above, not until the animation ends
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -554,7 +559,11 @@ void mapEvent_playerLoseAnim(void) {
             }
         } else
 #endif
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -579,12 +588,17 @@ void mapEvent_playerTieAnim(void) {
     case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
-            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
+            // The demos use the losing pose for a tie.
+            mapActor_setState(MAP_ACTOR_PLAYER, DEMO_VALUE(MAP_ACTOR_STATE_LOSE, MAP_ACTOR_STATE_TIE));
             task->phase = ANIM_PHASE_WAIT;
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -702,7 +716,7 @@ void mapEvent_playerBeatsHostAnim(void) {
         break;
     case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
-            task->timer = 360;
+            task->timer = DEMO_VALUE(60, 360);
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
             // opponentCaptain is a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST) on the minigame path.
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
@@ -710,7 +724,11 @@ void mapEvent_playerBeatsHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -746,7 +764,11 @@ void mapEvent_playerTiesHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -779,7 +801,11 @@ void mapEvent_hostBeatsPlayerAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
+#else
+        if (task->timer-- == 0) {
+#endif
             task->phase = ANIM_PHASE_FINISH;
         }
         break;
@@ -815,7 +841,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case FINAL_CUTSCENE_FADE_OUT:
-        if ((u8)fadeOutStream(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(MAP_EVENT_FADE_FRAMES, 0) == FALSE) {
             challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
@@ -871,7 +897,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case FINAL_CUTSCENE_FADE_IN:
-        if ((u8)fadeInStream(120, 127) == FALSE) {
+        if ((u8)fadeInStream(MAP_EVENT_FADE_FRAMES, 127) == FALSE) {
             task->phase = FINAL_CUTSCENE_CAMERA_PLAYER;
         }
         break;
@@ -893,15 +919,15 @@ void mapEvent_openFinalAreaCutscene(void) {
     }
     task->arg++;
     if (task->arg == 166) {
-        menuWork->playingSound = playMenuSound(58);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_1);
     } else if (task->arg == 246) {
-        menuWork->playingSound = playMenuSound(59);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_2);
     } else if (task->arg == 326) {
-        menuWork->playingSound = playMenuSound(62);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_4);
     } else if (task->arg == 336) {
     } else if (task->arg == 516) {
     } else if (task->arg == 316) {
-        menuWork->playingSound = playMenuSound(60);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_3);
     }
     if (menuWork->skipEvent == TRUE) {
         finishTask(task);
@@ -924,7 +950,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case ASBOWSER_CUTSCENE_FADE_OUT:
-        if ((u8)fadeOutStream(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(MAP_EVENT_FADE_FRAMES, 0) == FALSE) {
             challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
@@ -956,7 +982,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case ASBOWSER_CUTSCENE_FADE_IN:
-        if ((u8)fadeInStream(120, 127) == FALSE) {
+        if ((u8)fadeInStream(MAP_EVENT_FADE_FRAMES, 127) == FALSE) {
             task->phase = ASBOWSER_CUTSCENE_CAMERA_PLAYER;
         }
         break;
@@ -986,15 +1012,15 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
 
     task->arg++;
     if (task->arg == 166) {
-        menuWork->playingSound = playMenuSound(58);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_1);
     } else if (task->arg == 246) {
-        menuWork->playingSound = playMenuSound(59);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_2);
     } else if (task->arg == 326) {
         /* Empty in the original game; these frames were left without a cue. */
     } else if (task->arg == 266) {
     } else if (task->arg == 366) {
     } else if (task->arg == 316) {
-        menuWork->playingSound = playMenuSound(60);
+        menuWork->playingSound = playChallengeSound(CHALLENGE_SOUND_FINAL_AREA_3);
     }
 
     if (menuWork->skipEvent == TRUE) {

@@ -149,6 +149,7 @@ s32 magikoopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f3
         CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
+#if VERSION >= VERSION_JP // the demos mirror only one of these bones
     case 'J':
         CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
@@ -157,6 +158,7 @@ s32 magikoopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f3
         CTRLBlend(&parentBone->animationCtrl, &parentBone->blendFromCtrl, &parentBone->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
         return TRUE;
+#endif
     }
     return FALSE;
 }

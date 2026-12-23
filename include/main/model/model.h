@@ -42,6 +42,9 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
 
 struct _VecXYZ;
 
+#if VERSION < VERSION_JP // only the demos have it, and nothing calls it
+s32 getCharacterPartMtx(int objIndex, int part, Mtx* out);
+#endif
 BOOL getCharacterPartPosition(int objIndex, int part, struct _VecXYZ* out);
 
 void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMotion, int startFrame, u8 mirrored, int blendFrames);
@@ -81,7 +84,7 @@ void initToyFieldCoins(void);
 #define SHORT_TABLE_END 0xFFFF
 
 typedef struct {
-    /*0x000*/ u8 _000[0x72];
+    /*0x000*/ u8 _000[US_JP_DEMO(0x72, 0x72, 0x70)]; // the demos' CharacterModel has no forcedAnimFrame before these
     /*0x072*/ u16 order[SHORT_TABLE_COUNT];
     /*0x162*/ u16 slot[SHORT_TABLE_COUNT];
     /*0x252*/ E(s8, CHAR_ID) charId;
@@ -109,7 +112,11 @@ void setupHandItemModel(HandPart* block, void* texPalette, u8* partIndex);
 void allocHandItemSets(s32 count);
 void bindObjectHandPose(s32 index, void* file, void* data);
 int loadRunnerActor(int team, int idx, int slot);
+#if VERSION >= VERSION_JP
 int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex);
+#else // the demos always use the lineup's first entry
+int loadSingleCharacter(int charId, int slot, int handedness);
+#endif
 int loadPoolCharacter(int charId, int slot);
 BOOL loadAllMinigameAnimBanks(void);
 void setupToyFieldSecondaryModel(CharacterModel* obj);

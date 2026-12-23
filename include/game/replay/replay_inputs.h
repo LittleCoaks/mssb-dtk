@@ -27,13 +27,15 @@ typedef struct {
     /* 0x002E */ s16 runsScoredThisPlay;
     /* 0x0030 */ s16 fieldingTeamScore;
     /* 0x0032 */ s16 prevAtBatResult; // AT_BAT_RESULT
+#if VERSION >= VERSION_JP // the demos do not keep the batter animation time for replays
     /* 0x0034 */ s16 batterAnimFramesLeft;
+#endif
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
     /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
     /* 0x0039 */ E(u8, REPLAY_PENDING_STATE) replayPending;
     /* 0x003A */ u8 always0_loopReplayInd; // nonzero would restart the replay when it ends
-    /* 0x003B */ u8 unused_playEndHandledInd;
+    /* 0x003B */ u8 unused_playEndHandledInd; // read by the Japanese demo only
     /* 0x003C */ u8 replayReason;
     /* 0x003D */ u8 replayArg;
     /* 0x003E */ u8 replayScenesEnabled; // set to 1 when a play starts and never cleared

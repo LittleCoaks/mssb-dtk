@@ -2,7 +2,8 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_save_select
 #include "menus/challenge/challenge_save_select.h"
 #include "header_rep_data.h"
-#include "menus/system/menu_sounds.h"
+#include "main/sound/sound_ids.h"
+#include "main/frontend/game_set_up_step.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/challenge/unlocks.h"
 #include "static/menu_control.h"
@@ -24,6 +25,7 @@
 #include "main/file/assets.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "main/team_management/team_state.h"
 #include "main/mcard/mcard_scene.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
@@ -79,6 +81,9 @@ extern void saveSelect_initFileMenu(void);
 extern void saveSelect_chooseFileOption(void);
 extern void saveSelect_updateDelete(void);
 extern void saveSelect_loadSavedTeam(void);
+#if VERSION < VERSION_JP // the demos read the file from the card again. The later versions don't use this function
+extern void unused_startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind);
+#endif
 
 
 static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
@@ -164,6 +169,7 @@ void challengeSaveSelectScreen(void) {
             } else {
                 saveSelectWork.loadState = SAVE_SELECT_START;
             }
+#if VERSION >= VERSION_JP // the demos open the screen even if playing without a card
             if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING && cardCheck.cardDeclined != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, MENU_SCENE_DURATION);
                 changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
@@ -176,6 +182,7 @@ void challengeSaveSelectScreen(void) {
                 saveSelectState = 0;
                 cardCheck.menuContext = 0;
             }
+#endif
         }
         break;
     case SAVE_SELECT_LOAD_SKY:
@@ -221,7 +228,9 @@ void saveSelect_update(void) {
         } else {
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
+#if VERSION >= VERSION_JP // the demos leave the cursor where it was
         menuCursors.challengeFileAction = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
+#endif
         break;
     case SAVE_SELECT_ASK_SAVE:
         v = g_MenuControl.sceneMode;
@@ -276,7 +285,11 @@ void saveSelect_update(void) {
         }
         break;
     case SAVE_SELECT_CHOOSE_FILE:
-        if (saveSelectWork.anim != SAVE_SELECT_ANIM_OPEN && saveSelectWork.menuAnimRunning == 0 && saveSelectWork.animRunning == 0) {
+        if (
+#if VERSION >= VERSION_JP // the demos don't wait for the opening animation
+            saveSelectWork.anim != SAVE_SELECT_ANIM_OPEN &&
+#endif
+            saveSelectWork.menuAnimRunning == 0 && saveSelectWork.animRunning == 0) {
             saveSelect_chooseFile();
         }
         break;
@@ -342,17 +355,23 @@ void saveSelect_update(void) {
                     v = g_MenuControl.sceneMode;
                     if (v == CHALLENGE_SCENE_SAVE_AND_QUIT) {
                         mcardShowMessage(&cardCheck, 0, 0x24, 0, 0);
+#if VERSION >= VERSION_JP // the demos also ask again after the ending
                     } else if (v == CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                         saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
                         saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                         break;
+#endif
                     } else {
                         mcardShowMessage(&cardCheck, 0, 0x1C, 0, 0);
                     }
                     saveSelectState = SAVE_SELECT_WAIT_SAVE_FAILED;
                 }
                 break;
+#if VERSION < VERSION_JP // the demos only look at what was saved for this one result
+            case MCARD_RESULT_RETRY:
+#else
             default:
+#endif
                 if (cardCheck.menuContext == MCARD_CONTEXT_AFTER_ENDING) {
                     saveSelectState = SAVE_SELECT_ASK_SAVE;
                 } else if (cardCheck.menuContext == MCARD_CONTEXT_DELETE) {
@@ -360,17 +379,24 @@ void saveSelect_update(void) {
                     saveSelectState = SAVE_SELECT_CHOOSE_FILE;
 #if VERSION >= VERSION_US
                 } else if (cardCheck.menuContext == MCARD_CONTEXT_SAVE || cardCheck.menuContext == MCARD_CONTEXT_SAVE_AND_QUIT) {
-#else
+#elif VERSION >= VERSION_JP
                 } else if (cardCheck.menuContext == MCARD_CONTEXT_SAVE) {
 #endif
+#if VERSION >= VERSION_JP // the demos have no animation after saving
                     saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
                     saveSelectWork.closeDelay = SAVE_SELECT_SAVED_CLOSE_FRAMES;
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;
+#endif
                 } else {
                     saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 }
                 saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                 break;
+#if VERSION < VERSION_JP // the demos only close the menu for other results
+            default:
+                saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                break;
+#endif
             }
         } else {
             switch (choice) {
@@ -414,14 +440,24 @@ void saveSelect_update(void) {
         }
         break;
     }
+#if VERSION >= VERSION_JP // the demos close and leave in one step
     case SAVE_SELECT_CLOSE:
         if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
             saveSelectState = SAVE_SELECT_LEAVE;
         }
         break;
+#endif
     case SAVE_SELECT_LEAVE:
+#if VERSION < VERSION_JP // the demos fade out here, not in saveSelect_animateClose
+        if (gameSetUpStep.preventCursorMovement[0] != 0) {
+            break;
+        }
+#endif
         if (Static_Stats_Tables.saveSelectMode == SAVE_SELECT_MODE_START) {
             freeUIContainer(8);
+#if VERSION < VERSION_JP // the demos fade out here
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
             switch ((s32)saveSelectWork.exitKind) {
             case SAVE_SELECT_EXIT_NEW_GAME:
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
@@ -450,16 +486,26 @@ void saveSelect_update(void) {
             } else {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
+#if VERSION < VERSION_JP // the demos fade out here
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
             menuNumber.removeNow = 1;
         }
         saveSelect_finish();
         break;
+#if VERSION >= VERSION_JP // the demos close and leave in one step
     case SAVE_SELECT_CLOSE_TO_GO_BACK:
         if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
             saveSelectState = SAVE_SELECT_GO_BACK;
         }
         break;
+#endif
     case SAVE_SELECT_GO_BACK:
+#if VERSION < VERSION_JP // the demos wait for the cursor lock
+        if (gameSetUpStep.preventCursorMovement[0] != 0) {
+            break;
+        }
+#endif
         menuNumber.removeNow = 1;
         Static_Stats_Tables.removeMenuBackground = 1;
         if (Static_Stats_Tables.saveSelectMode == SAVE_SELECT_MODE_START) {
@@ -469,6 +515,9 @@ void saveSelect_update(void) {
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
+#if VERSION < VERSION_JP // the demos fade out here
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
             if (g_MenuControl.sceneMode != CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                 saveSelect_setScene(CHALLENGE_SCENE_SAVE);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
@@ -490,7 +539,11 @@ void saveSelect_update(void) {
         }
         break;
     case SAVE_SELECT_CLOSE_DELAY:
+#if VERSION < VERSION_JP // the demos wait for the cursor lock, not the animation
+        if (gameSetUpStep.preventCursorMovement[0] == 0) {
+#else
         if (saveSelectWork.animRunning != 1) {
+#endif
             if (saveSelectWork.closeDelay > 0) {
                 saveSelectWork.closeDelay = saveSelectWork.closeDelay - 1;
             } else {
@@ -504,11 +557,16 @@ void saveSelect_update(void) {
         switch (cardCheck.result) {
         case MCARD_ANSWER_A_BUTTON:
         case MCARD_ANSWER_YES:
+#if VERSION < VERSION_JP // the demos read the file from the card again
+            unused_startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
+            saveSelectState = SAVE_SELECT_SAVING;
+#else
             applyLoadedSaveData(2, Static_Stats_Tables.selectedChallengeFile);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectState = SAVE_SELECT_CLOSE;
+#endif
             break;
         }
         break;
@@ -547,7 +605,7 @@ void saveSelect_chooseFile(void) {
 
     if (buf[1] & PAD_BUTTON_UP) {
         if (--idx < 0) {
-            idx = SAVE_CHALLENGE_SLOTS - 1;
+            idx = DEMO_VALUE(0, SAVE_CHALLENGE_SLOTS - 1); // the demos stop at the ends of the list
         }
         if (saveSelectWork.copySource != -1 && idx == Static_Stats_Tables.selectedChallengeFile) {
             if (--idx < 0) {
@@ -558,7 +616,7 @@ void saveSelect_chooseFile(void) {
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buf[1] & PAD_BUTTON_DOWN) {
         if (++idx == SAVE_CHALLENGE_SLOTS) {
-            idx = 0;
+            idx = DEMO_VALUE(SAVE_CHALLENGE_SLOTS - 1, 0);
         }
         if (saveSelectWork.copySource != -1 && idx == Static_Stats_Tables.selectedChallengeFile) {
             if (++idx == SAVE_CHALLENGE_SLOTS) {
@@ -579,7 +637,7 @@ void saveSelect_chooseFile(void) {
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (mode == SAVE_SELECT_MODE_SAVE || saveSelectWork.copySource != -1) {
             if (saveSelectWork.copySource != -1) {
-                if (g_SaveMirror.challengeSlotUsed[idx] != 0) {
+                if (SAVE_SELECT_SLOT_USED[idx] != 0) {
                     mcardShowMessage(&saveSelectMessageBox, 0, 0x29, 0, 0);
                     sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                     saveSelectState = SAVE_SELECT_CONFIRM_START;
@@ -621,10 +679,10 @@ void saveSelect_insertSceneTasks(void) {
         insertSceneTask(menuBackground_initTask, 0x3000);
     }
     if (Static_Stats_Tables.saveSelectMode == SAVE_SELECT_MODE_START) {
-        screen = 0xB;
+        screen = DEMO_VALUE(0xA, 0xB);
     } else {
         menuNumber.challengeDifficulty = Static_Stats_Tables.challengeDifficulty;
-        screen = 0x10;
+        screen = DEMO_VALUE(0xF, 0x10);
     }
     menuNumber.screen = screen;
     menuNumber.prevLabel = menuNumber.label;
@@ -647,9 +705,14 @@ void saveSelect_updateFileMenu(void) {
         break;
     case FILE_MENU_LEAVE:
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+#if VERSION < VERSION_JP // same as below, set earlier
+        saveSelectState = SAVE_SELECT_CLOSE;
+#endif
         saveSelectWork.closeFileMenu = TRUE;
         saveSelectWork.fileMenuState = FILE_MENU_INIT;
+#if VERSION >= VERSION_JP // the demos have set it already
         saveSelectState = SAVE_SELECT_CLOSE;
+#endif
         break;
     case FILE_MENU_BACK:
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
@@ -690,18 +753,26 @@ void saveSelect_chooseFileOption(void) {
             saveSelectWork.fileMenuState = FILE_MENU_LEAVE;
             break;
         case FILE_OPTION_CONTINUE:
+#if VERSION < VERSION_JP // the demos read the file from the card again
+            unused_startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
+#else
             applyLoadedSaveData(2, Static_Stats_Tables.selectedChallengeFile);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             menuNumber.removeNow = 1;
             saveSelect_loadSavedTeam();
+#endif
             superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_CONTINUE;
+#if VERSION < VERSION_JP // the demos read the file from the card first
+            saveSelectState = SAVE_SELECT_SAVING;
+#else
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectState = SAVE_SELECT_CLOSE;
+#endif
             break;
         case FILE_OPTION_STRONG_FIRST:
-            if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+            if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
                 mcardShowMessage(&cardCheck, 0, 0x38, 0, 0);
             } else {
                 mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
@@ -804,6 +875,29 @@ void saveSelect_updateDelete(void) {
         }
         break;
     case SAVE_DELETE_WAIT_CARD:
+#if VERSION < VERSION_JP // the demos show the file as deleted only when the card reports it or was turned down
+        {
+            s16 result = currentDrawingItem->state;
+
+            if (result != 0) {
+                switch (result) {
+                case MCARD_RESULT_OK:
+                case MCARD_RESULT_DECLINED:
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_DELETED;
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                    saveSelectWork.closeFileMenu = TRUE;
+                    saveSelectWork.copySource = -1;
+                    saveSelectWork.deleteState = SAVE_DELETE_SHOW_MESSAGE;
+                    saveSelectWork.deleteConfirmCount = 0;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
+                    break;
+                case MCARD_RESULT_RETRY:
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
+                    break;
+                }
+            }
+        }
+#else
         if (currentDrawingItem->state != 0) {
             saveSelectWork.anim = SAVE_SELECT_ANIM_DELETED;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
@@ -813,6 +907,7 @@ void saveSelect_updateDelete(void) {
             saveSelectWork.deleteConfirmCount = 0;
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
+#endif
         break;
     }
 }
@@ -822,8 +917,8 @@ void saveSelect_insertFileMenuTask(void) {
 }
 
 void saveSelect_initFileMenu(void) {
-    if (g_SaveMirror.challenge[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
-        if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+    if (SAVE_SELECT_SLOTS[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
+        if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
@@ -843,7 +938,7 @@ void saveSelect_initFileMenu(void) {
             saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         }
     } else {
-        if (g_SaveMirror.challenge[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
+        if (SAVE_SELECT_SLOTS[Static_Stats_Tables.selectedChallengeFile].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
@@ -865,6 +960,7 @@ void saveSelect_initFileMenu(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos load the save from the card again in place of this
 void saveSelect_loadSavedTeam(void) {
     CharacterStats *src;
     s32 i;
@@ -885,3 +981,4 @@ void saveSelect_loadSavedTeam(void) {
     }
     teamLogoDetermination(0);
 }
+#endif

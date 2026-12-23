@@ -88,7 +88,7 @@ typedef struct _DKJungleKlaptrap {
 typedef struct _DKJungleCarrier {
     /*0x000*/ u8 _000[0x44];
     /*0x044*/ f32 rotY;
-    /*0x048*/ u8 _048[0x254 - 0x48];
+    /*0x048*/ u8 _048[US_JP_DEMO(0x254, 0x254, 0x252) - 0x48]; // the demos have no CharacterModel.forcedAnimFrame
     /*0x254*/ s8 animIdx;
     /*0x255*/ s8 ownerId;
     /*0x256*/ u8 _256[4];
@@ -211,8 +211,12 @@ void dkJungle_setupDistortionWarp(Vec* pos);
 void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
 void dkJungle_drawDistortion(void);
+#if VERSION >= VERSION_JP // the demos draw the distortion just before the lower water surface, not in a task of its own
 void dkJungle_distortionTask(void);
 void dkJungle_disableZWrite(StadiumObject* obj);
+#else
+void dkJungle_distortionTask(StadiumObject* obj);
+#endif
 // Takes void*: sta_c5.c passes entries that are not DrawCallbackNode, so graphic.h does not fit.
 void addDrawCallback(s32 arg0, void* arg1);
 void fn_3_EEFD0(void);

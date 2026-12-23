@@ -50,16 +50,16 @@ typedef enum _STAT_BOOK_STATE {
 
 // Layout elements of the result and MVP graphics, in the container of the match's text. statBook's own are below.
 enum {
-    GAME_END_ELEMENT = US_JP(0xBE, 0xB8),
-    MVP_ELEMENT_BANNER = US_JP(0xBF, 0xB9),
-    MVP_ELEMENT_BANNER_TIE = US_JP(0xC0, 0xBA),
-    MVP_ELEMENT_RESULT = US_JP(0xCB, 0xC5),
-    MVP_ELEMENT_RESULT_TIE = US_JP(0xCC, 0xC6),
-    MVP_ELEMENT_RESULT_LOST = US_JP(0xCD, 0xC7),
-    MVP_ELEMENT_BACKDROP = US_JP(0xCF, 0xC9),
-    MVP_ELEMENT_BACKDROP_TIE = US_JP(0xD0, 0xCA),
-    MVP_ELEMENT_BACKDROP_LOST = US_JP(0xD1, 0xCB),
-    MVP_ELEMENT_BANNER_LOST = US_JP(0xD3, 0xCD)
+    GAME_END_ELEMENT = LANG_US_JP(0xBE, 0xB8),
+    MVP_ELEMENT_BANNER = LANG_US_JP(0xBF, 0xB9),
+    MVP_ELEMENT_BANNER_TIE = LANG_US_JP(0xC0, 0xBA),
+    MVP_ELEMENT_RESULT = LANG_US_JP(0xCB, 0xC5),
+    MVP_ELEMENT_RESULT_TIE = LANG_US_JP(0xCC, 0xC6),
+    MVP_ELEMENT_RESULT_LOST = LANG_US_JP(0xCD, 0xC7),
+    MVP_ELEMENT_BACKDROP = LANG_US_JP(0xCF, 0xC9),
+    MVP_ELEMENT_BACKDROP_TIE = LANG_US_JP(0xD0, 0xCA),
+    MVP_ELEMENT_BACKDROP_LOST = LANG_US_JP(0xD1, 0xCB),
+    MVP_ELEMENT_BANNER_LOST = LANG_US_JP(0xD3, 0xCD)
 };
 
 // The rows of mvpScoreboardRecords
@@ -261,9 +261,11 @@ void mvpScoreboard_init(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpScoreboardRecords);
+#if VERSION >= VERSION_JP // the demos show the same options in Challenge mode
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0xE;
     }
+#endif
     if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
         UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_TIE;
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_TIE;
@@ -271,9 +273,11 @@ void mvpScoreboard_init(void) {
         UI_RECORD(scene, MVP_SCOREBOARD_RESULT)->elementIndex = MVP_ELEMENT_RESULT_LOST;
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
     }
+#if VERSION >= VERSION_JP // the demos show the same options in Challenge mode
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
     }
+#endif
     scene->state = 0;
     currentDrawingItem->func = mvpScoreboard_update;
 }

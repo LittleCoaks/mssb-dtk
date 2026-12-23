@@ -20,8 +20,10 @@
 
 // .text:0x0006BD6C size:0x138
 BOOL loadFieldingTeamGraphics(void) {
+#if VERSION >= VERSION_JP // the demos don't change the Magikoopas' arms for the end of the game
     int slot;
     int team;
+#endif
 
     if (g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] == 0) {
         releaseFielderObjects();
@@ -32,6 +34,7 @@ BOOL loadFieldingTeamGraphics(void) {
         g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] = 1;
         if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
             hugeAnimStruct.endOfGameLineup = 1;
+#if VERSION >= VERSION_JP // the demos don't change the Magikoopas' arms for the end of the game
             for (team = 0; team < TEAMS_PER_GAME; team++) {
                 for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                     StatTable* stats = &inMemRoster[team][slot].stats;
@@ -42,6 +45,7 @@ BOOL loadFieldingTeamGraphics(void) {
                     }
                 }
             }
+#endif
         }
     }
     return loadLineupCharacters(g_GameLogic.teamFielding) ? TRUE : FALSE;
@@ -106,34 +110,50 @@ void releaseRunnerActors(void) {
 
     if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         for (i = 0; i < NUM_BASES; i++) {
+#if VERSION >= VERSION_JP // the demos don't keep the batter in Practice
             if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                   g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING && i == 0)) {
                 releaseAnimObject(ACTOR_SLOT_BATTER + i);
             }
+#else
+            releaseAnimObject(ACTOR_SLOT_BATTER + i);
+#endif
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0xA) {
+#if VERSION >= VERSION_JP // the demos keep all runners in this state
         for (i = 1; i < NUM_BASES; i++) {
             if (g_RunningLogic.runnerTransferIndex[i] == -1) {
                 releaseAnimObject(ACTOR_SLOT_BATTER + i);
             }
         }
+#else
+        return;
+#endif
     } else {
         for (i = 1; i < NUM_BASES; i++) {
             if (g_RunningLogic.runnerTransferIndex[i] == -1) {
                 releaseAnimObject(ACTOR_SLOT_BATTER + i);
             }
         }
+#if VERSION >= VERSION_JP // the demos have no exception for free batting and running in Practice
         if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
               g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING)) {
             releaseAnimObject(ACTOR_SLOT_BATTER);
         }
+#else
+        releaseAnimObject(ACTOR_SLOT_BATTER);
+#endif
     }
 
     for (i = ACTOR_SLOT_BATTER; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+#if VERSION >= VERSION_JP // the demos have no exception for free batting and running in Practice
         if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
               g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING && i == ACTOR_SLOT_BATTER)) {
             hugeAnimStruct.objects[i] = NULL;
         }
+#else
+        hugeAnimStruct.objects[i] = NULL;
+#endif
     }
 }
 
@@ -216,7 +236,11 @@ BOOL loadMVPCharacter(void) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
     case 1:
+#if VERSION >= VERSION_JP // the demos always use the lineup's first entry
         if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0, 0) != 0) {
+#else
+        if (loadSingleCharacter(StatsScreenScores.mvpCharID, 9, 0) != 0) {
+#endif
             return TRUE;
         }
         break;
@@ -224,6 +248,7 @@ BOOL loadMVPCharacter(void) {
     return FALSE;
 }
 
+#if VERSION >= VERSION_JP // the demos don't load the captain for the championship screen
 // .text:0x0006B4C8 size:0x110
 BOOL championshipScreen_loadCaptain(void) {
     int i;
@@ -248,3 +273,4 @@ BOOL championshipScreen_loadCaptain(void) {
     }
     return FALSE;
 }
+#endif

@@ -6,41 +6,47 @@ One source tree builds every version. `python configure.py --version GYQJ01` pic
 |---|---|---|---|
 | `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
 | `GYQJ01` | Japanese release | 2005-06-22 | fully linked from source |
-| `GYQP01` | European release | 2005-09-23 | splits and rebuilds; no source linked yet |
-| `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
-| `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
+| `GYQP01` | European release | 2005-09-23 | fully linked from source |
+| `US_DEMO` | USA and Europe demo | 2005-06-07 | fully linked from source |
+| `JP_DEMO` | Japanese demo | 2005-06-07 | fully linked from source |
 
-`GYQE01`, `GYQJ01` and `GYQP01` are fully linked from source. All three pass their sha1 checks. The demos only split and rebuild so far.
+All five versions are fully linked from source and pass their sha1 checks.
 
 ## How the source handles a difference
 
 - `include/BuildSettings.h` numbers the versions in build date order. Use `#if VERSION >= VERSION_US` for code the USA release added or changed, and `#if VERSION <= VERSION_JP` for code only the earlier releases have.
 - For a single value, use `US_JP(us, jp)`, for example `msg = US_JP(0x42, 4);`. `EU_VALUE(eu, us)` is for a value that only the European release changes, and `EU_US_JP(eu, us, jp)` for one that differs in all three.
+- The demos are the oldest versions, so `#if VERSION >= VERSION_JP` is code or a field that they lack. Say in a comment on the `#if` what the demo does.
+- `DEMO_VALUE(demo, value)` is for a value that both demos change, `US_JP_DEMO(us, jp, demo)` for one that also differs between the USA and Japanese releases, and `US_JP_DEMOS(us, jp, us_demo, jp_demo)` for one that also differs between the demos. `LANG_US_JP(us, jp)` and `REGION_JP` go with the language, so `US_DEMO` has the USA value.
 - `include/main/system/video_rate.h` has the macros for the European release's 50 Hz mode, for example `VIDEO_RATE` for the row of a tuning table and `FRAMES(n)` for a count of frames. They cost nothing in the other releases.
 - `include/main/graphics/screen_size.h` has the size of the screen, which is taller in the European release.
 - Before adding an `#if`, look for one form of the code that matches every version. It is usually closer to the original.
 - Placeholder names (`fn_`, `lbl_`) hold the USA address in every version ([symbols.md](symbols.md)).
-- In `objects.py`, `Matching` means the file matches in all three releases. `MatchingFor("GYQE01", "GYQJ01")` marks a file that doesn't match in `GYQP01` yet.
+- In `objects.py`, `Matching` means the file matches in all five versions. `MatchingFor("GYQE01", "GYQJ01")` marks a file that doesn't match in `GYQP01` yet.
 
-A change to a shared file or header can break any version, so check all three:
+A change to a shared file or header can break any version, so check all five:
 
 ```
 python configure.py --version GYQJ01 && ninja
 python configure.py --version GYQP01 && ninja
+python configure.py --version US_DEMO && ninja
+python configure.py --version JP_DEMO && ninja
 python configure.py --version GYQE01 && ninja
 ```
 
 ## The config files
 
-The `symbols.txt`, `splits.txt`, `config.yml` and `assets.txt` of `config/GYQJ01` and `config/GYQP01` are written by a script. After a change to the names, sizes or splits in `config/GYQE01`, or to the paths in its `assets.txt`, run:
+The `symbols.txt`, `splits.txt`, `config.yml` and `assets.txt` of every version but `GYQE01` are written by a script. After a change to the names, sizes or splits in `config/GYQE01`, or to the paths in its `assets.txt`, run:
 
 ```
 python tools/carry_symbols.py GYQJ01
 python tools/carry_symbols.py GYQP01
+python tools/carry_symbols.py US_DEMO
+python tools/carry_symbols.py JP_DEMO
 python tools/gen_assets_h.py
 ```
 
-Then build all three versions. Put fixes in the version's `carry.txt`, because the script overwrites the other files. The script's docstring has the format.
+Then build all five versions. Put fixes in the version's `carry.txt`, because the script overwrites the other files. The script's docstring has the format.
 
 `assets.txt` lists the files inside `ZZZZ.dat` with each version's own offsets and sizes. `gen_assets_h.py` puts all versions' records in `include/main/file/assets.h`, so source that uses the `ASSET_` macros needs no `#if`.
 
@@ -66,7 +72,7 @@ The Japanese release was built about a month before the USA one. Most difference
 | `ball_physics.c` | Added: clearing the garlic and auto-fielder-avoid flags, clearing the in-air flag when the ball hits a pad, an exception to the foul angle in Wario Palace, and star hits that meet a Chain Chomp |
 | `batter.c` | Added: the hit's power is multiplied by 0.7 in one case |
 | `runner.c` | Added: storing the base that the runner heads for. The decision on a thrown ball also reads the next base differently |
-| `play_result_tracking.c` | Added: a base correction after a body check, a fielder's choice at home, and a test for a held ball |
+| `stat_tracking.c` | Added: a base correction after a body check, a fielder's choice at home, and a test for a held ball |
 | `pitcher_stamina.c` | Swapping the pitcher writes the pitcher's roster id. The USA release writes the position |
 | `star_hit_sprites.c` | Added: the effect stops when the pitch counter runs out |
 | `star_missions.c` | One more condition, on the forced runners |
@@ -184,9 +190,61 @@ These are the differences besides the rows for 50 Hz.
 | `build_date.c` | The date |
 | SDK | `OSGetEuRgb60Mode` and `OSSetEuRgb60Mode` take the place of the two progressive mode functions. Added: `PADControlAllMotors` and `GXGetYScaleFactor` |
 
+## What differs in the demos
+
+Both demos were built on the same day, 15 days before the Japanese release. Their code is nearly the same. They differ from each other in language: text, sprites that hold text, and the disc-error screens. "Lacks" below compares them with the Japanese release.
+
+This section lists the differences in shared structs, tables and numbers. [demo_differences.md](demo_differences.md) lists the functions that behave differently.
+
+### Structs
+
+| Struct | Difference |
+|---|---|
+| `CharacterModel`, `AnimObject` | Lack `forcedAnimFrame` and two bytes at the end |
+| `SystemState` | One byte less at `_22`, a guess at the place. `_24` lets the demo restart after 3,600 frames without input |
+| `LoadState` (`disk_read.c`) | Lacks the read timeout, 12 bytes, and the function that sets it |
+| `g_Pitcher` | One more byte, near `_15C`. Its purpose is unknown and the place is a guess |
+| `InMemBallType` | Lacks `frameCountdownAfterLeavingPlant` and `autoFielderAvoidDropSpotForPeachesStarHit` |
+| `g_FieldingLogic` | Lacks `cutoffReassignCooldown`, `FrameCycleCounter_20` and `_0147` |
+| `SpecialFieldingActionConstants` | Lacks the last three fields. The smash throw time is 5, against 3 |
+| `g_Stats` | Lacks `batterAnimFramesLeft`, so the replay's copy of the match starts 4 bytes earlier |
+| `g_MatchHudState` | Lacks three bytes: scout countdown, home run ticker and Toy Field side over |
+| `HugeAnimStruct` | Lacks `modelAlreadyLoaded` |
+| `SoundCrowdEffects` | Lacks `pitchSoundPlayed` |
+| `CutsceneState` | Lacks `championshipPoseFrame` and `skipAllowedInd` |
+| `ChallengeState` | Lacks `clearedDifficulty` |
+| `MiniGameStruct` | Lacks `wallBall_lastPitcherX` and `wallBall_lastPitcherZ` |
+| `MenuWork` | Lacks `movieTicks` |
+| `MessageBoxEntry`, `MessageBoxOwner` | Lack `initialCursor`. The first answer is always selected first |
+| `SaveImage` | The Challenge slots come before the options, and no block has a size or CRC |
+
+### Tables and numbers
+
+- Sprite numbers are one lower than in the Japanese release from about 0x28 up in the menus, and one or two lower in the match HUD. `US_DEMO` follows the USA numbers there.
+- The sound groups, and the sounds in them, are numbered from the other end. `SOUND_GROUP_ID` and `SOUND_ID` (`mssbTypes.h`) convert them.
+- The volumes of the menu sounds from index 6 up are five places later (`MENU_FX_VOLUME`).
+- An empty roster slot of the Challenge opponent is -1, against 0x36.
+- The menu header lacks the entries 0x02 and 0x24, has two more at the end, and has one more invisible record.
+- The team management screens and the panels of the character select screen have more records on the star moves page. The two team management layouts have four and two more, and the character select one has four. The Grand Prix roulette has one more, and the end-of-game screen one less.
+- The save select screen has three more records.
+- The memory card message table has 62 entries, against 70.
+- The camera scripts lack two commands. There are four more scenes before `camScene_toyFieldTurnEnd`, and their use is unknown.
+- `STAR_MISSION_EVENT_ACTION_CATCH` and `STAR_MISSION_TYPE_UNK_37` don't exist, so the ids after them are one lower.
+- There is no banner for a strikeout on a bunt.
+- Most particle effects have the priority 0.
+- Matches and the fades on the Challenge map use other scene transitions and times.
+
+### Save select
+
+The save select screen reads a copy of the Challenge slots in `g_TeamManagement`, at 0x1C. The other versions still reserve the space, but the screen reads `g_SaveMirror`.
+
+### Disc-error screens
+
+The texture coordinates of `US_DEMO` have a third row of 47 entries. The layouts of the messages are different too.
+
 ## What is left
 
-Two things in the config of `GYQJ01` and `GYQP01` are still open:
+Two things in the config of the other versions are still open:
 
 - `nocommon menus` (see "The config files").
-- A few symbols have no counterpart in the other release and keep automatic names. `carry_symbols.py` prints how many.
+- A few symbols have no counterpart in `GYQE01` and keep automatic names. `carry_symbols.py` prints how many.

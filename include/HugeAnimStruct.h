@@ -34,7 +34,11 @@
 #define HUGE_ANIM_FIELDER_COUNT 9 // slots 0 to 8, one per fielder
 #define ACTOR_SLOT_OFFENCE_FIRST ACTOR_SLOT_BATTER // the four batting-side slots, 9 to 12
 #define ACTOR_SLOT_FIRST_RUNNER 10 // the runners take three slots
+#if VERSION >= VERSION_JP // the demos have no forced frame and no Ball Dash flag
 #define HUGE_ANIM_OBJECT_SIZE 0x27C
+#else
+#define HUGE_ANIM_OBJECT_SIZE 0x278
+#endif
 #define HUGE_ANIM_RECORD_SIZE 0xD4
 #define HUGE_ANIM_ACTOR_TABLE_COUNT 7
 #define HUGE_ANIM_LIGHT_COUNT 4
@@ -82,6 +86,12 @@ typedef struct HugeAnimModelSource {
     /*0x4*/ void* geometry;
     /*0x8*/ void* texture;
 } HugeAnimModelSource; // size: 0xC
+
+#if VERSION >= VERSION_JP // one byte in front of it is not in the demos
+#define HUGE_ANIM_BANK_CHAR_INDEX (0x2D7F - 0x2D6A) // lineupBankCharId counted from slotOwner
+#else
+#define HUGE_ANIM_BANK_CHAR_INDEX (0x2D7F - 0x2D6A - 1)
+#endif
 
 typedef struct HugeAnimStruct {
     /*0x0000*/ s32 _0000;
@@ -150,7 +160,9 @@ typedef struct HugeAnimStruct {
         struct {
             /*0x2D6A*/ s8 slotOwner[HUGE_ANIM_OBJECT_COUNT];
             /*0x2D77*/ E(u8, CHAR_LOAD_STATE) loadState;
+#if VERSION >= VERSION_JP // the demos do not keep this result
             /*0x2D78*/ u8 modelAlreadyLoaded;
+#endif
             /*0x2D79*/ u8 currentSlot;
             /*0x2D7A*/ u8 runnerLoadIndex;    // the runner being loaded, 0 to NUM_BASES
             /*0x2D7B*/ u8 lineupLoadStep;     // 0 to 8 load that fielder's model, then the banks and hands

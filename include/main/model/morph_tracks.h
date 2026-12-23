@@ -213,7 +213,7 @@ typedef struct ActMorphEntry {
     /* 0x02 */ E(u8, BIND_TARGET) kind : 7; // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
     /* 0x03 */ u8 comps : 4;    // components per element
     /* 0x03 */ u8 compSize : 4; // bytes per component
-    /* 0x04 */ u8 unk04[4];
+    /* 0x04 */ void** current;  // the model's pointer to this buffer (ActorBindTrack.ptr); only the demos use it here
     /* 0x08 */ void* buf[2];
 } ActMorphEntry; // size 0x10
 

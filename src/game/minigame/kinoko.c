@@ -126,7 +126,7 @@ static GXTexObj* curTexObj;
 static u8* curTex;
 
 // .text:0x0016C410 size:0x138
-void gardenSFXRelated(u8 alt) {
+void playPeachGardenDustSound(u8 alt) {
     u32 stadiumID;
     int mode;
     u8 vol;
@@ -135,13 +135,13 @@ void gardenSFXRelated(u8 alt) {
 
     if (alt) {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            mode = 5;
+            mode = PEACH_SOUND_FIELDER_DUST;
         } else {
             mode = 14;
         }
     } else {
         if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-            mode = 4;
+            mode = PEACH_SOUND_BALL_DUST;
         } else {
             mode = 13;
         }
@@ -263,7 +263,11 @@ void kinoko_updateRibbons(void) {
     u32 count;
     u8 alpha;
 
+#if VERSION >= VERSION_JP // the demos keep the ribbons when the minigame stops
     if (g_d_GameSettings.matchUnloaded != 0 || g_Minigame.minigameInactiveInd != 0) {
+#else
+    if (g_d_GameSettings.matchUnloaded != 0) {
+#endif
         removeCurrentDrawingItem();
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
@@ -409,8 +413,13 @@ void kinoko_buildRibbonEdges(RibbonPoint* points) {
             PSVECCrossProduct(&along, &forward, &side);
             if (!PSVECMag(&side)) {
                 side.z = 0.0f;
+#if VERSION >= VERSION_JP // the demos point it down
                 side.y = 0.0f;
                 side.x = -1.0f;
+#else
+                side.x = 0.0f;
+                side.y = -1.0f;
+#endif
             }
             PSVECNormalize(&side, &side);
             PSVECScale(&side, -RIBBON_HALF_WIDTH, &p->edgeA);

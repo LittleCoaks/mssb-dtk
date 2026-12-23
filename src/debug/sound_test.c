@@ -61,7 +61,7 @@ enum SE_COLUMN {
     SE_COLUMN_FX_ID, // any id from SE_FX_FIRST to SE_FX_LAST
     SE_COLUMN_SURROUND, // gSurroundFxIds
     SE_COLUMN_2, // gSeColumn2FxIds
-    SE_COLUMN_MENU, // playMenuSound
+    SE_COLUMN_CHALLENGE, // playChallengeSound
     SE_COLUMN_COUNT,
 };
 
@@ -74,19 +74,19 @@ enum AUDIO_LOAD_STATE {
 
 /* Entries of audioFileTable_debug. */
 enum AUDIO_FILE {
-    AUDIO_FILE_GROUP_28 = 1,
-    AUDIO_FILE_GROUP_28_PRACTICE = 3,
+    AUDIO_FILE_MATCH = 1,
+    AUDIO_FILE_PRACTICE = 3,
     AUDIO_FILE_VOICES = 5, // the files of gVoiceGroupIds
-    AUDIO_FILE_GROUP_49 = 41,
+    AUDIO_FILE_CHALLENGE = 41,
     AUDIO_FILE_SURROUND = 42, // the files of gSurroundGroupIds
-    AUDIO_FILE_GROUP_51 = 49,
+    AUDIO_FILE_MINIGAME = 49,
 };
 
-#define SE_FX_FIRST 0x151
-#define SE_FX_LAST 0x1B6
-#define TRAINING_SE_FX_FIRST 0x1AD
+#define SE_FX_FIRST SOUND_ID(0x151)
+#define SE_FX_LAST SFX_MARIO_HAND_FIRE
+#define TRAINING_SE_FX_FIRST SFX_PRACTICE_COMPLETE
 #define VOICES_PER_CHARACTER 13
-#define MENU_SOUND_LAST 0x44
+#define CHALLENGE_SOUND_LAST 0x44
 
 typedef struct AudioLoaderTask {
     /*0x00*/ u8 pad00[0x0C];
@@ -104,6 +104,7 @@ static struct {
     const char *menuNames[19];
 } lbl_1_data_FC0 = {
     {
+#if VERSION >= VERSION_JP
         0x1B1A, 0x1918, 0x1716, 0x1514, 0x1312, 0x1110, 0x0F0E, 0x0D0C,
         0x0B0A, 0x2307, 0x0921, 0x2208, 0x302E, 0x272F, 0x3225, 0x2426,
         0x0144, 0x0137, 0x012A, 0x011D, 0x0110, 0x0103, 0x00F6, 0x00E9,
@@ -135,6 +136,39 @@ static struct {
         0x0000, 0x0000, 0x4B28, 0x4B28, 0x5528, 0x5528, 0x5528, 0x5528,
         0x5528, 0x5528, 0x5528, 0x5A28, 0x5528, 0x5528, 0x5528, 0x5528,
         0x5528, 0x5528, 0x5A28, 0x5F28, 0x6928, 0x0000, 0x5528, 0x0000,
+#else // the demos have other groups, sounds and volumes
+        0x1B1C, 0x1D1E, 0x1F20, 0x2122, 0x2324, 0x2526, 0x2728, 0x292A,
+        0x2B2C, 0x132F, 0x2D15, 0x142E, 0x0608, 0x0F07, 0x0411, 0x1210,
+        0x01C8, 0x01D5, 0x01E2, 0x01EF, 0x01FC, 0x0209, 0x0216, 0x0223,
+        0x0230, 0x023D, 0x024A, 0x0257, 0x0264, 0x0271, 0x027E, 0x028B,
+        0x0298, 0x02A5, 0x010B, 0x02CC, 0x02B2, 0x0125, 0x0125, 0x0125,
+        0x0118, 0x0118, 0x0118, 0x02BF, 0x0095, 0x0271, 0x0271, 0x0271,
+        0x0271, 0x00AF, 0x00AF, 0x00AF, 0x00AF, 0x00D7, 0x00A2, 0x0043,
+        0x00F1, 0x00FE, 0x0264, 0x02B2, 0x0298, 0x0298, 0x0298, 0x0298,
+        0x00E4, 0x00E4, 0x00E4, 0x00E4, 0x02BF, 0x02BF, 0x0C0B, 0x0A02,
+        0x3435, 0x3000, 0x00CF, 0x00C7, 0x00C0, 0x0002, 0x0301, 0x0309,
+        0x02D9, 0x0000, 0x00D0, 0x00CE, 0x00C6, 0x0317, 0x0308, 0x0317,
+        0x02F6, 0x0000, 0x000A, 0x000B, 0x000C, 0x000D, 0x0015, 0x0016,
+        0x0017, 0x0018, 0x0019, 0x001A, 0x0011, 0x0012, 0x0013, 0x0014,
+        0x000E, 0x000F, 0x0010, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
+        0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027,
+        0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
+        0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037,
+        0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F,
+        0x0040, 0x0041, 0x0042, 0x0000, 0x0000, 0x0000, 0x0000, 0x0100,
+        0x6464, 0x6464, 0x6464, 0x6464, 0x6464, 0x6464, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878, 0x7878,
+        0x7878, 0x0000, 0x7800, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+        0x7800, 0x0000, 0x0000, 0x0000, 0x7878, 0x7878, 0x7800, 0x0000,
+        0x0000, 0x0000, 0x4B28, 0x4B28, 0x5528, 0x5528, 0x5528, 0x6428,
+        0x5528, 0x6428, 0x5528, 0x5A28, 0x5528, 0x5528, 0x6428, 0x6428,
+        0x6428, 0x6428, 0x5A28, 0x5F28, 0x6428, 0x0000, 0x5528, 0x0000,
+#endif
         0x7F00, 0x7F00, 0x7F00, 0x4600, 0x4B00, 0x5500, 0x5A00, 0x5A00,
         0x6400, 0x7F00, 0x6400, 0x7800, 0x6400, 0x7F00, 0x6400, 0x6400,
         0x6400, 0x6400, 0x6400, 0x6400, 0x6400, 0x6400, 0x6400, 0x6400,
@@ -251,14 +285,22 @@ static struct {
 };
 
 static u8 gVoiceGroupIds[0x20] = {
-    0x1B, 0x1A, 0x19, 0x18, 0x17, 0x16, 0x15, 0x14, 0x13, 0x12, 0x11, 0x10, 0x0F, 0x0E, 0x0D, 0x0C,
-    0x0B, 0x0A, 0x23, 0x07, 0x09, 0x08, 0x25, 0x24, 0x26, 0x21, 0x22, 0x2E, 0x27, 0x2F, 0x30, 0x32,
+    SOUND_GROUP_VOICE_MARIO, SOUND_GROUP_VOICE_LUIGI, SOUND_GROUP_VOICE_DK, SOUND_GROUP_VOICE_DIDDY,
+    SOUND_GROUP_VOICE_PEACH, SOUND_GROUP_VOICE_DAISY, SOUND_GROUP_VOICE_YOSHI, SOUND_GROUP_VOICE_BABYMARIO,
+    SOUND_GROUP_VOICE_BABYLUIGI, SOUND_GROUP_VOICE_BOWSER, SOUND_GROUP_VOICE_WARIO, SOUND_GROUP_VOICE_WALUIGI,
+    SOUND_GROUP_VOICE_KOOPA, SOUND_GROUP_VOICE_TOAD, SOUND_GROUP_VOICE_BOO, SOUND_GROUP_VOICE_TOADETTE,
+    SOUND_GROUP_VOICE_SHYGUY, SOUND_GROUP_VOICE_BIRDO, SOUND_GROUP_VOICE_MONTY, SOUND_GROUP_VOICE_BOWSERJR,
+    SOUND_GROUP_VOICE_PARATROOPA, SOUND_GROUP_VOICE_BRO, SOUND_GROUP_VOICE_GOOMBA, SOUND_GROUP_VOICE_PARAGOOMBA,
+    SOUND_GROUP_VOICE_DRYBONES, SOUND_GROUP_VOICE_PIANTA, SOUND_GROUP_VOICE_NOKI, SOUND_GROUP_VOICE_MAGIKOOPA,
+    SOUND_GROUP_VOICE_KINGBOO, SOUND_GROUP_VOICE_PETEY, SOUND_GROUP_VOICE_TOADSWORTH, SOUND_GROUP_VOICE_DIXIE,
 };
 
 static u16 gVoiceFxIds[18] = {
-    0x0144, 0x0137, 0x012A, 0x011D, 0x0110, 0x0103, 0x00F6, 0x00E9,
-    0x00DC, 0x00CF, 0x00C2, 0x00B5, 0x00A8, 0x009B, 0x008E, 0x0081,
-    0x0074, 0x0067,
+    VOICE_ID_BASE(0x0144), VOICE_ID_BASE(0x0137), VOICE_ID_BASE(0x012A), VOICE_ID_BASE(0x011D),
+    VOICE_ID_BASE(0x0110), VOICE_ID_BASE(0x0103), VOICE_ID_BASE(0x00F6), VOICE_ID_BASE(0x00E9),
+    VOICE_ID_BASE(0x00DC), VOICE_ID_BASE(0x00CF), VOICE_ID_BASE(0x00C2), VOICE_ID_BASE(0x00B5),
+    VOICE_ID_BASE(0x00A8), VOICE_ID_BASE(0x009B), VOICE_ID_BASE(0x008E), VOICE_ID_BASE(0x0081),
+    VOICE_ID_BASE(0x0074), VOICE_ID_BASE(0x0067),
 };
 
 static struct {
@@ -266,8 +308,10 @@ static struct {
     const char *charNames[32];
 } gVoice2Tables = {
     {
-        0x0201, 0x0040, 0x005A, 0x004D, 0x021B, 0x020E, 0x0228, 0x01E7,
-        0x01F4, 0x025D, 0x0235, 0x026A, 0x0277, 0x02C9,
+        VOICE_ID_BASE(0x0201), VOICE_ID_BASE(0x0040), VOICE_ID_BASE(0x005A), VOICE_ID_BASE(0x004D),
+        VOICE_ID_BASE(0x021B), VOICE_ID_BASE(0x020E), VOICE_ID_BASE(0x0228), VOICE_ID_BASE(0x01E7),
+        VOICE_ID_BASE(0x01F4), VOICE_ID_BASE(0x025D), VOICE_ID_BASE(0x0235), VOICE_ID_BASE(0x026A),
+        VOICE_ID_BASE(0x0277), VOICE_ID_BASE(0x02C9),
     },
     {
         "MARIO      ",
@@ -306,22 +350,32 @@ static struct {
 };
 
 static u8 gSurroundGroupIds[8] = {
-    0x2A, 0x2B, 0x2C, 0x34, 0x02, 0x01, 0x06, 0x00,
+    SOUND_GROUP_STADIUM_MARIO, SOUND_GROUP_STADIUM_CASTLE, SOUND_GROUP_STADIUM_PALACE, SOUND_GROUP_STADIUM_YOSHI,
+    SOUND_GROUP_STADIUM_PEACH, SOUND_GROUP_STADIUM_DK, SOUND_GROUP_STADIUM_TOY_FIELD, 0x00,
 };
 
 static u16 gSurroundFxIds[48] = {
-    0x0248, 0x0249, 0x024A, 0x024B, 0x024C, 0x024D, 0x024E, 0x024F,
-    0x0250, 0x0252, 0x0253, 0x0254, 0x0255, 0x0256, 0x0257, 0x030F,
-    0x0310, 0x0311, 0x0312, 0x0313, 0x0314, 0x0315, 0x0316, 0x0010,
-    0x0011, 0x0012, 0x0013, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005,
-    0x0006, 0x0007, 0x0008, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026,
-    0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002F,
+    SOUND_ID(0x0248), SOUND_ID(0x0249), SOUND_ID(0x024A), SOUND_ID(0x024B),
+    SOUND_ID(0x024C), SOUND_ID(0x024D), SOUND_ID(0x024E), SOUND_ID(0x024F),
+    SOUND_ID(0x0250), SOUND_ID(0x0252), SOUND_ID(0x0253), SOUND_ID(0x0254),
+    SOUND_ID(0x0255), SOUND_ID(0x0256), SOUND_ID(0x0257), SOUND_ID(0x030F),
+    SOUND_ID(0x0310), SOUND_ID(0x0311), SOUND_ID(0x0312), SOUND_ID(0x0313),
+    SOUND_ID(0x0314), SOUND_ID(0x0315), SOUND_ID(0x0316), SOUND_ID(0x0010),
+    SOUND_ID(0x0011), SOUND_ID(0x0012), SOUND_ID(0x0013), SOUND_ID(0x0001),
+    SOUND_ID(0x0002), SOUND_ID(0x0003), SOUND_ID(0x0004), SOUND_ID(0x0005),
+    SOUND_ID(0x0006), SOUND_ID(0x0007), SOUND_ID(0x0008), SOUND_ID(0x0022),
+    SOUND_ID(0x0023), SOUND_ID(0x0024), SOUND_ID(0x0025), SOUND_ID(0x0026),
+    SOUND_ID(0x0027), SOUND_ID(0x0028), SOUND_ID(0x0029), SOUND_ID(0x002A),
+    SOUND_ID(0x002B), SOUND_ID(0x002C), SOUND_ID(0x002D), 0x002F,
 };
 
 static u16 gSeColumn2FxIds[24] = {
-    0x02D6, 0x02D7, 0x02D8, 0x02D9, 0x02DA, 0x02DB, 0x02DC, 0x02DD,
-    0x02DE, 0x02DF, 0x02E0, 0x02E1, 0x02E2, 0x02E3, 0x02E4, 0x02E5,
-    0x02E6, 0x02E7, 0x02E8, 0x02E9, 0x02EA, 0x02EB, 0x02EC, 0x0017,
+    SOUND_ID(0x02D6), SOUND_ID(0x02D7), SOUND_ID(0x02D8), SOUND_ID(0x02D9),
+    SOUND_ID(0x02DA), SOUND_ID(0x02DB), SOUND_ID(0x02DC), SOUND_ID(0x02DD),
+    SOUND_ID(0x02DE), SOUND_ID(0x02DF), SOUND_ID(0x02E0), SOUND_ID(0x02E1),
+    SOUND_ID(0x02E2), SOUND_ID(0x02E3), SOUND_ID(0x02E4), SOUND_ID(0x02E5),
+    SOUND_ID(0x02E6), SOUND_ID(0x02E7), SOUND_ID(0x02E8), SOUND_ID(0x02E9),
+    SOUND_ID(0x02EA), SOUND_ID(0x02EB), SOUND_ID(0x02EC), 0x0017,
 };
 
 static const char *gListenerParamNames[LISTENER_PARAM_COUNT] = {
@@ -333,6 +387,7 @@ static const char *gEmitterParamNames[EMITTER_PARAM_COUNT] = {
     "POS_X", "POS_Y", "POS_Z", "DIR_X", "DIR_Y", "DIR_Z", "VOL",
 };
 
+#if VERSION >= VERSION_JP
 u32 audioFileTable_debug[0xC8] = {
     ASSET_AUDIO_GROUP_30,
     ASSET_AUDIO_GROUP_28,
@@ -385,12 +440,15 @@ u32 audioFileTable_debug[0xC8] = {
     ASSET_AUDIO_GROUP_06,
     ASSET_AUDIO_GROUP_51,
 };
+#else // the demos have no sound files for this test
+u32 audioFileTable_debug[4] = {0};
+#endif
 
 static void (*gSndTestLoaders[5])(void) = {sndTestLoadVoice, sndTestLoadVoice2, sndTestLoadTrainingSe, sndTestLoadSe, sndTestLoadSurround};
 static u8 gVoice2Group = 0x12;
 static s16 gSeFxId = SE_FX_FIRST;
 static s16 gTrainingSeFxId = SE_FX_FIRST;
-static s32 gTrainingSeVoice = 0x151;
+static s32 gTrainingSeVoice = SE_FX_FIRST;
 
 static u8 gUnused3058[0x18];
 static s16 gVoiceIndex;
@@ -610,7 +668,7 @@ void sndTestLoadSe(void) {
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
         task->state = AUDIO_LOAD_READ;
-        task->fileIndex = AUDIO_FILE_GROUP_28;
+        task->fileIndex = AUDIO_FILE_MATCH;
         task->pushCallback = sndTestPushSeGroup;
         currentDrawingItem->state = 0;
         gSeState++;
@@ -642,8 +700,8 @@ void sndTestLoadSe(void) {
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
         task->state = AUDIO_LOAD_READ;
-        task->fileIndex = AUDIO_FILE_GROUP_49;
-        task->pushCallback = sndTestPushSeGroup2;
+        task->fileIndex = AUDIO_FILE_CHALLENGE;
+        task->pushCallback = sndTestPushChallengeGroup;
         currentDrawingItem->state = 0;
         gSeState++;
         break;
@@ -686,13 +744,13 @@ void sndTestSeScreen(void) {
 
                 sndTestStopFx(gSeVoice1);
                 gSeVoice1 = sndTestStartFx(id);
-            } else if (gSeColumn == SE_COLUMN_MENU) {
-                gSeVoice0 = playMenuSound(gSeIdxC);
+            } else if (gSeColumn == SE_COLUMN_CHALLENGE) {
+                gSeVoice0 = playChallengeSound(gSeIdxC);
             }
         } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
             sndTestPopGroups();
-            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
-            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
+            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_CHALLENGE]);
+            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_MATCH]);
             currentDrawingItem->func = sndTestTopScreen;
         } else if (repeat & INPUT_BUTTON_LEFT) {
             if (gSeColumn == SE_COLUMN_FX_ID) {
@@ -714,10 +772,10 @@ void sndTestSeScreen(void) {
                 if (gSeIdxB < 0) {
                     gSeIdxB = (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1;
                 }
-            } else if (gSeColumn == SE_COLUMN_MENU) {
+            } else if (gSeColumn == SE_COLUMN_CHALLENGE) {
                 gSeIdxC--;
                 if (gSeIdxC < 0) {
-                    gSeIdxC = MENU_SOUND_LAST;
+                    gSeIdxC = CHALLENGE_SOUND_LAST;
                 }
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
@@ -741,9 +799,9 @@ void sndTestSeScreen(void) {
                 if (gSeIdxB > (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1) {
                     gSeIdxB = 0;
                 }
-            } else if (gSeColumn == SE_COLUMN_MENU) {
+            } else if (gSeColumn == SE_COLUMN_CHALLENGE) {
                 gSeIdxC++;
-                if (gSeIdxC > MENU_SOUND_LAST) {
+                if (gSeIdxC > CHALLENGE_SOUND_LAST) {
                     gSeIdxC = 0;
                 }
             }
@@ -974,14 +1032,14 @@ s32 sndTestPushVoice2Group(void) {
 
 // .text:0x0000A880 size:0x34
 s32 sndTestPushSeGroup(void) {
-    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
+    pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[AUDIO_FILE_MATCH]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 sndTestPushTrainingSeGroups(void) {
-    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
-    pushSoundGroup(54, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[AUDIO_FILE_PRACTICE]);
+    pushSoundGroup(SOUND_GROUP_PRACTICE_SONGS, audioFileDescriptors.files[AUDIO_FILE_PRACTICE]);
     return 0;
 }
 
@@ -994,14 +1052,14 @@ s32 sndTestPushSurroundGroup(void) {
 }
 
 // .text:0x0000A7B0 size:0x34
-s32 sndTestPushGroup51(void) {
-    pushSoundGroup(51, audioFileDescriptors.files[AUDIO_FILE_GROUP_51]);
+s32 sndTestPushMinigameGroup(void) {
+    pushSoundGroup(SOUND_GROUP_MINIGAME, audioFileDescriptors.files[AUDIO_FILE_MINIGAME]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
-s32 sndTestPushSeGroup2(void) {
-    pushSoundGroup(49, audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
+s32 sndTestPushChallengeGroup(void) {
+    pushSoundGroup(SOUND_GROUP_CHALLENGE, audioFileDescriptors.files[AUDIO_FILE_CHALLENGE]);
     return 0;
 }
 
@@ -1032,7 +1090,7 @@ void sndTestLoadTrainingSe(void) {
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
         task->state = AUDIO_LOAD_READ;
-        task->fileIndex = AUDIO_FILE_GROUP_28_PRACTICE;
+        task->fileIndex = AUDIO_FILE_PRACTICE;
         task->pushCallback = sndTestPushTrainingSeGroups;
         currentDrawingItem->state = 0;
         gTrainingState++;
@@ -1061,7 +1119,7 @@ void sndTestTrainingSeScreen(void) {
         gTrainingSeVoice = sndTestStartFx(gTrainingSeFxId);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         sndTestPopGroups();
-        freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
+        freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_PRACTICE]);
         currentDrawingItem->func = sndTestTopScreen;
     } else if (repeat & INPUT_BUTTON_LEFT) {
         if (repeat & INPUT_BUTTON_Y) {

@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_tables.h"
+#include "main/sound/sound_ids.h"
 #include "menus/system/menu_camera.h"
 #define SQRT2_LINKAGE static
 #include "game/minigame/minigame_types.h"
@@ -26,6 +27,7 @@ s16 challengeCaptainStepCues[CHALLENGE_CAPTAIN_COUNT][3] = {
     { 16, 7, 15 }, { 22, 8, 19 }, { 17, 8, 17 },
     { 20, 9, 19 }, { 14, 7, 14 }, { 36, 13, 31 },
 };
+// Three nodes and one object of the map lie somewhere else in the demos.
 Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT] = {
     { -4.331f, 0.0f, -5.65f }, { -4.056f, 0.0f, -4.13f }, { -5.567f, 0.0f, -3.839f },
     { -7.37f, 0.0f, -3.48f }, { -5.352f, 0.0f, -2.462f }, { -5.007f, 0.0f, -1.103f },
@@ -34,8 +36,8 @@ Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT] = {
     { -1.96f, 0.0f, -4.5f }, { -1.31f, 0.0f, -4.44f }, { 0.5f, 0.0f, -6.42f },
     { 0.348f, 0.0f, -4.369f }, { -3.836f, 0.0f, -2.923f }, { -3.405f, 0.0f, -1.548f },
     { -3.073f, 0.0f, -0.285f }, { -2.101f, 0.0f, -0.276f }, { -0.681f, 0.0f, -0.204f },
-    { 1.376f, 0.0f, -0.214f }, { -3.6f, 0.0f, 2.0f }, { -2.59f, 0.0f, 2.11f },
-    { -0.81f, 0.0f, 1.95f }, { 0.764f, 0.0f, 1.706f }, { 0.354f, 0.0f, 2.577f },
+    { 1.376f, 0.0f, -0.214f }, { DEMO_VALUE(-3.827f, -3.6f), 0.0f, DEMO_VALUE(1.559f, 2.0f) }, { DEMO_VALUE(-2.464f, -2.59f), 0.0f, DEMO_VALUE(1.727f, 2.11f) },
+    { DEMO_VALUE(-0.248f, -0.81f), 0.0f, DEMO_VALUE(1.784f, 1.95f) }, { 0.764f, 0.0f, 1.706f }, { 0.354f, 0.0f, 2.577f },
     { 1.56f, 0.0f, 2.0f }, { 1.35f, 0.0f, 3.51f }, { 2.437f, 0.0f, -0.823f },
     { 3.578f, 0.0f, -1.647f }, { 3.878f, 0.0f, -2.361f }, { 4.257f, 0.0f, -3.175f },
     { 4.459f, 0.0f, -4.542f }, { 4.49f, 0.0f, -5.736f }, { 4.96f, 0.0f, -2.977f },
@@ -66,7 +68,7 @@ ChallengeMapObjectPlacement challengeMapObjectPlacements[42] = {
     { { 12.53f, -2.05f, -10.65f }, 0.0f, 0 }, { { -2.0f, -0.5f, 6.25f }, 0.0f, 0 },
     { { 3.02f, -1.35f, -11.38f }, 0.0f, 0 }, { { 12.98f, -1.2f, 6.35f }, 0.0f, 0 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 1 }, { { -12.96f, 0.0f, -0.8f }, -0.8f, 0 },
-    { { -1.0f, 0.0f, -2.63f }, 0.0f, 1 }, { { -5.74f, 0.0f, 1.54f }, 0.0f, 1 },
+    { { -1.0f, 0.0f, -2.63f }, 0.0f, 1 }, { { -5.74f, 0.0f, DEMO_VALUE(1.58f, 1.54f) }, 0.0f, 1 },
     { { -3.02f, 0.0f, -26.57f }, 0.0f, 1 }, { { 2.5f, 0.0f, -25.4f }, 0.0f, 1 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 1 }, { { 0.0f, 0.0f, 0.0f }, 0.0f, 1 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0 }, { { 0.0f, 0.0f, 0.0f }, 0.0f, 0 },
@@ -206,8 +208,24 @@ s16 challengeOpponentPatrolLengths[CHALLENGE_MINIGAME_OPPONENT_COUNT] = { 2, 2, 
 s16 *challengeOpponentPatrolNodes[CHALLENGE_MINIGAME_OPPONENT_COUNT] = {
     challengeOpponentPatrolNodes0, challengeOpponentPatrolNodes1, challengeOpponentPatrolNodes2, challengeOpponentPatrolNodes3, challengeOpponentPatrolNodes4,
 };
-s32 challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 20, 25, 30, 35, 40, 45, 50 };
-s32 challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 21, 26, 31, 36, 41, 46, 51 };
+s32 challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = {
+    CHALLENGE_SOUND_WIN_MARIO,
+    CHALLENGE_SOUND_WIN_PEACH,
+    CHALLENGE_SOUND_WIN_WARIO,
+    CHALLENGE_SOUND_WIN_DK,
+    CHALLENGE_SOUND_WIN_YOSHI,
+    CHALLENGE_SOUND_WIN_BOWSER,
+    CHALLENGE_SOUND_WIN_BOWSERJR,
+};
+s32 challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = {
+    CHALLENGE_SOUND_LOSS_MARIO,
+    CHALLENGE_SOUND_LOSS_PEACH,
+    CHALLENGE_SOUND_LOSS_WARIO,
+    CHALLENGE_SOUND_LOSS_DK,
+    CHALLENGE_SOUND_LOSS_YOSHI,
+    CHALLENGE_SOUND_LOSS_BOWSER,
+    CHALLENGE_SOUND_LOSS_BOWSERJR,
+};
 s16 lbl_2_data_3C78[6] = { 0, 1, 4, 3, 2, 5 }; // unreferenced
 ChallengeMapAnim challengeMapAnims[10] = {
     { 0, 0, 1 }, { 1, 0, 1 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 },
@@ -272,7 +290,9 @@ s16 bowserJrStartNodesWest[2] = { 30, 31 };
 f32 challengeCaptainRadii[CHALLENGE_CAPTAIN_COUNT] = { 0.4f, 0.4f, 0.4f, 0.5f, 0.4f, 0.5f };
 f32 challengeMapActorRadii[8] = { 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f };
 f32 challengeCaptainExtraRadii[CHALLENGE_CAPTAIN_COUNT] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
+#if VERSION >= VERSION_JP // in the demos every captain walks at the same speed
 f32 challengeCaptainWalkSpeeds[CHALLENGE_CAPTAIN_COUNT] = { 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.024f };
+#endif
 f32 challengeMapObjectRadius = 0.35f;
 u8 challengeStartingOpenAreas[CHALLENGE_CAPTAIN_COUNT][9] = {
     { 1, 1, 1, 1, 1, 1, 1, 1, 1 },

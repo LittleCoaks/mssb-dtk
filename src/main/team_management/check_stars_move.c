@@ -49,7 +49,11 @@ void checkStarsMenu_moveInStarList(MenuScene* scene) {
         } else if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
         } else {
+#if VERSION >= VERSION_JP // the demos want a higher difficulty than the mission's own
             if (starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].minScoutRow <= g_Challenge.difficulty) {
+#else
+            if (starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].minScoutRow < g_Challenge.difficulty) {
+#endif
                 textID = TEXT_MENUS_STAR_MISSION_HIDDEN;
             } else {
                 textID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;

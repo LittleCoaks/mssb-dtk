@@ -21,7 +21,7 @@ typedef struct MenuMusicState {
     /* 0x05 */ u8 stopping;
     /* 0x06 */ u8 fade;         // set to fade out and stop (0x803C671A)
     /* 0x07 */ u8 fadeStep;
-    /* 0x08 */ u32 handle2;     // second looping voice (sfx 0), run by menuMusicTask
+    /* 0x08 */ u32 handle2;     // SFX_DICTIONARY_MUSIC, run by dictionaryMusicTask
     /* 0x0C */ u8 playing2;
     /* 0x0D */ u8 stopping2;
     /* 0x0E */ u8 unkE[0x2];
@@ -33,6 +33,6 @@ extern u8 menuVoice2Volume;           // start volume of the second voice
 
 void startMenuMusic(void);
 
-void menuMusicTask(void);
+void dictionaryMusicTask(void);
 
 #endif // !__SOUND_MENU_MUSIC_H_

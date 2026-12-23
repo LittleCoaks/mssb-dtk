@@ -2,9 +2,14 @@
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
 #include "types.h"
+#include "BuildSettings.h"
 
 BOOL __DSP_init_flag;
+#if VERSION >= VERSION_JP
 char* __DSPVersion = "<< Dolphin SDK - DSP\trelease build: Apr 17 2003 12:34:16 (0x2301) >>";
+#else // the demos link the April 2004 build
+char* __DSPVersion = "<< Dolphin SDK - DSP\trelease build: Apr  5 2004 04:15:32 (0x2301) >>";
+#endif
 
 /**
  * @note Address: 0x800DACB0
@@ -55,7 +60,8 @@ void DSPInit()
 {
 	u32 tmp;
 	BOOL old;
-	__DSP_debug_printf("DSPInit(): Build Date: %s %s\n", "Apr 17 2003", "12:34:16");
+	__DSP_debug_printf("DSPInit(): Build Date: %s %s\n", DEMO_VALUE("Apr  5 2004", "Apr 17 2003"),
+	                   DEMO_VALUE("04:15:32", "12:34:16"));
 	if (__DSP_init_flag == TRUE) {
 		return;
 	}

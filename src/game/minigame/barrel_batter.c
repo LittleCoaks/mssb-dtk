@@ -150,7 +150,9 @@ void bB_LoadGame(void) {
     int i;
 
     if (g_GameLogic.gameStatusStep == BB_LOAD_STEP_SETUP) {
+#if VERSION >= VERSION_JP // the demos don't clear the HUD popups here
         clearHudPopupQueue();
+#endif
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
@@ -206,7 +208,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void bB_TransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
+    sndFXStartEx(MENU_SFX_MINIGAME_START, MENU_FX_VOLUME(6), SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -343,7 +345,7 @@ void barrelBatterTransitionToMainFunction(void) {
                 bB_startDropAll();
             }
             barrelBatter_stopBarrelExplosions();
-            g_MatchHudState[0xB7] = 1;
+            g_MatchHudState[MATCH_HUD_BYTE(0xB7)] = 1;
         }
         break;
     }
@@ -353,6 +355,9 @@ void barrelBatterTransitionToMainFunction(void) {
 
 // .text:0x001312D4 size:0x26C mapped:0x80770368
 void bB_endGame(void) {
+#if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
+    sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     bB_resetBarrels();
@@ -413,8 +418,10 @@ void bB_resetPlayStructs(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
+#if VERSION >= VERSION_JP // the demos don't restart the animations and the stadium's particles between pitches
     pauseAnimations();
     spawnStadiumAmbientParticles();
+#endif
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -462,14 +469,16 @@ void barrelBatterUpdateTurnOver(void) {
         } else if (g_GameLogic.CountdownUntilFade <= 0) {
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bB_endGame
         if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
+#endif
     }
 }
 
@@ -527,14 +536,16 @@ void barrelBatterLiveBallSubFun(void) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bB_endGame
     if (g_Minigame.batterTurnOverInd != 0 &&
         (g_Minigame.multiPlayerInd == 0 ||
          (g_Minigame.multiPlayerInd != 0 &&
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_MINIGAME_END, MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
     }
+#endif
 }
 
 // .text:0x0012FFD4 size:0x2B4 mapped:0x8076F068
@@ -622,10 +633,10 @@ void bB_dropBarrel(int barrelIndex) {
             pos.z = pos.z - 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(0x2e4);
+                callSfx(SFX_MINI_BARREL_LAND);
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(0x2e5);
+                callSfx(SFX_MINI_BARREL_LAND_ON_BARREL);
             }
         }
         barrel->barrelState = BB_BARREL_STATE_NEUTRAL;
@@ -808,10 +819,10 @@ void bB_updateBarrelBounce(int barrelIndex) {
             pos.y = -barrel->bounceFloorY;
             if (0.0f == barrel->bounceFloorY) {
                 spawnColoredDust(&pos, TRUE);
-                callSfx(0x2e4);
+                callSfx(SFX_MINI_BARREL_LAND);
             } else {
                 spawnColoredDust(&pos, FALSE);
-                callSfx(0x2e5);
+                callSfx(SFX_MINI_BARREL_LAND_ON_BARREL);
             }
         }
     }
