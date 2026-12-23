@@ -104,7 +104,9 @@ typedef struct CharacterModel {
     /* 0x06A */ s16 framesInAnim; // stops at 600
     /* 0x06C */ s16 nextStartFrame;
     /* 0x06E */ s16 queuedStartFrame;
+#if VERSION >= VERSION_JP // the demos have no forced frame
     /* 0x070 */ s16 forcedAnimFrame; // replaces animFrame for one update; -1 for none
+#endif
     /* 0x072 */ u8 mirrorBones[0x162 - 0x72];
     /* 0x162 */ u16 partBones[(0x252 - 0x162) / 2]; // bone array index by bone id, 0xFFFF if absent
     /* 0x252 */ E(s8, CHAR_ID) charId;
@@ -145,8 +147,10 @@ typedef struct CharacterModel {
     /* 0x277 */ u8 alpha; // of the body and its shadow; 0 draws neither
     /* 0x278 */ u8 isBatter; // object index 9
     /* 0x279 */ u8 _279;
+#if VERSION >= VERSION_JP // the demos have no Ball Dash flag
     /* 0x27A */ u8 ballDashing; // set by the fielding code while the fielder runs with the ball and has Ball Dash
     /* 0x27B */ u8 _27B;
+#endif
 } CharacterModel; // size: 0x27C
 
 struct ActorObjectEntry;

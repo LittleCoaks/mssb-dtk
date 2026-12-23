@@ -21,7 +21,7 @@ size   main discErrorTextureFile 0x3060
 pair   main discErrorPositions 0x800E7480
 size   main discErrorPositions 0x438
 pair   main discErrorTexCoords 0x800E78C0
-size   main discErrorTexCoords 0x178
+size   main discErrorTexCoords 0x234
 pair   main discErrorLayouts 0x800E9770
 pair   main discCoverOpenDisplayList 0x800E7B00
 size   main discCoverOpenDisplayList 0x360
@@ -60,3 +60,77 @@ extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
 extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
 extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
 extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc
+
+# Functions between the same neighbours as in the USA release, with different code.
+pair   main spawnFootstepDust 0x80049A6C
+size   main spawnFootstepDust 0x2a8
+pair   main starMissionMenu_moveCursor 0x80056074
+size   main starMissionMenu_moveCursor 0x5ac
+pair   main teamManagement_animateSwap 0x80058AF8
+size   main teamManagement_animateSwap 0xa58
+pair   main teamManagement_startRosterViewChange 0x8005A3D4
+size   main teamManagement_startRosterViewChange 0x944
+pair   main teamManagementGraphics_initialLoad 0x8005D044
+size   main teamManagementGraphics_initialLoad 0x17cc
+pair   main __VIInit 0x80077408
+size   main __VIInit 0x204
+pair   main DBWrite 0x8009CD98
+size   main DBWrite 0x260
+pair   main DBRead 0x8009CFF8
+size   main DBRead 0x8c
+pair   main DBQueryData 0x8009D084
+size   main DBQueryData 0x9c
+pair   main DBInitInterrupts 0x8009D120
+size   main DBInitInterrupts 0x54
+pair   main DBInitComm 0x8009D174
+size   main DBInitComm 0x78
+pair   main DBGHandler 0x8009D1EC
+size   main DBGHandler 0x40
+pair   main MWCallback 0x8009D22C
+size   main MWCallback 0x3c
+pair   main DBGReadStatus 0x8009D268
+size   main DBGReadStatus 0xac
+pair   main DBGWrite 0x8009D314
+size   main DBGWrite 0xdc
+pair   main DBGRead 0x8009D3F0
+size   main DBGRead 0xdc
+pair   main DBGReadMailbox 0x8009D4CC
+size   main DBGReadMailbox 0xac
+pair   main DBGEXIImm 0x8009D578
+size   main DBGEXIImm 0x298
+pair   game setBallInactiveVariables 0x657C
+size   game setBallInactiveVariables 0x24
+pair   game checkForButtonPressToSkip 0x6BB24
+size   game checkForButtonPressToSkip 0x218
+pair   game stopStreamedMusic 0x8AD6C
+size   game stopStreamedMusic 0x2c
+pair   game queueSceneMusic 0x8AD98
+size   game queueSceneMusic 0x1f4
+pair   game sound_initMatchSound 0x8DC8C
+size   game sound_initMatchSound 0x24
+pair   game dkJungle_distortionTask 0xED12C
+size   game dkJungle_distortionTask 0x110
+pair   game minigame_getAIDrivenInputInd 0x105E4C
+size   game minigame_getAIDrivenInputInd 0x44
+pair   game AI_getPort 0x105E90
+size   game AI_getPort 0x44
+pair   game minigames_loadCharStats 0x10A0CC
+size   game minigames_loadCharStats 0x1ac
+pair   game minigames_fillRoster 0x10A278
+size   game minigames_fillRoster 0x280
+pair   game starMissionsQuantityBased 0x15E964
+size   game starMissionsQuantityBased 0x9f0
+pair   game starMissionsOffensive_StarChange_DoublePlay 0x15F5DC
+size   game starMissionsOffensive_StarChange_DoublePlay 0x7b8
+pair   menus mainMenu_selectMode 0x1CA8
+size   menus mainMenu_selectMode 0x1dc
+pair   menus mainMenu_startOpenAnim 0x73B68
+size   menus mainMenu_startOpenAnim 0x194
+pair   menus css_updateLineupEditExitAnim 0x77F84
+size   menus css_updateLineupEditExitAnim 0x284
+pair   menus saveSelect_animateClose 0x87D88
+size   menus saveSelect_animateClose 0x2f4
+pair   menus title_checkMemoryCard 0x8DDF0
+size   menus title_checkMemoryCard 0x48
+
+size   game fn_3_7C190 0x174

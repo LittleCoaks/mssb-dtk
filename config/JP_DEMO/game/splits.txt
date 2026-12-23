@@ -174,10 +174,10 @@ game/baserunning/play_result_tracking.c:
 	.data       start:0x00008038 end:0x00008060
 
 game/stats/stat_tracking.c:
-	.text       start:0x00078768 end:0x0007B454
+	.text       start:0x00078768 end:0x0007AD6C
 
 game/replay/replay_inputs.c:
-	.text       start:0x0007B454 end:0x0007C108
+	.text       start:0x0007AD6C end:0x0007C108
 	.rodata     start:0x00001350 end:0x000013D8
 	.data       start:0x00008060 end:0x00008098
 	.bss        start:0x00001748 end:0x00001760

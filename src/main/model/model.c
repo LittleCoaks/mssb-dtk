@@ -4544,11 +4544,13 @@ void advanceCharacterAnimations(u32* changedMask) {
             animTime = ACTGetBoneAnimTimeLeft(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
         }
         obj->animFrame = (s16)(animTime / obj->speed);
+#if VERSION >= VERSION_JP // the demos have no forced frame
         next = obj->forcedAnimFrame;
         if (next >= 0) {
             obj->animFrame = next;
         }
         obj->forcedAnimFrame = -1;
+#endif
 
         if (obj->nextStart == ANIM_START_NOW || (obj->nextStart == ANIM_START_AFTER_CURRENT && obj->animFrame == 0 && obj->framesInAnim > 1) ||
             obj->animId == -1) {
@@ -5440,7 +5442,9 @@ void resetAnimObjects(void) {
         obj->rotation.x = 0.0f;
         obj->rotation.y = 0.0f;
         obj->rotation.z = 0.0f;
+#if VERSION >= VERSION_JP // the demos have no forced frame
         obj->forcedAnimFrame = -1;
+#endif
     }
     for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (hugeAnimStruct.objects[i] != NULL) {

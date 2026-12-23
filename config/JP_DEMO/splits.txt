@@ -360,6 +360,9 @@ main/effects/dust.c:
 	.sdata2     start:0x803C4638 end:0x803C4648
 
 main/effects/slide_effect.c:
+	extab       start:0x80006108 end:0x80006110
+	extabindex  start:0x80007C4C end:0x80007C58
+	.text       start:0x80049A6C end:0x80049D14
 	.data       start:0x800F7A58 end:0x800F7BD8
 	.sdata2     start:0x803C4648 end:0x803C4658
 
@@ -441,6 +444,11 @@ main/team_management/team_management_screens.c:
 	extabindex  start:0x80007E98 end:0x80007F58
 	.text       start:0x80055DF8 end:0x8005D044
 	.data       start:0x80103D08 end:0x80103D78
+
+main/team_management/team_management_load.c:
+	extab       start:0x80006310 end:0x80006318
+	extabindex  start:0x80007F58 end:0x80007F64
+	.text       start:0x8005D044 end:0x8005E810
 
 main/frontend/set_menu_number.c:
 	extab       start:0x80006318 end:0x80006320
@@ -1260,10 +1268,10 @@ Dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8009CD88 end:0x8009CDB8
 
 Dolphin/odenotstub/odenotstub.c:
-	.text       start:0x8009CDB8 end:0x8009CDC0
+	.text       start:0x8009CDB8 end:0x8009D5A8
 
 Dolphin/OdemuExi2/DebuggerDriver.c:
-	.text       start:0x8009CDC0 end:0x8009D840
+	.text       start:0x8009D5A8 end:0x8009D840
 	.sdata      start:0x803C3888 end:0x803C3890
 	.sbss       start:0x803C3EE0 end:0x803C3EF8
 

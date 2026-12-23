@@ -8950,7 +8950,9 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                     if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                                            FIELDING_ABILITY_BALL_DASH)) {
                         velo = velo * ballDashSpeedMultiplier;
+#if VERSION >= VERSION_JP // the demos have no Ball Dash flag
                         ((CharacterModel*)hugeAnimStruct.objects[minigameIdx])->ballDashing = 1;
+#endif
                         if (fielder->framesSinceStartedMoving == 1) {
                             starSparks_startForFieldingAbility(hugeAnimStruct.objects[minigameIdx], FIELDING_ABILITY_BALL_DASH);
                         }
@@ -9057,7 +9059,9 @@ void setFielderJogVelocity(int fielderIndex) {
         if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                               FIELDING_ABILITY_BALL_DASH)) {
             fielder->currentVelocity = fielder->currentVelocity * ballDashSpeedMultiplier;
+#if VERSION >= VERSION_JP // the demos have no Ball Dash flag
             ((CharacterModel*)hugeAnimStruct.objects[idx])->ballDashing = 1;
+#endif
             if (fielder->framesSinceStartedMoving == 1) {
                 starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], FIELDING_ABILITY_BALL_DASH);
             }
