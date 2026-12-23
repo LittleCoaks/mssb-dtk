@@ -44,7 +44,7 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 What exists:
 
 - All five versions split and rebuild, and pass their sha1 checks.
-- `GYQE01` and `GYQJ01` are linked from our source, and `GYQP01` except for `pitcher.c`. [versions.md](versions.md) lists the differences and what is left.
+- `GYQE01`, `GYQJ01` and `GYQP01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `objects.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
@@ -52,7 +52,6 @@ What exists:
 
 To do:
 
-- Match `pitchSetPhysicsConstants` for `GYQP01`.
 - Do the same for the demos: run the carry-over script and compile the shared source.
 
 ## 2. Organization
