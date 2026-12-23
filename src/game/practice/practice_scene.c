@@ -33,7 +33,7 @@
 #include "main/frontend/menu_numbers.h"
 
 
-/* PracticeScene._18 in practiceMenu_subMenu_update. */
+/* PracticeSubMenuScene.state in practiceMenu_subMenu_update. */
 typedef enum _PRACTICE_SUB_MENU_STATE {
     PRACTICE_SUB_MENU_STATE_START = 0,      // moves on at once
     PRACTICE_SUB_MENU_STATE_TITLE_WAIT = 1, // waits for the title record to reach frame 15
@@ -41,7 +41,7 @@ typedef enum _PRACTICE_SUB_MENU_STATE {
     PRACTICE_SUB_MENU_STATE_CLOSING = 3,    // rows fade out and the title plays back
 } PRACTICE_SUB_MENU_STATE;
 
-/* PracticeScene._1C in practiceGuidedMessage_update. */
+/* PracticeGuidedMessageScene.state in practiceGuidedMessage_update. */
 typedef enum _PRACTICE_GUIDED_MESSAGE_STATE {
     PRACTICE_GUIDED_MESSAGE_STATE_REVEAL = 0,  // starts the letter reveal of the message
     PRACTICE_GUIDED_MESSAGE_STATE_SHOWN = 1,   // waits until the guided message is no longer active
@@ -104,26 +104,6 @@ enum {
 
 /* Rows in the sub menu and the goal HUD. Each row has one text channel and one record set. */
 #define PRACTICE_SCENE_TEXT_ROWS 4
-
-/* A drawing-script node created by one of the practice HUD scenes; its
- * records are graphicsRelatedArray[firstHandle + n]. Each scene's func keeps
- * its own state in the words from +0x18 on. */
-typedef struct PracticeScene {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ u16 firstHandle;
-    /* 0x16 */ u16 handleCount;
-    /* 0x18 */ u16 _18;
-    /* 0x1A */ u16 _1A;
-    union {
-        struct {
-            /* 0x1C */ u16 _1C;
-            /* 0x1E */ u16 _1E;
-            /* 0x20 */ u16 _20;
-            /* 0x22 */ u16 _22;
-        };
-        u16 channels[PRACTICE_SCENE_TEXT_ROWS];
-    };
-} PracticeScene;
 
 #define PRACTICE_RECORD_RAW(scene, i) (*(UIRecord**)((u8*)graphicsRelatedArray + (((scene)->firstHandle + (i)) << 3)))
 
@@ -308,15 +288,24 @@ void practiceMenu_insertScenes(void) {
     }
 }
 
+// The scene of practiceMenu_typeIcons_update. `phase` is the step of the type-title animation.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 phase;
+} PracticeTypeIconsScene;
+
 void practiceMenu_typeIcons_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeTypeIconsScene* scene = (PracticeTypeIconsScene*)currentDrawingItem;
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceMenu_typeIcons_uiRecords);
     for (i = 0; i < PRACTICE_MENU_TYPE_COUNT; i++) {
         UI_RECORD_AT(scene, i, REC_TYPE_ICON)->frame = UI_FRAME(practiceMenu_typeIconFrames[practiceMenu_types[i]]);
     }
-    scene->_1C = 1;
+    scene->phase = 1;
     if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_PITCHING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_BATTING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FIELDING ||
         g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_BASERUNNING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FREEPLAY) {
         UI_RECORD(scene, REC_TYPE_TITLE)->elementIndex = practiceMenu_typeTitleElements[g_Practice.practiceTypeCursor];
@@ -324,26 +313,26 @@ void practiceMenu_typeIcons_init(void) {
         UI_RECORD(scene, REC_TYPE_TITLE)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD_AT(scene, REC_TYPE_HIGHLIGHT, g_Practice.practiceTypeCursor)->frame = UI_FRAME(0x69);
         UI_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->frame = UI_FRAME(0x69);
-        scene->_1C = 5;
+        scene->phase = 5;
     }
     g_MatchHudState[MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN] = 1;
     currentDrawingItem->func = practiceMenu_typeIcons_update;
 }
 
 void practiceMenu_typeIcons_update(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeTypeIconsScene* scene = (PracticeTypeIconsScene*)currentDrawingItem;
     int i;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_Practice.practiceMenuScreen != PRACTICE_MENU_SCREEN_CHARACTER_SELECT &&
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
-        if (scene->_1C == 1) {
+        if (scene->phase == 1) {
             UIRecord* record = UI_RECORD(scene, REC_TYPE_TITLE);
 
             if (UI_FRAME_NUMBER(record->frame) >= 0x19) {
                 record->playMode = UI_PLAY_STOP;
-                scene->_1C = 2;
+                scene->phase = 2;
             }
-        } else if (scene->_1C == 2) {
+        } else if (scene->phase == 2) {
             for (i = 0; i < PRACTICE_MENU_TYPE_COUNT; i++) {
                 if (g_Practice.practiceTypeCursor == i) {
                     UIRecord* record = UI_RECORD_AT(scene, i, REC_TYPE_HIGHLIGHT);
@@ -380,9 +369,9 @@ void practiceMenu_typeIcons_update(void) {
                 UI_RECORD_AT(scene, REC_TYPE_HIGHLIGHT, g_Practice.practiceTypeCursor)->frame = UI_FRAME(0x5A);
                 UI_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->frame = UI_FRAME(0x5A);
-                scene->_1C = 3;
+                scene->phase = 3;
             }
-        } else if (scene->_1C == 3) {
+        } else if (scene->phase == 3) {
             UIRecord* record = UI_RECORD(scene, REC_TYPE_TITLE);
 
             if (UI_FRAME_NUMBER(record->frame) >= 0x28) {
@@ -393,16 +382,16 @@ void practiceMenu_typeIcons_update(void) {
                 if (g_Practice.practiceState == PRACTICE_STATE_3) {
                     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
                         UI_RECORD(scene, REC_TYPE_TITLE)->playMode = UI_PLAY_FORWARD;
-                        scene->_1C = 9;
+                        scene->phase = 9;
                     }
                 } else if (g_Practice.practiceState == PRACTICE_STATE_6) {
                     UI_RECORD(scene, REC_TYPE_TITLE)->playMode = UI_PLAY_BACKWARD;
                     UI_RECORD_AT(scene, REC_TYPE_HIGHLIGHT, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_BACKWARD;
                     UI_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_BACKWARD;
-                    scene->_1C = 4;
+                    scene->phase = 4;
                 }
             }
-        } else if (scene->_1C == 4) {
+        } else if (scene->phase == 4) {
             UIRecord* record = UI_RECORD(scene, REC_TYPE_TITLE);
             int count = 0;
 
@@ -417,14 +406,14 @@ void practiceMenu_typeIcons_update(void) {
                 UI_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_STOP;
             }
             if (count >= 2) {
-                scene->_1C = 2;
+                scene->phase = 2;
             }
-        } else if (scene->_1C == 5) {
+        } else if (scene->phase == 5) {
             UIRecord* record = UI_RECORD(scene, REC_TYPE_TITLE);
 
             if (UI_FRAME_NUMBER(record->frame) <= 0x28) {
                 record->playMode = UI_PLAY_STOP;
-                scene->_1C = 3;
+                scene->phase = 3;
             }
         }
     } else {
@@ -434,15 +423,25 @@ void practiceMenu_typeIcons_update(void) {
     }
 }
 
+// The scene of practiceMenu_subMenu_update. `state` is a PRACTICE_SUB_MENU_STATE value.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 state;
+    /*0x1A*/ u16 textAlpha; // 0 to 0xFF, written to the low byte of each row text's rgba
+    /*0x1C*/ u16 textChannels[PRACTICE_SCENE_TEXT_ROWS];
+} PracticeSubMenuScene;
+
 void practiceMenu_subMenu_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeSubMenuScene* scene = (PracticeSubMenuScene*)currentDrawingItem;
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceMenu_subMenu_uiRecords);
-    scene->_1C = 0xFFFF;
-    scene->_1E = 0xFFFF;
-    scene->_20 = 0xFFFF;
-    scene->_22 = 0xFFFF;
+    scene->textChannels[0] = 0xFFFF;
+    scene->textChannels[1] = 0xFFFF;
+    scene->textChannels[2] = 0xFFFF;
+    scene->textChannels[3] = 0xFFFF;
     i = 0;
     do {
         overrideUIPartTexture(scene, i + REC_SUB_MENU_ROW, 1, 0x77, i);
@@ -452,7 +451,7 @@ void practiceMenu_subMenu_init(void) {
         } else if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][i] == 0) {
             UI_RECORD_AT(scene, REC_SUB_MENU_COMPLETED, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, REC_SUB_MENU_TEXT + i, (u16)i, TEXT_BANK_PRACTICE, practiceMenu_subMenuTextIds[g_Practice.selectedPracticeType][i], 0);
+        scene->textChannels[i] = text_initializeNewChannel((UnkText988Arg*)scene, REC_SUB_MENU_TEXT + i, (u16)i, TEXT_BANK_PRACTICE, practiceMenu_subMenuTextIds[g_Practice.selectedPracticeType][i], 0);
         i++;
     } while (i < PRACTICE_SCENE_TEXT_ROWS);
     for (; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
@@ -461,36 +460,36 @@ void practiceMenu_subMenu_init(void) {
         UI_RECORD_AT(scene, REC_SUB_MENU_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
         UI_RECORD_AT(scene, REC_SUB_MENU_COMPLETED, i)->flags &= ~UI_FLAG_VISIBLE;
     }
-    scene->_18 = PRACTICE_SUB_MENU_STATE_START;
+    scene->state = PRACTICE_SUB_MENU_STATE_START;
     if (g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED] != 0) {
-        scene->_18 = PRACTICE_SUB_MENU_STATE_OPEN;
+        scene->state = PRACTICE_SUB_MENU_STATE_OPEN;
         UI_RECORD(scene, REC_SUB_MENU_TITLE)->frame = UI_FRAME(0xF);
     }
     g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_SHOWN] = 1;
-    scene->_1A = 0;
+    scene->textAlpha = 0;
     currentDrawingItem->func = practiceMenu_subMenu_update;
 }
 
 void practiceMenu_subMenu_update(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeSubMenuScene* scene = (PracticeSubMenuScene*)currentDrawingItem;
     UIRecord* record;
     int i;
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
         (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_PITCHING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_BATTING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FIELDING ||
          g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_BASERUNNING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FREEPLAY || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT)) {
-        if (scene->_18 == PRACTICE_SUB_MENU_STATE_START) {
-            scene->_18 = PRACTICE_SUB_MENU_STATE_TITLE_WAIT;
-        } else if (scene->_18 == PRACTICE_SUB_MENU_STATE_TITLE_WAIT) {
+        if (scene->state == PRACTICE_SUB_MENU_STATE_START) {
+            scene->state = PRACTICE_SUB_MENU_STATE_TITLE_WAIT;
+        } else if (scene->state == PRACTICE_SUB_MENU_STATE_TITLE_WAIT) {
             int frame = UI_FRAME_NUMBER(UI_RECORD(scene, REC_SUB_MENU_TITLE)->frame);
 
             if (frame >= 0xF) {
-                scene->_18 = PRACTICE_SUB_MENU_STATE_OPEN;
+                scene->state = PRACTICE_SUB_MENU_STATE_OPEN;
             }
-        } else if (scene->_18 == PRACTICE_SUB_MENU_STATE_OPEN) {
-            scene->_1A += 0x20;
-            if (scene->_1A > 0xFF) {
-                scene->_1A = 0xFF;
+        } else if (scene->state == PRACTICE_SUB_MENU_STATE_OPEN) {
+            scene->textAlpha += 0x20;
+            if (scene->textAlpha > 0xFF) {
+                scene->textAlpha = 0xFF;
             }
             for (i = 0; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
                 if (g_Practice.subMenuCursor == i) {
@@ -516,27 +515,27 @@ void practiceMenu_subMenu_update(void) {
                 }
             }
             if (g_Practice.practiceMenuScreen != PRACTICE_MENU_SCREEN_CHARACTER_SELECT && g_Practice.practiceState == PRACTICE_STATE_6) {
-                scene->_18 = PRACTICE_SUB_MENU_STATE_CLOSING;
+                scene->state = PRACTICE_SUB_MENU_STATE_CLOSING;
             }
-        } else if (scene->_18 == PRACTICE_SUB_MENU_STATE_CLOSING) {
-            if (scene->_1A >= 0x20) {
-                scene->_1A -= 0x20;
+        } else if (scene->state == PRACTICE_SUB_MENU_STATE_CLOSING) {
+            if (scene->textAlpha >= 0x20) {
+                scene->textAlpha -= 0x20;
             } else {
-                scene->_1A = 0;
+                scene->textAlpha = 0;
             }
             UI_RECORD(scene, REC_SUB_MENU_TITLE)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         }
         for (i = 0; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
             record = UI_RECORD_AT(scene, REC_SUB_MENU_TEXT, i);
-            record->rgba = scene->_1A | (record->rgba & ~0xFF);
+            record->rgba = scene->textAlpha | (record->rgba & ~0xFF);
         }
     } else {
         g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_SHOWN] = 0;
         g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED] = 0;
         for (i = 0; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
-            if (scene->channels[i] != 0xFFFF) {
-                text_freeBlock(scene->channels[i]);
+            if (scene->textChannels[i] != 0xFFFF) {
+                text_freeBlock(scene->textChannels[i]);
             }
         }
         detachSceneText(scene);
@@ -545,29 +544,40 @@ void practiceMenu_subMenu_update(void) {
     }
 }
 
+// The scene of practiceMenu_charSelect_update. `phase` is the step of the screen; `framesInPhase` counts frames in it.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 _18; // set to 0 at init, never read
+    /*0x1A*/ u16 framesInPhase;
+    /*0x1C*/ u16 _1C; // set to 0 at init, never read
+    /*0x1E*/ u16 phase;
+} PracticeCharSelectScene;
+
 void practiceMenu_charSelect_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeCharSelectScene* scene = (PracticeCharSelectScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceMenu_charSelect_uiRecords);
     scene->_18 = 0;
-    scene->_1A = 0;
+    scene->framesInPhase = 0;
     scene->_1C = 0;
     currentDrawingItem->func = practiceMenu_charSelect_update;
 }
 
 void practiceMenu_charSelect_update(void) {
     // Kept gotos: a return at each place copies the removal calls.
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeCharSelectScene* scene = (PracticeCharSelectScene*)currentDrawingItem;
     int i;
 
-    SATURATING_INCREMENT_U16(scene->_1A);
+    SATURATING_INCREMENT_U16(scene->framesInPhase);
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_Practice.practiceMenuScreen != PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
         goto remove;
     }
-    if (scene->_1E == 0) {
-        scene->_1E = 1;
-        scene->_1A = 0;
-    } else if (scene->_1E == 1) {
+    if (scene->phase == 0) {
+        scene->phase = 1;
+        scene->framesInPhase = 0;
+    } else if (scene->phase == 1) {
         UIRecord* record = UI_RECORD(scene, 0);
         int done = 0;
 
@@ -577,9 +587,9 @@ void practiceMenu_charSelect_update(void) {
             UI_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
         }
         if (done == 0x10) {
-            scene->_1E = 2;
+            scene->phase = 2;
         }
-    } else if (scene->_1E == 2) {
+    } else if (scene->phase == 2) {
         int charID = g_Minigame.selectSlots[g_Practice.playerPort].charID;
 
         UI_RECORD(scene, REC_CHAR_SELECT_HANDEDNESS)->frame =
@@ -594,11 +604,11 @@ void practiceMenu_charSelect_update(void) {
             goto remove;
         }
         if (g_Practice.practiceState == PRACTICE_STATE_5) {
-            scene->_1E = 3;
-            scene->_1A = 0;
+            scene->phase = 3;
+            scene->framesInPhase = 0;
         }
-    } else if (scene->_1E == 3) {
-        if (scene->_1A == 1) {
+    } else if (scene->phase == 3) {
+        if (scene->framesInPhase == 1) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
         }
@@ -645,8 +655,20 @@ void practice_insertInstructionScene(void) {
     }
 }
 
+// The scene of practiceInstruction_update.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 _18; // set to 0 at init, never read
+    /*0x1A*/ u16 _1A; // set to 0 at init, never read
+    /*0x1C*/ u16 textsCreated; // 0 until the Lakitu and diagram texts are made, then 1
+    /*0x1E*/ u16 _1E; // set to 0 at init, never read
+    /*0x20*/ u16 _20; // set to 0 at init, never read
+} PracticeInstructionScene;
+
 void practiceInstruction_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeInstructionScene* scene = (PracticeInstructionScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceInstruction_uiRecords);
     UI_RECORD(scene, REC_INSTRUCTION_DIAGRAM)->flags &= ~UI_FLAG_VISIBLE;
@@ -656,19 +678,19 @@ void practiceInstruction_init(void) {
     g_Practice.diagramTextChannelIndex = -1;
     scene->_18 = 0;
     scene->_1A = 0;
-    scene->_1C = 0;
+    scene->textsCreated = 0;
     scene->_1E = 0;
     scene->_20 = 0;
     currentDrawingItem->func = practiceInstruction_update;
 }
 
 void practiceInstruction_update(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeInstructionScene* scene = (PracticeInstructionScene*)currentDrawingItem;
     BOOL panelOpen = FALSE;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && !(g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER && g_Practice.practiceState == PRACTICE_STATE_3)) {
-        if (scene->_1C == 0) {
-            scene->_1C++;
+        if (scene->textsCreated == 0) {
+            scene->textsCreated++;
             g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, REC_INSTRUCTION_LAKITU_TEXT, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].justify = 0;
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].verticalAlign = 1;
@@ -776,15 +798,25 @@ void practice_insertGoalHudScenes(void) {
     }
 }
 
+// The scene of practiceGoalHud_init and practiceGoalHud_update.
+typedef struct PracticeGoalHudScene {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u16 textsCreated; // 0 until the goal texts are made, then 1
+    /*0x1A*/ u16 shownGoalProgress; // the goal count last drawn
+    /*0x1C*/ u16 textChannels[PRACTICE_SCENE_TEXT_ROWS];
+} PracticeGoalHudScene;
+
 void practiceGoalHud_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeGoalHudScene* scene = (PracticeGoalHudScene*)currentDrawingItem;
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceGoalHud_uiRecords);
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
         UI_RECORD(scene, REC_GOAL_PANEL)->elementIndex = 0x3B;
     }
-    scene->_1A = g_Practice.goalProgress;
+    scene->shownGoalProgress = g_Practice.goalProgress;
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
         UI_RECORD(scene, REC_GOAL_COUNTER)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -799,35 +831,35 @@ void practiceGoalHud_init(void) {
             UI_RECORD_AT(scene, REC_GOAL_TARGET, i)->frame = UI_FRAME(value);
         }
     }
-    scene->_18 = 0;
+    scene->textsCreated = 0;
     currentDrawingItem->func = practiceGoalHud_update;
 }
 
 void practiceGoalHud_update(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeGoalHudScene* scene = (PracticeGoalHudScene*)currentDrawingItem;
     int i;
     BOOL freed;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (g_Practice.completionMenuActive == 0 || pauseControl.state != PRACTICE_COMPLETION_STATE_OPEN) &&
         (g_Practice.pauseMenuActive == 0 || (pauseControl.state != PRACTICE_PAUSE_STATE_PRACTICE_MENU && pauseControl.state != PRACTICE_PAUSE_STATE_NEXT_LEVEL))) {
-        if (scene->_18 == 0) {
+        if (scene->textsCreated == 0) {
             for (i = 0; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
                 s16* entry = practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i];
 
                 if (entry[0] != 0) {
-                    scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, REC_GOAL_TEXT + i, 0, TEXT_BANK_PRACTICE, entry[1], 0);
-                    screenTextArray.blocks[scene->channels[i]].justify = 1;
-                    screenTextArray.blocks[scene->channels[i]].verticalAlign = 1;
+                    scene->textChannels[i] = text_initializeNewChannel((UnkText988Arg*)scene, REC_GOAL_TEXT + i, 0, TEXT_BANK_PRACTICE, entry[1], 0);
+                    screenTextArray.blocks[scene->textChannels[i]].justify = 1;
+                    screenTextArray.blocks[scene->textChannels[i]].verticalAlign = 1;
                 }
             }
-            scene->_18++;
+            scene->textsCreated++;
         }
         practiceGoalHud_updateCounter(scene);
     } else {
         freed = FALSE;
         for (i = 0; i < PRACTICE_SCENE_TEXT_ROWS; i++) {
             if (practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i][0] > 0) {
-                text_freeBlock(scene->channels[i]);
+                text_freeBlock(scene->textChannels[i]);
                 freed = TRUE;
             }
         }
@@ -840,7 +872,7 @@ void practiceGoalHud_update(void) {
     }
 }
 
-void practiceGoalHud_updateCounter(PracticeScene* scene) {
+void practiceGoalHud_updateCounter(PracticeGoalHudScene* scene) {
     int count = guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel];
 
     overrideUIPartTexture(scene, REC_GOAL_COUNTER, 3, 0x32, count);
@@ -848,7 +880,7 @@ void practiceGoalHud_updateCounter(PracticeScene* scene) {
     count = g_Practice.goalProgress;
     overrideUIPartTexture(scene, REC_GOAL_COUNTER, 1, 0x32, count);
     overrideUIPartTexture(scene, REC_GOAL_COUNTER, 2, 0x32, count);
-    if (count != scene->_1A) {
+    if (count != scene->shownGoalProgress) {
         UIRecord* record = UI_RECORD(scene, REC_GOAL_COUNTER);
 
         if (UI_FRAME_NUMBER(record->frame) <= 9) {
@@ -859,10 +891,17 @@ void practiceGoalHud_updateCounter(PracticeScene* scene) {
         if (UI_FRAME_NUMBER(record->frame) >= 0x13) {
             record->frame = UI_FRAME(9);
             UI_RECORD(scene, REC_GOAL_COUNTER)->playMode = UI_PLAY_STOP;
-            scene->_1A = count;
+            scene->shownGoalProgress = count;
         }
     }
 }
+
+// The scene of practiceCompleteBanner_update. It has no fields of its own.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+} PracticeCompleteBannerScene;
 
 void practiceCompleteBanner_init(void) {
     addGraphicsElementToScene(currentDrawingItem, practiceCompleteBanner_uiRecords);
@@ -873,7 +912,7 @@ void practiceCompleteBanner_init(void) {
 }
 
 void practiceCompleteBanner_update(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeCompleteBannerScene* scene = (PracticeCompleteBannerScene*)currentDrawingItem;
     int limit;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
@@ -898,29 +937,39 @@ void practiceCompleteBanner_update(void) {
     removeCurrentDrawingItem();
 }
 
+// The scene of practiceGuidedMessage_update.
+typedef struct {
+    /*0x00*/ u8 _00[0x14];
+    /*0x14*/ u16 firstHandle;
+    /*0x16*/ u16 handleCount;
+    /*0x18*/ u8 _18[0x4];
+    /*0x1C*/ u16 state; // PRACTICE_GUIDED_MESSAGE_STATE
+    /*0x1E*/ u16 textChannel;
+} PracticeGuidedMessageScene;
+
 void practiceGuidedMessage_init(void) {
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeGuidedMessageScene* scene = (PracticeGuidedMessageScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceGuidedMessage_uiRecords);
-    scene->_1C = PRACTICE_GUIDED_MESSAGE_STATE_REVEAL;
-    scene->_1E = 0;
+    scene->state = PRACTICE_GUIDED_MESSAGE_STATE_REVEAL;
+    scene->textChannel = 0;
     currentDrawingItem->func = practiceGuidedMessage_update;
 }
 
 void practiceGuidedMessage_update(void) {
     // Kept gotos: a return at each place copies the removal calls.
-    PracticeScene* scene = (PracticeScene*)currentDrawingItem;
+    PracticeGuidedMessageScene* scene = (PracticeGuidedMessageScene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
-    if (scene->_1C == PRACTICE_GUIDED_MESSAGE_STATE_REVEAL) {
-        scene->_1E = text_initializeNewChannel((UnkText988Arg*)scene, REC_GUIDED_MESSAGE_TEXT, 0, TEXT_BANK_PRACTICE, 0, 0);
-        screenTextArray.blocks[scene->_1E].justify = 0;
-        screenTextArray.blocks[scene->_1E].verticalAlign = 1;
-        text_startLetterReveal(scene->_1E, 2, 0);
-        scene->_1C++;
-    } else if (scene->_1C == PRACTICE_GUIDED_MESSAGE_STATE_SHOWN) {
+    if (scene->state == PRACTICE_GUIDED_MESSAGE_STATE_REVEAL) {
+        scene->textChannel = text_initializeNewChannel((UnkText988Arg*)scene, REC_GUIDED_MESSAGE_TEXT, 0, TEXT_BANK_PRACTICE, 0, 0);
+        screenTextArray.blocks[scene->textChannel].justify = 0;
+        screenTextArray.blocks[scene->textChannel].verticalAlign = 1;
+        text_startLetterReveal(scene->textChannel, 2, 0);
+        scene->state++;
+    } else if (scene->state == PRACTICE_GUIDED_MESSAGE_STATE_SHOWN) {
         UIRecord* record = UI_RECORD(scene, REC_GUIDED_MESSAGE_PANEL);
 
         if (UI_FRAME_NUMBER(record->frame) >= 0xF) {
@@ -933,9 +982,9 @@ void practiceGuidedMessage_update(void) {
             UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, 2)->frame = UI_FRAME(9);
-            scene->_1C++;
+            scene->state++;
         }
-    } else if (scene->_1C == PRACTICE_GUIDED_MESSAGE_STATE_HIDING) {
+    } else if (scene->state == PRACTICE_GUIDED_MESSAGE_STATE_HIDING) {
         if (UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame) == 0) {
             goto remove;
         }
@@ -947,13 +996,13 @@ void practiceGuidedMessage_update(void) {
         UI_RECORD(scene, 3)->flags |= UI_FLAG_VISIBLE;
     }
     if (g_Practice.frames_onGuidedMessage == 1) {
-        text_setPtrToWhereCharsAreStored(scene->_1E, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
+        text_setPtrToWhereCharsAreStored(scene->textChannel, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
     }
-    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].doneTyping;
+    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->textChannel].doneTyping;
     return;
 
 remove:
-    text_freeBlock(scene->_1E);
+    text_freeBlock(scene->textChannel);
     detachSceneText(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
