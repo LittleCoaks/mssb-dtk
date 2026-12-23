@@ -15,8 +15,10 @@
 #include "game/match_setup/pause_menu.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+#include "game/hud/hud_scoreboard.h"
+#include "main/frontend/character_select.h"
+#include "main/team_management/team_management.h"
 
-extern u8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // Number formats for drawBookNumbers (its `type` argument)
 typedef enum _STAT_BOOK_NUMBER_FORMAT {
@@ -205,11 +207,7 @@ struct {
     },
     0,
 };
-extern u8 teamLogoElements[][2];
 
-void clearUITextureOverrides(void* scene);
-void messageBox_init(void);
-void manageScoreboardGraphic(void);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
@@ -684,7 +682,7 @@ void compileStatsForBook(StatBookScene* scene) {
     team = scene->teamDisplayed ^ g_GameLogic.homeTeamInd;
     for (i = 0; i < STAT_BOOK_VISIBLE_ROWS; i++) {
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-            if (i + scene->scrollIndex == (s8)lineUpInfoStruct[team][j][1]) {
+            if (i + scene->scrollIndex == (s8)lineUpInfoStruct[team][j].battingOrder) {
                 order[i] = j;
                 overrideUIPartTexture(scene, STAT_BOOK_PLAYERS + i, 1, STAT_BOOK_ELEMENT_PLAYER_TEXTURES,
                                       inMemRoster[team][j].stats.CharID);
@@ -828,7 +826,7 @@ void compileStatsForBook(StatBookScene* scene) {
 
 // .text:0x0015C6E4 size:0xAF4 mapped:0x8079B778
 void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
-    clearUITextureOverrides(scene);
+    ((void (*)(void*))clearUITextureOverrides)(scene); // the call leaves out the handle
     if (type == STAT_BOOK_FORMAT_BLANK_SHORT) {
         REC(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
         overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);

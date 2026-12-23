@@ -1,9 +1,9 @@
 #include "menus/system/menu_utils.h"
 #include "main/text/text.h"
+#include "main/team_management/character_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_utils
 #include "header_rep_data.h"
 
-extern u32 menuRandomSeed;
 
 // .text:0x00001554 size:0x24 mapped:0x806405E8
 u32 menuRandomNext(void) {

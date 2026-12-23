@@ -10,4 +10,6 @@ int sumGrandPrixPoints(s16* parts);
 void calcGrandPrixPoints(s16* parts, MiniGrandPrixScoreInput* input);
 void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 
+extern s16 minigameScoreCaps[8];
+
 #endif // !__FRONTEND_STAT_RATING_H_

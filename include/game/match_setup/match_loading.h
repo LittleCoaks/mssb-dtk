@@ -22,7 +22,7 @@ extern MatchFileDescriptor sequencedSongsFileDescriptor[];
 extern MatchFileDescriptor sequencedSongsPracticeFileDescriptor;
 extern MatchFileDescriptor CommonUIFiles_inGame[0x3E];
 
-void QueueTextToDisplay(int arg0);
+void QueueTextToDisplay(int banner, int unused);
 void clearHudPopupQueue(void);
 void toyFieldCharacterFile_onLoaded(int file, int dest, int player);
 int updateToyFieldCharacterLoad(void);

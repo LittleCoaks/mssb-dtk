@@ -16,10 +16,8 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-extern UIRecordDescriptor cssTeamPanelLayout[];
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
 #define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])

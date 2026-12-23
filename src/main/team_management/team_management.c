@@ -43,8 +43,6 @@ MessageBoxOwner cardCheck;
 // inMemRoster; mwld dead-strips it.
 static CharacterStats* teamManagement_firstCommon(void) { return swapCharacterStats; }
 
-extern u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team);
 
@@ -618,10 +616,6 @@ void initTeamManagementScreen(void) {
 #include "main/system/scene_task_list.h"
 #include "main/sound/menu_music.h"
 
-/* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
- * declaration at the top of this file. */
-
-extern u8 lbl_803CBD24[8];
 extern void teamManagement_takeInputs(s32 player);
 
 // startMatchConfirmStep

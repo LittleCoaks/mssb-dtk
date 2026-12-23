@@ -10,6 +10,11 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "main/effects/dust_window_effect.h"
+#include "main/effects/foot_effect.h"
+#include "main/effects/frame_effect_hooks.h"
+#include "main/effects/slide_effect.h"
+#include "main/effects/terrain_effects.h"
 
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
@@ -18,17 +23,8 @@
 /* Entry of animEffectTypes that plays nothing. */
 #define ANIM_EFFECT_NONE 0xB
 
-typedef void (*HandEffectFn)();
+typedef void (*HandEffectFn)(CharacterModel* obj, s32 a, s32 b, f32 frame);
 
-void spawnSlideDust();
-void spawnOnFireEffect();
-void hitByPitchEffect();
-void spawnFootstepDust();
-void flareBurstEffect();
-void runCharacterAnimEffect();
-void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame);
-void runAnimEventOneShotHook();
-void runAnimEventLoopHook();
 void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame);
 
 s16 baseSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
@@ -163,15 +159,15 @@ u8 animEffectTypes[0x75] = {
 };
 
 HandEffectFn animEffectHandlers[11] = {
-    spawnSlideDust,
-    spawnOnFireEffect,
-    hitByPitchEffect,
-    spawnFootstepDust,
-    flareBurstEffect,
-    runCharacterAnimEffect,
+    (HandEffectFn)spawnSlideDust,
+    (HandEffectFn)spawnOnFireEffect,
+    (HandEffectFn)hitByPitchEffect,
+    (HandEffectFn)spawnFootstepDust,
+    (HandEffectFn)flareBurstEffect,
+    (HandEffectFn)runCharacterAnimEffect,
     (HandEffectFn)spawnMontyMoleDust,
-    runAnimEventOneShotHook,
-    runAnimEventLoopHook,
+    (HandEffectFn)runAnimEventOneShotHook,
+    (HandEffectFn)runAnimEventLoopHook,
     (HandEffectFn)batterHitByPitchEffect,
     (HandEffectFn)pitcherTakesMoundEffect,
 };
@@ -210,7 +206,6 @@ BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
 }
 
 
-
 void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     if (g_System.animationsFrozen == 1) {
         return;
@@ -229,10 +224,6 @@ void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame)
     }
 }
 
-extern u8 surfaceDustColors[][3];
-extern void extendSkidMark(Vec* pos, s32 id);
-extern void spawnSkidMark(Vec* pos, s32 id, SkidMarkParams* params);
-extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 s32 takeDryBonesHitByPitch(BOOL clear) {
     s32 old = dryBonesHitByPitchPending;
@@ -402,19 +393,19 @@ void setEffectTexture(void* texture) {
     effectTexture = texture;
 }
 
-void runAnimEffectOfType(s32 type, s32 a, s32 b, s32 c) {
+void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c) {
     if (type != ANIM_EFFECT_NONE) {
-        animEffectHandlers[type](a, b, c);
+        ((void (*)(CharacterModel*, s32, s32))animEffectHandlers[type])(obj, b, c);
     }
 }
 
-void runAnimEffect(s32 a, s32 index, s32 c) {
+void runAnimEffect(CharacterModel* obj, s32 index, s32 surface, f32 frame) {
     s32 type;
 
     if (animEffectsEnabled != 0 && index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
         type = (s8)animEffectTypes[index];
         if (type != ANIM_EFFECT_NONE) {
-            animEffectHandlers[type](a, index, c);
+            animEffectHandlers[type](obj, index, surface, frame);
         }
     }
 }

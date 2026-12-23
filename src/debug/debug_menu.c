@@ -1,6 +1,8 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0010
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "main/file/character_files.h"
+#include "main/system/main.h"
 /* Weak local static placed ahead of the header table so the unit's first .rodata object stays a
  * weak symbol (see header_rep_data.h). */
 inline const f32 *getRepLeadData_rep0010(void) {
@@ -127,13 +129,6 @@ enum PRELOAD_STATE {
     PRELOAD_DONE,
 };
 
-/* CharacterFiles has 19 files per character: two models, then motion banks. */
-
-extern MatchFileDescriptor CharacterFiles[];
-
-extern u8 drawBufferIndex;
-extern void registerBaseSceneTasks(void);
-extern u32 jukeboxGetState(void);
 
 MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},

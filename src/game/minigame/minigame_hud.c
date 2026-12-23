@@ -31,17 +31,15 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "game/stadium/stadium_framework.h"
+#include "game/hud/hud_scoreboard.h"
+#include "game/match_setup/character_constants.h"
+#include "main/frontend/menu_numbers.h"
+#include "main/frontend/stat_rating.h"
+#include "main/ui/scene_transition.h"
 
-extern u8 menuFxVolumes[];
-extern UIRecordDescriptor minigameHudEventBannerRecords[];
-extern UIRecordDescriptor minigameHudResultBannerRecords[];
-extern UIRecordDescriptor minigameHudPauseHelpBannerRecords[];
-extern u16 minigameHudPauseHelpBannerElements[][2];
-extern UIRecordDescriptor minigameHudHelpRecords[];
-extern u16 minigameHudHelpGameElements[8][5];
-extern u16 minigameHudHelpParticipantElements[];
-extern s8 minigameHelpPageIDs[][3][5];
-extern MenuScreenInfo menuHeaderScreens[];
+// The calls here take the int result as an s16.
+#define GRAND_PRIX_SUM ((s16 (*)(s16*))sumGrandPrixPoints)
+
 
 // Scene states for minigameHudResultsScene.
 typedef enum _MINIGAME_RESULTS_STATE {
@@ -201,11 +199,6 @@ typedef enum _MINIGAME_RESULT_CODE_STATE {
     menuNumber.label = menuHeaderScreens[(id)].label
 
 
-extern void calcGrandPrixPoints(s16* out, u8* in);
-extern s16 sumGrandPrixPoints(s16* out);
-extern u8 getGrandPrixRank(s16 score);
-
-
 static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
@@ -219,39 +212,6 @@ static inline void toyPlaySound(int sfx) {
                   : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2 + 1]);
 }
 
-extern u16 minigameHudResultBannerElements[];
-extern s16 characterHeightsCm[54];
-extern MenuNumber menuNumber;
-extern u16 minigameHudEventBannerElements[];
-extern void clearUITextureOverrides(DrawingSceneStruct* node, int arg);
-extern s16 minigameScoreCaps[];
-extern u16 minigameSoundIDs[];
-extern u8 minigameSoundVolumes[];
-
-extern void messageBox_init(void);
-extern u8 sceneTransition[];
-extern void initMenuHeaderScene(void);
-extern void charGrid_init(void);
-extern UIRecordDescriptor minigameHudChallengeDifficultyRecords[];
-extern UIRecordDescriptor minigameHudDifficultyRecords[];
-extern UIRecordDescriptor minigameHudSelectInfoRecords[];
-extern UIRecordDescriptor minigameHudBannerRecords[];
-extern UIRecordDescriptor minigameHudSelectMenuRecords[];
-extern u16 minigameHudBannerElements[];
-extern u16 minigameHudSelectMenuFrames[];
-extern u16 minigameHudSelectMenuGameElements[];
-extern u16 minigameHudCharSelectFrame[];
-extern u16 minigameHudCharSelectElement[];
-extern u8 characterVariantIconFrames[][5];
-extern u8 charSelect_handednessIconFrames[];
-
-extern u16 minigameHudSelectInfoPracticeFrames[][2];
-extern u16 minigameHudSelectInfoGameFrames[][2];
-extern UIRecordDescriptor minigameHudExtraOpponentRecords[];
-extern UIRecordDescriptor minigameHudCharSelectRecords[];
-extern u16 minigameHudCharSelectChallengeElements[];
-extern u16 minigameHudExtraOpponentFrames[][2];
-extern u8 minigameHudExtraOpponentAnchors[][8];
 
 #define HUD_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 /* Record `i` of the group that starts at handle offset `base` within the node. */
@@ -927,7 +887,7 @@ void minigameHudSpawnScenes(void) {
         } else if (g_GameLogic.gameStatus == GAME_STATUS_0x27) {
             minigameHudGraphics0x27();
         } else if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
-            if (sceneTransition[0x12] != 0 && g_Minigame.startMovieHudInd == 0) {
+            if (sceneTransition.done != 0 && g_Minigame.startMovieHudInd == 0) {
                 insertSceneTask(minigameHudStartMovie, 2);
             }
         }
@@ -1687,7 +1647,7 @@ void minigameHudCharSelectUpdate(void) {
             HUD_RECORD_AT(scene, 62, i)->frame = g_Minigame.selectSlots[i].charID << 16;
             HUD_RECORD_AT(scene, 54, i)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD_AT(scene, 54, i)->playMode = UI_PLAY_FORWARD;
-            last = characterVariantIconFrames[characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup][characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantIndex];
+            last = ((u8 (*)[5])characterVariantIconFrames)[characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup][characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantIndex];
             HUD_RECORD_AT(scene, 58, i)->frame = last << 16;
         } else {
             HUD_RECORD_AT(scene, 42, i)->frame = 0;
@@ -1796,7 +1756,7 @@ void minigameHudDifficultyInit(void) {
     if (g_Minigame.challengeModeInd != 0) {
         n = 2;
     }
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudDifficultyRecords);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudDifficultyRecords.records);
     for (i = 0; i < 4; i++) {
         if (n >= i) {
             overrideUIPartTexture(scene, i + 2, 1, 0x6B, i);
@@ -2330,7 +2290,7 @@ void minigameHudResultsScene(void) {
         return;
     }
     minigameFillGrandPrixScoreInput(&in);
-    calcGrandPrixPoints(out, (u8*)&in);
+    calcGrandPrixPoints(out, (MiniGrandPrixScoreInput*)&in);
     switch (scene->state) {
     case MINIGAME_RESULTS_STATE_SETUP:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, hudResultRecords);
@@ -2414,7 +2374,7 @@ void minigameHudResultsScene(void) {
         }
         overrideUIPartTexture(scene, 11, 2, 6, n >= 10 ? n % 100 / 10 : 10);
         overrideUIPartTexture(scene, 11, 1, 6, n % 10);
-        n = sumGrandPrixPoints(out);
+        n = GRAND_PRIX_SUM(out);
         if (n > 9999) {
             n = 9999;
         }
@@ -2422,7 +2382,7 @@ void minigameHudResultsScene(void) {
         overrideUIPartTexture(scene, 0x1D, 3, 0x74, n % 1000 / 100);
         overrideUIPartTexture(scene, 0x1D, 2, 0x74, n % 100 / 10);
         overrideUIPartTexture(scene, 0x1D, 1, 0x74, n % 10);
-        n = sumGrandPrixPoints(out);
+        n = GRAND_PRIX_SUM(out);
         if (n > 9999) {
             n = 9999;
         }

@@ -10,11 +10,8 @@
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/file/character_files.h"
 
-extern u8 challengeCaptainCharIDs[];
-
-extern u8 CharacterHandFiles[];
-extern u8 HandPoseEventSetFiles[];
 
 Vec menuActorScale = {0.8f, 0.8f, 0.8f};
 Vec menuActorScaleUnbounded = {0.8f, 0.8f, 0.8f};

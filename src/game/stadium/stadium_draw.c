@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/stadium_draw.h"
+#include "main/system/main.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumDraw
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -34,19 +35,16 @@
 #include "main/system/sub.h"
 #include "main/file/assets.h"
 #include "main/graphics/screen_size.h"
+#include "Dolphin/GX/GXTexture.h"
 
 static struct {
     void (*func)(void);
     u8 _04[20];
 } crowdTextureSwapFunc;
 UNK_StadiumCollision g_StadiumDetails;
-extern void* isDiscErrorActive(void); // returns u8 in main/system/main.c, which gives different code here
-extern void GEOFreePaletteTextures(DODisplayDataPtr palette);
+// The call here tests the whole register, not the u8 that isDiscErrorActive returns.
+#define IS_DISC_ERROR_ACTIVE ((void* (*)(void))isDiscErrorActive)
 static const GXColor fogBlack = {0, 0, 0, 0};
-extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
-                       s32 width, s32 height, s32 destinationX, s32 destinationY);
-extern void setShadowGreyLevel(u8 mode);
-extern u32 GXGetTexObjHeight(GXTexObj* texture);
 #define STADIUM_EXTRA_VIEW_COUNT 0
 typedef struct {
     u32 tag;
@@ -1202,7 +1200,7 @@ void drawStadiumLayout(void* object) {
 }
 
 void setStadiumCopyClear(void) {
-    if (isDiscErrorActive() == 0) {
+    if (IS_DISC_ERROR_ACTIVE() == 0) {
         GXColor clearColor = STADIUM_DRAW_STATE->settings.clearColor;
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }

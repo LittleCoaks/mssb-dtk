@@ -5,11 +5,9 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/graphic.h"
 #include "menus/system/menu_screen.h"
+#include "game/match_setup/game_rel_entry.h"
 
-extern MenuControl *menuControlVariables;
 
-BOOL rebalanceUIPassSizes(s32 *src, s32 *dst);
-void setSpriteLayerSizes(s32 *sizes);
 void _prolog(void);
 void _epilog(void);
 void menuRel_addDrawCallback(void);

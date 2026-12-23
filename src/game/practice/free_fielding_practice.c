@@ -19,8 +19,6 @@
 #include "game/hud/match_hud_state.h"
 
 
-extern void releaseAnimObject(int index);
-
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_LOADING:

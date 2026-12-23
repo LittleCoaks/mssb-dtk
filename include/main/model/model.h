@@ -3,8 +3,10 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "game/stadium/stadium_framework.h"
 #include "Dolphin/vec.h"
+#include "main/text/text.h"
+#include "main/model/character_model.h"
+#include "main/model/actor_object.h"
 
 BOOL LoadModel(void* obj);
 
@@ -24,13 +26,14 @@ void allocMatchModelMemory(int mode);
 
 struct ActorObjectTable;
 struct _ShadowState;
+struct _StadiumModel;
 
 void lineupModelLoadTask(void);
 
 BOOL loadLineupCharacters(int team);
 void loadBallModelsTask(void);
 void shadowMapBeginCallback(struct ActorObjectTable** table, struct _ShadowState* state);
-void drawActorShadow(StadiumModel *model, Mtx m);
+void drawActorShadow(struct _StadiumModel* model, Mtx m);
 void initBallModels(void);
 
 void copyAnimationStructures(void);
@@ -85,5 +88,50 @@ typedef struct {
 } MirrorBoneOwner;
 
 void initMirrorBoneMap(MirrorBoneOwner* owner);
+
+extern u8 highLevelSimulationFlag[4];
+void initFontTextureBanks(void);
+void resetScreenTextBlocks(void);
+void relocateTextBank(TextBank* bank);
+ActorObjectEntry* getAnimObjectActor(CharacterModel* obj);
+CharacterModel* selectToyFieldActor(CharacterModel* obj, BOOL second);
+void attachPropToBone36(s32 index, int hand);
+u32 getDrawingActorObject(void* unused);
+void clearAllActorTevCallbacks(void);
+void clearActorTevCallback(s8 index);
+void setActorTevCallback(s8 index, u32 value);
+f32 (*makeBillboardRotation(Mtx a, Mtx out))[4];
+void releaseFielderObjects(void);
+void releaseRunnerObjects(void);
+void releaseObjectParts(int index);
+void releaseAnimObject(int index);
+void setupHandItemModel(HandPart* block, void* texPalette, u8* partIndex);
+void allocHandItemSets(s32 count);
+void bindObjectHandPose(s32 index, void* file, void* data);
+int loadRunnerActor(int team, int idx, int slot);
+int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex);
+int loadPoolCharacter(int charId, int slot);
+BOOL loadAllMinigameAnimBanks(void);
+void setupToyFieldSecondaryModel(CharacterModel* obj);
+void freeAnimBankMemory(void);
+void allocToyFieldAnimBanks(void);
+void freeMinigameAnimBanks(void);
+void allocMinigameAnimBanks(void);
+void startMatchModelInit(void);
+void startMinigameModelInit(void);
+void startLineupModelLoad(void);
+void drawShadowMap(void);
+void restoreAnimationStructures(void);
+void setCharacterMirrored(int index, int mirrored);
+s32 countHalfUnitStepsToGround(int index, int mode);
+void setCharacterRootMotion(int index, BOOL alt);
+void resetCharacterAnimStates(int unused);
+void setLightsForStadium(int stadium);
+void setCustomLights(u8 (*lights)[10], int count);
+void initLightsFromStadiumParams(void);
+void setCharacterCastsShadow(int index, int enable);
+void updateModelAnimations(void);
+void drawScene3D(void);
+void applyCharacterActorControls(void);
 
 #endif // !__MAIN_MODEL_MODEL_H_

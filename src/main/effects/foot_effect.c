@@ -67,20 +67,6 @@ u16 slideDustBones[NUM_BASE_CHARACTERS][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
 };
 
-extern s16 baseSlideDustStartFrames[];
-extern s16 baseSlideDustEndFrames[];
-extern s16 bodyCheckSlideDustStartFrames[];
-extern s16 bodyCheckSlideDustEndFrames[];
-extern s16 homeOrBackSlideDustStartFrames[];
-extern s16 homeOrBackSlideDustEndFrames[];
-extern s16 slidingCatchThrowDustStartFrames[];
-extern s16 slidingCatchThrowDustEndFrames[];
-extern s16 slidingCatchDustStartFrames[];
-extern s16 slidingCatchDustEndFrames[];
-extern s16 skidDustStartFrames[];
-extern s16 skidDustEndFrames[];
-extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
-extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     Vec pos;

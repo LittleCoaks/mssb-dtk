@@ -26,27 +26,9 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
 #include "menus/system/menu_sounds.h"
+#include "main/frontend/menu_numbers.h"
+#include "main/frontend/stat_rating.h"
 
-extern u16 minigameSoundIDs[];
-extern MenuNumber menuNumber;
-extern u8 menuFxVolumes[];
-extern u8 sceneTransition[];
-extern s16 minigameScoreCaps[];
-extern MenuScreenInfo menuHeaderScreens[];
-extern s16 offScreenCharacterBounds[8];
-extern u16 offScreenArrowFrames[8];
-extern UIRecordDescriptor toyFieldBallResultBannerRecords[];
-extern s16 toyFieldBallResultBannerElements[];
-extern UIRecordDescriptor toyFieldMiniMapRecords[];
-extern u16 toyFieldRunsScoredBannerElements[];
-extern UIRecordDescriptor toyFieldCoinsX2Records[];
-extern UIRecordDescriptor toyFieldRunsScoredBannerRecords[];
-extern UIRecordDescriptor toyFieldTurnEndBannerRecords[];
-extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
-
-extern void initMenuHeaderScene(void);
-extern void charGrid_init(void);
-extern void messageBox_init(void);
 
 // Scene states for toyFieldHud_coinsX2Update.
 typedef enum _TOY_FIELD_COINS_X2_STATE {
@@ -1201,7 +1183,7 @@ void minigameHud_atBatScores(void) {
             }
             break;
         case TOY_FIELD_AT_BAT_PANEL_STATE_ADVANCE:
-            if (sceneTransition[0x10] == SCENE_TRANSITION_NONE) {
+            if (sceneTransition.state == SCENE_TRANSITION_NONE) {
                 OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0))) {
                     OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_STOP;

@@ -12,40 +12,18 @@
 #include "main/text/text.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/sound/jukebox.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/movie/movie.h"
+#include "main/system/main.h"
+#include "main/system/memory_stack.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_message.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "menus/challenge/challenge_script.h"
+#include "menus/system/menu_tables.h"
+#include "Dolphin/stl.h"
 
-void restoreMenuHeapMarks(void);
-void saveMenuHeapMarks(void);
-void freeChallengeTextures(void);
-s32 loadChallengeTextures(void);
-void menuMessage_init(s32 arg);
-void menuTables_reset(void);
-void challengeMovie_startUI(void);
-void challengeScript_load(s32 arg);
-void challengeScript_runTask(void);
-void changeScene(u8 request, u16 duration);
-BOOL fadeInStream(u32 frames, u32 target);
-BOOL fadeOutStream(u32 frames, u32 target);
-void playStream(u8 streamId);
-void jukeboxCmd(u32 cmd);
-void *_OSAllocFromHeap(s32 heap, u32 size);
-void *memset(void *dst, s32 c, u32 n);
-void setActiveDecoder(void *p);
-BOOL movie_open(void *src, void *dec, u8 a, u8 b);
-BOOL movie_isOpen(void);
-u32 movie_getWorkSize(void *dec);
-void movie_setWorkBuffer(void *dec, void *base);
-void movie_play(void *dec, u8 flag);
-void movie_update(void);
-s32 movie_lastDecodeOk(void);
-BOOL movie_isStopped(void *dec);
-void movie_close(void *dec);
-void movie_quit(void);
-void movie_stop(void *dec);
-void movie_init(void *buf, u32 size);
-
-extern u8 sceneTransition[];
-
-extern u32 lbl_803CB850[4];
 
 typedef struct MovieCallback {
     void (*callback)(void);
@@ -61,9 +39,9 @@ typedef struct MovieCallback {
 typedef struct MovieCallbackTable {
     s32 *params;
     s32 unk04;
-    u32 *unk08[4];
+    s32 *unk08[4];
     struct MovieCallbackTable *self;
-    u32 *unk1C[3];
+    s32 *unk1C[3];
     MovieCallback entries[4];
     u32 unkA8[3];
 } MovieCallbackTable;
@@ -202,7 +180,7 @@ void challenge_openingTask(void) {
         item->phase = OPENING_PHASE_WAIT_SCENE;
         break;
     case OPENING_PHASE_WAIT_SCENE:
-        if (sceneTransition[0x12] != 0) {
+        if (sceneTransition.done != 0) {
             ChallengeTask *node = (ChallengeTask *)insertSceneTask(challenge_playMovie2Task, 2);
             node->phase = 0;
             item->childResult = 0;
@@ -261,7 +239,7 @@ void challenge_openingTask(void) {
         }
         break;
     case OPENING_PHASE_WAIT_TRANSITION:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             GXColor clear;
             jukeboxCmd(JUKEBOX_CMD_STOP);
             clear = challengeOpeningCopyClearColor;
@@ -313,7 +291,7 @@ void challenge_playMovie2Task(void) {
         item->phase++;
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
-        if (movie_open(&movie2FileDescriptor, work->decoder, 1, 0)) {
+        if (movie_open((AssetLoadInstructions*)&movie2FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
@@ -388,7 +366,7 @@ void challenge_playMovie3Task(void) {
         item->phase++;
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
-        if (movie_open(&movie3FileDescriptor, work->decoder, 1, 0)) {
+        if (movie_open((AssetLoadInstructions*)&movie3FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }

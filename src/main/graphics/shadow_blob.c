@@ -28,8 +28,6 @@ u16 stadiumRampPalette[16] = {
 };
 
 
-extern void resetShadowBounds(void);
-
 // 0x800F7AE0: the 640x480 RGB565 texture the shadow pass copies the frame into.
 TextureBody shadowCaptureTexture = {
     NULL, NULL, 0x1E0, 0x280, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB565,
@@ -79,7 +77,7 @@ void setFlatDrawStateCallback(void (*func)(void)) {
 }
 
 // Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
-void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
+void queueShadowBlob(int idx, Vec* pos, Vec* dir, int flag) {
     int head = g_ShadowBlobTable.head;
     f32 z;
 

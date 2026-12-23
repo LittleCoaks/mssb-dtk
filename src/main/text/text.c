@@ -10,6 +10,9 @@
 #include "main/ui/ui_records.h"
 #include "main/ui/ui_keyframe.h"
 #include "main/system/sub.h"
+#include "main/graphics/graphic.h"
+#include "main/sound/menu_sound.h"
+#include "main/system/main.h"
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {
@@ -61,10 +64,6 @@ ScreenTextPool screenTextArray;
 // screenTextArray; mwld dead-strips it.
 static u16* text_firstCommon(void) { return glyphRemapTable; }
 
-extern void playMenuSound(s32);
-
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern u8 drawBufferIndex;
 
 void drawDiscErrorScreen(TextRenderEntry* entry);
 
@@ -2157,7 +2156,7 @@ void setDiscErrorScreen(s32 driveStatus) {
         entry->screen = discErrorScreens[3];
         break;
     }
-    addDrawCallback(0, entry);
+    addDrawCallback(0, (void*)entry);
 }
 
 void initDiscErrorTexture(void) {
@@ -2596,8 +2595,6 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     return i;
 }
 
-extern f32 uiDesignDistance;
-extern f32 uiPlaneDistance;
 
 void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 style, MtxPtr mtx) {
     Quaternion c3;

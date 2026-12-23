@@ -14,6 +14,8 @@
 #include "main/sound/jukebox.h"
 #include "main/team_management/team_management.h"
 #include "main/frontend/character_select.h"
+#include "main/model/model.h"
+#include "main/team_management/character_tables.h"
 
 // Chemistry is 0-100. High-chemistry teammates start at CHEM_HIGH_MIN, and CHEM_PERFECT is left out of the list.
 #define CHEM_HIGH_MIN 90
@@ -36,13 +38,12 @@
 #define CHAR_INDEX_BIRDO 17
 #define CHAR_INDEX_BIRDO_ALT_VOICE NUM_BASE_CHARACTERS
 
-extern u8 streamVolumes[][2];
 
 static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
-u16 lbl_803CBD24[4];
+u8 lbl_803CBD24[8];
 u8 streamFadeOutRate;
 u8 streamFadeInVolume;
 u8 streamFadeInRate;
@@ -52,7 +53,6 @@ u16 lbl_803CBD1A;
 u8 streamFadeOutFrame;
 u8 streamFadeOutActive;
 
-extern void relocateTextBank(TextBank* bank);
 
 // aiDifficulty for each option of the difficulty menu, top to bottom.
 u8 aiDifficultyOptions[3] = { 3, 2, 1 };
@@ -299,15 +299,15 @@ enum {
 };
 
 BOOL loadTestTextFile(void) {
-    switch (lbl_803CBD24[0]) {
+    switch (*(u16*)lbl_803CBD24) {
     case TEST_TEXT_LOAD_START:
         screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
-        lbl_803CBD24[0]++;
+        (*(u16*)lbl_803CBD24)++;
         break;
     case TEST_TEXT_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
-            lbl_803CBD24[0] = TEST_TEXT_LOAD_START;
+            *(u16*)lbl_803CBD24 = TEST_TEXT_LOAD_START;
             return FALSE;
         }
         break;
@@ -523,7 +523,7 @@ void playStream(u8 streamId) {
 
     if (audioFileDescriptors.enableMusic) {
         id = streamId;
-        jukeboxSetVolume(streamVolumes[id][0], streamVolumes[id][0]);
+        jukeboxSetVolume(((u8 (*)[2])streamVolumes)[id][0], ((u8 (*)[2])streamVolumes)[id][0]);
         if (id == 12) {
             jukeboxSetMode(JUKEBOX_MODE_STOP_AT_END);
         } else {

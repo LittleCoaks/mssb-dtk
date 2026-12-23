@@ -16,6 +16,8 @@
 #include "game/animation/anim_object.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "main/graphics/graphic.h"
+#include "main/system/main.h"
 
 // A drawing entry of the sActorFxCharHeightOffsets table, 0x20 bytes.
 typedef struct _ActorTransformEntry {
@@ -119,8 +121,6 @@ static u16 actorFxLoopBodyPart = 9;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void* arg1);
 
 // .text:0x00169150 size:0x2C
 void actorFx_queueFrameReset(void) {
@@ -193,7 +193,7 @@ void actorFx_updateOneShot(void) {
         if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
-        addDrawCallback(0, entry);
+        addDrawCallback(0, (void*)entry);
         if (node->frame >= g_SceneEffects.effects[node->slotA].ctl.track.duration) {
             removeCurrentDrawingItem();
         }
@@ -314,7 +314,7 @@ void actorFx_updateLoop(void) {
         if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
-        addDrawCallback(0, entry);
+        addDrawCallback(0, (void*)entry);
         node->frame = node->frame % 60;
     }
 }

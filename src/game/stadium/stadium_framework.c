@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/stadium_hazards.h"
+#include "main/system/merge_sort.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumFramework
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -44,10 +45,6 @@
 #include "main/ui/ui_records.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-
-/* C3 defines this returning int (act.c); the game REL was built against a
- * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
-u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 typedef struct _StadiumBounds {
     Vec min;
@@ -290,7 +287,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
             color = input.color;
-            LITInitColor(light, &color);
+            LITInitColor(light, color);
             stadiumObjectCollision.lights[i] = light;
         }
         stadiumObjectCollision.stadiumData = stadiumData;
@@ -929,7 +926,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 LITInitAttn(stadiumObjectCollision.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 LITInitPos(stadiumObjectCollision.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
                 lightColor = light[i].color;
-                LITInitColor(stadiumObjectCollision.lights[i], &lightColor);
+                LITInitColor(stadiumObjectCollision.lights[i], lightColor);
                 dir.x = light[i].pos.x;
                 dir.y = light[i].pos.y;
                 dir.z = light[i].pos.z;
@@ -1037,7 +1034,7 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - firstFading) * sizeof(StadiumDrawOrder));
         mergeSort(order + firstFading, sorted, stadiumObjectCollision.objectCount - firstFading, sizeof(StadiumDrawOrder),
-                    stadium_compareDrawDepth);
+                    (SortCompareFn)stadium_compareDrawDepth);
         freeAlignedMemoryBlock(sorted);
     } else {
         entry = order;

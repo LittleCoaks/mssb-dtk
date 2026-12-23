@@ -40,4 +40,6 @@ void handleBallRollInWater(Vec* pos, Vec* vel);
 
 void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height);
 
+void loadDefaultMinigameRecords(void);
+
 #endif // !__MAIN_EFFECTS_BALL_WATER_H_

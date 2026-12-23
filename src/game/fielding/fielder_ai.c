@@ -26,10 +26,9 @@
 #include "game/baserunning/play_result_tracking.h"
 #include "game/math/saturating_increment.h"
 #include "game/match_setup/ai_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "main/effects/hand_foot_effects.h"
 
-extern u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4];
-void startKnockbackDust(int index);
-void updateKnockbackDust(int index);
 
 // fielderDesperationLevel value when the runner is not a threat (not on the
 // field, or on a base with no throw or force against it). Real levels are 0 to 8.

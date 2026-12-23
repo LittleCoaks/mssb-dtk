@@ -34,4 +34,20 @@ void setUIPartTextureFromElement(DrawingSceneStruct* node, int slot, int handle,
 
 void setUIFrustumScale(f32 arg0);
 
+void resetUIRecords(void);
+void registerUIContainer(void* buffer, TextureHeader* textures, s32 id);
+void unregisterTransientUIContainers(void);
+void freeUIContainer(int id);
+int getUIContainerSlot(int id);
+void clearUIRecordFlags(int handle);
+void clampUIRecordFrame(int frame, int handle);
+void moveUIRecordToPart(void* scene, int handle, u32 part, int handle2);
+u32 getUIPartColor(void* scene, int handle, u32 part, int frame);
+void getUIPartPosition(void* scene, int handle, u32 part, int frame, s16* outX, s16* outY);
+void clearUITextureOverrides(void* scene, int handle);
+void setUIPartColorFromElement(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state);
+void setUIPartTexture(int id, int handle, u16 value, s32 partSel);
+u16 getUIElementFrameTexture(int id, int handle, u16 index);
+void initUISystem(void);
+
 #endif // !__UI_SPANI_DEFAULT_H_

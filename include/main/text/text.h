@@ -205,4 +205,7 @@ void setDiscErrorScreen(s32 arg0);
 void setTextSkipPorts(int a, int b, int c, int d);
 void detachSceneText(void* scene);
 
+extern u16 glyphRemapTable[0x80]; // filled at init from bank 0's string 7
+void updateTextBlockFromRecord(TextGraphicsObject* graphics, BOOL visible);
+
 #endif // !__TEXT_TEXT_H_

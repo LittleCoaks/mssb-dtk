@@ -2,6 +2,7 @@
 #include "main/system/video_rate.h"
 #include "Dolphin/OS/OSCache.h"
 #include <string.h>
+#include "main/system/main.h"
 
 static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
     u32* ptr;
@@ -84,7 +85,6 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
 #define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->trackIndex * 8))
 
 s32 morphBias; // added to every blended component; nothing sets it
-extern u8 drawBufferIndex;
 
 static inline int ctlMidActive(MorphTrackState* ctl) {
     if (ctl != NULL) {

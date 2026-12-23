@@ -288,6 +288,9 @@ extern BOOL __OSInIPL;
 
 #endif // _DEBUG
 
+s32 OSWaitSemaphore(OSSemaphore volatile *a);
+s32 OSSignalSemaphore(OSSemaphore *a);
+
 #ifdef __cplusplus
 };
 #endif // ifdef __cplusplus

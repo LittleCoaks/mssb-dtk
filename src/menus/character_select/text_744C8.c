@@ -23,17 +23,16 @@
 #include "main/frontend/game_set_up_step.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
+#include "menus/character_select/character_select.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 
 /* The Japanese release has the dictionary on the main menu, as option 5. */
 #define MAIN_MENU_OPTIONS US_JP(7, 8)
 /* gameSetUpStep.stepFlags row of the main menu cursor animations. */
 #define MAIN_MENU_STEP_ROW 1
 
-extern GameSetUpStep gameSetUpStep;
-extern SceneChangeState sceneTransition;
-extern menuControlStruct *menuControlVariables;
 
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
 #if VERSION <= VERSION_JP
@@ -41,8 +40,6 @@ s32 lbl_2_bss_A844_GYQJ01;
 #endif
 s32 mainMenuCursorShown;
 
-s32 getUIPartColor(MenuScene *scene, s32 handle, s32 part, s32 frame);
-s32 css_getTeamLineupIndex(s32 team, s32 index);
 
 static char debugBatOrder_text744C8[2][0x20] = { "BAT FIRST", "BAT LAST" };
 static char debugFlPc_text744C8[2][0x20] = { "FL", "PC" };

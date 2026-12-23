@@ -25,19 +25,18 @@
 #include "game/hud/match_hud_state.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/match_loading.h"
 
-extern struct {
-    VecXZ team[2];
-} dugoutCoordinates[7];
+// minigame_framework.c takes an s8, which would sign-extend the port here.
 extern u32 minigame_getCcsAIControlledInd(int port);
-extern void QueueTextToDisplay(int popupCode, int unused);
 
 // Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
 // the group's 0x4DC. MWCC emits the commons in reverse definition order.
 StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[2][9];
-u8 abResultList[0x1B0];
+AbResultList abResultList;
 InputStruct g_Controls[4];
 u8 g_MatchHudState[0x124];
 HudEventQueue g_HudEventQueue;
@@ -53,9 +52,9 @@ static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
     f32 dist;
 
     runner->nextBaseCoordinates.x =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].x;
+        dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.battingTeamIsHome].x;
     runner->nextBaseCoordinates.z =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].z;
+        dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.battingTeamIsHome].z;
     dir.x = runner->nextBaseCoordinates.x - runner->position.x;
     dir.z = runner->nextBaseCoordinates.z - runner->position.z;
     dist = dolsqrtf2(SQ(dir.x) + SQ(dir.z));
@@ -72,9 +71,9 @@ static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
     f32 speed;
 
     runner->nextBaseCoordinates.x =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].x;
+        dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.battingTeamIsHome].x;
     runner->nextBaseCoordinates.z =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].z;
+        dugoutCoordinates[g_d_GameSettings.StadiumID][g_GameLogic.battingTeamIsHome].z;
     dir.x = runner->nextBaseCoordinates.x - runner->position.x;
     dir.z = runner->nextBaseCoordinates.z - runner->position.z;
     // The drift stage measures the dugout distance but normalizes the current velocity.

@@ -58,8 +58,6 @@
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 
-extern SimulationControl g_SimulationControl;
-extern u8 highLevelSimulationFlag[4];
 CutsceneState cutsceneStateStorage;
 CutsceneState* g_pCutsceneState;
 

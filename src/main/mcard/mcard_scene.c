@@ -309,9 +309,6 @@ void clearSaveBackupBusy(u32 task) {
     saveBackupBusy = SAVE_BACKUP_BUSY_NONE;
 }
 
-// Not in mcard_scene.h: options_screen.c only matches when it declares this as returning int.
-u8 getSavedOptionValue(s32 which);
-
 u8 getSavedOptionValue(s32 which) {
     u8 value = 0;
 

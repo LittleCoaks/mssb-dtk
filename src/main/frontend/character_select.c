@@ -13,6 +13,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/system/system_state.h"
 #include "main/sound/sound_setup.h"
+#include "main/team_management/character_tables.h"
 
 // 0x8004C9FC-0x80052188: the character-select (CSS) translation unit, one unit by
 // its .data/.sdata order (docs/splits.md, 2026-11-21): the former
@@ -21,8 +22,6 @@
 
 MessageBoxState messageBox;
 CharSelectState charSelectStruct;
-extern u8 captainCharIDs[NUM_CAPTAINS];
-s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 UIRecordDescriptor charGridUIRecords[160] = {
     { 0, 6, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },

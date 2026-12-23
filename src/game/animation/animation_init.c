@@ -11,22 +11,16 @@
 #include "game/camera/cutscene_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
+#include "game/camera/camera_script.h"
 
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern AnimSetupEntry animSetupEntries[];
-extern AnimSetupEntry animSetupFielderEntries[];
-extern AnimSetupEntry animSetupScriptEntries[];
-extern u8 *animSetupScripts[];
 
 // Bytes that mark a script in animSetupScripts. A script is a list of setup indexes, ended by END.
 typedef enum _CUTSCENE_SCRIPT_TOKEN {
     CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL = 0xFD, // the byte after it gets RandomInt_Sim(2) added
     CUTSCENE_SCRIPT_TOKEN_END = 0xFE,
 } CUTSCENE_SCRIPT_TOKEN;
-
-// Narrower than model.h: every call here truncates the frame offset to
-// a halfword and the handedness flag to a byte, as these declarations do.
 
 // .text:0x000250FC size:0xE8
 void initVsSituations(void) {
@@ -208,7 +202,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
     int i;
     u8 slot;
 
-    entry = &animSetupFielderEntries[setupIndex];
+    entry = &((AnimSetupEntry*)animSetupFielderEntries)[setupIndex];
     slot = entry->slot;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {

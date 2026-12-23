@@ -1,6 +1,7 @@
 #ifndef _C3_ACTOR_ACT_H_
 #define _C3_ACTOR_ACT_H_
 
+#include "Dolphin/vec.h"
 #include "mssbTypes.h"
 #include "C3/actor.h"
 #include "charPipeline/structures/List.h"
@@ -58,5 +59,16 @@ void renderingRelated(UnkLayoutDrawArg* arg);
 void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 void LoadActorLayout(void* layout);
 void AdjustActorPointers(void* layout);
+
+struct _StadiumModelNode;
+
+struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
+void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
+void fn_800B2C08(Actor* actor, u16 value);
+void ACTTransformByBoneMtx(Actor* actor, u16 bone, Vec* vec);
+void fn_800B2D5C(Actor* actor);
+void fn_800B2DD0(Actor* actor, void* node);
+int fn_800B3C04(s32 slot, struct _StadiumModelNode* node, Mtx camera);
+void ACTSetSkinHeader(Actor* actor, int value);
 
 #endif // _C3_ACTOR_ACT_H_

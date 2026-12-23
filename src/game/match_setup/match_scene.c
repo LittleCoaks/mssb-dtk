@@ -26,6 +26,7 @@
 #include "main/frontend/end_demo.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
 // Drawing-script node of a pause-menu screen.
 typedef struct PauseMenuScene {
@@ -39,18 +40,6 @@ typedef struct PauseMenuScene {
     /* 0x20 */ u16 alpha;
 } PauseMenuScene;
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
-extern s16 hudEventTimings[][4];
-extern UIRecordDescriptor pauseOptionListRecords[];
-extern UIRecordDescriptor pauseSubPanelRecords[];
-extern UIRecordDescriptor pausePageIndicatorRecords[];
-extern u16 pausePageIndicatorFrames[][3];
-extern UIRecordDescriptor pauseControlsMenuRecords[];
-extern u16 controlOptionLabelFrames[8];
-
-extern void initMenuHeaderScene(void);
-extern void messageBox_init(void);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
@@ -850,7 +839,7 @@ void manageEventStates(void) {
                 g_HudEventQueue.framesInCurrentEvent = 60;
             }
         }
-        if (hudEventTimings[g_HudEventQueue.currentEvent][0] >= 0 && started) {
+        if (hudEventTimings[g_HudEventQueue.currentEvent].elementIndex >= 0 && started) {
             insertSceneTask(inGameEventBanner_init, 2);
         }
     }

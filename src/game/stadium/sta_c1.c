@@ -134,8 +134,6 @@ typedef struct _CastlePlacement {
     /*0x13*/ u8 _13;
 } CastlePlacement; // size: 0x14
 
-extern void registerUIContainer(void* a, void* b, int c);
-extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef struct _CastleFireSpawner {
     /*0x00*/ Vec pos;
@@ -830,7 +828,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
     s32 fallCounter;
 
     fallCounter = -smoke->framesLeft;
-    sortParticleGroupByDepth(smoke);
+    sortParticleGroupByDepth((struct ParticleGroup*)smoke);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = smoke->particles;
@@ -1270,7 +1268,7 @@ BOOL castleFireball_updateTrail(HazardParticleGroup* handle) {
     f32 ang;
     f32 mag;
 
-    sortParticleGroupByDepth(handle);
+    sortParticleGroupByDepth((struct ParticleGroup*)handle);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
@@ -1405,7 +1403,7 @@ BOOL castleFireball_updateExplosion(HazardParticleGroup* emitter) {
     HazardParticle* p = emitter->particles;
     u32 i = 0;
 
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -1729,7 +1727,7 @@ BOOL castleFlame_update(HazardParticleGroup* emitter) {
             return FALSE;
         }
     }
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
 

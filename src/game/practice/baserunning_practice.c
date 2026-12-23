@@ -16,8 +16,8 @@
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+#include "main/model/model.h"
 
-extern u8 highLevelSimulationFlag[4];
 
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {

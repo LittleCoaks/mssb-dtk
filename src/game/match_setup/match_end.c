@@ -52,17 +52,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 #include "menus/system/menu_sounds.h"
+#include "game/data_only/gameplay_tables.h"
+#include "main/sound/sound_setup.h"
 
-extern s16 challenge_baseCoinsAwarded[16];
-
-extern u8 challengeTransitionPortraitIDs[];
-extern u8 sceneTransition[];
-extern MatchEndFile CommonUIFiles_matchEnd[];
-extern void messageBox_close(void);
-extern void messageBox_setSubstrings(int, int, int, int);
-extern u8 messageBox[];
-extern u8 menuFxVolumes[];
-extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
@@ -142,7 +134,7 @@ void matchEndGameScreenFunction(void) {
         if (g_GameLogic.framesInGameStatus_copy >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
             messageBox_close();
         }
-        if (messageBox[3] == 4) {
+        if (messageBox.state == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SAVE_CARD;
         }
@@ -178,7 +170,7 @@ void matchEndGameScreenFunction(void) {
         } else {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_DONE;

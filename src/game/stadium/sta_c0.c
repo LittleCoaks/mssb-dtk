@@ -93,8 +93,6 @@ static u8 marioStadiumFileTypes[16] = {
     STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
     STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
 };
-extern StadiumCrowdSeat marioCrowdSeats[32];
-extern StadiumCrowdSeat marioCrowdAltSeats[16];
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 

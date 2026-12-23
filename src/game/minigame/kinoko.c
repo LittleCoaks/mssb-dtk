@@ -95,7 +95,6 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern void setActorTevCallback(s8 index, u32 value);
 
 #define RIBBON_STATE ribbonState
 

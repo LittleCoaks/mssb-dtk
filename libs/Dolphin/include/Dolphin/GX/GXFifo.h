@@ -1,6 +1,7 @@
 #ifndef _DOLPHIN_GXFIFO_H
 #define _DOLPHIN_GXFIFO_H
 
+#include "Dolphin/OS/OSThread.h"
 #include "types.h"
 
 #ifdef __cplusplus
@@ -203,6 +204,9 @@ extern void GXEnableBreakPt(void* breakPtr);
 extern void GXDisableBreakPt();
 
 ////////////////////////////////////////////
+
+OSThread* GXSetCurrentGXThread();
+OSThread* GXGetCurrentGXThread(void);
 
 #ifdef __cplusplus
 };

@@ -25,8 +25,18 @@
 #include "main/mcard/mcard_scene.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/frontend/character_select.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/frontend/menu_header.h"
+#include "main/team_management/team_management.h"
+#include "main/ui/spani_default.h"
+#include "menus/challenge/challenge_character_progress.h"
+#include "menus/challenge/challenge_save_select_ui.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/menu_tables.h"
+#include "Dolphin/stl.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 
 // Frames the save screen stays open after a save succeeds.
 #define SAVE_SELECT_SAVED_CLOSE_FRAMES 100
@@ -62,34 +72,11 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
 };
 
 s16 saveSelectState;
-extern SaveSelectWork saveSelectWork;
-extern MessageBoxOwner saveSelectMessageBox;
-extern MenuControl *menuControlVariables;
-extern struct {
-    u8 _0;
-    u8 _1;
-    u8 fieldingPosition;
-    u8 _3;
-} lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u8 menuFxVolumes[];
-extern SceneChangeState sceneTransition;
 
 extern void saveSelect_initFileMenu(void);
 extern void saveSelect_chooseFileOption(void);
 extern void saveSelect_updateDelete(void);
 extern void saveSelect_loadSavedTeam(void);
-extern void saveSelect_initFileMenuScene(void);
-extern void menuBackground_initTask(void);
-extern void saveSelect_initFileScene(void);
-extern void initMenuHeaderScene(void);
-extern void fn_2_460EC(s32 team);
-extern void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void freeUIContainer(int arg0);
-extern void messageBox_close(void);
-extern s32 messageBox_handleInput(u16 input);
-extern void teamLogoDetermination(s32 team);
-extern void *memcpy(void *dst, const void *src, u32 n);
-extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
@@ -842,8 +829,8 @@ void saveSelect_loadSavedTeam(void) {
         src = &Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW];
         dst = &inMemRoster[0][i];
         copyCharacterStats(dst, src);
-        lineUpInfoStruct[0][i]._1 = i;
-        lineUpInfoStruct[0][i]._0 = i;
+        lineUpInfoStruct[0][i].battingOrder = i;
+        lineUpInfoStruct[0][i].rosterSlot = i;
         cursorPositions.roster.positionSwapMapping[0][i] = g_Challenge.savedLineup[i].fieldingPosition;
         lineUpInfoStruct[0][i].fieldingPosition = g_Challenge.savedLineup[i].fieldingPosition;
     }

@@ -3,8 +3,13 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
 #include "menus/system/menu_utils.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/sound/menu_music.h"
+#include "main/system/controller_init.h"
+#include "menus/options/options_ui.h"
+#include "menus/system/yd_step.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
@@ -21,6 +26,9 @@ extern MenuCursors menuCursors;
 #include "main/system/system_state.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
+
+// The calls here use the u8 result as an int, without extending it again.
+#define SAVED_OPTION ((int (*)(s32))getSavedOptionValue)
 
 enum {
 #if VERSION >= VERSION_US
@@ -60,25 +68,13 @@ char optionsScreenLabels[8][0x20] = {
 };
 
 OptionsState optionsWork;
-extern u8 menuFxVolumes[0x10];
-extern SceneChangeState sceneTransition;
-extern GameSetUpStep gameSetUpStep;
 
-void saveSoundSettings(void);
-int getSavedOptionValue(int index);
-void stopMenuMusic(void);
-void resetMenuMusic(void);
-void startMenuMusic(void);
-void startRumble(int arg0, int arg1, int arg2);
-void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
-void options_openUI(void);
-void changeScreenVariables(u16 screen);
 
 static inline BOOL optionsDiffer(void) {
     BOOL changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
-        g_System.rumbleOn != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
+    if (audioFileDescriptors.enableMusic != SAVED_OPTION(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != SAVED_OPTION(OPTIONS_ITEM_SOUND_MODE) ||
+        g_System.rumbleOn != SAVED_OPTION(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;
@@ -348,8 +344,8 @@ void fn_2_195D8(void) {
 BOOL options_haveSettingsChanged(void) {
     s8 changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
-        g_System.rumbleOn != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
+    if (audioFileDescriptors.enableMusic != SAVED_OPTION(OPTIONS_ITEM_MUSIC) || audioFileDescriptors.soundModeSetting != SAVED_OPTION(OPTIONS_ITEM_SOUND_MODE) ||
+        g_System.rumbleOn != SAVED_OPTION(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;

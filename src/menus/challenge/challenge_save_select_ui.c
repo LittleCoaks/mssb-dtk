@@ -21,13 +21,13 @@
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "menus/system/menu_tables.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
 #include "header_rep_data.h"
 
-extern SaveSelectWork saveSelectWork;
-extern MapObjectAnims *mapObjectAnimsPtr;
 u8 lbl_2_bss_34009C[0xA4];
 // Nothing in the shipped game reads this 0x400-byte buffer. It is this unit's
 // first common (emitted last-defined first), so mwld gives it a 0x4A4 slot:

@@ -2,6 +2,7 @@
 #include "game/stadium/sta_c5.h"
 #include "main/graphics/shadow_blob.h"
 #include "game/stadium/stadium_hazards.h"
+#include "main/system/merge_sort.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c5
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -807,7 +808,7 @@ void dkJungle_sortObjects(Mtx view, StadiumDrawOrder* entries) {
         } while (i-- != 0);
         scratch = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - back) * sizeof(StadiumDrawOrder));
         mergeSort(&entries[back], scratch, stadiumObjectCollision.objectCount - back, sizeof(StadiumDrawOrder),
-                  (s32(*)(const f32*, const f32*))dkJungle_compareF32);
+                  (SortCompareFn)dkJungle_compareF32);
         freeAlignedMemoryBlock(scratch);
         for (i = 0; i < cannonCount; i++) {
             cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[firstCannonObj + i];
@@ -1299,7 +1300,7 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
 #define frames SMOKE_FRAMES
 #endif
 
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     do {
         if (p->startDelay <= 0 && p->framesLeft != 0) {
             setParticleXform(p->width, p->height, p->angle);

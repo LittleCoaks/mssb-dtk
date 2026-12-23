@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "menus/system/menu_work_buffer.h"
+#include "game/match_setup/match_loading.h"
 
 // saveSelectState: steps of saveSelect_update.
 typedef enum SaveSelectStep {
@@ -141,7 +142,7 @@ u32 fn_2_512B8(void);
 void menuMessage_countGlyphs(s32 idx);
 void fn_2_5135C(u8 *arg0, s32 idx);
 void fn_2_513DC(void);
-void fn_2_513E0(void);
+void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void fn_2_513E4(void);
 u16 glyphTextWidthForFont(u16 *p, u16 idx);
 u16 menuMessage_getStringWidth(s32 idx, u16 mode);
@@ -158,5 +159,9 @@ void saveSelect_chooseFile(void);
 void saveSelect_start(u32 priority);
 void fn_2_5268C(void);
 void saveSelect_update(void);
+
+extern MatchFileDescriptor challengeMapTexturesFileDescriptor[1];
+extern MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1];
+extern s16 saveSelectState;
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_SAVE_SELECT_H_

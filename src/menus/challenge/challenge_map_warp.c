@@ -7,12 +7,11 @@
 #include "Dolphin/mtx.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
+#include "main/sound/menu_sound.h"
+#include "menus/challenge/challenge_map_object_states.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "Dolphin/stl.h"
 
-
-extern void mapActor_setState(s32 arg0, s32 arg1);
-extern void mapObject_setState(s32 arg0, s32 arg1);
-extern void playMenuSound(s32 arg0);
-extern void *memcpy(void *dest, const void *src, size_t n);
 
 // Phases of challengeMap_warpTask.
 typedef enum ChallengeWarpPhase {

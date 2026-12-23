@@ -49,6 +49,8 @@ extern void GXGetCullMode(GXCullMode* mode);
 
 ////////////////////////////////////////////
 
+void GXDrawSphere1(u8 subdivisions);
+
 #ifdef __cplusplus
 };
 #endif // ifdef __cplusplus

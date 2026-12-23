@@ -12,8 +12,8 @@
 #include "game/match_setup/match_loading.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
+#include "main/team_management/team_management.h"
 
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 MatchFileDescriptor rosterFileDescriptorGame = {ASSET_DATA_CHARACTER_STATS_AND_LINEUPS};
 
@@ -186,19 +186,19 @@ void debugLoadRosters(void) {
         for (team = 0; team < TEAMS_PER_GAME; team++) {
             lineup = (u8*)rosterFile[0] + teams[team] * 0x48 + 0x4380;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-                lineUpInfoStruct[team][i][0] = i;
-                lineUpInfoStruct[team][i][1] = 0xA;
-                lineUpInfoStruct[team][i][2] = 0xA;
-                lineUpInfoStruct[team][i][3] = FALSE;
+                lineUpInfoStruct[team][i].rosterSlot = i;
+                lineUpInfoStruct[team][i].battingOrder = 0xA;
+                lineUpInfoStruct[team][i].fieldingPosition = 0xA;
+                lineUpInfoStruct[team][i].inLineup = FALSE;
                 for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                     if (lineup[slot] == i) {
                         break;
                     }
                 }
                 if (slot < PLAYERS_PER_TEAM) {
-                    lineUpInfoStruct[team][i][1] = slot;
-                    lineUpInfoStruct[team][i][2] = lineup[slot + PLAYERS_PER_TEAM];
-                    lineUpInfoStruct[team][i][3] = TRUE;
+                    lineUpInfoStruct[team][i].battingOrder = slot;
+                    lineUpInfoStruct[team][i].fieldingPosition = lineup[slot + PLAYERS_PER_TEAM];
+                    lineUpInfoStruct[team][i].inLineup = TRUE;
                 }
             }
         }

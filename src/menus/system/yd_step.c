@@ -17,9 +17,9 @@
 #include "menus/challenge/challenge_screen.h"
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "menus/main_menu/progressive_scan.h"
+#include "main/sound/sound_setup.h"
+#include "static/menu_control.h"
 
-extern menuControlStruct *menuControlVariables;
-extern DrawingSceneStruct *currentDrawingItem;
 void (*pCurrentScreenControlFunction[])(void) = {
     emptyStep,
     titleScreen,
@@ -40,8 +40,6 @@ void (*pCurrentScreenControlFunction[])(void) = {
     challengeModeScreen,
     progressiveScanScreen,
 };
-extern void *audioFileDescriptors[];
-extern int pushSoundGroup(int arg0, void *arg1);
 
 // NOTE: -inline deferred makes MWCC emit functions in REVERSE source order,
 // so definitions below are written in reverse of their final .text addresses.
@@ -82,6 +80,6 @@ void endStepWithState(s16 state) {
 
 // .text:0x000010FC size:0x34 mapped:0x80640190
 int loadMenuAudioGroup(void) {
-    pushSoundGroup(0x1F, audioFileDescriptors[3]);
+    pushSoundGroup(0x1F, audioFileDescriptors.files[2]);
     return 0;
 }

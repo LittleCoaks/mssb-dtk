@@ -4,6 +4,9 @@
 #include "mssbTypes.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/vec.h"
+#include "main/model/actor_object.h"
+#include "main/system/scene_task_list.h"
+#include "main/model/character_model.h"
 
 extern int scissorMode;
 extern int currentDrawView;
@@ -49,5 +52,8 @@ extern void* cameraShakeCallback;
 void initCameraTask(void);
 
 u32 getCurrentDrawView(void);
+
+DrawingSceneStruct* startActorFadeTask(CharacterModel* obj, struct ActorObjectEntry* entry);
+void initCameras(void);
 
 #endif // !__GRAPHICS_CAMERA_PROJECTION_H_

@@ -11,7 +11,7 @@ void LITClearAmbientOverride(void);
 
 void LITXForm(void* arg0, void* arg1);
 
-void LITInitColor(void* light, GXColor* color);
+void LITInitColor(void* light, GXColor color);
 void LITInitDir(void* light, f32 x, f32 y, f32 z);
 void LITInitPos(void* light, f32 x, f32 y, f32 z);
 

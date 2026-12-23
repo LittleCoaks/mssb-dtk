@@ -91,4 +91,7 @@ void cameraControl(void);
 extern inMemCamera *g_pCamera;
 extern inMemCamera g_Camera;
 extern CamScriptContext g_CamScriptContext;
+
+extern u8 framesToSwitchCam[2];
+
 #endif

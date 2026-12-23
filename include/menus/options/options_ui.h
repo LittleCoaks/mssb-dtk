@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "main/ui/ui_records.h"
 
-void menuCamera_setPreset(u8 value);
+void menuCamera_setPreset(int value);
 void options_updateOverlayTask(void);
 void options_initOverlayTask(void);
 void options_updateEditToggleAnim(MenuScene *scene);

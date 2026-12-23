@@ -17,13 +17,10 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
-
-extern MenuCursors menuCursors;
-
-extern GameSetUpStep gameSetUpStep;
-extern menuControlStruct *menuControlVariables;
-/* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of css_updateZMenuMainPage. */
-extern u8 menuFxVolumes[];
+#include "main/frontend/game_set_up_step.h"
+#include "main/sound/sound_setup.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
 
 // .text:0x00078AC0 size:0x4B8 mapped:0x806B7B54

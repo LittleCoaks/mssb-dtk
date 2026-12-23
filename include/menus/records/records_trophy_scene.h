@@ -35,9 +35,6 @@ typedef struct TrophyCameraPose {
     /* 0x0C */ Vec target;
 } TrophyCameraPose; // size 0x18
 
-extern HugeAnimStruct *hugeAnimStructPtr;
-extern TrophyCamera menuCamera;
-extern u8 drawBufferIndex;
 extern Vec trophyFirstModelPrevPos;
 extern f32 trophyFirstModelHeading;
 extern f32 trophyFirstModelRotation[];
@@ -47,8 +44,6 @@ extern f32 trophyModelRotation[];
 extern f32 lastTrophyModelHeading;
 extern u8 lbl_2_bss_B2A4;
 extern u8 trophyCameraMode;
-
-void captainSelectLoad_applyActorAnims(void *table, void *view);
 
 void recordsTrophy_updateFixedCamera(TrophyCamera *camera);
 void recordsTrophy_updateDebugOrbit(TrophyCamera *camera);

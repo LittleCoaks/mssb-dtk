@@ -22,20 +22,14 @@
 #include "main/file/dvd_cancel.h"
 #include "main/frontend/menu_header.h"
 #include "menus/system/menu_work_buffer.h"
-
-// Local prototypes and externs for symbols owned by other units.
-void challenge_showPostGameGrowthTask(void);
-void challengeMap_warpTask(void);
-void mapActor_setState(s32 index, u8 state);
-void playMenuSound(s32 arg);
-void relocateTextBank(void *bank);
-void challengeMap_clearActorShownFlags(void);
-void challenge_unloadEndingFiles(void);
-void challenge_unloadScreenFiles(void);
-void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-void *memcpy(void *dest, const void *src, u32 n);
-
-extern u8 challengeDialogueTextFileDescriptor[];
+#include "main/file/dvdsys.h"
+#include "main/model/model.h"
+#include "main/sound/menu_sound.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_map_warp.h"
+#include "menus/challenge/challenge_screen.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "Dolphin/stl.h"
 
 typedef enum ChallengeScriptTaskPhase {
     SCRIPT_TASK_SETUP = 0,
@@ -635,8 +629,6 @@ s32 *challengeScriptTable[55] = {
 s32 *challengeScriptAltTable[] = {challengeScript1};
 s32 challengeScriptBuffer[0x1000];
 
-void menuMessage_closeWindowsTask(void);
-void menuMessage_openWindowsTask(void);
 
 #define SCRIPT() (menuWork->eventPc)
 
@@ -1324,7 +1316,7 @@ void challenge_loadDialogueTextTask(void) {
     switch (item->phase) {
     case LOAD_DIALOGUE_TEXT_PHASE_START:
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] =
-            (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
+            (TextBank *)ARAMTransfer(&challengeDialogueTextFileDescriptor, 0, 1, 0);
         item->phase = LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD;
         break;
     case LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD:

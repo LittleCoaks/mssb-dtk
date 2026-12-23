@@ -39,6 +39,8 @@
 #include "C3/light/light.h"
 #include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
+#include "game/stadium/sta_c2.h"
+#include "main/graphics/graphic.h"
 
 // The kinds of block the garden places; `variant` is the kind a block turns
 // into when hit (a mystery block rolls one at load).
@@ -169,11 +171,6 @@ typedef struct _GardenHitFxScene {
 
 typedef void (*GardenHitFn)(int idx, int collisionType, void* hit);
 
-extern void setParticleQuadSize(f32 w, f32 h);
-extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern UIRecordDescriptor peachGardenRecords[];
-extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _GardenCameraSlot {
     /*0x00*/ u32 _00;
@@ -329,7 +326,7 @@ void peachGarden_preUpdate(void) {
     updateGameStatusFlag();
     if (g_GameLogic.framesInLiveBallScene >= 0) {
         PSMTXCopy(getCameraByMode(0)->view, poolDrawTasks[drawBufferIndex].mtx);
-        addDrawCallback(1, &poolDrawTasks[drawBufferIndex]);
+        addDrawCallback(1, (void*)&poolDrawTasks[drawBufferIndex]);
     }
 }
 
@@ -1251,7 +1248,7 @@ BOOL peachGarden_updateFountainSpray(GardenSprayEmitter* emitter) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
         return FALSE;
     }
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {

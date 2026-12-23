@@ -88,4 +88,9 @@ typedef struct LayoutFrameInfo {
 
 u32 getUIPartRecord(void* layout, u32 element, u32 part, int frame, LayoutFrameInfo* out);
 
+extern u8 uiDrawingWorldSpace;
+extern f32 uiPlaneDistance;
+extern f32 uiDesignDistance;
+void getSinCos(f32 angle, f32* out);
+
 #endif // !__UI_UI_DRAW_H_

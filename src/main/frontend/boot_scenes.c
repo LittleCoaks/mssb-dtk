@@ -106,8 +106,6 @@ void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
-extern SceneChangeState sceneTransition;
-void registerUIContainer(void* buffer, void* textures, s32 id);
 void bootScenes_updateLogos(void);
 void bootScenes_updateHealthWarning(void);
 void setBootVideoMode(BOOL progressive);
@@ -904,7 +902,7 @@ void bootScenes_load(void) {
             file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
-            registerUIContainer(scene->titleTextures->layout, scene->titleTextures->textures, 0x16);
+            registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
             scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, (s32)scene->bootTextures, 0, 0);
             scene->step++;

@@ -22,6 +22,8 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
+#include "game/match_setup/match_main.h"
+#include "main/team_management/character_tables.h"
 
 extern void processStreamCommandQueue(void);
 
@@ -51,27 +53,6 @@ typedef struct SoundEmitterState {
 struct SoundCrowdEffects sound_crowd_EffectsStruct;
 SoundEmitterState sndEmitter;
 
-unsigned long sndRemoveListener(SND_LISTENER* li);
-unsigned long sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir,
-                                 SND_FVECTOR* heading, SND_FVECTOR* up, u8 vol, SND_ROOM* room);
-unsigned long sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir,
-                              SND_FVECTOR* heading, SND_FVECTOR* up, f32 front_sur, f32 back_sur,
-                              f32 soundSpeed, unsigned long flags, unsigned char vol,
-                              SND_ROOM* room);
-bool32 sndCheckEmitter(SND_EMITTER* em);
-unsigned long sndRemoveEmitter(SND_EMITTER* em);
-bool32 sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol,
-                         SND_ROOM* room);
-bool32 sndSeqGetValid(s32 unk);
-
-extern u8 streamVolumes[];
-extern u32 jukeboxGetState(void);
-extern u32 jukeboxGetMode(void);
-extern void jukeboxSetMode(u32 mode);
-extern void jukeboxClearQueue(u32 mode);
-extern u16 jukeboxGetVolume(void);
-extern void jukeboxSetVolume(u8 arg1, u8 arg2);
-
 
 // Per-sound volume/reverb mix table, indexed by soundNumber - SOUND_EFFECT_MIX_FIRST_ID.
 typedef struct SoundEffectMix {
@@ -79,8 +60,6 @@ typedef struct SoundEffectMix {
     u8 reverb;
 } SoundEffectMix;
 
-extern CutsceneState cutsceneStateStorage;
-bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
 #define SOUND_EFFECT_MIX_COUNT 102
 
@@ -218,8 +197,6 @@ u16 stadiumHazardSoundIDBases[16] = {
     585, 593, 600, 15, 23, 15, 63, 0,
 };
 
-// Minigame sound ids, then a 0 that ends the list.
-#define MINIGAME_SOUND_ID_COUNT 57
 u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1] = {
     726, 727, 728, 729, 737, 738, 739, 740,
     741, 742, 733, 734, 735, 736, 730, 731,
@@ -413,9 +390,6 @@ SND_FVECTOR listenerUpVector = {0.0f, -1.0f, 0.0f};
 
 SND_FVECTOR emitterDefaultVelocity = {0.0f, 0.0f, 0.0f};
 
-unsigned long sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
-                            f32 comp, unsigned long flags, unsigned short fxid, unsigned char maxVol,
-                            unsigned char minVol, SND_ROOM* room);
 
 static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int screenX;

@@ -28,10 +28,8 @@
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
 #include "menus/system/menu_sounds.h"
+#include "main/sound/sound_setup.h"
 
-extern u8 menuFxVolumes[];
-extern SceneChangeState sceneTransition;
-extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)

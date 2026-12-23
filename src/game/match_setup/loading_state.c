@@ -15,12 +15,9 @@
 #include "game/stadium/stadium_framework.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/scene_fx.h"
+#include "main/file/character_files.h"
 
-
-
-extern MatchFileDescriptor StadiumFiles[];
-extern u8 g_SceneEffects[0x480];
-extern void cancelStadiumFileLoad(void);
 
 // Steps for manageLoadingState (node->state). Step 6 calls fn_3_BD7D8 and is left as a number.
 typedef enum _STADIUM_LOAD_STATE {
@@ -99,7 +96,7 @@ void manageLoadingState(void) {
         }
         break;
     case STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS:
-        if (g_SceneEffects[0x3B0] == 0) {
+        if (g_SceneEffects.hudLoaded == 0) {
             node->state = 6;
         }
         break;

@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/data_only/table_shapes.h"
 #include "main/system/video_rate.h"
+#include "game/match_setup/match_end.h"
 
 // Tables defined in gameplay_tables.c. That file defines several of them as plain arrays, so it
 // does not include this header.
@@ -106,6 +107,8 @@ extern VecXZ presetFielderLocations[11];           // [presetLocationToStandAt]
 extern VecXZ fielderStartingCoords_bunt[4];
 extern VecXZ fielderStartingCoords_holdRunners[4][3];
 extern VecXZ fielderStartingCoords_outfield[4];
+extern VecXZ dugoutCoordinates[7][2];               // [stadium][home team]
+extern VecXZ fieldingStartingCoords_regular[9];    // [fielder], pitcher first
 extern VecXZ dugoutExitFormationOffsets[9];
 extern f32 dugoutExitFormationAngles[7][2];        // [stadium][home team]
 
@@ -172,5 +175,14 @@ extern u8 bulletBallConstants[VIDEO_RATES][10];
 extern f32 eggConstants[8];
 extern s16 yoshiBirdoStarPitchRanges[];
 extern f32 waluigiStarPitchOffsetAndDistances[3];
+
+extern s16 defaultPitcherStats[6];
+extern f32 fielderJoggingSpeeds[VIDEO_RATES][2][22];
+extern s16 challenge_baseCoinsAwarded[16];
+extern E(u8, CHAR_ID) challenge_minigames_opponentCharIDs[0x48];
+extern u8 rumbleFramesByStrength[VIDEO_RATES][10];
+extern u8 starChanceProb[1];
+extern u8 challengeTransitionPortraitIDs[8];
+extern MatchEndFile CommonUIFiles_matchEnd[];
 
 #endif // !__GAME_DATA_ONLY_GAMEPLAY_TABLES_H_

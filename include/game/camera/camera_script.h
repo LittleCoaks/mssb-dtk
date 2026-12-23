@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation/animation_init.h"
 
 // Commands of the camera scene scripts (camScene_*), run by camScript_runCommands. A script is a list of s32: a
 // command and its arguments, one after the other. Commands that wait, and END, stop the script for the frame.
@@ -392,5 +393,8 @@ Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f3
 void camScript_initScripts(void);
 BOOL camScript_loadMotionFile(void);
 void camScript_allocMotionBuffers(void);
+
+extern AnimSetupEntry animSetupEntries[113];
+extern u32 animSetupFielderEntries[];
 
 #endif // !__GAME_CAMERA_CAMERA_SCRIPT_H_

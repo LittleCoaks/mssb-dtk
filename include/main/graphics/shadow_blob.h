@@ -6,6 +6,7 @@
 #include "C3/geoPalette.h"
 #include "main/ui/ui_records.h"
 #include "main/system/sub.h"
+#include "Dolphin/vec.h"
 
 s32 getShadowMapSuppressed(void);
 void setShadowMapSuppressed(s32 value);
@@ -63,5 +64,10 @@ typedef enum DISPLAY_STATE_KIND {
 void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
 void setupFlatShadowTev(void);
 void initStadiumRampTexObj(TextureRecord* texture);
+
+void captureShadowTexture(void);
+void queueShadowBlob(int idx, Vec* pos, Vec* dir, int flag);
+u8 getShadowGreyLevel(void);
+void setShadowGreyLevel(u8 value);
 
 #endif // !__MAIN_GRAPHICS_SHADOW_BLOB_H_

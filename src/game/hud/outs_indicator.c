@@ -8,10 +8,10 @@
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"
 #include "main/system/scene_task_list.h"
+#include "game/hud/hud_scoreboard.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"
 
-extern UIRecordDescriptor outsIndicatorRecords[];
 
 static const f32 lbl_3_rodata_1660 = 56.0f;
 

@@ -96,4 +96,6 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
                                                 s16 boxCount);
 BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* triangleGroup);
 
+BALL_COLLISION_TYPE checkStadiumBoundingBoxCollision(VecSrcDst* inVec, CollisionStruct* outCollision);
+
 #endif // !__GAME_BALL_COLLISION_PRIMITIVES_H_

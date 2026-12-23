@@ -10,13 +10,13 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/assets.h"
+#include "main/ui/transition_portrait_draw.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
 // (docs/splits.md, 2026-11-21).
 
 SceneChangeState sceneTransition;
-extern int rand(void);
-extern void drawLoadingTipTexture(SceneTransitionTask* task);
 
 // The loading tip textures are the last 17 entries of CommonUIFiles_main (see match_transition.c).
 #define LOADING_TIP_TEXTURE_BASE 0x2D

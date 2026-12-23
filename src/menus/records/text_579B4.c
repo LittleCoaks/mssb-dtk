@@ -11,15 +11,11 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
-
-// Local prototypes for symbols owned by other units.
-void fn_2_1FF10(s32 arg0);
-void debugMenu_moveCursor(s32 arg0);
-void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
-void calcGrandPrixPoints(void *dst, void *src);
-
-extern s16 dictionaryEntryPageCounts[];
-extern u8 recordsCharacterToCharID[];
+#include "main/frontend/stat_rating.h"
+#include "main/team_management/character_tables.h"
+#include "main/ui/spani_default.h"
+#include "menus/challenge/challenge_board.h"
+#include "menus/dictionary/dictionary.h"
 
 MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
@@ -1534,7 +1530,6 @@ s16 growthGridToRecordsCharacter[36] = {
 };
 
 
-
 static inline u16 recordsButtons(void) {
     return g_PadInput[menuWork->activePort].trg;
 }
@@ -1702,7 +1697,7 @@ void records_loadSelectedGrandPrixRecord(void) {
     menuWork->grandPrixRecord.points = savedRecords->grandPrixBest[i].points;
     menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[i].charID;
     menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[i].place;
-    calcGrandPrixPoints(menuWork->grandPrixScores, &menuWork->grandPrixRecord);
+    calcGrandPrixPoints(menuWork->grandPrixScores, (MiniGrandPrixScoreInput*)&menuWork->grandPrixRecord);
     memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
     memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));
     menuWork->grandPrixRecord.minigameScores[0] = menuWork->originalGrandPrixRecord.minigameScores[0];

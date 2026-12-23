@@ -96,4 +96,7 @@ extern s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT];
 extern s16 toyField_coinLifetimeFrames[VIDEO_RATES][4];
 extern s16 minigameTuningConstants[VIDEO_RATES][9];
 
+extern u8 aILevel[4];
+extern f32 toyFieldFielderStartCoords[3][2];
+
 #endif // !__GAME_MINIGAME_TOY_FIELD_H_

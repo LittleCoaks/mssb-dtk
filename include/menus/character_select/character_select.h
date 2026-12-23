@@ -71,4 +71,7 @@ void cssRandomFillRoster(u8 port);
 void characterSelectControls(u16 team);
 void teamSelectScreenMain(void);
 
+extern E(s16, CHAR_ID) demoRostersWarioDK[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+extern E(s16, CHAR_ID) demoRostersMarioWario[TEAMS_PER_GAME * PLAYERS_PER_TEAM];
+
 #endif // !__MENUS_CHARACTER_SELECT_CHARACTER_SELECT_H_

@@ -41,6 +41,9 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/animation/animation_dispatch.h"
+#include "game/match_setup/match_loading.h"
 
 // Frames from the start of the windup until the ball leaves the hand.
 typedef struct PitcherWindupFrames {
@@ -63,14 +66,8 @@ PitcherWindupFrames pitcherWindupFrames[VIDEO_RATES] = {
 
 static u32 lbl_3_bss_172C[7];
 
-extern u8 hitByPitchHitboxes[];
-extern f32 bOD_bB_maxMovement[4];
 
-extern u8 highLevelSimulationFlag[4];
 #define SFX_HIT_BY_PITCH 0x170
-extern s16 g_BatterAnimState[8];
-extern VecXZ fieldingStartingCoords_regular[9];
-extern void QueueTextToDisplay(int popupCode, int unused);
 
 static u32 pad_05_00001728_bss;
 
@@ -785,7 +782,7 @@ void endAtBatNonHit(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     } else if (g_Pitcher.framesSinceAtBatEnded == transitionFrames - FRAMES(30) - 1) {
-        if (g_BatterAnimState[3] > FRAMES(30) - 1) {
+        if (g_BatterAnimState.reactionFramesLeft > FRAMES(30) - 1) {
             g_Pitcher.framesSinceAtBatEnded -= 1;
         } else {
             determineIfReplayShouldPlay();

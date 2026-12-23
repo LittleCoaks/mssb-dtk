@@ -42,4 +42,8 @@ typedef enum _MCARD_DIALOG {
 void memoryCardTask(void);
 void startMemoryCardCheck(void);
 
+u8 getSavedOptionValue(s32 which);
+void startMemoryCardTask(u8 slot, u8 port, u8 chan, u8 async, u8 unk19, u8 operation, u8 blockMask, u8 challengeSlot,
+                         u8 dialogKind);
+
 #endif // !__MCARD_MCARD_SCENE_H_

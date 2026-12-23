@@ -13,6 +13,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
+#include "main/model/model.h"
 
 /* currentDrawingItem->state in viewer2D_texViewer */
 enum TEX_VIEWER_STATE {
@@ -84,12 +85,6 @@ typedef struct Viewer2DScene {
     /*0x1A*/ u8 cursor;
 } Viewer2DScene;
 
-extern void unregisterTransientUIContainers(void);
-extern void relocateTextBank(void *arg0);
-extern void clearUIRecordFlags(s32 arg0);
-extern void clampUIRecordFrame(s32 arg0, s32 arg1);
-extern void setUIPartTexture(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
-extern u16 getUIElementFrameTexture(u8 arg0, s32 arg1, s32 arg2);
 
 typedef struct Viewer2DState {
     /*0x00*/ s32 screen;
@@ -241,7 +236,7 @@ void viewer2D_texViewer(void) {
 
     switch (currentDrawingItem->state) {
     case TEX_VIEWER_INIT:
-        relocateTextBank(gViewer2DTextBank);
+        relocateTextBank((TextBank*)gViewer2DTextBank);
         gTextBank = gViewer2DTextBank + 4;
         lbl_1_common_bss_47698.fields.unk0 = 0;
         clearBytes(lbl_1_common_bss_47698.fields.unk2, sizeof(lbl_1_common_bss_47698.fields.unk2));

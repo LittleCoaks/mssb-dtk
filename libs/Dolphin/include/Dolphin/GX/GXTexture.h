@@ -84,6 +84,8 @@ extern u32 GXGetTexObjWidth(GXTexObj* obj);
 
 ////////////////////////////////////////////
 
+u32 GXGetTexObjHeight(GXTexObj* obj);
+
 #ifdef __cplusplus
 };
 #endif // ifdef __cplusplus

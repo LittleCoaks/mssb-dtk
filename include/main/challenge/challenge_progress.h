@@ -15,4 +15,6 @@ int challenge_getStarRank(int charID);
 int determineIfMissionDescriptionIsShown(int charID);
 int countStarMissionsCompleted(int charID);
 
+extern u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT];
+
 #endif // !__CHALLENGE_CHALLENGE_PROGRESS_H_

@@ -12,6 +12,11 @@
 #include "main/system/system_state.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
+#include "main/frontend/boot_scenes.h"
+#include "main/frontend/game_settings_values.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "static/menu_control.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
 
@@ -52,7 +57,6 @@ typedef struct TitlePrompt {
 TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *titlePrompt;
-extern menuControlStruct *menuControlVariables;
 
 DebugMenuText debugMenuText_titleScreen = {
     { "BAT FIRST", "BAT LAST" },
@@ -129,12 +133,6 @@ char titleScreenOptionNames[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
-void resetGameSettingsToDefaults(void);
-void requestMenuSoundGroupLoad(void *item);
-TitlePrompt *startBootScenes(void);
-void startMemoryCardCheck(void);
-void setSoundOutputMode(s32 mode);
-void changeScene(u8 request, u16 duration);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
 void titleScreen(void) {
@@ -144,7 +142,7 @@ void titleScreen(void) {
         if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
-        titlePrompt = startBootScenes();
+        titlePrompt = (struct TitlePrompt*)startBootScenes();
         work->state = TITLE_STATE_WAIT;
         break;
     case TITLE_STATE_WAIT:

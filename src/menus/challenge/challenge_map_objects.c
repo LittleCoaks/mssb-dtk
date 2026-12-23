@@ -19,8 +19,9 @@
 #include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
-
-typedef void (*MapObjectDrawFn)(s32 idx);
+#include "main/sound/menu_sound.h"
+#include "menus/challenge/challenge_map_events.h"
+#include "menus/challenge/challenge_map_models.h"
 
 // drawStep in the draw functions below. Each function has its own steps.
 typedef enum MapObjectFadeInFixedStep {
@@ -66,20 +67,12 @@ extern MapObjectFn mapObjectShowBSteps[];
 extern Vec mapObjectDebugPrevPos;
 extern MapObjectDrawFn mapObjectDrawFns[];
 
-extern HugeAnimStruct *hugeAnimStructPtr;
-extern MapObjectAnims *mapObjectAnimsPtr;
-
-extern DrawingSceneStruct *currentDrawingItem;
 
 // Three accessors only match through this cast.
 #define MAP ((ChallengeState *)(u8 *)challengeState)
 #define ACTOR_ENTRIES (*(MenuActorEntry **)&hugeAnimStructPtr->actorEntries)
 
 f32 mapObjectDebugHeading;
-
-extern void playMenuSound(s32 arg0);
-void mapEvent_countCoinsUp(void);
-
 
 
 static inline void setState(int idx, u8 state) {

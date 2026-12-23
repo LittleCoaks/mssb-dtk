@@ -12,12 +12,11 @@
 #include "main/file/disk_read.h"
 #include "main/file/assets.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "musyx/musyx.h"
 
-extern SceneChangeState sceneTransition;
-BOOL fadeOutStream(u32 frames, u32 target);
-s32 playMenuSound(int sfx);
-extern u8 menuFxVolumes[];
-u32 sndFXStartEx(u16, u8, u8, u8);
 
 typedef enum ChallengeUseItemPhase {
     USE_ITEM_PHASE_START = 0,

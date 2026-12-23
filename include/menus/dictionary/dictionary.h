@@ -31,4 +31,6 @@ void dictionary_updateListCursor(TextScene *scene, MenuEntry *entry);
 void dictionary_updateScrollArrows2(TextScene *scene, MenuEntry *entry);
 void dictionary_updateScrollArrows(TextScene *scene, MenuEntry *entry);
 
+extern s16 dictionaryEntryPageCounts[232];
+
 #endif // !__MENUS_DICTIONARY_DICTIONARY_H_

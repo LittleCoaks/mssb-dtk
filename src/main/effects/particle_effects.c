@@ -13,6 +13,17 @@
 #include "main/graphics/screen_capture.h"
 #include "main/model/character_lighting.h"
 #include "game/animation/firework_point.h"
+#include "game/stadium/stadium_hazards.h"
+#include "main/graphics/camera_projection.h"
+#include "main/model/model.h"
+#include "main/model/stadium_lights.h"
+#include "main/system/memory_stack.h"
+#include "C3/geoPalette/DisplayObject.h"
+#include "Dolphin/OS/OSError.h"
+#include "main/system/merge_sort.h"
+
+// The counts here are ints. Passing them as the u32 of merge_sort.h gives different registers.
+#define MERGE_SORT ((void (*)(void*, void*, int, int, SortCompareFn))mergeSort)
 
 /* Pools. The free lists link each entry to the next one, so the init loops stop one short. */
 #define PARTICLE_GROUP_POOL_SIZE 16
@@ -44,11 +55,6 @@ f32 particleCos(s32 angle);
 f32 particleSin(s32 angle);
 void* sortParticleList(void* head, s32 count);
 void spawnParticleBurst(Vec* pos, Vec* dir, void* params, s32 id);
-void makeBillboardRotation(void* a, void* b);
-void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
-void* _OSAllocFromHeap(s32 alignment, s32 size);
-void freeMemoryBlock(void* block);
-void OSReport(const char* message, ...);
 s32 compareParticleZ(const f32* a, const f32* b);
 u8 updateAndDrawWaterRipple(u8* group, u8* item);
 u8 updateAndDrawSplashSpray(u8* group, u8* item);
@@ -56,12 +62,6 @@ BOOL drawFireball(u8* group);
 BOOL updateAndDrawFlares(u8* group);
 BOOL updateAndDrawFirework(u8* group);
 BOOL updateAndDrawSparkParticles(u8* group);
-extern u8 inputParams[];
-extern u8 sceneLights[];
-extern UIBlurState screenBlurState;
-void SetFogNone(void);
-u32 getCurrentDrawView(void);
-void* getDrawCamera(int mode);
 BOOL updateAndDrawBouncingParticles(u8* group);
 
 /* Head of the list of active groups: only the links of a ParticleGroup. */
@@ -383,19 +383,6 @@ typedef struct ChargeEmitter {
     /* 0x20 */ s16 texIndex;
 } ChargeEmitter;
 
-typedef struct FlareParams {
-    /*0x00*/ u32 texture;
-    /*0x04*/ s32 texIndex;
-    /*0x08*/ s32 size;
-    /*0x0C*/ s32 endSize;
-    /*0x10*/ s32 peakAlpha;
-    /*0x14*/ s32 life;
-    /*0x18*/ u32 _18[8];
-    /*0x38*/ u32 red;
-    /*0x3C*/ u32 green;
-    /*0x40*/ u32 blue;
-} FlareParams;
-
 u16 particleWhiteTexture[4][4] __attribute__((aligned(32))) = {
     {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
     {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
@@ -539,7 +526,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
             i++;
             node = node->next;
         }
-        mergeSort(buf, buf + count, count, sizeof(ParticleSortEntry), compareParticleZ);
+        MERGE_SORT(buf, buf + count, count, sizeof(ParticleSortEntry), (SortCompareFn)compareParticleZ);
         head = buf->node;
 
         p = buf;
@@ -690,7 +677,6 @@ BOOL particleGroupTypeExists(u8 id);
 void freeParticleGroupsOfType(u8 arg0);
 ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll);
 void freeParticleList(void* particles);
-void sortParticleGroupByDepth(ParticleGroup* group);
 f32 particleSin(s32 angle);
 f32 particleCos(s32 angle);
 void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth);
@@ -1373,9 +1359,9 @@ void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* 
     if (player < 0 || player >= HUGE_ANIM_OBJECT_COUNT || hugeAnimStruct.objects[player] == NULL) {
         return;
     }
-    getAnimRelatedCoordinates(player, id, &pos);
+    getAnimRelatedCoordinates(player, id, (struct _VecXYZ*)&pos);
     if (other >= 0 && other < HUGE_ANIM_OBJECT_COUNT && hugeAnimStruct.objects[other] != NULL) {
-        getAnimRelatedCoordinates(other, id, &v);
+        getAnimRelatedCoordinates(other, id, (struct _VecXYZ*)&v);
         PSVECSubtract(&v, &pos, &v);
         PSVECScale(&v, 0.5f, &v);
         PSVECAdd(&pos, &v, &pos);
@@ -1602,7 +1588,7 @@ static inline BurstParticle* sortBurstParticles(BurstParticle* head, int count) 
             i++;
             node = node->next;
         }
-        mergeSort(buf, buf + count, count, sizeof(ParticleSortEntry), compareParticleZ);
+        MERGE_SORT(buf, buf + count, count, sizeof(ParticleSortEntry), (SortCompareFn)compareParticleZ);
         head = (BurstParticle*)buf->node;
 
         p = buf;
@@ -3609,7 +3595,7 @@ void updateFireworkLight(void) {
 
     if (--light->framesLeft == 0) {
         fireworkLightTask = NULL;
-        unpackLightParams(&inputParams[g_d_GameSettings._54 * 0x2C], sceneLights);
+        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
         removeCurrentDrawingItem();
     } else {
         light->light.r = light->color[0];
@@ -4038,7 +4024,7 @@ static inline ParticleNode* sortParticleNodes(ParticleNode* node, s32* remaining
             i++;
             node = node->next;
         }
-        mergeSort(buf, buf + *remaining, *remaining, sizeof(ParticleSortEntry), compareParticleZ);
+        MERGE_SORT(buf, buf + *remaining, *remaining, sizeof(ParticleSortEntry), (SortCompareFn)compareParticleZ);
         node = buf->node;
 
         pos = buf;

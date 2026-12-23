@@ -6,6 +6,7 @@
 #include "main/system/memory_stack.h"
 #include "Dolphin/OS/OSError.h"
 #include "string.h"
+#include "C3/actor/act.h"
 
 /* Size of each actor buffer in handItemActorBuffers (cf. ACTOR_BUFFER_SIZE for actorBuffers). */
 #define OBJ_BUFFER_SIZE 0x1BC0
@@ -15,7 +16,6 @@ u8* handItemActorBuffers[28];
 u32 actorSize;
 u32 lbl_803CBC58;
 
-void ACTSetSkinHeader(Actor* actor, int value);
 u8* f_InitDisplayObj(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
 
 #define OBJ_ALIGN32(size) (((size) + 0x1F) & ~0x1F)

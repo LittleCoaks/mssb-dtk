@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
+#include "main/model/actor_object.h"
+#include "main/model/character_model.h"
 
 /*
  * The types of main/model/body_physics.c, which the debug scenes also use.
@@ -92,5 +94,9 @@ s32 rodStepBounce(RigidBody* obj);
 void ropeStep(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind);
 RopeNode* ropeInit(s32 count, RopeParams* rope, RopeNode* nodes, f32 floorY, f32 mass);
 void ropeSetDefaults(RopeParams* rope);
+
+void startBodyHoldTask(RigidBody* body, int objectIndex, void (*callback)(BOOL), u16 bone, void* handTrack);
+void startTrackedBody(CharacterModel* anim, ActorObjectEntry* entry, s32 slot);
+void trackedBodyStop(void);
 
 #endif // !__MODEL_BODY_PHYSICS_H_

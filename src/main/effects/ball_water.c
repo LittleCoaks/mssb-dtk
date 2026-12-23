@@ -10,6 +10,8 @@
 #include "main/model/character_model.h"
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
+#include "main/frontend/stat_rating.h"
+#include "main/team_management/character_tables.h"
 
 // 0x800638CC-0x80064754: one translation unit. resetAllFielderSplashes and
 // resetFielderSplashState reset the static fielderSplashes that
@@ -249,8 +251,6 @@ void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height) {
     spawnPuff(pos, withSpray, size, height);
 }
 
-extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 
 void loadDefaultMinigameRecords(void) {
     s32 i;

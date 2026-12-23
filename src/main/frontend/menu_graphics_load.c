@@ -16,6 +16,7 @@
 #include "game/match_setup/match_loading.h"
 #include "main/graphics/graphic.h"
 #include "main/system/video_rate.h"
+#include "main/file/character_files.h"
 
 
 void scoutFlagHelp_update(void) {
@@ -64,7 +65,6 @@ typedef struct VideoRateAnimFiles {
 
 #define ANIM_STEP_60HZ 0.5f // an animation frame lasts two video frames at 60 Hz
 
-extern MatchFileDescriptor CharacterFiles[];
 
 s32 videoIs50Hz;
 u8 videoRateChosen;

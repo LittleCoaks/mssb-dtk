@@ -9,8 +9,8 @@
 #include "game/stats/run_scoring.h"
 #include "game/challenge/star_missions.h"
 #include "game/math/saturating_increment.h"
+#include "main/team_management/team_management.h"
 
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // Lineup slot or position for a player who is not in the lineup. The lineup slot starts at 0. 0xA is set only on the
 // displaced pitcher's entry when a DH is in the lineup. game_rel_entry.c writes the same value.
@@ -186,7 +186,7 @@ void initializeStats(void) {
     // Both passes read and write team 0; team 1's onFieldForAPitch flags are never seeded here.
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (lineUpInfoStruct[0][i][3] == 1) {
+            if (lineUpInfoStruct[0][i].inLineup == 1) {
                 BatterStats_P1_P2[0][i].onFieldForAPitch = 1;
             }
         }
@@ -238,7 +238,7 @@ void resetGameControlVars_duringNewInning(void) {
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-            if (lineUpInfoStruct[team][slot][3] == 1) {
+            if (lineUpInfoStruct[team][slot].inLineup == 1) {
                 playerAppearances[team][slot].lastInning = g_Scores.Inning;
             }
         }

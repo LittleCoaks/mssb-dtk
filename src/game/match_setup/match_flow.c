@@ -54,19 +54,12 @@
 #include "game/stadium/stadium_draw.h"
 #include "HugeAnimStruct.h"
 
-extern SimulationControl g_SimulationControl;
-extern u8 highLevelSimulationFlag[4];
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/match_loading.h"
+#include "main/ui/match_transition.h"
 
-
-extern void QueueTextToDisplay(int code, int arg1);
-extern void clearHudPopupQueue(void);
-extern int reloadFieldModelsStep(int arg0);
-extern u8 challengeTransitionPortraitIDs[];
-extern u8 sceneTransition[];
-extern u8 starChanceProb;
-extern void freeSceneTransitionTexture(void);
 
 // Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
 #define AT_BAT_LOCKOUT_FRAMES FRAMES(90)
@@ -323,7 +316,7 @@ void gameStartMovie_update(void) {
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
                 }
-                if (sceneTransition[0x13] != 0) {
+                if (sceneTransition.covered != 0) {
                     g_GameLogic.framesOfExitingToMenu = 1;
                 }
                 return;
@@ -404,7 +397,7 @@ void gameStartMovie_update(void) {
         break;
     case GAME_START_MOVIE_STEP_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_DONE;
         }
         break;
@@ -540,7 +533,7 @@ void matchTransitionPrepareNextAB(void) {
             if ((g_RunningLogic.runnersAtStartOfPlayMask & 0xFFF0) != 0) {
                 break;
             }
-            if (RandomInt_Sim(100) < starChanceProb) {
+            if (RandomInt_Sim(100) < starChanceProb[0]) {
                 g_GameLogic.starChanceState = STAR_CHANCE_STATE_ACTIVE;
                 g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_REQUESTED;
             }
@@ -1186,7 +1179,7 @@ void inningChange(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_WAIT_FOR_FADE;
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_WAIT_FOR_FADE) {
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_PREPARE_NEXT_PLAY;
         }
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_PREPARE_NEXT_PLAY) {
@@ -1390,7 +1383,7 @@ void endOfMatch(void) {
         g_GameLogic.gameStatusStep = END_OF_MATCH_STEP_WAIT_FOR_FADE;
         break;
     case END_OF_MATCH_STEP_WAIT_FOR_FADE:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = END_OF_MATCH_STEP_CHOOSE_SCREEN;
@@ -1629,7 +1622,7 @@ void demo_checkForExit(void) {
         if (skippable != 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0 && skippable != 0) {
+        if (sceneTransition.covered != 0 && skippable != 0) {
             if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
                 g_MatchHudState[MATCH_HUD_REMOVE_ALL] = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;

@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "main/model/character_model.h"
 
 #define FIXED_POINT_SCALE 100000.0f // the particle tables hold their values times this
 
@@ -38,5 +39,8 @@ extern void* effectTexture;
 void spawnParticleRing(Vec* pos, ParticleBurstParams* params);
 void spawnDust(Vec* pos);
 void spawnColoredDust(Vec* pos, u8 colorIndex);
+
+void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame);
+void hitByPitchEffect(CharacterModel* obj, int arg1, int colorIndex, f32 frame);
 
 #endif // !__EFFECTS_DUST_H_

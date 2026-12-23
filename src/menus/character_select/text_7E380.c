@@ -10,8 +10,8 @@
 #include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/team_panel_anim.h"
+#include "menus/captain_select/captain_model_load.h"
 
-void captainSelect_setModelVisible(s32 port, s32 flag);
 
 // .text:0x000805DC size:0x250 mapped:0x806BF670
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {

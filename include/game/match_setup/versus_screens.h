@@ -2,6 +2,11 @@
 #define __GAME_MATCH_SETUP_VERSUS_SCREENS_H_
 
 #include "mssbTypes.h"
+#include "game/animation/animation_init.h"
+
+// Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
+// and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
+#define CHARACTER_TABLE_LENGTH (NUM_CHOOSABLE_CHARACTERS + 1)
 
 #define VS_SITUATION_COUNT 33
 // Row 0x1C of vsSituations, a captain against a captain (captainMatchup 1). Exhibition games pick it from the table; the Challenge scout star mission reuses it.
@@ -33,7 +38,7 @@ extern VsSituation vsSituations[VS_SITUATION_COUNT];
 void cutscene_crossfadeTask(void);
 void cutscene_holdPictureTask(void);
 BOOL chooseVsScreenSituation(void);
-BOOL isCaptainFielderAnimFinished(void);
+BOOL isCaptainFielderAnimFinished(int unused);
 BOOL isActorAnimFinished(int index);
 void resetVsSituationsForInning(void);
 void fn_3_22944(void);
@@ -50,5 +55,15 @@ void postReplayBatterCelebration(void);
 void vsScreen_advanceAndFadeOut(void);
 void vsScreen_finish(void);
 void cutscene_moveActorsToTargets(void);
+
+extern AnimSetupEntry animSetupScriptEntries[18];
+extern u8 *animSetupScripts[4];
+extern s32 homeRunCameraMotionIDs[CHARACTER_TABLE_LENGTH];
+extern s32 singleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
+extern s32 doubleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
+extern s32 tripleCameraMotionIDs[CHARACTER_TABLE_LENGTH];
+extern s32 lbl_3_data_3B1C[6];
+extern s32 championshipCameraMotionIDs[6];
+extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS]; // model part the camera looks at
 
 #endif // !__GAME_MATCH_SETUP_VERSUS_SCREENS_H_

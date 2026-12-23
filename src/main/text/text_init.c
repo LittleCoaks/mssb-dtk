@@ -1,9 +1,6 @@
 #include "main/text/text_init.h"
 #include "main/text/text.h"
 
-// Glyph remap table, filled at init from bank 0's string 7.
-extern u16 glyphRemapTable[];
-
 void initTextRendering(void) {
 #if VERSION >= VERSION_US
     u16* src;

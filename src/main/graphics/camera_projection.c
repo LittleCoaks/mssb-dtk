@@ -5,6 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
 #include "stl/math.h"
+#include "main/model/actor_fade.h"
 
 lbl_803c60bc_s lbl_803C60BC;
 camera_803c639c_s cameras[4];
@@ -22,7 +23,6 @@ static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC
 #include "main/system/video_rate.h"
 #include "main/graphics/screen_size.h"
 
-void actorFadeTask(void);
 
 /* Starts the drawing-item task that fades the actor's alpha from its animation
  * entry; the task ends once obj has another character. */

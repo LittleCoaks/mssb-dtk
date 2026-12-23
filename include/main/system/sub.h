@@ -64,4 +64,6 @@ f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin
 BOOL isCharacterUnlocked(int charID);
 int getHandMorphTarget(struct CharacterModel* obj, int arm);
 
+int copyTextureRect(TextureBody* src, TextureBody* dst, int srcX, int srcY, s32 width, s32 height, int dstX, int dstY);
+
 #endif // !__SYSTEM_SUB_H_

@@ -8,6 +8,8 @@
 #include "main/ui/spani_default.h"
 #include "main/system/memory_stack.h"
 #include "main/frontend/mb_subfunc.h"
+#include "game/sound/m_sound.h"
+#include "main/sound/menu_sound.h"
 
 // audioFileDescriptors.files slots. Character files are at SOUND_FILE_CHARACTER_BASE + the character index,
 // stadium files at SOUND_FILE_STADIUM_BASE + the stadium ID.
@@ -24,10 +26,6 @@ typedef enum _TWO_CHARACTER_LOAD_STEP {
     TWO_CHARACTER_LOAD_DONE = 5,
 } TWO_CHARACTER_LOAD_STEP;
 
-extern u8 characterSoundGroupIds[NUM_BASE_CHARACTERS];
-extern u8 stadiumSoundGroupIds[8];
-
-void pushMenuSoundGroup(void);
 
 // .text:0x000910AC size:0x48
 int soundBank_pushMinigameGroups(void) {

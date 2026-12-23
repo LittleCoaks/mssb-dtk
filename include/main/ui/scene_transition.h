@@ -69,4 +69,11 @@ typedef enum _SCENE_TRANSITION {
     /* 15 */ SCENE_TRANSITION_LOADING_OUT,    // fade in the loading screen picked by pickLoadingTip
 } SCENE_TRANSITION;
 
+extern SceneChangeState sceneTransition;
+BOOL loadSceneTransitionTexture(s32 file);
+BOOL loadStadiumUIFile(void);
+void initSceneTransition(void);
+s32 restoreMasterVolume(void (*callback)(void));
+s32 muteMasterVolume(void (*callback)(void));
+
 #endif // !__UI_SCENE_TRANSITION_H_

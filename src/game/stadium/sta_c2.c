@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c2.h"
+#include "main/system/merge_sort.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_staC2
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -231,8 +232,6 @@ static u8 palaceFileTypes[26] = PALACE_FILE_TYPES;
 
 f32 chompChainLinkWeight = 0.1f;
 
-extern UIRecordDescriptor warioPalaceRecords[];
-extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _PalaceTreeObj {
     /*0x00*/ u8 _00[0xA0];
@@ -1075,7 +1074,7 @@ void palace_sortObjectsByDepth(Mtx view, struct _StadiumDrawOrder* order) {
         } while (i-- != 0);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         mergeSort(&order[remaining], scratch, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
-                    (s32(*)(const f32*, const f32*))palace_compareF32);
+                    (SortCompareFn)palace_compareF32);
         freeAlignedMemoryBlock(scratch);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         for (i = 0; i < palaceNadoSandCount; i++) {
@@ -1087,7 +1086,7 @@ void palace_sortObjectsByDepth(Mtx view, struct _StadiumDrawOrder* order) {
                 sorted[0] = order[slots[0]];
                 sorted[1] = order[slots[1]];
                 sorted[2] = order[slots[2]];
-                mergeSort(slots, scratch, 3, sizeof(s32), (s32(*)(const f32*, const f32*))palace_compareU32);
+                mergeSort(slots, scratch, 3, sizeof(s32), (SortCompareFn)palace_compareU32);
                 order[slots[0]] = sorted[0];
                 order[slots[1]] = sorted[1];
                 order[slots[2]] = sorted[2];
@@ -2608,7 +2607,7 @@ BOOL palaceNadoSand_updateParticles(HazardParticleGroup* effect) {
     HazardParticle* p = effect->particles;
     PalaceNadoSandObj* owner = (PalaceNadoSandObj*)effect->owner;
 
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     do {
@@ -2798,7 +2797,7 @@ BOOL palaceSandStar_updateBurst(HazardParticleGroup* effect) {
     HazardParticle* p;
 
     p = effect->particles;
-    sortParticleGroupByDepth(effect);
+    sortParticleGroupByDepth((struct ParticleGroup*)effect);
 #if VERSION >= VERSION_EU
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -3011,7 +3010,7 @@ BOOL palaceFlame_update(HazardParticleGroup* emitter) {
             return 0;
         }
     }
-    sortParticleGroupByDepth(emitter);
+    sortParticleGroupByDepth((struct ParticleGroup*)emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->delay <= 0 && p->life != 0) {

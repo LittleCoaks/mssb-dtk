@@ -16,6 +16,7 @@
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/texture_header.h"
+#include "main/model/model.h"
 
 /* One part of an element and its frames, as getUIPartRecord fills them in. */
 typedef struct UIPart {
@@ -227,12 +228,6 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
     return NULL;
 }
 
-extern f32 uiPlaneDistance;
-extern u8 uiDrawingWorldSpace;
-
-void updateTextBlockFromRecord(UIRecord* rec, s32 arg);
-void selectSpriteRenderState(s32 arg);
-void setCurrentSpriteProjection(void* proj, s32 arg);
 
 void updateAndDrawUIRecords(void) {
     UIRecord* rec;
@@ -283,13 +278,13 @@ void updateAndDrawUIRecords(void) {
         }
         if (!(rec->flags & UI_FLAG_VISIBLE)) {
             if (rec->flags & UI_FLAG_TEXT) {
-                updateTextBlockFromRecord(rec, 0);
+                updateTextBlockFromRecord((TextGraphicsObject*)rec, 0);
             }
             continue;
         }
         if (rec->parent != NULL && !rec->attachedThisFrame) {
             if (rec->flags & UI_FLAG_TEXT) {
-                updateTextBlockFromRecord(rec, 0);
+                updateTextBlockFromRecord((TextGraphicsObject*)rec, 0);
             }
             continue;
         }
@@ -396,7 +391,7 @@ void updateAndDrawUIRecords(void) {
         }
 
         if (rec->flags & UI_FLAG_TEXT) {
-            updateTextBlockFromRecord(rec, 1);
+            updateTextBlockFromRecord((TextGraphicsObject*)rec, 1);
         }
     }
 
@@ -410,8 +405,6 @@ void updateAndDrawUIRecords(void) {
     selectSpriteRenderState(2);
 }
 
-void resetScreenTextBlocks(void);
-extern MessageBoxState messageBox;
 
 void resetUIRecords(void) {
     int i;
@@ -815,10 +808,6 @@ void setUIFrustumScale(f32 scale) {
     }
 }
 
-void initSpriteSystem(void* a, s32 b, void* c, s32 d, s32 e, s32* f, s32 g);
-void setSpriteTexCoordShift(s32 a);
-void setSpriteLayerMode(s32 a, s32 b);
-extern f32 uiDesignDistance;
 
 void initUISystem(void) {
     s32 arr[SPRITE_PASS_COUNT];
@@ -846,7 +835,7 @@ void initUISystem(void) {
             break;
         }
     }
-    initSpriteSystem(spriteBufferMemory, SPRITE_BUFFER_SIZE, uiProjection, 0, SPRITE_PASS_COUNT, arr, 0);
+    initSpriteSystem(spriteBufferMemory, SPRITE_BUFFER_SIZE, uiProjection, 0, SPRITE_PASS_COUNT, (u32*)arr, (u32*)0);
     setSpriteTexCoordShift(10);
     for (i = 0xD; i < SPRITE_PASS_COUNT; i++) {
         setSpriteLayerMode(i, 2);

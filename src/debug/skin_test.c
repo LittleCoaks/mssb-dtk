@@ -33,6 +33,8 @@
 #include "main/graphics/screen_size.h"
 #include "main/system/video_rate.h"
 #include "C3/control/frustum.h"
+#include "game/stadium/stadium_hazards.h"
+#include "C3/light/light.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -41,26 +43,6 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-
-/* As in game/stadium/stadium_hazards.h, which declares its own g_System and clashes with
- * main/system/system_state.h. */
-typedef struct _StadiumLightInput {
-    Vec pos;
-    GXColor color;
-} StadiumLightInput;
-extern StadiumLightInput sceneLights[4];
-
-extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
-extern void fn_800B2D5C(void *obj);
-extern void fn_800B2C08(void *actor, int arg1);
-extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
-extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
-/* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
- * makes the copy), which light.h's GXColor* prototype would not allow. */
-extern void LITAlloc(void **light);
-extern void LITInitColor(void *light, GXColor color);
-extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
-extern void LITXForm(void *light, Mtx m);
 
 #define DBG_SCENE() ((SkinTestScene *)currentDrawingItem)
 

@@ -8,17 +8,10 @@
 #include "menus/challenge/challenge_save_select_ui.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/system/scene_task_list.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "menus/challenge/challenge_map_objects.h"
 
-typedef void (*MapObjectDrawFn)(s32 idx);
-
-extern HugeAnimStruct *hugeAnimStructPtr;
-extern MapObjectFn mapObjectLoopAnimSteps[];
-extern MapObjectFn mapObjectHideSteps[];
-extern MapObjectFn mapObjectShowSteps[];
-extern MapObjectFn mapObjectStateFns[];
-extern MapObjectDrawFn mapObjectDrawFns[];
-
-void removeCurrentDrawingItem(void);
 
 static inline MenuActorEntry *getActorEntries(void) {
     return hugeAnimStructPtr->actorEntries;

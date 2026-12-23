@@ -8,11 +8,9 @@
 #include "Dolphin/os.h"
 #include "Dolphin/mtxext.h"
 #include "string.h"
+#include "main/team_management/character_tables.h"
+#include "Dolphin/GX/GXFifo.h"
 
-
-extern u8 unlockableCharacter_noDupeNoGapCharID[8];
-
-OSThread* GXGetCurrentGXThread(void);
 
 u16 nullTexImage[16] ATTRIBUTE_ALIGN(32) = {
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
@@ -73,7 +71,7 @@ void vecRingInit(VecRing* ring, Vec* buffer, s32 capacity) {
  * format, a row of 32-byte GX tiles at a time (C4 and CMPR tiles are 8x8
  * texels, C8 tiles 8x4). Returns nonzero if the formats differ or the format
  * is not handled. */
-int copyTextureRect(TextureBody* src, TextureBody* dst, int srcX, int srcY, int width, int height, int dstX, int dstY) {
+int copyTextureRect(TextureBody* src, TextureBody* dst, int srcX, int srcY, s32 width, s32 height, int dstX, int dstY) {
     int srcTilesW;
     int dstTilesW;
     int cols;

@@ -4,6 +4,25 @@
 #include "mssbTypes.h"
 #include "Dolphin/GX/GXEnum.h"
 #include "Dolphin/mtx.h"
+#include "Dolphin/vec.h"
+
+typedef struct SpriteTexObj {
+    /*0x00*/ u32 image;
+    /*0x04*/ u32 tlut;
+    /*0x08*/ u16 height;
+    /*0x0A*/ u16 width;
+    /*0x0C*/ u8 wrapS;
+    /*0x0D*/ u8 wrapT;
+    /*0x0E*/ u8 minFilter;
+    /*0x0F*/ u8 magFilter;
+    /*0x10*/ f32 lodBias;
+    /*0x14*/ u8 _14;
+    /*0x15*/ u8 minLod;
+    /*0x16*/ u8 maxLod;
+    /*0x17*/ u8 format;
+    /*0x18*/ u16 tlutCount;
+    /*0x1A*/ u8 tlutFormat;
+} SpriteTexObj;
 
 /* The vertex DrawSprite takes. */
 typedef struct SpriteVertex {
@@ -42,5 +61,18 @@ enum {
 
 void setSpriteScissor(s32 x, s32 y, s32 width, s32 height);
 void setSpriteZPreset(int mode);
+
+void initSpriteSystem(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes);
+void setCurrentSpriteProjection(Mtx44 m, GXProjectionType type);
+void setSpriteTexCoordShift(s32 shift);
+void flushSpriteLayers(void);
+void selectSpriteRenderState(s32 idx);
+void drawTexturedSpriteQuad(Vec* pos, u32 color, SpriteTexObj* tex);
+void drawColoredSpriteFan(Vec* pos, u32* colors, s32 count);
+void drawSpriteQuad(void* vtx);
+void drawSpriteFan(void* vtx, s32 count);
+void clearSpriteLayerZ(void);
+void setSpriteAlphaTestDisabled(u8 value);
+void setSpriteLayerMode(s32 index, s32 mode);
 
 #endif // !__GRAPHICS_SPRT_H_

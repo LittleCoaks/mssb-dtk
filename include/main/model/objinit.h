@@ -16,4 +16,6 @@ void initHandItemActorEntry(ActorObjectTable* table, u16 index, u16 slot, ActorL
 void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim,
                                     int arg5);
 
+void* initHandItemActorBuffers(void);
+
 #endif // !__MODEL_OBJINIT_H_

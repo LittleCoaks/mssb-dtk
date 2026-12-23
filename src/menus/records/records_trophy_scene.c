@@ -21,6 +21,13 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/file/assets.h"
 #include "main/graphics/screen_size.h"
+#include "menus/system/menu_camera.h"
+#include "menus/captain_select/captain_model_load.h"
+#include "main/graphics/graphic_state.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "main/system/main.h"
+
+#define TROPHY_CAMERA (*(TrophyCamera*)&menuCamera)
 
 typedef struct {
     s16 frame;
@@ -204,10 +211,6 @@ Vec lastTrophyModelPos = { 0.0f, 0.0f, 0.0f };
 #define ANGLE16_TO_RAD 9.58738e-5f
 #define TROPHY_CAMERA_PITCH 0xC19F
 
-static inline void initLightColor(void *light, GXColor color) {
-    LITInitColor(light, &color);
-}
-
 // .text:0x00087654 size:0x1D8 mapped:0x806C66E8
 void recordsTrophy_createModels(void *unused, s32 start, s32 count, int animation, int skin) {
     s32 i;
@@ -289,9 +292,9 @@ void recordsTrophy_drawScene(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
     recordsTrophy_updateModels();
-    recordsTrophy_updateCamera(&menuCamera);
+    recordsTrophy_updateCamera(&TROPHY_CAMERA);
     cam = getCameraByMode(0);
-    PSMTXCopy(menuCamera.view, cam->view);
+    PSMTXCopy(TROPHY_CAMERA.view, cam->view);
     addDrawCallback(0, &trophyDrawCallbacks[drawBufferIndex]);
     cam = getCameraByMode(0);
     captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], cam->view);
@@ -321,19 +324,19 @@ void recordsTrophy_resetCamera(void) {
 
     trophyCameraMode = TROPHY_CAMERA_FIXED;
     lbl_2_bss_B2A4 = 0;
-    menuCamera.eye.x = trophyCameraPoses[trophyModelLayout].eye.x;
-    menuCamera.eye.y = trophyCameraPoses[trophyModelLayout].eye.y;
-    menuCamera.eye.z = trophyCameraPoses[trophyModelLayout].eye.z;
-    menuCamera.target.x = trophyCameraPoses[trophyModelLayout].target.x;
-    menuCamera.target.y = trophyCameraPoses[trophyModelLayout].target.y;
-    menuCamera.target.z = trophyCameraPoses[trophyModelLayout].target.z;
+    TROPHY_CAMERA.eye.x = trophyCameraPoses[trophyModelLayout].eye.x;
+    TROPHY_CAMERA.eye.y = trophyCameraPoses[trophyModelLayout].eye.y;
+    TROPHY_CAMERA.eye.z = trophyCameraPoses[trophyModelLayout].eye.z;
+    TROPHY_CAMERA.target.x = trophyCameraPoses[trophyModelLayout].target.x;
+    TROPHY_CAMERA.target.y = trophyCameraPoses[trophyModelLayout].target.y;
+    TROPHY_CAMERA.target.z = trophyCameraPoses[trophyModelLayout].target.z;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
-    menuCamera._54 = 0;
-    menuCamera.distance = 0.0f;
-    menuCamera.pitch = TROPHY_CAMERA_PITCH;
-    menuCamera.yaw = 0;
+    TROPHY_CAMERA._54 = 0;
+    TROPHY_CAMERA.distance = 0.0f;
+    TROPHY_CAMERA.pitch = TROPHY_CAMERA_PITCH;
+    TROPHY_CAMERA.yaw = 0;
 }
 
 // .text:0x00086A80 size:0x34C mapped:0x806C5B14
@@ -351,23 +354,23 @@ void recordsTrophy_initLights(void) {
     LITInitAttn(hugeAnimStructPtr->lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStructPtr->lights[0], 5.0f, 0.0f, 5.0f);
     LITInitDir(hugeAnimStructPtr->lights[0], 0.0f, 0.0f, 0.0f);
-    initLightColor(hugeAnimStructPtr->lights[0], red);
+    LITInitColor(hugeAnimStructPtr->lights[0], red);
     LITInitDir(hugeAnimStructPtr->lights[0], -5.0f, 0.0f, -5.0f);
 
     LITInitAttn(hugeAnimStructPtr->lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStructPtr->lights[1], -5.0f, 5.0f, 0.0f);
     LITInitDir(hugeAnimStructPtr->lights[1], 0.0f, 0.0f, 0.0f);
-    initLightColor(hugeAnimStructPtr->lights[1], blue);
+    LITInitColor(hugeAnimStructPtr->lights[1], blue);
 
     LITInitAttn(hugeAnimStructPtr->lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStructPtr->lights[2], 0.0f, 0.0f, 5.0f);
     LITInitDir(hugeAnimStructPtr->lights[2], 0.0f, 0.0f, 0.0f);
-    initLightColor(hugeAnimStructPtr->lights[2], white);
+    LITInitColor(hugeAnimStructPtr->lights[2], white);
 
     LITInitAttn(hugeAnimStructPtr->lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStructPtr->lights[3], 0.0f, 0.0f, -5.0f);
     LITInitDir(hugeAnimStructPtr->lights[3], 0.0f, 0.0f, 0.0f);
-    initLightColor(hugeAnimStructPtr->lights[3], white);
+    LITInitColor(hugeAnimStructPtr->lights[3], white);
 }
 
 // .text:0x00086A0C size:0x74 mapped:0x806C5AA0

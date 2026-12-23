@@ -14,6 +14,7 @@
 #include "main/frontend/process_code.h"
 #include "main/frontend/character_select.h"
 #include "menus/system/menu_screen.h"
+#include "menus/character_select/menu_cursors.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
@@ -25,8 +26,15 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+#include "main/file/character_files.h"
+#include "main/system/main.h"
+#include "main/team_management/team_management.h"
+#include "menus/captain_select/captain_select_overlay.h"
+#include "menus/stadium_select/stadium_select.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/model_state_reset.h"
+#include "static/menu_control.h"
 
-extern MenuCursors menuCursors;
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
@@ -50,16 +58,6 @@ static s32 debugFlagRow; // the selected row of the debug menu's stadium page
 static u8 lbl_2_bss_AE4[EU_VALUE(0x380, 0x73C)];
 static u16 captainSelectFrameCounter;
 
-extern menuControlStruct* menuControlVariables;
-extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
-extern GameSetUpStep gameSetUpStep;
-void challengeCaptainGrid_setCursor(s32 team, s32 selection);
-extern u8 lbl_803CBBC4[8];
-void startTeamPanelTasks(void);
-void captainSelect_initOverlay(void);
-void captainGrid_initValues(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
-extern u8 lbl_803CBCD8[0x8];
-extern u8 lbl_803CBD24[0xC];
 DebugMenuText debugMenuText_teamSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
@@ -100,14 +98,6 @@ MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
-void captainSelect_startScreenTasks(void);
-void copyTeam0RosterToInMemRoster(void);
-BOOL captainGrid_close(s32 direction);
-void clearModelState(void);
-void fn_80021AC0(s32 port, s32 state);
-void fn_80021AC4(void);
-void freeUIContainer(s32 id);
-void messageBox_init(void);
 
 typedef enum DebugUnlockPage {
     DEBUG_UNLOCK_ROOT,

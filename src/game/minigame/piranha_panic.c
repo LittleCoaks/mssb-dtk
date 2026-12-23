@@ -32,18 +32,15 @@
 #include "game/minigame/minigame_effects.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "main/effects/terrain_effects.h"
+#include "main/sound/sound_setup.h"
+#include "C3/geoPalette/DisplayObject.h"
 
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
-
-extern s16 characterHeightsCm[];
-extern f32 fielderHitRadius_ByWeight[];
-
-extern u8 menuFxVolumes[0x10];
-extern u16 minigameSoundIDs[0x30];
-extern void DOClearTevSetupCallback(void);
-extern void spawnFlareBurstAtPos(Vec* pos);
 
 
 static u8 lbl_3_bss_B840[0x10];

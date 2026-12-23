@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #include "main/graphics/shadow_map.h"
 #include "main/graphics/screen_size.h"
 #include "main/graphics/graphic_state.h"
@@ -5,6 +6,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "main/system/memory_stack.h"
+#include "game/stadium/stadium_framework.h"
 
 #define SHADOW_MAP_HEIGHT EU_VALUE(448, 480)
 

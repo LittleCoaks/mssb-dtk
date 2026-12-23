@@ -13,10 +13,14 @@
 #include "menus/challenge/challenge_work.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "main/team_management/character_tables.h"
+#include "menus/challenge/challenge_map_object_states.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/records/text_579B4.h"
+#include "musyx/musyx.h"
 
-void mapObject_setState(s32 slot, u8 value);
-s32 playMenuSound(s32 value);
-void challenge_setCoinResultLines(void);
 typedef enum ChallengeGrowthPhase {
     GROWTH_PHASE_START = 0,
     GROWTH_PHASE_WAIT_COVERED = 1,
@@ -78,14 +82,6 @@ typedef enum SecretMapPhase {
 } SecretMapPhase;
 
 s16 starMenuLastCells[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
-extern u8 menuFxVolumes[];
-s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
-
-extern s16 recordsGridToRecordsCharacter[];
-extern s16 growthGridToRecordsCharacter[];
-extern E(u8, CHAR_ID) recordsCharacterToCharID[];
-extern SceneChangeState sceneTransition;
-void initMenuHeaderScene(void);
 
 
 static inline void setStarListFlag(s32 row) {

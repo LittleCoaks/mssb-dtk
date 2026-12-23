@@ -25,14 +25,15 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/ball_water.h"
 #include "main/system/video_rate.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/match_loading.h"
+#include "game/minigame/minigame_tables.h"
 
 // Slow roller: horizontal power below this (HIT_PLAY_TYPE_SLOW_ROLLER).
 #define SLOW_ROLLER_MAX_HORIZONTAL_POWER 0x46
 // Hang time in frames of a long hit (HIT_PLAY_TYPE_INFIELD_POPUP and DEEP_OUTFIELD).
 #define LONG_HANG_TIME_FRAMES 0xB4
 
-extern void QueueTextToDisplay(int popupCode, int unused);
-extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 static const f32 zeroCoord = 0.0f;
 static const f32 mediumHitMaxDistance = 10.0f;
 static const f32 deadBallSpeedKept = 0.3f;
@@ -43,12 +44,6 @@ static const f32 rollingBallStoppedSpeed = 0.003f;
 static const f32 verySlowHitMaxDistance = 3.5f;
 static const f32 slowHitMaxDistance = 8.0f;
 static const f32 reallyLargeConst = 100000000.0f;
-extern VecXZ fieldingStartingCoords_regular[9];
-extern struct {
-    f32 _00;
-    f32 _04;
-    f32 _08;
-} bOD_ballConsts;
 
 // .text:0x0001014C size:0x17C
 void ballPhysics(void) {

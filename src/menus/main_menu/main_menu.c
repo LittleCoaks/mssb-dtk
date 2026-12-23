@@ -13,8 +13,20 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
 #include "menus/system/menu_utils.h"
+#include "main/file/character_files.h"
+#include "main/file/hand_item_queue.h"
+#include "main/mcard/mcard_scene.h"
+#include "main/sound/menu_sound.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_management.h"
+#include "menus/captain_select/teamselect.h"
+#include "menus/character_select/character_select.h"
+#include "menus/character_select/text_744C8.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/model_state_reset.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -89,42 +101,6 @@ enum {
 static u8 mainMenuStep[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
-extern u32 menuRandomSeed[4];
-extern GameSetUpStep gameSetUpStep;
-extern u8 menuFxVolumes[0x10];
-extern menuControlStruct *menuControlVariables;
-extern u8 lineUpInfoStruct[2][9][4];
-extern E(s16, CHAR_ID) demoRostersWarioDK[2][9];
-extern E(s16, CHAR_ID) demoRostersMarioWario[18];
-extern u8 startupCardCheckDone[0x8];
-
-void clearModelState(void);
-void resetMenuMusic(void);
-void requestMenuSoundGroupLoad(void *arg0);
-int updateFileLoadQueue(void);
-void saveMenuMemoryStackRange(void);
-int loadTestTextFile(void);
-void startMemoryCardCheck(void);
-void startMenuMusic(void);
-
-void mainMenu_startButtonScene(void);
-void fn_80021AC8(void);
-void startTeamPanelTasks(void);
-void stopMenuMusic(void);
-void freeUIContainer(int arg0);
-
-void calcStartingChemStars(u8 arg0);
-
-extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
-
-void pickRandomDemoCaptains(void);
-void setDemoMatchSettings(void);
-void copyInfoToInMemRoster(void);
-void teamLogoDetermination(int team);
-void assignFieldingPositions(u8 team);
-void assignBattingOrder(u8 team);
-void setCaptainLocInRoster(void);
-void selectRandomStadium(void);
 
 DebugMenuText debugMenuText_mainMenu = {
     { "BAT FIRST", "BAT LAST" },
@@ -269,9 +245,9 @@ void setDemoRosterWarioVsDK(void) {
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-            lineUpInfoStruct[team][slot][2] = slot;
-            lineUpInfoStruct[team][slot][1] = slot;
-            lineUpInfoStruct[team][slot][0] = slot;
+            lineUpInfoStruct[team][slot].fieldingPosition = slot;
+            lineUpInfoStruct[team][slot].battingOrder = slot;
+            lineUpInfoStruct[team][slot].rosterSlot = slot;
         }
     }
 }
@@ -299,8 +275,8 @@ void setDemoRosterFromCaptain(void) {
                         [Static_Stats_Tables.captainSelectedID[team]];
             }
 
-            lineUpInfoStruct[team][slot][0] = lineUpInfoStruct[team][slot][1] =
-                lineUpInfoStruct[team][slot][2] = slot;
+            lineUpInfoStruct[team][slot].rosterSlot = lineUpInfoStruct[team][slot].battingOrder =
+                lineUpInfoStruct[team][slot].fieldingPosition = slot;
         }
 
         calcStartingChemStars(team);
@@ -404,7 +380,7 @@ void mainMenuScreen(void) {
 
     case MAIN_MENU_STEP_CHECK_CARD:
         if (Static_Stats_Tables._48B4[0] != 0) {
-            if (startupCardCheckDone[0] == 0) {
+            if (startupCardCheckDone == 0) {
                 startMemoryCardCheck();
             }
             mainMenuStep[0]++;
@@ -414,10 +390,10 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_WAIT_CARD:
-        if (startupCardCheckDone[0] == 0) {
+        if (startupCardCheckDone == 0) {
             cardResult = currentDrawingItem->state;
             if (cardResult == 1 || cardResult == 0xB) {
-                startupCardCheckDone[0] = 1;
+                startupCardCheckDone = 1;
                 superstarUnlocked[0xDE] = 1;
                 superstarUnlocked[0xDF] = 1;
                 superstarUnlocked[0xE0] = 1;
@@ -694,7 +670,7 @@ void mainMenu_update(void) {
 
     case MAIN_MENU_BACK_TO_TITLE:
         Static_Stats_Tables._48B4[0] = 0;
-        startupCardCheckDone[0] = 0;
+        startupCardCheckDone = 0;
         stopMenuMusic();
         unloadMainMenuFiles();
         changeScreenVariables(MENU_SCREEN_TITLE);
@@ -705,7 +681,7 @@ void mainMenu_update(void) {
         Static_Stats_Tables.sceneAlive = 0;
         changeScreenVariables(MENU_SCREEN_TITLE);
         Static_Stats_Tables._48B4[0] = 0;
-        startupCardCheckDone[0] = 0;
+        startupCardCheckDone = 0;
         break;
 
     case MAIN_MENU_CHANGE_SCREEN:

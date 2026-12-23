@@ -55,8 +55,9 @@
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/video_rate.h"
+#include "game/match_setup/character_constants.h"
+#include "main/effects/terrain_effects.h"
 
-extern UIRecordDescriptor flameSpriteRecords[];
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
@@ -141,7 +142,6 @@ static inline PMMeshC* pmGetFirstMesh(int idx) {
     return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
-extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 static inline void pmSetupQuadState(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -172,8 +172,6 @@ static inline void pmSetupQuadCamera(int sub) {
 }
 
 
-extern void spawnFadingFlareAtPos(VecXYZ* pos);
-
 #define PM_COMMON_MODEL_COUNT 27
 #define PM_PIRANHA_MODEL 17
 #define PM_SHADOW_Y (-0.05f - 0.01f)
@@ -197,9 +195,6 @@ static u8 lbl_3_bss_B6C0[0x38];
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 
-extern void freeUIContainer(int arg);
-extern void freeMinigameAnimBanks(void);
-extern void releaseObjectParts(int player);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;
@@ -631,7 +626,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    spawnFadingFlareAtPos(&v);
+                    spawnFadingFlareAtPos((Vec*)&v);
                     callSfx(0x2D6);
                 }
                 fx->pos.z += machineRecoil;

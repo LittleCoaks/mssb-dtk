@@ -49,32 +49,15 @@
 #include "main/model/actor_util.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/character_anims.h"
+#include "game/stadium/stadium_hazards.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/effects/terrain_effects.h"
+#include "main/model/body_physics.h"
+#include "main/model/bone_callbacks.h"
+#include "main/model/bone_look_at.h"
+#include "main/system/main.h"
+#include "C3/light/light.h"
 
-
-extern RadialParticleParams flareBurstParams;
-extern u8 flareParams[]; // its type is private to main/effects/particle_effects.c
-extern u8 drawBufferIndex;
-extern void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams *params);
-extern void spawnRotatingParticles(Vec *pos, Vec *dir, RotatingParticleParams *params);
-extern void spawnParticleBurst(Vec *start, Vec *dir, ParticleBurstParams *params, s32 groupType);
-extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
-extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
-extern void drawActorObjectTable(void *a, void *b);
-extern void aimBoneAtTarget(s32 a, Vec *v);
-extern void initCameras(void);
-extern void spawnSkidMark(Vec *pos, s32 id, SkidMarkParams *params);
-extern void extendSkidMark(Vec *pos, s32 id);
-extern void trackedBodyStop(void);
-extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
-extern void spawnBouncingParticles(s32 count, u32 color, Vec *start, Vec *direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
-extern int fn_800B3C04(int a, void *model, Mtx m);
-extern void startTrackedBody(void *a, void *b, s32 c);
-extern void setParticleViewMtx(Mtx m);
-extern void LITAlloc(void **light);
-extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
-extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
-extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
-extern UIBlurState screenBlurState;
 
 /* selectMorphTrack sets s08 to 1; the memset of an unused track leaves it 0. The viewer read it as a
  * u16. */
@@ -83,20 +66,6 @@ extern UIBlurState screenBlurState;
 /* It takes no arguments and does nothing, but the viewer still passes some. */
 #define CALL_80026130(a, p, f) ((void (*)(s32, void *, f32))fn_80026130)(a, p, f)
 
-/* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
- * makes the copy), which light.h's GXColor* prototype would not allow. */
-extern void LITXForm(void *arg0, void *arg1);
-extern void adjustLightingParams(u8 enable, GXColor color);
-extern void LITInitColor(void *light, GXColor color);
-extern void setEffectTexture(void *p);
-extern void fn_800B2C08(void *a, int b);
-extern u32 setMagikoopaMirrorCallback(void *a, void *b);
-extern u32 setDonkeyKongMirrorCallback(void *a, void *b);
-extern u32 hideBowserJrSpareHandPart(void *a, void *b);
-extern u32 setParatroopaMirrorCallback(void *a, void *b);
-extern u32 setParagoombaMirrorCallback(void *a, void *b);
-extern u32 startActorFadeTask(void *a, void *b);
-extern u32 setShyGuyMirrorBones(void *a, void *b);
 
 static u8 gap_69EC[4];
 static HandPart gHandPoseState[1];
@@ -2186,7 +2155,7 @@ static s32 gMovingEffectParams[26] = {
     0xC350, -1000,
 };
 
-static s32 *gFootEffectParams[2] = {&gMovingEffectParams[18], (s32 *)flareParams};
+static s32 *gFootEffectParams[2] = {&gMovingEffectParams[18], (s32 *)&flareParams};
 
 static u16 gFlareEffectPartIds[6] = {
     0x0007, 0x0008, 0x0004, 0x0005, 0x0006, 0xFFFF,
@@ -3712,17 +3681,17 @@ void charView_setupModel(void) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        setMagikoopaMirrorCallback(s0, entry0);
+        setMagikoopaMirrorCallback(s0, (Actor**)entry0);
         break;
     case CHAR_ID_DK:
-        gCharacterTask = setDonkeyKongMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
+        gCharacterTask = setDonkeyKongMirrorCallback(s0, (Actor**)&hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_BOWSERJR:
         gCharacterTask = hideBowserJrSpareHandPart(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
-        gCharacterTask = setParatroopaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
+        gCharacterTask = setParatroopaMirrorCallback(s0, (Actor**)&hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_PETEY:
         hugeAnimStruct.actorTables[0]->entries[s0->actorSlot].actor->unk99 = 1;
@@ -3730,7 +3699,7 @@ void charView_setupModel(void) {
         charView_linkHands(s0);
         break;
     case CHAR_ID_PARAGOOMBA:
-        gCharacterTask = setParagoombaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
+        gCharacterTask = setParagoombaMirrorCallback(s0, (Actor**)&hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         /* fallthrough */
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
@@ -3739,14 +3708,14 @@ void charView_setupModel(void) {
         break;
     case CHAR_ID_BOO:
     case CHAR_ID_KINGBOO:
-        gCharacterTask = startActorFadeTask(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
+        gCharacterTask = (u32)startActorFadeTask(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        gCharacterTask = setShyGuyMirrorBones(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
+        gCharacterTask = setShyGuyMirrorBones(s0, (Actor**)&hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     default:
         gCharacterTask = 0;
@@ -3917,7 +3886,7 @@ static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
             return;
         }
     }
-    runAnimEffect(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
+    runAnimEffect((CharacterModel*)a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x000129D0 size:0x548
@@ -5775,7 +5744,7 @@ void charView_playMotionEffect(s32 a, s32 b, f32 v) {
             return;
         }
     }
-    runAnimEffect(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
+    runAnimEffect((CharacterModel*)a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x0000D4BC size:0xD4

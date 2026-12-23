@@ -88,8 +88,6 @@ UIRecordDescriptor optionsOverlayUIRecords[6] = {
     {0, EU_US_JP(303, 302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
-extern GameSetUpStep gameSetUpStep;
-extern void initMenuHeaderScene(void);
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
 #define GROUP_RECORD(scene, base, index) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base) + (index)].object)
@@ -684,6 +682,6 @@ void options_updateOverlayTask(void) {
 }
 
 // .text:0x00094854 size:0x18 mapped:0x806D38E8
-void menuCamera_setPreset(u8 value) {
+void menuCamera_setPreset(int value) {
     menuWork->cameraPreset = value;
 }

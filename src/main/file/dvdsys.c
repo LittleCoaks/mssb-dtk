@@ -11,6 +11,7 @@
 #include "main/graphics/graphic_state.h"
 #include "main/file/convert_path.h"
 #include "main/file/dvd_init.h"
+#include "Dolphin/os.h"
 
 enum {
     DVD_ARQ_OWNER = 2000,
@@ -28,7 +29,6 @@ static u8 chunkThreadStack[0x1000];
 // does not use it. The 4 bytes after it align g_Graphic to 8.
 LoadState g_DiskLoader;
 
-s32 OSWaitSemaphore(OSSemaphore* sem);
 void ignoreDriveStatus(void);
 void diskReadCallback(s32 result, DVDFileInfo* fileInfo);
 void* diskChunkThread(void* param);

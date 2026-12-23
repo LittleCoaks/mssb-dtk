@@ -43,13 +43,10 @@
 #include "main/file/dvd_cancel.h"
 #include "game/practice/batting_practice.h"
 #include "game/practice/fielding_practice.h"
+#include "game/match_setup/match_loading.h"
+#include "main/sound/sound_setup.h"
+#include "main/team_management/team_management.h"
 
-extern SceneChangeState sceneTransition;
-extern u8 menuFxVolumes[0x10];
-extern void releaseRunnerObjects(void);
-extern void QueueTextToDisplay(int popupCode, int unused);
-extern void releaseAnimObject(int index);
-extern void freeUIContainer(int id);
 
 // Commands of the demonstration scripts, run by playPracticeCPUInputs.
 typedef enum _PRACTICE_SCRIPT_OP {
@@ -1745,9 +1742,6 @@ u8 CommonUIFiles_practicePause[992] = {
     ASSET_BYTES(ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL),
 };
 
-extern u8 lineUpInfoStruct[2][9][4];
-extern void releaseAnimObject(int character);
-extern void relocateTextBank(void* arg);
 
 // Indexing the struct array directly compiles to different code.
 #define CHAR_STATIC_TRACKER_IDX(charID) (&characterStaticIndexes[0].trackerIdx)[(charID) * sizeof(CharStaticIndex)]
@@ -1910,9 +1904,9 @@ void practice_loadCharacterData(void) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = practiceLineupCharIDs[9 + slot];
             g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = practiceLineupCharIDs[9 + slot];
-            lineUpInfoStruct[team][slot][0] = slot;
-            lineUpInfoStruct[team][slot][1] = slot;
-            lineUpInfoStruct[team][slot][2] = slot;
+            lineUpInfoStruct[team][slot].rosterSlot = slot;
+            lineUpInfoStruct[team][slot].battingOrder = slot;
+            lineUpInfoStruct[team][slot].fieldingPosition = slot;
         }
     }
     for (team = 0; team < TEAMS_PER_GAME; team++) {
@@ -1929,9 +1923,9 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     }
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = slot;
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = slot;
-    lineUpInfoStruct[team][slot][0] = slot;
-    lineUpInfoStruct[team][slot][1] = slot;
-    lineUpInfoStruct[team][slot][2] = slot;
+    lineUpInfoStruct[team][slot].rosterSlot = slot;
+    lineUpInfoStruct[team][slot].battingOrder = slot;
+    lineUpInfoStruct[team][slot].fieldingPosition = slot;
     if (slot >= 0 && slot <= PLAYERS_PER_TEAM - 1) {
         releaseAnimObject(slot);
     }

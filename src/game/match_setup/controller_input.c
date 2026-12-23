@@ -5,8 +5,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
+#include "main/system/controller_init.h"
 
-extern void setStickDeadZone(s32 arg0, s32 arg1);
 
 // Stick distance under STICK_DEAD_ZONE is ignored. Above it, the distance is scaled to 0..STICK_FULL_MAGNITUDE over STICK_MAX_RANGE.
 #define STICK_DEAD_ZONE 16.0f

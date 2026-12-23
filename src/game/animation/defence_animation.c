@@ -11,11 +11,11 @@
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
 #include "game/animation/anim_object.h"
+#include "game/match_setup/character_constants.h"
+#include "game/replay/replay_state.h"
 
 
-extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 fielderHiddenAtBat[];
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 

@@ -31,41 +31,35 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_work.h"
 #include "game/stats/result_stats.h"
+#include "stl/string.h"
 
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/effects/dust.h"
+#include "main/graphics/camera_projection.h"
+#include "main/model/actor_draw_table.h"
+#include "main/model/model.h"
+#include "main/model/objinit.h"
+#include "main/sound/menu_sound.h"
+#include "main/sound/sound_setup.h"
+#include "main/system/main.h"
+#include "main/system/memory_stack.h"
+#include "main/system/scene_task_list.h"
+#include "menus/challenge/challenge_results.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "Dolphin/stl.h"
+#include "musyx/musyx.h"
+#include "stl/math.h"
 
-extern u8 drawBufferIndex;
-extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
-extern DrawCallbackNode menuDebugGridCallbacks[2];
-extern u16 fontGlyphWidths[];
+// The call here widens its u16 to s32. The function takes an int, which MWCC treats as another type.
+#define DRAW_CAMERA ((camera_803c639c_s *(*)(s32))getDrawCamera)
 
-extern u32 effectTexture;
-extern u32 *challengeParticleBurst;
-extern HugeAnimStruct *hugeAnimStructPtr;
-extern u8 menuFxVolumes[];
-extern Vec menuPreviewStickRotation;
-extern Vec menuPreviewStickPrevPos;
-extern Vec menuPreviewRotation;
-extern Vec menuPreviewPrevPos;
-extern Vec menuActorScale;
-extern Vec menuActorScaleUnbounded;
-s32 playMenuSound(s32 arg);
-extern u32 g_MemoryStack[];
-s32 loadPoolCharacter(s32 character, s32 item);
+
+// menu_camera.c gives it a Mtx parameter, which no caller passes.
 void menuCamera_snapToPreset(void);
-void removeCurrentDrawingItem(void);
-void challenge_readEventResult(void);
-void challenge_leftoverTeammatesJoinBowserJr(void);
-void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
-void allocHandItemSets(s32 arg);
-void *initHandItemActorBuffers(void);
-ActorObjectEntry *getAnimObjectActor(void *obj);
-// camera_projection.h declares these with int, which changes updateMenuActorModels.
-camera_803c639c_s *getDrawCamera(s32 mode);
-s32 getScissorMode(void);
-s32 fn_800B3C04(s32 view, void *root, Mtx m);
 
 static u16 numberGlyphs[16];
 static u16 numberSeparator;
@@ -99,17 +93,6 @@ static inline void addCoins(s32 delta) {
     }
 }
 
-void freeMemoryBlock(void *obj);
-void spawnParticleRing(Vec *v, u32 *dst);
-void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-void drawActorObjectTable(ActorObjectTable *table, Mtx view);
-void addDrawCallback(s32 phase, DrawCallbackNode *node);
-void LITXForm(void *arg0, void *arg1);
-void *_OSAllocFromHeap(s32 alignment, s32 size);
-void *memcpy(void *dest, const void *src, u32 n);
-void PSMTXCopy(const Mtx src, Mtx dest);
-void updateCameraMatrices(void);
-f64 atan2(f64 y, f64 x);
 
 // .text:0x0004AEE4 size:0x2C8 mapped:0x80689F78
 void challenge_applyOpponentMinigameResult(void) {
@@ -597,8 +580,6 @@ void fn_2_49DB8(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
     }
 }
 
-u32 strlen(const char *str);
-
 enum { NUMBER_FONTS = 15 };
 
 enum {
@@ -808,10 +789,6 @@ void initNumberFonts(void) {
 }
 
 // .text:0x00048DB4 size:0x2B8 mapped:0x80687E48
-static inline void setLightColor(void *light, GXColor color) {
-    LITInitColor(light, &color);
-}
-
 void initMenuModelLights(void) {
     GXColor color2 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -826,23 +803,23 @@ void initMenuModelLights(void) {
     LITInitAttn(hugeAnimStruct.lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStruct.lights[0], 5.0f, -40.0f, -35.0f);
     LITInitDir(hugeAnimStruct.lights[0], 0.0f, 0.0f, 0.0f);
-    setLightColor(hugeAnimStruct.lights[0], color0);
+    LITInitColor(hugeAnimStruct.lights[0], color0);
     LITInitDir(hugeAnimStruct.lights[0], -5.0f, -40.0f, -35.0f);
 
     LITInitAttn(hugeAnimStruct.lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStruct.lights[1], -5.0f, -45.0f, -30.0f);
     LITInitDir(hugeAnimStruct.lights[1], 0.0f, 0.0f, 0.0f);
-    setLightColor(hugeAnimStruct.lights[1], color1);
+    LITInitColor(hugeAnimStruct.lights[1], color1);
 
     LITInitAttn(hugeAnimStruct.lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStruct.lights[2], 0.0f, -40.0f, -35.0f);
     LITInitDir(hugeAnimStruct.lights[2], 0.0f, 0.0f, 0.0f);
-    setLightColor(hugeAnimStruct.lights[2], color2);
+    LITInitColor(hugeAnimStruct.lights[2], color2);
 
     LITInitAttn(hugeAnimStruct.lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     LITInitPos(hugeAnimStruct.lights[3], 0.0f, -40.0f, -35.0f);
     LITInitDir(hugeAnimStruct.lights[3], 0.0f, 0.0f, 0.0f);
-    setLightColor(hugeAnimStruct.lights[3], color2);
+    LITInitColor(hugeAnimStruct.lights[3], color2);
 }
 
 // .text:0x00048D54 size:0x60 mapped:0x80687DE8
@@ -969,8 +946,8 @@ void menuPreview_loadCharacterTask(void) {
 
     switch (previewLoadState) {
     case PREVIEW_LOAD_SETUP:
-        menuWork->memoryLow = g_MemoryStack[1];
-        menuWork->memoryHigh = g_MemoryStack[2];
+        menuWork->memoryLow = (u32)g_MemoryStack.lo;
+        menuWork->memoryHigh = (u32)g_MemoryStack.hi;
 
         initMenuModelLights();
         menuCamera_snapToPreset();
@@ -1125,12 +1102,12 @@ void updateMenuActorModels(ActorObjectTable *table) {
                     applyActorControl(entry);
                 }
                 for (k = 0; k < getScissorMode(); k++) {
-                    view = getDrawCamera(k)->view;
+                    view = DRAW_CAMERA(k)->view;
                     PSMTXTrans(mtx, model->pos.x, model->pos.y, model->pos.z);
                     PSMTXConcat(view, mtx, mtx);
                     actor = entry->actor;
                     // Two draw bits for each view.
-                    actor->unk98 = (actor->unk98 & (u8)~(3 << (k * 3))) | ((u8)fn_800B3C04(k, actor, mtx) << (k * 3));
+                    actor->unk98 = (actor->unk98 & (u8)~(3 << (k * 3))) | ((u8)fn_800B3C04(k, (struct _StadiumModelNode*)actor, (MtxPtr)mtx) << (k * 3));
                 }
                 entry->animPending = FALSE;
                 entry->framePending = FALSE;
@@ -1181,7 +1158,7 @@ void allocMenuModelData(void) {
     /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         index = i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER;
-        size = CharacterCaptainSelectModelFiles_text42BE8[index].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[index]._4 & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
         }
@@ -1221,19 +1198,19 @@ void allocMenuAnimBank(void) {
     max2 = 0;
 
     for (i = 0; i < 4; i++) {
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4]._4 & 0x0FFFFFFF;
         if (max2 < size) {
             max2 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3]._4 & 0x0FFFFFFF;
         if (max1 < size) {
             max1 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5]._4 & 0x0FFFFFFF;
         if (max3 < size) {
             max3 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2]._4 & 0x0FFFFFFF;
         if (max0 < size) {
             max0 = size;
         }
@@ -1528,11 +1505,11 @@ BOOL challenge_isBowserCampaignComplete(void) {
 }
 
 // .text:0x00046C88 size:0x78 mapped:0x80685D1C
-void challengeMap_spawnActorBurst(s32 actor) {
+void challengeMap_spawnActorBurst(s32 actor, s32 unused) {
     Vec v;
     mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
     mapActor_getPos(actor, &v);
     PSVECScale(&v, 2.0f, &v);
-    *challengeParticleBurst = effectTexture;
+    challengeParticleBurst->texture = effectTexture;
     spawnParticleRing(&v, challengeParticleBurst);
 }

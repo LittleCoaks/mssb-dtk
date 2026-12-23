@@ -6,8 +6,8 @@
 #include "game/match_setup/roster_init.h" // LINEUP_POSITION_DH
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
+#include "game/replay/replay_inputs.h"
 
-extern SimulationControl g_SimulationControl;
 
 // Runners that force the one ahead of them, for g_RunningLogic.runnersAtStartOfPlayMask
 #define RUNNER_ON_FIRST (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)

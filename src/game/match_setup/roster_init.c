@@ -7,15 +7,11 @@
 
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "game/minigame/toy_field.h"
+#include "main/team_management/team_management.h"
 
-extern u8 aILevel[4];
-extern u8 batterRunDelayFrames[];
-extern s16 defaultPitcherStats[6];
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern f32 shopItemStatBoosts[12];
-extern f32 fielderJoggingSpeeds[VIDEO_RATES][2][22];
-extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
-extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
 // Fielder speed and modifiedThrowingArm are capped at SPEED_AND_ARM_MAX here.
 #define SPEED_AND_ARM_MAX 200
@@ -47,15 +43,15 @@ void initRosterForMatch(void) {
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (lineUpInfoStruct[team][i][1] == LINEUP_POSITION_DH) {
-                g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
+            if (lineUpInfoStruct[team][i].battingOrder == LINEUP_POSITION_DH) {
+                g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i].rosterSlot;
             } else {
-                int pos = lineUpInfoStruct[team][i][1];
+                int pos = lineUpInfoStruct[team][i].battingOrder;
 
-                g_GameLogic.battingOrderAndPositionMapping[t][pos + 1][0] = lineUpInfoStruct[team][i][0];
-                g_GameLogic.battingOrderAndPositionMapping[t][pos + 1][1] = lineUpInfoStruct[team][i][2];
-                if (lineUpInfoStruct[team][i][2] == 0) {
-                    g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
+                g_GameLogic.battingOrderAndPositionMapping[t][pos + 1][0] = lineUpInfoStruct[team][i].rosterSlot;
+                g_GameLogic.battingOrderAndPositionMapping[t][pos + 1][1] = lineUpInfoStruct[team][i].fieldingPosition;
+                if (lineUpInfoStruct[team][i].fieldingPosition == 0) {
+                    g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i].rosterSlot;
                 }
             }
         }
@@ -357,32 +353,32 @@ void setFielderValues(int rosterID, int fielderIndex) {
         fielder->hasSuperJump = 1;
     }
 
-    fielder->hitbox[0] = 0.01f * FielderHitboxConsts[charID][0] * charSizeMultipliers[charID][0];
-    fielder->hitbox[1] = 0.01f * FielderHitboxConsts[charID][1] * charSizeMultipliers[charID][0];
-    fielder->hitbox[2] = 0.01f * FielderHitboxConsts[charID][2] * charSizeMultipliers[charID][0];
-    fielder->hitbox[3] = 0.01f * FielderHitboxConsts[charID][3] * charSizeMultipliers[charID][0];
-    fielder->hitbox[6] = 0.01f * FielderHitboxConsts[charID][5] * charSizeMultipliers[charID][0];
-    fielder->hitbox[7] = 0.01f * FielderHitboxConsts[charID][6] * charSizeMultipliers[charID][0];
-    fielder->hitbox[8] = 0.01f * FielderHitboxConsts[charID][7] * charSizeMultipliers[charID][0];
-    width = 0.01f * FielderHitboxConsts[charID][2] * charSizeMultipliers[charID][0];
+    fielder->hitbox[0] = 0.01f * FielderHitboxConsts[charID].airOrFastRadius * charSizeMultipliers[charID][0];
+    fielder->hitbox[1] = 0.01f * FielderHitboxConsts[charID].groundRadius * charSizeMultipliers[charID][0];
+    fielder->hitbox[2] = 0.01f * FielderHitboxConsts[charID].centredCatchRadius * charSizeMultipliers[charID][0];
+    fielder->hitbox[3] = 0.01f * FielderHitboxConsts[charID].height * charSizeMultipliers[charID][0];
+    fielder->hitbox[6] = 0.01f * FielderHitboxConsts[charID]._0A * charSizeMultipliers[charID][0];
+    fielder->hitbox[7] = 0.01f * FielderHitboxConsts[charID].diveRange * charSizeMultipliers[charID][0];
+    fielder->hitbox[8] = 0.01f * FielderHitboxConsts[charID].infieldDiveHeight * charSizeMultipliers[charID][0];
+    width = 0.01f * FielderHitboxConsts[charID].centredCatchRadius * charSizeMultipliers[charID][0];
     offset = width / 3.0f;
     fielder->hitbox[4] = width + offset;
     fielder->hitbox[5] = width - offset;
 
-    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0]) {
-        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0];
+    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].airOrFastRadius) {
+        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].airOrFastRadius;
     }
-    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1]) {
-        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1];
+    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].groundRadius) {
+        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].groundRadius;
     }
-    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3]) {
-        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3];
+    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].height) {
+        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW].height;
     }
-    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4]) {
-        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4];
+    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._08) {
+        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._08;
     }
-    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5]) {
-        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5];
+    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A) {
+        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW]._0A;
     }
 
     fielder->height =

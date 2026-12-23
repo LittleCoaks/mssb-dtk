@@ -113,7 +113,6 @@ typedef struct _ToyFieldObj {
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
-extern void attachShadowDisplayObjects(void* actor, void* file);
 
 // What each file of the stadium's archive holds. The European release puts the table first in .data.
 #define TOY_FIELD_FILE_TYPES \

@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "main/mcard/mcard_message_box.h"
 
 typedef struct MenuTableTask {
     /* 0x00 */ u8 _00[0x0C];
@@ -49,5 +51,8 @@ static inline void takeRequestedState(MenuEntry *entry) {
         entry->state = state;
     }
 }
+
+extern SaveSelectWork saveSelectWork;
+extern MessageBoxOwner saveSelectMessageBox;
 
 #endif // !__MENUS_SYSTEM_MENU_TABLES_H_

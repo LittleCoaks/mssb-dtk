@@ -92,24 +92,27 @@ typedef enum _GRID_CLOSE {
     GRID_CLOSE_CROSS = 4,  // close while the other grid opens
 } GRID_CLOSE;
 
-typedef struct CharSelectState {
-    /* 0x00 */ u8 unk0[0x18];
-    /* 0x18 */ s16 cursorPos[4];                    // per-port grid slot, -1 = none
-    /* 0x20 */ E(s16, CHAR_ID) selectedCharID[4];
-    /* 0x28 */ s8 slotTeam[CHAR_SELECT_GRID_SLOTS]; // owning team per grid slot, -1 = free
-    /* 0x4C */ s8 slotUnavailable[CHAR_SELECT_GRID_SLOTS];
-    /* 0x70 */ u8 _70[4];
-    /* 0x74 */ u8 markerVariant[4];
-    /* 0x78 */ u8 cursorTimer[4];
-    /* 0x7C */ u8 gridClose[3];                    // GRID_CLOSE, one per GRID_KIND
-    /* 0x7F */ s8 randomTimer[4];
-    /* 0x83 */ u8 variantIndex[CSS_VARIANT_GROUPS];
-    /* 0x8C */ u8 captainPage;
-    /* 0x8D */ u8 activePort;
-    /* 0x8E */ u8 captainGridActive;               // 1 shown, 2 done
-    /* 0x8F */ u8 charGridFromCaptains;            // the character grid opens as the captain grid leaves
-    /* 0x90 */ u8 captainGridFromCharacters;       // the captain grid opens as the character grid leaves
-    /* 0x91 */ u8 gridFlags[3];                    // indexed by GRID_FLAG
+typedef union CharSelectState {
+    struct {
+        /* 0x00 */ u8 unk0[0x18];
+        /* 0x18 */ s16 cursorPos[4];                    // per-port grid slot, -1 = none
+        /* 0x20 */ E(s16, CHAR_ID) selectedCharID[4];
+        /* 0x28 */ s8 slotTeam[CHAR_SELECT_GRID_SLOTS]; // owning team per grid slot, -1 = free
+        /* 0x4C */ s8 slotUnavailable[CHAR_SELECT_GRID_SLOTS];
+        /* 0x70 */ u8 _70[4];
+        /* 0x74 */ u8 markerVariant[4];
+        /* 0x78 */ u8 cursorTimer[4];
+        /* 0x7C */ u8 gridClose[3];                    // GRID_CLOSE, one per GRID_KIND
+        /* 0x7F */ s8 randomTimer[4];
+        /* 0x83 */ u8 variantIndex[CSS_VARIANT_GROUPS];
+        /* 0x8C */ u8 captainPage;
+        /* 0x8D */ u8 activePort;
+        /* 0x8E */ u8 captainGridActive;               // 1 shown, 2 done
+        /* 0x8F */ u8 charGridFromCaptains;            // the character grid opens as the captain grid leaves
+        /* 0x90 */ u8 captainGridFromCharacters;       // the captain grid opens as the character grid leaves
+        /* 0x91 */ u8 gridFlags[3];                    // indexed by GRID_FLAG
+    };
+    s8 raw[0x94]; // captain_select.c reads randomTimer through this
 } CharSelectState; // size 0x94
 
 extern CharSelectState charSelectStruct;
@@ -137,5 +140,8 @@ void resetCharGridTransitions(void);
 int charGrid_separateCursors(int portA, int portB);
 int getCursorCharacter(int team);
 void markCharacterUnavailable(int charID);
+
+extern MessageBoxState messageBox;
+void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3);
 
 #endif // !__MAIN_FRONTEND_CHARACTER_SELECT_H_

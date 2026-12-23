@@ -3,11 +3,10 @@
 #include "Dolphin/os.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vi.h"
+#include "main/system/memory_stack.h"
+#include "Dolphin/GX/GXFifo.h"
+#include "Dolphin/GX/GXMisc.h"
 
-OSThread* GXSetCurrentGXThread(void);
-s32 OSSignalSemaphore(OSSemaphore* sem);
-GXFifoObj* GXInit(void* base, u32 size);
-void setMemoryStackRange(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
 #define DRAW_THREAD_STACK_SIZE 0x2000
 static u8 drawThreadStack[DRAW_THREAD_STACK_SIZE];

@@ -25,7 +25,7 @@ typedef struct AudioGroupRequest {
     /* 0x08 */ DrawingSceneStruct* task; // its state is set to 1 when the file is ready
 } AudioGroupRequest;
 
-BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header);
+BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header);
 BOOL pushCommonSoundGroup(void);
 BOOL popSoundGroupChecked(void);
 void requestAudioGroupLoad(AudioGroupRequest* request);

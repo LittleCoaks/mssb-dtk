@@ -288,4 +288,7 @@ void mapActor_walkSlow_stop(MapActor *actor);
 void mapActor_walkSlow_walk(MapActor *actor);
 void mapActor_walkSlow_start(MapActor *actor);
 
+extern MapActorFn mapActorWalkSlowSteps[3];
+extern MapActorFn mapActorStateFns[21];
+
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_ACTORS_H_

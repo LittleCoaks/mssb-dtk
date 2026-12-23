@@ -8,7 +8,6 @@ Remove a note when it is settled. Add one when you find something you can't reso
 
 - `void*` parameters of actorBoneRelated (all three) and fn_800B2DD0 (the second) come from code generation; the original parameter types are unknown.
 - fn_800B2DD0 uses `parentMtx` without setting it when the bone has no parent or does not inherit. The target does the same.
-- fn_800B3C04 is declared locally as `s32 (s32, void*, Mtx)` in src/menus/challenge/rep_08E8.c and `int (int, void*, Mtx)` in src/debug/character_viewer.c; the definition takes `s32` and returns `int`.
 - Enum-shaped values with no enum: the `sBone.unk134` flags (0x3 weight curve, 0x4/0x8/0x10 copy translation x/y/z, 0x20 enables the copy), `Actor.unk98` bits 0x24, the 0xFFFF "no file" value of `geoFileID` and `skinFileID`, and the 0/2/3 result of fn_800B3C04.
 
 ## libs/C3/src/anim/animPipe.c
@@ -152,7 +151,6 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/ball/ball_physics.c
 
-- `ball_physics.c` and `fielder.c` declare `fieldingStartingCoords_regular[9]` separately. Find the shared header for the two declarations.
 - ballBounceConstants (.data 0x4388, 7 stadiums of 0x14 bytes) has no header declaration. Field layout: +0x00 y1stBounceSpeedKept, +0x04 yOtherBouncesSpeedKept, +0x08 x1stBounceSpeedKept, +0x0C xOtherBouncesSpeedKept, +0x10 rollingSpeedKept. lbl_3_data_4414 is one row of the same type.
 
 ## src/game/ball/ball_visuals.c
@@ -316,12 +314,10 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
-- musyx.h has no prototypes for sndRemoveListener, sndUpdateListener, sndAddListener, sndCheckEmitter or sndRemoveEmitter; m_sound.c declares them locally.
 
 ## src/game/sound/sound_bank_loading.c
 
 - `sound_crowd_EffectsStruct._2C` is the load step counter and `_2D` the character being loaded; neither is named.
-- fn_800216F8 is declared locally with a `u8` file index, as its definition in src/main/sound/sound_setup.c takes. Six other files declare it with `s32` / `int`.
 
 ## src/game/stadium/sta_c0.c
 
@@ -381,7 +377,6 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## src/main/challenge/challenge_progress.c
 
-- team_management/star_progression_menu.c declares determineIfMissionDescriptionIsShown with a different parameter width.
 - The first test of recruitmentStatus in the second pass uses the last character from the first pass.
 
 ## src/main/effects/ball_water.c
@@ -394,7 +389,6 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## src/main/effects/dust.c
 
-- `spawnActorFlareBurst` has no prototype anywhere. It is declared locally as `(void*, f32)`, and its callers and arguments are unknown.
 - The FootDustData fields phase, end, period and limit are named from how the frame is compared and reduced. The names are inferred.
 - Left as literals: animation ids 0x12 and 0x48, node 4, and byte +0x25D.
 - Not done: a symbols.txt split would make the .data row 100%. `defaultDustParamsData` goes from 0x170 to 0x50. Objects are added at 0x800FC770, 0x800FC77C, 0x800FC788 and 0x800FC794 (0xC each), and at 0x800FC7A0 (0xF0).
@@ -418,7 +412,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 are unknown. The type-9 and type-0xA groups have no payload struct (raw +0x18/+0x24/+0x30/+0x40).
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - screenBlurState (updateFireworkLight) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
-- Caller prototypes differ from the definitions in harmless ways: spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers; debug/character_viewer.c declares spawnBouncingParticles's float parameters in another order.
+- spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers.
 
 ## src/main/effects/slide_effect.c
 
@@ -429,10 +423,9 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - `.sdata2` scores 66.67% in objdiff: our 0.5f pool is 4 bytes and dtk sized `lbl_803CC8D0` 8. The linker's alignment fills the tail, so the unit links and all four sha1 checks pass.
 - flareBurstEffect is spawnActorFlareBurst inlined: it repeats the flag test, and spawnActorFlareBurst's counter is its own local while flareBurstEffect's comes from an inline. At `-inline auto` a later function is not inlined, so `spawnBoneBurst` repeats the body. With `-inline deferred` (the flag mb_subfunc.c, sound.c and particle_effects.c use), the functions in reverse address order and flareBurstEffect simply calling spawnActorFlareBurst, the whole object is byte-identical to this one (.text, .data, .sdata2, extab, extabindex), and `findBurstBone`, `spawnBurstAtBone` and `spawnBoneBurst` are not needed. That is strong evidence for the flag but not proof, since the flag-free source also matches, so the flag was not changed. User to decide.
-- spawnActorFlareBurst is declared with `u8* obj` in `effects/dust.c`. The 0x27C-byte animation object still has a private struct in each file that uses it.
+- The 0x27C-byte animation object still has a private struct in each file that uses it.
 - The first argument of runAnimEffectOfType (the characterAnimEffectTypes byte) is a particle-type index, where 0xB means none.
 - 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.unk94` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.unk137` on the same actor. No evidence against the split.
-- Callers declare setShyGuyMirrorBones / setMagikoopaMirrorCallback as `void` (challenge/challenge_map_models.c, model.c) or `u32` (character_viewer.c); both return int 0 and take `(void*, Actor**)`.
 
 ## src/main/file/aram_stack.c
 
@@ -443,7 +436,6 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - Readability pass pending: fn_80021AC8, fn_80021ADC, loadCharacterSelectAnimFile, queueHandItemSecondPart, queueModelVariantPart, fn_80022620, updateCharacterFileLoad, fn_800229CC, fn_80022A24, waitForStadiumFile, fn_80022B68, fn_80022CB4, fn_80022D58.
 - Placement: fn_80021AA0 (calls mcardInit, called once from system/main's boot sequence), fn_80021AC0 (empty, (port, state), called from the team-select menus) and fn_80021AC4 (empty) share nothing with the file loader; no data or field evidence either way. The mcardInit call hints at the memory-card code, not this unit (weak).
-- teamselect.c and character_select/character_select.c declare fn_80021AC0 with different parameter names; both are (s32, s32).
 
 ## src/main/file/disk_read.c
 
@@ -502,7 +494,6 @@ dead ends:
 - `volatile` on DataWriteBottom/DataWriteTop (and ReadOffset, segmentCount) in DataVars: only this file touches the write pointers, so it is unproven whether another thread polls them; removing it costs DecompressDiskData about 1 point.
 - fn_800A6870, aramWriteChunkCallback and fn_800A68D4 (gap functions placed by default) touch only the loader state g_DiskLoader (0x6D0, 0x6D8, 0x6F0, 0x714, 0x630 semaphore, thread2), never gDataDecompressorValues. The same state is used by dvdsys.c, which starts right after at 0x800A6900, and the two ARQ callbacks are passed only by diskChunkThread (file/dvd_init.c). They may be the head of dvdsys.c rather than the tail of this file.
 - The byte at loader state 0x714 is a load-state value (0..4 here and in dvdsys.c); enum-shaped, no enum exists. 0x6D0/0x6D4/0x6D8 look like a retry reload count, a countdown and its enable flag; left as LS() offsets like dvdsys.c.
-- system/main.c declares `void fn_800A6870(s32, s32)`; the real one is `s32 fn_800A6870(u8 enable, s32 count)` and returns the previous count.
 
 ## src/main/file/dvdsys.c
 
@@ -530,7 +521,7 @@ dead ends:
 
 ## src/main/frontend/game_settings_init.c
 
-- lbl_803C5EF8 has no repo declaration; declared `extern u8 lbl_803C5EF8[0xC];` in include/main/frontend/game_settings_init.h. Only the first 8 bytes are written (zeroed).
+- lbl_803C5EF8: only the first 8 bytes are written (zeroed).
 - gameSettings (GameSettingsScreenState) has no named fields at 0x36, 0x3B..0x64, 0x65..0x6C; reached through the `GS` byte view, 0x3E as s8 (shared layout question with frontend/start_game, frontend/control_options_screen, frontend/game_settings_input).
 - `inningSetting._pad_6[0]` is written 0; the byte needs a real field name.
 - Enum-shaped literals with no enum: `g_Challenge.currentNode == 0x2A`, `g_d_GameSettings._06 == 2`, gameSettings.step values 1 and 3.
@@ -618,7 +609,7 @@ dead ends:
 
 - Placement: fn_800A7BAC sets g_Graphic.drawPhase and wakes g_Graphic.wakeQueue, the draw thread's private state that only graphic.c's drawThreadMain (the next function, 0x800A7C08) reads. It shares nothing with fn_800A7AD8. It is likely the head of graphic.c; evidence is fields of a shared global, so medium, not file-local data.
 - fn_800A7AD8 builds a debug ASCII font (glyph 0 = '!', 0x21; 94 blank, 95 solid block); nothing else in the DOL references lbl_802ECFC0, so the code that drew with it was likely dead-stripped; texCoords/tlut/texObj are descriptive names, not recovered ones.
-- g_Graphic's type is `GraphicState` in include/main/graphics/graphic_state.h. dvdsys.c, movie.h, system/main.c and system/loader_files.c still declare g_Graphic locally (u8[0x398] or a partial struct).
+- g_Graphic's type is `GraphicState` in include/main/graphics/graphic_state.h.
 
 ## src/main/graphics/graphic.c
 
@@ -644,7 +635,6 @@ dead ends:
 ## src/main/graphics/shadow_blob.c
 
 - `.bss` scores 50%. TexSlotTable is 0xD3C bytes, and dtk sized `lbl_802D3D80` 0xD40 because of alignment padding. The link is still sha1-exact.
-- The flag argument of fn_8003A550 is declared `int` in `scene_effects.c`, but it is u8 here. The argument is only truncated.
 
 ## src/main/graphics/shadow_map.c
 
@@ -697,7 +687,6 @@ case.
 - spriteStates and previousSpriteStates are probably one 48-entry array: the code reaches the second half as
   `&spriteStates[idx] + 24`. Merging them needs a symbols.txt change (0x1B00).
 - The 0x40 bytes before the render states (lbl_802FEBB8) have no confirmed type; nothing in the DOL reads them.
-- Check local declarations of setSpriteZPreset and setSpriteLayerSizes across game and menus before unifying the headers.
 
 ## src/main/mcard/mcard_message_box.c
 
@@ -744,8 +733,6 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 - fn_800BD478 (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same pad16 & 0x18 test, same geoFileID 0xFFFF sentinel, same updateMemoryLocation(.., getShadowState()->unk08) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
 - ActorBone.pad16 & 0x18 is a shadow flag mask with no enum (also used in act.c).
-- sta_c6.c declares `fn_800BD478(void* actor, void* file)`; the real signature is (ActorObjectEntry*, ActorLayoutFile*). No header prototype yet.
-- actor_draw_table.h does not declare fn_800BD670: its prototype needs the other units' externs unified (void* against ActorObjectTable*).
 
 ## src/main/model/actor_fade.c
 
@@ -789,10 +776,8 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 - Param type `CharacterStateActor` is a local draft in include/main/model/hand_items.h. Its layout agrees with the debug REL's `DbgActor` (0x27C pool object of `hugeAnimStruct`: 0x30 pointer, 0x62 halfword, `partIdx` at 0x162, 0x252/0x254 s8, 0x25A/0x25B/0x278 u8); unify once a main-DOL type for that object exists.
 - `a->_030` points at a block with two 0x64-byte hand-track records at +0x10 and +0x74 (enable byte at +0x4D of each); no repo struct, raw offsets kept.
-- `getHandTrackFlags` (0x80024D2C) has no repo prototype; declared locally as `u32 getHandTrackFlags(void* hand)`.
 - `specialBatAttachSlots` (.data 0x800FC388) declared `u16 [4][2]`, indexed Petey 0, Goomba 1, Paragoomba 2, Monty 3 (same slots as `initSpecialHandBones`' constants). Still owned by dtk's auto data unit; this unit has no .data, so which TU defines it is unproven.
 - Hand-track flags 0x20000000 (Goomba) and 0x10000000 (Bowser Jr, updateBowserJrHandParts), part ids partIdx[75]/[76] (Bowser Jr), `_062` range 0x69..0x74 / -1, the player-index threshold 9 and the part ids 20/26/60/61/74/75 have no enum; literals.
-- Callers in model.c declare `updateSpecialBatAttach(void*, void*)` and `initSpecialHandBones(void*, void*)` returning void; the real ones take one argument and `(actor, ActorObjectEntry*)` returning s32 0. Prototypes not added to the header because model.c's externs would conflict.
 
 ## src/main/model/model.c
 
@@ -832,11 +817,10 @@ Function-scoped macro views are re-applied around each function. Keep new defini
 ## src/main/model/objinit.c
 
 - Not flipped yet. `.rodata` scores 97.72% because symbols.txt has one 0x70 object, `lbl_800E6698`, where our object has three strings: 0x3A bytes at +0x0, "objinit.c" (0xA) at +0x3C and the bone-count message (0x23) at +0x48. Split it into three `data:string` symbols (sizes without padding, as for `koopaStreamPath`), then flip. With `Object(Matching)` the link already uses our objinit.o and all four hashes pass.
-- `handItemActorBuffers` (.bss, 0x70 = 28 pointers) and `lbl_803CBC58` (.sbss, 4 bytes, the memset size for initHandItemActorEntry) keep placeholder names. They are defined in objinit.c and declared in no header.
+- `handItemActorBuffers` (.bss, 0x70 = 28 pointers) and `lbl_803CBC58` (.sbss, 4 bytes, the memset size for initHandItemActorEntry) keep placeholder names. They are defined in objinit.c.
 - A skin ID of 0xFFFF skips the lookup. For any other ID at or above the palette descriptor count, the retail code reports an error at 0x80023358 and reads the null display object at 0x800233A0. Verify this ID before pairing a skeleton with a palette.
 - fn_80023AA4 (gap function placed by default) is a twin of initActorArray in model/actor_array.c, which starts right after it: same allocate-and-chain loop over the other .bss pool (actorBuffers, 0x86A0 each), then ActorObjectInitTable. Both pools sit in this unit's .bss split and are used by initHandItemActorEntry and initCharacterActorEntry here, so the boundary between the two files is not settled.
 - fn_80023AA4 does not set lbl_803CBC58 (the memset size in initHandItemActorEntry), unlike initActorArray, which sets actorSize. OBJ_BUFFER_SIZE (0x1BC0) is a local name; lbl_803CBC58 presumably holds the same value, set elsewhere.
-- rep_08E8.c declares `s32 fn_80023AA4(void)`; the definition returns `void*` (the ActorObjectInitTable result), as model.c, challenge/challenge_map_models.c and captain_model_load.c declare it.
 
 ## src/main/movie/movie.c
 
@@ -868,7 +852,6 @@ YUV2RGB and YUV2RGB_ flush the finished tile's cache lines with `asm { dcbf 0, l
 ## src/main/sound/jukebox.c
 
 - The lbl_803CC1xx names are placeholders; they are not confirmed names.
-- DVDPrepareStreamAsync, DVDStopStreamAtEndAsync, DVDGetStreamPlayAddrAsync and DVDGetStreamErrorStatusAsync are prototyped locally. The Dolphin dvd.h versions have different callback types. Other units declare jukeboxRemoveTrack, fn_800A88C0 and jukeboxClearQueue with other signatures; no header prototypes were added.
 
 ## src/main/sound/menu_sound.c
 
@@ -880,7 +863,6 @@ YUV2RGB and YUV2RGB_ flush the finished tile's cache lines with `asm { dcbf 0, l
 - Names: all `fn_` names are placeholders. `getFxReverbLevel` returns `lbl_800EFBC0[6]` (a stream or pool size?).
 - Left as literals: the audio file sizes and ARAM addresses, the `lbl_800EFBC0` values (200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0), and the `menuFxVolumes` volumes.
 - `audioFileDescriptors._399[0]` is an unnamed flag byte (when set, file 1 loads to a fixed ARAM address). `inningSetting._pad_23[0..1]` have no field names. `audioFileDescriptors.soundModeSetting` has no name.
-- `fn_80022CB4` is declared with local callback typing, because its definition in `file/character_files.c` uses another callback type.
 - `audioFileDescriptors._000` is never accessed. `files` starts at 0x4 and has one pointer per `audioFileTable` entry (48): every indexed read in the DOL and the three RELs uses displacement 4 on `base + index * 4`, the lowest direct access is 0x4, and the index passed to `fn_800216F8` is the index later read from `files`.
 - `sndTestPushGroup51` in debug/sound_test reads `files[0x31]` (0xC8) for group 0x33, one word past the 48 entries and inside `reverb`. The game REL reads the same group from `files[0x2E]`. The debug sound test may predate a shorter file list.
 
@@ -905,7 +887,7 @@ The eight functions match with either setting.
 ## src/main/system/merge_sort.c
 
 - `-cpp_exceptions on` is the original setting: the target has an extab/extabindex entry for fn_800C07BC (`0x80006C40`, `0x80008DC0`).
-- Prototype disagreement: `include/game/stadium/stadium_framework.h` and `src/main/effects/particle_effects.c` declare `int count, int size` and `s32 (*cmp)(const f32*, const f32*)`; the body compares and divides unsigned (`cmplwi`, `cmplw`, `srwi`), so `u32 count, u32 size` and a `const void*` comparator are what the definition uses. The callers pass `fn_80032038`, an f32 comparator.
+- The body compares and divides unsigned (`cmplwi`, `cmplw`, `srwi`), so `count` and `size` are `u32`. `particle_effects.c` passes them as `int`, through its `MERGE_SORT` macro, and gives different registers otherwise.
 - Unit is ready for the Matching flip in configure.py (not done here).
 
 ## src/main/system/scene_task_list.c
@@ -920,8 +902,7 @@ The eight functions match with either setting.
 
 ## src/main/system/sub.c
 
-- `VecRing` (sub.h) is a repo-invented name for the point ring buffer used by fn_80023D4C..fn_80023EEC; `advance` (0x18) is 0 until the first push. ball_visuals.c (`TrailPointList`, extern prototypes returning void) and spline.c still use their own declarations; they could switch to `VecRing` and sub.h's prototypes.
-- fn_80023F0C has no prototype in sub.h: test_scenes.c and stadium_draw.c declare it with `void` return and untyped pointers, and test_scenes.c passes a `u8*`, which errors against `TextureBody*`.
+- `VecRing` (sub.h) is a repo-invented name for the point ring buffer used by fn_80023D4C..fn_80023EEC; `advance` (0x18) is 0 until the first push.
 
 ## src/main/team_management/challenge_star_menu1.c
 
@@ -955,7 +936,6 @@ The eight functions match with either setting.
 ## src/main/team_management/team_management_load.c
 
 - isSecondTeamPanel's second Bowser Jr. test is dead (the first returns on the same condition) but the target evaluates it; the original likely had a different-looking but equivalent condition there. User decision (2026-12-11): keep the dead repeat; it reproduces the target's double compare.
-- lineUpInfoStruct is `s8 [2][9][4]` here, as in team_management_screens.c and the game REL; the menus units still declare it `u8`. Its four columns are unnamed (slot at [2]).
 - g_d_GameSettings._06 == 2 selects the in-game pause layout; no enum found.
 - Record handles (16, 17, 0x164, 0x1D2, ...), element indexes (0x1E, 0x28, 0x47) and overrideUIPartTexture arguments (0x10A, 1, 0x83) are unnamed.
 
@@ -1068,7 +1048,6 @@ The eight functions match with either setting.
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
 - Values with no enum: ChallengeState targetNode/currentNode values 0x12, 0x30, 0x32; mapObject_setState arguments 0x19/0x1A; mapActor_setState arguments 0x13, 0x14, 4.
-- lbl_2_bss_1A8248 is declared `ChallengeState *` here but `u8 *` in after_match.c.
 
 ## src/menus/challenge/rep_08E8.c
 

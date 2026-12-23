@@ -16,12 +16,13 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
+#include "game/stadium/stadium_framework.h"
+#include "game/minigame/minigame_fielder_anim.h"
 
 
 #define TRANSITION_OBJECT_COUNT 13
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern f32 charSelectFielderPositions[3];
 
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C
@@ -122,9 +123,9 @@ void practice_showOnlySelectedCharacter(void) {
         if (obj != NULL && g_Minigame.charLoadPending[0] == 0 && (s8)g_Minigame.selectSlots[0].loadedCharID >= 0 && (s8)g_Minigame.selectSlots[0].charReadyInd != 0 &&
             (s8)g_Minigame.selectSlotState[0] >= 0) {
             obj->displayState = 1;
-            obj->pos.x = charSelectFielderPositions[0];
-            obj->pos.y = -charSelectFielderPositions[1];
-            obj->pos.z = charSelectFielderPositions[2];
+            obj->pos.x = charSelectFielderPositions[0][0];
+            obj->pos.y = -charSelectFielderPositions[0][1];
+            obj->pos.z = charSelectFielderPositions[0][2];
             obj->rotation.x = 0.0f;
             obj->rotation.y = 0.0f;
             obj->rotation.z = 0.0f;

@@ -41,32 +41,19 @@
 #include "C3/light/light.h"
 #include "debug/character_viewer.h"
 #include "main/graphics/screen_size.h"
+#include "main/graphics/gx_perf_overlay.h"
+#include "main/graphics/sprt.h"
+#include "main/system/main.h"
 
 
 #define TEST_MENU_ENTRY_COUNT 4
 /* The chain test has this many actor links; their table and the loops over it use the same count. */
 #define CHAIN_ACTOR_COUNT 20
 
-extern void setGXPerfOverlayEnabled(s32 arg0);
-extern void setGXPerfCounter(s32 arg0, s32 arg1);
-extern s32 selectSpriteRenderState(s32 arg0);
-extern void clearSpriteLayerZ(void);
-extern s32 getUIContainerSlot(s32 arg0);
 
-extern u8 drawBufferIndex;
-extern void unregisterTransientUIContainers(void);
-extern void drawGXPerfOverlay(void);
-extern void selectGXPerfCounters(void);
-extern void readGXPerfMetrics(void);
-
-extern void fn_800B2C08(void *arg0, s32 arg1);
-
-extern s32 getGXPerfCounter(s32 arg0);
-extern void drawActorObjectTable(ActorObjectTable *table, Mtx view);
 // BUG: charView_freeCamera works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
 // bytes, so the calls below read and write gRopeViewMtx and gRopeNodes past its end.
 #define TEST_CAMERA ((CharViewCamera *)&gTestCamera)
-extern void copyTextureRect(TextureBody *src, TextureBody *dst, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
 #define SCENE_HEADER                                  \
     /* 0x00 */ void (*func)(void);                    \
@@ -2707,7 +2694,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
     LITInitDir(gChainLight, 0.0f, 0.0f, 0.0f);
 
     color = lightColor;
-    LITInitColor(gChainLight, &color);
+    LITInitColor(gChainLight, color);
 
     file = scene->modelFile;
     layoutOffset = file->layoutOffset;

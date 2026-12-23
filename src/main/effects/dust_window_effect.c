@@ -6,6 +6,7 @@
 #include "main/model/character_model.h"
 #include "main/model/model.h"
 #include "main/system/system_state.h"
+#include "main/effects/hand_foot_effects.h"
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the flames and smoke on a burning character, during a per-character
@@ -19,9 +20,6 @@ typedef struct EffectOffset {
     s32 z;
 } EffectOffset; // fixed point, divided by 100000
 
-extern s16 onFireStartFrames[];
-extern s16 onFireEndFrames[];
-extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 ParticleBurstParams onFireFireParams = {
     NULL, 7, 3, 100000, 30000, 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000, 0xFFFFFF00, 0, 75000, 0,

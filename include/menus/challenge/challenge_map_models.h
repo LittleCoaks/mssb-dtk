@@ -6,9 +6,12 @@
 #include "C3/anim.h"
 #include "Dolphin/vec.h"
 #include "main/model/character_model.h"
+#include "menus/challenge/challenge_map_objects.h"
 
 // The relocated file table of a loaded character model.
 #define MODEL_FILES(model) ((u32 *)(model)->modelData)
+
+extern struct HugeAnimStruct *hugeAnimStructPtr;
 
 void mapModels_updateObjects(void);
 void mapModels_drawObjects(void);
@@ -36,5 +39,8 @@ void mapModels_loadMapTask(void);
 void mapModels_loadRecordsCharacterTask(void);
 void mapModels_loadToadsworthTask(void);
 void mapModels_loadActorsTask(void);
+
+extern MapObjectAnims mapObjectAnims;
+extern MapObjectAnims *mapObjectAnimsPtr;
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_MODELS_H_

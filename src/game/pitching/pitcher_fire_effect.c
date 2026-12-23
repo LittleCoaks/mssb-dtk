@@ -10,6 +10,8 @@
 #include "main/system/system_state.h"
 #include "game/animation/scene_fx.h"
 #include "main/model/character_model.h"
+#include "game/animation/animation_dispatch.h"
+#include "main/effects/particle_effects.h"
 
 // One 0x50-byte particle emitter slot.
 typedef struct _FireEmitterSlot {
@@ -187,14 +189,9 @@ static FireEmitterConfig fireBurstEmitterConfig = {
         0x00, 0x00, 0x00, 0x00,
     },
 };
-extern u16 mirroredBodyPartPairs[];
 static u32 lbl_3_bss_9FDC[0xF];
 static u32 lbl_3_bss_9FD8;
 
-extern void spawnFireball(Vec* start, Vec* dir, FireEmitterHeader* header);
-extern void spawnParticleBurst(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
-extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, FireEmitterSlot* slot, int arg);
-extern void spawnRotatingParticles(Vec* pos, int arg, void* emitter);
 
 // .text:0x000CB6EC size:0x4C
 void fireEffect_spawnBurst(f32 x, f32 y, f32 z) {
@@ -204,7 +201,7 @@ void fireEffect_spawnBurst(f32 x, f32 y, f32 z) {
     pos.y = y;
     pos.z = z;
     fireBurstEmitterConfig.texture = g_SceneEffects.texture;
-    spawnRotatingParticles(&pos, 0, &fireBurstEmitterConfig);
+    spawnRotatingParticles(&pos, 0, (RotatingParticleParams*)&fireBurstEmitterConfig);
 }
 
 // .text:0x000CB6B4 size:0x38
@@ -247,7 +244,7 @@ void fireStarSwing_spawnTrail(int mode) {
             }
             PSVECNormalize(&dir, &dir);
             PSVECSubtract((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&g_SceneEffects.starEffectPrevPos, &back);
-            spawnAlignedParticleBurst((Vec*)&g_SceneEffects.starEffectPos, &dir, &back, &fireEmitterSlots[state][0], 5);
+            spawnAlignedParticleBurst((Vec*)&g_SceneEffects.starEffectPos, &dir, &back, (ParticleBurstParams*)&fireEmitterSlots[state][0], 5);
         }
     }
 }
@@ -283,7 +280,7 @@ void animatePitchersHandOnFire(void) {
         if (g_System.animationsFrozen == 0) {
             spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][1], 5);
             spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][2], 5);
-            spawnAlignedParticleBurst(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][0], 5);
+            spawnAlignedParticleBurst(&pos, &handFireDirection, &handFireDirection, (ParticleBurstParams*)&fireEmitterSlots[PITCHER_HAND_FIRE_SET][0], 5);
         }
     }
 }

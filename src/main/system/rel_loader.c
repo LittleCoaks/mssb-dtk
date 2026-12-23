@@ -28,13 +28,10 @@
 #include "main/system/main.h"
 #include "main/system/video_rate.h"
 #include "main/frontend/mb_subfunc.h"
+#include "main/model/model.h"
+#include "main/system/loader_files.h"
+#include "main/ui/scene_transition.h"
 
-extern s32 s32DataId;
-extern s32 s32ProgId;
-
-void initFontTextureBanks(void);
-void relocateTextBank(void* bank);
-void initSceneTransition(void);
 
 #define REL_FILE_MENU 0
 #define REL_FILE_GAME 1

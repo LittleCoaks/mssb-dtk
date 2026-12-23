@@ -5,8 +5,6 @@
 #include "C3/actor/act.h"
 #include "game/animation/character_anims.h"
 
-extern struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
-extern void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
 
 u16 specialBatAttachSlots[4][2] = {{2, 3}, {6, 7}, {6, 7}, {4, 5}};
 
@@ -119,7 +117,7 @@ void updateGoombaBatAttach(CharacterModel* a) {
     } while (i-- != 0);
 }
 
-void updateSpecialBatAttach(CharacterModel* a) {
+void updateSpecialBatAttach(CharacterModel* a, void* unused) {
     s32 i;
     BOOL flag;
     u16 slots[2];

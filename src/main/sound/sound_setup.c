@@ -102,7 +102,6 @@ u8 unused_sndMarkerBuffer[0x4000];
 u8 sndHeapBuffer[0x40000];
 void* sndHeapCursor;
 
-extern u32 sndPushGroup(void* prjData, s32 groupId, void* samples, void* sdir, void* pool);
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->projectData = (u8*)h->projectData + (u32)h;
@@ -194,7 +193,7 @@ BOOL popSoundGroupChecked(void) {
     return popSoundGroup();
 }
 
-BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
+BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
     if (!sndPushGroup(header->projectData, groupId, header->samples, header->sampleDir, header->pool)) {
         return FALSE;
     }

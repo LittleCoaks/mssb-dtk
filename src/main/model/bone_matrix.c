@@ -1,6 +1,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "stl/math.h"
+#include "main/model/bone_matrix.h"
 
 // .text 0x80063028-0x80063718: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): two builders of a transform matrix from a bone-like description.
@@ -18,23 +19,6 @@
 #define FLIP_Z 0x04
 
 #define DEG_TO_RAD 0.017453292f
-
-typedef struct BoneXform {
-    /* 0x00 */ u8 flags;
-    /* 0x01 */ u8 _01[3];
-    union {
-        /* 0x04 */ Mtx matrix; // BONE_MATRIX: ready-made matrix
-        struct {
-            /* 0x04 */ Vec scale;
-            union {
-                /* 0x10 */ Quaternion quat; // BONE_QUAT
-                /* 0x10 */ Vec euler;       // BONE_EULER, degrees
-            } rot;
-            /* 0x20 */ Vec trans;
-            /* 0x2C */ Quaternion scaleRot; // BONE_SCALE_ROT: orientation of the scale axes
-        } parts;
-    } u;
-} BoneXform;
 
 /* Builds m from Euler angles in degrees, applied X, then Y, then Z. */
 static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {

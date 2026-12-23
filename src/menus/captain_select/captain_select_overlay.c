@@ -18,19 +18,17 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/yd_step.h"
+#include "main/frontend/character_select.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/frontend/menu_header.h"
+#include "main/system/main.h"
+#include "main/team_management/team_management.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
 
-extern u8 lbl_803CBBC4[8];
-
-extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[NUM_CAPTAINS];
-extern u8 lbl_803CBCD8[8];
-extern menuControlStruct *menuControlVariables;
-extern void initMenuHeaderScene(void);
-extern void challengeCaptainGrid_init(void);
-extern void captainGrid_init(void);
 
 /* This unit's copy of the debug-menu text and tables (the same values as
  * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in

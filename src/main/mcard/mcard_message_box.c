@@ -86,7 +86,6 @@ enum {
     BUTTON_BOX_FINISH,
 };
 
-extern MessageBoxState messageBox;
 
 void mcardMessageBox_okTask(void);
 void mcardMessageBox_yesNoTask(void);

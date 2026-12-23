@@ -41,8 +41,8 @@ void LITXForm(void* arg0, void* arg1) {
     PSMTXMultVec(m, &light->direction, &light->worldDirection);
 }
 
-void LITInitColor(void* light, GXColor* color) {
-    ((Light*)light)->color = *color;
+void LITInitColor(void* light, GXColor color) {
+    ((Light*)light)->color = color;
 }
 
 void LITInitDir(void* light, f32 x, f32 y, f32 z) {

@@ -31,44 +31,19 @@
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/file/character_files.h"
+#include "main/frontend/process_code.h"
+#include "main/team_management/character_tables.h"
+#include "main/team_management/team_management.h"
+#include "menus/captain_select/captain_model_load.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/main_menu/main_menu.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/system/menu_utils.h"
+#include "menus/system/model_state_reset.h"
+#include "static/menu_control.h"
+#include "menus/character_select/menu_cursors.h"
 
-extern MenuCursors menuCursors;
-
-void captainSelect_setModelVisible(int idx, int flag);
-
-void messageBox_init(void);
-void messageBox_close(void);
-void randomizeMatchSetup(s32 arg0, s32 arg1, s32 arg2);
-void cursorSndFx(s32 id);
-s32 randomRange(s32 min, s32 max);
-void moveCursorVertical(s32 *cursor, u8 port, s32 count);
-
-void startTeamPanelTasks(void);
-void startMenuMusic(void);
-
-extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
-extern E(u8, CHAR_ID) characterIconsOnCSS[];
-extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_803CBD24[];
-extern u8 aiDifficultyOptions[];
-
-extern E(s16, CHAR_ID) variantPairs[][5];
-extern SceneChangeState sceneTransition;
-
-extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
-extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
-extern menuControlStruct *menuControlVariables;
-extern u8 menuFxVolumes[0x10];
-extern E(u8, CHAR_ID) mainCharArray[];
-void charGrid_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-void css_startMenuHeader(void);
-
-s32 noActiveProcessInd(void);
-s32 charGrid_close(s32 arg0);
-void fn_80021AC0(s32 arg0, s32 arg1);
-void clearModelState(void);
-void stopMenuMusic(void);
-void css_startOverlayTask(void);
 
 // Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
 #define CSS_CONFIRM_WAIT_FRAMES 30
@@ -119,7 +94,6 @@ enum {
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
 
-extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct {
     u8 _00[8];
@@ -955,7 +929,7 @@ void css_moveGridCursorsOffTaken(void) {
         do {
             port = Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[i]] == 0 ?
                        Static_Stats_Tables.playerNumberByPort[i] : Static_Stats_Tables.playerNumberByPort[0] == 0;
-            moveCursorVertical(&((s32 *)&menuCursors)[US_JP(8, 9) + i], port, NUM_CHOOSABLE_CHARACTERS);
+            moveCursorVertical((int*)(&((s32 *)&menuCursors)[US_JP(8, 9) + i]), port, NUM_CHOOSABLE_CHARACTERS);
         } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[menuCursors.grid[i]]] != FALSE ||
                  menuCursors.grid[0] == menuCursors.grid[0]);
     }

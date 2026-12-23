@@ -5,12 +5,9 @@
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_tables.h"
 #include "menus/system/menu_work_buffer.h"
+#include "main/ui/spani_default.h"
+#include "menus/challenge/challenge_board.h"
 
-void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
-
-extern s16 messageBubbleOpenFrames[];
-extern s16 messageBubbleCloseFrames[];
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, MenuEntry *entry) {
     return graphicsRelatedArray[scene->firstHandle + entry->handle].object;

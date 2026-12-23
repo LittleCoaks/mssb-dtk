@@ -2,6 +2,7 @@
 #include "Dolphin/gd/GDTexture.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
+#include "main/graphics/graphic.h"
 
 typedef struct SpriteBufEntry SpriteBufEntry;
 
@@ -15,24 +16,6 @@ typedef struct SpriteProjection {
     /*0x00*/ f32 type;
     /*0x04*/ f32 p[6];
 } SpriteProjection; // size: 0x1C
-
-typedef struct SpriteTexObj {
-    /*0x00*/ u32 image;
-    /*0x04*/ u32 tlut;
-    /*0x08*/ u16 height;
-    /*0x0A*/ u16 width;
-    /*0x0C*/ u8 wrapS;
-    /*0x0D*/ u8 wrapT;
-    /*0x0E*/ u8 minFilter;
-    /*0x0F*/ u8 magFilter;
-    /*0x10*/ f32 lodBias;
-    /*0x14*/ u8 _14;
-    /*0x15*/ u8 minLod;
-    /*0x16*/ u8 maxLod;
-    /*0x17*/ u8 format;
-    /*0x18*/ u16 tlutCount;
-    /*0x1A*/ u8 tlutFormat;
-} SpriteTexObj;
 
 typedef struct SpriteRenderState {
     /*0x00*/ Mtx mtx;
@@ -69,7 +52,6 @@ static u32 spriteLayerDrawPhases[SPRITE_LAYER_COUNT];
 /* The vertices drawColoredSpriteFan draws. Not static: this one is a common symbol (-common on). */
 SpriteVertex spriteFanVertices[510];
 
-extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
 
 /* ---- sdata / sbss / data / rodata owned by this unit ---- */
 
@@ -232,7 +214,7 @@ void flushSpriteLayers(void) {
                 DCStoreRangeNoSync(currentSpriteList->begin, len);
                 spriteLayerCallbacks[spriteBufferIndex][i].rec = currentSpriteList;
                 spriteLayerCallbacks[spriteBufferIndex][i].fn = drawSpriteLayer;
-                addDrawCallback(spriteLayerDrawPhases[i], &spriteLayerCallbacks[spriteBufferIndex][i]);
+                addDrawCallback(spriteLayerDrawPhases[i], (void*)&spriteLayerCallbacks[spriteBufferIndex][i]);
             }
             currentSpriteList++;
         }

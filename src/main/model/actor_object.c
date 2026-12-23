@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #include "main/model/actor_object.h"
 #include "main/system/memory_stack.h"
 #include "C3/actor/act.h"
@@ -6,8 +7,6 @@
 #include "Dolphin/os.h"
 #include "string.h"
 
-void ACTSetSkinHeader(Actor* actor, int value);
-int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 static inline void applyEntryControl(ActorObjectEntry* entry) {
     Control* dst = &entry->actor->worldControl;

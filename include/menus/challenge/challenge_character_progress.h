@@ -19,7 +19,7 @@ void challenge_restoreStarMissions(void);
 void challenge_restoreScoutFlags(void);
 void challenge_backupStarMissions(void);
 void challenge_backupScoutFlags(void);
-void fn_2_460EC(void);
+void fn_2_460EC(s32 team);
 void fn_2_460F0(void);
 void fn_2_460F4(void);
 void challenge_saveCarryOver(void);

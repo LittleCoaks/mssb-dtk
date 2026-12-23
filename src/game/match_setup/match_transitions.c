@@ -11,12 +11,6 @@
 #include "main/model/model.h"
 #include "main/graphics/shadow_map.h"
 
-extern void releaseFielderObjects(void);
-extern void releaseRunnerObjects(void);
-extern void releaseAnimObject(int arg0);
-extern ActorObjectEntry* getAnimObjectActor(void* obj);
-extern int loadSingleCharacter(int a, int b, int c, int d);
-extern int loadRunnerActor(int team, int idx, int slot);
 
 // .text:0x0006BD6C size:0x138
 BOOL loadFieldingTeamGraphics(void) {
@@ -171,7 +165,7 @@ void animateShadows_nonBall(void) {
         if (obj == NULL) {
             continue;
         }
-        entry = getAnimObjectActor(obj);
+        entry = getAnimObjectActor((CharacterModel*)obj);
         if (entry->actor == NULL) {
             continue;
         }
@@ -198,7 +192,7 @@ void animateShadows_nonBall(void) {
             shadowOn = FALSE;
         }
 
-        actor = getAnimObjectActor(obj)->actor;
+        actor = getAnimObjectActor((CharacterModel*)obj)->actor;
         if (shadowOn) {
             actor->unk98 |= 4;
         } else {

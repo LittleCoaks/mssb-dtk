@@ -5,6 +5,8 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
 
+typedef void (*MapObjectDrawFn)(s32 idx);
+
 #define CHALLENGE_MAP_OBJECT_COUNT 29
 
 // Models placed on the Challenge map; indexes ChallengeState.mapObjects.
@@ -222,5 +224,11 @@ void mapObject_showB(MapObject *obj);
 void mapObject_loopAnim_stopped(MapObject *obj);
 void mapObject_loopAnim_checkStop(MapObject *obj);
 void mapObject_loopAnim_start(MapObject *obj);
+
+extern MapObjectFn mapObjectHideSteps[2];
+extern MapObjectFn mapObjectShowSteps[3];
+extern MapObjectFn mapObjectLoopAnimSteps[3];
+extern MapObjectFn mapObjectStateFns[16];
+extern MapObjectDrawFn mapObjectDrawFns[6];
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_OBJECTS_H_

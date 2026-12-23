@@ -8,7 +8,6 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/frontend/game_set_up_step.h"
 
-extern SceneChangeState sceneTransition;
 
 void stadiumSelect(void) {
     if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
