@@ -667,14 +667,14 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_MINIGAMES:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
             Static_Stats_Tables.sceneAlive = 0;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade here, not when the row is chosen
             changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
 #endif
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
             break;
         case MAIN_MENU_OPTION_PRACTICE:
             Static_Stats_Tables.sceneAlive = 0;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade here, not when the row is chosen
             changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
 #endif
             menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
@@ -714,7 +714,7 @@ void mainMenu_update(void) {
 #endif
         break;
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // a step the demos never reach
     case MAIN_MENU_NEW_OR_CONTINUE_UNUSED:
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case 0:
@@ -833,7 +833,7 @@ void mainMenu_selectMode(void) {
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos fade in mainMenu_update
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
 #endif
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
@@ -843,7 +843,7 @@ void mainMenu_selectMode(void) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos fade in mainMenu_update
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
 #endif
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;

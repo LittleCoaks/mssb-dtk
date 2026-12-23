@@ -336,7 +336,7 @@ u32 DBQueryData(void)
 		OSRestoreInterrupts(interrupts);
 #endif
 	}
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // here they are restored even if they were never turned off
 	OSRestoreInterrupts(interrupts);
 #endif
 	return RecvDataLeng;

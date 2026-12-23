@@ -4380,7 +4380,7 @@ void recordsScreen(void) {
 
     case RECORDS_SCREEN_WAIT_LOAD:
         if (item->state == 1) {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade in before the page starts
             changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
 #endif
             menuControlVariables->currentState = RECORDS_SCREEN_START;
@@ -4388,7 +4388,7 @@ void recordsScreen(void) {
         break;
 
     case RECORDS_SCREEN_START:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for that fade
         if (sceneTransition.done == 0) {
             break;
         }
@@ -4423,7 +4423,7 @@ void recordsScreen(void) {
         item->state = 0;
         menuWork->page = RECORDS_PAGE_TROPHIES;
         menuWork->_197732 = 0;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos skip the opening steps
         menuControlVariables->currentState = RECORDS_SCREEN_RUN;
         break;
 #else

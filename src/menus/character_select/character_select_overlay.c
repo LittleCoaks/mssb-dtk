@@ -133,7 +133,7 @@ UIRecordDescriptor cssOverlayLayout[OVERLAY_RECORD(12)] = {
 
 // .text:0x0007265C size:0x1B8
 void css_startMenuHeader(void) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not look for unlocked superstars
     s32 mode;
     s32 i;
     s32 found = FALSE;

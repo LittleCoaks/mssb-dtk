@@ -3311,7 +3311,7 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not handle this state here
     case ENTRY_STATE_RELOAD:
 #endif
     case ENTRY_STATE_REFRESH: {
@@ -3321,7 +3321,7 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not mark the item held
             } else if (challengeState->currentShopItem == row + idx) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4349,7 +4349,7 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             }
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave it as it is
         else {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
@@ -9273,7 +9273,7 @@ void challengeDebugMenu_task(void) {
 #endif
                             challenge_addCoins(-1);
                         } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
 #endif
                             challengeState->coins = CHALLENGE_MAX_COINS;
@@ -9281,24 +9281,24 @@ void challengeDebugMenu_task(void) {
                         largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < CHALLENGE_MAX_COINS) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
 #endif
                             challenge_addCoins(1);
                         } else {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
                             playMenuSound(0x37);
 #endif
                             challengeState->coins = 0;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
                         playMenuSound(0x37);
 #endif
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
                         playMenuSound(0x37);
 #endif
                         challengeState->coins = CHALLENGE_MAX_COINS;

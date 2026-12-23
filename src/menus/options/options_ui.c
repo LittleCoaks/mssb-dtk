@@ -582,7 +582,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
 #endif
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
@@ -609,7 +609,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex =
                             OPTIONS_ELEMENT_VALUE_CURRENT;
                         UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS));
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 1));
                         SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 2));
@@ -631,7 +631,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
 #endif
                 } else {
@@ -639,7 +639,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos hide only the chosen value's mark
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
 #endif
                     SET_TRANSPARENT(UI_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));

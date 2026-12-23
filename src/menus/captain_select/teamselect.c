@@ -469,7 +469,7 @@ void captainSelectScreen_manager(void) {
         if (transition == 0) {
             break;
         }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos print to the debug console
         OSReport("mMb_CharListEndPreWait .... end!!  %d \n", g_d_GameSettings.GameModeSelected);
 #endif
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CANCEL;
@@ -751,14 +751,14 @@ void captainSelect_initState(void) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             capSelectState.captainLocked[0] = 1;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no queued voice
             capSelectState.playCaptainVoice[0] = 1;
 #endif
             gameSetUpStep.portCaptainSlot[0] = 1;
             captainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], 1);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             capSelectState.captainLocked[0] = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no queued voice
             capSelectState.playCaptainVoice[0] = 0;
 #endif
             gameSetUpStep.portCaptainSlot[0] = 0;

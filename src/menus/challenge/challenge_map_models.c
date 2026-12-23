@@ -886,7 +886,7 @@ void mapModels_updateActorAnims(void) {
 void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMotion, s16 frame, u8 mirrored, u8 blendFrames) {
     f32 scale = 0.0f;
     CharacterModel *obj = hugeAnimStructPtr->objectPtrs[slot];
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always use hand category 5
     u32 tableA;
     u32 tableB;
 #endif
@@ -894,7 +894,7 @@ void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMo
     u16 bone;
     ANIMBank *anim;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos always use hand category 5
     if (slot == 4) {
         tableA = 1;
         tableB = 0;

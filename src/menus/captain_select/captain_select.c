@@ -142,7 +142,7 @@ void captainSelect_loadLights(void) {
 #endif
     setCustomLights((u8 (*)[10])captainSelectLightFile, 4);
     initLightsFromStadiumParams();
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos did not change the stadium above
     g_d_GameSettings.StadiumID = savedStadium;
 #endif
 }
@@ -516,7 +516,7 @@ void captainSelect_APress(u8 port) {
 #endif
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
         captainSelect_setModelAnim(0, CAP_MODEL_ANIM_SELECT);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // in the demos the voice plays at once
         playPlayerSelectedSound(Static_Stats_Tables.captainSelectedID[0]);
 #endif
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
@@ -548,11 +548,11 @@ void captainSelect_APress(u8 port) {
         captainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[port], Static_Stats_Tables.captainSelectedID[port], TRUE);
     }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // in the demos the voice plays at once
     playPlayerSelectedSound(Static_Stats_Tables.captainSelectedID[port]);
 #endif
     capSelectState.captainLocked[port] = TRUE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have played it already
     capSelectState.playCaptainVoice[port] = TRUE;
 #endif
     Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN + (u8)port]]] = TRUE;
@@ -623,7 +623,7 @@ void captainSelect_BPress(u8 port) {
 
     if (capSelectState.captainLocked[port] != 0) {
         capSelectState.captainLocked[port] = FALSE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no queued voice
         capSelectState.playCaptainVoice[port] = FALSE;
 #endif
         Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[port]] = FALSE;
@@ -636,7 +636,7 @@ void captainSelect_BPress(u8 port) {
             captainSelect_setModelVisible((u8)port, FALSE);
             charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
             capSelectState.captainLocked[0] = FALSE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no queued voice
             capSelectState.playCaptainVoice[0] = FALSE;
 #endif
             gameSetUpStep.portCaptainSlot[0] = 0;
@@ -664,7 +664,7 @@ void captainSelect_BPress(u8 port) {
                 Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             }
             capSelectState.captainLocked[port] = FALSE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no queued voice
             capSelectState.playCaptainVoice[port] = FALSE;
 #endif
             gameSetUpStep.portCaptainSlot[port] = 0;
@@ -927,7 +927,7 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.gameSettingsInitialized = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // no sound in the demos
             sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
 #endif
         }

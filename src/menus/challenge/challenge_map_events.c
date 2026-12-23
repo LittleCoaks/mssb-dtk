@@ -559,7 +559,7 @@ void mapEvent_playerLoseAnim(void) {
             }
         } else
 #endif
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
 #else
         if (task->timer-- == 0) {
@@ -594,7 +594,7 @@ void mapEvent_playerTieAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
 #else
         if (task->timer-- == 0) {
@@ -724,7 +724,7 @@ void mapEvent_playerBeatsHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
 #else
         if (task->timer-- == 0) {
@@ -764,7 +764,7 @@ void mapEvent_playerTiesHostAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
 #else
         if (task->timer-- == 0) {
@@ -801,7 +801,7 @@ void mapEvent_hostBeatsPlayerAnim(void) {
         }
         break;
     case ANIM_PHASE_WAIT:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos wait for a set time instead
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
 #else
         if (task->timer-- == 0) {

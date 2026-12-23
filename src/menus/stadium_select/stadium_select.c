@@ -276,7 +276,7 @@ void selectStadiumScreen(void) {
         }
         break;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave at once
     case STADIUM_SELECT_STATE_CHALLENGE_BACK:
         overlayFlags = challengeSelectState;
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
@@ -344,7 +344,7 @@ void selectStadiumScreen(void) {
             if (gameSetUpStep.preventCursorMovement[1] != 0) {
                 break;
             }
-#if VERSION == VERSION_JP
+#if VERSION == VERSION_JP // Japan gets the flags here
             stadiumFlags = stadiumSelectFlags;
 #endif
 #endif
@@ -507,7 +507,7 @@ void stadiumSelectControls(u8 port) {
 #endif
         {
             next = menuCursors.stadium;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // in the demos the cursor stops on two stadiums only
             next++;
             if (next == STADIUM_SELECT_CURSOR_COUNT) {
                 next = 0;
@@ -538,7 +538,7 @@ void stadiumSelectControls(u8 port) {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 &&
                 cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
                 sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[MENU_SFX_DENIED - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not wait for the last step
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors.stadium];
                 cssWork.stadiumChosen = TRUE;

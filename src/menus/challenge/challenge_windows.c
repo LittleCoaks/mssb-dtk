@@ -762,7 +762,7 @@ void challenge_endingTextTask(void) {
 
         cur->timer = old - 1;
         if (old == 0) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not wait for a fade
             cur->phase = ENDING_TEXT_PHASE_FADE_OUT;
 #else
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -772,7 +772,7 @@ void challenge_endingTextTask(void) {
         cur->arg += 1;
         break;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not wait for a fade
     case ENDING_TEXT_PHASE_FADE_OUT:
         if ((u8)fadeOutStream(0x1A4, 0) == 0) {
             cur->phase = ENDING_TEXT_PHASE_CHANGE_SCENE;

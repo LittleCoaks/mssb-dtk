@@ -419,7 +419,7 @@ void characterSelectControls(u16 port) {
             cssWork._3D[team] = 0;
             cssWork.rosterClearPending[team] = TRUE;
         }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos play the cancel sound
         sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
 #endif
     } else if (input[1] & PAD_TRIGGER_Z) {
@@ -612,7 +612,7 @@ void css_randomFillByChemistry(u8 port) {
             GRID_FLAG(variantPairs[group][j]) = FALSE;
         }
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos mark only the variants of this team, below
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         setVariantsSelected(port ^ 1, cursorPositions.roster.rosterCharID[port ^ 1][i], TRUE);
         setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][i], TRUE);
@@ -2366,7 +2366,7 @@ void copyInfoToInMemRoster(void) {
     s32 team;
     s32 i;
     E(s8, CHAR_ID) id;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not save handedness
     u16 handedness;
 #endif
 
@@ -2647,7 +2647,7 @@ void cssResetRosterStruct(void) {
     s32 id;
     s32 team;
     s32 j;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check the saved positions
     u8 keep = 0;
     u8 positionsValid;
 #endif
@@ -2687,7 +2687,7 @@ void cssResetRosterStruct(void) {
                     id = cursorPositions.roster.rosterCharID[team][j];
                     if (team == 0 && g_TeamManagement.challengeLoadingNormalMatchInd == 0) {
                         cursorPositions.roster.signedPositionSwapMapping[team][j] = g_Challenge.savedLineup[j].signedFieldingPosition;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check the saved positions
                     } else if (team == 0 && keep) {
                         cursorPositions.roster.signedPositionSwapMapping[team][j] = g_Challenge.savedLineup[j].signedFieldingPosition;
 #endif
@@ -3887,7 +3887,7 @@ void css_updateLineupEditor(u8 port) {
         if (cssWork.swapSourceSelected[team] != 0) {
             cssWork.swapSourceSelected[team] = FALSE;
         }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos forget the character picked for a swap
         cssWork.swapSourceSlot[team] = FIELDING_POSITION_NONE;
 #endif
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_EXIT);

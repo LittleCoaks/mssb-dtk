@@ -6700,7 +6700,7 @@ s32 menuMessageScript601[DEMO_VALUE(9, 10)] = {
 
 s32 menuMessageScript602[DEMO_VALUE(9, 10)] = {
     MSG_SET_CANCEL(0, 0),
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the arrows stay on screen in the demos
     MSG_HIDE_ARROWS,
 #endif
     MSG_HIDE_BUBBLES,

@@ -903,7 +903,7 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos also wait for the captain
                     total++;
                     done += isAnimDone(node, i + REC_SAVE_FILE_CAPTAIN, 21);
 #endif
@@ -1033,7 +1033,7 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
 #endif
         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_SLOT, saveSelectWork.endedCopySource)->flags |= UI_FLAG_VISIBLE;
         UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_COPY_MARK, saveSelectWork.endedCopySource)->flags &= ~UI_FLAG_VISIBLE;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the cursor on the other file
         saveSelectWork.animStarted = TRUE;
         saveSelectWork.shownFile = saveSelectWork.endedCopySource;
         menuCursors.challengeSaveFile = saveSelectWork.endedCopySource;
@@ -1060,7 +1060,7 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
             }
         }
         if (count == total) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the frame as it is
             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, menuCursors.challengeSaveFile)->elementIndex = 0x13;
             UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_BORDER, menuCursors.challengeSaveFile)->playMode = UI_PLAY_FORWARD;
 #endif
@@ -1084,7 +1084,7 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             if (SAVE_SELECT_SLOT_USED[i] != 0) {
                 if (menuCursors.challengeSaveFile == i) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not show the number again
                     UI_RECORD_AT((MenuScene*)node, REC_SAVE_FILE_NUMBER, i)->flags |= UI_FLAG_VISIBLE;
 #endif
                     overrideUIPartTexture(node, i + REC_SAVE_FILE_NUMBER, 1, 5, i);

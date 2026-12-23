@@ -212,7 +212,7 @@ s32 __CARDReadStatus(s32 channel, u8* status)
 	return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
 }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos ask the card for its maker
 s32 __CARDReadVendorID(s32 channel, u16* id)
 {
 	BOOL err;
@@ -315,7 +315,7 @@ void SetupTimeoutAlarm(CARDControl* card)
 	case 0xF3:
 		break;
 	case 0xF4:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // a write of a 512-byte page gets a time limit by block size
 		if (card->pageSize > CARD_PAGE_SIZE) {
 			OSSetAlarm(&card->alarm, OSSecondsToTicks((OSTime)2) * (card->cBlock / 0x40), TimeoutHandler);
 			break;
@@ -826,6 +826,6 @@ BOOL OnReset(BOOL f)
 	return TRUE;
 }
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // only the demos have the 512-byte mode
 BOOL CARDGetFastMode(void) { return __CARDFastMode ? TRUE : FALSE; }
 #endif

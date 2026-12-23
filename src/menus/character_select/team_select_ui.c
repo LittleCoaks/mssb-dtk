@@ -2495,7 +2495,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             CHANNEL_RECORD(scene, channel, 0x8F)->elementIndex = 7;
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not turn the last row back
         if (previous != FIELDING_POSITION_NONE && previous != current) {
             ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -2514,7 +2514,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         ready = isAnimationDone(scene, channel + 0x89, 5);
         expected++;
         ready += isAnimationDone(scene, channel + 0x6A, 10);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not turn the last row back
         if (previous != FIELDING_POSITION_NONE && cssWork.leavingScreen == 0 && previous != current && cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE &&
             cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS)
         {
@@ -2523,7 +2523,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         }
 #endif
         if (ready == expected) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not reset it here
             cssWork.swapSourceSlot[channel] = FIELDING_POSITION_NONE;
 #endif
             makeCursorMovable(channel);
@@ -2585,7 +2585,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             ready = 0;
             expected = 0;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check for a last row
                 && previous != FIELDING_POSITION_NONE
 #endif
             )
@@ -2611,7 +2611,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             }
         }
         if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check for a last row
             if (previous != FIELDING_POSITION_NONE)
 #endif
             {
@@ -2636,7 +2636,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 ROSTER_RECORD(scene, REC_ROSTER_SLOT, current, channel)->flags &= ~UI_FLAG_VISIBLE;
             }
             if (previous != current
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check for a last row
                 && previous != FIELDING_POSITION_NONE
 #endif
             ) {
@@ -2656,7 +2656,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             ready = 0;
             expected = 0;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check for a last row
                 && previous != FIELDING_POSITION_NONE
 #endif
                 && previous != current)
@@ -2978,7 +2978,7 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xE0)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xE0)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xB6)->playMode = UI_PLAY_FORWARD;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos go on from the current frame
         CHANNEL_RECORD(scene, channel, 0xC6)->frame = 0;
 #endif
         CHANNEL_RECORD(scene, channel, 0xC6)->playMode = UI_PLAY_FORWARD;
@@ -3078,7 +3078,7 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, DEMO_VALUE(0xEE, 0xEA))->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_FORWARD;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the star moves page's own character panel
         CHANNEL_RECORD(scene, channel, 0xE4)->playMode = UI_PLAY_FORWARD;
 #endif
         cssWork.zMenuPageDrawn[channel] = 1;

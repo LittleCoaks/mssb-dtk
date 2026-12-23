@@ -295,7 +295,7 @@ static VITimingInfo* getTiming(VITVMode mode)
 		return &timing[8];
 	case VI_TVMODE_GCA_PROG:
 		return &timing[9];
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // TV format 7
 	case VI_TVMODE_EXTRA_INT:
 	case VI_TVMODE_EXTRA_DS:
 	case VI_TVMODE_EXTRA_PROG:
@@ -316,7 +316,7 @@ void __VIInit(VITVMode mode)
 	u32 nonInter;
 	vu32 a;
 	u32 tv, tvForReg;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the scan type bit written to the register
 	u32 nonInterForReg;
 #endif
 
@@ -819,7 +819,7 @@ void VIConfigure(const GXRenderModeObj* obj)
 {
 	VITimingInfo* tm;
 	u32 regDspCfg;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos work out both registers together
 	u32 regClksel;
 #endif
 	BOOL enabled;
@@ -844,7 +844,7 @@ void VIConfigure(const GXRenderModeObj* obj)
 	case VI_MPAL:
 	case VI_NTSC:
 	case VI_GCA:
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos allow format 7 as well
 		if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == VI_GCA) {
 #else
 	case VI_EXTRA:
@@ -908,12 +908,12 @@ void VIConfigure(const GXRenderModeObj* obj)
 	// TODO: USE BIT MACROS OR SOMETHING
 	if ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000004) | (((u32)(1)) << 2);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // progressive scan uses the fast clock
 		regClksel = (u32)(regClksel & ~0x1) | 1;
 #endif
 	} else {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000004) | (((u32)(HorVer.nonInter & 1)) << 2);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // interlaced scan uses the normal clock
 		regClksel = (u32)(regClksel & ~0x1);
 #endif
 	}
@@ -935,7 +935,7 @@ void VIConfigure(const GXRenderModeObj* obj)
 #endif
 
 	regs[VI_DISP_CONFIG] = (u16)regDspCfg;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos write both registers before marking them
 	changed |= VI_BITMASK(0x01);
 
 	regDspCfg = regs[VI_CLOCK_SEL];
@@ -1161,7 +1161,7 @@ u32 VIGetTvFormat(void)
 	case VI_NTSC:
 	case VI_DEBUG:
 	case VI_GCA:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // format 7 counts as NTSC
 	case VI_EXTRA:
 #endif
 		fmt = VI_NTSC;

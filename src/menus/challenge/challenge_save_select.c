@@ -81,7 +81,7 @@ extern void saveSelect_initFileMenu(void);
 extern void saveSelect_chooseFileOption(void);
 extern void saveSelect_updateDelete(void);
 extern void saveSelect_loadSavedTeam(void);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos read the file from the card again; name unknown
 extern void fn_8003C704(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind); // starts unused_loadSaveSlotTask
 #endif
 
@@ -228,7 +228,7 @@ void saveSelect_update(void) {
         } else {
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos leave the cursor where it was
         menuCursors.challengeFileAction = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
 #endif
         break;
@@ -382,7 +382,7 @@ void saveSelect_update(void) {
 #elif VERSION >= VERSION_JP
                 } else if (cardCheck.menuContext == MCARD_CONTEXT_SAVE) {
 #endif
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no animation after saving
                     saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
                     saveSelectWork.closeDelay = SAVE_SELECT_SAVED_CLOSE_FRAMES;
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;
@@ -392,7 +392,7 @@ void saveSelect_update(void) {
                 }
                 saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                 break;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos only close the menu for other results
             default:
                 saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                 break;
@@ -440,7 +440,7 @@ void saveSelect_update(void) {
         }
         break;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos close and leave in one step
     case SAVE_SELECT_CLOSE:
         if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
             saveSelectState = SAVE_SELECT_LEAVE;
@@ -455,7 +455,7 @@ void saveSelect_update(void) {
 #endif
         if (Static_Stats_Tables.saveSelectMode == SAVE_SELECT_MODE_START) {
             freeUIContainer(8);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade out here
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
 #endif
             switch ((s32)saveSelectWork.exitKind) {
@@ -486,14 +486,14 @@ void saveSelect_update(void) {
             } else {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade out here
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
 #endif
             menuNumber.removeNow = 1;
         }
         saveSelect_finish();
         break;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos close and leave in one step
     case SAVE_SELECT_CLOSE_TO_GO_BACK:
         if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
             saveSelectState = SAVE_SELECT_GO_BACK;
@@ -501,7 +501,7 @@ void saveSelect_update(void) {
         break;
 #endif
     case SAVE_SELECT_GO_BACK:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for the cursor lock
         if (gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
@@ -515,7 +515,7 @@ void saveSelect_update(void) {
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos fade out here
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
 #endif
             if (g_MenuControl.sceneMode != CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
@@ -539,7 +539,7 @@ void saveSelect_update(void) {
         }
         break;
     case SAVE_SELECT_CLOSE_DELAY:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos wait for the cursor lock, not the animation
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
 #else
         if (saveSelectWork.animRunning != 1) {
@@ -705,12 +705,12 @@ void saveSelect_updateFileMenu(void) {
         break;
     case FILE_MENU_LEAVE:
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // same as below, set earlier
         saveSelectState = SAVE_SELECT_CLOSE;
 #endif
         saveSelectWork.closeFileMenu = TRUE;
         saveSelectWork.fileMenuState = FILE_MENU_INIT;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have set it already
         saveSelectState = SAVE_SELECT_CLOSE;
 #endif
         break;
@@ -764,7 +764,7 @@ void saveSelect_chooseFileOption(void) {
 #endif
             superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_CONTINUE;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos read the file from the card first
             saveSelectState = SAVE_SELECT_SAVING;
 #else
             saveSelectWork.closeFileMenu = TRUE;

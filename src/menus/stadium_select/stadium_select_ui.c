@@ -342,7 +342,7 @@ void stadiumSelect_updateScene(void) {
         stadiumCursorShown = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos go on after removing the scene
         return;
 #endif
     }
@@ -367,7 +367,7 @@ void stadiumSelect_updateScene(void) {
         stadiumSelect_updateCursorMoveAnim(scene, menuCursors.stadium);
         break;
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos do not check for the removal
     if (stadiumSelectFlags[STADIUM_SELECT_REMOVE_SCENE] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_CONFIRM &&
         gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
 #else

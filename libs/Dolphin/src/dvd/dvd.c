@@ -103,7 +103,7 @@ void DVDInit()
 	__DVDFSInit();
 	__DVDClearWaitingQueue();
 	__DVDInitWA();
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the motor runs at the start
 	MotorState = FALSE;
 #endif
 	bootInfo   = (OSBootInfo*)OSPhysicalToCached(0x0000);
@@ -169,7 +169,7 @@ static void cbForStateError(u32 intType)
 {
 	DVDCommandBlock* finished;
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos set the state here for every caller
 	executing->state = -1;
 #endif
 
@@ -626,7 +626,7 @@ static void stateCoverClosed()
 		stateReady();
 		break;
 	default:
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the reset starts the motor again
 		MotorState = FALSE;
 #endif
 		DVDReset();
@@ -752,7 +752,7 @@ void stateReady()
 			executing->state = 1;
 			stateBusy(executing);
 		}
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the motor is stopped
 		else {
 			stateCoverClosed();
 		}
@@ -979,7 +979,7 @@ void cbForStateBusy(u32 p1)
 	if (p1 & 1) {
 		NumInternalRetry = 0;
 
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos note that the motor is stopped now
 		if (CurrCommand == 16) {
 			MotorState = TRUE;
 

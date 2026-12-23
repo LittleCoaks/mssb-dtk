@@ -284,7 +284,7 @@ typedef enum MapActorAppearByPlayerStep {
 
 typedef enum MapActorRunAwayStep {
     RUN_AWAY_STEP_START,
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have one leg only
     RUN_AWAY_STEP_FIRST_LEG,
 #endif
     RUN_AWAY_STEP_LAST_LEG,
@@ -898,7 +898,7 @@ void mapActor_patrol_pickNode(MapActor *actor) {
                     actor->moveMode = MAP_ACTOR_MOVE_STOP_NOW;
                     actor->targetDistance = 0.0f;
                     actor->speed = 0.0f;
-#if VERSION < VERSION_JP
+#if VERSION < VERSION_JP // the demos put him exactly on the node
                     memcpy(&actor->pos, &actor->target, sizeof(Vec));
 #endif
                     actor->patrolStep = 0;
@@ -1093,7 +1093,7 @@ void mapActor_lose_start(MapActor *actor) {
 // .text:0x0006D298 size:0xDC mapped:0x806AC32C
 void mapActor_lose_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no looping pose
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_LOSE_LOOP);
 #endif
         actor->timerFrames = 0x1E;
@@ -1123,7 +1123,7 @@ void mapActor_tie_start(MapActor *actor) {
 // .text:0x0006D088 size:0xDC mapped:0x806AC11C
 void mapActor_tie_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have no looping pose
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_TIE_LOOP);
 #endif
         actor->timerFrames = 0x1E;
@@ -1234,7 +1234,7 @@ void mapActor_runAway(MapActor *actor) {
 void mapActor_runAway_start(MapActor *actor) {
     s32 idx = actor->index;
     Vec tmp;
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // set if he stops at node 40 first
     s32 flag;
 #endif
     mapActor_setVisible(actor->index, 1);
@@ -1264,7 +1264,7 @@ void mapActor_runAway_start(MapActor *actor) {
         mapObject_setState(MAP_OBJECT_COINS, MAP_OBJECT_STATE_GIVE_COINS);
         mapObject_setCoinsDropped(MAP_OBJECT_COINS, 1);
     }
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // the demos have one leg only
     if (flag == 1) {
         actor->step = RUN_AWAY_STEP_FIRST_LEG;
     } else

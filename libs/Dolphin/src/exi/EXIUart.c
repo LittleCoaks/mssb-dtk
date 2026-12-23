@@ -157,13 +157,13 @@ u32 WriteUARTN(const void* buf, u32 len)
 	if (Enabled != EXI_MAGIC)
 		return 2;
 
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // left on in the demos
 	interrupt = OSDisableInterrupts();
 #endif
 
 	locked = EXILock(Chan, Dev, 0);
 	if (!locked) {
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // left on in the demos
 		OSRestoreInterrupts(interrupt);
 #endif
 		return 0;
@@ -208,7 +208,7 @@ u32 WriteUARTN(const void* buf, u32 len)
 	}
 
 	EXIUnlock(Chan);
-#if VERSION >= VERSION_JP
+#if VERSION >= VERSION_JP // left on in the demos
 	OSRestoreInterrupts(interrupt);
 #endif
 	return error;
