@@ -14,6 +14,7 @@
 
 import argparse
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import List
 
@@ -133,6 +134,12 @@ parser.add_argument(
     help="builds equivalent (but non-matching) or modded objects",
 )
 parser.add_argument(
+    "--build-date",
+    metavar="DATE",
+    help="date stamp for a mod, as Ver.yy/mm/dd-HH:MM:SS, or 'now' for the time "
+    "configure.py runs (default: the original date; needs --non-matching)",
+)
+parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -244,9 +251,36 @@ elif args.warn == "error":
 
 config.linker_version = "GC/1.3.2"
 
+
+def custom_build_date_flags(date: str) -> List[str]:
+    """Writes a mod's date stamp to a header. Returns the flags that make build_date.c use it."""
+    date_format = "Ver.%y/%m/%d-%H:%M:%S"
+    if date == "now":
+        date = datetime.now().strftime(date_format)
+    try:
+        valid = datetime.strptime(date, date_format).strftime(date_format) == date
+    except ValueError:
+        valid = False
+    if not valid:
+        parser.error(f"--build-date: {date!r} isn't 'now' or a date like Ver.05/07/23-11:48:04")
+    if not config.non_matching:
+        parser.error("--build-date needs --non-matching: the original has its own date")
+
+    include_dir = config.build_dir / config.version / "include"
+    header = include_dir / "custom_build_date.h"
+    text = f'#define CUSTOM_BUILD_DATE "{date}"\n'
+    # Written only when it changes, so that the same date doesn't rebuild build_date.c.
+    if not header.is_file() or header.read_text(encoding="utf-8") != text:
+        include_dir.mkdir(parents=True, exist_ok=True)
+        header.write_text(text, encoding="utf-8")
+    return ["-DUSE_CUSTOM_BUILD_DATE", f"-i {include_dir.as_posix()}"]
+
+
+build_date_flags = custom_build_date_flags(args.build_date) if args.build_date is not None else []
+
 config.warn_missing_config = True
 config.warn_missing_source = False
-config.libs = game_libs(config, version_num, cflags_base)
+config.libs = game_libs(config, version_num, cflags_base, build_date_flags)
 new_sources = add_new_sources(config)
 
 # Links a mod's new files after their module's own files. Called once per module.
