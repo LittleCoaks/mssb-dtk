@@ -226,7 +226,7 @@ main/graphics/shadow_blob.c:
 	extabindex  start:0x80007934 end:0x80007994
 	.text       start:0x80039730 end:0x8003A218
 	.data       start:0x800F2FC0 end:0x800F3000
-	.bss        start:0x802CF000 end:0x802CFD20
+	.bss        start:0x802CF000 end:0x802CFD40
 	.sdata      start:0x803C3668 end:0x803C3670
 	.sbss       start:0x803C3AA8 end:0x803C3AB8
 	.sdata2     start:0x803C45D8 end:0x803C45E8
@@ -237,7 +237,7 @@ main/mcard/mcard_scene.c:
 	.text       start:0x8003A218 end:0x8003EA60
 	.rodata     start:0x800E1CF0 end:0x800E1D30
 	.data       start:0x800F3000 end:0x800F66A0
-	.bss        start:0x802CFD20 end:0x802DD360
+	.bss        start:0x802CFD40 end:0x802DD360
 	.sdata      start:0x803C3670 end:0x803C3678
 
 main/mcard/save_data.c:
@@ -283,7 +283,7 @@ main/graphics/gx_perf_overlay.c:
 	.text       start:0x800463B4 end:0x80046658
 	.data       start:0x800F6770 end:0x800F6858
 	.bss        start:0x802DD388 end:0x802DD410
-	.sdata      start:0x803C3678 end:0x803C3684
+	.sdata      start:0x803C3678 end:0x803C3688
 	.sbss       start:0x803C3AE0 end:0x803C3AE8
 
 main/frontend/game_settings_update.c:
@@ -327,7 +327,7 @@ main/effects/hand_foot_effects.c:
 	extabindex  start:0x80007B80 end:0x80007BC8
 	.text       start:0x8004812C end:0x8004873C
 	.data       start:0x800F6960 end:0x800F70D8
-	.sdata      start:0x803C3684 end:0x803C3698
+	.sdata      start:0x803C3688 end:0x803C3698
 	.sbss       start:0x803C3AF0 end:0x803C3B08
 	.sdata2     start:0x803C45F8 end:0x803C4610
 
@@ -385,7 +385,7 @@ main/graphics/camera_projection.c:
 	extabindex  start:0x80007D48 end:0x80007D9C
 	.text       start:0x8004F414 end:0x8004FFB0
 	.sdata      start:0x803C36B0 end:0x803C36B8
-	.sbss       start:0x803C3B08 end:0x803C3B18
+	.sbss       start:0x803C3B08 end:0x803C3B10
 	.sdata2     start:0x803C4668 end:0x803C46C8
 
 main/frontend/menu_header.c:
@@ -398,7 +398,7 @@ main/frontend/game_setup_screen.c:
 	extab       start:0x80006200 end:0x80006238
 	extabindex  start:0x80007DC0 end:0x80007E14
 	.text       start:0x80051048 end:0x80053728
-	.data       start:0x800FA6E0 end:0x800FB244 align:32
+	.data       start:0x800FA6E0 end:0x800FB244
 	.bss        start:0x802DD410 end:0x802DD420
 
 main/team_management/menu_layouts.c:
@@ -444,6 +444,7 @@ main/team_management/team_management_screens.c:
 	extabindex  start:0x80007E98 end:0x80007F58
 	.text       start:0x80055DF8 end:0x8005D044
 	.data       start:0x80103D08 end:0x80103D78
+	.sbss       start:0x803C3B10 end:0x803C3B18
 
 main/team_management/team_management_load.c:
 	extab       start:0x80006310 end:0x80006318

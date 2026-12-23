@@ -174,3 +174,75 @@ size   menus cssTeamPanelLayout 0x1E20
 
 # minigame_hud.c: one more record.
 size   game minigameHudGrandPrixRouletteRecords 0x300
+
+# character_tables.c: the demos have the music of two stadiums only, and give superstars no bonus.
+pair   main marioStreamPath 0x800E1820
+size   main marioStreamPath 0x1C
+nopair main koopaStreamPath
+nopair main warioStreamPath
+nopair main yoshiStreamPath
+nopair main donkeyStreamPath
+nopair main toyStreamPath
+nopair main challengeMapStreamPath
+nopair main challengeDemoStreamPath
+nopair main challengeEndStreamPath
+nopair main challengeStaffRollStreamPath
+nopair main superstarStatBonus
+size   main loadingScreenWeights 0x33
+
+# sound_setup.c: most of these have the record of group 42 in the first 48 rows, and their own in 10 more.
+size   main audioFileTable 0x3A0
+asset audio/group_43.dat 0x195A800 0x353E0 0x000353E0 0 0
+asset audio/group_44.dat 0x1990000 0x20FA0 0x00020FA0 0 0
+asset audio/group_52.dat 0x19B1000 0x444E0 0x000444E0 0 0
+asset audio/group_01.dat 0x19F5800 0x44CA0 0x00044CA0 0 0
+asset audio/group_06.dat 0x1A3A800 0x10F6A0 0x0010F6A0 0 0
+
+# shadow_blob.c and mcard_scene.c: the demos have no saveBackupRequest.
+nopair main saveBackupRequest
+size   main g_ShadowBlobTable 0xD3C
+split  main main/graphics/shadow_blob.c .bss 0x802CEB60 0x802CF8A0
+
+# hand_foot_effects.c: the demos have no switch that turns the effects off.
+nopair main animEffectsEnabled
+size   main gxPerfSelected 0xC
+split  main main/graphics/gx_perf_overlay.c .sdata 0x803C31D8 0x803C31E8
+split  main main/effects/hand_foot_effects.c .sdata 0x803C31E8 0x803C31F8
+
+# team_management_screens.c: two variables that the later releases dropped.
+split  main main/graphics/camera_projection.c .sbss 0x803C3668 0x803C3670
+split  main main/team_management/team_management_screens.c .sbss 0x803C3670 0x803C3678
+
+split  main main/mcard/mcard_scene.c .bss 0x802CF8A0 0x802DCEC0
+
+# process_code_update.c: a shorter message.
+size   main lbl_800E6970 0x2C
+
+# main.c: the end of the trial, and what follows a match.
+symbol main setReturnToMenuAfterMatch = .text:0x80009338; // type:function size:0x8 scope:global
+symbol main returnToMenuAfterMatch = .sbss:0x803C3528; // type:object size:0x4 scope:global data:4byte
+nopair main mutedForDiscError
+nopair main resetEnabled
+nopair main resetComboReleasedFrames
+symbol main idleFrames = .sbss:0x803C3508; // type:object size:0x4 scope:global data:4byte
+symbol main trialEndedState = .sbss:0x803C350C; // type:object size:0x4 scope:global data:4byte
+pair   main resetComboHeldFrames 0x803C3510
+size   main resetComboHeldFrames 0x1
+symbol main showTrialEndedScreen = .text:0x8000EF84; // type:function size:0x50 scope:global
+
+# menu_header.c: the end rows belong to the two tables.
+nopair main lbl_800F9C40
+nopair main lbl_800FA230
+size   main menuHeaderUIRecords 0x460
+size   main menuHeaderScreens 0x5E0
+
+# orderchange.c: mb_subfunc.c calls this one too in the demos.
+symbol main nextRandSeed = .text:0x80040440; // type:function size:0x1C scope:global
+
+size   main menuFxVolumes 0x11
+nopair main lbl_800EAC14
+
+# slide_effect.c: carried over 0x50 bytes too early.
+nopair main ballDashDustParams
+pair   main walkGrassParams 0x800F7658
+size   main walkGrassParams 0x54

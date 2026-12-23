@@ -15,7 +15,8 @@ config/<VERSION>/carry.txt, which has one fix per line ('#' starts a comment):
     nocommon MODULE                  leave the common .bss in one ordinary object, until every file that
                                      has some is linked from source (docs/common_bss.md)
     symbol MODULE NAME = ...         a line for symbols.txt, for a symbol only this version has
-    asset PATH OFFSET DISC_SIZE FLAGS_SIZE LOOKBACK REPEAT    a line for assets.txt, for a file only this version has
+    asset PATH OFFSET DISC_SIZE FLAGS_SIZE LOOKBACK REPEAT    a line for assets.txt, for a file only this version has,
+                                     or in place of the record that the tables give
     extract SYMBOL HEADER            an extract entry for config.yml (a raw header), for data in the DOL that USA has in its source
 
 How it pairs, in order: functions with the same code (addresses, load and store offsets and other values
@@ -757,6 +758,8 @@ def assets(version, us, jp, where, own):
         "# rel 1: the file is inside the ARAM chunk; its path starts with aram/.",
         f"aram_chunk 0x{there:08X}",
     ]
+    for l in own:
+        found.pop((l.split()[0], l.startswith("aram/")), None)
     for (path, rel), c in sorted(found.items(), key=lambda x: order.index(x[0][0])):
         if len(c) > 1:
             print(f"assets: {path} has {len(c)} different records; took the most common")
