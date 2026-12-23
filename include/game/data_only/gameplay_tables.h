@@ -58,7 +58,7 @@ extern HitPowerRange BallHitArray[2][5];           // [swing][contact]
 extern HitPowerRange ToyFieldExitVelocityContactArray[4][5];
 extern HitPowerRange BobOmbDerbyExitVelocityContactArray[2][5];
 extern HitPowerRange BarrelBatterExitVelocityContactArray[2][5];
-extern HitPowerRange CaptainStarSwingExitVelocityArray[12][5]; // [CAPTAIN_STAR_TYPE - 1][contact]
+extern HitPowerRange CaptainStarSwingExitVelocityArray[NUM_CAPTAINS][5]; // [CAPTAIN_STAR_TYPE - 1][contact]
 extern HitPowerRange StarSwingExitVelocityArray[3][5];         // [REGULAR_STAR_SWING - 1][contact]
 extern s16 BattingAngleRanges[VIDEO_RATES][3][2][FRAME_COUNT_HIT_WINDOW][2]; // [STICK_SIDEWAYS_INPUT][charge][swing frame]
 extern s16 BarrelBatterBattingAngleRanges[VIDEO_RATES][3][2][FRAME_COUNT_HIT_WINDOW][2];
@@ -74,7 +74,7 @@ extern HitShorts g_hitShorts[VIDEO_RATES];
 extern u8 buntPower[5][2];
 extern VecXYZ s_ballCurveData[2];
 extern u8 swingTimingFrames[VIDEO_RATES][2][4];                 // {slap, charge}: [1] is the contact frame, which also plays the swing sound
-extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
+extern s16 CaptainStarSwingBattingVerticalAngleRanges[NUM_CAPTAINS][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
 extern s16 bB_launchAngles[2][3];
@@ -87,9 +87,9 @@ extern s16 toyFieldHitVertTraj[2][5][5][2];
 extern s16 bODHitVertTraj[5][5][2];
 
 // Ball. [stadium] is a STADIUM_ID.
-extern BallBounceConstants ballBounceConstants[VIDEO_RATES][7]; // [stadium]
+extern BallBounceConstants ballBounceConstants[VIDEO_RATES][NUM_STADIUMS]; // [stadium]
 extern BallBounceConstants toyFieldPadBounceConstants;
-extern f32 stadiumWallHitSpeedKept[7];             // [stadium]
+extern f32 stadiumWallHitSpeedKept[NUM_STADIUMS];             // [stadium]
 extern f32 stadiumObjectHitSpeedKept[6];
 extern f32 bounceGroundHeights[2];                 // [toy field]
 extern f32 defaultBallGravity[VIDEO_RATES];
@@ -107,10 +107,10 @@ extern VecXZ presetFielderLocations[11];           // [presetLocationToStandAt]
 extern VecXZ fielderStartingCoords_bunt[4];
 extern VecXZ fielderStartingCoords_holdRunners[4][3];
 extern VecXZ fielderStartingCoords_outfield[4];
-extern VecXZ dugoutCoordinates[7][2];               // [stadium][home team]
-extern VecXZ fieldingStartingCoords_regular[9];    // [fielder], pitcher first
+extern VecXZ dugoutCoordinates[NUM_STADIUMS][2];               // [stadium][home team]
+extern VecXZ fieldingStartingCoords_regular[NUM_FIELDERS];    // [fielder], pitcher first
 extern VecXZ dugoutExitFormationOffsets[9];
-extern f32 dugoutExitFormationAngles[7][2];        // [stadium][home team]
+extern f32 dugoutExitFormationAngles[NUM_STADIUMS][2];        // [stadium][home team]
 
 // Fielding.
 extern s16 chemThresholds[4];

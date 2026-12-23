@@ -1139,7 +1139,7 @@ static ParticleBurstParams fireworkSparkParams = {
 
 static f32 lbl_3_data_16FFC = 0.5f;
 
-static s32 footGroundedHeights[54] = {
+static s32 footGroundedHeights[NUM_CHOOSABLE_CHARACTERS] = {
     55000, 50000, 50000, 50000, 50000, 25000,
     52999, 24000, 24000, 50000, 50000, 120000,
     50000, 24000, -10010000, 35000, 50000, 50000,

@@ -7,7 +7,7 @@
 #include "main/file/assets.h"
 #include "main/system/video_rate.h"
 
-f32 dugoutCoordinates[7][2][2] = {
+f32 dugoutCoordinates[NUM_STADIUMS][2][2] = {
     {
         { -24.0f, -7.5f },
         { 24.0f, -7.5f },
@@ -44,7 +44,7 @@ f32 dugoutExitFormationOffsets[18] = {
     4.0f, 5.5f,
 };
 
-f32 dugoutExitFormationAngles[7][2] = {
+f32 dugoutExitFormationAngles[NUM_STADIUMS][2] = {
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
@@ -58,7 +58,7 @@ u8 stadiumHitAngleCFOffsets[8] = {
     70, 100, 55, 45, 45, 45, 70, 0,
 };
 
-f32 ballBounceConstants[VIDEO_RATES][7][5] = {
+f32 ballBounceConstants[VIDEO_RATES][NUM_STADIUMS][5] = {
     {
         { 0.439999998f, 0.899999976f, 0.660000026f, 0.850000024f, 0.999000013f },
         { 0.460000008f, 0.899999976f, 0.699999988f, 0.870000005f, 0.999000013f },
@@ -85,7 +85,7 @@ f32 toyFieldPadBounceConstants[5] = {
     0.349999994f, 0.449999988f, 0.5f, 0.449999988f, 0.5f,
 };
 
-f32 stadiumWallHitSpeedKept[7] = {
+f32 stadiumWallHitSpeedKept[NUM_STADIUMS] = {
     0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.75f,
 };
 
@@ -1586,7 +1586,7 @@ s16 toyFieldHitVertTraj[2][5][5][2] = {
     },
 };
 
-s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2] = {
+s16 CaptainStarSwingBattingVerticalAngleRanges[NUM_CAPTAINS][5][2] = {
     {
         { 59, 61 },
         { 59, 61 },
@@ -2042,7 +2042,7 @@ s16 BarrelBatterExitVelocityContactArray[2][5][3] = {
     },
 };
 
-s16 CaptainStarSwingExitVelocityArray[12][5][3] = {
+s16 CaptainStarSwingExitVelocityArray[NUM_CAPTAINS][5][3] = {
     {
         { 140, 150, 0 },
         { 150, 160, 150 },
@@ -2416,7 +2416,7 @@ s16 chargePitchFrames[VIDEO_RATES][3] = {
 };
 
 // [CAPTAIN_STAR_TYPE - 1]: TypeOfPitch
-u8 pitchTypeByCaptainStarPitch[12] = {
+u8 pitchTypeByCaptainStarPitch[NUM_CAPTAINS] = {
     1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
 };
 

@@ -69,7 +69,7 @@ typedef struct _RunnerCharConsts {
 } RunnerCharConsts; // size: 0x5
 
 typedef struct _RunnerCharConstsTable {
-    /* 0x000 */ RunnerCharConsts byChar[54]; // indexed by CHAR_ID
+    /* 0x000 */ RunnerCharConsts byChar[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID
     /* 0x10E */ u8 pad[2];
 } RunnerCharConstsTable; // size: 0x110
 

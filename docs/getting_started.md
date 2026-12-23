@@ -45,6 +45,11 @@ ninja
 - **Assets:** the editor puts the game's models, textures, sounds and other
   files in `assets/`. Git ignores the folder, because the files belong to the
   game: don't commit them.
+- **New characters or stadiums:** many tables have one row for each. Their sizes
+  use the counts in `include/mssbTypes.h`, such as `NUM_CHOOSABLE_CHARACTERS`,
+  `NUM_BASE_CHARACTERS`, `NUM_CAPTAINS` and `NUM_STADIUMS`, so search for the
+  count to find them. The compiler fills a missing row with zeros and gives no
+  warning.
 
 `--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
 still checks against the original. Build it with `ninja -f FILE`.

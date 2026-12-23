@@ -135,8 +135,8 @@ struct _ChallengeMapNode {
 
 // Whole Challenge-mode state block: per-character star mission tracking, then lineup and scout flag state.
 typedef struct _ChallengeState {
-    /*0x0000*/ ChallengeTrackingStruct characters[54];
-    /*0x0AF8*/ ChallengeTrackingStruct carriedCharacters[54]; // characters[] as the last campaign left them
+    /*0x0000*/ ChallengeTrackingStruct characters[NUM_CHOOSABLE_CHARACTERS];
+    /*0x0AF8*/ ChallengeTrackingStruct carriedCharacters[NUM_CHOOSABLE_CHARACTERS]; // characters[] as the last campaign left them
     /*0x15F0*/ u8 carriedSecretMapUsed;
     /*0x15F1*/ s8 carriedItems[20]; // every item owned at the end of an earlier campaign of this file
     /*0x1605*/ u8 _1605;
@@ -157,7 +157,7 @@ typedef struct _ChallengeState {
     };
     /*0x21E0*/ MapObject mapObjects[CHALLENGE_MAP_OBJECT_COUNT]; // indexed by MAP_OBJECT_ID
     /*0x372C*/ u8 _372C[0x40B8 - 0x372C];
-    /*0x40B8*/ SavedChallengeSlot savedLineup[9];
+    /*0x40B8*/ SavedChallengeSlot savedLineup[PLAYERS_PER_TEAM];
     /*0x40EE*/ struct _ChallengeMapNode mapNodes[51];
     /*0x42EC*/ s32 gamesPlayed;
     /*0x42F0*/ u8 _42F0[0x43BC - 0x42F0];
@@ -165,7 +165,7 @@ typedef struct _ChallengeState {
     /*0x43BE*/ s16 previousCoins; // before the last change
     /*0x43C0*/ s16 scoutTargetTrackerIdx; // characters[] index of the character the current scout mission is about
     /*0x43C2*/ s8 itemOwned[0x43D6 - 0x43C2]; // indexed by CHALLENGE_SHOP_ITEM
-    /*0x43D6*/ u8 charIsSuperstar[54]; // indexed by CHAR_ID; challenge-mode counterpart of superstarUnlocked
+    /*0x43D6*/ u8 charIsSuperstar[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; challenge-mode counterpart of superstarUnlocked
     /*0x440C*/ u8 areaOpen[0x4415 - 0x440C]; // indexed by CHALLENGE_CAPTAIN
     /*0x4415*/ u8 difficulty; // row of the scout flag max tables and the CPU star buff tables
     /*0x4416*/ u8 clearedDifficulty; // save select shows it on a cleared file; also set when a campaign starts
@@ -222,9 +222,9 @@ typedef struct _ChallengeState {
     /*0x444A*/ E(u8, BOOL) itemEquipped; // set by buying an item that can be equipped, cleared by the next match
     /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // CHALLENGE_SHOP_ITEM_NONE if none
     /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
-    /*0x444D*/ E(u8, BOOL) recruitedChar[54];
+    /*0x444D*/ E(u8, BOOL) recruitedChar[NUM_CHOOSABLE_CHARACTERS];
     /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match
-    /*0x44B9*/ s8 starEarned[54]; // indexed by CHAR_ID; a mission done in the last match
+    /*0x44B9*/ s8 starEarned[NUM_CHOOSABLE_CHARACTERS]; // indexed by CHAR_ID; a mission done in the last match
     /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
     /*0x44F0*/ s8 finalBowserMatchPlayed;
     /*0x44F1*/ u8 scoutMissionPending; // set when a scout mission starts, cleared when it hands over to a star mission

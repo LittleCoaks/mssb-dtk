@@ -72,7 +72,7 @@ static ParticleBurstParams* fielderHitFireParams[3] = { &fielderHitFireParams0, 
 
 static u8 minigameFxPad[0xC] = { 0 };
 
-static s32 fielderHitFireOffsets_ByChar[54][3] = { { 0 } };
+static s32 fielderHitFireOffsets_ByChar[NUM_CHOOSABLE_CHARACTERS][3] = { { 0 } };
 
 static u32 spitTrailPlayerColors[4] = { 0xFF0000FF, 65535, 0xFFFF00FF, 0x00FF00FF };
 
