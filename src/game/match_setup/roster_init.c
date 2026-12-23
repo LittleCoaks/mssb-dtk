@@ -15,7 +15,7 @@
 #include "game/replay/replay_inputs.h"
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "game/minigame/toy_field.h"
 #include "main/team_management/team_management.h"

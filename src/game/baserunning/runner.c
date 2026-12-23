@@ -42,7 +42,7 @@
 #include "game/hud/match_hud_state.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 
 // minigame_framework.c takes an s8, which would sign-extend the port here.

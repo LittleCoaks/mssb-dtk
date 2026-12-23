@@ -47,7 +47,7 @@
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "main/model/model.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/main.h"

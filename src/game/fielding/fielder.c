@@ -49,7 +49,7 @@
 #include "main/model/character_model.h"
 #include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/toy_field.h"

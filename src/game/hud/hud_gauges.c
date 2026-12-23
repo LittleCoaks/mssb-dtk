@@ -21,7 +21,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/system/video_rate.h"
 #include "game/match_setup/pause_menu.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 
 u8 lbl_3_data_F4A8[0x28] = {
     0x02, 0x05, 0x04, 0x03,

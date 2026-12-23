@@ -56,7 +56,7 @@ What exists:
 
 **Round 2, after naming.** Names for the functions and data show what is left.
 
-- **File names:** rename the remaining placeholders (4 in `data_only/` in menus, which have no code to name them by) and correct names that turned out wrong ([naming.md](naming.md)).
+- **File names:** correct names that turned out wrong ([naming.md](naming.md)).
 - **File boundaries:** [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 
 Move files in their own pull request, with one commit per folder and no other changes in it, and update [file_map.md](file_map.md) in the same one.

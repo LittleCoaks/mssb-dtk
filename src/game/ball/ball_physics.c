@@ -31,7 +31,7 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/ball_water.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/minigame_tables.h"
 

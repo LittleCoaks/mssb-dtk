@@ -4,7 +4,7 @@
 #include "header_rep_data.h"
 
 #include "game/math/vec_math.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/math/vectors.h"
 #include "game/ball/collision_primitives.h"
 

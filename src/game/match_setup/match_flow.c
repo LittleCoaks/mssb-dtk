@@ -65,7 +65,7 @@
 
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "main/ui/match_transition.h"
 

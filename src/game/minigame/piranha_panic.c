@@ -39,7 +39,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "main/effects/terrain_effects.h"
 #include "main/sound/sound_setup.h"

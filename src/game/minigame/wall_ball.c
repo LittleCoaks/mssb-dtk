@@ -39,7 +39,7 @@
 #include "main/effects/dust.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/replay/replay_inputs.h"
 #include "game/replay/replay_state.h"
 #include "main/sound/sound_setup.h"
