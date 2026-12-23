@@ -19,6 +19,15 @@
 #include "menus/character_select/menu_cursors.h"
 #include "main/frontend/game_set_up_step.h"
 
+// The rows of cssTeamPanelLayout (text_744C8.c). CHANNEL_RECORD runs take one row per team.
+// ROSTER_RECORD runs take nine rows per team, one per lineup position.
+enum {
+    REC_TEAM_PORT = 0x7A,             // the port number on the team's panel
+    REC_TEAM_CONTROLLER_ICON = 0x18,  // the controller icon; a CPU team adds 4
+    REC_LINEUP_CURSOR = 0x22,         // the cursor on each lineup slot
+    REC_ROSTER_SLOT = 0x34,           // the animation of each roster slot
+};
+
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
 #define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])
@@ -50,12 +59,12 @@ void css_initTeamPanelsTask(void) {
                     cpuPort = 0;
                 }
             }
-            CHANNEL_RECORD(scene, i, 0x7A)->frame = UI_FRAME(cpuPort);
-            CHANNEL_RECORD(scene, i, 0x18)->frame = UI_FRAME(cpuPort + 4);
+            CHANNEL_RECORD(scene, i, REC_TEAM_PORT)->frame = UI_FRAME(cpuPort);
+            CHANNEL_RECORD(scene, i, REC_TEAM_CONTROLLER_ICON)->frame = UI_FRAME(cpuPort + 4);
         } else {
             BOOL isCpu;
 
-            CHANNEL_RECORD(scene, i, 0x7A)->frame = UI_FRAME(Static_Stats_Tables.playerNumberByPort[i]);
+            CHANNEL_RECORD(scene, i, REC_TEAM_PORT)->frame = UI_FRAME(Static_Stats_Tables.playerNumberByPort[i]);
             isCpu = g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0;
             if (isCpu) {
                 if (Static_Stats_Tables.playerNumberByPort[i] == -1) {
@@ -66,7 +75,7 @@ void css_initTeamPanelsTask(void) {
             } else {
                 controllerIcon = Static_Stats_Tables.playerNumberByPort[i];
             }
-            CHANNEL_RECORD(scene, i, 0x18)->frame = UI_FRAME(controllerIcon);
+            CHANNEL_RECORD(scene, i, REC_TEAM_CONTROLLER_ICON)->frame = UI_FRAME(controllerIcon);
         }
         CHANNEL_RECORD(scene, i, 0x1A)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, i, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
@@ -106,7 +115,7 @@ static inline void showLineupCursor(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (i == cssWork.lineupCursor[channel]) {
-            ROSTER_RECORD(scene, 0x22, i, channel)->flags |= UI_FLAG_VISIBLE;
+            ROSTER_RECORD(scene, REC_LINEUP_CURSOR, i, channel)->flags |= UI_FLAG_VISIBLE;
         }
     }
 }
@@ -158,7 +167,7 @@ static inline void endRandomFillAnim(MenuScene *scene, s32 channel) {
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             expected++;
-            ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 20);
+            ready += isAnimationDone(scene, REC_ROSTER_SLOT + i + channel * PLAYERS_PER_TEAM, 20);
         }
         if (chemistryStarsDone(scene, channel) && ready == expected) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -188,7 +197,7 @@ static inline void endCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
         }
         if (cursorPositions.roster.rosterCharID[channel][rosterSlot] != CHAR_ID_NONE) {
             expected++;
-            ready += isAnimationDone(scene, 0x34 + current + channel * PLAYERS_PER_TEAM, 10);
+            ready += isAnimationDone(scene, REC_ROSTER_SLOT + current + channel * PLAYERS_PER_TEAM, 10);
         }
         if (ready == expected) {
             makeCursorMovable(channel);
@@ -215,7 +224,7 @@ static inline void endRosterCompleteAnim(MenuScene *scene, s32 channel) {
         character = cursorPositions.roster.rosterCharID[channel][rosterSlot];
         if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS && previous < PLAYERS_PER_TEAM) {
             expected++;
-            ready += isAnimationDone(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20);
+            ready += isAnimationDone(scene, REC_ROSTER_SLOT + previous + channel * PLAYERS_PER_TEAM, 20);
         }
         if (ready == expected) {
             makeCursorMovable(channel);

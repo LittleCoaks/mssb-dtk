@@ -39,13 +39,13 @@ u8 lbl_2_data_30CDC[0x28] = {
 };
 
 UIRecordDescriptor optionsUIRecords[39] = {
-    UI_DESC(11, UI_DESC_STOPPED, 20, UI_NO_PARENT, 18, 0),
+    UI_DESC(11, UI_DESC_STOPPED, 20, UI_NO_PARENT, 18, 0),  // OPTIONS_RECORD_PANEL
     UI_DESC(18, UI_DESC_PLAYING, 20, UI_NO_PARENT, 18, 0),
     UI_DESC(9, UI_DESC_PLAYING, 19, 1, 18, 0),
     UI_DESC(19, UI_DESC_PLAYING, 19, UI_NO_PARENT, 18, 0),
     UI_DESC(20, UI_DESC_PLAYING, 19, UI_NO_PARENT, 18, 0),
     UI_DESC(10, UI_DESC_PLAYING, 20, 0, 18, 1),
-    UI_DESC(13, UI_DESC_STOPPED, 20, 0, 18, 0),
+    UI_DESC(13, UI_DESC_STOPPED, 20, 0, 18, 0),  // OPTIONS_RECORD_ITEM_BAND
     UI_DESC(13, UI_DESC_STOPPED, 20, 0, 18, 0),
     UI_DESC(13, UI_DESC_STOPPED, 20, 0, 18, 0),
     UI_DESC(12, UI_DESC_PLAYING, 19, 6, 18, 2),
@@ -54,7 +54,7 @@ UIRecordDescriptor optionsUIRecords[39] = {
     UI_DESC(15, UI_DESC_PLAYING, 19, 9, 18, 0),
     UI_DESC(15, UI_DESC_PLAYING, 19, 10, 18, 0),
     UI_DESC(15, UI_DESC_PLAYING, 19, 11, 18, 0),
-    UI_DESC(14, UI_DESC_PLAYING, 18, 9, 18, 6),
+    UI_DESC(14, UI_DESC_PLAYING, 18, 9, 18, 6),  // OPTIONS_RECORD_ITEM_NAME
     UI_DESC(14, UI_DESC_PLAYING, 18, 10, 18, 6),
     UI_DESC(14, UI_DESC_PLAYING, 18, 11, 18, 6),
     UI_DESC(26, UI_DESC_PLAYING, 19, 9, 18, 5),
@@ -94,6 +94,9 @@ UIRecordDescriptor optionsOverlayUIRecords[6] = {
 
 // Handles of the value records in optionsUIRecords. The marks are seen only while editing.
 enum {
+    OPTIONS_RECORD_PANEL = 0,         // plays forward to open the screen and back to close it
+    OPTIONS_RECORD_ITEM_BAND = 6,     // 6 + i: the band behind item i
+    OPTIONS_RECORD_ITEM_NAME = 15,    // 15 + i: the name of item i
     OPTIONS_RECORD_MUSIC_ON = 24,
     OPTIONS_RECORD_MUSIC_OFF = 25,
     OPTIONS_RECORD_SOUND_MODES = 26, // mono, stereo, surround
@@ -135,8 +138,8 @@ void options_initUITask(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsUIRecords);
     for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
-        overrideUIPartTexture(scene, i + 15, 1, 0, i);
-        overrideUIPartTexture(scene, i + 15, 2, 0, i);
+        overrideUIPartTexture(scene, i + OPTIONS_RECORD_ITEM_NAME, 1, 0, i);
+        overrideUIPartTexture(scene, i + OPTIONS_RECORD_ITEM_NAME, 2, 0, i);
         overrideUIPartTexture(scene, i + 21, 1, 1, i);
         overrideUIPartTexture(scene, i + 21, 2, 1, i);
         switch (i) {
@@ -207,20 +210,20 @@ void options_startOpenAnim(MenuScene *scene) {
     s32 j;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        UI_RECORD(scene, OPTIONS_RECORD_PANEL)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i == optionsWork.cursor) {
-                UI_RECORD_AT(scene, 15, i)->frame = 0;
-                UI_RECORD_AT(scene, 15, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->frame = 0;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, 18, i)->frame = 0;
                 UI_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_FORWARD;
             } else if (optionsWork.music != 0 || i != OPTIONS_ITEM_SOUND_MODE) {
-                UI_RECORD_AT(scene, 15, i)->frame = 0;
-                UI_RECORD_AT(scene, 15, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->frame = 0;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->playMode = UI_PLAY_STOP;
                 UI_RECORD_AT(scene, 18, i)->frame = 0;
                 UI_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_STOP;
-                UI_RECORD_AT(scene, 6, i)->frame = 0;
-                UI_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->frame = 0;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->playMode = UI_PLAY_FORWARD;
             }
             switch (i) {
             case OPTIONS_ITEM_MUSIC:
@@ -251,7 +254,7 @@ void options_startOpenAnim(MenuScene *scene) {
                             UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, j)->playMode = UI_PLAY_STOP;
                         }
                     } else {
-                        UI_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
+                        UI_RECORD(scene, OPTIONS_RECORD_ITEM_BAND + 1)->playMode = UI_PLAY_FORWARD;
                         if (optionsWork.soundMode == j) {
                             UI_RECORD_AT(scene, OPTIONS_RECORD_SOUND_MODES, j)->elementIndex =
                                 OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
@@ -298,16 +301,16 @@ void options_updateOpenAnim(MenuScene *scene) {
         done = 0;
         count = 0;
         count++;
-        done += stopUIRecordAtFrame(scene, 0, 0xF) != 0;
+        done += stopUIRecordAtFrame(scene, OPTIONS_RECORD_PANEL, 0xF) != 0;
         for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i != optionsWork.cursor) {
                 count++;
-                done += stopUIRecordAtFrame(scene, i + 6, 0xF) != 0;
+                done += stopUIRecordAtFrame(scene, i + OPTIONS_RECORD_ITEM_BAND, 0xF) != 0;
             }
         }
         if (done == count) {
             changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
-            for (i = 6; i < 9; i++) {
+            for (i = OPTIONS_RECORD_ITEM_BAND; i < OPTIONS_RECORD_ITEM_BAND + 3; i++) {
                 SET_OPAQUE(UI_RECORD(scene, i));
             }
             makeCursorMovable(0);
@@ -319,7 +322,7 @@ void options_updateOpenAnim(MenuScene *scene) {
 // .text:0x00095F3C size:0xA4 mapped:0x806D4FD0
 void options_startCloseAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_START)) {
-        UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        UI_RECORD(scene, OPTIONS_RECORD_PANEL)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
         UI_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
@@ -337,8 +340,8 @@ void options_updateCloseAnim(MenuScene *scene) {
         done = 0;
         count = 0;
         count++;
-        done += stopUIRecordAtFrame(scene, 0, 0) != 0;
-        if (UI_FRAME_NUMBER(UI_RECORD(scene, 0)->frame) == 3) {
+        done += stopUIRecordAtFrame(scene, OPTIONS_RECORD_PANEL, 0) != 0;
+        if (UI_FRAME_NUMBER(UI_RECORD(scene, OPTIONS_RECORD_PANEL)->frame) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         }
         if (done == count) {
@@ -356,24 +359,24 @@ void options_startCursorMoveAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i == optionsWork.cursor) {
-                UI_RECORD_AT(scene, 15, i)->frame = 0;
-                UI_RECORD_AT(scene, 15, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->frame = 0;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD_AT(scene, 18, i)->frame = 0;
                 UI_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->playMode = UI_PLAY_BACKWARD;
             } else if (i == optionsWork.prevCursor) {
-                UI_RECORD_AT(scene, 15, i)->frame = UI_FRAME(10);
-                UI_RECORD_AT(scene, 15, i)->playMode = UI_PLAY_BACKWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->frame = UI_FRAME(10);
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD_AT(scene, 18, i)->frame = UI_FRAME(10);
                 UI_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_BACKWARD;
-                UI_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_FORWARD;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->playMode = UI_PLAY_FORWARD;
             } else if (optionsWork.music != 0 || i != OPTIONS_ITEM_SOUND_MODE) {
-                UI_RECORD_AT(scene, 15, i)->frame = 0;
-                UI_RECORD_AT(scene, 15, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->frame = 0;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, i)->playMode = UI_PLAY_STOP;
                 UI_RECORD_AT(scene, 18, i)->frame = 0;
                 UI_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_STOP;
-                UI_RECORD_AT(scene, 6, i)->frame = UI_FRAME(15);
-                UI_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_STOP;
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->frame = UI_FRAME(15);
+                UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_BAND, i)->playMode = UI_PLAY_STOP;
             }
         }
         UI_RECORD(scene, 3)->frame = 0;
@@ -534,8 +537,8 @@ void options_startEditToggleAnim(MenuScene *scene) {
             }
             UI_RECORD_AT(scene, 18, optionsWork.cursor)->frame = UI_FRAME(10);
             UI_RECORD_AT(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
-            UI_RECORD_AT(scene, 15, optionsWork.cursor)->frame = UI_FRAME(10);
-            UI_RECORD_AT(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
+            UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, optionsWork.cursor)->frame = UI_FRAME(10);
+            UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
             SET_OPAQUE(UI_RECORD_AT(scene, 12, optionsWork.cursor));
             UI_RECORD_AT(scene, 21, optionsWork.cursor)->frame = 0;
             UI_RECORD_AT(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
@@ -545,8 +548,8 @@ void options_startEditToggleAnim(MenuScene *scene) {
                 UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 0;
                 UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 0;
                 if (optionsWork.music != 0) {
-                    UI_RECORD(scene, 7)->frame = UI_FRAME(15);
-                    UI_RECORD(scene, 7)->playMode = UI_PLAY_STOP;
+                    UI_RECORD(scene, OPTIONS_RECORD_ITEM_BAND + 1)->frame = UI_FRAME(15);
+                    UI_RECORD(scene, OPTIONS_RECORD_ITEM_BAND + 1)->playMode = UI_PLAY_STOP;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
@@ -569,7 +572,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     UI_RECORD(scene, 19)->elementIndex = 0x1B;
                     UI_RECORD(scene, 19)->playMode = UI_PLAY_BACKWARD;
                 } else {
-                    UI_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
+                    UI_RECORD(scene, OPTIONS_RECORD_ITEM_BAND + 1)->playMode = UI_PLAY_FORWARD;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
                     UI_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
@@ -630,8 +633,8 @@ void options_startEditToggleAnim(MenuScene *scene) {
             }
             UI_RECORD_AT(scene, 18, optionsWork.cursor)->frame = 0;
             UI_RECORD_AT(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
-            UI_RECORD_AT(scene, 15, optionsWork.cursor)->frame = 0;
-            UI_RECORD_AT(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
+            UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, optionsWork.cursor)->frame = 0;
+            UI_RECORD_AT(scene, OPTIONS_RECORD_ITEM_NAME, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
             SET_TRANSPARENT(UI_RECORD_AT(scene, 12, optionsWork.cursor));
             UI_RECORD_AT(scene, 21, optionsWork.cursor)->frame = UI_FRAME(10);
             UI_RECORD_AT(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
