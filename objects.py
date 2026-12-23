@@ -674,7 +674,7 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
                 Object(Matching, "game/match_setup/controller_input.c"),
                 Object(Matching, "game/stats/stat_lookups.c"),
                 Object(Matching, "game/match_setup/roster_init.c"),
-                Object(MatchingFor("GYQE01", "GYQJ01"), "game/pitching/pitcher.c"),
+                Object(Matching, "game/pitching/pitcher.c"),
                 Object(Matching, "game/stats/result_stats.c"),
                 Object(Matching, "game/baserunning/play_result_tracking.c"),
                 Object(Matching, "game/stats/stat_tracking.c"),
