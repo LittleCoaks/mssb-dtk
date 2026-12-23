@@ -378,8 +378,10 @@ void bOD_ResetPlayState(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
+#if VERSION >= VERSION_JP // the demos don't restart the animations between pitches
     pauseAnimations();
     setAnimEffectsEnabled(1);
+#endif
 
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
@@ -412,6 +414,9 @@ void bOD_CheckRoundsLeft(void) {
 
 // .text:0x00112070 size:0x70 mapped:0x80751104
 void bOD_Postgame(void) {
+#if VERSION < VERSION_JP // the later versions play this sound when the last turn ends
+    sndFXStartEx(SOUND_ID(0x1be), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
+#endif
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame.bOD_fireworksTimer = rand() % 30 + 15;
@@ -495,6 +500,7 @@ void bOD_AtBatOutcome(void) {
         }
         g_GameLogic.CountdownUntilFade--;
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bOD_Postgame
         if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
@@ -503,6 +509,7 @@ void bOD_AtBatOutcome(void) {
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
             sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
         }
+#endif
 
         if (g_GameLogic.CountdownUntilFade == 7) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -645,6 +652,7 @@ void bOD_LiveBallOutcome(void) {
         if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.hudEventBannerActiveInd == 0) {
             g_GameLogic.CountdownUntilFade--;
 
+#if VERSION >= VERSION_JP // the demos play this sound a little later, in bOD_Postgame
             if (g_Minigame.batterTurnOverInd != 0 &&
                 (g_Minigame.multiPlayerInd == 0 ||
                  (g_Minigame.multiPlayerInd != 0 &&
@@ -653,6 +661,7 @@ void bOD_LiveBallOutcome(void) {
                 g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
                 sndFXStartEx(SOUND_ID(0x1BE), MENU_FX_VOLUME(7), SOUND_PAN_CENTER, 0);
             }
+#endif
 
             if (g_GameLogic.CountdownUntilFade == 7) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
