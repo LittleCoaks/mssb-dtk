@@ -202,6 +202,9 @@ void DrawText(s32 blockIndex);
 void initDiscErrorTexture(void);
 
 void setDiscErrorScreen(s32 arg0);
+#if VERSION < VERSION_JP
+void showTrialEndedScreen(void);
+#endif
 void setTextSkipPorts(int a, int b, int c, int d);
 void detachSceneText(void* scene);
 

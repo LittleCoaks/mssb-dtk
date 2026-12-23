@@ -61,7 +61,11 @@ MatchFileDescriptor StadiumFiles[] = {
     {ASSET_STADIUM_YOSHI_PARK},
     {ASSET_STADIUM_PEACH_GARDEN},
     {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+#if VERSION >= VERSION_JP // the demos have the files of Mario Stadium and Peach Garden only
     {ASSET_STADIUM_PEACH_GARDEN},
+#else
+    {ASSET_STADIUM_MARIO_STADIUM},
+#endif
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
     {ASSET_STADIUM_DK_JUNGLE},
@@ -587,7 +591,7 @@ MatchFileDescriptor AramCharacterFiles[ARAM_FILE_COUNT] = {
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27},
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
 };
-MatchFileDescriptor aramCharacterPackFile = {0x0, 0x4D6600, ASSET_ARAM_CHUNK_OFFSET, 0x4D6600};
+MatchFileDescriptor aramCharacterPackFile = {0x0, DEMO_VALUE(0x4D2CE0, 0x4D6600), ASSET_ARAM_CHUNK_OFFSET, DEMO_VALUE(0x4D2CE0, 0x4D6600)};
 MatchFileDescriptor CharacterFiles[] = {
     {ASSET_CHAR_MARIO_MODEL},
     {ASSET_CHAR_MARIO_MODEL_LOD},
@@ -2207,7 +2211,7 @@ void initAramCharacterFileCache(void) {
     s32 k;
     u8* cursor;
 
-    g_FileLoader.base = (u8*)allocAramLow(0x4D6600);
+    g_FileLoader.base = (u8*)allocAramLow(DEMO_VALUE(0x4D2CE0, 0x4D6600));
     g_FileLoader.aramCachePending = 1;
     cursor = aramCharacterFileAddrs;
     n = 0;

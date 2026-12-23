@@ -15,6 +15,7 @@
 #include "main/graphics/graphic.h"
 #include "main/sound/menu_sound.h"
 #include "main/system/main.h"
+#include "HugeAnimStruct.h"
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {
@@ -2170,6 +2171,17 @@ void drawDiscErrorScreen(TextRenderEntry* entry) {
     GXCallDisplayList(discErrorDisplayLists[entry->screen], discErrorLayouts[entry->screen].dlSize);
     GXSetTexCoordScaleManually(GX_TEXCOORD0, GX_FALSE, 0x400, 0x400);
 }
+
+#if VERSION < VERSION_JP // only the demos end by themselves
+// Shows the message that the trial has ended, in place of the game.
+void showTrialEndedScreen(void) {
+    TextRenderEntry* entry = &discErrorDrawEntries[drawBufferIndex];
+
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
+    entry->screen = 4;
+    addDrawCallback(0, (void*)entry);
+}
+#endif
 
 // Shows the disc-error screen for a DVDGetDriveStatus result.
 void setDiscErrorScreen(s32 driveStatus) {

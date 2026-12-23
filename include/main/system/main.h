@@ -15,5 +15,9 @@ u8 isDiscErrorActive(void);
 void registerBaseSceneTasks(void);
 
 extern u8 challengeSelectState[8];
+#if VERSION < VERSION_JP
+extern s32 returnToMenuAfterMatch;
+void setReturnToMenuAfterMatch(s32 value);
+#endif
 
 #endif // !__MAIN_SYSTEM_MAIN_H_

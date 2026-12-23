@@ -64,10 +64,15 @@ void StartThreadForReadingFromDisk()
 
 void *ReadDataFromDisk(void *)
 {
+#if VERSION >= VERSION_JP
     OSInitSemaphore(gDataDecompressorValues.s, 3);
+#endif
     while (1)
     {
         gDataDecompressorValues.ShouldWriteDataFlag = FALSE;
+#if VERSION < VERSION_JP // the demos set the semaphore up again for every file
+        OSInitSemaphore(gDataDecompressorValues.s, 3);
+#endif
         OSSuspendThread(&gDataDecompressorValues.t);
 
         switch (gDataDecompressorValues.compressedFlag - 1)
