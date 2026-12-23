@@ -148,7 +148,6 @@ void updateMinigameFielderAnimations(void) {
     E(u8, GAME_STATUS) status = g_GameLogic.gameStatus;
     int i;
     AnimSlot *animSlot;
-    int runnerIdx;
     int j;
 
     if (status != GAME_STATUS_DEFAULT && status != GAME_STATUS_AT_BAT && status != GAME_STATUS_LIVE_BALL &&
@@ -174,6 +173,7 @@ void updateMinigameFielderAnimations(void) {
 
     for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
         s8 ctrlByte = g_Minigame.playerSlots.characterIndex[j];
+        int runnerIdx;
         AnimObject *obj;
         InMemFielder *fielder;
         AnimObject *runnerObj;
@@ -426,8 +426,13 @@ void minigameUpdateResultsScene(void) {
     int i;
     int count;
     s32* out;
+#if VERSION >= VERSION_JP // the same two variables, the other way round in the demos
+    int best;
+    int j;
+#else
     int j;
     int best;
+#endif
     int idx;
     int k;
     int participants;
