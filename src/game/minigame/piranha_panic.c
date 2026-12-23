@@ -799,9 +799,9 @@ void pP_ReleaseThrow(int p) {
     if (fielder->CharID == CHAR_ID_PETEY) {
         getCharacterPartPosition(character, 9, &pos);
     } else if (fielder->throwingHandedness == 0) {
-        getCharacterPartPosition(character, 0x19, &pos);
+        getCharacterPartPosition(character, PART_RIGHT_HAND, &pos);
     } else {
-        getCharacterPartPosition(character, 0x13, &pos);
+        getCharacterPartPosition(character, PART_LEFT_HAND, &pos);
     }
     g_Minigame.pP_ballPos[target].x = pos.x;
     g_Minigame.pP_ballPos[target].y = -pos.y;

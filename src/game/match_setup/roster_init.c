@@ -346,7 +346,7 @@ void setFielderValues(int rosterID, int fielderIndex) {
     }
 
     fielder->characterClass = charStats->stats.CharacterClass;
-    fielder->wallActionAbility = 0;
+    fielder->wallActionAbility = WALL_ACTION_ABILITY_NONE;
     if (getFieldingAbilities(fielder->rosterLocation) & FIELDING_ABILITIES_WALL_SPLAT) {
         fielder->wallActionAbility = WALL_ACTION_ABILITY_SPLAT;
     } else if ((getFieldingAbilities(fielder->rosterLocation) >> 1) & 1) {
