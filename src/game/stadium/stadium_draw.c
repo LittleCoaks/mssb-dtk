@@ -1131,7 +1131,7 @@ void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass)) {
 void drawQueuedStadiumObjects(void) {
     int slot = !drawBufferIndex;
     if (queuedStadiumObjectDraw[slot] != 0) {
-        int mode = ((int (*)(void))getScissorMode)() - 1;
+        int mode = getScissorMode() - 1;
         do {
             camera_803c639c_s* camera;
             setScissorAndProjection(mode);
@@ -1207,6 +1207,7 @@ void setStadiumCopyClear(void) {
 }
 
 void setCrowdTextureSwapFunc(int func) {
+    // Cast: func arrives as an int, which holds the callback address.
     crowdTextureSwapFunc.func = (void (*)(void))func;
 }
 

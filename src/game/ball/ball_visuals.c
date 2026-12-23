@@ -32,6 +32,7 @@
 #include "game/animation/scene_fx.h"
 #include "main/graphics/graphic.h"
 #include "main/team_management/character_tables.h"
+#include "main/system/main.h"
 
 
 // One entry of the ball trail table, indexed by trail type. `texture` holds a

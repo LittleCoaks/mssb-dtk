@@ -20,6 +20,7 @@
 #include "game/animation/scene_fx.h"
 #include "main/model/character_model.h"
 #include "main/graphics/graphic.h"
+#include "main/system/main.h"
 
 // Per-camera-slot drawing entry; _04 is the draw callback that receives the entry.
 typedef struct _PerfectPitchEntry {

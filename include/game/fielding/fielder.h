@@ -11,7 +11,6 @@ typedef struct _AutoMovementFunction {
 
 extern AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT];
 
-void autoMovement10_HasBall(int fielderIndex);
 
 void fielderMainFunction(void);
 void ifCurrentFielderIsTakingOverBaseCovering(s32 fielderIndex, s32 autoMovementIndex);

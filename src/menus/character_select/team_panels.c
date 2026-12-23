@@ -17,6 +17,7 @@
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 #include "menus/character_select/menu_cursors.h"
+#include "main/frontend/game_set_up_step.h"
 
 // The rows of cssTeamPanelLayout (text_744C8.c). CHANNEL_RECORD runs take one row per team.
 // ROSTER_RECORD runs take nine rows per team, one per lineup position.

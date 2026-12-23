@@ -18,6 +18,7 @@
 #include "main/system/system_state.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/sound/m_sound.h"
+#include "main/system/main.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the

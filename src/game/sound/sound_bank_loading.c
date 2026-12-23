@@ -238,7 +238,7 @@ BOOL soundBank_loadMenuGroupStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
-        startAudioFileLoaderTask(SOUND_FILE_MENU, (int (*)(void))pushMenuSoundGroup);
+        startAudioFileLoaderTask(SOUND_FILE_MENU, pushMenuSoundGroup);
         cur->state = 0;
         sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {

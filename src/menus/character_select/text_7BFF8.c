@@ -15,6 +15,8 @@
 #include "main/frontend/mb_subfunc.h"
 #include "static/menu_control.h"
 #include "menus/character_select/menu_cursors.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/game_set_up_step.h"
 
 
 // .text:0x0007E194 size:0x1EC mapped:0x806BD228

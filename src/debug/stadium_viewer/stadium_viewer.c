@@ -254,6 +254,7 @@ static GXColor gStadiumViewClearColor = {0xFF, 0x80, 0x80, 0x00};
 static u8 gPerfOverlayEnabled = 1;
 static void (*gStadiumViewTools[7])(void) = {stadiumView_selectActor, stadiumView_editCollisionRay, stadiumView_editFog, stadiumView_selectActor, NULL, stadiumView_editPerfCounters, NULL};
 static f32 gStadiumCamUp[4] = {0.0f, 1.0f, 0.0f, 0.0f};
+// Cast: the third entry is a raw address, not a function.
 static DrawCallbackNode gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(void))0xFFFFFF0A}};
 static DrawCallbackNode gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
 static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
@@ -950,6 +951,7 @@ void stadiumView_init(void) {
 
     gStadiumView.nodes[0].draw = stadiumView_drawStadium;
     gStadiumView.nodes[1] = gStadiumView.nodes[0];
+    // Cast: renderingRelated has no declaration in the headers; the cast gives it the draw callback type.
     gStadiumView.backdropNodes[0].draw = (void (*)(StadiumDrawNode *))renderingRelated;
     gStadiumView.backdropNodes[1] = gStadiumView.backdropNodes[0];
 

@@ -12,6 +12,7 @@
 #include "HugeAnimStruct.h"
 #include "main/graphics/graphic.h"
 #include "main/effects/particle_effects.h"
+#include "main/system/main.h"
 
 // Index into scoreboardDigitValues.
 typedef enum _SCOREBOARD_VALUE {

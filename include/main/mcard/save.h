@@ -67,6 +67,7 @@ typedef struct SaveMirror {
 } SaveMirror; // size: 0xCF64
 
 extern SaveImage g_SaveImage;
+// Owner of g_SaveMirror. Other modules also declare it with their own view type.
 extern SaveMirror g_SaveMirror;
 
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);

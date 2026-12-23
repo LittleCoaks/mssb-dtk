@@ -29,6 +29,7 @@ typedef struct RecordCharacterFlags {
     u8 _CF4E[0xCF64 - 0xCF4E];
 } RecordCharacterFlags;
 
+// Same address as save.h g_SaveMirror (SaveMirror); this module reads it as RecordCharacterFlags.
 extern RecordCharacterFlags g_SaveMirror;
 
 typedef struct SavedRecords {

@@ -1155,7 +1155,7 @@ static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
 };
 
-extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
+extern int sceneParticle_compareDepth(const void* aPtr, const void* bPtr);
 
 void sceneFx_clearPaused(void);
 void sceneFx_queueClearPaused(void);
@@ -2953,7 +2953,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
         e->depth = p->scale;
         e++;
     }
-    insertionSort((int (*)(const void*, const void*))sceneParticle_compareDepth, (void*)sorted, (void*)sorted, sizeof(SceneSortEntry), count);
+    insertionSort(sceneParticle_compareDepth, (void*)sorted, (void*)sorted, sizeof(SceneSortEntry), count);
     head = sorted[0].p;
     e = sorted;
     while (--count != 0) {
@@ -2966,7 +2966,9 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
 }
 
 // .text:0x000BA174 size:0x2C
-int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b) {
+int sceneParticle_compareDepth(const void* aPtr, const void* bPtr) {
+    SceneSortEntry* a = (SceneSortEntry*)aPtr;
+    SceneSortEntry* b = (SceneSortEntry*)bPtr;
     if (a->depth < b->depth) {
         return 1;
     }

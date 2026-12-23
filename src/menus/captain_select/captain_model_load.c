@@ -100,6 +100,7 @@ enum {
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/graphics/screen_size.h"
+#include "main/graphics/camera_projection.h"
 static u8 lbl_2_bss_1230[0x368];
 static u8 *captainHandPoseFileBuffer;
 static u8 *captainHandFileBuffer;

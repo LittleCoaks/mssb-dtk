@@ -64,6 +64,7 @@
 #define TRACK_IN_USE(state) (*(u16 *)&(state)->s08 != 0)
 
 /* It takes no arguments and does nothing, but the viewer still passes some. */
+// Cast: fn_80026130 is declared with no arguments; this call passes three.
 #define CALL_80026130(a, p, f) ((void (*)(s32, void *, f32))fn_80026130)(a, p, f)
 
 

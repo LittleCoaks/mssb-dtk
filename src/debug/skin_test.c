@@ -35,6 +35,8 @@
 #include "C3/control/frustum.h"
 #include "game/stadium/stadium_hazards.h"
 #include "C3/light/light.h"
+#include "main/system/main.h"
+#include "main/graphics/camera_projection.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */

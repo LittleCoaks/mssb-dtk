@@ -34,6 +34,7 @@
 #include "main/frontend/boot_scenes.h"
 #include "main/sound/sound_setup.h"
 #include "main/ui/scene_transition.h"
+#include "game/animation/scene_effects.h"
 
 #define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
