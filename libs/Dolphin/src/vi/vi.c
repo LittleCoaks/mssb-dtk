@@ -2,6 +2,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "Dolphin/hw_regs.h"
+#include "BuildSettings.h"
 
 // Useful macros.
 #define CLAMP(x, l, h)    (((x) > (h)) ? (h) : (((x) < (l)) ? (l) : (x)))
@@ -12,7 +13,11 @@
 #define ONES(x)           ((1 << (x)) - 1)
 #define VI_BITMASK(index) (1ull << (63 - (index)))
 
+#if VERSION >= VERSION_JP
 const char* __VIVersion = "<< Dolphin SDK - VI\trelease build: Apr 17 2003 12:33:22 (0x2301) >>";
+#else // the demos link the April 2004 build, which knows a TV format 7 with a timing set from outside
+const char* __VIVersion = "<< Dolphin SDK - VI\trelease build: Apr  7 2004 04:13:59 (0x2301) >>";
+#endif
 
 static BOOL IsInitialized;
 static vu32 retraceCount;
@@ -39,6 +44,9 @@ static u32 NextBufAddr;
 static u32 CurrBufAddr;
 
 static u32 FBSet;
+#if VERSION < VERSION_JP // timing of TV format 7; nothing in the demos sets it
+static VITimingInfo* timingExtra;
+#endif
 
 static vu16 regs[59];
 static vu16 shdwRegs[59];
@@ -287,6 +295,12 @@ static VITimingInfo* getTiming(VITVMode mode)
 		return &timing[8];
 	case VI_TVMODE_GCA_PROG:
 		return &timing[9];
+#if VERSION < VERSION_JP
+	case VI_TVMODE_EXTRA_INT:
+	case VI_TVMODE_EXTRA_DS:
+	case VI_TVMODE_EXTRA_PROG:
+		return timingExtra;
+#endif
 	}
 
 	return nullptr;
@@ -302,10 +316,13 @@ void __VIInit(VITVMode mode)
 	u32 nonInter;
 	vu32 a;
 	u32 tv, tvForReg;
+#if VERSION < VERSION_JP
+	u32 nonInterForReg;
+#endif
 
 	u16 hct, vct;
 
-	nonInter = mode & 2;
+	nonInter = mode & DEMO_VALUE(3, 2);
 	tv       = (u32)mode >> 2;
 
 	*(u32*)OSPhysicalToCached(0xCC) = tv;
@@ -349,12 +366,32 @@ void __VIInit(VITVMode mode)
 	__VIRegs[VI_DISP_INT_0U] = hct << 0;
 	__VIRegs[VI_DISP_INT_0]  = vct;
 
+#if VERSION >= VERSION_JP
 	if (mode != VI_TVMODE_NTSC_PROG && mode != VI_TVMODE_NTSC_3D && mode != VI_TVMODE_GCA_PROG) {
 		__VIRegs[VI_DISP_CONFIG] = (1 << 0) | (0 << 1) | (nonInter << 2) | (0 << 3) | (0 << 4) | (0 << 6) | (tv << 8);
 		__VIRegs[VI_CLOCK_SEL]   = 0;
 
 	} else {
-		__VIRegs[VI_DISP_CONFIG] = (1 << 0) | (0 << 1) | (1 << 2) | (0 << 3) | (0 << 4) | (0 << 6) | (tv << 8);
+#else // the demos write only the formats the register has, and go by the scan type alone
+	switch (tv) {
+	case VI_PAL:
+	case VI_MPAL:
+	case VI_DEBUG:
+		tvForReg = tv;
+		break;
+	default:
+		tvForReg = VI_NTSC;
+		break;
+	}
+
+	if (nonInter == VI_INTERLACE || nonInter == VI_NON_INTERLACE) {
+		nonInterForReg = nonInter & 1;
+		__VIRegs[VI_DISP_CONFIG] = (1 << 0) | (0 << 1) | (nonInterForReg << 2) | (0 << 3) | (0 << 4) | (0 << 6) | (tvForReg << 8);
+		__VIRegs[VI_CLOCK_SEL]   = 0;
+
+	} else {
+#endif
+		__VIRegs[VI_DISP_CONFIG] = (1 << 0) | (0 << 1) | (1 << 2) | (0 << 3) | (0 << 4) | (0 << 6) | (DEMO_VALUE(tvForReg, tv) << 8);
 		__VIRegs[VI_CLOCK_SEL]   = 1;
 	}
 }
@@ -782,6 +819,9 @@ void VIConfigure(const GXRenderModeObj* obj)
 {
 	VITimingInfo* tm;
 	u32 regDspCfg;
+#if VERSION < VERSION_JP
+	u32 regClksel;
+#endif
 	BOOL enabled;
 	u32 newNonInter, tvInBootrom, tvInGame;
 
@@ -804,7 +844,12 @@ void VIConfigure(const GXRenderModeObj* obj)
 	case VI_MPAL:
 	case VI_NTSC:
 	case VI_GCA:
+#if VERSION >= VERSION_JP
 		if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == VI_GCA) {
+#else
+	case VI_EXTRA:
+		if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == VI_GCA || tvInGame == VI_EXTRA) {
+#endif
 			break;
 		}
 		goto panic;
@@ -815,7 +860,7 @@ void VIConfigure(const GXRenderModeObj* obj)
 		}
 	default:
 	panic:
-		OSErrorLine(1908, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
+		OSErrorLine(DEMO_VALUE(1979, 1908), "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
 	}
 	// if (((tvInBootrom != VI_PAL && tvInBootrom != VI_EURGB60) && (tvInGame == VI_PAL || tvInGame == VI_EURGB60))
 	//     || ((tvInBootrom == VI_PAL || tvInBootrom == VI_EURGB60) && (tvInGame != VI_PAL && tvInGame != VI_EURGB60))) {
@@ -857,22 +902,40 @@ void VIConfigure(const GXRenderModeObj* obj)
 	setInterruptRegs(tm);
 
 	regDspCfg = regs[VI_DISP_CONFIG];
+#if VERSION < VERSION_JP // the demos choose the clock by scan type, not by TV mode
+	regClksel = regs[VI_CLOCK_SEL];
+#endif
 	// TODO: USE BIT MACROS OR SOMETHING
 	if ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000004) | (((u32)(1)) << 2);
+#if VERSION < VERSION_JP
+		regClksel = (u32)(regClksel & ~0x1) | 1;
+#endif
 	} else {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000004) | (((u32)(HorVer.nonInter & 1)) << 2);
+#if VERSION < VERSION_JP
+		regClksel = (u32)(regClksel & ~0x1);
+#endif
 	}
 
 	regDspCfg = (((u32)(regDspCfg)) & ~0x00000008) | (((u32)(HorVer.is3D)) << 3);
 
+#if VERSION >= VERSION_JP
 	if ((HorVer.tv == VI_DEBUG_PAL) || (HorVer.tv == VI_EURGB60) || (HorVer.tv == VI_GCA)) {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000300);
 	} else {
 		regDspCfg = (((u32)(regDspCfg)) & ~0x00000300) | (((u32)(HorVer.tv)) << 8);
 	}
+#else // the same choice, with format 7 among those the register does not have
+	if ((HorVer.tv == VI_PAL) || (HorVer.tv == VI_MPAL) || (HorVer.tv == VI_DEBUG)) {
+		regDspCfg = (((u32)(regDspCfg)) & ~0x00000300) | (((u32)(HorVer.tv)) << 8);
+	} else {
+		regDspCfg = (((u32)(regDspCfg)) & ~0x00000300);
+	}
+#endif
 
 	regs[VI_DISP_CONFIG] = (u16)regDspCfg;
+#if VERSION >= VERSION_JP
 	changed |= VI_BITMASK(0x01);
 
 	regDspCfg = regs[VI_CLOCK_SEL];
@@ -883,6 +946,10 @@ void VIConfigure(const GXRenderModeObj* obj)
 	}
 
 	regs[VI_CLOCK_SEL] = (u16)regDspCfg;
+#else
+	regs[VI_CLOCK_SEL] = (u16)regClksel;
+	changed |= VI_BITMASK(0x01);
+#endif
 
 	changed |= 0x200;
 
@@ -1094,6 +1161,9 @@ u32 VIGetTvFormat(void)
 	case VI_NTSC:
 	case VI_DEBUG:
 	case VI_GCA:
+#if VERSION < VERSION_JP
+	case VI_EXTRA:
+#endif
 		fmt = VI_NTSC;
 		break;
 	case VI_PAL:

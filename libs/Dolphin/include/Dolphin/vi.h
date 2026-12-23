@@ -25,6 +25,7 @@ extern "C" {
 #define VI_DEBUG_PAL (4)
 #define VI_EURGB60   (5)
 #define VI_GCA       (6)
+#define VI_EXTRA     (7) // in the demos' library only; name unknown
 
 // Conversion to TVMode used in enums
 #define VI_TVMODE(FMT, INT) (((FMT) << 2) + (INT))
@@ -93,6 +94,11 @@ typedef enum {
 	VI_TVMODE_GCA_INT  = VI_TVMODE(VI_GCA, VI_INTERLACE),     // 24
 	VI_TVMODE_GCA_DS   = VI_TVMODE(VI_GCA, VI_NON_INTERLACE), // 25
 	VI_TVMODE_GCA_PROG = VI_TVMODE(VI_GCA, VI_PROGRESSIVE),   // 26
+
+	// Format 7, in the demos' library only
+	VI_TVMODE_EXTRA_INT  = VI_TVMODE(VI_EXTRA, VI_INTERLACE),     // 28
+	VI_TVMODE_EXTRA_DS   = VI_TVMODE(VI_EXTRA, VI_NON_INTERLACE), // 29
+	VI_TVMODE_EXTRA_PROG = VI_TVMODE(VI_EXTRA, VI_PROGRESSIVE),   // 30
 } VITVMode;
 
 // External frame buffer modes (single and double?)
