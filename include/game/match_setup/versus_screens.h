@@ -35,6 +35,9 @@ typedef struct VsSituation {
 
 extern VsSituation vsSituations[VS_SITUATION_COUNT];
 
+// The camera script that started a crossfade or picture hold. The demos use the script that runs now.
+#define FADE_CAMERA_SCRIPT DEMO_VALUE(g_CamScriptContext.script, (&g_pCamera->scripts[0]))
+
 void cutscene_crossfadeTask(void);
 void cutscene_holdPictureTask(void);
 BOOL chooseVsScreenSituation(void);

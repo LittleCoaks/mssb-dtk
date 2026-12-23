@@ -2463,7 +2463,11 @@ static inline u8 loadSlotEffect(s16 charId, int slot, int index) {
     return FALSE;
 }
 
+#if VERSION >= VERSION_JP
 int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
+#else // the demos always use the lineup's first entry
+int loadSingleCharacter(int charId, int slot, int handedness) {
+#endif
     if (hugeAnimStruct.loadState == CHAR_LOAD_DONE) {
         return TRUE;
     }
@@ -2479,12 +2483,15 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
     }
 
     if (hugeAnimStruct.loadState == CHAR_LOAD_ANIM_BANK) {
+#if VERSION >= VERSION_JP // the demos have no special case for slot 12
         /* Slot 12 is the last object. It loads only its end-of-game bank (loadExtraSlotAnimBank). */
         if (slot == 12) {
             if (!loadExtraSlotAnimBank(slot)) {
                 return FALSE;
             }
-        } else {
+        } else
+#endif
+        {
             if (!loadSlotAnimBank(slot)) {
                 return FALSE;
             }
@@ -2506,7 +2513,7 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         return TRUE;
     }
-    requestCharacterModel(0, lineupIndex, 1, slot, 1, charId);
+    requestCharacterModel(0, DEMO_VALUE(0, lineupIndex), 1, slot, 1, charId);
     return FALSE;
 }
 

@@ -157,10 +157,6 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 - The local storage at .bss+0x16AC..0x1727 has no known references. The trail table passes the address at header + 4 + 0x20 * index to SetDisplayStateTexture. Its byte at +0x0D is wrapT in TextureBody.
 
-## src/game/baserunning/play_result_tracking.c
-
-- The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
-
 ## src/game/baserunning/runner.c
 
 - Identify baseRoundingState values 1 and 2. The overrun stage uses a separate enum.
@@ -372,8 +368,9 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - drawInningScores walks the two byInning rows with `s16* runs[2]`, indexed 2 and 21 from `(s16*)&g_Scores`. The original spelling is unknown. The spellings through the struct fields (`&g_Scores.scores[t].byInning[i - 1]`) scored 93.78 to 98.64.
 
-## src/game/stats/result_stats.c
+## src/game/stats/stat_tracking.c
 
+- The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
 - MVPPointWeights at game.rel .data +0x60F8 has ten byte weights and two trailing zeros. The byte at +3 gives five points per unit of StatisticsBatter._22. Its meaning remains unknown.
 - On a tie the retail MVP routine leaves the roster side at -1. At .text +0x75AF4 through +0x75B0C it uses a random side for the captain slot but reads the character from the preceding 0x5A0 bytes. Check whether this initial choice can affect the final award.
 - winningPitcher reads the winning side's starter through `readStarter` and writes the unchanged byte back after the relief-pitcher loop. Both are needed for the match; the original source shape behind them is unknown.

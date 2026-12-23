@@ -440,7 +440,9 @@ void batterHumanControlled(void) {
                 if (startSwing) {
                     g_Batter.swingInd = 1;
                     g_Batter.framesSinceStartOfSwing = 0;
+#if VERSION >= VERSION_JP // the demos don't clear this at the start of a swing
                     g_Batter.isStarSwing = FALSE;
+#endif
                     if (!g_d_GameSettings.minigamesEnabled) {
                         if (inputs->buttonInput & INPUT_TRIGGER_R || (ACTIVE_TUTORIAL() && scriptedStarSwing)) {
                             if (inningSetting.starSkillsSetting || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -749,7 +751,7 @@ void ifSwing(void) {
                     if (g_d_GameSettings.minigamesEnabled) {
                         rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
                     } else {
-                        rumblePlayer(g_GameLogic.teamBatting, 2);
+                        rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
                     }
                 }
             }
@@ -804,7 +806,7 @@ void starSwingSpendStars(void) {
             }
             g_Batter.starSwing_starsHaveBeenSpent = TRUE;
             if (!miniGamesEnabled && g_Batter.aiControlledInd == 0) {
-                rumblePlayer(g_GameLogic.teamBatting, 2);
+                rumblePlayer(TEAM_RUMBLE_PLAYER(g_GameLogic.teamBatting), 2);
             }
 
             if (g_Batter.aiControlledInd) {

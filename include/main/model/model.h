@@ -109,7 +109,11 @@ void setupHandItemModel(HandPart* block, void* texPalette, u8* partIndex);
 void allocHandItemSets(s32 count);
 void bindObjectHandPose(s32 index, void* file, void* data);
 int loadRunnerActor(int team, int idx, int slot);
+#if VERSION >= VERSION_JP
 int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex);
+#else // the demos always use the lineup's first entry
+int loadSingleCharacter(int charId, int slot, int handedness);
+#endif
 int loadPoolCharacter(int charId, int slot);
 BOOL loadAllMinigameAnimBanks(void);
 void setupToyFieldSecondaryModel(CharacterModel* obj);

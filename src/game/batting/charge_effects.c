@@ -127,6 +127,7 @@ static ChargeGlowEntry chargeGlowEntries[2][2] = {
 static u8 chargeTexData[0x40] ATTRIBUTE_ALIGN(32);
 static GXTexObj chargeTexObj;
 
+#if VERSION >= VERSION_JP
 static inline int findChargeSlot(int actorIndex) {
     int i = 1;
     do {
@@ -136,6 +137,9 @@ static inline int findChargeSlot(int actorIndex) {
     } while (i-- != 0);
     return i;
 }
+#else // the demos take the second slot whenever the first isn't the actor's
+#define findChargeSlot(actorIndex_) (chargeSlots[0].actorIndex != (actorIndex_))
+#endif
 
 static inline void chargeTex_writeRow(u8* tex, int row, u8 r, u8 g, u8 b, u8 a) {
     tex[row] = a;
@@ -163,10 +167,12 @@ static inline int getChargeEffectId(int slot) {
     return slot != 0 ? CHARGE_EFFECT_SLOT_1 : CHARGE_EFFECT_SLOT_0;
 }
 
+#if VERSION >= VERSION_JP
 // .text:0x000C1930 size:0x34
 int chargeEffect_getSlot(int actorIndex) {
     return findChargeSlot(actorIndex);
 }
+#endif
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
 void chargeEffect_start(int actorIndex) {
@@ -176,13 +182,17 @@ void chargeEffect_start(int actorIndex) {
     if (actor == NULL) {
         return;
     }
+#if VERSION >= VERSION_JP // the demos take the second slot if the first is in use, even if both are
     slot = findChargeSlot(-1);
     if (slot < 0) {
         return;
     }
+#else
+    slot = chargeSlots[0].actorIndex >= 0;
+#endif
 
-    chargeBurstParams.texture = g_SceneEffects.texture;
     chargeSlots[slot].actorIndex = actorIndex;
+    chargeBurstParams.texture = g_SceneEffects.texture;
     chargeSlots[slot].origin.x = actor->pos.x;
     chargeSlots[slot].origin.z = actor->pos.z;
     chargeSlots[slot].origin.y = -(chargeCharacterParams[actor->charId][0] / CHARGE_FIXED_POINT_SCALE);
@@ -208,9 +218,15 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         return;
     }
     slot = findChargeSlot(actorIndex);
+#if VERSION >= VERSION_JP
     if (slot < 0) {
         return;
     }
+#else
+    if (chargeSlots[slot].actorIndex < 0) {
+        return;
+    }
+#endif
 
     getCharacterPartPosition(actorIndex, 4, &chargeSlots[slot].pos);
     if (charge > 0.0f && charge < chargeThreshold) {
@@ -245,9 +261,11 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
     AnimObject* actor;
     ChargeFadeNode* node;
 
+#if VERSION >= VERSION_JP
     if (slot < 0) {
         return;
     }
+#endif
     if (immediate) {
         actor = ANIM_OBJ(actorIndex);
         if (actor != NULL) {
@@ -270,9 +288,11 @@ void chargeEffect_updateFade(void) {
     AnimObject* actor = ANIM_OBJ(node->actorIndex);
     int slot = findChargeSlot(node->actorIndex);
 
+#if VERSION >= VERSION_JP
     if (slot < 0) {
         return;
     }
+#endif
     if (--node->timer == 0) {
         if (actor != NULL) {
             actor->tevCallback = NULL;
@@ -297,7 +317,10 @@ void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord
     Mtx texMtx;
     int slot = findChargeSlot(((CharacterModel*)getDrawingActorObject(model))->objIndex);
 
-    if (slot >= 0) {
+#if VERSION >= VERSION_JP
+    if (slot >= 0)
+#endif
+    {
         GXLoadTexObj(&chargeTexObj, *map);
         memset(texMtx, 0, sizeof(Mtx));
         texMtx[0][3] = 0.0f;
@@ -406,6 +429,7 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
 void chargeEffect_stopAll(void) {
+#if VERSION >= VERSION_JP
     int i;
     for (i = 0; i < CHARGE_SLOT_COUNT; i++) {
         if (chargeDrawItems[i] != NULL) {
@@ -415,4 +439,12 @@ void chargeEffect_stopAll(void) {
             chargeEffect_end(chargeSlots[i].actorIndex, TRUE);
         }
     }
+#else // the demos stop the glows but leave the slots in use
+    if (chargeDrawItems[0] != NULL) {
+        chargeDrawItems[0]->stop = TRUE;
+    }
+    if (chargeDrawItems[1] != NULL) {
+        chargeDrawItems[1]->stop = TRUE;
+    }
+#endif
 }

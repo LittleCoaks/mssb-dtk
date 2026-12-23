@@ -203,6 +203,7 @@ void loadMatchFiles(void) {
         // fallthrough
     case MATCH_LOAD_STEP_LOAD_TRANSITION_TEXTURE:
         g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
+#if VERSION >= VERSION_JP // the demos have no loading tip
         if (isLoadingTransitionActive()) {
             if (loadSceneTransitionTexture(sceneTransition.textureFileLast)) {
                 g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
@@ -211,6 +212,9 @@ void loadMatchFiles(void) {
         } else {
             g_SimulationControl.loadStep++;
         }
+#else
+        g_SimulationControl.loadStep++;
+#endif
         break;
     case MATCH_LOAD_STEP_START_SOUND_GROUPS:
         item->state = 0;

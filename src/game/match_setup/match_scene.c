@@ -81,40 +81,51 @@ typedef enum _PAGE_INDICATOR_STATE {
 typedef enum _MATCH_HUD_STEP {
     MATCH_HUD_STEP_START = 0,            // game start movie, inning transition, end of game: the HUD scene starts
     MATCH_HUD_STEP_HOMERUN_TICKER = 1,   // home run end: the score ticker starts
-    MATCH_HUD_STEP_CHAMPIONSHIP = 2,     // championship: the championship HUD starts
+    MATCH_HUD_STEP_CHAMPIONSHIP = DEMO_VALUE(1, 2),     // championship: the championship HUD starts
     MATCH_HUD_STEP_SCOREBOARD_REMOVE = 9, // inning transition: the scoreboard is removed
 } MATCH_HUD_STEP;
 
 // .text:0x00099064 size:0x344 mapped:0x806D80F8
 void animatePauseMenu(void) {
     PauseControl* pc = &pauseControl;
-    u8 mode;
+    u8 screen;
+    u8 state;
 
-    if (pc->screen == PAUSE_SCREEN_FIELDING_MENU || pc->screen == PAUSE_SCREEN_BATTING_MENU) {
-        if (pauseControl.state == PAUSE_MENU_STATE_OPEN) {
+    screen = pc->screen;
+    if (screen == PAUSE_SCREEN_FIELDING_MENU || screen == PAUSE_SCREEN_BATTING_MENU) {
+        state = pauseControl.state;
+        if (state == PAUSE_MENU_STATE_OPEN) {
             if (g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
             }
             insertSceneTask(pauseOptionList_init, 2);
         }
     }
-    mode = pc->screen;
-    if (mode == PAUSE_SCREEN_FIELDER_SWAP || mode == PAUSE_SCREEN_BATTER_SWAP || mode == PAUSE_SCREEN_BATTING_SCOUT_FLAGS || (u8)(mode - PAUSE_SCREEN_FIELDING_SCOUT_FLAGS) <= 1 || mode == PAUSE_SCREEN_BATTING_STAR_MISSIONS) {
+    screen = pc->screen;
+    if (screen == PAUSE_SCREEN_FIELDER_SWAP || screen == PAUSE_SCREEN_BATTER_SWAP || screen == PAUSE_SCREEN_BATTING_SCOUT_FLAGS || (u8)(screen - PAUSE_SCREEN_FIELDING_SCOUT_FLAGS) <= 1 || screen == PAUSE_SCREEN_BATTING_STAR_MISSIONS) {
         pauseMenu_openTeamManagement();
     }
-    if (pc->screen == PAUSE_SCREEN_FIELDING_HOW_TO_PLAY || pc->screen == PAUSE_SCREEN_BATTING_HOW_TO_PLAY) {
-        if (pauseControl.state == PAUSE_HELP_STATE_START_APPEAR) {
+    screen = pc->screen;
+    if (screen == PAUSE_SCREEN_FIELDING_HOW_TO_PLAY || screen == PAUSE_SCREEN_BATTING_HOW_TO_PLAY) {
+        state = pauseControl.state;
+        if (state == PAUSE_HELP_STATE_START_APPEAR) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }
-    if (pc->screen == PAUSE_SCREEN_BATTING_CONTROLS || pc->screen == PAUSE_SCREEN_FIELDING_CONTROLS) {
-        if (pauseControl.state == PAUSE_CONTROLS_STATE_START_APPEAR) {
+    screen = pc->screen;
+    if (screen == PAUSE_SCREEN_BATTING_CONTROLS || screen == PAUSE_SCREEN_FIELDING_CONTROLS) {
+        state = pauseControl.state;
+        if (state == PAUSE_CONTROLS_STATE_START_APPEAR) {
             insertSceneTask(initMenuHeaderScene, 0);
+#if VERSION >= VERSION_JP // the demos have no header of its own for Challenge mode
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 SET_MENU(MENU_HEADER_PAUSE_CONTROLS);
             } else {
                 SET_MENU(MENU_HEADER_CHALLENGE_PAUSE_CONTROLS);
             }
+#else
+            SET_MENU(MENU_HEADER_PAUSE_CONTROLS);
+#endif
             insertSceneTask(pauseMenu_ControlsMenu, 2);
         }
     }
@@ -129,7 +140,11 @@ void pauseMenu_openTeamManagement(void) {
         memset(&menuNumber, 0, sizeof(menuNumber));
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:
+#if VERSION >= VERSION_JP // the demos have no header of its own for Challenge mode
             SET_MENU(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_FIELDER_SWAP : MENU_HEADER_FIELDER_SWAP);
+#else
+            SET_MENU(MENU_HEADER_FIELDER_SWAP);
+#endif
             break;
         case TEAM_MENU_TYPE_BATTER_SWAP:
             SET_MENU(MENU_HEADER_BATTER_SWAP);
@@ -144,7 +159,11 @@ void pauseMenu_openTeamManagement(void) {
         createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
     }
     if (pc->state == PAUSE_LINEUP_STATE_START_LEAVE) {
+#if VERSION >= VERSION_JP // the demos play the header's close animation
         menuNumber.removeNow = 1;
+#else
+        menuNumber.closeRequest = 1;
+#endif
     }
 }
 
@@ -412,14 +431,18 @@ void pausePageIndicator_init(void) {
 void pausePageIndicator_update(void) {
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
     UIRecord* rec;
+    u8 state;
     int x = 0;
     int done;
-    u8 state;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || (state = pauseControl.state) == PAUSE_HELP_STATE_DONE) {
         goto remove;
     }
+#if VERSION >= VERSION_JP // the demos don't make an exception for Practice
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
+#else
+    if (inningSetting.starSkillsSetting == 0) {
+#endif
         x = 1;
     }
     if (scene->state == PAGE_INDICATOR_STATE_START) {
@@ -563,7 +586,9 @@ void pauseControlsMenu_update(void) {
         if (pauseControl.state == PAUSE_CONTROLS_STATE_START_LEAVE) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
             UI_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
+#if VERSION >= VERSION_JP // the demos remove the header when the menu has closed
             menuNumber.removeNow = 1;
+#endif
             scene->counter = 9;
         }
         if (scene->counter == 9) {
@@ -641,6 +666,9 @@ void pauseControlsMenu_update(void) {
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
+#if VERSION < VERSION_JP
+        menuNumber.removeNow = 1;
+#endif
     }
 }
 

@@ -76,11 +76,10 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD8-0xA018` begins one word before the texture array at `0x9FDC`. | med |
 | `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`pitcherRelief_pickReliever`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
 
-## baserunning/ — 2 files, 86 fns (55 named)
+## baserunning/ — 1 file, 78 fns (48 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `play_result_tracking.c` | `rep_12D0` | 8 (7) | 7,768 | Post-play bookkeeping: stats, errors, forced-out targeting, total bases. | high |
 | `runner.c` | `rep_13B8` | 78 (48) | 55,544 | Human and AI baserunning: direction input, base rounding, overrun, slide/body-check, position and RBI tracking. | high |
 
 ## fielding/ — 2 files, 284 fns (196 named)
@@ -171,15 +170,14 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `replay_inputs.c` | `rep_1330` | 7 (6) | 4,720 | Replay trigger and playback: `determineIfReplayShouldPlay`, skip button, restore the `g_Stats` snapshot, save live structs, per-frame input playback (`useReplayInputs`). | high |
 | `replay_state.c` | `auto_00_0007CE90` | 6 (6) | 2,316 | `replay_update`, snapshot of every game struct into `g_Stats` at the start of the play (`PlaySnapshot`), last-play stats, per-frame replay input recording. | high |
 
-## stats/ — 5 files, 41 fns (35 named)
+## stats/ — 4 files, 49 fns (42 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `result_stats.c` | `auto_00_000759BC` | 6 (5) | 8,024 | Stats per at-bat result, steals/pickoffs, MVP calculation, winning/losing/save pitcher. | high |
 | `run_scoring.c` | `auto_00_0009C578` | 1 (1) | 860 | `runScored`: score, go-ahead/comeback, pitcher runs-allowed bookkeeping. | high |
 | `stat_book.c` | `rep_3BD8` + `auto_00_0015C5F4` | 11 (11) | 12,160 | Post-game stat book: `compileStatsForBook` (per-player batting/pitching page totals), `drawBookNumbers`, the page/team/scroll state machine (`statBook_init`/`_update`), MVP banner and MVP scoreboard scenes, `animateMVP_GameEnd`. `rep_3BD8` owned only the repHeaderData .rodata block; this code-only gap sits at the matching place in .text order and uses no float constants, so it is that TU's code. `.data 0x273E0-0x27C98` starts at the first UI record. `0x273DC-0x273E0` is an alignment gap. | high |
 | `stat_lookups.c` | `auto_00_0006D4A0` | 3 (3) | 368 | Per-player stat lookups: `getAdjustedPitcherStamina`, `checkFieldingStat`, `calculateChemistry`. | high |
-| `stat_tracking.c` | `auto_00_0007976C` | 20 (15) | 9,396 | In-play stat bookkeeping: pitch counts, total bases, forced outs, save situations, new-inning resets, `initializeStats`. | high |
+| `stat_tracking.c` | `auto_00_000759BC` + `rep_12D0` + `auto_00_0007976C` | 34 (27) | 25,188 | Everything the match counts: stats per at-bat result, steals and pickoffs, MVP, winning/losing/save pitcher, bookkeeping after a play (errors, forced-out targeting, total bases), pitch counts, new-inning resets, `initializeStats`. One file, because the demos inline functions across the three parts. | high |
 
 ## challenge/ — 1 file, 22 fns (20 named)
 

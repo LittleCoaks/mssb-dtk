@@ -181,6 +181,16 @@ pair   game ambientEmitterB 0xAEEC
 pair   game ambientEmitterA 0xAEF0
 pair   game zoomVelocity 0xAEF4
 
+# ai_tables.c and character_constants.c: tables that dtk ends at the second element, because code reads it on its own.
+size   game pitcherAIStarPitchProbAdjust 0x4
+size   game fielderAINormalThrowProb 0x4
+size   game fielderReactionFrameOffsets 0x4
+size   game toyFieldCpuWanderDurationRange 0x4
+size   game wallJumpAnimLeadFrames 0x36
+
+# scene_effects.c: only the demos have this function.
+symbol game extendFootSkidMarks = .text:0x000BB0D8; // type:function size:0x124
+
 # jukebox.c: only the demos have this function, which skips to the next track.
 symbol main jukeboxNext = .text:0x800A4370; // type:function size:0xA4
 
@@ -237,3 +247,49 @@ pair   main DBOpen 0x8009CD94
 # vi.c: one more TV format, and data that ends before 4 bytes of padding.
 split  main Dolphin/vi/vi.c .data 0x801080B8 0x8010849C
 size   main @724 0x20
+
+# star_missions.c: only the demos have these two functions.
+symbol game fn_3_160964 = .text:0x00160848; // type:function size:0xB8
+symbol game fn_3_160A1C = .text:0x00160900; // type:function size:0xA0
+
+# camera_script.c: one set of catch motions for both sides, no championshipPoseFrames, and the four more scripts.
+nopair game camMotionsCatchHitLeft
+nopair game camMotionsCatchHitRight
+symbol game camMotionsCatch = .data:0x0001D768; // type:object size:0x10
+pair   game camMotionsSoloMinigameResultsEnd 0x1D7E0
+size   game camMotionsSoloMinigameResultsEnd 0x8
+pair   game camMotionSets 0x1D7E8
+size   game camMotionSets 0x10C
+pair   game characterWalkStopFrames 0x1F0F0
+size   game characterWalkStopFrames 0xD8
+pair   game camMotionsToyFieldStart1 0x1D778
+size   game camMotionsToyFieldStart1 0xC
+pair   game camMotionsToyFieldStart2 0x1D784
+size   game camMotionsToyFieldStart2 0x10
+pair   game camMotionsToyFieldStart3 0x1D794
+size   game camMotionsToyFieldStart3 0xC
+pair   game camMotionsToyFieldInningChange1 0x1D7A0
+size   game camMotionsToyFieldInningChange1 0x8
+pair   game camMotionsToyFieldInningChange2 0x1D7A8
+size   game camMotionsToyFieldInningChange2 0x8
+pair   game camMotionsToyFieldInningChange3 0x1D7B0
+size   game camMotionsToyFieldInningChange3 0x8
+pair   game camMotionsResults 0x1D7B8
+size   game camMotionsResults 0x8
+pair   game camMotionsGameResultsEnd 0x1D7C0
+size   game camMotionsGameResultsEnd 0x8
+pair   game camMotionsStarChancePlayOver 0x1D7C8
+size   game camMotionsStarChancePlayOver 0xC
+nopair game championshipPoseFrames
+symbol game camScene_demo103 = .data:0x0002084C; // type:object size:0x1F0
+symbol game camScene_demo104 = .data:0x00020A3C; // type:object size:0x258
+symbol game camScene_demo105 = .data:0x00020C94; // type:object size:0x258
+symbol game camScene_demo106 = .data:0x00020EEC; // type:object size:0x258
+
+# match_end.c: the whole jump table.
+nopair game jumptable_3_data_6510
+symbol game jumptable_3_data_6510 = .data:0x000064D8; // type:object size:0x30 scope:local
+split  game game/match_setup/match_end.c .data 0x64D8 0x6508
+
+# gameplay_tables.c: one more number than the finished game.
+size   game challenge_baseCoinsAwarded 0x22

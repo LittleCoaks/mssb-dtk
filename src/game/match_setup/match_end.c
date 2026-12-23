@@ -62,7 +62,7 @@
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
     s8 mvp;
-    InputStruct* input = &g_Controls[(u8)g_System.titlePort];
+    InputStruct* input = &g_Controls[DEMO_VALUE(g_System.titlePort, (u8)g_System.titlePort)];
     u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= MVP_END_GAME_STEP_START) {
@@ -87,6 +87,9 @@ void matchEndGameScreenFunction(void) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
             awardChallengeCoins();
         }
+#if VERSION < VERSION_JP // the demos start the music before the MVP is loaded
+        queueSceneMusic(-1);
+#endif
         g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_UI;
         break;
     case MVP_END_GAME_STEP_LOAD_UI:
@@ -98,7 +101,9 @@ void matchEndGameScreenFunction(void) {
         break;
     case MVP_END_GAME_STEP_LOAD_MVP_CHARACTER:
         if (loadMVPCharacter() != 0) {
+#if VERSION >= VERSION_JP
             queueSceneMusic(-1);
+#endif
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_START;
         }
         break;
@@ -203,6 +208,11 @@ void endOfGame_menuControl(void) {
     InputStruct* input = &g_Controls[g_System.titlePort];
 
     if (pauseControl.side == 0) {
+#if VERSION < VERSION_JP // the demos leave the screen after 20 seconds
+        if (g_GameLogic.framesInGameStatus_copy > 1200) {
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
+        } else
+#endif
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
@@ -213,6 +223,7 @@ void endOfGame_menuControl(void) {
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
                 sndFXStartEx(MENU_SFX_CONFIRM,menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             }
+#if VERSION >= VERSION_JP // the demos can't move the cursor to the stat book; they only play a sound for left and right together
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (pauseControl.cursor == 0) {
                 pauseControl.cursor = 1;
@@ -224,6 +235,11 @@ void endOfGame_menuControl(void) {
                 sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
+#else
+        } else if ((input->newButtonInput & INPUT_BUTTON_RIGHT) && (input->newButtonInput & INPUT_BUTTON_LEFT)) {
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
+        }
+#endif
     } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -266,14 +282,20 @@ void startChallengeModeMatch(void) {
     int i;
     int j;
 
+#if VERSION >= VERSION_JP // the demos clear the coins only for a Challenge match
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
+#endif
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd] != 0) {
             g_GameLogic.AIDifficulty0Special3Weak[0] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         } else {
             g_GameLogic.AIDifficulty0Special3Weak[1] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         }
+#if VERSION < VERSION_JP
+        g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
+        g_d_GameSettings.bJMatchRelated = 0;
+#endif
         if (g_d_GameSettings.bJMatchInd == TRUE) {
             int idx;
             s16 flags;
@@ -341,7 +363,11 @@ void startChallengeModeMatch(void) {
             running_initRunner();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
+#if VERSION >= VERSION_JP // the demos give the long match to any of Bowser's last matches, not to his place on the map
             if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge.currentNode == CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
+#else
+            if (g_Challenge.finalBowserMatch != 0 || g_Challenge.finalBowserMatchPlayed != 0 || Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER) {
+#endif
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit;
             } else {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit;
@@ -431,6 +457,7 @@ typedef enum _END_GAME_SAVE_STAGE {
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
 int endGame_memoryCardSaveStep(int caller) {
+#if VERSION >= VERSION_JP // the demos never save here
     if (g_GameLogic.frames_memoryCardWriteOnMVP < (S16_MAX - 1)) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
@@ -455,4 +482,7 @@ int endGame_memoryCardSaveStep(int caller) {
         return 1;
     }
     return 0;
+#else
+    return 1;
+#endif
 }

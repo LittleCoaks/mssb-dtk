@@ -40,6 +40,10 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
 void challenge_postPitchStarMissionTracking(void);
 void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis);
 void starMissionsWholeGame(void);
+#if VERSION < VERSION_JP // only the demos have these two
+void fn_3_160A1C(void);
+void fn_3_160964(void);
+#endif
 void recruitWholeTeamAfterMercy(void);
 BOOL anyScoutPairIncomplete(void);
 BOOL isScoutTargetFlagAvailable(void);

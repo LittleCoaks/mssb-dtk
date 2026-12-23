@@ -117,7 +117,9 @@ void initMatchSettingsAndStartLoad(void) {
     changeScene(SCENE_TRANSITION_RANDOM_OUT, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
     g_SimulationControl.loadStep = 0;
+#if VERSION >= VERSION_JP // the demos don't clear these three at the start of a load
     g_SimulationControl.demoExitLoadCancelled = 0;
+#endif
     hugeAnimStruct.stadiumVisible = 0;
     g_d_GameSettings.minigamesEnabled = 0;
     g_d_GameSettings.quitFromPause = 0;
@@ -128,8 +130,10 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.pitchOnlyMode = 0;
     g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
     g_d_GameSettings.matchUnloaded = 0;
+#if VERSION >= VERSION_JP
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
+#endif
     hugeAnimStruct.loadSlots[0].index = -1;
     hugeAnimStruct.loadSlots[1].index = -1;
     hugeAnimStruct.loadSlots[2].index = -1;
@@ -263,7 +267,7 @@ void initGameState(void) {
     camera_init();
     mode = g_d_GameSettings.GameModeSelected;
     g_Scores.inningLimit = inningSetting.inningCount;
-    g_Scores.maxNumberOfExtraInnings = inningSetting.inningCount + 3;
+    g_Scores.maxNumberOfExtraInnings = DEMO_VALUE(inningSetting.inningCount, inningSetting.inningCount + 3); // the demos have no extra innings
     if (mode == GAME_TYPE_DEMO) {
         g_Scores.maxNumberOfExtraInnings = 5;
         g_Scores.inningLimit = 5;
@@ -321,16 +325,16 @@ void initGameState(void) {
     }
     for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_GameLogic.teamIsCPU[i] == 0) {
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoBatting != 0) {
+            if (TEAM_CONTROL_OPTIONS(i).autoBatting != 0) {
                 g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoPitching != 0) {
+            if (TEAM_CONTROL_OPTIONS(i).autoPitching != 0) {
                 g_GameLogic.pitcherAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning != 0) {
+            if (TEAM_CONTROL_OPTIONS(i).autoRunning != 0) {
                 g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding != 0) {
+            if (TEAM_CONTROL_OPTIONS(i).autoFielding != 0) {
                 g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
                 g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = 1;
             }
@@ -369,7 +373,9 @@ void exitToMenuControl(void) {
         unregisterMatchHudObjects();
         resetGameStadiumStateOnExit();
         sound_resetVolume();
+#if VERSION >= VERSION_JP // the demos don't stop the streamed music here
         stopStreamedMusic();
+#endif
         g_GameLogic.framesOfExitingToMenu++;
         g_d_GameSettings.matchUnloaded = 1;
         break;

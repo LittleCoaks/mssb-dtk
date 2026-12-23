@@ -13,8 +13,8 @@ void enableReset(void);
 void* setActiveDecoder(void* p);
 u8 isDiscErrorActive(void);
 void registerBaseSceneTasks(void);
-#if VERSION < VERSION_JP // only the demos have this one
-void setReturnToMenuAfterMatch(s32 value);
+#if VERSION < VERSION_JP // only the demos have this one; nothing reads the variable that it sets
+void setReturnToMenuAfterMatch(int value);
 #endif
 
 extern u8 challengeSelectState[8];

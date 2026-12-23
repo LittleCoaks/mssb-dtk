@@ -1076,8 +1076,12 @@ s32 camMotionsUnused51[] = { 142 };
 s32 camMotionsUnused52[] = { 143 };
 s32 camMotionsUnused53[] = { 144 };
 s32 camMotionsUnused54[] = { 123, 124, 125 };
+#if VERSION < VERSION_JP // the demos have one set of catch motions for both sides
+s32 camMotionsCatch[] = { 127, 128, 129, 130 };
+#else
 s32 camMotionsCatchHitLeft[] = { 129, 130 };
 s32 camMotionsCatchHitRight[] = { 127, 128 };
+#endif
 s32 camMotionsToyFieldStart1[] = { 288, 289, 290 };
 s32 camMotionsToyFieldStart2[] = { 291, 292, 293, 294 };
 s32 camMotionsToyFieldStart3[] = { 295, 296, 297 };
@@ -1104,7 +1108,13 @@ s32* camMotionSets[] = {
     camMotionsUnused42, camMotionsUnused43, camMotionsInningChangeMarioStadium, camMotionsInningChangePeachGarden,
     camMotionsInningChangeWarioPalace, camMotionsInningChangeYoshiPark, camMotionsInningChangeDKJungle, camMotionsInningChangeBowsersCastle,
     camMotionsUnused50, camMotionsUnused51, camMotionsUnused52, camMotionsUnused53,
-    camMotionsUnused54, camMotionsCatchHitLeft, camMotionsCatchHitRight, camMotionsToyFieldStart1,
+    camMotionsUnused54,
+#if VERSION < VERSION_JP // one set for both sides
+    camMotionsCatch,
+#else
+    camMotionsCatchHitLeft, camMotionsCatchHitRight,
+#endif
+    camMotionsToyFieldStart1,
     camMotionsToyFieldStart2, camMotionsToyFieldStart3, camMotionsToyFieldInningChange1, camMotionsToyFieldInningChange2,
     camMotionsToyFieldInningChange3, camMotionsResults, camMotionsGameResultsEnd, camMotionsStarChancePlayOver,
     camMotionsUnused66, camMotionsSoloMinigameResultsEnd,
@@ -1150,7 +1160,7 @@ enum REPLAY_SCENES {
     REPLAY_SCENES_LONG_HOME_RUN,
     REPLAY_SCENES_RBI_HIT,
     REPLAY_SCENES_SAC_FLY,
-    REPLAY_SCENES_STRIKEOUT, // always the second
+    REPLAY_SCENES_STRIKEOUT, // always the second, but not in the demos
     REPLAY_SCENES_BIG_CATCH,
     REPLAY_SCENES_FORCE_OUT, // no replay is stored with its reason
 };
@@ -1355,12 +1365,16 @@ s32 camScene_replayStrikeout1[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_B, 2,
     CAM_CMD_WAIT_PITCH_RELEASE, 30,
+#if VERSION >= VERSION_JP // the demos keep the bone's first position here
     CAM_CMD_SET_TRACK_BONE, 1,
+#endif
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
     CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
     CAM_CMD_SET_MOTION_BY_BATTER_HAND, 133, 135,
     CAM_CMD_WAIT, 600,
+#if VERSION >= VERSION_JP // the demos did not turn it on
     CAM_CMD_SET_TRACK_BONE, 0,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_replayStrikeout2[] = {
@@ -1385,13 +1399,17 @@ s32 camScene_replayStrikeout2[] = {
     CAM_CMD_WAIT, 60,
     CAM_CMD_CROSSFADE, 5,
     CAM_CMD_WAIT, 1,
+#if VERSION >= VERSION_JP // the demos keep the bone's first position here
     CAM_CMD_SET_TRACK_BONE, 1,
+#endif
     CAM_CMD_WAIT, 10,
     CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
     CAM_CMD_SET_MOTION_BY_BATTER_HAND, 137, 138,
     CAM_CMD_WAIT, 600,
+#if VERSION >= VERSION_JP // the demos did not turn it on
     CAM_CMD_SET_TRACK_BONE, 0,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_replayBigCatch[] = {
@@ -1404,6 +1422,19 @@ s32 camScene_replayBigCatch[] = {
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_A, 6,
     CAM_CMD_WAIT_CONTACT, -5,
     CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+#if VERSION < VERSION_JP // the demos follow the flying ball and freeze the match just before the catch
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_RBI_CONTACT_HIT_LEFT, CAM_MOTIONS_RBI_CONTACT_HIT_RIGHT, 4,
+    CAM_CMD_WAIT_CONTACT, 7,
+    CAM_CMD_SET_TARGET_FOLLOW_HEADING, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION, 126,
+    CAM_CMD_WAIT_BALL_HELD, -2,
+    CAM_CMD_SET_TARGET_FOLLOW_HEADING, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_CATCH, 4,
+    CAM_CMD_HOLD_SIMULATION, 20,
+    CAM_CMD_WAIT_BALL_HELD, 0,
+    CAM_CMD_SET_TARGET_FIRST_CATCHER,
+    CAM_CMD_WAIT, 60,
+#else
     CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_REPLAY_HIT_LEFT, CAM_MOTIONS_REPLAY_HIT_RIGHT, 3,
     CAM_CMD_WAIT_BALL_HELD, -5,
     CAM_CMD_SET_EYE_SPRING, 3000, 1000, 1,
@@ -1414,6 +1445,7 @@ s32 camScene_replayBigCatch[] = {
     CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
     CAM_CMD_SET_AIM_SPRING, 7000, 2000, 1,
     CAM_CMD_WAIT, 80,
+#endif
     CAM_CMD_GOTO_IF_BODY_CHECK, CAM_SCENE_REPLAY_BIG_CATCH_BODY_CHECK,
     CAM_CMD_WAIT, 60,
     CAM_CMD_END,
@@ -1484,8 +1516,8 @@ AnimSetupEntry animSetupEntries[113] = {
     { {-1.5f, 0.0f, 38.0f}, 1.0471976f, 53, 0, 11, 0, 0, 3, 0, 0, {0, 0} },
     { {-17.5f, 0.0f, 18.3f}, -0.5235988f, 53, 0, 12, 0, 0, 3, 0, 0, {0, 0} },
     { {15.3f, 0.0f, 19.1f}, 0.7853982f, 57, 0, 10, 0, 1, 3, 0, 1, {0, 0} },
-    { {-5.1f, 0.0f, 29.7f}, -0.75049156f, 57, 0, 11, 0, 1, 3, 0, 1, {0, 0} },
-    { {-18.2f, 0.0f, 18.2f}, -2.268928f, 57, 0, 12, 0, 1, 3, 0, 1, {0, 0} },
+    { {-5.1f, 0.0f, 29.7f}, DEMO_VALUE(-0.61086524f, -0.75049156f), 57, 0, 11, 0, 1, 3, 0, 1, {0, 0} },
+    { {-18.2f, 0.0f, 18.2f}, DEMO_VALUE(-2.1816616f, -2.268928f), 57, 0, 12, 0, 1, 3, 0, 1, {0, 0} },
     { {17.23f, 0.0f, 21.0f}, 0.7853982f, 58, 0, 9, 0, 0, 3, 1, 0, {0, 0} },
     { {-1.5f, 0.0f, 38.0f}, -0.5235988f, 58, 0, 9, 0, 0, 3, 1, 0, {0, 0} },
     { {-18.5f, 0.0f, 18.5f}, 4.886922f, 58, 0, 9, 0, 0, 3, 1, 0, {0, 0} },
@@ -1591,9 +1623,11 @@ f32 characterWalkStopFrames[] = {
     0.0f, 0.0f, 0.0f, 0.0f,
 };
 CHECK_ROWS(characterWalkStopFrames, NUM_CHOOSABLE_CHARACTERS);
+#if VERSION >= VERSION_JP // the demos wait for the end of the captain's animation
 f32 championshipPoseFrames[6] = {
     100.0f, 238.0f, 245.0f, 135.0f, 211.0f, 165.0f,
 };
+#endif
 s32 camScene_homeRunTrot[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
@@ -1608,7 +1642,9 @@ s32 camScene_homeRunTrot[] = {
     CAM_CMD_WALK_TO_AT_CHARACTER_SPEED, 1,
     CAM_CMD_WAIT_WALK_END, 9,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_unused77[] = {
@@ -1631,7 +1667,9 @@ s32 camScene_homeRunCelebration[] = {
     CAM_CMD_ANIM_SETUP, 49,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER,
+#if VERSION >= VERSION_JP // the demos only wait for the animation
     CAM_CMD_WAIT, 180,
+#endif
     CAM_CMD_WAIT_ANIM_END, 9,
     CAM_CMD_END,
 };
@@ -1647,7 +1685,9 @@ s32 camScene_singleCelebration[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 180,
+#if VERSION >= VERSION_JP // the demos keep the bone's first position here
     CAM_CMD_SET_TRACK_BONE, 1,
+#endif
     CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
     CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
     CAM_CMD_ANIM_SETUP, 43,
@@ -1655,7 +1695,9 @@ s32 camScene_singleCelebration[] = {
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
     CAM_CMD_SET_MOTION_SINGLE_BY_BATTER,
     CAM_CMD_WAIT_ANIM_END, 9,
+#if VERSION >= VERSION_JP // the demos did not turn it on
     CAM_CMD_SET_TRACK_BONE, 0,
+#endif
     CAM_CMD_END,
     CAM_CMD_BEGIN,
     CAM_CMD_END,
@@ -1666,7 +1708,9 @@ s32 camScene_doubleCelebration[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 180,
+#if VERSION >= VERSION_JP // the demos keep the bone's first position here
     CAM_CMD_SET_TRACK_BONE, 1,
+#endif
     CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
     CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
     CAM_CMD_ANIM_SETUP, 44,
@@ -1674,7 +1718,9 @@ s32 camScene_doubleCelebration[] = {
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
     CAM_CMD_SET_MOTION_DOUBLE_BY_BATTER,
     CAM_CMD_WAIT_ANIM_END, 9,
+#if VERSION >= VERSION_JP // the demos did not turn it on
     CAM_CMD_SET_TRACK_BONE, 0,
+#endif
     CAM_CMD_END,
     CAM_CMD_BEGIN,
     CAM_CMD_END,
@@ -1685,7 +1731,9 @@ s32 camScene_tripleCelebration[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 180,
+#if VERSION >= VERSION_JP // the demos keep the bone's first position here
     CAM_CMD_SET_TRACK_BONE, 1,
+#endif
     CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
     CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
     CAM_CMD_ANIM_SETUP, 45,
@@ -1693,7 +1741,9 @@ s32 camScene_tripleCelebration[] = {
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
     CAM_CMD_SET_MOTION_TRIPLE_BY_BATTER,
     CAM_CMD_WAIT_ANIM_END, 9,
+#if VERSION >= VERSION_JP // the demos did not turn it on
     CAM_CMD_SET_TRACK_BONE, 0,
+#endif
     CAM_CMD_END,
     CAM_CMD_BEGIN,
     CAM_CMD_END,
@@ -2048,7 +2098,9 @@ s32 camScene_unused95[] = {
     CAM_CMD_CROSSFADE, 15,
     CAM_CMD_WAIT, 1,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_starChanceMatchupSplit[] = {
@@ -2097,7 +2149,9 @@ s32 camScene_splitLeftHandedA[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_LEFT_HANDED_A, 1,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_splitLeftHandedB[] = {
@@ -2108,7 +2162,9 @@ s32 camScene_splitLeftHandedB[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_LEFT_HANDED_B, 1,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_splitRightHandedB[] = {
@@ -2119,7 +2175,9 @@ s32 camScene_splitRightHandedB[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_RIGHT_HANDED_B, 1,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_splitRightHandedA[] = {
@@ -2130,9 +2188,119 @@ s32 camScene_splitRightHandedA[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_RIGHT_HANDED_A, 1,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
+#if VERSION < VERSION_JP // the demos have two scripts, in three copies each. They end with the captain's animation, and no command turns skipping off while the models load
+#define DEMO_CHAMPIONSHIP_SCRIPT { \
+    CAM_CMD_BEGIN, \
+    CAM_CMD_SET_MOTION_LOOP, 0, \
+    CAM_CMD_SET_SCENE_LENGTH, 2100, \
+    CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS, \
+    CAM_CMD_START_SCREEN_PARTICLES, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 68, 68, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 69, 69, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 70, 70, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 71, 71, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 72, 72, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 73, 73, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 74, 74, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 75, 75, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 76, 76, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_SET_MOTION, 275, \
+    CAM_CMD_WAIT_MOTION_END, \
+    CAM_CMD_CROSSFADE, 30, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_SET_MOTION, 276, \
+    CAM_CMD_WAIT_MOTION_END, \
+    CAM_CMD_CROSSFADE, 30, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_FADE_OUT, \
+    CAM_CMD_WAIT_SCREEN_COVERED, \
+    CAM_CMD_SHOW_FIELDERS, 0, \
+    CAM_CMD_LOAD_FIELDER_MODELS, \
+    CAM_CMD_WAIT_FIELDER_MODELS, \
+    CAM_CMD_SHOW_FIELDERS, 1, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 86, 86, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 87, 87, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 88, 88, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 89, 89, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 90, 90, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 91, 91, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 92, 92, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 93, 93, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 94, 94, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_SET_MOTION, 279, \
+    CAM_CMD_FADE_IN, \
+    CAM_CMD_WAIT, 350, \
+    CAM_CMD_CROSSFADE, 30, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 0, CAM_CMD_FIELDER_ANIM_SETUP, 1, CAM_CMD_FIELDER_ANIM_SETUP, 2, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 3, CAM_CMD_FIELDER_ANIM_SETUP, 4, CAM_CMD_FIELDER_ANIM_SETUP, 5, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 6, CAM_CMD_FIELDER_ANIM_SETUP, 7, CAM_CMD_FIELDER_ANIM_SETUP, 8, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_GIVE_CAPTAIN_CUP, \
+    CAM_CMD_SET_MOTION_BY_CAPTAIN_2, \
+    CAM_CMD_WAIT_CAPTAIN_ANIM_END, 0, \
+    CAM_CMD_STOP_SCREEN_PARTICLES, \
+    CAM_CMD_END, \
+}
+#define DEMO_CHAMPIONSHIP_SCRIPT_2 { \
+    CAM_CMD_BEGIN, \
+    CAM_CMD_SET_MOTION_LOOP, 0, \
+    CAM_CMD_SET_SCENE_LENGTH, 2100, \
+    CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS, \
+    CAM_CMD_START_SCREEN_PARTICLES, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 68, 68, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 69, 69, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 70, 70, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 71, 71, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 72, 72, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 73, 73, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 74, 74, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 75, 75, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 76, 76, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_SET_MOTION, 275, \
+    CAM_CMD_WAIT_MOTION_END, \
+    CAM_CMD_CROSSFADE, 60, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 77, 77, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 78, 78, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 79, 79, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 80, 80, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 81, 81, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 82, 82, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 83, 83, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 84, 84, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 85, 85, \
+    CAM_CMD_SET_MOTION, 280, \
+    CAM_CMD_WAIT, 210, \
+    CAM_CMD_CROSSFADE, 30, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_FADE_OUT, \
+    CAM_CMD_WAIT_SCREEN_COVERED, \
+    CAM_CMD_SHOW_FIELDERS, 0, \
+    CAM_CMD_LOAD_FIELDER_MODELS, \
+    CAM_CMD_WAIT_FIELDER_MODELS, \
+    CAM_CMD_SHOW_FIELDERS, 1, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 86, 86, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 87, 87, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 88, 88, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 89, 89, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 90, 90, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 91, 91, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 92, 92, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 93, 93, \
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 94, 94, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_SET_MOTION, 279, \
+    CAM_CMD_FADE_IN, \
+    CAM_CMD_WAIT, 350, \
+    CAM_CMD_CROSSFADE, 20, \
+    CAM_CMD_WAIT, 1, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 0, CAM_CMD_FIELDER_ANIM_SETUP, 1, CAM_CMD_FIELDER_ANIM_SETUP, 2, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 3, CAM_CMD_FIELDER_ANIM_SETUP, 4, CAM_CMD_FIELDER_ANIM_SETUP, 5, \
+    CAM_CMD_FIELDER_ANIM_SETUP, 6, CAM_CMD_FIELDER_ANIM_SETUP, 7, CAM_CMD_FIELDER_ANIM_SETUP, 8, \
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE, \
+    CAM_CMD_GIVE_CAPTAIN_CUP, \
+    CAM_CMD_SET_MOTION_BY_CAPTAIN_2, \
+    CAM_CMD_WAIT_CAPTAIN_ANIM_END, 0, \
+    CAM_CMD_STOP_SCREEN_PARTICLES, \
+    CAM_CMD_END, \
+}
+s32 camScene_championshipWalkOff[] = DEMO_CHAMPIONSHIP_SCRIPT;
+s32 camScene_championship[] = DEMO_CHAMPIONSHIP_SCRIPT;
+s32 camScene_demo103[] = DEMO_CHAMPIONSHIP_SCRIPT;
+s32 camScene_demo104[] = DEMO_CHAMPIONSHIP_SCRIPT_2;
+s32 camScene_demo105[] = DEMO_CHAMPIONSHIP_SCRIPT_2;
+s32 camScene_demo106[] = DEMO_CHAMPIONSHIP_SCRIPT_2;
+#else
 s32 camScene_championshipWalkOff[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
@@ -2251,6 +2419,7 @@ s32 camScene_championship[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_END,
 };
+#endif
 s32 camScene_toyFieldTurnEnd[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
@@ -2281,7 +2450,9 @@ s32 camScene_gameResults[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_GAME_RESULTS_END, 2,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_soloMinigameResults[] = {
@@ -2298,7 +2469,9 @@ s32 camScene_soloMinigameResults[] = {
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SOLO_MINIGAME_RESULTS_END, 2,
     CAM_CMD_WAIT_LAST_FRAME,
+#if VERSION >= VERSION_JP // the demos hold no picture that has to be waited for
     CAM_CMD_WAIT, 1,
+#endif
     CAM_CMD_END,
 };
 s32 camScene_starChancePlayOver[] = {
@@ -2318,8 +2491,12 @@ s32 camScene_starChancePlayOver[] = {
     CAM_CMD_WAIT_SCRIPT_FRAME, 120,
     CAM_CMD_CROSSFADE, 15,
     CAM_CMD_WAIT, 1,
+#if VERSION < VERSION_JP // one motion for left- and right-handed batters, and the camera stays on the pitcher
+    CAM_CMD_SET_MOTION, 313,
+#else
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
     CAM_CMD_SET_MOTION_BY_BATTER_HAND, 314, 313,
+#endif
     CAM_CMD_WAIT_ANIM_END, 0,
     CAM_CMD_ANIM_SETUP, 0,
     CAM_CMD_WAIT_SCRIPT_FRAME, 250,
@@ -2361,7 +2538,11 @@ s32 *camSceneScripts[] = {
     camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
     camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
     camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
-    camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship, camScene_toyFieldTurnEnd,
+    camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship,
+#if VERSION < VERSION_JP // the demos have four more scripts
+    camScene_demo103, camScene_demo104, camScene_demo105, camScene_demo106,
+#endif
+    camScene_toyFieldTurnEnd,
     camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
     camScene_unusedSplit, camScene_unused109,
 };
@@ -2629,10 +2810,12 @@ void camScript_getTargetPosition(VecXYZ* out) {
         memcpy(out, &g_Fielders[targetId].pos, sizeof(VecXYZ));
         if (g_Fielders[targetId].rosterLocation != -1) {
             if (ANIM_OBJ(targetId) != NULL) {
+#if VERSION >= VERSION_JP // the demos look at the fielder of a big catch as at any other
                 if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
                     memset(out, 0, sizeof(VecXYZ));
                     getCharacterPartPosition(targetId, 4, out);
                 }
+#endif
                 if (CTX->targetBone == -1) {
                     CTX->targetBone = cameraTargetBodyParts[g_Fielders[targetId].CharID];
                     CTX->boneSampleFrames = 0;
@@ -2648,18 +2831,21 @@ void camScript_getTargetPosition(VecXYZ* out) {
                         CTX->boneSampleFrames++;
                     } else {
                         memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
-                        if (CTX->boneSampleFrames < 3) {
+                        if (CTX->boneSampleFrames < DEMO_VALUE(1, 3)) {
                             CTX->boneSampleFrames++;
                         }
                     }
                 } else {
                     memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
                 }
+#if VERSION >= VERSION_JP // the same
                 if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
                     out->y = -1.0f * out->y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
                     out->x = out->x + camTargetOffsets[CTX->targetOffsetIdx].x;
                     out->z = out->z + camTargetOffsets[CTX->targetOffsetIdx].z;
-                } else {
+                } else
+#endif
+                {
                     out->y = -1.0f * bonePos.y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
                     out->x = bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
                     out->z = bonePos.z + camTargetOffsets[CTX->targetOffsetIdx].z;
@@ -2692,9 +2878,11 @@ void camScript_getTargetPosition(VecXYZ* out) {
                     CTX->boneSampleFrames++;
                 } else {
                     memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
+#if VERSION >= VERSION_JP // the demos only take one sample
                     if (CTX->boneSampleFrames < 3) {
                         CTX->boneSampleFrames++;
                     }
+#endif
                 }
                 out->y = -1.0f * bonePos.y + out->y + camTargetOffsets[CTX->targetOffsetIdx].y;
                 out->x = out->x + bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
@@ -3777,9 +3965,11 @@ void camScript_updateView(void) {
             camFilterPosition();
             break;
         case CAM_TRACK_AIMED_CAMERA:
+#if VERSION >= VERSION_JP // the demos also smooth the first frames of a new target
             if (id < CAM_TARGET_BALL && id >= 0 && CTX->boneSampleFrames <= 2) {
                 camScript_snapView();
             }
+#endif
             if (CTX->followHeadingInd == 0) {
                 VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
                 camClampEyeHeight();
@@ -4031,7 +4221,9 @@ BOOL camScript_runCommands(void) {
             g_pCamera->scripts[idx].prevTargetBone = g_pCamera->scripts[idx].targetBone;
             g_pCamera->scripts[idx].targetOffsetIdx = 0;
             g_pCamera->scripts[idx].splitScreenInd = 0;
+#if VERSION >= VERSION_JP // the demos leave it as the scene before did
             g_pCamera->scripts[idx].trackBoneInd = 0;
+#endif
             g_pCamera->scripts[idx].finishedInd = 0;
             g_pCamera->scripts[0].scriptFrame = 0;
             ctx->cmd += 1;
@@ -4310,6 +4502,13 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_SCENE_LENGTH:
+#if VERSION < VERSION_JP // the demos hold the last picture of the scene before, unless it fades
+            if (CTX->crossfadeActive == 0 && CTX->holdPictureActive == 0) {
+                CTX->holdPictureActive = 1;
+                CTX->holdPictureFrames = 2;
+                insertSceneTask(cutscene_holdPictureTask, 6);
+            }
+#endif
             g_pCamera->scripts[0].scriptFrame = 0;
             g_pCutsceneState->endFrame = ctx->cmd[1];
             ctx->cmd += 2;
@@ -4336,11 +4535,13 @@ BOOL camScript_runCommands(void) {
             if (g_pCutsceneState->endFrame - 1 != g_pCutsceneState->frame) {
                 break;
             }
+#if VERSION >= VERSION_JP // the demos hold the picture when the next scene sets its length
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
                 g_pCamera->scripts[0].holdPictureFrames = 2;
                 insertSceneTask(cutscene_holdPictureTask, 6);
             }
+#endif
             ctx->cmd += 1;
             continue;
         case CAM_CMD_REQUEST_REPLAY:
@@ -4355,15 +4556,14 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_WALK_TO: {
-            CamWalkTarget* entry;
             u8 idx;
             g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_TARGET_SPEED;
-            entry = &camWalkTargets[ctx->cmd[1]];
-            idx = entry->slot;
+            value = ctx->cmd[1];
+            idx = camWalkTargets[value].slot;
             g_pCutsceneState->walks[idx].doneInd = 0;
             g_pCutsceneState->walks[idx].activeInd = 1;
-            g_pCutsceneState->walks[idx].speed = entry->speed;
-            memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+            g_pCutsceneState->walks[idx].speed = camWalkTargets[value].speed;
+            memcpy(&g_pCutsceneState->walks[idx].pos, &camWalkTargets[value].pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -4423,13 +4623,14 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 4;
             continue;
         case CAM_CMD_CROSSFADE:
-            if (g_pCamera->scripts[0].crossfadeActive == 0) {
-                g_pCamera->scripts[0].crossfadeActive = 1;
-                g_pCamera->scripts[0].crossfadeFrames = ctx->cmd[1];
+            if (FADE_CAMERA_SCRIPT->crossfadeActive == 0) {
+                FADE_CAMERA_SCRIPT->crossfadeActive = 1;
+                FADE_CAMERA_SCRIPT->crossfadeFrames = ctx->cmd[1];
                 insertSceneTask(cutscene_crossfadeTask, 6);
             }
             ctx->cmd += 2;
             continue;
+#if VERSION >= VERSION_JP // the demos do not have this command
         case CAM_CMD_HOLD_PICTURE:
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
@@ -4438,8 +4639,14 @@ BOOL camScript_runCommands(void) {
             }
             ctx->cmd += 2;
             continue;
+#endif
         case CAM_CMD_SET_MOTION_ROLLED_BY_BATTER_HAND: {
-            int firstSet = (g_Batter.batterHand == BATTING_HAND_LEFT) ? ctx->cmd[1] : ctx->cmd[2];
+            int firstSet;
+            if (g_Batter.batterHand == BATTING_HAND_LEFT) {
+                firstSet = ctx->cmd[1];
+            } else {
+                firstSet = ctx->cmd[2];
+            }
             CTX->motionId = camMotionSets[firstSet + CTX->randomRoll % ctx->cmd[3]][ctx->cmd[4]];
             CTX->motionTime = 0;
             camScript_startMotion();
@@ -4779,7 +4986,7 @@ BOOL camScript_runCommands(void) {
             }
             ctx->cmd += 2;
             continue;
-#if VERSION >= VERSION_JP // the demos do not have these two commands
+#if VERSION >= VERSION_JP // the demos do not have these three commands
         case CAM_CMD_WAIT_CHAMPIONSHIP_POSE:
             camScript_advanceTime();
             g_pCutsceneState->championshipPoseFrame += 1;
@@ -4792,11 +4999,11 @@ BOOL camScript_runCommands(void) {
             g_pCutsceneState->skipAllowedInd = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
-#endif
         case CAM_CMD_SET_STADIUM_LIGHTS:
             setLightsForStadium(ctx->cmd[1]);
             ctx->cmd += 2;
             continue;
+#endif
         default:
             break;
         }
@@ -4816,6 +5023,7 @@ void loadFielderModelsTask(void) {
     case FIELDER_MODEL_LOAD_STEP: {
         u16 i = task->slot;
         AnimObject* actor = ANIM_OBJ(i);
+#if VERSION >= VERSION_JP // the demos also load the captain's model again
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
             if (i < PLAYERS_PER_TEAM) {
@@ -4825,6 +5033,9 @@ void loadFielderModelsTask(void) {
                 task->state = FIELDER_MODEL_LOAD_DONE;
             }
         } else if (actor == NULL || (u8)LoadModel(actor) != 0) {
+#else
+        if ((u8)LoadModel(actor) != 0) {
+#endif
             if (task->slot < PLAYERS_PER_TEAM) {
                 task->slot = task->slot + 1;
                 task->state = FIELDER_MODEL_LOAD_START;
@@ -5101,7 +5312,11 @@ void camera_replay(void) {
         camera_startReplayScene(REPLAY_SCENES_SAC_FLY);
         break;
     case REPLAY_REASON_STRIKEOUT:
+#if VERSION < VERSION_JP // the demos pick one of the three
+        camera_startReplayScene(REPLAY_SCENES_STRIKEOUT);
+#else
         camera_setScene(replaySceneSets[REPLAY_SCENES_STRIKEOUT][1]);
+#endif
         break;
     case REPLAY_REASON_BIG_CATCH:
         camera_startReplayScene(REPLAY_SCENES_BIG_CATCH);

@@ -316,26 +316,37 @@ void setDefaultInMemBall(void) {
 
 // Calls a foul: adds a strike, up to two, or strikes the batter out on a foul bunt.
 static inline void recordFoulBall(void) {
+#if VERSION >= VERSION_JP // the demos show the foul text even when a foul bunt is the third strike
     BOOL runnerWasOut;
+#endif
 
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
     g_Ball.ballInitialHitDoneInd = 1;
+#if VERSION >= VERSION_JP
     runnerWasOut = FALSE;
+#endif
     if (g_FieldingLogic.hasProcessedFoulBall != 1) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
+#if VERSION < VERSION_JP
+        QueueTextToDisplay(HUD_BANNER_FOUL, 0);
+#endif
         if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             if (g_Ball.buntInd != 0) {
                 g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);
+#if VERSION >= VERSION_JP
                 runnerWasOut = TRUE;
+#endif
             } else {
                 g_BallsStrikesOuts.strikes = 2;
             }
         }
+#if VERSION >= VERSION_JP
         if (runnerWasOut == 0) {
             QueueTextToDisplay(HUD_BANNER_FOUL, 0);
         }
+#endif
     }
 }
 
@@ -1664,9 +1675,11 @@ void liveBallHitPhysics(int mode) {
             if (ballHandled || g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 g_Batter.invisibleBallForPeachStarHit = 0;
+#if VERSION >= VERSION_JP // the demos let Daisy's effect run on when the ball is touched early
                 if (daisyStarSwing_getReappearFrame() != 0) {
                     daisyStarSwing_end();
                 }
+#endif
             } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
                 int appearFrame = daisyStarSwing_getReappearFrame();
 
@@ -2650,8 +2663,10 @@ void ballCollisionLogic(void) {
                     foulBall();
                 } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
                     foulBall();
+#if VERSION >= VERSION_JP // the demos can also call a foul after the ball has landed
                 } else if (g_Ball.AtBat_ContactResult > BALL_RESULT_TYPE_IN_AIR) {
                     deadBallGroundRuleDouble();
+#endif
                 } else if (g_Ball.numberOfThrowsDuringPlay == 0) {
                     if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {
                         if (g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FOUL) {

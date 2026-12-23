@@ -435,14 +435,16 @@ s16 slidingCatchFrames[VIDEO_RATES][6] = {
 #endif
 };
 
-f32 fielderActionConstants[VIDEO_RATES][43] = {
+f32 fielderActionConstants[VIDEO_RATES][DEMO_VALUE(39, 43)] = {
     {
         12.0f, 7.0f, 8.0f, 5.0f, 7.0f, 2.5f, 2.5f, 2.0f,
         2.5f, 6.5f, 1.0f, 0.00700000022f, 0.800000012f, 0.150000006f, 0.949999988f, 5.0f,
         0.150000006f, 0.150000006f, 0.00700000022f, 0.200000003f, 0.200000003f, 0.100000001f, -0.0500000007f, 0.949999988f,
         -0.0199999996f, 0.100000001f, 0.00150000001f, 0.5f, 4.0f, 2.0f, 1.10000002f, 5.0f,
-        10.0f, 0.100000001f, 0.300000012f, 0.980000019f, 7.0f, 15.0f, 1.5f, 5.0f,
-        12.0f, 5.0f, 12.0f,
+        10.0f, 0.100000001f, 0.300000012f, 0.980000019f, 7.0f, 15.0f, 1.5f,
+#if VERSION >= VERSION_JP // the demos lack the distances of the fake spot of Peach's and Daisy's star hits
+        5.0f, 12.0f, 5.0f, 12.0f,
+#endif
     },
 #if VERSION >= VERSION_EU // 50 Hz
     {
@@ -571,8 +573,8 @@ s16 sprintChargeAndTimers[VIDEO_RATES][6] = {
 };
 
 u8 bodyCheckProbabilities[28] = {
-    35, 30, 27, 25, 23, 40, 35, 30, 27, 25, 50, 40, 35, 30, 27, 60,
-    50, 40, 35, 30, 70, 60, 50, 40, 35, 0, 0, 0,
+    DEMO_VALUE(15, 35), DEMO_VALUE(10, 30), DEMO_VALUE(7, 27), DEMO_VALUE(5, 25), DEMO_VALUE(3, 23), DEMO_VALUE(20, 40), DEMO_VALUE(15, 35), DEMO_VALUE(10, 30), DEMO_VALUE(7, 27), DEMO_VALUE(5, 25), DEMO_VALUE(30, 50), DEMO_VALUE(20, 40), DEMO_VALUE(15, 35), DEMO_VALUE(10, 30), DEMO_VALUE(7, 27), DEMO_VALUE(40, 60),
+    DEMO_VALUE(30, 50), DEMO_VALUE(20, 40), DEMO_VALUE(15, 35), DEMO_VALUE(10, 30), DEMO_VALUE(50, 70), DEMO_VALUE(40, 60), DEMO_VALUE(30, 50), DEMO_VALUE(20, 40), DEMO_VALUE(15, 35), 0, 0, 0,
 };
 
 RunnerSpeedScaling runnerSpeedScaling[VIDEO_RATES] = {
@@ -613,7 +615,7 @@ f32 runnerVelocityLookup[VIDEO_RATES][22] = {
 RunnerStaminaConsts runnerStaminaConsts = { 0.5f, 0.300000012f, 0.5f, 0.5f };
 
 RunnerTimingConsts runnerTimingConsts[VIDEO_RATES] = {
-    { 30, -20, 3, 30, 2, 20, 4, 6, 1, 4000, 1, 3 },
+    { 30, DEMO_VALUE(-15, -20), 3, 30, 2, 20, 4, 6, 1, 4000, 1, 3 },
 #if VERSION >= VERSION_EU // 50 Hz
     { 30, -20, 3, 30, 2, 20, 4, 6, 1, 4000, 1, 3 },
 #endif
@@ -2411,7 +2413,7 @@ f32 pitchInDirtBounceFactors[3] = {
 // [4] least stamina for a star pitch. Percent penalties when tired: [5] curve, [6] charge pitch speed,
 // [7] curve control, [8] cursed ball. The rest are not read.
 s16 pitcherStaminaChangesAndPenalties[22] = {
-    10, -1, -1, 4, 1, 99, 20, 100,
+    DEMO_VALUE(99, 10), -1, -1, 4, 1, 99, 20, 100,
     100, 0, -2, -10, -20, -5, -20, -50,
     -10, -50, -100, -30, -100, -200,
 };
@@ -2528,7 +2530,13 @@ ChallengeSituation challengeMatchSituations[2][4][2] = {
 
 s16 challengeAIDifficulty[4] = { 3, 2, 1, 0 };
 
-s16 challenge_baseCoinsAwarded[16] = { 0, 0, 0, 0, 0, 0, 10, 0, -10, 0, 0, -10, 1, 0, -1, -100 };
+s16 challenge_baseCoinsAwarded[] = {
+    0, 0, 0, 0, 0, 0, 10, 0, -10, 0, 0, -10, 1, 0, -1,
+#if VERSION < VERSION_JP // only the demos have this value
+    100,
+#endif
+    -100,
+};
 
 E(u8, CHAR_ID) challenge_minigames_opponentCharIDs[0x48] = {
     CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE, CHAR_ID_NONE, CHAR_ID_NONE,
@@ -2556,7 +2564,7 @@ u8 starChanceProb[1] = { 0x1E };
 
 StarPowerCosts starPowerCosts = { 5, 1, 2, 1 };
 
-MVPPointWeights mvpPointWeights = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
+MVPPointWeights mvpPointWeights = { 5, DEMO_VALUE(15, 10), 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
 
 u8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
 

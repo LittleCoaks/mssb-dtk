@@ -742,9 +742,13 @@ void autoMovement10_HasBall(int fielderIndex) {
 
                     fielder->currentVelocity = dolsqrtf2(sqx + sqz);
                 }
+#if VERSION >= VERSION_JP // the demos don't check that this fielder still covers the base
                 if (g_FieldingLogic.locationThrownTo == fielder->locationResponsibleForCovering &&
                     g_FieldingLogic.fielderAssignedLocationIndex[fielder->locationResponsibleForCovering] ==
                         fielderIndex) {
+#else
+                if (g_FieldingLogic.locationThrownTo == fielder->locationResponsibleForCovering) {
+#endif
                     g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
                 }
                 if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_HOME &&
@@ -887,10 +891,12 @@ void fielderKnockback(int fielderIndex) {
     f32 sqz;
 
     if (fielder->timeSinceThrowWasCaught == 0) {
+#if VERSION >= VERSION_JP // the demos start the knockback even if it would end on this frame
         if (fielder->hitKnockbackCountdown <= 1) {
             fielder->knockedBackByBallInd = 0;
             return;
         }
+#endif
         knock.x = g_Ball.pastCoordinates[2].x - g_Ball.pastCoordinates[3].x;
         knock.y = g_Ball.pastCoordinates[2].y - g_Ball.pastCoordinates[3].y;
         knock.z = g_Ball.pastCoordinates[2].z - g_Ball.pastCoordinates[3].z;

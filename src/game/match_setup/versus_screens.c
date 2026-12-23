@@ -56,11 +56,13 @@
 
 // Steps inside gameStatusStep for GAME_STATUS_BATTER_CELEBRATION (postReplayBatterCelebration).
 typedef enum _POST_REPLAY_CELEBRATION_STEP {
+#if VERSION >= VERSION_JP // the demos wait for the load in the camera step
     POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD = 0,
-    POST_REPLAY_CELEBRATION_STEP_START_CAMERA = 1,
-    POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES = 2,
-    POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE = 3,
-    POST_REPLAY_CELEBRATION_STEP_FINISH = 5,
+#endif
+    POST_REPLAY_CELEBRATION_STEP_START_CAMERA = DEMO_VALUE(0, 1),
+    POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES = DEMO_VALUE(1, 2),
+    POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE = DEMO_VALUE(2, 3),
+    POST_REPLAY_CELEBRATION_STEP_FINISH = DEMO_VALUE(4, 5),
 } POST_REPLAY_CELEBRATION_STEP;
 
 // Steps inside gameStatusStep for homeRunEnd. Step 3 is never set.
@@ -71,14 +73,16 @@ typedef enum _HOME_RUN_END_STEP {
     HOME_RUN_END_STEP_FINISH = 4,
 } HOME_RUN_END_STEP;
 
-// Steps inside gameStatusStep for homeRunTrot. Step 4 has no body and stays a number.
+// Steps inside gameStatusStep for homeRunTrot. The step before FINISH_CUTSCENE has no body and stays a number.
 typedef enum _HOME_RUN_TROT_STEP {
+#if VERSION >= VERSION_JP // the demos wait for the load in the camera step
     HOME_RUN_TROT_STEP_WAIT_FOR_LOAD = 0,
-    HOME_RUN_TROT_STEP_START_CAMERA = 1,
-    HOME_RUN_TROT_STEP_FADE_IN_AND_SHAKE = 2,
-    HOME_RUN_TROT_STEP_PLAY_CUTSCENE = 3,
-    HOME_RUN_TROT_STEP_FINISH_CUTSCENE = 5,
-    HOME_RUN_TROT_STEP_RETURN_TO_GAME = 6,
+#endif
+    HOME_RUN_TROT_STEP_START_CAMERA = DEMO_VALUE(0, 1),
+    HOME_RUN_TROT_STEP_FADE_IN_AND_SHAKE = DEMO_VALUE(1, 2),
+    HOME_RUN_TROT_STEP_PLAY_CUTSCENE = DEMO_VALUE(2, 3),
+    HOME_RUN_TROT_STEP_FINISH_CUTSCENE = DEMO_VALUE(4, 5),
+    HOME_RUN_TROT_STEP_RETURN_TO_GAME = DEMO_VALUE(5, 6),
 } HOME_RUN_TROT_STEP;
 
 // Steps inside gameStatusStep for starChanceVsScreen.
@@ -86,17 +90,21 @@ typedef enum _STAR_CHANCE_VS_STEP {
     STAR_CHANCE_VS_STEP_WAIT_FOR_LOAD = 0,
     STAR_CHANCE_VS_STEP_START_CAMERA = 1,
     STAR_CHANCE_VS_STEP_PLAY_CUTSCENE = 2,
+#if VERSION >= VERSION_JP // the demos finish at the end of the cutscene step
     STAR_CHANCE_VS_STEP_FINISH = 3,
+#endif
 } STAR_CHANCE_VS_STEP;
 
 // Steps inside gameStatusStep for championshipScreen.
 typedef enum _CHAMPIONSHIP_STEP {
     CHAMPIONSHIP_STEP_WAIT_FOR_LOAD = 0,
+#if VERSION >= VERSION_JP // the demos don't load the captain
     CHAMPIONSHIP_STEP_WAIT_FOR_CAPTAIN = 1,
-    CHAMPIONSHIP_STEP_START_CAMERA = 2,
-    CHAMPIONSHIP_STEP_PLAY_CUTSCENE = 3,
-    CHAMPIONSHIP_STEP_WAIT_FOR_TRANSITION = 4,
-    CHAMPIONSHIP_STEP_EXIT_TO_MENU = 5,
+#endif
+    CHAMPIONSHIP_STEP_START_CAMERA = DEMO_VALUE(1, 2),
+    CHAMPIONSHIP_STEP_PLAY_CUTSCENE = DEMO_VALUE(2, 3),
+    CHAMPIONSHIP_STEP_WAIT_FOR_TRANSITION = DEMO_VALUE(3, 4),
+    CHAMPIONSHIP_STEP_EXIT_TO_MENU = DEMO_VALUE(4, 5),
 } CHAMPIONSHIP_STEP;
 
 // Steps inside gameStatusStep for vsScreenSetup_update, a short VS scene. Step 2 ends the scene when its last frame plays.
@@ -266,8 +274,13 @@ s32 championshipWalkOff_cameraSceneIDs[6] = {
 };
 
 s32 championship_cameraSceneIDs[6] = {
+#if VERSION >= VERSION_JP
     CAM_SCENE_CHAMPIONSHIP, CAM_SCENE_CHAMPIONSHIP, CAM_SCENE_CHAMPIONSHIP,
     CAM_SCENE_CHAMPIONSHIP, CAM_SCENE_CHAMPIONSHIP, CAM_SCENE_CHAMPIONSHIP,
+#else // the demos have another script for this scene
+    CAM_SCENE_DEMO_104, CAM_SCENE_DEMO_104, CAM_SCENE_DEMO_104,
+    CAM_SCENE_DEMO_104, CAM_SCENE_DEMO_104, CAM_SCENE_DEMO_104,
+#endif
 };
 
 VsSituation vsSituations[VS_SITUATION_COUNT] = {
@@ -563,6 +576,7 @@ void postReplayBatterCelebration(void) {
     s32 i;
 
     switch (g_GameLogic.gameStatusStep) {
+#if VERSION >= VERSION_JP // the demos don't hold the last picture of the replay
     case POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
@@ -571,7 +585,13 @@ void postReplayBatterCelebration(void) {
             g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_START_CAMERA;
         }
         break;
+#endif
     case POST_REPLAY_CELEBRATION_STEP_START_CAMERA:
+#if VERSION < VERSION_JP
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
+            break;
+        }
+#endif
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(CUTSCENE_KIND_BATTER_CELEBRATION);
         if (g_Runners[0].baseStandingOn == BASE_FIRST) {
@@ -625,7 +645,7 @@ void postReplayBatterCelebration(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_LAP) {
-        int voiceFrame = FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 2]);
+        int voiceFrame = FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[g_Batter.charID].requirementRow, 2));
 
 #if VERSION >= VERSION_EU
         // Scaled to the video rate a second time.
@@ -649,7 +669,9 @@ void homeRunEnd(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.gameStatusStep = HOME_RUN_END_STEP_START_CAMERA;
+#if VERSION >= VERSION_JP // not in the demos; the next step does it too
             g_GameLogic.framesInGameStatus_copy = 0;
+#endif
         }
         break;
     case HOME_RUN_END_STEP_START_CAMERA:
@@ -694,7 +716,7 @@ void homeRunEnd(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_END) {
-        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow * 4 + 0])) {
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[g_Batter.charID].requirementRow, 0))) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -707,6 +729,7 @@ void homeRunTrot(void) {
     s32 i;
 
     switch (g_GameLogic.gameStatusStep) {
+#if VERSION >= VERSION_JP // the demos don't hold the last picture of the play
     case HOME_RUN_TROT_STEP_WAIT_FOR_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
@@ -715,7 +738,13 @@ void homeRunTrot(void) {
             g_GameLogic.gameStatusStep = HOME_RUN_TROT_STEP_START_CAMERA;
         }
         break;
+#endif
     case HOME_RUN_TROT_STEP_START_CAMERA:
+#if VERSION < VERSION_JP
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
+            break;
+        }
+#endif
         vsScreenBegin(CUTSCENE_KIND_HOME_RUN_TROT);
         camera_switchScene(CAM_SCENE_HOME_RUN_TROT);
         g_GameLogic.gameStatusStep = HOME_RUN_TROT_STEP_FADE_IN_AND_SHAKE;
@@ -736,7 +765,8 @@ void homeRunTrot(void) {
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A)) {
-            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - FRAMES(30) - 1 && settings->GameModeSelected != GAME_TYPE_DEMO &&
+            // The demos can skip later, which moves the scene back to 31 frames before its end.
+            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - DEMO_VALUE(CUTSCENE_END_FADE_FRAMES, FRAMES(30)) - 1 && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
                 g_pCutsceneState->skippedInd = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - FRAMES(30) - 1;
@@ -756,7 +786,7 @@ void homeRunTrot(void) {
             }
         }
         break;
-    case 4:
+    case DEMO_VALUE(3, 4):
         break;
     case HOME_RUN_TROT_STEP_FINISH_CUTSCENE:
         g_pCutsceneState->shakeCameraInd = 0;
@@ -834,6 +864,7 @@ void starChanceVsScreen(void) {
             }
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
+#if VERSION >= VERSION_JP
             g_GameLogic.gameStatusStep = STAR_CHANCE_VS_STEP_FINISH;
         }
         break;
@@ -843,6 +874,14 @@ void starChanceVsScreen(void) {
         camScript_releaseFov();
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
+#else
+            vsScreen_finish();
+            camScript_stop();
+            camScript_releaseFov();
+            SetGameStatus(GAME_STATUS_DEFAULT);
+        }
+        break;
+#endif
     }
 }
 
@@ -903,12 +942,14 @@ void championshipScreen(void) {
     case CHAMPIONSHIP_STEP_WAIT_FOR_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             minigameWinnerStars_stop();
+#if VERSION >= VERSION_JP // the demos don't load the captain
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic.gameStatusStep = CHAMPIONSHIP_STEP_WAIT_FOR_CAPTAIN;
         }
         break;
     case CHAMPIONSHIP_STEP_WAIT_FOR_CAPTAIN:
         if (championshipScreen_loadCaptain()) {
+#endif
             g_GameLogic.gameStatusStep = CHAMPIONSHIP_STEP_START_CAMERA;
         }
         break;
@@ -970,14 +1011,16 @@ void championshipScreen(void) {
         break;
     }
 
+#if VERSION >= VERSION_JP // the captain has no voice in the demos
     {
         int team = scoutState.humanTeam;
         int charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
 
-        if (g_pCutsceneState->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow * 4 + 3])) {
+        if (g_pCutsceneState->frame == FRAMES(CELEBRATION_VOICE_FRAME(characterStaticIndexes[charID].requirementRow, 3))) {
             playCharacterSound(charID, 7);
         }
     }
+#endif
 }
 
 // .text:0x00022C10 size:0x10 mapped:0x80661CA4
@@ -990,9 +1033,11 @@ void versusScreen_emptyLoop(void) {
 
 // .text:0x00022ABC size:0x154 mapped:0x80661B50
 int vsScreen_getTyingRunThreat(void) {
+#if VERSION >= VERSION_JP
     GameScoresControlsStruct *scores = &g_Scores;
-    BOOL trailing = FALSE;
+#endif
     int runners;
+    BOOL trailing = DEMO_VALUE(-1, FALSE); // BUG: -1 also counts as trailing, so the demos always return 1 or 2
 
     runners = 0;
     if (g_Runners[1].rosterID != -1) {
@@ -1004,9 +1049,13 @@ int vsScreen_getTyingRunThreat(void) {
     if (g_Runners[3].rosterID != -1) {
         runners++;
     }
+#if VERSION >= VERSION_JP
     if (__abs(scores->scoreDifference) <= 4 && runners == 3 &&
         scores->scores[g_GameLogic.battingTeamIsHome].total <=
             scores->scores[g_GameLogic.fieldingTeamIsHome].total) {
+#else // the demos take the difference with its sign and don't check who leads
+    if (g_Scores.scoreDifference <= 4 && runners == 3) {
+#endif
         trailing = TRUE;
     }
 
@@ -1017,9 +1066,13 @@ int vsScreen_getTyingRunThreat(void) {
     if (g_Runners[3].rosterID != -1) {
         runners++;
     }
+#if VERSION >= VERSION_JP
     if (__abs(scores->scoreDifference) <= runners && runners > 0 &&
         scores->scores[g_GameLogic.battingTeamIsHome].total <=
             scores->scores[g_GameLogic.fieldingTeamIsHome].total) {
+#else
+    if (g_Scores.scoreDifference <= runners && runners > 0) {
+#endif
         trailing = TRUE;
     }
 
@@ -1116,7 +1169,11 @@ BOOL chooseVsScreenSituation(void) {
 
     if (settings->exhibitionMatchInd == 0) {
         if (tracker->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER ||
+#if VERSION >= VERSION_JP // the demos check for Bowser's last match, not for his place on the map
             tracker->currentNode == CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
+#else
+            tracker->finalBowserMatch != 0) {
+#endif
             scoutMission = FALSE;
         } else {
             scoutMission = decideScoutFlagMission();
@@ -1304,8 +1361,8 @@ void cutscene_holdPictureTask(void) {
         screenBlurState.blue = 0xFF;
         screenBlurState.alpha = 0xFF;
         item->frame = item->frame + 1;
-        if (g_pCamera->scripts[0].holdPictureFrames <= item->frame) {
-            g_pCamera->scripts[0].holdPictureActive = 0;
+        if (FADE_CAMERA_SCRIPT->holdPictureFrames <= item->frame) {
+            FADE_CAMERA_SCRIPT->holdPictureActive = 0;
             removeCurrentDrawingItem();
             holdPictureTaskState = HOLD_PICTURE_STATE_CAPTURE;
         }
@@ -1346,12 +1403,12 @@ void cutscene_crossfadeTask(void) {
         screenBlurState.blue = 0xFF;
         screenBlurState.alpha = item->alpha;
         item->frame = item->frame + 1;
-        if (g_pCamera->scripts[0].crossfadeFrames <= item->frame) {
-            g_pCamera->scripts[0].crossfadeActive = 0;
+        if (FADE_CAMERA_SCRIPT->crossfadeFrames <= item->frame) {
+            FADE_CAMERA_SCRIPT->crossfadeActive = 0;
             removeCurrentDrawingItem();
             crossfadeTaskState.state = CROSSFADE_STATE_CAPTURE;
         } else {
-            item->alpha = 0xFF - (item->frame * 0xFF) / g_pCamera->scripts[0].crossfadeFrames;
+            item->alpha = 0xFF - (item->frame * 0xFF) / FADE_CAMERA_SCRIPT->crossfadeFrames;
         }
         break;
     case 2:

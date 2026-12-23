@@ -34,6 +34,11 @@ BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability)
 
 // .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
 int getAdjustedPitcherStamina(int team, int rosterID, int amount) {
+#if VERSION < VERSION_JP // in the demos stamina never goes down
+    if (amount < 0) {
+        amount = 0;
+    }
+#endif
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (amount < 0 && PitcherStats_P1_P2[team][rosterID].stamina < -amount) {
