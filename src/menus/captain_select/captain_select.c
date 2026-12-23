@@ -26,9 +26,11 @@
 #include "menus/captain_select/captain_state.h"
 #include "menus/system/menu_utils.h"
 #include "main/frontend/character_select.h"
+#include "main/frontend/cursor_lock.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/graphics/look_at.h"
+#include "main/sound/menu_sound.h"
 #include "main/sound/sound_setup.h"
 #include "main/system/main.h"
 #include "main/team_management/team_management.h"
@@ -134,11 +136,15 @@ void captainSelect_setupCameraProjection(void) {
 
 // .text:0x000166CC size:0x58 mapped:0x80655760
 void captainSelect_loadLights(void) {
+#if VERSION >= VERSION_JP // the demos light the captains with the current stadium's settings
     E(u8, STADIUM_ID) savedStadium = g_d_GameSettings.StadiumID;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+#endif
     setCustomLights((u8 (*)[10])captainSelectLightFile, 4);
     initLightsFromStadiumParams();
+#if VERSION >= VERSION_JP
     g_d_GameSettings.StadiumID = savedStadium;
+#endif
 }
 
 // .text:0x00016664 size:0x68 mapped:0x806556F8
@@ -233,6 +239,11 @@ void captainSelect_handleInputs(int port) {
         input.newInput = Static_Stats_Tables.controllerInputs[p].newInput & INPUT_BUTTON_B;
         input.processedInput = Static_Stats_Tables.controllerInputs[p].processedInput & INPUT_BUTTON_B;
         goto callScreenInputs;
+#if VERSION < VERSION_JP // with two players, the demos only read A and B
+    } else if (g_MatchInfo.player2Ind2 != 0) {
+        input.newInput = Static_Stats_Tables.controllerInputs[p].newInput & (INPUT_BUTTON_A | INPUT_BUTTON_B);
+        input.processedInput = Static_Stats_Tables.controllerInputs[p].processedInput & (INPUT_BUTTON_A | INPUT_BUTTON_B);
+#endif
     } else if (cssWork.zMenuOpen[slot] != 0) {
         u16 newI = Static_Stats_Tables.controllerInputs[p].newInput;
         if (newI & INPUT_BUTTON_RIGHT) {
@@ -256,7 +267,9 @@ void captainSelect_handleInputs(int port) {
         } else {
             if (newI != 0 && !(newI & INPUT_BUTTON_UP) && !(newI & INPUT_BUTTON_DOWN)) {
                 cssWork.zMenuOpen[slot] = 0;
+#if VERSION >= VERSION_JP // the demos close the character details without a sound
                 sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
+#endif
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -337,7 +350,11 @@ void captainSelect_handleInputs(int port) {
         }
     }
 
+#if VERSION >= VERSION_JP // the demos ignore R while a direction is held
     if ((input.processedInput & DPAD_MASK) == 0 || (input.processedInput & INPUT_TRIGGER_R) != 0) {
+#else
+    if ((input.processedInput & DPAD_MASK) == 0) {
+#endif
     callScreenInputs: // goto: repeating the call at each jump does not match
         captainSelectScreenInputs((u8)port, input.currentHeldInput, input.newInput, input.processedInput);
         return;
@@ -389,7 +406,15 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                         break;
                     }
                 }
+#if VERSION >= VERSION_JP
                 menuCursors[MENU_CURSOR_CAPTAIN + (u8)gameSetUpStep.portCaptainSlot[port]] = val;
+#else // the demos also end the second team's panel step
+                menuCursors[MENU_CURSOR_CAPTAIN + gameSetUpStep.portCaptainSlot[port]] = val;
+                if (g_MatchInfo.player2Ind2 != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
+                    makeCursorMovable(1);
+                    gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][1] = SET_UP_STEP_DONE;
+                }
+#endif
                 updateCharacterSelectProcessCode(gameSetUpStep.portCaptainSlot[port], CHAR_SELECT_PROCESS_CAP_CURSOR_MOVE);
             } else {
                 u8 *table;
@@ -429,21 +454,31 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
         return;
     }
     if (newInput & INPUT_TRIGGER_R) {
+#if VERSION >= VERSION_JP // R doesn't pick a random captain in the demos
         if (!closeZMenu(gameSetUpStep.portCaptainSlot[port])) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 g_TeamManagement.capSS_isRandomizingCursor[gameSetUpStep.portCaptainSlot[port]] = TRUE;
             }
         }
+#else
+        if (closeZMenu(gameSetUpStep.portCaptainSlot[port])) {
+            return;
+        }
+#endif
         return;
     }
     if (newInput & INPUT_TRIGGER_Z) {
         if (!closeZMenu(gameSetUpStep.portCaptainSlot[port])) {
+#if VERSION >= VERSION_JP // Z doesn't open the character details in the demos
             if (capSelectState.captainLocked[gameSetUpStep.portCaptainSlot[port]] == 0) {
                 cssWork.zMenuOpen[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuActive[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuPage[gameSetUpStep.portCaptainSlot[port]] = Z_MENU_PAGE_MAIN;
                 sndFXStartEx(MENU_SFX_OPEN, MENU_FX_VOLUME(MENU_SFX_OPEN - MENU_SFX_CURSOR), SOUND_PAN_CENTER, 0);
             }
+#else
+            return;
+#endif
         }
     }
 }
@@ -475,10 +510,15 @@ void captainSelect_APress(u8 port) {
 
         Static_Stats_Tables.captainSelectedID[0] =
             challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[MENU_CURSOR_CAPTAIN]];
+#if VERSION >= VERSION_JP // the demos don't lock the captain in Challenge mode, and play his voice right here
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
+#endif
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
         captainSelect_setModelAnim(0, CAP_MODEL_ANIM_SELECT);
+#if VERSION < VERSION_JP
+        playPlayerSelectedSound(Static_Stats_Tables.captainSelectedID[0]);
+#endif
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
         return;
     }
@@ -508,8 +548,13 @@ void captainSelect_APress(u8 port) {
         captainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[port], Static_Stats_Tables.captainSelectedID[port], TRUE);
     }
 
+#if VERSION < VERSION_JP
+    playPlayerSelectedSound(Static_Stats_Tables.captainSelectedID[port]);
+#endif
     capSelectState.captainLocked[port] = TRUE;
+#if VERSION >= VERSION_JP
     capSelectState.playCaptainVoice[port] = TRUE;
+#endif
     Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN + (u8)port]]] = TRUE;
 
     if (port != 0) {
@@ -532,7 +577,17 @@ void captainSelect_APress(u8 port) {
         charSelectStruct.markerVariant[captainIdx] = 1;
 
         if (menuCursors[MENU_CURSOR_CAPTAIN] == 0) {
+#if VERSION >= VERSION_JP
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 1;
+#else // the demos start the second cursor on Wario
+            int i;
+
+            for (i = 0; i < NUM_CAPTAINS; i++) {
+                if (mapCaptainCursorPositionToCharID[i] == CHAR_ID_WARIO) {
+                    menuCursors[MENU_CURSOR_CAPTAIN + 1] = i;
+                }
+            }
+#endif
         } else {
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 0;
         }
@@ -568,7 +623,9 @@ void captainSelect_BPress(u8 port) {
 
     if (capSelectState.captainLocked[port] != 0) {
         capSelectState.captainLocked[port] = FALSE;
+#if VERSION >= VERSION_JP
         capSelectState.playCaptainVoice[port] = FALSE;
+#endif
         Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[port]] = FALSE;
         captainGrid_setSlotTeam(port, Static_Stats_Tables.captainSelectedID[port], FALSE);
     } else if (port != 0) {
@@ -579,7 +636,9 @@ void captainSelect_BPress(u8 port) {
             captainSelect_setModelVisible((u8)port, FALSE);
             charSelectStruct.randomTimer[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
             capSelectState.captainLocked[0] = FALSE;
+#if VERSION >= VERSION_JP
             capSelectState.playCaptainVoice[0] = FALSE;
+#endif
             gameSetUpStep.portCaptainSlot[0] = 0;
             Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
             captainGrid_setSlotTeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
@@ -605,11 +664,16 @@ void captainSelect_BPress(u8 port) {
                 Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             }
             capSelectState.captainLocked[port] = FALSE;
+#if VERSION >= VERSION_JP
             capSelectState.playCaptainVoice[port] = FALSE;
+#endif
             gameSetUpStep.portCaptainSlot[port] = 0;
             if (capSelectState.captainLocked[0] != 0) {
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CAP_CANCEL_P1_LOCKED);
             } else {
+#if VERSION < VERSION_JP // the demos hide the captain's model here
+                captainSelect_setModelVisible(port, FALSE);
+#endif
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CAP_CANCEL);
             }
         }
@@ -788,6 +852,7 @@ void checkForNewPlayer(void) {
         }
     }
     if (port != -1 && g_MatchInfo.player2Ind2 == 0) {
+#if VERSION >= VERSION_JP // the demos keep the captain that was chosen for the CPU
         if (capSelectState.captainLocked[1] != 0) {
             capSelectState.captainLocked[1] = FALSE;
             capSelectState.playCaptainVoice[1] = FALSE;
@@ -795,6 +860,7 @@ void checkForNewPlayer(void) {
             Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[1]] = FALSE;
             Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
         }
+#endif
         Static_Stats_Tables.portsActiveInMatch[port] = 0;
         g_MatchInfo.player2Ind2 = TRUE;
         Static_Stats_Tables.playerNumberByPort[port] = Static_Stats_Tables.playerNumberByPort[1];
@@ -809,6 +875,7 @@ void checkForNewPlayer(void) {
         charSelectStruct.markerVariant[Static_Stats_Tables.playerNumberByPort[1]] = 0;
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_2_PLAYER_GAME;
+#if VERSION >= VERSION_JP
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
         charSelectStruct.randomTimer[1] = -1;
         if (menuCursors[MENU_CURSOR_CAPTAIN] == 0) {
@@ -816,6 +883,28 @@ void checkForNewPlayer(void) {
         } else {
             menuCursors[MENU_CURSOR_CAPTAIN + 1] = 0;
         }
+#else // the demos don't stop a random choice, and put the new cursor on Wario when the first player is pressing something
+        if (Static_Stats_Tables.controllerInputs[0].currentHeldInput != 0 || Static_Stats_Tables.controllerInputs[0].newInput != 0 ||
+            Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
+            if (menuCursors[MENU_CURSOR_CAPTAIN] != CHAR_ID_WARIO) {
+                for (i = 0; i < NUM_CAPTAINS; i++) {
+                    if (mapCaptainCursorPositionToCharID[i] == CHAR_ID_WARIO) {
+                        menuCursors[MENU_CURSOR_CAPTAIN + 1] = i;
+                    }
+                }
+            } else {
+                menuCursors[MENU_CURSOR_CAPTAIN + 1] = mapCaptainCursorPositionToCharID[0];
+            }
+        } else if (menuCursors[MENU_CURSOR_CAPTAIN] == 0) {
+            for (i = 0; i < NUM_CAPTAINS; i++) {
+                if (mapCaptainCursorPositionToCharID[i] == CHAR_ID_WARIO) {
+                    menuCursors[MENU_CURSOR_CAPTAIN + 1] = i;
+                }
+            }
+        } else {
+            menuCursors[MENU_CURSOR_CAPTAIN + 1] = 0;
+        }
+#endif
         charSelectStruct.markerVariant[Static_Stats_Tables.playerNumberByPort[1]] = 0;
         switch (Static_Stats_Tables.playerNumberByPort[1]) {
         case 0:
@@ -838,9 +927,16 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.gameSettingsInitialized = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
+#if VERSION >= VERSION_JP
             sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
+#endif
         }
         Static_Stats_Tables.controllerInputs[1].currentHeldInput = Static_Stats_Tables.controllerInputs[1].newInput = Static_Stats_Tables.controllerInputs[1].processedInput = 0;
+#if VERSION < VERSION_JP // the demos keep only A and B of the first player's input
+        Static_Stats_Tables.controllerInputs[0].currentHeldInput &= INPUT_BUTTON_A | INPUT_BUTTON_B;
+        Static_Stats_Tables.controllerInputs[0].newInput = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
+        Static_Stats_Tables.controllerInputs[0].processedInput = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
+#endif
         sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     }
 }

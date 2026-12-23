@@ -35,6 +35,7 @@
 #include "main/team_management/team_management.h"
 #include "menus/captain_select/captain_select_overlay.h"
 #include "menus/stadium_select/stadium_select.h"
+#include "menus/main_menu/main_menu.h"
 #include "menus/character_select/team_select_ui.h"
 #include "menus/system/model_state_reset.h"
 #include "static/menu_control.h"
@@ -309,12 +310,16 @@ void captainSelectScreen_manager(void) {
             (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
         }
+#if VERSION >= VERSION_JP // the demos don't fade in
         changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
+#endif
         break;
     case CAPTAIN_SELECT_STATE_INPUT:
         captainSelect_updateCursors();
         checkForNewPlayer();
+#if VERSION >= VERSION_JP // the demos check this in captainSelect_updateCursors
         captainSelect_checkCaptainsLocked();
+#endif
         break;
     case CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -331,7 +336,9 @@ void captainSelectScreen_manager(void) {
             captainLoadFlags.leaving = TRUE;
             stadiumSelectFlags[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
             Static_Stats_Tables.removeTeamPanels = 1;
+#if VERSION >= VERSION_JP // the demos don't fade out
             changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
+#endif
         }
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_LEAVE_WAIT;
         break;
@@ -349,11 +356,15 @@ void captainSelectScreen_manager(void) {
                 break;
             }
         } else {
+#if VERSION >= VERSION_JP // the demos close the exhibition grid in Challenge mode too, with exit 1
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 transition = challengeCaptainGrid_close(1);
             } else {
                 transition = captainGrid_close(2);
             }
+#else
+            transition = captainGrid_close(1);
+#endif
             if (transition == 0) {
                 break;
             }
@@ -404,7 +415,13 @@ void captainSelectScreen_manager(void) {
                 fn_80021AC0(0, 0);
                 fn_80021AC0(1, 0);
                 setPortOfEachPlayer();
+#if VERSION >= VERSION_JP // the demos fill the teams at random and skip the character select screen
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
+#else
+                randomizeMatchSetup(MENU_SCREEN_CHARACTER_SELECT, FALSE, FALSE);
+                Static_Stats_Tables.removeTeamPanels = 1;
+                changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
+#endif
             } else {
                 Static_Stats_Tables.removeMenuBackground = 1;
                 setPortOfEachPlayer();
@@ -441,6 +458,9 @@ void captainSelectScreen_manager(void) {
         if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
             break;
         }
+#if VERSION < VERSION_JP // the demos print to the debug console before and after the grid closes
+        OSReport("mMb_CharListEndPreWait .... start!! %d \n", g_d_GameSettings.GameModeSelected);
+#endif
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             transition = challengeCaptainGrid_close(0);
         } else {
@@ -449,6 +469,9 @@ void captainSelectScreen_manager(void) {
         if (transition == 0) {
             break;
         }
+#if VERSION < VERSION_JP
+        OSReport("mMb_CharListEndPreWait .... end!!  %d \n", g_d_GameSettings.GameModeSelected);
+#endif
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CANCEL;
     case CAPTAIN_SELECT_STATE_CANCEL:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -506,7 +529,18 @@ void captainSelectScreen_manager(void) {
 void captainSelect_initScreen(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         menuCursors.captain[0] = 0;
+#if VERSION >= VERSION_JP // the demos start the second cursor on Wario
         menuCursors.captain[1] = 1;
+#else
+        {
+            s32 i;
+            for (i = 0; i < NUM_CAPTAINS; i++) {
+                if (mapCaptainCursorPositionToCharID[i] == CHAR_ID_WARIO) {
+                    menuCursors.captain[1] = i;
+                }
+            }
+        }
+#endif
     }
     Static_Stats_Tables._48AD = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -566,6 +600,17 @@ void captainSelect_updateCursors(void) {
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         captainSelect_handleInputs(1);
     }
+#if VERSION < VERSION_JP // the later releases have captainSelect_checkCaptainsLocked for this
+    if (capSelectState.captainLocked[0] != 0 && capSelectState.captainLocked[1] != 0) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+            captainLoadFlags.leaving = TRUE;
+        }
+        menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
+        if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+            capSelectState.captainLocked[1] = 0;
+        }
+    }
+#endif
     for (slot = 0; slot < TEAMS_PER_GAME; slot++) {
         while (captainSelect_requestModelLoadWhenCursorRests(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
                capSelectState.captainLocked[slot] != 0) {
@@ -574,6 +619,7 @@ void captainSelect_updateCursors(void) {
     }
 }
 
+#if VERSION >= VERSION_JP // the demos play the captain's voice as soon as he is chosen
 void captainSelect_checkCaptainsLocked(void) {
     if (capSelectState.playCaptainVoice[0] != 0) {
         capSelectState.playCaptainVoice[0] = 0;
@@ -594,6 +640,7 @@ void captainSelect_checkCaptainsLocked(void) {
         }
     }
 }
+#endif
 
 void captainSelect_resetModelLoadState(void) {
     memset(&capSelectState.modelLoadRequested[0], 0, capSelectState.modelSlotCount);
@@ -670,12 +717,19 @@ void captainSelect_initState(void) {
     } else {
         s32 slot;
         s32 cursor;
+#if VERSION < VERSION_JP // the demos start the team panels again on the way back
+        startTeamPanelTasks();
+#endif
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE &&
             g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_1_PLAYER_GAME) {
+#if VERSION >= VERSION_JP // the demos have no flags for the voice
             capSelectState.captainLocked[0] = 0;
             capSelectState.playCaptainVoice[0] = 0;
             capSelectState.captainLocked[1] = 0;
             capSelectState.playCaptainVoice[1] = 0;
+#else
+            capSelectState.captainLocked[0] = capSelectState.captainLocked[1] = 0;
+#endif
         }
         for (slot = 0; slot < TEAMS_PER_GAME; slot++) {
             for (cursor = 0; cursor < NUM_CAPTAINS; cursor++) {
@@ -697,12 +751,16 @@ void captainSelect_initState(void) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             capSelectState.captainLocked[0] = 1;
+#if VERSION >= VERSION_JP
             capSelectState.playCaptainVoice[0] = 1;
+#endif
             gameSetUpStep.portCaptainSlot[0] = 1;
             captainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], 1);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             capSelectState.captainLocked[0] = 0;
+#if VERSION >= VERSION_JP
             capSelectState.playCaptainVoice[0] = 0;
+#endif
             gameSetUpStep.portCaptainSlot[0] = 0;
         }
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_RETURN);
@@ -725,11 +783,13 @@ void captainSelect_loadChallengeCaptainRoster(void) {
         }
     }
     if (i == CHALLENGE_CAPTAIN_COUNT) {
-        OSPanic("teamselect.c", 0x459, " Captain Not Found ");
+        OSPanic("teamselect.c", DEMO_VALUE(0x462, 0x459), " Captain Not Found ");
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         cursorPositions.roster.rosterCharID[0][i] = Static_Stats_Tables.challengeRosters[captain].charID[i];
+#if VERSION >= VERSION_JP // the demos leave the saved lineup alone
         g_Challenge.savedLineup[i].fieldingPosition = i;
+#endif
         cursorPositions.roster.positionSwapMapping[0][i] = i;
     }
     teamLogoDetermination(0);
@@ -753,7 +813,7 @@ void captainSelect_initGridCursors(void) {
         controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
     }
 
-    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
+    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], DEMO_VALUE(0, 1));
 }
 
 // .text:0x000120D0 size:0x9C mapped:0x80651164
@@ -767,7 +827,11 @@ void captainSelect_resetForMainMenu(void) {
     Static_Stats_Tables.removeMenuBackground = 1;
     Static_Stats_Tables.removeTeamPanels = 1;
     memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
+#if VERSION >= VERSION_JP // the demos play the header's close animation
     menuNumber.removeNow = 1;
+#else
+    menuNumber.closeRequest = 1;
+#endif
     setMemoryStackLo(Static_Stats_Tables.captainSelectStackLo);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
 }
