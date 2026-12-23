@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 
 #include "game/batting/batter_ai.h"
 #include "game/baserunning/runner_types.h"

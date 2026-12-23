@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameFramework
 #include "game/minigame/minigame_framework.h"
 #include "main/challenge/unlocks.h"

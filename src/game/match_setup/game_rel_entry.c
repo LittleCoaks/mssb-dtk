@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "game/match_setup/game_rel_entry.h"
 #include "Dolphin/stl.h"
 #include "game/math/vec_math.h"

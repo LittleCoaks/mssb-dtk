@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/team_management/star_progression_menu.h"
 #include "main/challenge/challenge_progress.h"
 

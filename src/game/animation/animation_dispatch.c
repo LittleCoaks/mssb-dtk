@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/math/saturating_increment.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/animation/character_anims.h"

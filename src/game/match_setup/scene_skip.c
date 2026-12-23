@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/scene_skip.h"
 #include "game/baserunning/runner.h"
 #include "game/minigame/minigame_types.h"

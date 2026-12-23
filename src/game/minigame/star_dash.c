@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starDash
 #include "game/minigame/star_dash.h"
 #include "game/minigame/kinoko.h"

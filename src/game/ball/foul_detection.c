@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/ball/foul_detection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_foulDetection
 #include "header_rep_data.h"

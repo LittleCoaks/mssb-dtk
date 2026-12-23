@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/sound/sound_bank_loading.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/match_setup/game_logic_types.h"

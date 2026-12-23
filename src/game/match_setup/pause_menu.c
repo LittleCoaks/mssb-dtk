@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/pause_menu.h"
 #include "game/match_setup/game_logic_types.h"
 #include "game/pitching/pitcher_types.h"

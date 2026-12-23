@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/challenge/challenge_progress.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/system/sub.h"
