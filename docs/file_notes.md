@@ -546,7 +546,7 @@ dead ends:
 
 - `MenuLabel` (menuHeaderScreens entries, label at +8, size 0x10) is declared locally here and in frontend/control_options_screen.c; it belongs in a shared header once the table is named.
 - The gameSettings byte at 0x65 is read signed (s8) everywhere; a typed `s8` field would replace the `((s8 *)&gameSettings)[0x65]` view, but frontend/game_settings_values and menus/main_menu/title_screen index `unk33[...]` across those offsets, so the header was not changed (frontend/control_options_screen matches either way).
-- The Static_Stats_Tables 0x48B0 write is a raw byte store into the _48AF[4] padding of Static_MSSB_Data. It needs a named field if one is found.
+- Static_Stats_Tables._48B0 is only written here, so its purpose isn't known.
 - Enum-shaped values left as literals: updateCharacterSelectProcessCode codes 0x2A, 0x2B, 0x30, 0x31; playMenuInputSound and sndFXStartEx ids; changeScene(0xF, 6); menuNumber 0x7 and 0x15; gs[0x34], gs[0x35], gs[0x36], gs[0x65] and gs[0x69] are unnamed.
 
 ## src/main/frontend/game_settings_values.c
@@ -591,7 +591,7 @@ dead ends:
 ## src/main/frontend/start_game.c
 
 - gameSettings bytes 0x34, 0x35 (step), 0x3C..0x3F (read as s8) and the per-player option block at 0x45 + 4*i are unnamed; they go through the `GS` byte view. Naming them needs a GameSettingsScreenState layout shared with frontend/control_options_screen and frontend/game_settings_input.
-- g_MatchInfo bytes 0x0F and 0x11, and Static_Stats_Tables._48AF[0], have no named fields.
+- g_MatchInfo byte 0x0F has no named field.
 - Enum-shaped literals with no enum: currentCharacterSelectProcess code 0x31, unregisterUIContainer ids 0xF/0x12/0x9/0x6, changeScene(0xF, 6), fn_80042D38 screens 4/0xB/0xC, menuNumber indices and the menu id 5.
 - MenuLabel is declared locally here and in two sibling units.
 

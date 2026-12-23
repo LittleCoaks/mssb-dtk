@@ -58,7 +58,7 @@ enum CHAR_LOAD_STATE {
 
 /* hugeAnimStruct.drawMode: what drawScene3D draws. */
 typedef enum _HUGE_ANIM_DRAW_MODE {
-    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when _3088 and _307E are set)
+    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when stadiumLoaded and stadiumVisible are set)
     HUGE_ANIM_DRAW_SCENE = 1,              // the whole scene of a match: stadium, characters, objects and particles
     HUGE_ANIM_DRAW_CHARACTERS = 2,         // the characters only
     HUGE_ANIM_DRAW_OBJECTS = 3,            // stadium or map objects with the overlay and particles, no characters

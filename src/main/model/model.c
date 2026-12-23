@@ -3277,7 +3277,7 @@ void allocMatchModelMemory(int mode) {
 enum BALL_MODEL_LOAD_STEP {
     BALL_MODEL_LOAD_START,  // starts the ARAM transfer of the ball model file
     BALL_MODEL_LOAD_WAIT,   // waits for the disk
-    BALL_MODEL_LOAD_FINISH, // clears _307B and removes the task
+    BALL_MODEL_LOAD_FINISH, // clears ballModelsLoading and removes the task
 };
 
 void loadBallModelsTask(void) {
@@ -3416,7 +3416,7 @@ void allocMinigameAnimBanks(void) {
     cursor = (u32)hugeAnimStruct.animBank;
 
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-        /* _2CEC[i] and poolObjects[i], as offsets from the whole struct; indexing the members does not match. */
+        /* slotAnimBanks[i] and poolObjects[i], as offsets from the whole struct; indexing the members does not match. */
         u32* set = (u32*)HA(i * 0x14);
         u8* rec = HA(i * HUGE_ANIM_OBJECT_SIZE);
 
@@ -3566,8 +3566,8 @@ void allocMatchAnimBanks(int mode) {
 
 /* ModelInitTask.step in initMatchModelsTask. Any later step is the finish. */
 enum MATCH_MODEL_INIT_STEP {
-    MATCH_MODEL_INIT_START_BALLS, // inserts loadBallModelsTask and sets _307B
-    MATCH_MODEL_INIT_WAIT_BALLS,  // waits for _307B to clear
+    MATCH_MODEL_INIT_START_BALLS, // inserts loadBallModelsTask and sets ballModelsLoading
+    MATCH_MODEL_INIT_WAIT_BALLS,  // waits for ballModelsLoading to clear
     MATCH_MODEL_INIT_SETUP,       // shadows and ball models
 };
 
@@ -3646,8 +3646,8 @@ static inline void resetActorSlot(s32 slot) {
 /* ModelInitTask.step in initMinigameModelsTask. The default case (any later step) is the finish. */
 enum MINIGAME_MODEL_INIT_STEP {
     MINIGAME_MODEL_INIT_SETUP,        // the memory, hand pose slots and hand item sets
-    MINIGAME_MODEL_INIT_START_BALLS,  // inserts loadBallModelsTask and sets _307B
-    MINIGAME_MODEL_INIT_WAIT_BALLS,   // waits for _307B to clear; toy field goes on to the common files
+    MINIGAME_MODEL_INIT_START_BALLS,  // inserts loadBallModelsTask and sets ballModelsLoading
+    MINIGAME_MODEL_INIT_WAIT_BALLS,   // waits for ballModelsLoading to clear; toy field goes on to the common files
     MINIGAME_MODEL_INIT_LOAD_COMMON,  // loads MinigameCommonFiles into hugeAnimStruct.archive
     MINIGAME_MODEL_INIT_WAIT_COMMON,  // waits for the common files
     MINIGAME_MODEL_INIT_SETUP_BALLS,  // shadows and ball models
@@ -3826,11 +3826,11 @@ void initMatchModelMemory(int mode) {
 enum LINEUP_MODEL_LOAD_STEP {
     LINEUP_MODEL_LOAD_START,         // resets the load state and the lineup step
     LINEUP_MODEL_LOAD_CHARACTERS,    // loadLineupCharacters, then the ball models
-    LINEUP_MODEL_LOAD_START_BALLS,   // inserts loadBallModelsTask and sets _307B
-    LINEUP_MODEL_LOAD_WAIT_BALLS = 3, // waits for _307B to clear
+    LINEUP_MODEL_LOAD_START_BALLS,   // inserts loadBallModelsTask and sets ballModelsLoading
+    LINEUP_MODEL_LOAD_WAIT_BALLS = 3, // waits for ballModelsLoading to clear
     LINEUP_MODEL_LOAD_SETUP = 6,     // shadows and ball models
     LINEUP_MODEL_LOAD_RESET_ANIM,    // resetAnimObjects
-    LINEUP_MODEL_LOAD_FINISH,        // sets _307C and removes the task
+    LINEUP_MODEL_LOAD_FINISH,        // sets modelsReady and removes the task
 };
 
 void lineupModelLoadTask(void) {
@@ -5391,7 +5391,7 @@ void resetGameStadiumStateOnExit(void) {
     for (i = 0; i < 16; i++) {
         hugeAnimStruct.words2C84[10 + i] = 0;
         for (j = 0; j < 4; j++) {
-            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // _2CEC[j][i], if it were declared [4][5]
+            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0; // slotAnimBanks[j][i], if it were declared [4][5]
         }
     }
 
