@@ -208,7 +208,7 @@ typedef struct _InMemBallType {
     /*0x1BE2*/ u8 ballZoneFromHomeAtStartOfThrow;
     /*0x1BE3*/ u8 looseBall_5FrameCountdown;
     /*0x1BE4*/ u8 ballIsRollingIndicator;
-    /*0x1BE5*/ u8 inAirOrBefore2ndBounceOrLowBallEnergy;
+    /*0x1BE5*/ u8 hasKnockbackEnergyInd;
     /*0x1BE6*/ u8 hardHitIndicator;
     /*0x1BE7*/ u8 currentStarSwing;
     /*0x1BE8*/ u8 currentStarSwing2;

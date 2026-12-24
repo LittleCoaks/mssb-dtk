@@ -21,10 +21,10 @@ extern s16 fielderFrameCounts[14][VIDEO_RATES];
 #define BUNT_WATCH_FRAMES BATTER_FRAME_COUNT(2, 5)              // from a fair bunt until the batter's animation may change
 #define BATTER_FIDGET_FRAMES BATTER_FRAME_COUNT(3, 600)         // the wait for a pitch before the batter fidgets
 #define LAST_CHARGE_START_FRAMES BATTER_FRAME_COUNT(5, 8)       // left of the windup when a charge has to have started
-#define CHARGE_BLEND_LEAD_FRAMES BATTER_FRAME_COUNT(6, 6)       // left of the windup when the stance blend has to end
+#define SWING_ANIM_LEAD_FRAMES BATTER_FRAME_COUNT(6, 6)         // before the ball reaches the batter, when the swing animation starts
 
-#define BODY_CHECK_FRAMES FIELDER_FRAME_COUNT(1, 6)             // from the throw's arrival until a body check can happen
-#define TAG_OUT_BY_FRAMES FIELDER_FRAME_COUNT(2, 1)             // how early a tag out counts as, and how far a chasing fielder is projected
+#define SLIDE_OR_BODY_CHECK_FRAMES FIELDER_FRAME_COUNT(1, 6)    // left of a slide when a tag is decided, and from the throw's arrival until a body check can happen
+#define TAG_COMPLETE_FRAMES FIELDER_FRAME_COUNT(2, 1)           // from the start of a tag until it lands, and how far a chasing fielder is projected
 #define TAG_ANIMATION_FRAMES FIELDER_FRAME_COUNT(3, 15)         // length of a tag
 #define CATCHER_WAIT_FRAMES FIELDER_FRAME_COUNT(4, 45)          // that the catcher waits after a third strike gets away
 #define FIELDER_SETTLE_FRAMES FIELDER_FRAME_COUNT(5, 60)        // from the start of a pitch until fielders are in place

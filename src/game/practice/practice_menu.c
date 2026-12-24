@@ -413,7 +413,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF_CENTER;
         g_Minigame.charLoadSlot = -1;
 
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_Practice.characterLoadStarted = FALSE;
         g_Practice.practiceState++;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
@@ -423,14 +423,14 @@ void practiceMenu_characterSelectStateHandling(void) {
     }
     case PRACTICE_STATE_1: {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        if (g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.framesInGameStatusStep == 1) {
             InputStruct* input = &g_Controls[g_Practice.playerPort];
             int sel = charGrid_moveCursor(g_Practice.playerPort, input->buttonInput, input->newButtonInput, input->repeatButtonInput, 0);
 
             g_Minigame.selectSlots[g_Practice.playerPort].charID = sel;
             g_Minigame.battingHandedness[g_Practice.playerPort] = PLAYER_KEY(g_Minigame.selectSlots[g_Practice.playerPort].charID);
         }
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(30)) {
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(30)) {
             g_Minigame.charSelectState = 0;
             g_Practice.practiceState++;
         }
@@ -445,7 +445,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         if (!practice_loadCharacterVoices()) {
             break;
         }
-        if (g_GameLogic.framesInGameStatus_copy >= FRAMES(90)) {
+        if (g_GameLogic.framesInGameStatusStep >= FRAMES(90)) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (sceneTransition.covered != 0) {
@@ -466,11 +466,11 @@ void practiceMenu_characterSelectStateHandling(void) {
         setTutorialState(TUTORIAL_STATE_LOADING);
         break;
     case PRACTICE_STATE_5:
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_Practice.practiceState++;
         break;
     case PRACTICE_STATE_6:
-        if (g_GameLogic.framesInGameStatus_copy >= 15) {
+        if (g_GameLogic.framesInGameStatusStep >= 15) {
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FREEPLAY);
         }
         break;
@@ -505,11 +505,11 @@ void practiceMenu_updateCharacterSelect(void) {
                 g_Minigame.selectSlots[i].confirmedInd = TRUE;
                 charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
                 playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
-                g_GameLogic.framesInGameStatus_copy = 0;
+                g_GameLogic.framesInGameStatusStep = 0;
                 g_Practice.practiceState = PRACTICE_STATE_3;
             }
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_Practice.practiceState = PRACTICE_STATE_5;
             sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             break;

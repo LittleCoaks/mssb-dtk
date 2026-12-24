@@ -161,7 +161,7 @@ void animatePracticeScene(void) {
 }
 
 void practice_drawHud(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0 && g_Practice.instructionNumber < 0) {
+    if (g_GameLogic.hudShowRequestedInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0 && g_Practice.instructionNumber < 0) {
         u8 level = g_Practice.practiceLevel;
 
         g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 1;
@@ -271,7 +271,7 @@ void practiceMenu_insertScenes(void) {
         }
     }
     if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
-        if (g_Practice.practiceState == PRACTICE_STATE_1 && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_Practice.practiceState == PRACTICE_STATE_1 && g_GameLogic.framesInGameStatusStep == 1) {
             if (g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_SHOWN] == 0) {
                 g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED] = 1;
                 insertSceneTask(practiceMenu_subMenu_init, 2);

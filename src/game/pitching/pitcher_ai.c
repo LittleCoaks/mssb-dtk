@@ -36,7 +36,7 @@ typedef enum _AI_CURVE_TYPE {
 // .text:0x000219A0 size:0x2C mapped:0x80660A34
 void resetPitcherPreAB(void) {
     g_AiLogic.nStarPitchesThrownThisAB = 0;
-    g_AiLogic.aIMoundLocationX = 0.0f;
+    g_AiLogic.aIDesiredMoundX = 0.0f;
     g_AiLogic.aIMoundLocationIndex = 2;
     g_AiLogic.always0_fixedPickoffChanceInd = 0;
 }
@@ -91,7 +91,7 @@ void pitcherAINewBatter(void) {
 }
 
 // .text:0x000215AC size:0x1BC mapped:0x80660640
-void pitcherAI_prePitchSetConstants(void) {
+void pitcherAI_updatePrePitch(void) {
     if (g_Pitcher.currentStateFrameCounter == 1) {
         pitcherAISelectMoundLocation();
     }
@@ -216,7 +216,7 @@ void pitcherAISetCurve(void) {
         g_AiLogic.aiPitchCurveEndingX = aIPitchCurveEndingXConstants[loc];
     }
     g_AiLogic.pitchAIDelayCurveStart = 0;
-    prob = pitchAIDelayPitchStartProbabilities[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
+    prob = aiPitchCurveAtOnceProbabilities[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     if (prob < RandomInt_Game(100)) {
         g_AiLogic.pitchAIDelayCurveStart = 1;
     }
@@ -228,7 +228,7 @@ void pitcherAISelectMoundLocation(void) {
     f32 step;
 
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
-        g_AiLogic.aIMoundLocationX = 0.0f;
+        g_AiLogic.aIDesiredMoundX = 0.0f;
         return;
     }
     idx = RandomIndexFromWeights(aIMoundLocationProbabilities[g_Pitcher.charClass], ARRAY_COUNT(aIMoundLocationProbabilities[0]));
@@ -236,7 +236,7 @@ void pitcherAISelectMoundLocation(void) {
         g_AiLogic.aIMoundLocationIndex = idx;
         step = pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MAX_X] - pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MIN_X];
         step /= 5.0f;
-        g_AiLogic.aIMoundLocationX = step * idx + pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MIN_X];
+        g_AiLogic.aIDesiredMoundX = step * idx + pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MIN_X];
     }
 }
 
@@ -247,19 +247,19 @@ void movePitcherOnMound(void) {
     if (g_Pitcher.currentStateFrameCounter < 30) {
         return;
     }
-    if (g_AiLogic.aIMoundLocationX == g_Pitcher.pitcher.x) {
+    if (g_AiLogic.aIDesiredMoundX == g_Pitcher.pitcher.x) {
         return;
     }
-    diff = g_AiLogic.aIMoundLocationX - g_Pitcher.pitcher.x;
+    diff = g_AiLogic.aIDesiredMoundX - g_Pitcher.pitcher.x;
     if (diff > 0.0f) {
         if (diff <= pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_STEP]) {
-            g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
+            g_Pitcher.pitcher.x = g_AiLogic.aIDesiredMoundX;
         } else {
             g_Pitcher.pitcher.x += pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_STEP];
         }
     } else {
         if (diff >= -pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_STEP]) {
-            g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
+            g_Pitcher.pitcher.x = g_AiLogic.aIDesiredMoundX;
         } else {
             g_Pitcher.pitcher.x -= pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_STEP];
         }

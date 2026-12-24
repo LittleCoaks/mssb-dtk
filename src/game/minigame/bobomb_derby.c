@@ -340,7 +340,7 @@ void bOD_PrepareNextPitch(void) {
 
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = TRUE;
-        g_GameLogic.hudElementLoadingInd = TRUE;
+        g_GameLogic.hudShowRequestedInd = TRUE;
     } else {
         g_GameLogic.playersJustReset = FALSE;
     }

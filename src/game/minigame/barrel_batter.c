@@ -110,7 +110,7 @@ void barrelBatterSwitcher(void) {
         break;
     case GAME_STATUS_GAME_START_MOVIE:
     case GAME_STATUS_END_OF_GAME:
-    case GAME_STATUS_0xA:
+    case GAME_STATUS_LOAD_RUNNERS:
     case GAME_STATUS_PAUSED:
     case GAME_STATUS_0xC:
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
@@ -121,7 +121,7 @@ void barrelBatterSwitcher(void) {
     case GAME_STATUS_HOMERUN_END:
     case GAME_STATUS_HOMERUN_LAP:
     case GAME_STATUS_BATTER_CELEBRATION:
-    case GAME_STATUS_STAR_CHANCE_VS:
+    case GAME_STATUS_VS_SCREEN:
     case GAME_STATUS_CHAMPIONSHIP:
     case GAME_STATUS_0x18:
         break;
@@ -287,7 +287,7 @@ void bB_prepareNextPitch(void) {
 
     if (g_GameLogic.playersResetPending) {
         g_GameLogic.playersJustReset = TRUE;
-        g_GameLogic.hudElementLoadingInd = TRUE;
+        g_GameLogic.hudShowRequestedInd = TRUE;
     } else {
         g_GameLogic.playersJustReset = FALSE;
     }
@@ -311,16 +311,16 @@ void barrelBatterTransitionToMainFunction(void) {
     case BB_TURN_END_STEP_DROP_BARRELS:
         bB_startDropAll();
         g_Minigame.turnNumberWithinRound++;
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep++;
         break;
     case BB_TURN_END_STEP_WAIT:
         if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
-            if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WIN_WAIT]) {
+            if (g_GameLogic.framesInGameStatusStep >= bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WIN_WAIT]) {
                 g_GameLogic.gameStatusStep++;
             }
         } else {
-            if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_TURN_END_WAIT]) {
+            if (g_GameLogic.framesInGameStatusStep >= bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_TURN_END_WAIT]) {
                 g_GameLogic.gameStatusStep++;
             }
         }
@@ -655,7 +655,7 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
     counter = g_Ball.framesSinceHit;
     if (counter <= 0 || g_Minigame.barrelBatter_scoreCalculatedInd ||
         g_Ball.ballPosition.z < barrelBaseCoordinates[0].z - bB_barrelConsts[VIDEO_RATE][BB_BARREL_CONST_HALF_WIDTH] ||
-        g_Batter.contactType < HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_LEFT_NICE) {
+        g_Batter.contactType < HIT_CONTACT_TYPE_LEFT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_RIGHT_NICE) {
         return;
     }
 

@@ -187,7 +187,7 @@ void spawnContactWordSprite(void) {
     int type;
 
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) == 0) {
-        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didNonCaptainStarSwingConnect != 0) {
+        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didChargedNonCaptainStarSwingConnect != 0) {
             type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = CONTACT_WORD_BUNT;
@@ -360,16 +360,16 @@ void ballAnimations(void) {
             (g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT ||
              g_FieldingLogic.liveBallReason ||
              g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) &&
-            ((g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
-              g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_POST_HIT) ||
+            ((g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_AT_BAT_ENDED &&
+              g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_AT_BAT_CLEANUP) ||
              // the demos show the ball for longer after a hit
              g_Pitcher.currentStateFrameCounter < DEMO_VALUE(10, 1) || g_FieldingLogic.liveBallReason) &&
             g_Ball.wallHitCount < 2 && !g_Batter.hitByPitch && !g_Pitcher.peachDaisyStarAnimationOn &&
-            !g_Batter.invisibleBallForPeachStarHit &&
+            !g_Batter.invisibleBallForPeachDaisyStarHit &&
             (g_d_GameSettings.StadiumID != STADIUM_ID_YOHSI_PARK || !g_Ball.pauseBallMovementWhenInPlant) &&
             (!(g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT ||
-               g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT ||
-               g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_POST_HIT) ||
+               g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_AT_BAT_ENDED ||
+               g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_AT_BAT_CLEANUP) ||
              g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY)) {
             model->visible = TRUE;
         }
@@ -516,7 +516,7 @@ void ballVisuals_updateLandingMarker(void) {
 #if VERSION >= VERSION_JP // the demos hide the marker while the ball itself is invisible
     if (g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_PEACH || g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_DAISY) {
 #else
-    if (g_Batter.invisibleBallForPeachStarHit) {
+    if (g_Batter.invisibleBallForPeachDaisyStarHit) {
 #endif
         return;
     }
@@ -789,9 +789,9 @@ void displayBallTrail(void) {
                 stopBallTrail();
             }
         } else if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE &&
-                   g_Batter.didNonCaptainStarSwingConnect) {
+                   g_Batter.didChargedNonCaptainStarSwingConnect) {
             setupBallTrailEffect(11, 90);
-        } else if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy) {
+        } else if (g_Ball.hasKnockbackEnergyInd) {
             setupBallTrailEffect(4, 90);
         } else {
             setupBallTrailEffect(3, 90);

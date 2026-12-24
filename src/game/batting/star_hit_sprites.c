@@ -76,7 +76,7 @@ void updateAtBatEffects(void) {
     animateStarHits_Pitches();
     dryBonesHitByPitch_update();
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
-        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didNonCaptainStarSwingConnect != 0) {
+        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didChargedNonCaptainStarSwingConnect != 0) {
             type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = CONTACT_WORD_BUNT;

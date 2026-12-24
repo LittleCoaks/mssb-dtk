@@ -1031,16 +1031,16 @@ s32 camMotionsHomeRunTrot[] = { 33, 34, 35, 36, 35, 34 };
 s32 camMotionsReplayPitchA[] = { 15, 16, 17, 18, 19, 20 };
 s32 camMotionsBatterCloseUpRightHanded[] = { 215, 216, 217, 218, 219, 220 };
 s32 camMotionsBatterCloseUpLeftHanded[] = { 221, 222, 223, 224, 225, 226 };
-s32 camMotionsStarChanceMatchupRightHanded[] = { 209, 210, 211 };
-s32 camMotionsStarChanceMatchupLeftHanded[] = { 212, 213, 214 };
-s32 camMotionsStarChanceMatchup[] = { 244, 245, 246 };
-s32 camMotionsStarChanceSecondCloseUp[] = { 247, 248, 249 };
-s32 camMotionsStarChanceSecondThirdCloseUp[] = { 254, 255 };
-s32 camMotionsStarChanceThirdCloseUp[] = { 250, 251, 252 };
-s32 camMotionsStarChanceBasesLoadedCloseUp[] = { 256, 257, 258 };
-s32 camMotionsStarChanceSecond[] = { 229, 230, 231, 232, 233 };
-s32 camMotionsStarChanceThird[] = { 237, 238, 239 };
-s32 camMotionsStarChanceSecondThird[] = { 234, 235, 236 };
+s32 camMotionsVsMatchupRightHanded[] = { 209, 210, 211 };
+s32 camMotionsVsMatchupLeftHanded[] = { 212, 213, 214 };
+s32 camMotionsVsMatchup[] = { 244, 245, 246 };
+s32 camMotionsVsSecondCloseUp[] = { 247, 248, 249 };
+s32 camMotionsVsSecondThirdCloseUp[] = { 254, 255 };
+s32 camMotionsVsThirdCloseUp[] = { 250, 251, 252 };
+s32 camMotionsVsBasesLoadedCloseUp[] = { 256, 257, 258 };
+s32 camMotionsVsSecond[] = { 229, 230, 231, 232, 233 };
+s32 camMotionsVsThird[] = { 237, 238, 239 };
+s32 camMotionsVsSecondThird[] = { 234, 235, 236 };
 s32 camMotionsUnused21[] = { 227, 228 };
 s32 camMotionsSplitLeftHandedA[] = { 260 };
 s32 camMotionsSplitRightHandedB[] = { 261 };
@@ -1089,16 +1089,16 @@ s32 camMotionsToyFieldInningChange2[] = { 300, 301 };
 s32 camMotionsToyFieldInningChange3[] = { 302, 303 };
 s32 camMotionsResults[] = { 264, 265 };
 s32 camMotionsGameResultsEnd[] = { 266, 267 };
-s32 camMotionsStarChancePlayOver[] = { 306, 307, 308 };
+s32 camMotionsPitcherChange[] = { 306, 307, 308 };
 s32 camMotionsUnused66[] = { 310, 311, 312 };
 s32 camMotionsSoloMinigameResultsEnd[] = { 273, 274 };
 s32* camMotionSets[] = {
     camMotionsUnused0, camMotionsUnused1,
     camMotionsUnused2, camMotionsBodyCheckHitLeft, camMotionsBodyCheckHitRight, camMotionsUnused5,
     camMotionsUnused6, camMotionsHomeRunTrot, camMotionsReplayPitchA, camMotionsBatterCloseUpRightHanded,
-    camMotionsBatterCloseUpLeftHanded, camMotionsStarChanceMatchupRightHanded, camMotionsStarChanceMatchupLeftHanded, camMotionsStarChanceMatchup,
-    camMotionsStarChanceSecondCloseUp, camMotionsStarChanceSecondThirdCloseUp, camMotionsStarChanceThirdCloseUp, camMotionsStarChanceBasesLoadedCloseUp,
-    camMotionsStarChanceSecond, camMotionsStarChanceThird, camMotionsStarChanceSecondThird, camMotionsUnused21,
+    camMotionsBatterCloseUpLeftHanded, camMotionsVsMatchupRightHanded, camMotionsVsMatchupLeftHanded, camMotionsVsMatchup,
+    camMotionsVsSecondCloseUp, camMotionsVsSecondThirdCloseUp, camMotionsVsThirdCloseUp, camMotionsVsBasesLoadedCloseUp,
+    camMotionsVsSecond, camMotionsVsThird, camMotionsVsSecondThird, camMotionsUnused21,
     camMotionsSplitLeftHandedA, camMotionsSplitRightHandedB, camMotionsSplitLeftHandedB, camMotionsSplitRightHandedA,
     camMotionsHomeRunBallHitLeft, camMotionsHomeRunBallHitRight, camMotionsHomeRunPitch, camMotionsReplayPitchB,
     camMotionsReplayHitLeft, camMotionsReplayHitRight, camMotionsRbiContactHitLeft, camMotionsRbiContactHitRight,
@@ -1115,7 +1115,7 @@ s32* camMotionSets[] = {
 #endif
     camMotionsToyFieldStart1,
     camMotionsToyFieldStart2, camMotionsToyFieldStart3, camMotionsToyFieldInningChange1, camMotionsToyFieldInningChange2,
-    camMotionsToyFieldInningChange3, camMotionsResults, camMotionsGameResultsEnd, camMotionsStarChancePlayOver,
+    camMotionsToyFieldInningChange3, camMotionsResults, camMotionsGameResultsEnd, camMotionsPitcherChange,
     camMotionsUnused66, camMotionsSoloMinigameResultsEnd,
 };
 s32 replayScenesHomeRun[] = {
@@ -1749,7 +1749,7 @@ s32 camScene_tripleCelebration[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_END,
 };
-s32 camScene_starChanceSecond[] = {
+s32 camScene_vsSecond[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 240,
@@ -1758,7 +1758,7 @@ s32 camScene_starChanceSecond[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 32,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND, 5,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_SECOND, 5,
     CAM_CMD_WAIT, 60,
     CAM_CMD_ANIM_SETUP, 38,
     CAM_CMD_WALK_TO, 3,
@@ -1768,7 +1768,7 @@ s32 camScene_starChanceSecond[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceThird[] = {
+s32 camScene_vsThird[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 240,
@@ -1777,7 +1777,7 @@ s32 camScene_starChanceThird[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_THIRD, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_THIRD, 3,
     CAM_CMD_WAIT, 70,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -1792,7 +1792,7 @@ s32 camScene_starChanceThird[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceSecondThird[] = {
+s32 camScene_vsSecondThird[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 270,
@@ -1801,7 +1801,7 @@ s32 camScene_starChanceSecondThird[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_THIRD, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_SECOND_THIRD, 3,
     CAM_CMD_ANIM_SETUP, 38,
     CAM_CMD_WALK_TO, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 60,
@@ -1816,7 +1816,7 @@ s32 camScene_starChanceSecondThird[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceBasesLoaded[] = {
+s32 camScene_vsBasesLoaded[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_FILTER, 1,
@@ -1865,7 +1865,7 @@ s32 camScene_starChanceBasesLoaded[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceMatchup[] = {
+s32 camScene_vsMatchup[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 330,
@@ -1874,7 +1874,7 @@ s32 camScene_starChanceMatchup[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_MATCHUP, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_MATCHUP, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 10,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -1896,7 +1896,7 @@ s32 camScene_starChanceMatchup[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceFinalTwoOuts[] = {
+s32 camScene_vsFinalTwoOuts[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 180,
@@ -1905,7 +1905,7 @@ s32 camScene_starChanceFinalTwoOuts[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_VS_MATCHUP_LEFT_HANDED, CAM_MOTIONS_VS_MATCHUP_RIGHT_HANDED, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 20,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -1927,7 +1927,7 @@ s32 camScene_starChanceFinalTwoOuts[] = {
     CAM_CMD_WAIT_MOTION_END,
     CAM_CMD_END,
 };
-s32 camScene_starChanceSecondCloseUp[] = {
+s32 camScene_vsSecondCloseUp[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 500,
@@ -1936,7 +1936,7 @@ s32 camScene_starChanceSecondCloseUp[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_CLOSE_UP, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_SECOND_CLOSE_UP, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 5,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -1960,7 +1960,7 @@ s32 camScene_starChanceSecondCloseUp[] = {
     CAM_CMD_WAIT_ANIM_END, 9,
     CAM_CMD_END,
 };
-s32 camScene_starChanceThirdCloseUp[] = {
+s32 camScene_vsThirdCloseUp[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 330,
@@ -1969,7 +1969,7 @@ s32 camScene_starChanceThirdCloseUp[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_THIRD_CLOSE_UP, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_THIRD_CLOSE_UP, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 10,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -1993,7 +1993,7 @@ s32 camScene_starChanceThirdCloseUp[] = {
     CAM_CMD_WAIT_ANIM_END, 9,
     CAM_CMD_END,
 };
-s32 camScene_starChanceSecondThirdCloseUp[] = {
+s32 camScene_vsSecondThirdCloseUp[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 400,
@@ -2002,7 +2002,7 @@ s32 camScene_starChanceSecondThirdCloseUp[] = {
     CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_THIRD_CLOSE_UP, 2,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_SECOND_THIRD_CLOSE_UP, 2,
     CAM_CMD_WAIT_SCRIPT_FRAME, 5,
     CAM_CMD_ANIM_SETUP, 38,
     CAM_CMD_WALK_TO, 3,
@@ -2026,7 +2026,7 @@ s32 camScene_starChanceSecondThirdCloseUp[] = {
     CAM_CMD_WAIT_ANIM_END, 9,
     CAM_CMD_END,
 };
-s32 camScene_starChanceBasesLoadedCloseUp[] = {
+s32 camScene_vsBasesLoadedCloseUp[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 330,
@@ -2035,7 +2035,7 @@ s32 camScene_starChanceBasesLoadedCloseUp[] = {
     CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_BASES_LOADED_CLOSE_UP, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_VS_BASES_LOADED_CLOSE_UP, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 5,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -2074,7 +2074,7 @@ s32 camScene_unused95[] = {
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_VS_MATCHUP_LEFT_HANDED, CAM_MOTIONS_VS_MATCHUP_RIGHT_HANDED, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 5,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -2102,7 +2102,7 @@ s32 camScene_unused95[] = {
 #endif
     CAM_CMD_END,
 };
-s32 camScene_starChanceMatchupSplit[] = {
+s32 camScene_vsMatchupSplit[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 339,
@@ -2112,7 +2112,7 @@ s32 camScene_starChanceMatchupSplit[] = {
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
     CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
-    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_VS_MATCHUP_LEFT_HANDED, CAM_MOTIONS_VS_MATCHUP_RIGHT_HANDED, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 5,
     CAM_CMD_ANIM_SETUP, 37,
     CAM_CMD_WALK_TO, 2,
@@ -2473,7 +2473,7 @@ s32 camScene_soloMinigameResults[] = {
 #endif
     CAM_CMD_END,
 };
-s32 camScene_starChancePlayOver[] = {
+s32 camScene_pitcherChange[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_FILTER, 0,
@@ -2486,7 +2486,7 @@ s32 camScene_starChancePlayOver[] = {
     CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
     CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
     CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
-    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_PLAY_OVER, 3,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_PITCHER_CHANGE, 3,
     CAM_CMD_WAIT_SCRIPT_FRAME, 120,
     CAM_CMD_CROSSFADE, 15,
     CAM_CMD_WAIT, 1,
@@ -2501,7 +2501,7 @@ s32 camScene_starChancePlayOver[] = {
     CAM_CMD_WAIT_SCRIPT_FRAME, 250,
     CAM_CMD_END,
 };
-s32 camScene_starChanceSetup1[] = {
+s32 camScene_vsSetup1[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_END,
@@ -2533,16 +2533,16 @@ s32 *camSceneScripts[] = {
     camScene_replayBigCatch, camScene_unused73, camScene_replayBigCatchBodyCheck, camScene_replayForceOut,
     camScene_homeRunTrot, camScene_unused77, camScene_unused78, camScene_homeRunCelebration,
     camScene_unused80, camScene_unused81, camScene_singleCelebration, camScene_doubleCelebration,
-    camScene_tripleCelebration, camScene_starChanceSecond, camScene_starChanceThird, camScene_starChanceSecondThird,
-    camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
-    camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
-    camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
+    camScene_tripleCelebration, camScene_vsSecond, camScene_vsThird, camScene_vsSecondThird,
+    camScene_vsBasesLoaded, camScene_vsMatchup, camScene_vsFinalTwoOuts, camScene_vsSecondCloseUp,
+    camScene_vsThirdCloseUp, camScene_vsSecondThirdCloseUp, camScene_vsBasesLoadedCloseUp, camScene_unused95,
+    camScene_vsMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
     camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship,
 #if VERSION < VERSION_JP // the demos have four more scripts
     camScene_demo103, camScene_demo104, camScene_demo105, camScene_demo106,
 #endif
     camScene_toyFieldTurnEnd,
-    camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
+    camScene_gameResults, camScene_soloMinigameResults, camScene_pitcherChange, camScene_vsSetup1,
     camScene_unusedSplit, camScene_unused109,
 };
 s32 camTrackKeySizes[] = {
@@ -3792,7 +3792,7 @@ void camScript_snapView(void) {
                 VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
                 camClampEyeHeight();
                 if (id < CAM_TARGET_BATTER_RUNNER && id >= 0) {
-                    f32 heading = g_Fielders[id].desiredMovementDirection;
+                    f32 heading = g_Fielders[id].facingAngleRadians;
                     heading = CAM_HALF_PI + heading;
                     PSMTXRotRad(rot, 'Y', -radianAngleReduction(heading));
                     camRotateEyeAround(rot, &offset, &g_Fielders[id].pos);
@@ -3982,7 +3982,7 @@ void camScript_updateView(void) {
                 VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
                 camClampEyeHeight();
                 if (id < CAM_TARGET_BATTER_RUNNER && id >= 0) {
-                    f32 heading = g_Fielders[id].desiredMovementDirection;
+                    f32 heading = g_Fielders[id].facingAngleRadians;
                     heading = CAM_HALF_PI + heading;
                     PSMTXRotRad(rot, 'Y', -radianAngleReduction(heading));
                     camRotateEyeAround(rot, &offset, &g_Fielders[id].pos);

@@ -53,7 +53,7 @@ typedef struct {
     /* 0x28 */ f32 batterAIDesiredXPosInBox;
     /* 0x2C */ f32 batterAIDesiredZPosInBox;
     /* 0x30 */ f32 batterAITrackBallPoorlyOffset;
-    /* 0x34 */ f32 aIMoundLocationX;
+    /* 0x34 */ f32 aIDesiredMoundX;
     /* 0x38 */ f32 aiPitchCurveEndingX;
     /* 0x3C */ f32 _3C;
     /* 0x40 */ s16 AIFrameToBeginPitch;
@@ -96,7 +96,7 @@ typedef struct {
     /* 0x69 */ u8 aIDesiredFrameToSwing;
     /* 0x6A */ E(u8, BATTER_AI_BOX_MOVE) batterAIBoxMoveState;
     /* 0x6B */ u8 batterAIBoxWaitFrames; // a Speed batter stands still this long before shifting in the box again
-    /* 0x6C */ u8 lastPitchFramesUntilPitchGetsToBatter;
+    /* 0x6C */ u8 lastPitchFlightFrames;
     /* 0x6D */ u8 lastPitchType;
     /* 0x6E */ u8 lastPitchBallLocZone;
     /* 0x6F */ u8 lastPitchMoundZone;

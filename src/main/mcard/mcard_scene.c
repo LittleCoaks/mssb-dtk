@@ -204,7 +204,7 @@ enum {
 };
 #endif
 
-/* Steps of unused_loadSaveSlotTask. */
+/* Steps of loadSaveSlotTask. */
 enum {
     LOAD_SLOT_START,
     LOAD_SLOT_BEGIN,
@@ -345,7 +345,7 @@ static char sCardTitle[EU_VALUE(0x60, 0x40)] = {
 };
 #endif
 
-void unused_loadSaveSlotTask(void);
+void loadSaveSlotTask(void);
 void memoryCardCheckTask(void);
 void checkCardTask(void);
 void readSaveTask(void);
@@ -2931,9 +2931,9 @@ void memoryCardTask(void) {
 }
 #endif
 
-#if VERSION < VERSION_JP // nothing calls this
-void unused_startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind) {
-    SceneNode* item = (SceneNode*)insertSceneTask(unused_loadSaveSlotTask, 0x8000);
+#if VERSION < VERSION_JP // the demos read the Challenge save again when a file is picked (challenge_save_select.c)
+void startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind) {
+    SceneNode* item = (SceneNode*)insertSceneTask(loadSaveSlotTask, 0x8000);
 
     item->step = 0;
     item->slot = slot;
@@ -2949,7 +2949,7 @@ void unused_startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockM
 }
 #endif
 
-void unused_loadSaveSlotTask(void) {
+void loadSaveSlotTask(void) {
     SceneNode* task = (SceneNode*)currentDrawingItem;
     SceneNode* child;
     SceneNode* parent;

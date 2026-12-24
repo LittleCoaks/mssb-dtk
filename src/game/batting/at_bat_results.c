@@ -351,7 +351,7 @@ void setAtBatResult(void) {
             }
             if (g_Ball.buntInd != 0) {
                 atBatBuntResult();
-            } else if (!noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance()) {
+            } else if (!setBaseHitAtBatResult()) {
                 if (fielderTracked) {
                     atBatResultsForOuts();
                 }
@@ -410,13 +410,13 @@ void setFoulAtBatResult(void) {
 }
 
 // .text:0x0009D374 size:0x1DC mapped:0x806DC408
-BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void) {
+BOOL setBaseHitAtBatResult(void) {
     s16 baseEarned;
     int runsThisPlay;
     BOOL runnerScoredOnlyRun = FALSE;
 
     if (g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_ON_HIT) {
-        // _A0 is the score at the start of the play.
+        // battingTeamScoreAtStartOfPlay is the score at the start of the play.
         runsThisPlay = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
         if (runsThisPlay == 1 && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             runnerScoredOnlyRun = TRUE;
@@ -552,7 +552,7 @@ void atBatBuntResult(void) {
         return;
     }
 
-    // BUG: _9E is the runs already in this inning when the play started, so this is never true. The
+    // BUG: inningRunsAtStartOfPlay is the runs already in this inning when the play started, so this is never true. The
     // comparison looks reversed: a run scoring on the bunt would make the right side larger.
     if (g_Scores.inningRunsAtStartOfPlay > g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1]) {
         storedInningInfo.abResultTemporary = DETAILED_RESULT_SQUEEZE_BUNT_CAUGHT;

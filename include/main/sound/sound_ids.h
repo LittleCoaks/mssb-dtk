@@ -103,8 +103,8 @@ typedef enum _SFX_MATCH {
     SFX_PITCH_MISS_SLOW = SOUND_ID(362), // the pitch passes the batter, below speed 0x91
     SFX_PITCH_MISS_FAST = SOUND_ID(363), // the pitch passes the batter, speed 0x91 or more
     SFX_BALL_CAUGHT = SOUND_ID(364), // probable
-    SFX_THROW_FAST = SOUND_ID(365), // a boosted throw
-    SFX_THROW_NORMAL = SOUND_ID(366),
+    SFX_THROW_NORMAL = SOUND_ID(365),
+    SFX_THROW_FAST = SOUND_ID(366), // a boosted smash throw
     SFX_BOBBLE = SOUND_ID(367), // a fielder bobbles the ball; probable
     SFX_HIT_BY_PITCH = SOUND_ID(368),
     SFX_RUNNER_SLIDE = SOUND_ID(369),
@@ -145,7 +145,7 @@ typedef enum _SFX_MATCH {
     SFX_BOUNCE_YOSHI_GRASS = SOUND_ID(420), // collision type GRASS in Yoshi Park
     SFX_STAR_EFFECT_START = SOUND_ID(421), // the effect of a star pitch or star swing starts
     SFX_CAPTAIN_STAR_BURST = SOUND_ID(422), // the burst of a captain's star pitch or star swing
-    SFX_STAR_CHANCE_VS = SOUND_ID(423), // a star chance on the VS screen
+    SFX_VS_SCREEN = SOUND_ID(423), // the VS screen splits
     SFX_FIELDING_ABILITY = SOUND_ID(424), // laser, quick throw, sliding, tongue, suction, magical and super catches
     SFX_HUD_STAR_CHANCE = SOUND_ID(425),
     SFX_CHEMISTRY_LINK = SOUND_ID(427), // a throw or assist between two characters with good chemistry; probable

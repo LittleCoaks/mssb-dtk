@@ -13,7 +13,7 @@ void movePitcherOnMound(void);
 void pitcherAISelectMoundLocation(void);
 void pitcherAISetCurve(void);
 void pitcherAISelectPitch(void);
-void pitcherAI_prePitchSetConstants(void);
+void pitcherAI_updatePrePitch(void);
 void pitcherAINewBatter(void);
 void resetPitcherPreAB(void);
 int aIPickoff(void);

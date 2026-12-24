@@ -359,7 +359,7 @@ void toyfieldSimulation(void) {
     int i;
     s16* latest;
 
-    g_GameLogic.hudElementLoadingInd = 0;
+    g_GameLogic.hudShowRequestedInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
     // Not latest = g_Minigame.miniGameLatestPoints: the compiler then shares one base with the
     // miniGameLatestPoints[...] update below (lhax in place of lha 0x1898).
@@ -429,9 +429,9 @@ void toyfieldSimulation(void) {
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
         highLevelSimulationFlag[0] = TRUE;
         SATURATING_INCREMENT(pauseControl.stateFrames);
-        pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
-        pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
-        pauseControl.input[2] = g_Controls[pauseControl.port].repeatButtonInput;
+        pauseControl.input[0] = g_Controls[pauseControl.teamOrPort].buttonInput;
+        pauseControl.input[1] = g_Controls[pauseControl.teamOrPort].newButtonInput;
+        pauseControl.input[2] = g_Controls[pauseControl.teamOrPort].repeatButtonInput;
         howToPlayScreen();
         break;
     }
@@ -962,13 +962,13 @@ void toyField_prepareNextPitch(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
+    g_FieldingLogic.restartPlayOverCounterInd = FALSE;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending) {
         g_GameLogic.playersJustReset = TRUE;
-        g_GameLogic.hudElementLoadingInd = TRUE;
+        g_GameLogic.hudShowRequestedInd = TRUE;
     } else {
         g_GameLogic.playersJustReset = FALSE;
     }
@@ -1139,7 +1139,7 @@ void toyFieldLiveBall(void) {
         }
     }
     ballPhysics();
-    miniGameDash();
+    minigame_updateFieldersLiveBall();
     if (g_Minigame.toyField_allPanelsHitFrames != 0) {
         if (g_Minigame.toyField_allPanelsBonusState == TOY_FIELD_ALL_PANELS_NONE) {
             toyFieldApplyBallResult();
@@ -1270,14 +1270,14 @@ void toyFieldInningTransition(void) {
             }
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep = TOY_FIELD_INNING_STEP_WAIT;
         break;
     case TOY_FIELD_INNING_STEP_WAIT:
         done = FALSE;
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][2]) {
             done = TRUE;
-        } else if (g_GameLogic.framesInGameStatus_copy >= minigameTuningConstants[VIDEO_RATE][1]) {
+        } else if (g_GameLogic.framesInGameStatusStep >= minigameTuningConstants[VIDEO_RATE][1]) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 done = TRUE;
             }
@@ -1317,16 +1317,16 @@ void toyField_endOfGame(void) {
     case TOY_FIELD_END_STEP_WAIT_RESULTS:
         if (g_GameLogic.framesInGameStatus > FRAMES(1800)) {
             g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
         } else if (g_GameLogic.framesInGameStatus > FRAMES(300)) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
-                g_GameLogic.framesInGameStatus_copy = 0;
+                g_GameLogic.framesInGameStatusStep = 0;
             }
         }
         break;
     case TOY_FIELD_END_STEP_RESULTS_DONE:
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatusStep > 30) {
             if (g_Minigame.challengeModeInd != 0) {
                 g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT;
             } else {
@@ -1364,7 +1364,7 @@ void toyFieldCheckForPause(void) {
         if (port >= 0 && g_Minigame.playerSlots.aiControlledInd[i] == 0 &&
             (g_Controls[port].newButtonInput & INPUT_BUTTON_START)) {
             pauseControl.isPaused = 1;
-            pauseControl.port = g_Minigame.playerSlots.characterIndex[i];
+            pauseControl.teamOrPort = g_Minigame.playerSlots.characterIndex[i];
             pauseMenu_setScreen(0);
             QueueTextToDisplay(14, 0);
             break;
@@ -1389,9 +1389,9 @@ void toyFieldPause(void) {
     SATURATING_INCREMENT(pauseControl.counter);
     SATURATING_INCREMENT(pauseControl.stateFrames);
     highLevelSimulationFlag[0] = TRUE;
-    pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
-    pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
-    pauseControl.input[2] = g_Controls[pauseControl.port].repeatButtonInput;
+    pauseControl.input[0] = g_Controls[pauseControl.teamOrPort].buttonInput;
+    pauseControl.input[1] = g_Controls[pauseControl.teamOrPort].newButtonInput;
+    pauseControl.input[2] = g_Controls[pauseControl.teamOrPort].repeatButtonInput;
     switch (pauseControl.state) {
     case TOY_FIELD_PAUSE_STATE_INIT:
         pauseControl.cursor = 0;
@@ -1438,7 +1438,7 @@ void toyFieldPause(void) {
     case TOY_FIELD_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(pauseControl.input[1])) {
         case EXIT_MENU_RESULT_QUIT:
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
         case EXIT_MENU_RESULT_CANCEL:
@@ -1447,7 +1447,7 @@ void toyFieldPause(void) {
         }
         break;
     case TOY_FIELD_PAUSE_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition.covered != 0) {
@@ -1560,11 +1560,11 @@ void toyFieldPostMenu(void) {
         break;
     }
     case POST_TOY_FIELD_STATE_QUIT_PROMPT:
-        switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
+        switch (exitMenu_main(g_Controls[pauseControl.teamOrPort].newButtonInput)) {
         case EXIT_MENU_RESULT_QUIT:
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
         case EXIT_MENU_RESULT_CANCEL:
@@ -1573,7 +1573,7 @@ void toyFieldPostMenu(void) {
         }
         break;
     case POST_TOY_FIELD_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition.covered != 0) {
@@ -1589,7 +1589,7 @@ void toyFieldPostMenu(void) {
 void toyFieldPostMenuInput(void) {
     int pressed = checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A);
     if (pressed) {
-        pauseControl.port = pressed - 1;
+        pauseControl.teamOrPort = pressed - 1;
         if (pauseControl.cursor == 2) {
             exitMenu_resetFrame();
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT_PROMPT;

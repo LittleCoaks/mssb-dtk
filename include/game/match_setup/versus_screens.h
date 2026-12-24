@@ -9,8 +9,8 @@
 #define CHARACTER_TABLE_LENGTH (NUM_CHOOSABLE_CHARACTERS + 1)
 
 #define VS_SITUATION_COUNT 33
-// Row 0x1C of vsSituations, a captain against a captain (captainMatchup 1). Exhibition games pick it from the table; the Challenge scout star mission reuses it.
-#define VS_SITUATION_CAPTAIN_MATCHUP 0x1C
+// Row 0x1C of vsSituations, a pair marked in vsMatchupTable, or a captain against a captain (specialMatchup 1). Exhibition games pick it from the table; the Challenge scout star mission reuses it.
+#define VS_SITUATION_SPECIAL_MATCHUP 0x1C
 
 // One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
 // records once chosen.
@@ -21,9 +21,9 @@ typedef struct VsSituation {
     /*0x0C*/ s32 runnerOnFirst;
     /*0x10*/ s32 runnerOnSecond;
     /*0x14*/ s32 runnerOnThird;
-    /*0x18*/ s32 leadRequirement;
+    /*0x18*/ s32 tyingRunThreat; // compared with vsScreen_getTyingRunThreat
     /*0x1C*/ s32 scoreOrder;
-    /*0x20*/ s32 captainMatchup;
+    /*0x20*/ s32 specialMatchup;
     /*0x24*/ s32 oncePerGame;
     /*0x28*/ s32 oncePerInning;
     /*0x2C*/ s32 unused_2C;
@@ -51,7 +51,7 @@ int vsScreen_getTyingRunThreat(void);
 void versusScreen_emptyLoop(void);
 void championshipScreen(void);
 void vsScreenSetup_update(void);
-void starChanceVsScreen(void);
+void vsScreen_update(void);
 void homeRunTrot(void);
 void homeRunEnd(void);
 void postReplayBatterCelebration(void);

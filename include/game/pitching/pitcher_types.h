@@ -13,8 +13,8 @@ typedef enum {
     /* 0x2 */ PITCHER_ACTION_STATE_WINDUP,
     /* 0x3 */ PITCHER_ACTION_STATE_IN_AIR,
     /* 0x4 */ PITCHER_ACTION_STATE_NO_CONTACT,
-    /* 0x5 */ PITCHER_ACTION_STATE_HIT,
-    /* 0x6 */ PITCHER_ACTION_STATE_POST_HIT,
+    /* 0x5 */ PITCHER_ACTION_STATE_AT_BAT_ENDED,
+    /* 0x6 */ PITCHER_ACTION_STATE_AT_BAT_CLEANUP,
     /* 0x7 */ PITCHER_ACTION_STATE_HIT_BY_PITCH,
 } PITCHER_ACTION_STATE;
 
@@ -50,8 +50,8 @@ typedef enum _BULLET_PITCH_STAGE {
 // g_Pitcher.warioWaluStarAnimationStage: where a Wario or Waluigi star pitch is in its side-to-side swerve.
 typedef enum _WARIO_WALUIGI_PITCH_STAGE {
     WARIO_WALUIGI_PITCH_STAGE_NONE,              // 0: no swerve yet, or reset for the next pitch
-    WARIO_WALUIGI_PITCH_STAGE_SWERVING,          // 1: swerving; the ball model is drawn offset by the swerve
-    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: z is below entry 2 of the offset table; not drawn offset
+    WARIO_WALUIGI_PITCH_STAGE_SWERVING,          // 1: swerving; on odd frames the ball model is drawn mirrored
+    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: z is below entry 2 of the offset table; no longer drawn mirrored
 } WARIO_WALUIGI_PITCH_STAGE;
 
 // g_Pitcher.pickOffLoc: the base (BASE_FIRST to BASE_THIRD) of a pickoff throw, or one of these.
@@ -68,10 +68,10 @@ typedef struct _InMemPitcherType {
     /*0x024*/ VecXYZ pitchTarget; // where the ball is aimed: strike zone, or the next egg bounce
     /*0x030*/ VecXYZ hitEstimateStartPos; // start of the hit estimate made at contact; nothing sets it, so (0, 0, 0)
     /*0x03C*/ f32 _3C[6];
-    /*0x054*/ VecXZ estimatedEndingPos;
+    /*0x054*/ VecXZ estimatedEndingPos; // where the pitch crosses the strike plane; z holds the height
     /*0x05C*/ f32 pitchCurveAccelX;
     /*0x060*/ f32 pitchCurveAccelY; // always 0
-    /*0x064*/ f32 pitchCurveAccelRampX; // added to pitchCurveAccelX every frame
+    /*0x064*/ f32 pitchCurveAccelRampX; // what pitchCurveAccelX is set to while the pitch curves
     /*0x068*/ f32 pitchCurveAccelRampY; // always 0
     /*0x06C*/ VecXZ pitcherCoord;
     /*0x074*/ VecXZ centerOfStrikeZone;
@@ -82,17 +82,17 @@ typedef struct _InMemPitcherType {
     /*0x094*/ VecXYZ pitchRelease;
     /*0x0A0*/ f32 pitchLinearInterpolateX;
     /*0x0A4*/ f32 pitchLinearInterpolateY;
-    /*0x0A8*/ f32 frontOfPlateZ2;
+    /*0x0A8*/ f32 writeOnly_pitchTargetZ;
     /*0x0AC*/ f32 pitchSpeedScaler;
     /*0x0B0*/ f32 pitchZ_whenAirResistanceStarts;
     /*0x0B4*/ f32 airResistance_veloAdj;
     /*0x0B8*/ f32 moundZ; // 18.44
     /*0x0BC*/ f32 decelerationFactor;
     /*0x0C0*/ f32 verticalOffsetParabolaMidpoint;
-    /*0x0C4*/ f32 verticalGlobalParabolicVelo;
+    /*0x0C4*/ f32 verticalParabolaCoef;
     /*0x0C8*/ f32 pitchY_parabolicAdjustment;
     /*0x0CC*/ f32 horizontalOffsetParabolaMidpoint;
-    /*0x0D0*/ f32 horizontalGlobalParabolicVelo;
+    /*0x0D0*/ f32 horizontalParabolaCoef;
     /*0x0D4*/ f32 pitchX_parabolicAdjustment;
     /*0x0D8*/ f32 pitchXAtBatterNoCurve; // x where the pitch crosses the batter's z if it stops curving now
     /*0x0DC*/ f32 pitchXAtBatterWithCurve; // the same with the current curve kept on
@@ -118,10 +118,10 @@ typedef struct _InMemPitcherType {
     /*0x12E*/ E(s16, PICKOFF_TARGET) pickOffLoc; // 4noThrow/5Steal;
     /*0x130*/ s16 framesSinceAtBatEnded;
     /*0x132*/ s16 framesUntilBallReachesBatterZ;
-    /*0x134*/ s16 framesUntilPitchGetsToBatter;
+    /*0x134*/ s16 pitchFlightFrames; // from the release to the batter; set once
     /*0x136*/ s16 pitchChargeFrames;
-    /*0x138*/ s16 framesSinceFirstEggBounce;
-    /*0x13A*/ s16 ballBouncePeakZ;
+    /*0x138*/ s16 framesSinceLastEggBounce;
+    /*0x13A*/ s16 framesToEggBouncePeak;
     /*0x13C*/ s16 warioWaluStarHasPlayedSound;
     /*0x13E*/ E(u8, PITCHER_ACTION_STATE) pitcherActionState;
     /*0x13F*/ u8 AIInd;
@@ -142,8 +142,8 @@ typedef struct _InMemPitcherType {
     /*0x14E*/ E(u8, AT_BAT_END) strikeOutOrWalk;
     /*0x14F*/ u8 strikeZoneProcessNumber;
     /*0x150*/ u8 specialPitchTypeCode;
-    /*0x151*/ u8 frameBallCanStartBeingControlled; // first frame past pitchZ_whenAirResistanceStarts
-    /*0x152*/ u8 pitchInAirInd;
+    /*0x151*/ u8 frameAirResistanceStarts; // first frame past pitchZ_whenAirResistanceStarts
+    /*0x152*/ u8 framePitchPassesMound; // 0 until it is known
     /*0x153*/ u8 cancelParabolicAdjustmentInd;
     /*0x154*/ u8 pitchDidntResultInLiveBallInd;
     /*0x155*/ u8 framesUntilUnhittable;

@@ -521,7 +521,7 @@ void loadPracticeFiles(void) {
 }
 
 // .text:0x00059BCC size:0x60 mapped:0x80698C60
-int reloadFieldModelsStep(int frame) {
+int loadLineupModelsStep(int frame) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     if (frame < 1) {

@@ -14,7 +14,7 @@ typedef enum _MVP_END_GAME_STEP {
     MVP_END_GAME_STEP_MESSAGE_BOX = 5,        // "MVP recorded" message box (frame 1)
     MVP_END_GAME_STEP_SAVE_CARD = 6,          // memory card save for the MVP
     MVP_END_GAME_STEP_SCOREBOARD = 7,         // the banner is gone: the scoreboard menu runs (endOfGame_menuControl)
-    MVP_END_GAME_STEP_STAT_BOOK_CLOSE = 8,    // the stat book closes, then the menu goes back to the scoreboard side
+    MVP_END_GAME_STEP_SWITCH_SCREEN = 8,      // switches between the scoreboard and the stat book
     MVP_END_GAME_STEP_FADE_OUT = 9,           // the player chose to continue: fade out
     MVP_END_GAME_STEP_DONE = 10,              // stops the music, the scenes remove themselves
     MVP_END_GAME_STEP_EXIT = 11,              // championship game, or exit to the menu

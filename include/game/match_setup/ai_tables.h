@@ -10,7 +10,7 @@
 extern u8 invertAILevels[8];
 extern u8 aIMoundLocationProbabilities[4][6];
 extern u8 aiPitchWeakCurveProbabilities[4];
-extern u8 pitchAIDelayPitchStartProbabilities[4][4];
+extern u8 aiPitchCurveAtOnceProbabilities[4][4];
 extern f32 aIPitchCurveEndingXConstants[7];
 extern u8 chargePitchProb[DEMO_VALUE(1, 2)][4][4]; // the demos have one set, used with and without runners
 extern u8 changeUpProb[4][4];
@@ -31,6 +31,6 @@ extern s16 fielderAIThrowFramesMargin[VIDEO_RATES];
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 runnerAIThrowFramesAdjust[];
 
-extern u8 aiDashProbabilities[8];
+extern u8 aiDiveProbabilities[8];
 
 #endif // !__GAME_MATCH_SETUP_AI_TABLES_H_

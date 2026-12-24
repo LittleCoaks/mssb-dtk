@@ -289,7 +289,7 @@ several TUs. It is not:
 - **`fielder.c` is one TU, up to `0x59918`.** Its `.rodata 0xAC8-0xCC8` holds one table
   (at `0xAC8`) and a float pool that runs right up to `0xCC4`. The last pool user is
   `initFielders` (`0x596F8`); `initializeFielderConstants` reads `0xCC4`. The two
-  functions after it belong to fielder by other evidence: `ifCurrentFielderIsTakingOverBaseCovering`
+  functions after it belong to fielder by other evidence: `assignFielderAutoMovement`
   (`0x5985C`) reads `autoMovementFunctions`, the first object of fielder's `.data`
   and used by no other unit, and `fielderMainFunction` (`0x598D0`) uses no constants
   and only calls fielder functions. (It does not read fielder's `.rodata`.) So no
@@ -306,7 +306,7 @@ several TUs. It is not:
   (The only other case is fielder's one-instruction `updateFielderValuesSubFunction3_empty`.)
   Their callers (`matchEndGameScreenFunction`, `inningChange`, `switchHalfInning`,
   `initNewInning`, `gameStartMovie_update`, ...) are therefore in another TU.
-  *(b)* Inlined copies tie functions together: `configureTeamsForGame_Unused` (`0x5A6A0`)
+  *(b)* Inlined copies tie functions together: `configureTeamsForGame` (`0x5A6A0`)
   is inlined into `initGameState` (`0x5A87C`), so the first TU runs at least to `0x5ACA0`.
   `fn_3_5B220` and `fn_3_5B41C` are inlined into `matchEndGameScreenFunction`
   (`0x5BD40`), so its TU starts at `0x5B220` or earlier. `demo_checkForExit` is inlined into
@@ -1238,7 +1238,7 @@ string plus the `.data`, `.bss` and `.sbss` layout.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`memoryCardTask`) and the unowned `clearSaveBackupBusy`, `fn_8003AE70`, `unused_loadSaveTask`, `writeSaveTask`, `fn_8003BB90`, `startMemoryCardTask`, `unused_loadSaveSlotTask`, `startMemoryCardCheck`, `memoryCardCheckTask`, `checkCardTask`, `readSaveTask` |
+| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`memoryCardTask`) and the unowned `clearSaveBackupBusy`, `fn_8003AE70`, `unused_loadSaveTask`, `writeSaveTask`, `fn_8003BB90`, `startMemoryCardTask`, `loadSaveSlotTask`, `startMemoryCardCheck`, `memoryCardCheckTask`, `checkCardTask`, `readSaveTask` |
 | `extab` / `extabindex` | `0x80005F60-0x80005FB0` / `0x80007A70-0x80007AE8` | the entries from `unused_loadSaveTask` to `readSaveTask` |
 | `.rodata` | `0x800E6910-0x800E6920` | unowned (`"MarioBaseball"`) |
 | `.data` | `0x800F7B00-0x800FB3F8` | unowned: `lbl_800F7B00` (0x32A0) and 25 jump tables |
@@ -1252,10 +1252,10 @@ string plus the `.data`, `.bss` and `.sbss` layout.
   and `orderchange.c`'s `"orderchange.c"` (`0x800E6920`).
 - **One `.data` run.** `lbl_800F7B00` (read by `writeSaveTask` and
   `memoryCardTask`) is followed directly by the jump tables of `unused_loadSaveTask`,
-  `writeSaveTask`, `fn_8003BB90`, `memoryCardTask`, `unused_loadSaveSlotTask`,
+  `writeSaveTask`, `fn_8003BB90`, `memoryCardTask`, `loadSaveSlotTask`,
   `memoryCardCheckTask`, `checkCardTask` and `readSaveTask`, in that order, up to
   `orderchange.c`'s first table at `0x800FB3F8`. Several start 4-aligned
-  (`0x800FAF14` after `fn_8003BB90`'s, `0x800FB164` after `unused_loadSaveSlotTask`'s). The
+  (`0x800FAF14` after `fn_8003BB90`'s, `0x800FB164` after `loadSaveSlotTask`'s). The
   object comes first and the tables follow in function order, as in the other
   units (an earlier TU's tables cannot come after a later TU's object), so
   `unused_loadSaveTask` is in the unit.

@@ -979,8 +979,8 @@ void parkPlant_ballHit(int idx) {
         playStadiumHazardSound(YOSHI_SOUND_PLANT_STAR_HIT);
     }
     ballState_thrown_to_holding();
-    processFielderAutoCatch();
-    g_FieldingLogic.knockoutFinished = TRUE;
+    cancelAllFielderCatches();
+    g_FieldingLogic.fieldersNeedReassignInd = TRUE;
 }
 
 // .text:0x000E2034 size:0xE4 mapped:0x807210C8

@@ -596,7 +596,7 @@ void scoutFlag_checkMissionSuccess(void) {
     }
     case SCOUT_MISSION_WIN_BOWSER_JR_GAME:
         if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-            if ((g_GameLogic.homeTeamInd ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) != 0
+            if ((g_GameLogic.team0IsHome ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) != 0
 #if VERSION >= VERSION_JP // the demos do not check for a tie
                 && g_Scores.winnerCd != WINNER_CD_TIE
 #endif
@@ -997,7 +997,7 @@ void fn_3_160964(void) {
 void starMissionsWholeGame(void) {
     s32 i;
     s32 p;
-    s32 slot = scoutState.humanTeam ^ g_GameLogic.homeTeamInd;
+    s32 slot = scoutState.humanTeam ^ g_GameLogic.team0IsHome;
     s32 tracker;
     s32 starter;
     s32 type;

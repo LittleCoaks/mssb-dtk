@@ -17,7 +17,7 @@
 // An additive-blended glow quad drawn at the captain star-effect position
 // (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and
 // captainStarEffect_update set for both star swings and star pitches). It is smaller
-// before contact and larger once the ball is hit or a live-ball scene runs.
+// until the live-ball scene starts, then larger.
 // Nothing in the REL calls starEffectGlow_queue, so this looks like leftover
 // code; which captain's effect it belonged to is not known (it links between
 // star_swing_peach_daisy.c and stat_book.c). Names are inferred.
@@ -51,9 +51,9 @@ static StarGlowEntry sEntries[2][2] = {
     {{0, starEffectGlow_draw}, {0, starEffectGlow_draw}},
     {{0, starEffectGlow_draw}, {0, starEffectGlow_draw}},
 };
-// Half-size of the quad (x 100000) and its alpha: before contact, then once hit.
-static StarGlowSize sSizeBeforeHit = {100000, 0x80};
-static StarGlowSize sSizeAfterHit = {190000, 0x80};
+// Width of the quad (x 100000) and its alpha: until the live-ball scene starts, then during it.
+static StarGlowSize sSizeBeforeLiveBall = {100000, 0x80};
+static StarGlowSize sSizeLiveBall = {190000, 0x80};
 
 // .text:0x0015C3F8 size:0x1FC mapped:0x8079B48C
 void starEffectGlow_queue(void) {
@@ -80,9 +80,9 @@ void starEffectGlow_queue(void) {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
     if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
-        scale = (f32)sSizeAfterHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
+        scale = (f32)sSizeLiveBall.size / STAR_FIXED_POINT_SCALE / 2.0f;
     } else {
-        scale = (f32)sSizeBeforeHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
+        scale = (f32)sSizeBeforeLiveBall.size / STAR_FIXED_POINT_SCALE / 2.0f;
     }
     getParticleRotationMtx(matrix);
     entry->corners[3].x = -scale;
@@ -123,9 +123,9 @@ void starEffectGlow_draw(StarGlowEntry* entry) {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
     if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
-        color = sSizeAfterHit.alpha | 0xFFFFFF00;
+        color = sSizeLiveBall.alpha | 0xFFFFFF00;
     } else {
-        color = sSizeBeforeHit.alpha | 0xFFFFFF00;
+        color = sSizeBeforeLiveBall.alpha | 0xFFFFFF00;
     }
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

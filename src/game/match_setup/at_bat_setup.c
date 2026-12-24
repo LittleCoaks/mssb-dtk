@@ -16,10 +16,10 @@ void initializeAIConstants(void) {
     pauseControl.cpuPitcherChangePending[1] = 0;
     pauseControl._21C = 0;
     pauseControl._21D = 0;
-    if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd]) {
+    if (g_GameLogic.teamIsCPU[g_GameLogic.team0IsHome]) {
         g_GameLogic.runnerAIInd[0] = 1;
     }
-    if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd ^ 1]) {
+    if (g_GameLogic.teamIsCPU[g_GameLogic.team0IsHome ^ 1]) {
         g_GameLogic.runnerAIInd[1] = 1;
     }
     g_AiLogic.aIPitchDesiredEndingLocIndex = U8_MAX;

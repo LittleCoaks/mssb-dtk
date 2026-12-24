@@ -14,7 +14,7 @@
 typedef struct _HitPowerRange {
     /*0x0*/ s16 powerLower;
     /*0x2*/ s16 powerUpper;
-    /*0x4*/ s16 addedGravity; // multiplied by 100000
+    /*0x4*/ s16 addedGravity; // multiplied by 100000. Added to the vertical velocity each frame, so a positive value lifts the ball
 } HitPowerRange;
 
 typedef struct _ChemistryMults {
@@ -35,9 +35,9 @@ typedef struct _BallBounceConstants {
 typedef struct _WeightFactors {
     /*0x00*/ f32 _00;
     /*0x04*/ f32 _04;
-    /*0x08*/ f32 maxCatchDistance;
+    /*0x08*/ f32 jumpCatchMaxDistance;
     /*0x0C*/ f32 baseCoveringRangeModifier;
-    /*0x10*/ f32 diveStartOffset;
+    /*0x10*/ f32 runningCatchReach;
 } WeightFactors;
 
 typedef struct _BodyCheckBallAngles {
@@ -112,7 +112,7 @@ extern VecXZ fielderStartingCoords_outfield[4];
 extern VecXZ dugoutCoordinates[][2];               // [stadium][home team]
 extern VecXZ fieldingStartingCoords_regular[NUM_FIELDERS];    // [fielder], pitcher first
 extern VecXZ dugoutExitFormationOffsets[9];
-extern f32 dugoutExitFormationAngles[][2];        // [stadium][home team]
+extern f32 dugoutExitFormationAngles[][2];        // [stadium][team number], unlike dugoutCoordinates
 
 // Fielding.
 extern s16 chemThresholds[4];

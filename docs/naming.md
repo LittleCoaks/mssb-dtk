@@ -6,7 +6,7 @@ These rules describe what the repo already does. Where existing names break them
 
 ## Functions
 
-- **Game code: `lowerCamelCase`.** `stadiumSelectControls`, `handleBallBounceAndRoll`, `updateOutfielderPositionBasedOnBallState`.
+- **Game code: `lowerCamelCase`.** `stadiumSelectControls`, `handleBallBounceAndRoll`, `updateSelectedFielderTrackingTarget`.
 - **A subsystem prefix with an underscore** when the file or feature has one: `running_lerpBetweenBases`, `menuCamera_updatePreset`, `chainChomp_updateItemSparkleFly`, `minigameWinnerStars_initEffect`. Use the prefix its neighbours already use. Don't invent a second prefix for the same feature.
 - **Existing short prefixes stay.** Minigames and menus have established abbreviations (`bOD_`, `pP_`, `sD_`, `mm_`, `bB_`, `ccs_`, `css`). Use them for new names in the same feature. Spell out a new prefix in full unless it would be very long.
 - **Verb first** for things that act: `init`, `update`, `draw`, `load`, `unload`, `set`, `get`, `check`, `handle`, `calc`. Use `update` for per-frame functions, `init` for one-time setup and `draw` for render calls, as the code around them does.

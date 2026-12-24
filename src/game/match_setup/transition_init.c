@@ -169,7 +169,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
                 obj->pos.x = g_Fielders[i].pos.x;
                 obj->pos.y = g_Fielders[i].pos.y;
                 obj->pos.z = g_Fielders[i].pos.z;
-                obj->rotation.y = g_Fielders[i].desiredMovementDirection;
+                obj->rotation.y = g_Fielders[i].facingAngleRadians;
             }
         } else if (i <= 12) {
             runner = &g_Runners[i - ACTOR_SLOT_BATTER];

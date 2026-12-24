@@ -56,13 +56,13 @@ u32 uiPassSizes[0x2E] = {
 
 // Modes of debugStadiumPicker. Mode 2 has no body and stays a number.
 typedef enum _DEBUG_PICKER_MODE {
-    DEBUG_PICKER_MODE_CLOSED = 0,
-    DEBUG_PICKER_MODE_MENU = 1,
+    DEBUG_PICKER_MODE_GAME_TYPE = 0,
+    DEBUG_PICKER_MODE_PLAYERS = 1,
     DEBUG_PICKER_MODE_STADIUM = 3,
     DEBUG_PICKER_MODE_START_EXHIBITION = 4,
 } DEBUG_PICKER_MODE;
 
-// Menu rows in DEBUG_PICKER_MODE_MENU.
+// Menu rows in DEBUG_PICKER_MODE_GAME_TYPE.
 typedef enum _DEBUG_PICKER_STEP {
     DEBUG_PICKER_STEP_EXHIBITION = 0,
     DEBUG_PICKER_STEP_PRACTICE = 1,
@@ -105,7 +105,7 @@ void _epilog(void) {
 }
 
 void debugStadiumPicker(void) {
-    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_CLOSED) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_GAME_TYPE) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.step != 0) {
@@ -115,11 +115,11 @@ void debugStadiumPicker(void) {
             g_debugStadiumPicker.step++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_MENU;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_PLAYERS;
         }
         return;
     }
-    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_MENU && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_EXHIBITION) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_PLAYERS && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_EXHIBITION) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.cursor != P2_CPU_CODE_1_PLAYER_GAME) {
@@ -132,11 +132,11 @@ void debugStadiumPicker(void) {
             g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_STADIUM;
         }
         if (buttons & INPUT_BUTTON_B) {
-            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_CLOSED;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_GAME_TYPE;
         }
         return;
     }
-    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_MENU && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_PRACTICE) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_PLAYERS && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_PRACTICE) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         currentDrawingItem->func = debugLoadRosters;
         return;
@@ -157,7 +157,7 @@ void debugStadiumPicker(void) {
             g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_START_EXHIBITION;
         }
         if (buttons & INPUT_BUTTON_B) {
-            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_MENU;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_PLAYERS;
         }
         return;
     }

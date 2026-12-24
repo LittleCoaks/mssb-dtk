@@ -266,11 +266,11 @@ void ccs_introTransition(void) {
     case CCS_INTRO_STEP_START:
         minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[VIDEO_RATE][0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep = CCS_INTRO_STEP_WAIT;
         break;
     case CCS_INTRO_STEP_WAIT:
-        if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
+        if (g_GameLogic.framesInGameStatusStep > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
             g_GameLogic.gameStatusStep = CCS_INTRO_STEP_DONE;
         }
         break;

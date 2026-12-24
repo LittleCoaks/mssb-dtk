@@ -16,7 +16,7 @@ typedef enum _RUNNER_MOVEMENT_TYPE {
     /* 2 */ RUNNER_MOVEMENT_STOPPED,
     /* 3 */ RUNNER_MOVEMENT_BACKWARDS,
     /* 4 */ RUNNER_MOVEMENT_OVERRUN_FIRST, // running through 1st
-    /* 5 */ RUNNER_MOVEMENT_OVERRUN_BASE,  // overrunning 2nd/3rd
+    /* 5 */ RUNNER_MOVEMENT_OVERRUN_BASE,  // overrunning 2nd/3rd, or rounding 1st
 } RUNNER_MOVEMENT_TYPE;
 
 // InMemRunnerType.actionCode
@@ -161,7 +161,7 @@ typedef struct _InMemRunnerType {
     /*0x09C*/ f32 baseAccelerationWhileChangingDirection; // 0.005
     /*0x0A0*/ f32 maximumBaseVelocity;
     /*0x0A4*/ f32 percentRanPerFrame; // groundVelocity[0] / calculatedLengthOfCurrentBaseline
-    /*0x0A8*/ f32 velocityPercent_stamAdj;
+    /*0x0A8*/ f32 maxVelocityPercent_stamAdj;
     /*0x0AC*/ f32 accelerationPercent_stamAdj;
     /*0x0B0*/ f32 roundingStrengthPercent; // 0 to 1
     /*0x0B4*/ f32 overrunStepPerFrame;   // per-frame step scale for both overrun stages
@@ -227,10 +227,10 @@ typedef struct _InMemRunnerType {
     /*0x12E*/ s8 aiCommittedBase;
     /*0x12F*/ s8 baseOfFailedBodyCheck;
     /*0x130*/ E(u8, RUNNER_TAGGED_STATE) taggedState;
-    /*0x131*/ u8 runnerDidntReachOnError;
+    /*0x131*/ u8 runIsEarned;
     /*0x132*/ u8 countsTowardRBI; // whether a run by this runner adds to the batter's RBIs; the run counts either way
     /*0x133*/ E(u8, LEADOFF_STATUS) leadOffStatus;
-    /*0x134*/ u8 unused_const_1;
+    /*0x134*/ u8 always1_aiDecidesInd;
     /*0x135*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionDesired;
     /*0x136*/ E(u8, RUNNER_MOVEMENT_TYPE) nextDirectionBeingProcessed;
     /*0x137*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionCode;
@@ -239,11 +239,11 @@ typedef struct _InMemRunnerType {
     /*0x13A*/ E(u8, RUNNER_ACTION) actionCode;
     /*0x13B*/ u8 actionInForwardDirectionInd;
     /*0x13C*/ E(u8, RUNNER_ACTION_STAGE) actionStage;
-    /*0x13D*/ u8 forceOutType_unsed;
+    /*0x13D*/ u8 tagImmunityReason; // while sliding: 0 none, 1 forced, 2 returning to tag up, 3 advancing on a walk
     /*0x13E*/ E(u8, BASE_ROUNDING_STATE) baseRoundingState;
     /*0x13F*/ u8 overrun1BDoneChecking;
     /*0x140*/ E(u8, OVERRUN_STAGE) overrun1BStage;
-    /*0x141*/ u8 overrun1BInd;
+    /*0x141*/ u8 advancingFrom1BOverrunInd;
     /*0x142*/ E(u8, OVERRUN_STAGE) overrunBaseStage;
     /*0x143*/ u8 offsetPositionForRoundingInd;
     /*0x144*/ u8 roundingInitiaializedInd;

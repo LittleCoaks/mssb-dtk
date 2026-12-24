@@ -91,7 +91,7 @@ In the source, `#if VERSION >= VERSION_JP` marks the code that the demos lack. T
 | writeSaveTask | IO errors are treated like any failure. Always shows the failed message and waits for it to close. |
 | checkCardTask, startMemoryCardCheck | The first shows the "no card" message itself and waits. The second clears cardDeclined. |
 | memoryCardCheckTask | Always checks, 29 steps, no "read failed" or "IO error" steps. "No" to delete does nothing. Messages stay until answered. |
-| mcard_scene | Reset is locked while the card is in use, like US and unlike JP. An extra slot load/save task is never called; `unused_loadSaveTask` is absent; `unused_loadSaveSlotTask` doesn't count a wrong device as an inserted card. |
+| mcard_scene | Reset is locked while the card is in use, like US and unlike JP. An extra slot load/save task is never called; `unused_loadSaveTask` is absent; `loadSaveSlotTask` doesn't count a wrong device as an inserted card. |
 | mcard_message_box | The OK box still handles input in the frame it is asked to close and returns YES. The yes/no box can't be asked to close. The waiting message closes when the card timer runs out. resetAllowed isn't changed. The US demo uses sprite ids 419–421. |
 
 ## Menus, Challenge mode, debug module and SDK
@@ -200,14 +200,14 @@ In the source, `#if VERSION >= VERSION_JP` marks the code that the demos lack. T
 | demo_checkForExit | prints a debug line; waits for a running disc load, doesn't cancel it |
 | initializeGame | both teams always start with five team stars |
 | baseballMatchSimulation | also loads the next batter's models during a pause |
-| endPlayAndPickNextStatus, newPitch, practiceNewBatter | never switch animation effects off and on |
+| endPlayAndPickNextStatus, newPitch, resetPlayStateForPitch | never switch animation effects off and on |
 | endAtBatNonHit | no limit on the music fade; doesn't stop music before a replay |
 | handleDeadBall | bug: marks the runner from second twice, not the one from third; leaves the contact result "in air" |
 | checkIfPlayOver | clears the play-over flag after 90 frames; a foul that ends the game ends the play after the short wait; scout result after a steal or pickoff shown only for the "steal second" mission |
 | processScoreChanges | holds back runs also on home runs and ground rule doubles when the last-out rules apply |
 | postReplayBatterCelebration, homeRunTrot | don't hold the last picture; one step fewer; homeRunTrot can be skipped later, and then jumps to 31 frames before the end |
 | homeRunEnd | frame counter cleared one step later |
-| starChanceVsScreen | finishes in the cutscene step |
+| vsScreen_update | finishes in the cutscene step |
 | chooseVsScreenSituation | checks for Bowser's last match, not map place |
 | vsScreen_getTyingRunThreat | bug: start value -1 counts as true, so the result is always 1 or 2; signed score difference, doesn't check who leads |
 | championshipScreen | no captain loading, no captain voice, camera scene 104 |
@@ -268,7 +268,7 @@ In the source, `#if VERSION >= VERSION_JP` marks the code that the demos lack. T
 | fielderDust_draw | writes the Z buffer |
 | processFielderKnockout | doesn't clear the catch animation frames |
 | fielderOnFirePosAndVelo, fielder_setOnFire | don't count frames on fire; knockback goes on after the fire |
-| updateVariablesPostCatch, mag_BirdoSlidingCatchSetCoordinates | don't clear Peach's hidden ball flag; handled-ball mission leaves out jump and clamber catch missions; "safe" text up to 120 frames after reaching home, against 60 |
+| updateVariablesPostCatch, suctionCatch_moveBall | don't clear Peach's hidden ball flag; handled-ball mission leaves out jump and clamber catch missions; "safe" text up to 120 frames after reaching home, against 60 |
 | checkForCatchBallAction | bobble knockback starts during the catch animation; no fielding practice check |
 | jumpSetPosAndVelo | running into something only stops the jump |
 | wallSplat_setPosAndVelo | uses the fielding team's rumble also in minigames |
@@ -280,7 +280,7 @@ In the source, `#if VERSION >= VERSION_JP` marks the code that the demos lack. T
 | fielderTrackingBall_initialVariableSetting | no exception for egg swings |
 | fielding_assignCutoffFielder | a cutoff man standing still keeps the job |
 | setInitialFielderMovements_CoverBases | catcher keeps home when he goes for the ball |
-| updateFielderPosition_checkFielderCollision | no wall check in Toy Field; unclimbable walls left out; a thwomp gives "pushed" |
+| checkFielderWallCollision | no wall check in Toy Field; unclimbable walls left out; a thwomp gives "pushed" |
 | setStandingOnBaseVariables | a fielder with the ball keeps a base someone else covers |
 | minigame_handleFielderCollisions | no wall check after pushing fielders apart |
 | updateFielderDirectionFacing | also turns a knocked back fielder |

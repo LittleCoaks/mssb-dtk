@@ -289,7 +289,7 @@ void setDefaultInMemBall(void) {
     g_Ball.ballPickedUpCaught.x = 0.0f;
     g_Ball.ballPickedUpCaught.z = 0.0f;
     g_Ball.matchFramesAndBallAngle.framesOnGround = 0;
-    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+    g_Ball.hasKnockbackEnergyInd = 0;
     g_Ball.hardHitIndicator = 0;
     g_Ball.ballEnergy = 0.0f;
     g_Ball.framesSinceBallHitWall = 0;
@@ -524,10 +524,10 @@ void calculateImplicationsOfTheHitTrajectory(void) {
 
     g_Ball.ballTravelAngle =
         calculateAngleFromCoordinates(g_Ball.physicsSubstruct.velocity.x, g_Ball.physicsSubstruct.velocity.z);
-    g_Ball.ballZoneAwayFromHome = setZoneAwayFromHome(g_Ball.ballPosition.x, g_Ball.ballPosition.z);
+    g_Ball.ballZoneAwayFromHome = getBallZoneAwayFromHome(g_Ball.ballPosition.x, g_Ball.ballPosition.z);
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_Ball.framesSinceHit < 10) {
-        g_Ball.landingSpotZoneAwayFromHome = setZoneAwayFromHome(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+        g_Ball.landingSpotZoneAwayFromHome = getBallZoneAwayFromHome(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                                                  g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     }
 
@@ -644,13 +644,13 @@ void calculateImplicationsOfTheHitTrajectory(void) {
 
     fielding_setHeldBallOffset();
 
-    if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) {
+    if (g_Ball.hasKnockbackEnergyInd != 0) {
         g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[VIDEO_RATE][1];
         if (g_Ball.framesSinceLastBounce == 1) {
             g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[VIDEO_RATE][2];
         }
         if (g_Ball.ballEnergy < ballEnergyKnockbackBobbleFactors[VIDEO_RATE][0]) {
-            g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+            g_Ball.hasKnockbackEnergyInd = 0;
             g_Ball.ballEnergy = 0.0f;
         }
     }
@@ -1120,7 +1120,7 @@ void updateFrameCountersAndBallPastCoordinatesWhenFielderHoldingBall(void) {
     g_Ball.framesSinceLastBounce = -1;
     if (g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_NONE) {
         g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
-        g_Batter.invisibleBallForPeachStarHit = 0;
+        g_Batter.invisibleBallForPeachDaisyStarHit = 0;
         g_Ball.warioWaluGarlicIsActive = 0;
     }
 }
@@ -1156,7 +1156,7 @@ void classifyHit(void) {
         }
     }
 
-    zone = setZoneAwayFromHome(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+    zone = getBallZoneAwayFromHome(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     landingAngle = calculateAngleFromCoordinates(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                                  g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
@@ -1425,7 +1425,7 @@ void fielding_setHeldBallOffset(void) {
             character = g_Minigame.playerSlots.characterIndex[g_Minigame.playerSlots.participantSlot[fielderIdx - FIELDING_POSITION_FIRST_BASE]];
         }
 
-        if (fielder->CharID == CHAR_ID_BIRDO && g_FieldingLogic.birdoFarThrowInd_forAnimation != 0) {
+        if (fielder->CharID == CHAR_ID_BIRDO && g_FieldingLogic.farThrowInd != 0) {
             getCharacterPartPosition(character, 0x42, &throwReleaseOffset);
         } else if (fielder->CharID == CHAR_ID_PETEY) {
             getCharacterPartPosition(character, 9, &throwReleaseOffset);
@@ -1673,7 +1673,7 @@ void liveBallHitPhysics(int mode) {
         if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH || g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
             if (ballHandled || g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
-                g_Batter.invisibleBallForPeachStarHit = 0;
+                g_Batter.invisibleBallForPeachDaisyStarHit = 0;
 #if VERSION >= VERSION_JP // the demos let Daisy's effect run on when the ball is touched early
                 if (daisyStarSwing_getReappearFrame() != 0) {
                     daisyStarSwing_end();
@@ -1684,24 +1684,24 @@ void liveBallHitPhysics(int mode) {
 
                 if (g_Ball.framesSinceHit >= appearFrame) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
-                    g_Batter.invisibleBallForPeachStarHit = 0;
+                    g_Batter.invisibleBallForPeachDaisyStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
                            (&g_hitShorts[VIDEO_RATE].framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
-                    g_Batter.invisibleBallForPeachStarHit = 1;
+                    g_Batter.invisibleBallForPeachDaisyStarHit = 1;
                 }
             } else {
                 if (g_Ball.framesSinceHit >= (&g_hitShorts[VIDEO_RATE].framePeachHitReappears)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
-                    g_Batter.invisibleBallForPeachStarHit = 0;
+                    g_Batter.invisibleBallForPeachDaisyStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
                            (&g_hitShorts[VIDEO_RATE].framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
-                    g_Batter.invisibleBallForPeachStarHit = 1;
+                    g_Batter.invisibleBallForPeachDaisyStarHit = 1;
                 }
             }
 #if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
-            if (g_Batter.invisibleBallForPeachStarHit == 0) {
+            if (g_Batter.invisibleBallForPeachDaisyStarHit == 0) {
                 g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
             }
 #endif
@@ -1833,7 +1833,7 @@ void warioWaluStarHit(void) {
 
             if (g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit == 3) {
                 g_AiLogic.fielderAIGarlicHitGuess[0] = RandomInt_Game(2);
-                g_FieldingLogic.knockoutFinished = 1;
+                g_FieldingLogic.fieldersNeedReassignInd = 1;
             }
 
             drag = 1.0f - (f32)g_Ball.airResistance / 10000.0f;
@@ -1937,7 +1937,7 @@ void setDeadBall_ballDead(void) {
 }
 
 // .text:0x00009CE0 size:0x138 mapped:0x80648D74
-f32 ballDistCalculator(f32 x, f32 z) {
+f32 calcDistanceFromBallPath(f32 x, f32 z) {
     f32 dx = x - g_Ball.ballPosition.x;
     f32 dz = z - g_Ball.ballPosition.z;
     f32 dot = g_Ball.ballVelocityPercent.x * dx + g_Ball.ballVelocityPercent.z * dz;
@@ -1986,7 +1986,7 @@ void processBallInAir_Landed(void) {
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= TOY_FIELD_PAD_KIND_FIRST && collisionKind < TOY_FIELD_PAD_KIND_END) {
         g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
 #if VERSION >= VERSION_US
-        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+        g_Ball.hasKnockbackEnergyInd = 0;
 #endif
         g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
     } else {
@@ -2198,8 +2198,8 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         g_Ball.savedVelocity.x = bounceVelocity * cx;
         g_Ball.savedVelocity.z = bounceVelocity * cy;
         g_Ball.knockoutProcessedFlag = 1;
-        g_FieldingLogic.knockoutFinished = 1;
-        processFielderAutoCatch();
+        g_FieldingLogic.fieldersNeedReassignInd = 1;
+        cancelAllFielderCatches();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= TOY_FIELD_PAD_KIND_FIRST && collisionKind < TOY_FIELD_PAD_KIND_END) {
         if (bounceFrameCount == 0) {
             *verticalVelocity = *verticalVelocity * toyFieldPadBounceConstants.y1stBounceSpeedKept;
@@ -2291,7 +2291,7 @@ void ballCollisionLogic(void) {
             return;
         }
         g_Ball.hitNoteBlockInd = 0;
-        g_FieldingLogic.knockoutFinished = 1;
+        g_FieldingLogic.fieldersNeedReassignInd = 1;
         if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamBatting) {
             starMissionsQuantityBased(STAR_MISSION_EVENT_NOTE_BLOCK_HIT, g_Batter.rosterID);
         }
@@ -2526,14 +2526,14 @@ void ballCollisionLogic(void) {
         } else if (collKind == BALL_COLLISION_TYPE_WALL || collKind == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL ||
                    collKind == BALL_COLLISION_TYPE_WALL_OBJECT) {
             fairOrFoulBall(collType);
-            processFielderAutoCatch();
+            cancelAllFielderCatches();
             g_Ball.currentStarSwing = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 toyField_confirmTouchedPanel();
             }
         } else if (collKind == BALL_COLLISION_TYPE_CHOMP_HAZARD) {
             fairOrFoulBall(collType);
-            processFielderAutoCatch();
+            cancelAllFielderCatches();
             g_Ball.currentStarSwing = 0;
         } else if ((collKind == BALL_COLLISION_TYPE_STRUCTURE || collKind == BALL_COLLISION_TYPE_PIT_WALL ||
                     collKind == BALL_COLLISION_TYPE_PIT || collKind == BALL_COLLISION_TYPE_STRUCTURE_LIKE_OBJECT) &&
@@ -2565,7 +2565,7 @@ void ballCollisionLogic(void) {
             if (collKind == 0x12 || collKind == 0x15) {
                 g_Ball.hitNoteBlockInd = 1;
             } else {
-                g_FieldingLogic.knockoutFinished = 1;
+                g_FieldingLogic.fieldersNeedReassignInd = 1;
             }
             scale = stadiumObjectHitSpeedKept[collKind - 0x10];
             g_Ball.physicsSubstruct.velocity.x = g_Ball.physicsSubstruct.velocity.x * scale;
@@ -2585,7 +2585,7 @@ void ballCollisionLogic(void) {
                 }
             }
             ballState_thrown_to_holding();
-            processFielderAutoCatch();
+            cancelAllFielderCatches();
             g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind == 0x20 || collKind == 0x21) {
@@ -2631,7 +2631,7 @@ void ballCollisionLogic(void) {
             if (g_Ball.ballState == BALL_STATE_THROWN) {
                 g_Ball.ballState = BALL_STATE_HELD;
             }
-            processFielderAutoCatch();
+            cancelAllFielderCatches();
             g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind >= TOY_FIELD_PAD_KIND_FIRST && collKind < TOY_FIELD_PAD_KIND_END) {
@@ -2687,7 +2687,7 @@ void ballCollisionLogic(void) {
                 g_Ball.wallHitCount = 2;
             }
             g_Ball.currentStarSwing = 0;
-            processFielderAutoCatch();
+            cancelAllFielderCatches();
         }
 
         if (g_d_GameSettings.StadiumID == STADIUM_ID_MARIO_STADIUM ||
@@ -2710,7 +2710,7 @@ void ballCollisionLogic(void) {
         } else {
             g_Ball.framesOnGroundUntilPickedUp = 0xFF;
         }
-        if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0) {
+        if (g_GameLogic.fieldingAIInd[g_GameLogic.fieldingTeamIsHome] != 0) {
             s32 i;
 
             for (i = 0; i < NUM_FIELDERS; i++) {
@@ -2793,7 +2793,7 @@ void setValsForPlantCatches(void) {
         g_Ball.matchFramesAndBallAngle.framesInsidePlant = 0;
         g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
         g_Ball.currentStarSwing = 0;
-        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+        g_Ball.hasKnockbackEnergyInd = 0;
         g_Ball.hitStadiumObjectInd = 1;
 #if VERSION >= VERSION_US
         g_Ball.warioWaluGarlicIsActive = 0;
@@ -2802,14 +2802,14 @@ void setValsForPlantCatches(void) {
         g_Ball.physicsSubstruct.acceleration.x = zeroCoord;
         g_Ball.physicsSubstruct.acceleration.y = zeroCoord;
         g_Ball.physicsSubstruct.acceleration.z = zeroCoord;
-        processFielderAutoCatch();
+        cancelAllFielderCatches();
     }
 }
 
 // .text:0x000065F4 size:0x2C mapped:0x80645688
 void setBallInactiveVariables(void) {
     g_Ball.pauseBallMovementWhenInPlant = 0;
-    g_FieldingLogic.knockoutFinished = 1;
+    g_FieldingLogic.fieldersNeedReassignInd = 1;
 #if VERSION >= VERSION_JP // the demos have no wait after a plant lets go of the ball
     g_Ball.frameCountdownAfterLeavingPlant = 3;
 #endif
@@ -2833,7 +2833,7 @@ void chompCollision_processStarHitVariables(void) {
     g_Ball.hitStadiumObjectInd = 1;
     ballState_thrown_to_holding();
     g_Ball.currentStarSwing = 0;
-    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+    g_Ball.hasKnockbackEnergyInd = 0;
     g_Ball.hitStadiumObjectInd = 1;
     g_Ball.warioWaluGarlicIsActive = 0;
 #if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
@@ -2842,6 +2842,6 @@ void chompCollision_processStarHitVariables(void) {
     g_Ball.physicsSubstruct.acceleration.x = 0.0f;
     g_Ball.physicsSubstruct.acceleration.y = 0.0f;
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;
-    processFielderAutoCatch();
+    cancelAllFielderCatches();
 }
 #endif

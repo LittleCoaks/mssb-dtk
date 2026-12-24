@@ -137,7 +137,7 @@ void pauseMenu_openTeamManagement(void) {
     if (pc->state == PAUSE_LINEUP_STATE_START_APPEAR) {
         insertSceneTask(initMenuHeaderScene, 2);
         memset(&menuNumber, 0, sizeof(menuNumber));
-        switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
+        switch (g_TeamManagement.teamMenuType[pauseControl.teamOrPort]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:
 #if VERSION >= VERSION_JP // the demos have no header of its own for Challenge mode
             SET_MENU(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_FIELDER_SWAP : MENU_HEADER_FIELDER_SWAP);
@@ -155,7 +155,7 @@ void pauseMenu_openTeamManagement(void) {
             SET_MENU(MENU_HEADER_STAR_MISSIONS);
             break;
         }
-        createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
+        createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.teamOrPort], pauseControl.teamOrPort);
     }
     if (pc->state == PAUSE_LINEUP_STATE_START_LEAVE) {
 #if VERSION >= VERSION_JP // the demos play the header's close animation
@@ -593,7 +593,7 @@ void pauseControlsMenu_update(void) {
         if (scene->counter == 9) {
             return;
         }
-        if (pauseControl.controlOptionRow[pauseControl.port] == CONTROL_OPTION_ROW_NONE) {
+        if (pauseControl.controlOptionRow[pauseControl.teamOrPort] == CONTROL_OPTION_ROW_NONE) {
             UI_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         } else {
             if (UI_FRAME_NUMBER(UI_RECORD(scene, 1)->frame) > 10) {
@@ -720,7 +720,7 @@ void animateMatchScene(void) {
             g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
         } else {
             manageEventStates();
-            if (g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
+            if (g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] == 0 && g_GameLogic.hudShowRequestedInd != 0) {
                 insertSceneTask(drawDiamondMiniMap_init, 2);
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     insertSceneTask(toyFieldHud_turnCounterInit, 2);
@@ -763,15 +763,15 @@ void animateMatchScene(void) {
                 animatePauseMenu();
             } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
                 animateMVP_GameEnd();
-            } else if (g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS) {
+            } else if (g_GameLogic.gameStatus == GAME_STATUS_VS_SCREEN) {
                 if (g_MatchHudState[MATCH_HUD_SPLIT_SCREEN] != 0) {
                     if (g_d_GameSettings.exhibitionMatchInd == 0) {
                         insertSceneTask(scoutMissionIntro_init, 2);
                         insertSceneTask(scoutMissionProgress_init, 2);
                     } else {
-                        insertSceneTask(starChanceVsHud_init, 2);
+                        insertSceneTask(vsScreenHud_init, 2);
                     }
-                    playSoundEffect(SFX_STAR_CHANCE_VS);
+                    playSoundEffect(SFX_VS_SCREEN);
                     g_MatchHudState[MATCH_HUD_SPLIT_SCREEN] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
@@ -837,7 +837,7 @@ void unregisterMatchHudObjects(void) {
 }
 
 // .text:0x000972A0 size:0x28 mapped:0x806D6334
-void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state) {
+void setHudRecordDigit(DrawingSceneStruct* node, int slot, int handle, int state) {
     setUIPartTextureFromElement(node, slot, handle, 0x28, state);
 }
 

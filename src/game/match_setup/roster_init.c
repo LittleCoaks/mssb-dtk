@@ -46,7 +46,7 @@ void initRosterForMatch(void) {
     int i;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
-        int t = team ^ g_GameLogic.homeTeamInd;
+        int t = team ^ g_GameLogic.team0IsHome;
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
