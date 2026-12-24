@@ -164,10 +164,10 @@ pair   game camScene_gameResults 0x211A4
 size   game camScene_gameResults 0x7C
 pair   game camScene_soloMinigameResults 0x21220
 size   game camScene_soloMinigameResults 0x7C
-pair   game camScene_starChancePlayOver 0x2129C
-size   game camScene_starChancePlayOver 0xF8
-pair   game camScene_starChanceSetup1 0x21394
-size   game camScene_starChanceSetup1 0x10
+pair   game camScene_pitcherChange 0x2129C
+size   game camScene_pitcherChange 0xF8
+pair   game camScene_vsSetup1 0x21394
+size   game camScene_vsSetup1 0x10
 pair   game camScene_unusedSplit 0x213A4
 size   game camScene_unusedSplit 0x14
 pair   game camSceneScripts 0x213B8
@@ -285,8 +285,8 @@ pair   game camMotionsResults 0x1D7A8
 size   game camMotionsResults 0x8
 pair   game camMotionsGameResultsEnd 0x1D7B0
 size   game camMotionsGameResultsEnd 0x8
-pair   game camMotionsStarChancePlayOver 0x1D7B8
-size   game camMotionsStarChancePlayOver 0xC
+pair   game camMotionsPitcherChange 0x1D7B8
+size   game camMotionsPitcherChange 0xC
 nopair game championshipPoseFrames
 symbol game camScene_demo103 = .data:0x0002083C; // type:object size:0x1F0
 symbol game camScene_demo104 = .data:0x00020A2C; // type:object size:0x258

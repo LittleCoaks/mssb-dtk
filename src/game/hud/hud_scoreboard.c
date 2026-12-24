@@ -46,7 +46,7 @@ typedef struct HudScene {
             u16 phase;   // 0 playing in, 1 held, 2 playing out
         };
         u16 missionId;      // scout mission banner: the SCOUT_MISSION it was opened for
-        u16 openReason;     // scout mission progress: 0 match, 1 star chance VS screen, 2 mission success
+        u16 openReason;     // scout mission progress: 0 match, 1 VS screen, 2 mission success
         u16 markerShown[3]; // ball landing marker: which of its three records are playing
     };
 } HudScene;
@@ -54,7 +54,7 @@ typedef struct HudScene {
 // Why a scout mission progress panel is open, in HudScene.openReason.
 typedef enum _SCOUT_PROGRESS_REASON {
     SCOUT_PROGRESS_REASON_MATCH,
-    SCOUT_PROGRESS_REASON_STAR_CHANCE_VS,
+    SCOUT_PROGRESS_REASON_VS_SCREEN,
     SCOUT_PROGRESS_REASON_MISSION_SUCCESS
 } SCOUT_PROGRESS_REASON;
 
@@ -1350,7 +1350,7 @@ UIRecordDescriptor starChanceHudRecords[] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor starChanceVsHudRecords[] = {
+UIRecordDescriptor vsScreenHudRecords[] = {
     UI_DESC(LANG_US_JP(0x9F, 0x99), UI_DESC_PLAYING, 5, UI_NO_PARENT, 2, 0),
     { UI_DESC_END },
 };
@@ -1910,7 +1910,7 @@ void inGameEventBanner_update(void) {
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_PLAYING_OUT) {
         if (UI_RECORD(scene, REC_EVENT_BANNER)->animResult == UI_ANIM_ENDED ||
-            g_GameLogic.hudElementLoadingInd != 0) {
+            g_GameLogic.hudShowRequestedInd != 0) {
             goto remove;
         }
         if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
@@ -1918,7 +1918,7 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == EVENT_BANNER_PHASE_HOLD) {
-        if (g_GameLogic.hudElementLoadingInd != 0 ||
+        if (g_GameLogic.hudShowRequestedInd != 0 ||
             (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT)) {
             goto remove;
@@ -1964,7 +1964,7 @@ remove:
 
 // .text:0x00096914 size:0x78 mapped:0x806D59A8
 void toyfield_hud_turns_diamondMap(void) {
-    if (g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
+    if (g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] == 0 && g_GameLogic.hudShowRequestedInd != 0) {
         insertSceneTask(drawDiamondMiniMap_init, 2);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             insertSceneTask(toyFieldHud_turnCounterInit, 2);
@@ -2260,7 +2260,7 @@ void offscreenFielderIndicator_update(void) {
         UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
-    } else if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
+    } else if (g_GameLogic.fieldingAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
                g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] != 0) {
         UI_RECORD(scene, REC_OFFSCREEN_FIELDER)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
@@ -2298,16 +2298,16 @@ void HUD_ongoingStarChance(void) {
 }
 
 // .text:0x0009551C size:0x4C mapped:0x806D45B0
-void starChanceVsHud_init(void) {
-    addGraphicsElementToScene(currentDrawingItem, starChanceVsHudRecords);
-    currentDrawingItem->func = starChanceVsHud_update;
+void vsScreenHud_init(void) {
+    addGraphicsElementToScene(currentDrawingItem, vsScreenHudRecords);
+    currentDrawingItem->func = vsScreenHud_update;
 }
 
 // .text:0x000954C4 size:0x58 mapped:0x806D4558
-void starChanceVsHud_update(void) {
+void vsScreenHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_VS_SCREEN) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -2329,7 +2329,7 @@ void scoutMissionIntro_init(void) {
 void scoutMissionIntro_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_VS_SCREEN) {
         insertSceneTask(scoutMissionBanner_init, 2);
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
@@ -2449,8 +2449,8 @@ void scoutMissionProgress_init(void) {
 
     if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0) {
         scene->openReason = SCOUT_PROGRESS_REASON_MISSION_SUCCESS;
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS) {
-        scene->openReason = SCOUT_PROGRESS_REASON_STAR_CHANCE_VS;
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_VS_SCREEN) {
+        scene->openReason = SCOUT_PROGRESS_REASON_VS_SCREEN;
     } else {
         scene->openReason = SCOUT_PROGRESS_REASON_MATCH;
     }
@@ -2513,7 +2513,7 @@ void scoutMissionProgress_update(void) {
                 goto remove;
             }
         } else if (scene->openReason != SCOUT_PROGRESS_REASON_MATCH) {
-            if (g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+            if (g_GameLogic.gameStatus != GAME_STATUS_VS_SCREEN) {
                 goto remove;
             }
         } else if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] == 0) {
@@ -2566,8 +2566,8 @@ void teamLogosHud_init(void) {
     UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_1)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
     UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_0)->frame = UI_FRAME(g_GameLogic.logo[0].variationID);
     UI_RECORD(scene, REC_TEAM_LOGOS_TEAM_1)->frame = UI_FRAME(g_GameLogic.logo[1].variationID);
-    overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
-    overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
+    overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.team0IsHome));
+    overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.team0IsHome ^ 1));
     currentDrawingItem->func = teamLogosHud_update;
 }
 

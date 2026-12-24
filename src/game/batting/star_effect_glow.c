@@ -17,7 +17,7 @@
 // An additive-blended glow quad drawn at the captain star-effect position
 // (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and
 // captainStarEffect_update set for both star swings and star pitches). It is smaller
-// before contact and larger once the ball is hit or a live-ball scene runs.
+// until the live-ball scene starts, then larger.
 // Nothing in the REL calls starEffectGlow_queue, so this looks like leftover
 // code; which captain's effect it belonged to is not known (it links between
 // star_swing_peach_daisy.c and stat_book.c). Names are inferred.
@@ -51,7 +51,7 @@ static StarGlowEntry sEntries[2][2] = {
     {{0, starEffectGlow_draw}, {0, starEffectGlow_draw}},
     {{0, starEffectGlow_draw}, {0, starEffectGlow_draw}},
 };
-// Half-size of the quad (x 100000) and its alpha: until the live-ball scene starts, then during it.
+// Width of the quad (x 100000) and its alpha: until the live-ball scene starts, then during it.
 static StarGlowSize sSizeBeforeLiveBall = {100000, 0x80};
 static StarGlowSize sSizeLiveBall = {190000, 0x80};
 

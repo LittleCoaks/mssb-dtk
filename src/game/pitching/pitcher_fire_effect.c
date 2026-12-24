@@ -143,7 +143,7 @@ static FireEmitterSlot fireEmitterSlots[4][3] = {
         },
     },
 };
-// One emitter header per slot set; passed to spawnFireball.
+// Emitter headers; passed to spawnFireball.
 static FireEmitterHeader fireEmitterHeaders[3] = {
     {
         0x0,
@@ -216,7 +216,7 @@ void fireEffect_initTexture(void* arg) {
 }
 
 // .text:0x000CB538 size:0x17C mapped:0x8070A5CC
-void fireStarSwing_spawnTrail(int mode) {
+void fireStarEffect_spawnTrail(int mode) {
     Vec dir;
     Vec back;
     s32 state;

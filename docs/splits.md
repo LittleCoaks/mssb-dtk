@@ -289,7 +289,7 @@ several TUs. It is not:
 - **`fielder.c` is one TU, up to `0x59918`.** Its `.rodata 0xAC8-0xCC8` holds one table
   (at `0xAC8`) and a float pool that runs right up to `0xCC4`. The last pool user is
   `initFielders` (`0x596F8`); `initializeFielderConstants` reads `0xCC4`. The two
-  functions after it belong to fielder by other evidence: `ifCurrentFielderIsTakingOverBaseCovering`
+  functions after it belong to fielder by other evidence: `assignFielderAutoMovement`
   (`0x5985C`) reads `autoMovementFunctions`, the first object of fielder's `.data`
   and used by no other unit, and `fielderMainFunction` (`0x598D0`) uses no constants
   and only calls fielder functions. (It does not read fielder's `.rodata`.) So no

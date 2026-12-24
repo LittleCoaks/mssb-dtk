@@ -14,7 +14,7 @@ typedef enum _LIVE_BALL_PHYSICS_MODE {
 typedef enum _FUTURE_COORDS_MODE {
     FUTURE_COORDS_MODE_AT_CONTACT = 0,         // the ball has just been hit: sets the landing spot and the height at 33 m
     FUTURE_COORDS_MODE_IN_FLIGHT = 1,          // the ball is in play: sets the landing spot if it is in the air
-    FUTURE_COORDS_MODE_PREDICTED_SWING = 2,    // a swing not yet made; the start is g_Pitcher.hitEstimateStartPos, which nothing sets, so (0, 0, 0)
+    FUTURE_COORDS_MODE_PREDICTED_SWING = 2,    // called as the hit is worked out, before the ball moves; the start is g_Pitcher.hitEstimateStartPos, which nothing sets, so (0, 0, 0)
 } FUTURE_COORDS_MODE;
 
 void chompCollision_processStarHitVariables(void);

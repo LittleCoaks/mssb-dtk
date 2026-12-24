@@ -53,7 +53,7 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_PAUSE_SUB_PANEL_OPEN = 0xAA,
     MATCH_HUD_PAUSE_OPTIONS_OPEN = 0xAB,
     MATCH_HUD_STAR_CHANCE = 0xAC, // 1 open its HUD, 2 opened
-    MATCH_HUD_SPLIT_SCREEN = 0xAD, // set by the camera script; opens the star chance VS HUD
+    MATCH_HUD_SPLIT_SCREEN = 0xAD, // set by the camera script; opens the VS screen HUD
     MATCH_HUD_VS_MATCHUP = 0xAE, // a VS screen showed this batter against this pitcher
     MATCH_HUD_VS_MATCHUP_PITCHER = 0xAF, // roster ID
     MATCH_HUD_REPLAY_SHOWN = 0xB0,

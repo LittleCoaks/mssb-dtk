@@ -35,7 +35,7 @@ void animateDefence(void) {
         status != GAME_STATUS_LIVE_BALL &&
         status != GAME_STATUS_TRANSITION &&
         status != GAME_STATUS_INNING_TRANSITION &&
-        status != GAME_STATUS_STAR_CHANCE_VS &&
+        status != GAME_STATUS_VS_SCREEN &&
         status != GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING &&
         (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD || status != GAME_STATUS_PAUSED)) {
         int j;
@@ -94,7 +94,7 @@ void animateDefence(void) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY ||
-                g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS ||
+                g_GameLogic.gameStatus == GAME_STATUS_VS_SCREEN ||
                 g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
                 model->displayState = 2;
             }
@@ -105,7 +105,7 @@ void animateDefence(void) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY ||
-                g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS ||
+                g_GameLogic.gameStatus == GAME_STATUS_VS_SCREEN ||
                 g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
                 model->displayState = 2;
             }
@@ -124,7 +124,7 @@ void animateDefence(void) {
 f32 computeAdjustedFielderOrientation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     AnimSlot* anim = &g_FielderAnimSlots[fielderIndex];
-    f32 angle = radianAngleReduction(-fielder->desiredMovementDirection - lbl_3_rodata_1030);
+    f32 angle = radianAngleReduction(-fielder->facingAngleRadians - lbl_3_rodata_1030);
     s16 targetAngle;
     s16 currentAngle;
     int difference;

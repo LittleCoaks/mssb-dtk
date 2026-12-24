@@ -668,11 +668,11 @@ void toyfield_drawHud(void) {
             insertSceneTask(pauseOptionList_init, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0 && g_GameLogic.framesInGameStatus_copy == 0) {
+        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0 && g_GameLogic.framesInGameStatusStep == 0) {
             ((ToyFieldPointsTallyScene*)insertSceneTask(minigame_pointsTally, 2))->isGrandPrix = 0;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5 && g_GameLogic.framesInGameStatus_copy == 0) {
+        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5 && g_GameLogic.framesInGameStatusStep == 0) {
             insertSceneTask(minigameHudHighScoreTable, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
@@ -696,7 +696,7 @@ void toyFieldHud_updateMenus(void) {
         SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
-        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_FADE_IN && g_GameLogic.framesInGameStatus_copy == 0) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_FADE_IN && g_GameLogic.framesInGameStatusStep == 0) {
             if (g_MatchHudState[MATCH_HUD_BYTE(0xDC)] == 0) {
                 insertSceneTask(charGrid_init, 2);
                 g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 1;
@@ -710,7 +710,7 @@ void toyFieldHud_updateMenus(void) {
                 insertSceneTask(charGrid_init, 2);
                 g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 1;
             }
-            if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT && g_GameLogic.framesInGameStatus_copy == 1) {
+            if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT && g_GameLogic.framesInGameStatusStep == 1) {
                 insertSceneTask(minigameHudExtraOpponentInit, 2);
             }
         }
@@ -718,7 +718,7 @@ void toyFieldHud_updateMenus(void) {
             charGrid_close(1);
             g_MatchHudState[MATCH_HUD_BYTE(0xDC)] = 0;
         }
-        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT && g_GameLogic.framesInGameStatusStep == 1) {
             messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(messageBox_init, 2);
         }
@@ -726,7 +726,7 @@ void toyFieldHud_updateMenus(void) {
             charGrid_close(1);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
-        if (g_GameLogic.gameStatusStep == MINIGAME_READY_STEP_LOAD_SOUND && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == MINIGAME_READY_STEP_LOAD_SOUND && g_GameLogic.framesInGameStatusStep == 1) {
             insertSceneTask(minigameHudHelpInit, 2);
 
             SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
@@ -739,7 +739,7 @@ void toyFieldHud_updateMenus(void) {
 
 // .text:0x000ED818 size:0x224
 void toyField_hud_scores_BallsStrikesOuts(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0) {
+    if (g_GameLogic.hudShowRequestedInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0) {
         g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 1;
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] = 0;
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xFF;

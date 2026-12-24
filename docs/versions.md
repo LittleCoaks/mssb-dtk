@@ -205,7 +205,7 @@ This section lists the differences in shared structs, tables and numbers. [demo_
 | `LoadState` (`disk_read.c`) | Lacks the read timeout, 12 bytes, and the function that sets it |
 | `g_Pitcher` | One more byte, near `_15C`. Its purpose is unknown and the place is a guess |
 | `InMemBallType` | Lacks `frameCountdownAfterLeavingPlant` and `autoFielderAvoidDropSpotForPeachesStarHit` |
-| `g_FieldingLogic` | Lacks `cutoffReassignCooldown`, `FrameCycleCounter_20` and `_0147` |
+| `g_FieldingLogic` | Lacks `cutoffReassignCooldown`, `cutoffSwapCooldown` and `_0147` |
 | `SpecialFieldingActionConstants` | Lacks the last three fields. The smash throw time is 5, against 3 |
 | `g_Stats` | Lacks `batterAnimFramesLeft`, so the replay's copy of the match starts 4 bytes earlier |
 | `g_MatchHudState` | Lacks three bytes: scout countdown, home run ticker and Toy Field side over |

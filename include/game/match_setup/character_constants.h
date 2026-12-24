@@ -8,8 +8,8 @@
 typedef struct _BatterReachStruct {
     /*0x000*/ f32 HorizontalRangeNear;
     /*0x004*/ f32 HorizontalRangeFar;
-    /*0x008*/ f32 VerticalRangeFront;
-    /*0x00C*/ f32 VerticalRangeBack;
+    /*0x008*/ f32 VerticalRangeMin;
+    /*0x00C*/ f32 VerticalRangeMax;
     /*0x010*/ f32 batOffsetFromBatterX;
     /*0x014*/ f32 batOffsetFromBatterZ;
     /*0x018*/ f32 BoxMoveSpeed;

@@ -155,7 +155,7 @@ void pP_LoadGame(void) {
             }
             g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[MINIGAME_TABLE_ROW_MULTIPLAYER] * MINIGAME_FRAMES_PER_SECOND;
         }
-        pPRelated();
+        resetFielderPositionsAndMovement();
         setDefaultInMemFielder();
         for (i = 0, p = 0; i < PP_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] < 0) {
@@ -172,7 +172,7 @@ void pP_LoadGame(void) {
             fielder->actionYOffset = pP_standYOffsets[1];
             fielder->lockoutDuration = 0;
             fielder->currentVelocity = 0.0f;
-            fielder->desiredMovementDirection = 1.5707964f;
+            fielder->facingAngleRadians = 1.5707964f;
             g_Minigame.pP_heldBalls[i][0] = -1;
             g_Minigame.pP_heldBalls[i][1] = -1;
             g_Minigame.pP_heldBalls[i][2] = -1;
@@ -255,11 +255,11 @@ void pP_RoundIntro(void) {
         case PP_INTRO_STEP_START:
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[VIDEO_RATE][0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = PP_INTRO_STEP_WAIT;
             break;
         case PP_INTRO_STEP_WAIT:
-            if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
+            if (g_GameLogic.framesInGameStatusStep > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
                 g_GameLogic.gameStatusStep = PP_INTRO_STEP_DONE;
             }
             break;
@@ -738,7 +738,7 @@ void pP_UpdatePlayers(void) {
             if (g_Minigame.pP_throwDirection[i] == PP_THROW_DIRECTION_PLAYER) {
                 g_Minigame.pP_ballState[target] = PP_BALL_STATE_THROW_AT_PLAYER;
             }
-            fielder->desiredMovementDirection = game_atan2(fielder->throwTarget.x - fielder->pos.x, fielder->throwTarget.z - fielder->pos.z);
+            fielder->facingAngleRadians = game_atan2(fielder->throwTarget.x - fielder->pos.x, fielder->throwTarget.z - fielder->pos.z);
             continue;
         check_down:
             if (input->buttonInput & INPUT_BUTTON_DOWN) {

@@ -1851,7 +1851,7 @@ void loadPracticeScreen(void) {
         team = g_System.titlePort;
         g_Practice.playerPort = team;
         g_Practice.playerPortByte = team;
-        g_GameLogic.homeTeamInd = 0;
+        g_GameLogic.team0IsHome = 0;
         g_GameLogic.teamBatting = 1;
         g_GameLogic.teamFielding = 0;
         g_GameLogic.battingTeamIsHome = 1;
@@ -2108,7 +2108,7 @@ void practice_finishLoading(void) {
 }
 
 void transitionToPlayerControl(void) {
-    g_GameLogic.hudElementLoadingInd = 1;
+    g_GameLogic.hudShowRequestedInd = 1;
     g_Practice.instructionNumber = -1;
     g_Practice.completionMenuActive = 0;
     g_Practice.goalReachedInd = 0;
@@ -2121,13 +2121,13 @@ void transitionToPlayerControl(void) {
     g_GameLogic.teamIsCPU[0] = 0;
     g_GameLogic.pitcherAIInd[0] = 0;
     g_GameLogic.batterAIInd[0] = 0;
-    g_GameLogic.teamAIInd[0] = 0;
+    g_GameLogic.fieldingAIInd[0] = 0;
     g_GameLogic.autoFielding[0] = 0;
     g_GameLogic.autoRunningInd[0] = 0;
     g_GameLogic.teamIsCPU[1] = 0;
     g_GameLogic.pitcherAIInd[1] = 0;
     g_GameLogic.batterAIInd[1] = 0;
-    g_GameLogic.teamAIInd[1] = 0;
+    g_GameLogic.fieldingAIInd[1] = 0;
     g_GameLogic.autoFielding[1] = 0;
     g_GameLogic.autoRunningInd[1] = 0;
     switch (g_Practice.selectedPracticeType) {
@@ -2207,7 +2207,7 @@ void practice_updateCompletionMenu(void) {
         } else {
             pauseControl.optionSet = PRACTICE_OPTION_SET_COMPLETION;
         }
-        pauseControl.port = g_Practice.playerPort;
+        pauseControl.teamOrPort = g_Practice.playerPort;
         g_Practice.frames_onPauseScreen2 = 0;
         pauseControl.state = PRACTICE_COMPLETION_STATE_APPEAR;
         break;
@@ -2261,7 +2261,7 @@ void practice_updateCompletionMenu(void) {
         }
         break;
     case PRACTICE_COMPLETION_STATE_QUIT_PROMPT: {
-        int menuResult = exitMenu_main(g_Controls[pauseControl.port].newButtonInput);
+        int menuResult = exitMenu_main(g_Controls[pauseControl.teamOrPort].newButtonInput);
         switch (menuResult) {
         case EXIT_MENU_RESULT_QUIT:
             if (g_Practice.progressNeedsSave != 0) {
@@ -2479,7 +2479,7 @@ void practice_updatePauseMenu(void) {
         enterTutorialState(TUTORIAL_STATE_LOADING);
         break;
     case PRACTICE_PAUSE_STATE_QUIT_PROMPT: {
-        int menuResult = exitMenu_main(g_Controls[pauseControl.port].newButtonInput);
+        int menuResult = exitMenu_main(g_Controls[pauseControl.teamOrPort].newButtonInput);
         switch (menuResult) {
         case EXIT_MENU_RESULT_QUIT:
             pauseControl.state = PRACTICE_PAUSE_STATE_QUIT;
@@ -2701,7 +2701,7 @@ void practice_resetInstructionState(void) {
     g_Practice.batterAIInd = FALSE;
     g_GameLogic.pitcherAIInd[0] = g_GameLogic.pitcherAIInd[1] = FALSE;
     g_GameLogic.batterAIInd[0] = g_GameLogic.batterAIInd[1] = FALSE;
-    g_GameLogic.teamAIInd[0] = g_GameLogic.teamAIInd[1] = FALSE;
+    g_GameLogic.fieldingAIInd[0] = g_GameLogic.fieldingAIInd[1] = FALSE;
     g_GameLogic.autoFielding[0] = g_GameLogic.autoFielding[1] = FALSE;
     g_GameLogic.autoRunningInd[0] = g_GameLogic.autoRunningInd[1] = FALSE;
     practiceResetInputs();

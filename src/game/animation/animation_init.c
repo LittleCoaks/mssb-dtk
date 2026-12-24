@@ -136,7 +136,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         }
         direction = entry->direction;
         g_pCutsceneState->walks[slot].angle = direction;
-        g_Fielders[slot].desiredMovementDirection = direction;
+        g_Fielders[slot].facingAngleRadians = direction;
         if (obj != NULL) {
             obj->rotation.y = entry->direction;
             obj->displayState = 1;
@@ -184,7 +184,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
         if (slot == ACTOR_SLOT_BATTER) {
-            if (g_pCutsceneState->kind == CUTSCENE_KIND_STAR_CHANCE_VS || g_pCutsceneState->kind == CUTSCENE_KIND_1) {
+            if (g_pCutsceneState->kind == CUTSCENE_KIND_VS_SCREEN || g_pCutsceneState->kind == CUTSCENE_KIND_1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
                 } else {
@@ -224,7 +224,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
             }
             direction = entry->direction;
             g_pCutsceneState->walks[i].angle = direction;
-            g_Fielders[i].desiredMovementDirection = direction;
+            g_Fielders[i].facingAngleRadians = direction;
             animFlag = DEMO_VALUE(g_Fielders[i].throwingHandedness, 0); // the demos mirror left-handed fielders
             g_pCutsceneState->visibleInd[i] = 1;
             AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->keepRootMotion, entry->startFrame,

@@ -442,7 +442,7 @@ void minigameUpdateResultsScene(void) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic.gameStatusStep < MINIGAME_END_STEP_AFTER_SAVE || (g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE && g_GameLogic.framesInGameStatus_copy == 0)) {
+        if (g_GameLogic.gameStatusStep < MINIGAME_END_STEP_AFTER_SAVE || (g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE && g_GameLogic.framesInGameStatusStep == 0)) {
             showWinners = TRUE;
         }
     }
@@ -485,7 +485,7 @@ void minigameUpdateResultsScene(void) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE &&
-               g_GameLogic.framesInGameStatus_copy == 1) {
+               g_GameLogic.framesInGameStatusStep == 1) {
         showWinners = TRUE;
     }
 

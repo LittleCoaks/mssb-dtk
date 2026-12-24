@@ -2,7 +2,7 @@
 #define __GAME_BATTING_STAR_EFFECT_STAGE_H_
 
 /* Stage of a captain star swing or star pitch effect. Stage 0 is before the ball is hit,
- * 1 is after the hit, and 2 is a star swing that started during the live-ball scene. */
+ * 1 is after the hit, and 2 is once the live-ball scene has started. */
 typedef enum _STAR_EFFECT_STAGE {
     STAR_EFFECT_STAGE_BEFORE_HIT = 0,
     STAR_EFFECT_STAGE_AFTER_HIT = 1,

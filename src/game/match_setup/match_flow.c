@@ -125,7 +125,7 @@ typedef enum _END_OF_MATCH_STEP {
 void baseballMatchSimulation(void) {
     s16 loadIndex;
 
-    g_GameLogic.hudElementLoadingInd = 0;
+    g_GameLogic.hudShowRequestedInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
     if (g_Ball.totalFramesAtPlay < (S16_MAX - 1)) {
         g_Ball.totalFramesAtPlay++;
@@ -149,7 +149,7 @@ void baseballMatchSimulation(void) {
         simulateLiveBallCore();
         break;
     case GAME_STATUS_LOAD_GAME:
-        matchStartFadeIn();
+        loadGame_update();
         break;
     case GAME_STATUS_GAME_START_MOVIE:
         gameStartMovie_update();
@@ -181,8 +181,8 @@ void baseballMatchSimulation(void) {
     case GAME_STATUS_BATTER_CELEBRATION:
         postReplayBatterCelebration();
         break;
-    case GAME_STATUS_STAR_CHANCE_VS:
-        starChanceVsScreen();
+    case GAME_STATUS_VS_SCREEN:
+        vsScreen_update();
         break;
     case GAME_STATUS_CHAMPIONSHIP:
         championshipScreen();
@@ -282,7 +282,7 @@ void initializeGame(void) {
     initializeInMemBatter();
     initBallAndGameStateOnLoad();
     initializeFielderConstants();
-    running_resetLeadoffDefaults();
+    running_initRunnerDefaults();
     initializeAIConstants();
     initializeStats();
     initializeInningTrackers();
@@ -294,7 +294,7 @@ void initializeGame(void) {
 }
 
 // .text:0x0005FE88 size:0x88 mapped:0x8069EF1C
-void matchStartFadeIn(void) {
+void loadGame_update(void) {
     switch (g_GameLogic.gameStatusStep) {
     case LOAD_GAME_STEP_CAMERA:
         insertSceneTask(initCameraTask, 2);
@@ -326,10 +326,10 @@ void gameStartMovie_update(void) {
             if (state == GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS) {
                 hugeAnimStruct.lineupLoadStopped = 1;
             }
-            if (state == GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
+            if (state == GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatusStep == 1) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-                if (g_GameLogic.framesInGameStatus_copy == 1) {
-                    g_GameLogic.framesInGameStatus_copy = 0;
+                if (g_GameLogic.framesInGameStatusStep == 1) {
+                    g_GameLogic.framesInGameStatusStep = 0;
                 }
                 if (sceneTransition.covered != 0) {
                     g_GameLogic.framesOfExitingToMenu = 1;
@@ -344,7 +344,7 @@ void gameStartMovie_update(void) {
             startChallengeModeMatch();
         }
         initNewInning();
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS;
         changeScene(US_JP_DEMO(SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_FADE_IN), 6);
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
@@ -356,9 +356,9 @@ void gameStartMovie_update(void) {
         hugeAnimStruct.endOfGameLineup = 0;
         break;
     case GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS:
-        if (loadLineupModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
+        if (loadLineupModelsStep(g_GameLogic.framesInGameStatusStep) != 0) {
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_PITCHER;
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
 #if VERSION >= VERSION_JP // the demos have no loading tip texture to free
             if (g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] != 0) {
@@ -369,7 +369,7 @@ void gameStartMovie_update(void) {
         break;
     case GAME_START_MOVIE_STEP_LOAD_PITCHER:
         if (loadPitcherActor() != 0) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_FIELDERS;
         }
         break;
@@ -382,20 +382,20 @@ void gameStartMovie_update(void) {
             }
         }
         if (loadFielderActors(charID) != 0) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             hugeAnimStruct._3081 = 0;
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_RUNNERS;
         }
         break;
     case GAME_START_MOVIE_STEP_LOAD_RUNNERS:
         if (loadRunnerActors() != 0) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_BATTER;
         }
         break;
     case GAME_START_MOVIE_STEP_LOAD_BATTER:
         if (loadBatterActor() != 0) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_WAIT_FOR_SKIP;
         }
         break;
@@ -421,7 +421,7 @@ void gameStartMovie_update(void) {
     case GAME_START_MOVIE_STEP_DONE:
         g_pCutsceneState->activeInd = 1;
         camScript_stop();
-        SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
+        SetGameStatus(GAME_STATUS_VS_SCREEN);
         break;
     }
     for (i = 0; i < 9; i++) {
@@ -453,7 +453,7 @@ void initNewInning(void) {
 }
 
 // .text:0x0005F720 size:0x88 mapped:0x8069E7B4
-void practiceNewBatter(void) {
+void resetPlayStateForPitch(void) {
     setDefaultInMemBall();
     setDefaultInMemPitcher();
     setDefaultInMemBatter();
@@ -512,11 +512,11 @@ void matchTransitionPrepareNextAB(void) {
         if (loadBatterActor() == 0) {
             break;
         }
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep++;
     case PREPARE_NEXT_AB_STEP_LOAD_VOICE:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 7) {
-            if (g_GameLogic.framesInGameStatus_copy == 0) {
+            if (g_GameLogic.framesInGameStatusStep == 0) {
                 soundBank_unloadCharacter(g_Practice.loadedVoiceCharID2);
                 g_Practice.loadedVoiceCharID2 =
                     inMemRoster[g_GameLogic.teamBatting][g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] - 1]
@@ -536,7 +536,7 @@ void matchTransitionPrepareNextAB(void) {
             newPitch();
             break;
         }
-        SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
+        SetGameStatus(GAME_STATUS_VS_SCREEN);
         cpuCheckPitcherRelief();
         g_GameLogic.starChanceState = STAR_CHANCE_STATE_NONE;
         g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_CLOSED;
@@ -565,7 +565,7 @@ void matchTransitionPrepareNextAB(void) {
 void newPitch(void) {
     int diff;
 
-    practiceNewBatter();
+    resetPlayStateForPitch();
     g_GameLogic._12F = 0;
     g_GameLogic.unused_always0 = 0;
     g_GameLogic.CountdownUntilFade = 999;
@@ -575,7 +575,7 @@ void newPitch(void) {
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_GameLogic.playOver = 0;
-    g_GameLogic.walkOffWinInd = 0;
+    g_GameLogic.playEndFadeOutStarted = 0;
     g_GameLogic.stadiumStarObtained = 0;
     g_Scores.battingTeamScoreAtStartOfPlay = g_Scores.scores[g_Scores.halfInning].total;
     g_Scores.runsScoredThisPlay = 0;
@@ -599,7 +599,7 @@ void newPitch(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+    g_FieldingLogic.restartPlayOverCounterInd = 0;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
@@ -607,15 +607,15 @@ void newPitch(void) {
     g_Practice.homeRunWaitSkipped = 0;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = 1;
-        g_GameLogic.hudElementLoadingInd = 1;
+        g_GameLogic.hudShowRequestedInd = 1;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     } else {
         g_GameLogic.playersJustReset = 0;
     }
     g_GameLogic.playersResetPending = 0;
     SetGameStatus(GAME_STATUS_AT_BAT);
-    if (g_GameLogic.playOverInd != 0) {
-        g_GameLogic.playOverInd--;
+    if (g_GameLogic.pitcherChangedInd != 0) {
+        g_GameLogic.pitcherChangedInd--;
     }
     if (g_GameLogic.freeFieldingPracticeInd == 0 && g_GameLogic.gameStartBannerShownInd == 0) {
         QueueTextToDisplay(HUD_BANNER_GAME_START, 0);
@@ -669,7 +669,7 @@ void atBatScreen(void) {
             }
         }
     }
-    if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_POST_HIT) {
+    if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_AT_BAT_CLEANUP) {
         endBatterTransition();
     }
 }
@@ -681,13 +681,13 @@ void endBatterTransition(void) {
     }
     recordPlayStatsForReplay();
     postPlayTrackStats();
-    g_GameLogic.playOverInd = 0;
+    g_GameLogic.pitcherChangedInd = 0;
     if (g_GameLogic.freeFieldingPracticeInd != 0) {
         running_transferRunnerToNextIndex();
         iterateBatter(g_GameLogic.battingTeamIsHome);
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            if (g_GameLogic.homeTeamInd ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) {
+            if (g_GameLogic.team0IsHome ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) {
                 challenge_checkRecruitment();
             }
         }
@@ -751,11 +751,11 @@ void checkIfPlayOver(void) {
         g_FieldingLogic.playOverCounter = 0;
         return;
     }
-    if (g_FieldingLogic.canEndPlayOnLooseBallInd != 0 && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
+    if (g_FieldingLogic.restartPlayOverCounterInd != 0 && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
         if (g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING && g_RunningLogic.runnersOnFieldMask != 0) {
             g_FieldingLogic.playOverCounter = 0;
         }
-        g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+        g_FieldingLogic.restartPlayOverCounterInd = 0;
     }
     if (g_FieldingLogic.framesSincePlayEnded != 0) {
         if (g_FieldingLogic.framesSincePlayEnded < (S16_MAX - 1)) {
@@ -829,10 +829,10 @@ void checkIfPlayOver(void) {
             endFrame = FRAMES(60);
         }
     } else {
-        if (g_GameLogic.playOver == 0 && g_Ball.ballState == BALL_STATE_LOOSE && g_GameLogic.walkOffWinInd == 0) {
+        if (g_GameLogic.playOver == 0 && g_Ball.ballState == BALL_STATE_LOOSE && g_GameLogic.playEndFadeOutStarted == 0) {
             endFrame = FRAMES(300);
         }
-        if (g_GameLogic.walkOffWinInd == 0) {
+        if (g_GameLogic.playEndFadeOutStarted == 0) {
             if (g_Ball.ballState == BALL_STATE_HIT &&
                 g_Runners[0].runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY) {
                 g_FieldingLogic.playOverCounter = 0;
@@ -870,7 +870,7 @@ void checkIfPlayOver(void) {
             recordPlayStatsForReplay();
         }
         if (scoutState.scoutCountdown == 5 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
-            g_GameLogic.walkOffWinInd = 1;
+            g_GameLogic.playEndFadeOutStarted = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             if (scoutState.scoutResult != SCOUT_RESULT_PENDING) {
                 fadeOutMusicOverFrames(6);
@@ -890,7 +890,7 @@ void checkIfPlayOver(void) {
         endPlayAndPickNextStatus();
     } else if (g_FieldingLogic.playOverCounter == endFrame - 6) {
         if (g_Stats.replayInd == 0 && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
-            g_GameLogic.walkOffWinInd = 1;
+            g_GameLogic.playEndFadeOutStarted = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     }
@@ -1117,7 +1117,7 @@ int handleABEndEvent(void) {
     int result = 0;
 
     if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
-        resetBatterCount();
+        recordBatterOutIndex();
         result = 1;
     } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK) {
         handleHPBORRunnerAdvance();
@@ -1131,9 +1131,9 @@ void settingGameStatus(void) {
     releaseRunnerActors();
     if (g_GameLogic.EventTriggers_EndOfGame != 0) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            if (g_GameLogic.homeTeamInd ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) {
+            if (g_GameLogic.team0IsHome ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) {
                 if (g_d_GameSettings.bJMatchInd != 1 ||
-                    (g_GameLogic.homeTeamInd ^ (g_Scores.winnerCd != g_d_GameSettings.humanTeamNumber)) == 0) {
+                    (g_GameLogic.team0IsHome ^ (g_Scores.winnerCd != g_d_GameSettings.humanTeamNumber)) == 0) {
                     challenge_checkRecruitment();
                 }
             }
@@ -1142,7 +1142,7 @@ void settingGameStatus(void) {
     }
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
-    g_GameLogic.playOverInd = 0;
+    g_GameLogic.pitcherChangedInd = 0;
     g_Scores.runsScoredLastPlay = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
     g_Pitcher._15D = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO &&
@@ -1362,7 +1362,7 @@ void endOfGameCheck(int afterRunScored) {
     challenge_onGameEnd();
     if (g_GameLogic.winType == WIN_TYPE_5 || g_GameLogic.winType == WIN_TYPE_6) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            if (g_d_GameSettings.humanTeamNumber == (g_Scores.winnerCd ^ g_GameLogic.homeTeamInd)) {
+            if (g_d_GameSettings.humanTeamNumber == (g_Scores.winnerCd ^ g_GameLogic.team0IsHome)) {
                 recruitWholeTeamAfterMercy();
                 g_d_GameSettings.someChallengeModeFlag = 1;
             }
@@ -1378,10 +1378,10 @@ void challenge_onGameEnd(void) {
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         if (g_Scores.winnerCd <= 1) {
-            if (g_Scores.winnerCd ^ (g_GameLogic.homeTeamInd == scoutState.humanTeam)) {
+            if (g_Scores.winnerCd ^ (g_GameLogic.team0IsHome == scoutState.humanTeam)) {
                 if ((tracker->stage >= 4 && b == CHALLENGE_CAPTAIN_BOWSER) ||
                     (tracker->stage >= 5 && (int)tracker->finalBowserMatch == 1 && a == CHALLENGE_CAPTAIN_BOWSER)) {
-                    g_GameLogic.playOverFadeOutStarted = 0;
+                    g_GameLogic.championshipTeam = 0;
                 }
                 challenge_leftoverTeammatesJoinBowserJr();
             }
@@ -1402,7 +1402,7 @@ void endOfMatch(void) {
         g_GameLogic.gameStatusStep = END_OF_MATCH_STEP_WAIT_FOR_SCOREBOARD;
         break;
     case END_OF_MATCH_STEP_WAIT_FOR_SCOREBOARD:
-        if (g_GameLogic.playOverFadeOutStarted >= 0 && g_GameLogic.scoreBook_teamDisplayed == 0) {
+        if (g_GameLogic.championshipTeam >= 0 && g_GameLogic.scoreBook_teamDisplayed == 0) {
             break;
         }
         if (g_GameLogic.framesInGameStatus >= FRAMES(40)) {
@@ -1442,7 +1442,7 @@ void endOfMatch(void) {
         }
         break;
     case END_OF_MATCH_STEP_CHOOSE_SCREEN:
-        if (g_GameLogic.playOverFadeOutStarted >= 0) {
+        if (g_GameLogic.championshipTeam >= 0) {
             SetGameStatus(GAME_STATUS_MVP_END_GAME);
 #if VERSION >= VERSION_JP // the demos let the music fade out by itself
             stopStreamedMusic();
@@ -1465,8 +1465,8 @@ void endOfMatch(void) {
         g_GameLogic.framesOfExitingToMenu = 1;
         break;
     }
-    if (g_GameLogic.playOverFadeOutStarted >= 0 && g_GameLogic.scoreBook_teamDisplayed == 0) {
-        g_GameLogic.teamFielding = g_GameLogic.playOverFadeOutStarted;
+    if (g_GameLogic.championshipTeam >= 0 && g_GameLogic.scoreBook_teamDisplayed == 0) {
+        g_GameLogic.teamFielding = g_GameLogic.championshipTeam;
         g_GameLogic.scoreBook_teamDisplayed = loadFieldingTeamGraphics();
     }
 }
@@ -1618,12 +1618,12 @@ void transitionToLiveBallWithoutContact(int isSteal) {
     SetGameStatus(GAME_STATUS_LIVE_BALL);
     g_FieldingLogic.playOverCounter = 0;
     g_Pitcher.peachDaisyStarAnimationOn = 0;
-    stealSetFielders();
+    setFieldersForStealOrPickoff();
     running_cancelLeadoffs();
     if (g_BallsStrikesOuts.balls >= BALLS_PER_WALK) {
         g_Runners[0].runnerStatus = RUNNER_STATUS_WALK_WHILE_STEALING;
     } else {
-        g_Runners[0].runnerStatus = RUNNER_STATUS_SCORED_DEAD_BALL;
+        g_Runners[0].runnerStatus = RUNNER_STATUS_NOT_IN_PLAY;
     }
 }
 
@@ -1634,7 +1634,7 @@ void scoreAllActiveRunners(void) {
     for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
-            g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DEAD_BALL) {
+            g_Runners[i].runnerStatus == RUNNER_STATUS_NOT_IN_PLAY) {
             g_Scores.runsWaitingToBeAddedToScore++;
             g_Runners[i].runnerStatus = RUNNER_STATUS_SCORED_DURING_PLAY;
         }

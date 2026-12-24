@@ -192,10 +192,10 @@ void simulate1FrameOfTheGame(void) {
     } else {
         g_GameLogic.framesInGameStatus = 0xFFFF;
     }
-    if (g_GameLogic.framesInGameStatus_copy < 0xFFFE) {
-        g_GameLogic.framesInGameStatus_copy++;
+    if (g_GameLogic.framesInGameStatusStep < 0xFFFE) {
+        g_GameLogic.framesInGameStatusStep++;
     } else {
-        g_GameLogic.framesInGameStatus_copy = 0xFFFF;
+        g_GameLogic.framesInGameStatusStep = 0xFFFF;
     }
     UpdateRandomInts();
     UpdateControllerInputs();
@@ -255,7 +255,7 @@ void initGameState(void) {
     g_GameLogic.pausesThisAtBat[1] = 0;
     g_GameLogic.framesInAtBatScene = -1;
     g_GameLogic.framesInLiveBallScene = -1;
-    g_GameLogic.playOverFadeOutStarted = -1;
+    g_GameLogic.championshipTeam = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
     g_pCutsceneState = &cutsceneStateStorage;
@@ -275,7 +275,7 @@ void initGameState(void) {
         g_GameLogic.teamIsCPU[i] = 0;
         g_GameLogic.pitcherAIInd[i] = 0;
         g_GameLogic.batterAIInd[i] = 0;
-        g_GameLogic.teamAIInd[i] = 0;
+        g_GameLogic.fieldingAIInd[i] = 0;
         g_GameLogic.autoFielding[i] = 0;
         g_GameLogic.autoRunningInd[i] = 0;
     }
@@ -286,25 +286,25 @@ void initGameState(void) {
                                  g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting ^ 1]);
     if (mode == GAME_TYPE_PRACTICE) {
         g_GameLogic.AIDifficulty0Special3Weak[home] = 1;
-        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamInd ^ 1] = 1;
+        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.team0IsHome ^ 1] = 1;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         g_GameLogic.teamIsCPU[1] = 1;
         g_GameLogic.pitcherAIInd[home ^ 1] = 1;
-        g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd ^ 1] = 1;
+        g_GameLogic.batterAIInd[g_GameLogic.team0IsHome ^ 1] = 1;
         scoutState.humanTeam = 0;
-        g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ 1] = 1;
-        g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ 1] = 1;
-        g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ 1] = 1;
-        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamInd] = 1;
+        g_GameLogic.fieldingAIInd[g_GameLogic.team0IsHome ^ 1] = 1;
+        g_GameLogic.autoFielding[g_GameLogic.team0IsHome ^ 1] = 1;
+        g_GameLogic.autoRunningInd[g_GameLogic.team0IsHome ^ 1] = 1;
+        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.team0IsHome] = 1;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER) {
         g_GameLogic.teamIsCPU[0] = 1;
         g_GameLogic.pitcherAIInd[home] = 1;
-        g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd] = 1;
+        g_GameLogic.batterAIInd[g_GameLogic.team0IsHome] = 1;
         scoutState.humanTeam = 1;
-        g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd] = 1;
-        g_GameLogic.autoFielding[g_GameLogic.homeTeamInd] = 1;
-        g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd] = 1;
-        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamInd ^ 1] = 1;
+        g_GameLogic.fieldingAIInd[g_GameLogic.team0IsHome] = 1;
+        g_GameLogic.autoFielding[g_GameLogic.team0IsHome] = 1;
+        g_GameLogic.autoRunningInd[g_GameLogic.team0IsHome] = 1;
+        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.team0IsHome ^ 1] = 1;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_CPU) {
         g_GameLogic.teamIsCPU[1] = 1;
         g_GameLogic.teamIsCPU[0] = 1;
@@ -312,8 +312,8 @@ void initGameState(void) {
         g_GameLogic.pitcherAIInd[0] = 1;
         g_GameLogic.batterAIInd[1] = 1;
         g_GameLogic.batterAIInd[0] = 1;
-        g_GameLogic.teamAIInd[1] = 1;
-        g_GameLogic.teamAIInd[0] = 1;
+        g_GameLogic.fieldingAIInd[1] = 1;
+        g_GameLogic.fieldingAIInd[0] = 1;
         g_GameLogic.autoFielding[1] = 1;
         g_GameLogic.autoFielding[0] = 1;
         g_GameLogic.autoRunningInd[1] = 1;
@@ -325,17 +325,17 @@ void initGameState(void) {
     for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_GameLogic.teamIsCPU[i] == 0) {
             if (TEAM_CONTROL_OPTIONS(i).autoBatting != 0) {
-                g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
+                g_GameLogic.batterAIInd[g_GameLogic.team0IsHome ^ i] = 1;
             }
             if (TEAM_CONTROL_OPTIONS(i).autoPitching != 0) {
-                g_GameLogic.pitcherAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
+                g_GameLogic.pitcherAIInd[g_GameLogic.team0IsHome ^ i] = 1;
             }
             if (TEAM_CONTROL_OPTIONS(i).autoRunning != 0) {
-                g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ i] = 1;
+                g_GameLogic.autoRunningInd[g_GameLogic.team0IsHome ^ i] = 1;
             }
             if (TEAM_CONTROL_OPTIONS(i).autoFielding != 0) {
-                g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
-                g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = 1;
+                g_GameLogic.fieldingAIInd[g_GameLogic.team0IsHome ^ i] = 1;
+                g_GameLogic.autoFielding[g_GameLogic.team0IsHome ^ i] = 1;
             }
         }
     }
@@ -404,16 +404,16 @@ void SetGameStatus(int status) {
     g_GameLogic.gameStatus_prev = g_GameLogic.gameStatus;
     g_GameLogic.framesInGameStatus = 0;
     g_GameLogic.gameStatus = status;
-    g_GameLogic.framesInGameStatus_copy = 0;
+    g_GameLogic.framesInGameStatusStep = 0;
     g_GameLogic.gameStatusStep = 0;
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
-void configureTeamsForGame(int battingTeamIsHome, int homeTeamInd, int team0, int team1) {
+void configureTeamsForGame(int battingTeamIsHome, int team0IsHome, int team0, int team1) {
     g_GameLogic.battingTeamIsHome = battingTeamIsHome;
     g_GameLogic.fieldingTeamIsHome = battingTeamIsHome ^ 1;
-    g_GameLogic.homeTeamInd = homeTeamInd;
-    g_GameLogic.teamBatting = homeTeamInd ^ battingTeamIsHome;
+    g_GameLogic.team0IsHome = team0IsHome;
+    g_GameLogic.teamBatting = team0IsHome ^ battingTeamIsHome;
     g_GameLogic.teamFielding = g_GameLogic.teamBatting ^ 1;
     g_GameLogic._1C[0] = team0;
     g_GameLogic._1C[1] = team1;

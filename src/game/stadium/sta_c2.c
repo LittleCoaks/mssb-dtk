@@ -1664,8 +1664,8 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
             memcpy(&snd2, &g_Ball, sizeof(Vec));
             snd2.y *= -1.0f;
             initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_BALL_HIT, &snd2, NULL, 13);
-            processFielderAutoCatch();
-            g_FieldingLogic.knockoutFinished = TRUE;
+            cancelAllFielderCatches();
+            g_FieldingLogic.fieldersNeedReassignInd = TRUE;
 #if VERSION >= VERSION_US
             chompCollision_processStarHitVariables();
 #endif
@@ -2063,14 +2063,14 @@ void chomp_ballHit(int idx) {
         memcpy(&v, &g_Ball, sizeof(Vec));
         v.y *= -1.0f;
         initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + PALACE_SOUND_CHOMP_BALL_HIT, &v, NULL, 0xD);
-        i = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0;
+        i = g_Ball.hasKnockbackEnergyInd != 0;
         palaceHitMarkerStates[i] = HIT_MARKER_QUEUED;
         palaceHitMarkerPositions[i].x = g_Ball.ballPosition.x;
         palaceHitMarkerPositions[i].y = -g_Ball.ballPosition.y;
         palaceHitMarkerPositions[i].z = g_Ball.ballPosition.z;
         ballState_thrown_to_holding();
-        processFielderAutoCatch();
-        g_FieldingLogic.knockoutFinished = 1;
+        cancelAllFielderCatches();
+        g_FieldingLogic.fieldersNeedReassignInd = 1;
     }
 }
 
@@ -2464,7 +2464,7 @@ void palaceNado_preDraw(void) {
 // .text:0x000D0490 size:0x98 mapped:0x8070F524
 // Not called.
 void palaceHitMarker_queueSlot2(void) {
-    int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2;
+    int idx = (g_Ball.hasKnockbackEnergyInd != 0) + 2;
 
     palaceHitMarkerStates[idx] = HIT_MARKER_QUEUED;
     UI_RECORD(palaceHitMarkerScene, idx)->pos.x =
@@ -2879,7 +2879,7 @@ void fn_3_CED30(void) {
 // .text:0x000CEC98 size:0x98 mapped:0x8070DD2C
 // Not called.
 void palaceHitMarker_queueSlot8(void) {
-    int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 8;
+    int idx = (g_Ball.hasKnockbackEnergyInd != 0) + 8;
 
     palaceHitMarkerStates[idx] = HIT_MARKER_QUEUED;
     UI_RECORD(palaceHitMarkerScene, idx)->pos.x =

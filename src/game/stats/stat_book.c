@@ -217,11 +217,11 @@ void animateMVP_GameEnd(void) {
             g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] = g_Scores.halfInning;
             insertSceneTask(gameEndScene_init, 2);
         }
-        if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_MVP_BANNER && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_MVP_BANNER && g_GameLogic.framesInGameStatusStep == 1) {
             insertSceneTask(mvpBanner_init, 2);
         }
         if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_SCOREBOARD) {
-            if (g_GameLogic.framesInGameStatus_copy == 1) {
+            if (g_GameLogic.framesInGameStatusStep == 1) {
                 if (pauseControl.side == 0 && g_GameLogic.endGameScreenShown != 0) {
                     insertSceneTask(manageScoreboardGraphic, 2);
                     insertSceneTask(mvpScoreboard_init, 2);
@@ -232,7 +232,7 @@ void animateMVP_GameEnd(void) {
                 }
             }
         } else if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_MESSAGE_BOX) {
-            if (g_GameLogic.framesInGameStatus_copy == 1) {
+            if (g_GameLogic.framesInGameStatusStep == 1) {
                 insertSceneTask(messageBox_init, 2);
             }
         }
@@ -273,7 +273,7 @@ void mvpScoreboard_init(void) {
         UI_RECORD(scene, MVP_SCOREBOARD_BACKDROP)->elementIndex = MVP_ELEMENT_BACKDROP_LOST;
     }
 #if VERSION >= VERSION_JP // the demos show the same options in Challenge mode
-    if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
+    if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.championshipTeam >= 0) {
         UI_RECORD(scene, MVP_SCOREBOARD_OPTION_0)->elementIndex = 0x10;
     }
 #endif
@@ -333,7 +333,7 @@ void statBook_init(void) {
     } else {
         UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
     }
-    team = g_GameLogic.homeTeamInd ^ g_GameLogic.scoreBook_teamDisplayed;
+    team = g_GameLogic.team0IsHome ^ g_GameLogic.scoreBook_teamDisplayed;
     if (g_GameLogic.teamIsCPU[team] != 0) {
         overrideUIPartTexture(scene, STAT_BOOK_PLAYER_PORT, 1, STAT_BOOK_ELEMENT_PORT_TEXTURES,
                               g_GameLogic.teamPort[team] + 4);
@@ -421,7 +421,7 @@ void statBook_update(void) {
             g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = STAT_BOOK_STATE_STATS_FADE_OUT;
-        } else if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_STAT_BOOK_CLOSE) {
+        } else if (g_GameLogic.gameStatusStep == MVP_END_GAME_STEP_SWITCH_SCREEN) {
             g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = STAT_BOOK_STATE_CLOSING;
@@ -468,7 +468,7 @@ void statBook_update(void) {
                 UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_0)->flags &= ~UI_FLAG_VISIBLE;
                 UI_RECORD(scene, STAT_BOOK_LOGO_TEAM_1)->flags |= UI_FLAG_VISIBLE;
             }
-            team = g_GameLogic.homeTeamInd ^ scene->teamDisplayed;
+            team = g_GameLogic.team0IsHome ^ scene->teamDisplayed;
             if (g_GameLogic.teamIsCPU[team] != 0) {
                 overrideUIPartTexture(scene, STAT_BOOK_PLAYER_PORT, 1, STAT_BOOK_ELEMENT_PORT_TEXTURES,
                                       g_GameLogic.teamPort[team] + 4);
@@ -682,7 +682,7 @@ void compileStatsForBook(StatBookScene* scene) {
     StatisticsPitcher* pitcher;
     s32 team;
 
-    team = scene->teamDisplayed ^ g_GameLogic.homeTeamInd;
+    team = scene->teamDisplayed ^ g_GameLogic.team0IsHome;
     for (i = 0; i < STAT_BOOK_VISIBLE_ROWS; i++) {
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (i + scene->scrollIndex == (s8)lineUpInfoStruct[team][j].battingOrder) {

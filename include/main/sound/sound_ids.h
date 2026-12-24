@@ -145,7 +145,7 @@ typedef enum _SFX_MATCH {
     SFX_BOUNCE_YOSHI_GRASS = SOUND_ID(420), // collision type GRASS in Yoshi Park
     SFX_STAR_EFFECT_START = SOUND_ID(421), // the effect of a star pitch or star swing starts
     SFX_CAPTAIN_STAR_BURST = SOUND_ID(422), // the burst of a captain's star pitch or star swing
-    SFX_STAR_CHANCE_VS = SOUND_ID(423), // a star chance on the VS screen
+    SFX_VS_SCREEN = SOUND_ID(423), // the VS screen splits
     SFX_FIELDING_ABILITY = SOUND_ID(424), // laser, quick throw, sliding, tongue, suction, magical and super catches
     SFX_HUD_STAR_CHANCE = SOUND_ID(425),
     SFX_CHEMISTRY_LINK = SOUND_ID(427), // a throw or assist between two characters with good chemistry; probable

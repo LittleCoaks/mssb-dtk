@@ -77,7 +77,7 @@ typedef struct _InMemBatterType {
     /*0x9D*/ E(u8, CHARGE_SWING_STAGE) chargeStatus;
     /*0x9E*/ bool isFullyCharged;
     /*0x9F*/ u8 countUpUntilChargeEnables;
-    /*0xA0*/ bool didNonCaptainStarSwingConnect;
+    /*0xA0*/ bool didChargedNonCaptainStarSwingConnect;
     /*0xA1*/ bool isStarSwing;
     /*0xA2*/ E(u8, CAPTAIN_STAR_TYPE) captainStarSwingActivated;
     /*0xA3*/ u8 lightFireballStunID;
@@ -88,7 +88,7 @@ typedef struct _InMemBatterType {
     /*0xA8*/ u8 invisibleBallForPeachDaisyStarHit;
     /*0xA9*/ E(u8, STICK_SIDEWAYS_INPUT) inputDirection;
     /*0xAA*/ u8 chemLinksOnBase;
-    /*0xAB*/ u8 runnersOnBase;
+    /*0xAB*/ u8 chemLinkedRunnersMask;
     /*0xAC*/ E(s8, HIT_TYPE) hitType;
     /*0xAD*/ E(u8, BALL_HITTABLE) ballHittableState;
     /*0xAE*/ u8 swungInHittableZoneInd; // the ball could be hit when the swing started, whether or not it was
@@ -172,7 +172,7 @@ typedef struct _HitShorts {
     /*0x08*/ s16 fireballStunFrames;
     /*0x0A*/ s16 unused_alternateFireballStunFrames;
     /*0x0C*/ s16 NEggBounces;
-    /*0x0E*/ s16 _0C; // never read
+    /*0x0E*/ s16 _0E; // never read
     /*0x10*/ s16 framesBeforeGroundWhenGarlicSplits;
     /*0x12*/ s16 framePeachHitDisappears;
     /*0x14*/ s16 frameDaisyHitDisappears;
@@ -192,7 +192,7 @@ typedef struct _HitShorts {
     90,  // fireballStunFrames
     60,  // unused_alternateFireballStunFrames
     2,   // NEggBounces
-    30,  // _0C
+    30,  // _0E
     120, // framesBeforeGroundWhenGarlicSplits
     1,   // framePeachHitDisappears
     1,   // frameDaisyHitDisappears

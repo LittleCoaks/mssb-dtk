@@ -490,13 +490,13 @@ s16 characterHeightsCm[] = {
 };
 CHECK_ROWS(characterHeightsCm, NUM_CHOOSABLE_CHARACTERS);
 
-// One row per character group (requirementRow): frame of the voice after a hit, unknown, frame of the voice after a
+// One row per character group (requirementRow): frame of the voice in the home run end scene, unknown, frame of the voice after a
 // replay, frame of the voice on the championship screen.
 #if VERSION >= VERSION_JP
-#define CELEBRATION_VOICE(hit, unk, replay, championship) hit, unk, replay, championship
+#define CELEBRATION_VOICE(homeRunEnd, unk, replay, championship) homeRunEnd, unk, replay, championship
 s16 celebrationVoiceFrames[0x82] = {
 #else // the demos have no championship column, and use bytes
-#define CELEBRATION_VOICE(hit, unk, replay, championship) hit, unk, replay
+#define CELEBRATION_VOICE(homeRunEnd, unk, replay, championship) homeRunEnd, unk, replay
 u8 celebrationVoiceFrames[0x60] = {
 #endif
     CELEBRATION_VOICE(116, 0, 80, 880),

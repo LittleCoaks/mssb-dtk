@@ -262,7 +262,7 @@ void sD_LoadGame(void) {
                 fielder->pos.y = 0.0f;
                 fielder->actionYOffset = 0.0f;
                 fielder->lockoutDuration = 0;
-                fielder->desiredMovementDirection = -1.5707964f;
+                fielder->facingAngleRadians = -1.5707964f;
                 n++;
             }
         }
@@ -338,11 +338,11 @@ void sD_RoundIntro(void) {
     case SD_INTRO_STEP_START:
         minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[VIDEO_RATE][0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep = SD_INTRO_STEP_WAIT;
         break;
     case SD_INTRO_STEP_WAIT:
-        if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
+        if (g_GameLogic.framesInGameStatusStep > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
             g_GameLogic.gameStatusStep = SD_INTRO_STEP_DONE;
         }
         break;
@@ -393,7 +393,7 @@ void starDashLiveBall(void) {
         callSfx(minigameSoundIDs[40]); // SFX_MINI_COUNTDOWN_TICK
     }
     sD_UpdateAI();
-    miniGameDash();
+    minigame_updateFieldersLiveBall();
     sD_ClearAIInputFlags();
     sD_UpdateStuns();
     sD_UpdateCoins();

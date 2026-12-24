@@ -108,12 +108,12 @@ void matchEndGameScreenFunction(void) {
         break;
     case MVP_END_GAME_STEP_START:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.framesInGameStatus_copy = 0;
+        g_GameLogic.framesInGameStatusStep = 0;
         g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_MVP_BANNER;
         break;
     case MVP_END_GAME_STEP_MVP_BANNER:
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(180)) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(180)) {
+            g_GameLogic.framesInGameStatusStep = 0;
             if (g_GameLogic.humanMvpInd != 0) {
                 if (!g_d_GameSettings.exhibitionMatchInd) {
                     g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
@@ -126,7 +126,7 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case MVP_END_GAME_STEP_MESSAGE_BOX:
-        if (g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.framesInGameStatusStep == 1) {
             messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
             if (mvp >= 0) {
@@ -138,35 +138,35 @@ void matchEndGameScreenFunction(void) {
                 }
             }
         }
-        if (g_GameLogic.framesInGameStatus_copy >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
+        if (g_GameLogic.framesInGameStatusStep >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
             messageBox_close();
         }
         if (messageBox.state == 4) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SAVE_CARD;
         }
         break;
     case MVP_END_GAME_STEP_SAVE_CARD:
         if (endGame_memoryCardSaveStep(0) != 0) {
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
         }
         break;
     case MVP_END_GAME_STEP_SCOREBOARD:
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(45)) {
             endOfGame_menuControl();
         }
         break;
-    case MVP_END_GAME_STEP_STAT_BOOK_CLOSE:
-        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
+    case MVP_END_GAME_STEP_SWITCH_SCREEN:
+        if (g_GameLogic.framesInGameStatusStep > FRAMES(45)) {
             pauseControl.side ^= 1;
             pauseControl.stateFrames = 0;
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
         }
         break;
     case MVP_END_GAME_STEP_FADE_OUT:
-        if (g_GameLogic.playOverFadeOutStarted >= 0) {
+        if (g_GameLogic.championshipTeam >= 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else if (!g_d_GameSettings.exhibitionMatchInd) {
             if (g_d_GameSettings.bJMatchInd == 1) {
@@ -181,18 +181,18 @@ void matchEndGameScreenFunction(void) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_DONE;
-            g_GameLogic.framesInGameStatus_copy = 0;
+            g_GameLogic.framesInGameStatusStep = 0;
         }
         break;
     case MVP_END_GAME_STEP_DONE:
-        if (g_GameLogic.framesInGameStatus_copy > 0xA) {
+        if (g_GameLogic.framesInGameStatusStep > 0xA) {
             stopStreamedMusic();
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_EXIT;
             g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
         break;
     case MVP_END_GAME_STEP_EXIT:
-        if (g_GameLogic.playOverFadeOutStarted >= 0) {
+        if (g_GameLogic.championshipTeam >= 0) {
             SetGameStatus(GAME_STATUS_CHAMPIONSHIP);
         } else {
             g_GameLogic.exitingToMenu = 1;
@@ -208,7 +208,7 @@ void endOfGame_menuControl(void) {
 
     if (pauseControl.side == 0) {
 #if VERSION < VERSION_JP // the demos leave the screen after 20 seconds
-        if (g_GameLogic.framesInGameStatus_copy > 1200) {
+        if (g_GameLogic.framesInGameStatusStep > 1200) {
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
         } else
 #endif
@@ -218,8 +218,8 @@ void endOfGame_menuControl(void) {
                 sndFXStartEx(MENU_SFX_CONFIRM,menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             } else {
                 g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
-                g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
+                g_GameLogic.framesInGameStatusStep = 0;
+                g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SWITCH_SCREEN;
                 sndFXStartEx(MENU_SFX_CONFIRM,menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             }
 #if VERSION >= VERSION_JP // the demos can't move the cursor to the stat book; they only play a sound for left and right together
@@ -241,8 +241,8 @@ void endOfGame_menuControl(void) {
 #endif
     } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
-            g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
+            g_GameLogic.framesInGameStatusStep = 0;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SWITCH_SCREEN;
             sndFXStartEx(MENU_SFX_CANCEL,menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
@@ -286,7 +286,7 @@ void startChallengeModeMatch(void) {
     g_d_GameSettings.bJMatchRelated = 0;
 #endif
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd] != 0) {
+        if (g_GameLogic.teamIsCPU[g_GameLogic.team0IsHome] != 0) {
             g_GameLogic.AIDifficulty0Special3Weak[0] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         } else {
             g_GameLogic.AIDifficulty0Special3Weak[1] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
@@ -384,29 +384,29 @@ void startChallengeModeMatch(void) {
     }
 }
 
-// Which side won, as awardChallengeCoins sees it. The value picks a row of challenge_baseCoinsAwarded.
+// Whether the human (team 0) won, as awardChallengeCoins sees it. The value picks a row of challenge_baseCoinsAwarded.
 typedef enum _COIN_AWARD_RESULT {
-    COIN_AWARD_RESULT_HOME_WON = 0, // winnerCd is homeTeamInd
-    COIN_AWARD_RESULT_TIE = 1,      // winnerCd is WINNER_CD_TIE
-    COIN_AWARD_RESULT_AWAY_WON = 2, // any other winner
+    COIN_AWARD_RESULT_PLAYER_WON = 0, // winnerCd is the side team 0 plays on
+    COIN_AWARD_RESULT_TIE = 1,        // winnerCd is WINNER_CD_TIE
+    COIN_AWARD_RESULT_PLAYER_LOST = 2, // any other winner
 } COIN_AWARD_RESULT;
 
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
 void awardChallengeCoins(void) {
-    int result = COIN_AWARD_RESULT_AWAY_WON;
+    int result = COIN_AWARD_RESULT_PLAYER_LOST;
     int diff;
 
     if (g_Scores.winnerCd == WINNER_CD_TIE) {
         result = COIN_AWARD_RESULT_TIE;
-    } else if (g_Scores.winnerCd == g_GameLogic.homeTeamInd) {
-        result = COIN_AWARD_RESULT_HOME_WON;
+    } else if (g_Scores.winnerCd == g_GameLogic.team0IsHome) {
+        result = COIN_AWARD_RESULT_PLAYER_WON;
     }
     if (g_d_GameSettings.bJMatchInd == 0) {
         g_d_GameSettings.challengeMinigame_baseCoinsEarned += challenge_baseCoinsAwarded[result];
-        diff = __abs(g_Scores.scores[g_GameLogic.homeTeamInd].total - g_Scores.scores[g_GameLogic.homeTeamInd ^ 1].total);
-        if (result == COIN_AWARD_RESULT_HOME_WON) {
+        diff = __abs(g_Scores.scores[g_GameLogic.team0IsHome].total - g_Scores.scores[g_GameLogic.team0IsHome ^ 1].total);
+        if (result == COIN_AWARD_RESULT_PLAYER_WON) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[3] / 100;
-        } else if (result == COIN_AWARD_RESULT_AWAY_WON) {
+        } else if (result == COIN_AWARD_RESULT_PLAYER_LOST) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[4] / 100;
         }
         g_d_GameSettings.challengeMinigame_baseCoinsEarned +=

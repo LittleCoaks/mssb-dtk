@@ -31,7 +31,7 @@ void animateOffence(void) {
 
     if (g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
         g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_TRANSITION &&
-        g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+        g_GameLogic.gameStatus != GAME_STATUS_VS_SCREEN) {
         hideAllRunnerModels();
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
             minigameUpdateResultsScene();

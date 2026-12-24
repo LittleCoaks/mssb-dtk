@@ -86,8 +86,8 @@ size   debug skinTest_setupModels 0x318
 # game: functions that the European release changed too much to pair by their code.
 pair   game clamberJumpOffWall 0x00030C18
 size   game clamberJumpOffWall 0x1E8
-pair   game updateSprintPointers 0x000522E8
-size   game updateSprintPointers 0x4B4
+pair   game updateFielderDash 0x000522E8
+size   game updateFielderDash 0x4B4
 pair   game fielding_setStartingCoordinates 0x0005A264
 size   game fielding_setStartingCoordinates 0x29C
 pair   game initializeFielderConstants 0x0005A92C

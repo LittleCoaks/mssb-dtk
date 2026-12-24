@@ -93,7 +93,7 @@ seen: main/main/model/model
 
 ### A setter uses the wrong registers → name the signed difference in the caller
 
-Check the expression before the call. In `selectFieldersForShallowPopUp`,
+Check the expression before the call. In `selectFieldersForLowHitNearPitcher`,
 read the far fielder's time first. At each shortstop test, store the
 pitcher's time minus the shortstop's time in an `s32` before the comparison.
 An `int` local gives different registers with this compiler. Keep the same

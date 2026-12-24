@@ -10,14 +10,14 @@
 #include "main/system/system_state.h"
 
 
-static BallTrailParams bowserStarSwingTrailParams[3] = {
+static BallTrailParams bulletStarTrailParams[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 150000, 1000, 90000, 40, 1, 102000, 101000, 100, 2000000, 0xFFFFFF00, {0, 50000}, 20000},
 };
 
 // .text:0x0015F574 size:0xD4 mapped:0x8079E608
-void bowserStarSwing_spawnTrail(void) {
+void bulletStarEffect_spawnTrail(void) {
     VecXYZ delta;
     int effectIndex;
 
@@ -29,9 +29,9 @@ void bowserStarSwing_spawnTrail(void) {
 
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        bowserStarSwingTrailParams[effectIndex].texture = g_SceneEffects.texture;
+        bulletStarTrailParams[effectIndex].texture = g_SceneEffects.texture;
         if (g_System.animationsFrozen == FALSE) {
-            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingTrailParams[effectIndex]);
+            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bulletStarTrailParams[effectIndex]);
         }
     }
 }

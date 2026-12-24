@@ -141,7 +141,7 @@ void fieldingPracticeSetup(void) {
 }
 
 void fieldingPracticeRunFrame(void) {
-    g_GameLogic.hudElementLoadingInd = 0;
+    g_GameLogic.hudShowRequestedInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
     SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
     if (g_Practice.completionMenuActive != 0) {
@@ -231,7 +231,7 @@ void fieldingPracticePrepareNextPlay(void) {
 }
 
 void fieldingPracticeBeginPlay(void) {
-    practiceNewBatter();
+    resetPlayStateForPitch();
     fieldingPracticeSetPitcherConstants();
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
@@ -244,7 +244,7 @@ void fieldingPracticeBeginPlay(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+    g_FieldingLogic.restartPlayOverCounterInd = 0;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
@@ -341,7 +341,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_DIVE_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
-                    if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
+                    if (g_FieldingLogic.lastPickupAction == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;

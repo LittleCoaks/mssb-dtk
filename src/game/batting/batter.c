@@ -211,11 +211,11 @@ void setBatterContactConstants(void) {
         if (g_Batter.boxPosition.x > hitbox->HorizontalRangeFar) {
             g_Batter.boxPosition.x = hitbox->HorizontalRangeFar;
         }
-        if (g_Batter.boxPosition.z < hitbox->VerticalRangeFront) {
-            g_Batter.boxPosition.z = hitbox->VerticalRangeFront;
+        if (g_Batter.boxPosition.z < hitbox->VerticalRangeMin) {
+            g_Batter.boxPosition.z = hitbox->VerticalRangeMin;
         }
-        if (g_Batter.boxPosition.z > hitbox->VerticalRangeBack) {
-            g_Batter.boxPosition.z = hitbox->VerticalRangeBack;
+        if (g_Batter.boxPosition.z > hitbox->VerticalRangeMax) {
+            g_Batter.boxPosition.z = hitbox->VerticalRangeMax;
         }
 
         g_Batter.batterPos.x = g_Batter.boxPosition.x + hitbox->batOffsetFromBatterX;
@@ -253,7 +253,7 @@ void setDefaultInMemBatter(void) {
     g_Batter.chargeStatus = CHARGE_SWING_STAGE_NONE;
     g_Batter.countUpUntilChargeEnables = 0;
     g_Batter.isFullyCharged = false;
-    g_Batter.didNonCaptainStarSwingConnect = false;
+    g_Batter.didChargedNonCaptainStarSwingConnect = false;
     g_Batter.isStarSwing = false;
     g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
     g_Batter.lightFireballStunID = 0;
@@ -417,7 +417,7 @@ void batterHumanControlled(void) {
         }
 
         if (!g_Batter.swingInd && g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT &&
-            g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
+            g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_AT_BAT_ENDED &&
             g_Batter._9C == 0) {
             if (g_Batter.buntStatus == BUNT_STATUS_NONE) {
                 if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0 && scriptedSwingNow) {
@@ -497,7 +497,7 @@ void batterInBoxMovement(void) {
         return;
     }
      
-    if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT) {
+    if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_AT_BAT_ENDED) {
         g_Batter.batterIsBeingCentredInd = FALSE;
         return;
     }
@@ -568,11 +568,11 @@ void batterInBoxMovement(void) {
         newSpeed *= moveSpeedMult;
         g_Batter.boxPosition.z += newSpeed;
 
-        if (g_Batter.boxPosition.z < hitbox->VerticalRangeFront) {
-            g_Batter.boxPosition.z = hitbox->VerticalRangeFront;
+        if (g_Batter.boxPosition.z < hitbox->VerticalRangeMin) {
+            g_Batter.boxPosition.z = hitbox->VerticalRangeMin;
         }
-        if (g_Batter.boxPosition.z > hitbox->VerticalRangeBack) {
-            g_Batter.boxPosition.z = hitbox->VerticalRangeBack;
+        if (g_Batter.boxPosition.z > hitbox->VerticalRangeMax) {
+            g_Batter.boxPosition.z = hitbox->VerticalRangeMax;
         }
     }
     
@@ -739,11 +739,11 @@ void ifSwing(void) {
                 }
 
                 starSwingSpendStars();
-                if (g_Minigame.GameMode_MiniGame == SECONDARY_GAME_MODE_TOY_FIELD) {
+                if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
                     if (g_Ball.bODQualifyingHitInd) {
                         rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
                     }
-                } else if (g_Minigame.GameMode_MiniGame != SECONDARY_GAME_MODE_BOBOMB_DERBY &&
+                } else if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER &&
                            !g_Batter.aiControlledInd && !g_Batter.captainStarSwingActivated && !g_Batter.moonShotInd &&
                            (((g_Batter.isFullyCharged && g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT)) ||
                             (g_Pitcher.starPitchType && !g_Batter.chargeStatus))) {
@@ -961,12 +961,12 @@ void calculateHitVariables(void) {
                     switch (g_Batter.nonCaptainStarSwingActivated) {
                         case REGULAR_STAR_SWING_POPFLY:
                             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
-                            g_Batter.didNonCaptainStarSwingConnect = TRUE;
+                            g_Batter.didChargedNonCaptainStarSwingConnect = TRUE;
                             g_Batter.chargeUp = BATTER_MAX_CHARGE;
                             break;
                         case REGULAR_STAR_SWING_GROUNDER:
                             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
-                            g_Batter.didNonCaptainStarSwingConnect = TRUE;
+                            g_Batter.didChargedNonCaptainStarSwingConnect = TRUE;
                             g_Batter.chargeUp = BATTER_MAX_CHARGE;
                             break;
                         case REGULAR_STAR_SWING_LINEDRIVE:
@@ -989,7 +989,7 @@ void calculateHitVariables(void) {
                     g_Batter.isStarSwing = FALSE;
                 }
             }
-            if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR || g_Batter.didNonCaptainStarSwingConnect) {
+            if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR || g_Batter.didChargedNonCaptainStarSwingConnect) {
                 playSoundEffect(SFX_STAR_ACTIVATE); // star swing
                 g_Batter.captainStarSwingActivated = g_Batter.captainStarHitPitch;
                 g_Batter.lightFireballStunID = 0;
@@ -1021,7 +1021,7 @@ void calculateHitVariables(void) {
             g_Ball.Hit_HorizontalPower /= 2;
         } else if (!g_Batter.captainStarSwingActivated && g_Batter.contactType >= HIT_CONTACT_TYPE_LEFT_NICE &&
                    g_Batter.contactType <= HIT_CONTACT_TYPE_RIGHT_NICE && g_Batter.chargeUp >= BATTER_MAX_CHARGE) {
-            g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
+            g_Ball.hasKnockbackEnergyInd = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower;
             g_Ball.hardHitIndicator = TRUE;
         }
@@ -1032,7 +1032,7 @@ void calculateHitVariables(void) {
     if (g_Batter.captainStarSwingActivated) {
         g_Ball.currentStarSwing = g_Batter.captainStarSwingActivated;
         g_Ball.currentStarSwing2 = g_Batter.captainStarSwingActivated;
-        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = FALSE;
+        g_Ball.hasKnockbackEnergyInd = FALSE;
         if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DK ||
             g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DIDDY) {
             g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
@@ -1048,7 +1048,7 @@ void calculateHitVariables(void) {
                 g_hitShorts[VIDEO_RATE].framesBeforeGroundWhenGarlicSplits;
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSER ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSERJR) {
-            g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
+            g_Ball.hasKnockbackEnergyInd = TRUE;
             g_Ball.hardHitIndicator = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
 #if VERSION >= VERSION_JP // in the demos fielders ignore the Peach and Daisy fake spot
@@ -1076,12 +1076,12 @@ static void applyNonCaptainStarSwing_unused(void) {
         case REGULAR_STAR_SWING_POPFLY:
             g_Batter.chargeUp = BATTER_MAX_CHARGE;
             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
-            g_Batter.didNonCaptainStarSwingConnect = true;
+            g_Batter.didChargedNonCaptainStarSwingConnect = true;
             break;
         case REGULAR_STAR_SWING_GROUNDER:
             g_Batter.chargeUp = BATTER_MAX_CHARGE;
             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
-            g_Batter.didNonCaptainStarSwingConnect = true;
+            g_Batter.didChargedNonCaptainStarSwingConnect = true;
             break;
         case REGULAR_STAR_SWING_LINEDRIVE:
             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_SLAP;
@@ -1526,7 +1526,7 @@ void calculateHorizontalPower(void) {
         contactArray = &StarSwingExitVelocityArray[g_Batter.nonCaptainStarSwingActivated - 1][g_Batter.contactType];
         charged = 0.0f;
     }
-    if (g_Batter.didNonCaptainStarSwingConnect) {
+    if (g_Batter.didChargedNonCaptainStarSwingConnect) {
         g_Batter.chargeDown = 1.0f;
     }
 
@@ -1869,7 +1869,7 @@ void calculateBallVelocityAcceleration(void) {
 // UNUSED .text:0x000102C8 size:0x1A8 mapped:0x8064f35c
 static void starHitSetting_unused(void) {
     E(u8, CAPTAIN_STAR_TYPE) starType = (s8)g_Batter.captainStarSwingActivated;
-    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = false;
+    g_Ball.hasKnockbackEnergyInd = false;
     g_Ball.currentStarSwing2 = g_Ball.currentStarSwing = starType;
     if (starType == CAPTAIN_STAR_TYPE_DK || starType == CAPTAIN_STAR_TYPE_DIDDY) {
         g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
@@ -1886,7 +1886,7 @@ static void starHitSetting_unused(void) {
     }
 
     else if (starType == CAPTAIN_STAR_TYPE_BOWSER || starType == CAPTAIN_STAR_TYPE_BOWSERJR) {
-        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = true;
+        g_Ball.hasKnockbackEnergyInd = true;
         g_Ball.hardHitIndicator = true;
         g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
 

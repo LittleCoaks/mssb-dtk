@@ -108,7 +108,7 @@ void baserunningPracticeSetup(void) {
 void baserunningPracticeRunFrame(void) {
     s16 endFrame;
 
-    g_GameLogic.hudElementLoadingInd = FALSE;
+    g_GameLogic.hudShowRequestedInd = FALSE;
     SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
     if (g_Practice.completionMenuActive != 0) {
         practice_updateCompletionMenu();
@@ -131,7 +131,7 @@ void baserunningPracticeRunFrame(void) {
 
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
-        practiceNewBatter();
+        resetPlayStateForPitch();
         g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
         g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
         g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[1] = -1;
@@ -143,7 +143,7 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.framesSincePlayEnded = 0;
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
-        g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
+        g_FieldingLogic.restartPlayOverCounterInd = FALSE;
         g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
@@ -191,7 +191,7 @@ void baserunningPracticeRunFrame(void) {
         g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         g_GameLogic.playersResetPending = TRUE;
         g_GameLogic.playersJustReset = TRUE;
-        practiceNewBatter();
+        resetPlayStateForPitch();
         g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
         g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
         g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[1] = -1;
@@ -203,7 +203,7 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.framesSincePlayEnded = 0;
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
-        g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
+        g_FieldingLogic.restartPlayOverCounterInd = FALSE;
         g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;

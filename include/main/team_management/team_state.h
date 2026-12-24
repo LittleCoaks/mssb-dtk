@@ -46,7 +46,7 @@ typedef enum _CHECK_STARS_SCENE {
 } CHECK_STARS_SCENE;
 
 /* g_TeamManagement.teamMenuType[port] (Ghidra: enumSwapMenuType,
- * teamManagement_menuType): written by the pause menu's positionSwap from
+ * teamManagement_menuType): written by the pause menu's pauseMenu_updateLineupScreen from
  * the chosen option, read by pauseMenu_openTeamManagement (match_scene.c)
  * to pick the menu. */
 typedef enum _TEAM_MENU_TYPE {

@@ -96,7 +96,7 @@ typedef struct {
     /* 0x69 */ u8 aIDesiredFrameToSwing;
     /* 0x6A */ E(u8, BATTER_AI_BOX_MOVE) batterAIBoxMoveState;
     /* 0x6B */ u8 batterAIBoxWaitFrames; // a Speed batter stands still this long before shifting in the box again
-    /* 0x6C */ u8 lastPitchFramesUntilPitchGetsToBatter;
+    /* 0x6C */ u8 lastPitchFlightFrames;
     /* 0x6D */ u8 lastPitchType;
     /* 0x6E */ u8 lastPitchBallLocZone;
     /* 0x6F */ u8 lastPitchMoundZone;

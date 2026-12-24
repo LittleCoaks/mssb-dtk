@@ -113,10 +113,10 @@ typedef enum MUSIC_FADE_STATE {
 } MUSIC_FADE_STATE;
 
 // sound_crowd_EffectsStruct.scoutMissionMusicState: which scout mission track has started.
-// SCOUT_MUSIC_STAR_CHANCE_VS is set on a star chance, not at an at-bat.
+// SCOUT_MUSIC_VS_SCREEN is set on the VS screen, not at an at-bat.
 typedef enum SCOUT_MUSIC_STATE {
     SCOUT_MUSIC_NONE = 0,
-    SCOUT_MUSIC_STAR_CHANCE_VS = 1,
+    SCOUT_MUSIC_VS_SCREEN = 1,
     SCOUT_MUSIC_AT_BAT = 2
 } SCOUT_MUSIC_STATE;
 
@@ -1335,9 +1335,9 @@ common: // goto from the practice branch: skips the minigame branches
     }
 
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE) {
-        if (status == GAME_STATUS_STAR_CHANCE_VS) {
+        if (status == GAME_STATUS_VS_SCREEN) {
             if (g_GameLogic.pausesThisAtBat[g_GameLogic.teamFielding] == 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_STAR_CHANCE_VS;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_VS_SCREEN;
                 track = MUSIC_TRACK_SCOUT_MISSION_VS;
                 goto pick;
             }
@@ -1380,11 +1380,11 @@ common: // goto from the practice branch: skips the minigame branches
         }
     }
 
-    if (status == GAME_STATUS_STAR_CHANCE_VS && g_GameLogic.playOverInd != 0) {
-        track = MUSIC_TRACK_STAR_CHANCE_VS;
+    if (status == GAME_STATUS_VS_SCREEN && g_GameLogic.pitcherChangedInd != 0) {
+        track = MUSIC_TRACK_VS_SCREEN;
     } else if (status == GAME_STATUS_BATTER_CELEBRATION) {
         track = MUSIC_TRACK_BATTER_CELEBRATION;
-    } else if (status == GAME_STATUS_STAR_CHANCE_VS && g_CamScriptContext.script->sceneId == CAM_SCENE_STAR_CHANCE_MATCHUP_SPLIT &&
+    } else if (status == GAME_STATUS_VS_SCREEN && g_CamScriptContext.script->sceneId == CAM_SCENE_VS_MATCHUP_SPLIT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         g_CamScriptContext.script->sceneId = CAM_SCENE_UNUSED0;
         sound_crowd_EffectsStruct.keepVsScreenTrack = 1;

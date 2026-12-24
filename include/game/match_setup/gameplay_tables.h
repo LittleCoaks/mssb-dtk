@@ -35,9 +35,9 @@ typedef struct _BallBounceConstants {
 typedef struct _WeightFactors {
     /*0x00*/ f32 _00;
     /*0x04*/ f32 _04;
-    /*0x08*/ f32 maxCatchDistance;
+    /*0x08*/ f32 jumpCatchMaxDistance;
     /*0x0C*/ f32 baseCoveringRangeModifier;
-    /*0x10*/ f32 diveStartOffset;
+    /*0x10*/ f32 runningCatchReach;
 } WeightFactors;
 
 typedef struct _BodyCheckBallAngles {
@@ -112,7 +112,7 @@ extern VecXZ fielderStartingCoords_outfield[4];
 extern VecXZ dugoutCoordinates[][2];               // [stadium][home team]
 extern VecXZ fieldingStartingCoords_regular[NUM_FIELDERS];    // [fielder], pitcher first
 extern VecXZ dugoutExitFormationOffsets[9];
-extern f32 dugoutExitFormationAngles[][2];        // [stadium][home team]
+extern f32 dugoutExitFormationAngles[][2];        // [stadium][team number], unlike dugoutCoordinates
 
 // Fielding.
 extern s16 chemThresholds[4];
