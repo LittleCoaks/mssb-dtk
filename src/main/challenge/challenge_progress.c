@@ -1035,7 +1035,7 @@ void challenge_checkRecruitment(void) {
         if (recruited == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
             continue;
         }
-        if ((s8)t->scoutFlagsAchieved != t->scoutFlagPointer->flagsRequired[diff][cap] ||
+        if (t->scoutFlagsAchieved != t->scoutFlagPointer->flagsRequired[diff][cap] ||
             t->scoutFlagPointer->flagsRequired[diff][cap] == 0) {
             continue;
         }

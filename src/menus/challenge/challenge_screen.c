@@ -59,7 +59,6 @@ u8 challengeModeCopyClearColor[0xC] = {
 #define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
 #define CHALLENGE_BYTES ((u8 *)CHALLENGE)
-#define SCOUT_COUNT(character) (*(s8 *)&(character)->scoutFlagsAchieved)
 #define SCOUT_REQUIRED(character) ((character)->scoutFlagPointer->flagsRequired[CHALLENGE->difficulty][CHALLENGE->captain])
 
 typedef enum ChallengeDebugScoutPhase {
@@ -141,12 +140,12 @@ void challengeDebug_editScoutFlagsTask(void) {
         menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
         character = &CHALLENGE->characters[menuWork->debugCharacter];
         if (DEBUG_PAD.rep & INPUT_BUTTON_LEFT) {
-            if (SCOUT_COUNT(character) > 0 && SCOUT_COUNT(character) != SCOUT_REQUIRED(character)) {
-                SCOUT_COUNT(character)--;
+            if (character->scoutFlagsAchieved > 0 && character->scoutFlagsAchieved != SCOUT_REQUIRED(character)) {
+                character->scoutFlagsAchieved--;
             }
         } else if (DEBUG_PAD.rep & INPUT_BUTTON_RIGHT) {
-            if (SCOUT_COUNT(character) < SCOUT_REQUIRED(character)) {
-                SCOUT_COUNT(character)++;
+            if (character->scoutFlagsAchieved < SCOUT_REQUIRED(character)) {
+                character->scoutFlagsAchieved++;
             }
         }
         if (DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
@@ -158,7 +157,7 @@ void challengeDebug_editScoutFlagsTask(void) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
                     if (SCOUT_REQUIRED(character) != 0) {
-                        SCOUT_COUNT(character) = 0;
+                        character->scoutFlagsAchieved = 0;
                     }
                 }
                 CHALLENGE->recruitedChar[i] = FALSE;
@@ -169,7 +168,7 @@ void challengeDebug_editScoutFlagsTask(void) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
                     if (SCOUT_REQUIRED(character) != 0) {
-                        SCOUT_COUNT(character) = SCOUT_REQUIRED(character);
+                        character->scoutFlagsAchieved = SCOUT_REQUIRED(character);
                     }
                 }
             }

@@ -1956,19 +1956,16 @@ void challengeMap_resetBowserJr(void) {
     challengeState->bowserJrOnMap = 0;
 }
 
-// The animation object field the step sounds are timed by; it has no name in the shared struct yet.
-#define OBJECT_68(object) (*(s16 *)((object) + 0x68))
-
 // .text:0x00068260 size:0xA8 mapped:0x806A72F4
 void challengeMap_playCaptainStepSound(MapActor *slot) {
     E(u8, CHALLENGE_CAPTAIN) captain = challengeState->captain;
     s32 base = challengeCaptainStepCues[captain][0] * 2;
     s32 step1 = base - challengeCaptainStepCues[captain][2] * 2;
     s32 step2 = base - challengeCaptainStepCues[captain][1] * 2;
-    u8 *player;
+    CharacterModel *player;
 
-    if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
-        if (OBJECT_68(player) == step1 || OBJECT_68(player) == step2) {
+    if (slot->index == 0 && (player = (CharacterModel *)hugeAnimStruct.pool[0]) != NULL) {
+        if (player->animFrame == step1 || player->animFrame == step2) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
                 playChallengeSound(CHALLENGE_SOUND_FOOTSTEP_BOWSER);
             } else {

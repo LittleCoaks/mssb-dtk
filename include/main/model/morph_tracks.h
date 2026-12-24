@@ -166,7 +166,7 @@ typedef struct MorphTrackState {
     /*0x11*/ u8 flagTail : 3;
     /*0x12*/ u8 _12[2];
     /*0x14*/ u32 w14;
-    /*0x18*/ MorphTrack track;
+    /*0x18*/ MorphTrack track; // getHandTrackFlags, advanceMorphTrack and applyMorphTrack read (&track)[trackIndex]
 } MorphTrackState; // size 0x20
 
 typedef struct MorphEffect {

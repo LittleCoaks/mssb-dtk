@@ -129,6 +129,8 @@ typedef enum _SPRITE_FX_PHASE {
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
 static E(u8, SPRITE_FX_PHASE) spriteFxPhase;
 static SpriteFxState spriteFxState;
+// spriteFxPhase read through the state pointer: the byte follows spriteFxState (0x14 bytes) in .bss. Naming
+// spriteFxPhase here drops keyframedSpriteEffect_draw to 86.9%; the original probably kept the phase in SpriteFxState.
 #define HUD_PHASE(state) (((u8*)(state))[0x14])
 
 void keyframedSpriteEffect_stop(void) {
