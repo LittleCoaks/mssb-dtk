@@ -167,7 +167,7 @@ typedef struct ScreenTextPool {
     /* 0x7EC */ u16* digitGlyphs;   // cached bank 0 string 1: digit glyph codes 0-9, [10] = minus sign
     /* 0x7F0 */ u16* _7F0;          // cached bank 0 string 2
     /* 0x7F4 */ u16* glyphBase;     // cached bank 0 string 5: [0] = first glyph cell covered by the metrics tables
-    /* 0x7F8 */ u16* _7F8;          // cached bank 0 string 6
+    /* 0x7F8 */ u16* glyphEnd;      // cached bank 0 string 6: [0] = the glyph cell where the metrics tables end
     /* 0x7FC */ u8 texCoordScaleX;  // scales glyph pixel coords into 1/0x400 texcoord units
     /* 0x7FD */ u8 texCoordScaleY;
     /* 0x7FE */ u8 skipFlags;      // per-port bitmask: allow button-press text fast-forward

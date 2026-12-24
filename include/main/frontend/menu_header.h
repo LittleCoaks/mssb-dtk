@@ -124,7 +124,7 @@ typedef struct MenuScreenInfo {
     /* 0x0 */ u16 category;    // 0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options; added to menuNumber.unk3 for record 6's frame
     /* 0x2 */ u16 titleFrame;  // frame of layout element 0xEF whose texture the title record (5) shows
     /* 0x4 */ u16 titlePlateFrame; // record 4's frame (the title plate); equal to category in every entry
-    /* 0x6 */ u16 unk6;        // record 3's and record 5's frame; equal to category in every entry
+    /* 0x6 */ u16 iconFrame;   // frame of the screen icon (record 3) and the title (record 5); the demos also take the title colour and one frame of record 6 from it. Equal to category in every entry
     /* 0x8 */ u16 label;       // copied to menuNumber.label: records 7 and 8's frame
     /* 0xA */ u16 firstString; // first ticker string in TEXT_BANK_MENUS, NO_TICKER = none
     /* 0xC */ u16 endString;   // one past the last ticker string

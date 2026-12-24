@@ -409,10 +409,10 @@ void menuHeader_update(void) {
                     UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
                 overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
 #if VERSION >= VERSION_JP
-                UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+                UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].iconFrame);
 #else // the demos play the title's animation again, and set record 6 twice
                 UI_RECORD((MenuScene*)node, REC_TITLE)->playMode = UI_PLAY_FORWARD;
-                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+                UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].iconFrame);
 #endif
                 UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
                 UI_RECORD((MenuScene*)node, REC_LABEL_IN)->frame = 0;
@@ -540,14 +540,14 @@ void initMenuHeaderScene(void) {
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     UI_RECORD((MenuScene*)node, 6)->frame = UI_FRAME(menuNumber.challengeDifficulty + menuHeaderScreens[menuNumber.screen].category);
 #if VERSION >= VERSION_JP // the demos don't pick a title frame
-    UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+    UI_RECORD((MenuScene*)node, REC_TITLE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].iconFrame);
 #endif
     overrideUIPartTexture(node, REC_TITLE, 1, EU_VALUE(0xF0, US_JP_DEMO(0xEF, 0xEB, 0xEA)), menuHeaderScreens[menuNumber.screen].titleFrame);
 #if VERSION < VERSION_JP // the demos colour the title by the screen's category
-    UI_RECORD((MenuScene*)node, REC_TITLE)->rgba = getUIPartColor(node, REC_TITLE_COLOR, 0, menuHeaderScreens[menuNumber.screen].unk6);
+    UI_RECORD((MenuScene*)node, REC_TITLE)->rgba = getUIPartColor(node, REC_TITLE_COLOR, 0, menuHeaderScreens[menuNumber.screen].iconFrame);
 #endif
     UI_RECORD((MenuScene*)node, REC_TITLE_PLATE)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].titlePlateFrame);
-    UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].unk6);
+    UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->frame = UI_FRAME(menuHeaderScreens[menuNumber.screen].iconFrame);
     menuNumber.isFirstLabel = 1;
     UI_RECORD((MenuScene*)node, REC_LABEL)->frame = UI_FRAME(menuNumber.label);
     UI_RECORD((MenuScene*)node, REC_PREV_LABEL)->frame = UI_FRAME(menuNumber.prevLabel);

@@ -376,6 +376,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 ## src/game/stats/stat_tracking.c
 
 - The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
+- winningPitcher copies `BatterStats_P1_P2[team][bestSlot]._00` (an s16) into StatsScreenScores.winningPitcher, a roster slot that indexes PitcherStats_P1_P2. Nothing in the tree writes `_00`, not even initializeStats, so those two paths always pick slot 0 unless another module fills it. It is probably the player's own roster slot, but with no writer that is a guess, so it keeps its offset.
 - MVPPointWeights at game.rel .data +0x60F8 has ten byte weights and two trailing zeros. The byte at +3 gives five points per unit of StatisticsBatter._22. Its meaning remains unknown.
 - On a tie the retail MVP routine leaves the roster side at -1. At .text +0x75AF4 through +0x75B0C it uses a random side for the captain slot but reads the character from the preceding 0x5A0 bytes. Check whether this initial choice can affect the final award.
 - winningPitcher reads the winning side's starter through `readStarter` and writes the unchanged byte back after the relief-pitcher loop. Both are needed for the match; the original source shape behind them is unknown.
@@ -585,7 +586,7 @@ dead ends:
 ## src/main/frontend/menu_header.c
 
 - `menuNumber` (0x8034E978, 0x28 bytes) is typed as the `MenuNumber` struct in this unit only; every other unit declares it `u8[0x28]`. A shared header would let the others use field names (`[5]` closeRequest, `[0x24]` closing, `[0x26]` removeNow).
-- `menuHeaderScreens` entries are typed `MenuScreenInfo` here and `MenuLabel` in other units; fields +0x0, +0x4, +0x6, +0xE have no names yet.
+- `menuHeaderScreens` entries are typed `MenuScreenInfo` here and `MenuLabel` in other units.
 - Records 0-8 of `menuHeaderUIRecords` (banner, icon, label records) have no names; only the ticker records have defines.
 
 ## src/main/frontend/process_code_update.c
@@ -727,6 +728,7 @@ readability pass pending: memoryCardTask
 - Keep the nine signed IDs at state offset 0x40B8 distinct. The stride is six bytes. This check ignores the other four bytes of each row. It also requires difficulty below 4 and the signed value at 0x43BC in 0..1000.
 - Use indexed blocks and read the occupancy flags through the global image. Advancing a separate block pointer changes the order of the inner loop registers.
 
+- SceneNode `_19` (startMemoryCardTask's `unk19`: 1 from every menu caller, 0 from match_end.c) is read only in the versions before the USA one, where bit 1 or bit 2 sends answer 3 or NO to CARD_TASK_UNUSED_3 instead of declining. `_1F` is always 2 and only indexes `unused_cardTaskMessageIds[_1F + 3]` in that unused step. Neither has a name, because the step they lead to never runs.
 - Enum-shaped values with no enum in the repo: SceneNode.step (per-task state machines), result1C (scene result: 1 ok, 2 error, 5, 7, 8, 9, 0xA to 0xD), mcardState.status codes, mcardShowMessage message ids.
 
 **Card resources**

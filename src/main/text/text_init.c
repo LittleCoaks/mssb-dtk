@@ -11,12 +11,12 @@ void initTextRendering(void) {
 #if VERSION >= VERSION_US
     screenTextArray.digitGlyphs = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[1];
     screenTextArray._7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[2];
-    screenTextArray._7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
+    screenTextArray.glyphEnd = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
     screenTextArray.glyphBase = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[5];
 #else
     screenTextArray.digitGlyphs = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[0];
     screenTextArray._7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[1];
-    screenTextArray._7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[4];
+    screenTextArray.glyphEnd = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[4];
     screenTextArray.glyphBase = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[3];
 #endif
 #if VERSION >= VERSION_US
