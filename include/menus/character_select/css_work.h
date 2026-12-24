@@ -192,7 +192,7 @@ typedef struct CapSelectState {
     /* 0x2B */ u8 _2B[2];
     /* 0x2D */ u8 modelSlotCount;       // 1 challenge, 2 captain select, 4 character select
     /* 0x2E */ u8 teamConfirmed[2];
-    /* 0x30 */ u8 fillRosterWithCaptain[2]; // css_backupRosterStats: every roster slot becomes the captain. Only ever cleared
+    /* 0x30 */ u8 fillRosterWithCaptain[2]; // css_updateCaptainFilledRoster: every roster slot becomes the captain. Only ever cleared
     /* 0x32 */ u8 _32;                  // set and cleared with modelLoadDone; never read
     /* 0x33 */ u8 _33[0x40 - 0x33];
     /* 0x40 */ u8 modelAnimSettled[2];  // indexed up to modelSlotCount (4 on the CSS runs into modelLoadQueued)

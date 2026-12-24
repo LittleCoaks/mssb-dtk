@@ -1083,7 +1083,7 @@ void wallBallMultiplayer_AIControl(void) {
 
     i = 0;
     do {
-        g_Minigame.portOfAIBeingProcessed[i] = FALSE;
+        g_Minigame.aiInputInd[i] = FALSE;
         i++;
     } while (i < 4);
 
@@ -1094,7 +1094,7 @@ void wallBallMultiplayer_AIControl(void) {
         if ((s8)i != (s8)g_Minigame.minigamePlayerSelectedOrder) continue;
         if (!g_Minigame.playerSlots.aiControlledInd[i]) continue;
 
-        g_Minigame.portOfAIBeingProcessed[character] = TRUE;
+        g_Minigame.aiInputInd[character] = TRUE;
         memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
 
         switch ((s8)base->wallBallAISwitchVar) {
@@ -1174,7 +1174,7 @@ void wallBallClearAIControlled(void) {
 
     i = 0;
     do {
-        g_Minigame.portOfAIBeingProcessed[i] = FALSE;
+        g_Minigame.aiInputInd[i] = FALSE;
         i++;
     } while (i < 4);
 }

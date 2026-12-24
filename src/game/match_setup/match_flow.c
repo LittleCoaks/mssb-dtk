@@ -83,7 +83,7 @@ typedef enum _LOAD_GAME_STEP {
 
 typedef enum _GAME_START_MOVIE_STEP {
     GAME_START_MOVIE_STEP_INIT = 0,
-    GAME_START_MOVIE_STEP_RELOAD_FIELD = 1,
+    GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS = 1,
     GAME_START_MOVIE_STEP_LOAD_PITCHER = 2,
     GAME_START_MOVIE_STEP_LOAD_FIELDERS = 5,
     GAME_START_MOVIE_STEP_LOAD_RUNNERS = 6,
@@ -166,7 +166,7 @@ void baseballMatchSimulation(void) {
     case GAME_STATUS_END_OF_GAME:
         endOfMatch();
         break;
-    case GAME_STATUS_0xA:
+    case GAME_STATUS_LOAD_RUNNERS:
         loadRunnersThenStartPlay();
         break;
     case GAME_STATUS_PAUSED:
@@ -323,10 +323,10 @@ void gameStartMovie_update(void) {
         } else if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             u32 state = g_GameLogic.gameStatusStep;
 
-            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD) {
+            if (state == GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS) {
                 hugeAnimStruct.lineupLoadStopped = 1;
             }
-            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
+            if (state == GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
@@ -345,7 +345,7 @@ void gameStartMovie_update(void) {
         }
         initNewInning();
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_RELOAD_FIELD;
+        g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS;
         changeScene(US_JP_DEMO(SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_LOADING_IN, SCENE_TRANSITION_FADE_IN), 6);
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
@@ -355,8 +355,8 @@ void gameStartMovie_update(void) {
         hugeAnimStruct.lineupLoadStep = 0;
         hugeAnimStruct.endOfGameLineup = 0;
         break;
-    case GAME_START_MOVIE_STEP_RELOAD_FIELD:
-        if (reloadFieldModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
+    case GAME_START_MOVIE_STEP_LOAD_LINEUP_MODELS:
+        if (loadLineupModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_PITCHER;
             g_GameLogic.framesInGameStatus_copy = 0;
             hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
@@ -430,7 +430,7 @@ void gameStartMovie_update(void) {
 
 // .text:0x0005F7A8 size:0x188 mapped:0x8069E83C
 void initNewInning(void) {
-    inningImportanceAI();
+    resetInningState();
     resetCount();
     resetInMemPitcher();
     resetInMemFielders();
@@ -1031,7 +1031,7 @@ void endPlayAndPickNextStatus(void) {
             SetGameStatus(GAME_STATUS_TRANSITION);
             didTransition = 1;
         } else {
-            SetGameStatus(GAME_STATUS_0xA);
+            SetGameStatus(GAME_STATUS_LOAD_RUNNERS);
             didTransition = 1;
         }
     } else {
@@ -1179,7 +1179,7 @@ void inningChange(void) {
     if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_SWITCH_HALF) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         switchHalfInning();
-        inningImportanceAI();
+        resetInningState();
         g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] = 0;
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[3] = 0;
@@ -1257,7 +1257,7 @@ void switchHalfInning(void) {
 }
 
 // .text:0x0005D3FC size:0x120 mapped:0x8069C490
-void inningImportanceAI(void) {
+void resetInningState(void) {
     GameInitVariables* settings = &g_d_GameSettings;
 
     g_GameLogic.writeOnly_always0 = 0;
@@ -1471,7 +1471,7 @@ void endOfMatch(void) {
     }
 }
 
-// gameStatusStep values of GAME_STATUS_0xA
+// gameStatusStep values of GAME_STATUS_LOAD_RUNNERS
 typedef enum _LOAD_RUNNERS_THEN_PLAY_STEP {
     LOAD_RUNNERS_THEN_PLAY_STEP_START = 0,             // clears the runners and releases their actors
     LOAD_RUNNERS_THEN_PLAY_STEP_WAIT_FOR_ACTORS = 1,   // loads the runner actors, then starts the play

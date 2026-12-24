@@ -118,7 +118,7 @@ void releaseRunnerActors(void) {
             releaseAnimObject(ACTOR_SLOT_BATTER + i);
 #endif
         }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_0xA) {
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_LOAD_RUNNERS) {
 #if VERSION >= VERSION_JP // the demos keep all runners in this state
         for (i = 1; i < NUM_BASES; i++) {
             if (g_RunningLogic.runnerTransferIndex[i] == -1) {

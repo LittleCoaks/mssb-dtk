@@ -162,7 +162,7 @@ void running_atBatSteals(void) {
     } else {
         running_atBatSteals_humanInput();
     }
-    running_atBatSteals_checkForPerfect();
+    running_updateAtBatSteals();
 }
 
 // .text:0x0008A618 size:0x19C mapped:0x806C96AC
@@ -443,7 +443,7 @@ void running_setDefaultRunners(void) {
         runner->stealingStatus = STEALING_STATUS_NONE;
         runner->framesSinceStealInput = 0;
         runner->aiCommittedBase = -1;
-        runner->unused_const_1 = 1;
+        runner->always1_aiDecidesInd = 1;
         runner->stamina = runnerTimingConsts[VIDEO_RATE].maxStamina;
         runner->staminaMult = 1.0f;
         runner->accelerationStaminaEffect = 1.0f;
@@ -792,7 +792,7 @@ void running_checkForOuts(void) {
                     }
                 }
             } else if (g_FieldingLogic.fielderTagType >= FIELDER_TAG_RUNNING && g_FieldingLogic.fielderTagType <= FIELDER_TAG_STANDING &&
-                       g_FieldingLogic.tagResult_1out_2safe == TAG_RESULT_SAFE) {
+                       g_FieldingLogic.tagStage == TAG_STAGE_COMPLETE) {
                 if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
                     running_recordOut(g_FieldingLogic.runnerBeingTargettedForOut);
                     runner->outType = OUT_TYPE_WHILE_TAGGING_UP;
@@ -820,7 +820,7 @@ void running_checkForOuts(void) {
                     }
                 }
                 g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
-                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_NONE;
+                g_FieldingLogic.tagStage = TAG_STAGE_NONE;
                 g_FieldingLogic.ballHolderTargetBase = -1;
             }
 
@@ -1192,7 +1192,7 @@ void running_beginFrame_updateTaggedStates(void) {
             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                 runner->taggedState = RUNNER_TAGGED_RUNNING;
             }
-            if (g_FieldingLogic.framesRunnerIsOutBy < 5 && runner->actionCode != RUNNER_ACTION_NONE) {
+            if (g_FieldingLogic.framesLeftInTagPlay < 5 && runner->actionCode != RUNNER_ACTION_NONE) {
                 runner->taggedState = RUNNER_TAGGED_IN_ACTION;
 #if VERSION < VERSION_JP // in the demos only a tag on a sliding runner counts for the star mission
                 if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
@@ -1210,7 +1210,7 @@ void running_beginFrame_updateTaggedStates(void) {
 }
 
 // .text:0x00086EF8 size:0x1B4 mapped:0x806C5F8C
-void running_atBatSteals_checkForPerfect(void) {
+void running_updateAtBatSteals(void) {
     int i;
 
     for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
@@ -1442,7 +1442,7 @@ int runnerAI_gradeHitDropChance(void) {
     if (g_Ball.landingSpotZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.maxYOfHit < 3.5f && g_Ball.framesSinceHit <= 45 &&
         g_Ball.Hit_HorizontalPower > 80) {
         for (i = 2; i < 6; i++) {
-            if (g_Fielders[i].groundDistanceFromBall < 2.0f &&
+            if (g_Fielders[i].groundDistanceFromBallPath < 2.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 return 2;
             }
@@ -1505,19 +1505,19 @@ int runnerAI_gradeHitDropChance(void) {
             u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
             if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
-                if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
+                if (g_Fielders[i].groundDistanceFromBallPath < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
 #if VERSION >= VERSION_JP // the demos don't look at the fielder's reach
-                    if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
+                    if (g_Fielders[i].groundDistanceFromBallPath < 1.5f * g_Fielders[i].hitbox[0]) {
                         return 1;
                     }
 #endif
                     if (g_Fielders[i].distanceFromHomePlate >
-                        1.5f * g_Fielders[i].groundDistanceFromBall + g_Ball.ballDistanceFromHome) {
+                        1.5f * g_Fielders[i].groundDistanceFromBallPath + g_Ball.ballDistanceFromHome) {
                         return 1;
                     }
                 }
-                if (g_Fielders[i].groundDistanceFromBall < 5.0f &&
+                if (g_Fielders[i].groundDistanceFromBallPath < 5.0f &&
                     2.0f + g_Ball.ballDistanceFromHome < g_Fielders[i].distanceFromHomePlate &&
                     5.0f + g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                     nearFielder = i;
@@ -1534,7 +1534,7 @@ int runnerAI_gradeHitDropChance(void) {
         u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
         if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
-            if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
+            if (g_Fielders[i].groundDistanceFromBallPath < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                                                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) -
@@ -1615,7 +1615,7 @@ int runnerAI_gradeHitDropChance(void) {
 }
 
 // .text:0x0008604C size:0xCC mapped:0x806C50E0
-int runnerAI_getFastestFielderToBall(int* outFielder) {
+int runnerAI_getFastestFielderFramesToBall(int* outFielder) {
     int i;
     int best = 9999;
 
@@ -2028,21 +2028,21 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
                     return RUNNER_DIRECTION_REQUEST_ADVANCE;
                 }
                 if (g_Ball.maxYOfHit < 2.5f && g_Ball.ballVelocity > 0.5f) {
-                    if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall < g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall) {
+                    if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBallPath < g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBallPath) {
                         if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
-                            g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 3.0f) {
+                            g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBallPath > 3.0f) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBallPath > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBallPath > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     } else {
                         if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBallPath > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBallPath > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     }
@@ -2173,8 +2173,8 @@ int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames) {
     if (g_Ball.hitStadiumObjectInd != FALSE) {
         for (i = 2; i < 6; i++) {
             if (!(g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[i].distanceFromHomePlate) &&
-                g_Fielders[i].groundDistanceFromBall < bestDist) {
-                bestDist = g_Fielders[i].groundDistanceFromBall;
+                g_Fielders[i].groundDistanceFromBallPath < bestDist) {
+                bestDist = g_Fielders[i].groundDistanceFromBallPath;
                 bestFielder = i;
             }
         }
@@ -2484,7 +2484,7 @@ void running_liveBall_AI(void) {
     if (g_Ball.framesSinceHit >= 0 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
         dropChanceGrade = runnerAI_gradeHitDropChance();
     } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED || g_Ball.ballState == BALL_STATE_LOOSE) {
-        fastestFielderFrames = runnerAI_getFastestFielderToBall(&fielder);
+        fastestFielderFrames = runnerAI_getFastestFielderFramesToBall(&fielder);
     }
 
     contact = g_Ball.AtBat_ContactResult;
@@ -2500,7 +2500,7 @@ void running_liveBall_AI(void) {
         InMemRunnerType* runner = &g_Runners[i];
 
         decisions[i] = RUNNER_DIRECTION_REQUEST_NONE;
-        if (runner->runnerStatus != RUNNER_STATUS_ON_FIELD || runner->unused_const_1 == 0 || g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING ||
+        if (runner->runnerStatus != RUNNER_STATUS_ON_FIELD || runner->always1_aiDecidesInd == 0 || g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING ||
             g_FieldingLogic.playOverInd != 0) {
             continue;
         }
@@ -4095,8 +4095,8 @@ int running_roundBaseDecision(int runnerIdx) {
             if (g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
                 g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                 dontRound = 0;
-            } else if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
-                       g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
+            } else if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBallPath > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
+                       g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBallPath > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
                 dontRound = 0;
             }
         }

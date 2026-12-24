@@ -1678,7 +1678,7 @@ void setThrowAnimationType(void) {
         } else {
             g_ThrowAnimState[0].type = ANIM_THROW_TYPE_NO_CHANGE;
         }
-    } else if (g_FieldingLogic.birdoFarThrowInd_forAnimation != 0) {
+    } else if (g_FieldingLogic.farThrowInd != 0) {
         g_ThrowAnimState[0].type = ANIM_THROW_TYPE_FAR;
     } else {
         g_ThrowAnimState[0].type = ANIM_THROW_TYPE_NORMAL;
@@ -1717,10 +1717,10 @@ void handleRunnerActionsAndTagging(void) {
 
     fielder = &g_Fielders[fielderIdx];
     slot = &g_FielderAnimSlots[fielderIdx];
-    if (g_FieldingLogic.tagOutFirstFrameInd != 0) {
+    if (g_FieldingLogic.tagStartedInd != 0) {
         fielder->framesInTagAnim = 0;
     }
-    g_ThrowAnimState[0].isTagOutFrame = g_FieldingLogic.tagOutFirstFrameInd;
+    g_ThrowAnimState[0].isTagStartFrame = g_FieldingLogic.tagStartedInd;
 
     if (g_FieldingLogic.fielderTagType == FIELDER_TAG_BASE_ON_SLIDE) {
         state = FIELDER_ANIM_STATE_TAG_BASE_FRONT;
@@ -1889,7 +1889,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             goto done;
         }
         slot->tagAnimPlaying = 0;
-        if (fielderThrowWindupDone(fielderIdx)) {
+        if (fielderThrowAnimInProgress(fielderIdx)) {
             goto done;
         }
     }
@@ -2321,7 +2321,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
 }
 
 // .text:0x00061148 size:0xE0 mapped:0x806A01DC
-BOOL fielderThrowWindupDone(int fielderIdx) {
+BOOL fielderThrowAnimInProgress(int fielderIdx) {
     AnimSlot* slot = &g_FielderAnimSlots[fielderIdx];
     int idx = fielderIdx;
     AnimObject* obj;
@@ -2376,7 +2376,7 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     if (state == FIELDER_ANIM_STATE_BODY_CHECK_KNOCKED_BACK) {
         return TRUE;
     }
-    if (slot->tagAnimPlaying != 0 && g_ThrowAnimState[0].isTagOutFrame == 0) {
+    if (slot->tagAnimPlaying != 0 && g_ThrowAnimState[0].isTagStartFrame == 0) {
         if (state == FIELDER_ANIM_STATE_BODY_CHECK && fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
                 playCharacterSound(fielder->CharID, VOICE_DEAD_BALL);

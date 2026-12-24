@@ -42,7 +42,7 @@ typedef struct PlayTracking {
 typedef enum _ANIM_THROW_TYPE {
     /* 0 */ ANIM_THROW_TYPE_NONE,
     /* 1 */ ANIM_THROW_TYPE_NORMAL,           // THROW, the default
-    /* 2 */ ANIM_THROW_TYPE_FAR,              // THROW_FAR, a far throw (birdoFarThrowInd_forAnimation)
+    /* 2 */ ANIM_THROW_TYPE_FAR,              // THROW_FAR, a far throw (farThrowInd)
     /* 3 */ ANIM_THROW_TYPE_SHORT,            // THROW_SHORT, a lob (throwSpeedType THROW_SPEED_TYPE_LOB)
     /* 4 */ ANIM_THROW_TYPE_FIXED_MID_SPEED,  // THROW, throwSpeedType THROW_SPEED_TYPE_FIXED_MID
     /* 5 */ ANIM_THROW_TYPE_NO_CHANGE_SECOND, // THROW, no speed change, thrown by the second baseman
@@ -56,7 +56,7 @@ typedef struct AnimThrowState {
     /*0x0C*/ s16 fielder;
     /*0x0E*/ E(u8, ANIM_THROW_TYPE) type;
     /*0x0F*/ u8 anim;
-    /*0x10*/ u8 isTagOutFrame;
+    /*0x10*/ u8 isTagStartFrame;
 } AnimThrowState;
 
 typedef enum RUNNER_ANIM_STATE {
@@ -116,7 +116,7 @@ void setFielderRootMotion(int fielderIdx, int reset);
 void stopRootMotionAtWall(int fielderIdx, AnimObject* obj);
 BOOL minigameFielderAnimCheck(int fielderIdx);
 BOOL fielderBodyCheckAnimation(int fielderIdx);
-BOOL fielderThrowWindupDone(int fielderIdx);
+BOOL fielderThrowAnimInProgress(int fielderIdx);
 BOOL fielderThrowingAnimations(int fielderIdx);
 BOOL animationsForFielding(int fielderIdx);
 void fielderAnimations_setAnimation(int fielderIdx);

@@ -14,7 +14,7 @@
 typedef struct _HitPowerRange {
     /*0x0*/ s16 powerLower;
     /*0x2*/ s16 powerUpper;
-    /*0x4*/ s16 addedGravity; // multiplied by 100000
+    /*0x4*/ s16 addedGravity; // multiplied by 100000. Added to the vertical velocity each frame, so a positive value lifts the ball
 } HitPowerRange;
 
 typedef struct _ChemistryMults {

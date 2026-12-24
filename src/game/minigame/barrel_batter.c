@@ -110,7 +110,7 @@ void barrelBatterSwitcher(void) {
         break;
     case GAME_STATUS_GAME_START_MOVIE:
     case GAME_STATUS_END_OF_GAME:
-    case GAME_STATUS_0xA:
+    case GAME_STATUS_LOAD_RUNNERS:
     case GAME_STATUS_PAUSED:
     case GAME_STATUS_0xC:
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:

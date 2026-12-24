@@ -349,23 +349,23 @@ void scoreInningHud_update(void) {
 // .text:0x0009B108 size:0x218 mapped:0x806DA19C
 void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
     if (g_Scores.scores[0].total >= 10) {
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONES, 4, g_Scores.scores[0].total % 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_TENS, 3, g_Scores.scores[0].total / 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONES, 10, g_Scores.scores[0].total % 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_TENS, 9, g_Scores.scores[0].total / 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_ONES, 4, g_Scores.scores[0].total % 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_TENS, 3, g_Scores.scores[0].total / 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_ONES, 10, g_Scores.scores[0].total % 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_TENS, 9, g_Scores.scores[0].total / 10);
     } else {
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONE_DIGIT, 1, g_Scores.scores[0].total);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_0_ONE_DIGIT, 7, g_Scores.scores[0].total);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_ONE_DIGIT, 1, g_Scores.scores[0].total);
+        setHudRecordDigit(node, REC_SCORE_TEAM_0_ONE_DIGIT, 7, g_Scores.scores[0].total);
     }
 
     if (g_Scores.scores[1].total >= 10) {
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONES, 6, g_Scores.scores[1].total % 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_TENS, 5, g_Scores.scores[1].total / 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONES, 12, g_Scores.scores[1].total % 10);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_TENS, 11, g_Scores.scores[1].total / 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_ONES, 6, g_Scores.scores[1].total % 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_TENS, 5, g_Scores.scores[1].total / 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_ONES, 12, g_Scores.scores[1].total % 10);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_TENS, 11, g_Scores.scores[1].total / 10);
     } else {
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONE_DIGIT, 2, g_Scores.scores[1].total);
-        setHudRecordSlotState(node, REC_SCORE_TEAM_1_ONE_DIGIT, 8, g_Scores.scores[1].total);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_ONE_DIGIT, 2, g_Scores.scores[1].total);
+        setHudRecordDigit(node, REC_SCORE_TEAM_1_ONE_DIGIT, 8, g_Scores.scores[1].total);
     }
 }
 

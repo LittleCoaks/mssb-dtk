@@ -34,7 +34,7 @@ typedef struct {
     /*0x0c*/ s16 framesSinceLastDashInput;
     /*0x0e*/ s16 sprintLengthInFrames;
     /*0x10*/ s16 chargeLevel;
-    /*0x12*/ s16 sprintLengthInFramesStored;
+    /*0x12*/ s16 writeOnly_framesSinceDashStarted;
     /*0x14*/ s16 dashingFielderIndex;
     /*0x16*/ s16 numberOfDashInputs;
     /*0x18*/ s16 postSprintSlowdownTimer;
@@ -87,7 +87,7 @@ typedef struct {
     /*0x00e6*/ s16 throwWindUpFrameCounter;
     /*0x00e8*/ s16 runnerBeingTargettedForOut;
     /*0x00ea*/ s16 lastThrowingFielder;
-    /*0x00ec*/ s16 framesRunnerIsOutBy;
+    /*0x00ec*/ s16 framesLeftInTagPlay; // of a tag, a body check or the runner's slide. A sliding runner can be out before it reaches 0
     /*0x00ee*/ s16 framesSincePlayEnded;
     /*0x00f0*/ s16 throwWindupFrames;
     /*0x00f2*/ s16 fieldersWhoCanCatchBall_bitIndicators;
@@ -99,7 +99,7 @@ typedef struct {
     /*0x0106*/ E(u8, THROW_SPEED_TYPE) throwSpeedType;
     /*0x0107*/ E(u8, PICKOFF_STEAL_CODE) liveBallReason;
     /*0x0108*/ u8 infieldFlyIndicator;
-    /*0x0109*/ u8 birdoFarThrowInd_forAnimation;
+    /*0x0109*/ u8 farThrowInd;
     /*0x010a*/ u8 throwWindupAnimationDoneInd;
     /*0x010b*/ u8 longWindupBoostInd;
     /*0x010c*/ u8 _010c;
@@ -108,7 +108,7 @@ typedef struct {
     /*0x010f*/ u8 unused_always0__;
     /*0x0110*/ u8 hasProcessedFoulBall;
     /*0x0111*/ E(u8, FIELDER_TAG_TYPE) fielderTagType;
-    /*0x0112*/ E(u8, TAG_RESULT) tagResult_1out_2safe;
+    /*0x0112*/ E(u8, TAG_STAGE) tagStage;
     /*0x0113*/ u8 processErrorCode;
     /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
     /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
@@ -143,7 +143,7 @@ typedef struct {
     /*0x0132*/ u8 errorTypeCd; // FIELDING_ERROR_TYPE
     /*0x0133*/ u8 bigPlayPotential;
     /*0x0134*/ s8 bigPlayFielderIndex;
-    /*0x0135*/ u8 tagOutFirstFrameInd;
+    /*0x0135*/ u8 tagStartedInd;
     /*0x0136*/ u8 always1_moveBallHolderWithStickInd;
     /*0x0137*/ u8 always0_0137;
     /*0x0138*/ u8 _0138;
@@ -343,12 +343,13 @@ typedef enum _KNOCKOUT_STATUS {
     /* 2 */ KNOCKOUT_STATUS_DOWN,    // lying down, no movement (knockOutStage2Frames)
 } KNOCKOUT_STATUS;
 
-// g_FieldingLogic.tagResult_1out_2safe: the result of a tag play, set in fielder_ai.c and read in runner.c and fielder.c (named after the field's own labels).
-typedef enum _TAG_RESULT {
-    /* 0 */ TAG_RESULT_NONE,
-    /* 1 */ TAG_RESULT_OUT,  // the runner is tagged out
-    /* 2 */ TAG_RESULT_SAFE, // the runner is safe
-} TAG_RESULT;
+// g_FieldingLogic.tagStage: how far a tag has got, set in fielder_ai.c. A running or standing runner is out at TAG_STAGE_COMPLETE.
+// A tag on a sliding runner is decided by bodyCheckResult instead, and the out comes while the stage is still TAG_STAGE_IN_PROGRESS.
+typedef enum _TAG_STAGE {
+    /* 0 */ TAG_STAGE_NONE,
+    /* 1 */ TAG_STAGE_IN_PROGRESS, // the tag has started
+    /* 2 */ TAG_STAGE_COMPLETE,    // framesLeftInTagPlay has run out
+} TAG_STAGE;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
@@ -379,7 +380,7 @@ typedef struct _InMemFielder {
     /*0x070*/ f32 distanceFromHomePlate;
     /*0x074*/ f32 distanceFromBall;
     /*0x078*/ f32 distanceFromBallLastFrame;
-    /*0x07C*/ f32 groundDistanceFromBall;
+    /*0x07C*/ f32 groundDistanceFromBallPath; // to the ball's line of travel, not to the ball
     /*0x080*/ f32 distanceFromLandingSpot;
     /*0x084*/ f32 distanceFromEachFielder[PLAYERS_PER_TEAM];
     /*0x0A8*/ f32 distanceToBases[4];
@@ -501,7 +502,7 @@ typedef struct _InMemFielder {
     /*0x1EE*/ u8 hitKnockbackCountdown;
     /*0x1EF*/ u8 stunFramesOnFireBall;
     /*0x1F0*/ u8 unused_movedThisFrame;
-    /*0x1F1*/ u8 unused_initSomeDugoutBehaviour;
+    /*0x1F1*/ u8 dugoutEntranceStartedInd;
     /*0x1F2*/ u8 unused_noRunnersToFaceInd;
     /*0x1F3*/ E(u8, RUNNING_VS_LOOKING_ANGLE) runningVsLookingAngleCode;
     /*0x1F4*/ u8 _01F4;
@@ -518,7 +519,7 @@ typedef struct _InMemFielder {
     /*0x1FF*/ E(u8, FIELDER_TRACKING_BALL_STATE) fielderTrackingBallState;
     /*0x200*/ u8 knockedBackByBallInd;
     /*0x201*/ u8 fielderIsInitialOutfielderSelectedInd;
-    /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
+    /*0x202*/ u8 waitingToInterceptThrow;
     /*0x203*/ u8 isJump;
     /*0x204*/ u8 jumpCountUp;
     /*0x205*/ E(u8, CLAMBER_STATUS) clamberStatus;
@@ -724,8 +725,8 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /*  4 */ AUTO_MOVEMENT_GO_TO_HIT_BALL_PITCHER, // autoMovement4_AI_goTowardsHitBall (only set on the pitcher; -> 9 if the target is > 20 out)
     /*  5 */ AUTO_MOVEMENT_CUTOFF_ADJUST, // autoMovement5 (assigned cutoff re-aims at the targeted base during a play)
     /*  6 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE2, // autoMovement6_outfielderNoCatch_Phase2
-    /*  7 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1, // autoMovement7_8_outfiederNoCatch_Phase1 (presetLocationToStandAt != 1)
-    /*  8 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1, // autoMovement7_8_outfiederNoCatch_Phase1 (presetLocationToStandAt == 1)
+    /*  7 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1, // autoMovement7_8_outfielderNoCatch_Phase1 (presetLocationToStandAt != 1)
+    /*  8 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1, // autoMovement7_8_outfielderNoCatch_Phase1 (presetLocationToStandAt == 1)
     /*  9 */ AUTO_MOVEMENT_OFF_BASE_REASSIGN, // autoMovement9_OffBase_coverHome (re-picks a role; covers home as fallback)
     /* 10 */ AUTO_MOVEMENT_HAS_BALL, // autoMovement10_HasBall
     /* 11 */ AUTO_MOVEMENT_CUTOFF, // autoMovement11_cutoff_setInitialLocation

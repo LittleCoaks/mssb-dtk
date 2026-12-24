@@ -145,7 +145,7 @@ void atBat_batter(void) {
     if (g_GameLogic.frameCountdownAtBeginningOfAtBatLockout == 0 && g_Batter.beginningOfABAnimationOccuring == 0) {
         BOOL isCharged;
 
-        g_Batter.isBallInHittableZone = isCharged = FALSE;
+        g_Batter.ballHittableState = isCharged = FALSE;
         g_Batter.predictedPitchXWhenBallReachesBatter =
             g_Pitcher.pitchRelease.x + ((g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x) *
                                         (g_Batter.batPosition.z - g_Pitcher.pitchRelease.z)) /
@@ -155,9 +155,9 @@ void atBat_batter(void) {
         }
         if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
             if (hittableFrameInd[VIDEO_RATE][isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
-                g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
+                g_Batter.ballHittableState = BALL_HITTABLE_HITTABLE;
             } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[VIDEO_RATE][0][1]) {
-                g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
+                g_Batter.ballHittableState = BALL_HITTABLE_UNHITTABLE;
             }
         }
         if (g_Batter.aiControlledInd) {
@@ -259,10 +259,10 @@ void setDefaultInMemBatter(void) {
     g_Batter.lightFireballStunID = 0;
     g_Batter.starSwing_starsHaveBeenSpent = 0;
     g_Batter.moonShotInd = false;
-    g_Batter.invisibleBallForPeachStarHit = 0;
+    g_Batter.invisibleBallForPeachDaisyStarHit = 0;
     g_Batter.inputDirection = STICK_SIDEWAYS_INPUT_NONE;
     g_Batter.hitType = HIT_TYPE_SLAP_NONE;
-    g_Batter.isBallInHittableZone = BALL_HITTABLE_NONE;
+    g_Batter.ballHittableState = BALL_HITTABLE_NONE;
     g_Batter.swungInHittableZoneInd = 0;
     g_Batter.nonCaptainStarSwingActivated = 0;
     g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[VIDEO_RATE][0];
@@ -345,15 +345,15 @@ void updateBallHittableZoneStatus(void) {
         g_Pitcher.pitchRelease.x + ((g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x) *
                                     (g_Batter.batPosition.z - g_Pitcher.pitchRelease.z)) /
                                        (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
-    isCharged = g_Batter.isBallInHittableZone = BALL_HITTABLE_IN_AIR;
+    isCharged = g_Batter.ballHittableState = BALL_HITTABLE_IN_AIR;
     if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
         isCharged = true;
     }
     if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
         if (hittableFrameInd[VIDEO_RATE][isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
-            g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
+            g_Batter.ballHittableState = BALL_HITTABLE_HITTABLE;
         } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[VIDEO_RATE][0][1]) {
-            g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
+            g_Batter.ballHittableState = BALL_HITTABLE_UNHITTABLE;
         }
     }
 }
@@ -686,7 +686,7 @@ static void updateBatterChargeStatus(void) {
 void ifSwing(void) {
     if (g_Batter.swingInd) {
         if (g_Batter.framesSinceStartOfSwing == 0) {
-            if (g_Batter.isBallInHittableZone == BALL_HITTABLE_HITTABLE) {
+            if (g_Batter.ballHittableState == BALL_HITTABLE_HITTABLE) {
                 g_Batter.swungInHittableZoneInd = TRUE;
             } else {
                 g_Batter.swungInHittableZoneInd = FALSE;

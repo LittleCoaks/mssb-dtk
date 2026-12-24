@@ -214,7 +214,7 @@ void freeFieldingPracticeRunFrame(void) {
     case GAME_STATUS_TRANSITION:
         freeFieldingPracticeTransition();
         break;
-    case GAME_STATUS_0xA:
+    case GAME_STATUS_LOAD_RUNNERS:
         loadRunnersThenStartPlay();
         break;
     }
