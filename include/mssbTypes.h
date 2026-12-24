@@ -187,11 +187,11 @@ typedef enum _BAT_CONTACT_TYPE {
 
 typedef enum _HIT_CONTACT_TYPE {
     /*  -1 */ HIT_CONTACT_TYPE_NONE = -1,
-    /* 0x0 */ HIT_CONTACT_TYPE_RIGHT_SOUR,
-    /* 0x1 */ HIT_CONTACT_TYPE_RIGHT_NICE,
+    /* 0x0 */ HIT_CONTACT_TYPE_LEFT_SOUR,
+    /* 0x1 */ HIT_CONTACT_TYPE_LEFT_NICE,
     /* 0x2 */ HIT_CONTACT_TYPE_PERFECT,
-    /* 0x3 */ HIT_CONTACT_TYPE_LEFT_NICE,
-    /* 0x4 */ HIT_CONTACT_TYPE_LEFT_SOUR,
+    /* 0x3 */ HIT_CONTACT_TYPE_RIGHT_NICE,
+    /* 0x4 */ HIT_CONTACT_TYPE_RIGHT_SOUR,
 } HIT_CONTACT_TYPE;
 
 typedef enum _HIT_TYPE {
@@ -299,7 +299,7 @@ typedef enum _RUNNER_STATUS {
     /* 0x1 */ RUNNER_STATUS_ON_FIELD,
     /* 0x2 */ RUNNER_STATUS_OUT_DURING_PLAY,
     /* 0x3 */ RUNNER_STATUS_SCORED_DURING_PLAY,
-    /* 0x4 */ RUNNER_STATUS_SCORED_DEAD_BALL, // (walkoff or other)/batterWhilePickoff
+    /* 0x4 */ RUNNER_STATUS_NOT_IN_PLAY, // a runner who can no longer be put out: home on a dead ball, a foul, or the batter during a pickoff or steal
     /* 0x5 */ RUNNER_STATUS_WALK_WHILE_STEALING,
 } RUNNER_STATUS;
 

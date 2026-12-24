@@ -2268,11 +2268,11 @@ void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fireStarSwing_spawnTrail(type);
+                fireStarEffect_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                bowserStarSwing_spawnTrail();
+                bulletStarEffect_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
@@ -2287,11 +2287,11 @@ void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fireStarSwing_spawnTrail(type);
+                fireStarEffect_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                bowserStarSwing_spawnTrail();
+                bulletStarEffect_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
@@ -2779,7 +2779,7 @@ void updateSceneEffects(void) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
         g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END ||
-        g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP || g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS ||
+        g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP || g_GameLogic.gameStatus == GAME_STATUS_VS_SCREEN ||
         g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
         footprints_update();
     }

@@ -28,7 +28,7 @@ typedef enum _FIELDING_ABILITY {
 } FIELDING_ABILITY;
 
 typedef struct {
-    /*0x00*/ f32 dirX; // unit vector the fielder was running along when the dash began
+    /*0x00*/ f32 dirX; // unit vector the fielder was running along when the dash ended with no direction held
     /*0x04*/ f32 dirZ;
     /*0x08*/ f32 sprintSpeedMultiplier;
     /*0x0c*/ s16 framesSinceLastDashInput;
@@ -44,8 +44,8 @@ typedef struct {
 typedef struct {
     /*0x00*/ s16 stickAngleWhenPressingA;
     /*0x02*/ E(u8, FIELDER_ACTION) aPressed_decidingWhatActionToTake;
-    /*0x03*/ u8 aiOutfieldFielderAction;
-    /*0x04*/ u8 aiFieldingDashIndicator;
+    /*0x03*/ u8 aiOutfieldDiveInd;
+    /*0x04*/ u8 aiDiveAllowedInd;
     /*0x05*/ u8 _05;
 } FielderActionInput; // size: 0x6
 
@@ -54,7 +54,7 @@ typedef struct {
     /*0x0070*/ FielderDash* dashPtr;
     /*0x0074*/ FielderActionInput specialActionChecks[4];
     /*0x008c*/ FielderActionInput* jumpDiveStruct;
-    /*0x0090*/ VecXYZ tagDirection;
+    /*0x0090*/ VecXYZ tagTargetPos;
     /*0x009c*/ u8 _009c[16];
     /*0x00ac*/ u8 _00ac;
     /*0x00ad*/ u8 _00ad;
@@ -86,7 +86,7 @@ typedef struct {
     /*0x00e4*/ s16 framesSince3rdOutWasMade;
     /*0x00e6*/ s16 throwWindUpFrameCounter;
     /*0x00e8*/ s16 runnerBeingTargettedForOut;
-    /*0x00ea*/ s16 lastThrowingFielder;
+    /*0x00ea*/ s16 throwErrorFielder; // fielder charged with a pending error
     /*0x00ec*/ s16 framesLeftInTagPlay; // of a tag, a body check or the runner's slide. A sliding runner can be out before it reaches 0
     /*0x00ee*/ s16 framesSincePlayEnded;
     /*0x00f0*/ s16 throwWindupFrames;
@@ -110,27 +110,27 @@ typedef struct {
     /*0x0111*/ E(u8, FIELDER_TAG_TYPE) fielderTagType;
     /*0x0112*/ E(u8, TAG_STAGE) tagStage;
     /*0x0113*/ u8 processErrorCode;
-    /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
-    /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
+    /*0x0114*/ E(u8, FIELDER_ACTION) lastPickupAction;
+    /*0x0115*/ E(s8, FIELDER_ACTION) firstPickupAction; // set once per play
     /*0x0116*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x0117*/ u8 pitcher_inPitchingState;
-    /*0x0118*/ u8 catcherNotFocusedOnRunnerScoring;
+    /*0x0118*/ u8 catcherHoldsPositionInd;
     /*0x0119*/ u8 setThrowSpeedTypeTo9Ind;
     /*0x011a*/ u8 unused_always0;
-    /*0x011b*/ u8 index_runnerAttemptingBodycheck;
+    /*0x011b*/ u8 slidingRunnerIndex;
     /*0x011c*/ u8 always0_holdPositionInd;
     /*0x011d*/ u8 unused_targetBaseOutType; // out at ballHolderTargetBase: 0 none, 1 tag, 2 force
     /*0x011e*/ u8 whosHoldingOnRunnerAt2nd;
-    /*0x011f*/ u8 quickThrowInd;
+    /*0x011f*/ u8 caughtThrownBallInd;
     /*0x0120*/ u8 _0120;
     /*0x0121*/ s8 const_neg1;
     /*0x0122*/ u8 _0122;
     /*0x0123*/ u8 letFoulBallDropIfWinningRunOn3rdInd;
     /*0x0124*/ u8 tagAnimationCountdown;
     /*0x0125*/ s8 baseFielderIsOn;
-    /*0x0126*/ s8 runnerTargetedOnThrowDuringSteal;
+    /*0x0126*/ s8 pickoffStealTargetRunner; // + 4 once the throw is past
     /*0x0127*/ s8 pickoffTargetStatus; // PICKOFF_TARGET_STATUS
-    /*0x0128*/ u8 canEndPlayOnLooseBallInd;
+    /*0x0128*/ u8 restartPlayOverCounterInd;
     /*0x0129*/ u8 always0_suppressErrorInd;
     /*0x012a*/ u8 targetBaseLockFrames;
     /*0x012b*/ u8 always0_012b;
@@ -149,7 +149,7 @@ typedef struct {
     /*0x0138*/ u8 _0138;
     /*0x0139*/ u8 secondaryFielderActiveInd; // set when the initial selection also gave a secondary/tertiary fielder
     /*0x013a*/ E(u8, BOOL) infielderSelectedOnPopFlyInd;
-    /*0x013b*/ u8 knockoutFinished;
+    /*0x013b*/ u8 fieldersNeedReassignInd;
     /*0x013c*/ u8 throwInterceptionTriggered;
     /*0x013d*/ u8 smashThrowInd;
     /*0x013e*/ u8 IsChemistryThrow;
@@ -159,9 +159,9 @@ typedef struct {
     /*0x0142*/ u8 _0142;
     /*0x0143*/ u8 unused_always0_;
     /*0x0144*/ u8 fielderAtLandingSpotInd;
-    /*0x0145*/ u8 smashThrow_framesDirectionHeld;
+    /*0x0145*/ u8 framesHeldAWithoutDirection;
 #if VERSION >= VERSION_JP // the demos have no wait between cutoff changes
-    /*0x0146*/ u8 FrameCycleCounter_20;
+    /*0x0146*/ u8 cutoffSwapCooldown;
     /*0x0147*/ u8 _0147;
 #endif
     /*0x0148*/ E(u16, INPUT_BUTTON) fielderInputs;
@@ -190,8 +190,8 @@ typedef enum _FIELDER_TAG_TYPE {
     /* 3 */ FIELDER_TAG_UNUSED_3,      // never set; chase code treats it like RUNNING
     /* 4 */ FIELDER_TAG_UNUSED_4,      // never set; chase code eases in to reach the runner as the out timer ends
     /* 5 */ FIELDER_TAG_STANDING,
-    /* 6 */ FIELDER_TAG_BODY_CHECK_FAILED,
-    /* 7 */ FIELDER_TAG_BODY_CHECK_WON,
+    /* 6 */ FIELDER_TAG_BODY_CHECK_FIELDER_WON,
+    /* 7 */ FIELDER_TAG_BODY_CHECK_RUNNER_WON,
 } FIELDER_TAG_TYPE;
 
 // g_FieldingLogic.pickoffTargetStatus: what became of the runner a pickoff/steal throw targeted.
@@ -202,13 +202,14 @@ typedef enum _PICKOFF_TARGET_STATUS {
     /* 0x2 */ PICKOFF_TARGET_STATUS_STEALING_RUNNER_ADVANCED,
 } PICKOFF_TARGET_STATUS;
 
-// g_FieldingLogic.processErrorCode. A late throw on runner n is
-// FIELDING_ERROR_PENDING_LATE_THROW_R0 + n.
+// g_FieldingLogic.processErrorCode. A throw that should beat runner n,
+// confirmed as an error if they are safe, is
+// FIELDING_ERROR_PENDING_MISSED_OUT_R0 + n.
 typedef enum _FIELDING_ERROR {
     /* 0x0 */ FIELDING_ERROR_NONE,
     /* 0x1 */ FIELDING_ERROR_PENDING_DROPPED_FLY,
     /* 0x2 */ FIELDING_ERROR_PENDING_GROUNDBALL,
-    /* 0x3 */ FIELDING_ERROR_PENDING_LATE_THROW_R0,
+    /* 0x3 */ FIELDING_ERROR_PENDING_MISSED_OUT_R0,
     /* 0x9 */ FIELDING_ERROR_CONFIRMED = 9,
 } FIELDING_ERROR;
 
@@ -217,7 +218,7 @@ typedef enum _FIELDING_ERROR_TYPE {
     /* 0x0 */ FIELDING_ERROR_TYPE_NONE,
     /* 0x1 */ FIELDING_ERROR_TYPE_DROPPED_FLY,
     /* 0x2 */ FIELDING_ERROR_TYPE_GROUNDBALL,
-    /* 0x3 */ FIELDING_ERROR_TYPE_FAILED_RUNDOWN,
+    /* 0x3 */ FIELDING_ERROR_TYPE_RUNNER_NOT_THROWN_OUT,
 } FIELDING_ERROR_TYPE;
 
 // g_FieldingLogic.throwSpeedType: how hard the ball holder throws. The first
@@ -234,7 +235,7 @@ typedef enum _THROW_SPEED_TYPE {
     /* 7 */ THROW_SPEED_TYPE_FIXED_LOW,      // 0.35, or 0.3 / 0.325 for close targets
     /* 8 */ THROW_SPEED_TYPE_LOB,            // 0.25 at an angle of 0.6
     /* 9 */ THROW_SPEED_TYPE_FIXED_MID,      // 0.55; set by setThrowSpeedTypeTo9Ind
-    /* 10 */ THROW_SPEED_TYPE_NO_CHANGE,     // no case in the switch; set for the first-base throw on a runner 1.8 to 2 bases out
+    /* 10 */ THROW_SPEED_TYPE_NO_CHANGE,     // speed unchanged; set for the first-base throw on a runner 1.8 to 2 bases out
 } THROW_SPEED_TYPE;
 
 // InMemFielder.clamberStatus: the wall clamber, set by clamberInitialization and clamber_setPosAndVelo.
@@ -283,7 +284,7 @@ typedef enum _FIELDER_SPECIAL_MOVE {
     /* 2 */ FIELDER_SPECIAL_MOVE_HELD,   // the fielder is held in an animation or state that owns its movement (catch, on fire, knockout, body check, running catch, knockback, stun)
 } FIELDER_SPECIAL_MOVE;
 
-// updateFielderPosition_checkFielderCollision and adjustPlayerPosOutsideFoulLine: result of a wall or fielder check.
+// checkFielderWallCollision and adjustPlayerPosOutsideFoulLine: result of a wall or fielder check.
 typedef enum _FIELDER_COLLISION {
     /* 0 */ FIELDER_COLLISION_NONE,    // the way is clear
     /* 1 */ FIELDER_COLLISION_BLOCKED, // a wall, structure or pit is in the way, or the fielder is outside the foul line
@@ -323,16 +324,16 @@ typedef enum _CATCH_ANIM_KIND {
 // InMemFielder.wallActionAbility: the wall action the fielder has, set in roster_init.c from the character's fielding abilities.
 typedef enum _WALL_ACTION_ABILITY {
     /* 0 */ WALL_ACTION_ABILITY_NONE,
-    /* 1 */ WALL_ACTION_ABILITY_SPLAT,   // FIELDING_ABILITIES_WALL_SPLAT
-    /* 2 */ WALL_ACTION_ABILITY_JUMP,    // FIELDING_ABILITIES_WALL_JUMP
-    /* 3 */ WALL_ACTION_ABILITY_CLAMBER, // FIELDING_ABILITIES_CLAMBER
+    /* 1 */ WALL_ACTION_ABILITY_SPLAT,   // FIELDING_ABILITY_WALL_SPLAT
+    /* 2 */ WALL_ACTION_ABILITY_JUMP,    // FIELDING_ABILITY_WALL_JUMP
+    /* 3 */ WALL_ACTION_ABILITY_CLAMBER, // FIELDING_ABILITY_WALL_CLAMBER
 } WALL_ACTION_ABILITY;
 
 // InMemFielder.bobble: the result of calculateBobble (0 and 1 are the clean-catch values and stay numbers).
-// 2 and 3 are the bobble rolls: 2 when the ball has already bounced, 3 while it is in the air. 4 is a star swing bobble.
+// 2 and 3 are the bobble rolls: 3 while a hard hit still has knockback energy (hasKnockbackEnergyInd), 2 otherwise. 4 is a star swing bobble.
 typedef enum _BOBBLE {
-    /* 2 */ BOBBLE_AFTER_BOUNCE = 2, // bobble on a ball that has bounced (calculateBobble, second branch)
-    /* 3 */ BOBBLE_IN_AIR = 3,       // bobble on a ball still in the air (calculateBobble, first branch)
+    /* 2 */ BOBBLE_ORDINARY_HIT = 2, // calculateBobble, second branch
+    /* 3 */ BOBBLE_HARD_HIT = 3,     // calculateBobble, first branch
     /* 4 */ BOBBLE_STAR_SWING = 4,   // bobble from a star swing (set when g_Ball.currentStarSwing is 1 or 2)
 } BOBBLE;
 
@@ -355,20 +356,20 @@ typedef enum _TAG_STAGE {
 typedef struct _InMemFielder {
     /*0x000*/ VecXYZ pos;
     /*0x00C*/ f32 actionYOffset;
-    /*0x010*/ f32 storedPosY;
+    /*0x010*/ f32 storedActionYOffset;
     /*0x014*/ VecXYZ IntendedLocation;
     /*0x020*/ f32 ballTrackingTargetX; // last ball-tracking target; 10000 = none (resetFielderSelection)
     /*0x024*/ f32 ballTrackingTargetZ;
-    /*0x028*/ f32 xPos5mAwayFromBallsCollisionSpotOnWall;
-    /*0x02C*/ f32 zPos5mAwayFromBallsCollisionSpotOnWall;
+    /*0x028*/ f32 wallReboundTargetX;
+    /*0x02C*/ f32 wallReboundTargetZ;
     /*0x030*/ f32 velocityX;
     /*0x034*/ f32 velocityZ;
     /*0x038*/ f32 xMovementDir;
     /*0x03C*/ f32 zMovementDir;
     /*0x040*/ f32 velocityXPrev;
     /*0x044*/ f32 velocityZPrev;
-    /*0x048*/ f32 desiredMovementDirection;
-    /*0x04C*/ f32 desiredMovementDirectionStored;
+    /*0x048*/ f32 facingAngleRadians;
+    /*0x04C*/ f32 facingAngleRadiansStored;
     /*0x050*/ f32 currentVelocity;
     /*0x054*/ f32 lastFrameVelocityUpToBase;
     /*0x058*/ f32 joggingSpeed;
@@ -412,7 +413,7 @@ typedef struct _InMemFielder {
     /*0x140*/ f32 actionDirectionRadians;
     /*0x144*/ f32 wallActionFacingAngle;
     /*0x148*/ f32 wallActionCurrentHeight;
-    /*0x14C*/ f32 wallActionHeightAdjustment;
+    /*0x14C*/ f32 wallActionVelocityY; // while jumping off; wallActionVelo.y is separate
     /*0x150*/ VecXYZ wallActionVelo;
     /*0x15C*/ f32 jumpY;
     /*0x160*/ VecXYZ jumpVelocity;
@@ -425,8 +426,8 @@ typedef struct _InMemFielder {
     /*0x17E*/ s16 numFramesToGetToAutoLocation;
     /*0x180*/ s16 playerAngleFromHome;
     /*0x182*/ s16 angleOfFieldersStartingPosition;
-    /*0x184*/ s16 framesRemainingToGetToLandingSpot;
-    /*0x186*/ s16 framesToGetToBallLandingSpot;
+    /*0x184*/ s16 framesUntilBallIntercept;
+    /*0x186*/ s16 ballInterceptFrame;
     /*0x188*/ s16 wallReboundBlendFrames;
     /*0x18A*/ s16 framesSinceWallReboundChosen;
     /*0x18C*/ E(s16, COVER_LOCATION) locationResponsibleForCovering;
@@ -445,7 +446,7 @@ typedef struct _InMemFielder {
     /*0x1A6*/ s16 dugoutExitDelayFrames;
     /*0x1A8*/ s16 unused_thrownCatchLockoutFrames;
     /*0x1AA*/ s16 framesInTagAnim;
-    /*0x1AC*/ s16 timeSinceThrowWasCaught;
+    /*0x1AC*/ s16 framesInAutoMovement;
     /*0x1AE*/ s16 jumpCountDown;
     /*0x1B0*/ s16 jumpApexFrame;
     /*0x1B2*/ s16 specialActionCountdown;
@@ -479,7 +480,7 @@ typedef struct _InMemFielder {
     /*0x1D7*/ E(u8, COVER_ROLE) coverRole;
     /*0x1D8*/ u8 pitcherHeadingToCover1stOr3rd;
     /*0x1D9*/ u8 goingToAutoLocationInd;
-    /*0x1DA*/ u8 cantCatchFlyBallInd;
+    /*0x1DA*/ u8 cantReachBallInd;
     /*0x1DB*/ u8 nonCatchFlyBallStratInd;
     /*0x1DC*/ E(u8, BALL_TRACKING_TARGET) ballTrackingTarget;
     /*0x1DD*/ E(u8, CATCH_STRATEGY) catchStrategy;
@@ -545,20 +546,20 @@ typedef struct _InMemFielder {
     /*0x219*/ u8 _0219;
     /*0x21A*/ u8 _021A;
     /*0x21B*/ u8 _021B;
-    /*0x21C*/ VecXYZ actionStartingCoordinate;
+    /*0x21C*/ VecXYZ actionTargetSpot;
     /*0x228*/ VecXYZ fielderVelocityDuringAction;
-    /*0x234*/ f32 actionEndingCoordinateX;
-    /*0x238*/ f32 diveEndingCoordinateY;
-    /*0x23C*/ f32 actionEndingCoordinateZ;
-    /*0x240*/ f32 xDistToCatch;
-    /*0x244*/ f32 zDistToCatch;
+    /*0x234*/ f32 catchPointX;
+    /*0x238*/ f32 catchPointY;
+    /*0x23C*/ f32 catchPointZ;
+    /*0x240*/ f32 ballDeltaToCatchX;
+    /*0x244*/ f32 ballDeltaToCatchZ;
     /*0x248*/ f32 distToWhereFlyBallWillBeAtHalfFielderHeight;
     /*0x24C*/ s16 catchAnimationFramesCountDown;
     /*0x24E*/ s16 catchAnimationFramesCountUp;
     /*0x250*/ s16 always0;
     /*0x252*/ E(u8, CATCH_ANIMATION) catchAnimation;
     /*0x253*/ u8 catchVerticalZone;
-    /*0x254*/ u8 catchCentreRightLeftOfBody;
+    /*0x254*/ u8 catchCentreLeftRightOfBody; // 0 centre, 1 left, 2 right
     /*0x255*/ u8 catchFastBattedBallInd;
     /*0x256*/ u8 closingInOnCatchingFlyBall;
 #if VERSION >= VERSION_US
@@ -576,7 +577,7 @@ typedef struct _InMemFielder {
     /*0x261*/ E(u8, ACTION_ANGLE_TYPE) actionAngleType;
     /*0x262*/ u8 runningCatchCountDown;
     /*0x263*/ u8 _0263;
-    /*0x264*/ u8 caughtBallInAir;
+    /*0x264*/ u8 willCatchBallInAir; // set when the catch starts; a bobble can still follow
     /*0x265*/ u8 suctionCatchInd;
     /*0x266*/ u8 _0266;
     /*0x267*/ u8 _0267;
@@ -630,15 +631,15 @@ typedef enum _COVER_ROLE {
 
 /* InMemFielder.ballTrackingTarget: where fielderTrackingBall_updateVariables steers the fielder. */
 typedef enum _BALL_TRACKING_TARGET {
-    /* 0 */ BALL_TRACKING_TARGET_LANDING_SPOT,         // ball's future position at framesRemainingToGetToLandingSpot
+    /* 0 */ BALL_TRACKING_TARGET_LANDING_SPOT,         // ball's future position at framesUntilBallIntercept
     /* 1 */ BALL_TRACKING_TARGET_WALL_HIT_SPOT,        // where the ball will hit the wall (ballWillHitWallPos)
-    /* 2 */ BALL_TRACKING_TARGET_WALL_REBOUND,         // 5 m off the wall spot, adjusted for the bounce (updateFielderPosition)
+    /* 2 */ BALL_TRACKING_TARGET_WALL_REBOUND,         // 5 m off the wall spot, adjusted for the bounce (fielderTrackingBall_goToWallReboundSpot)
     /* 3 */ BALL_TRACKING_TARGET_ROLL_CHECK_INTERCEPT, // where the ball rolls to; fielderTrackingBall_checkSwitchToIntercept
     /* 4 */ BALL_TRACKING_TARGET_INTERCEPT,            // setIntendedLocToInterceptBall; fielderTrackingBall_goToFutureBallPos
-    /* 5 */ BALL_TRACKING_TARGET_BALL_POS,             // ball (nearly) stopped; fielderTrackingBall_goToContactBallPos
+    /* 5 */ BALL_TRACKING_TARGET_BALL_POS,             // ball (nearly) stopped; fielderTrackingBall_goToCurrentBallPos
 } BALL_TRACKING_TARGET;
 
-/* InMemFielder.minigameChaseTarget: where updateFielderPositionBasedOnBallState sends a minigame fielder. */
+/* InMemFielder.minigameChaseTarget: where minigame_setChaseLocation sends a minigame fielder. */
 typedef enum _MINIGAME_CHASE_TARGET {
     /* 0 */ MINIGAME_CHASE_TARGET_NONE,
     /* 1 */ MINIGAME_CHASE_TARGET_LANDING_SPOT,
@@ -727,14 +728,14 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /*  6 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE2, // autoMovement6_outfielderNoCatch_Phase2
     /*  7 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1, // autoMovement7_8_outfielderNoCatch_Phase1 (presetLocationToStandAt != 1)
     /*  8 */ AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1, // autoMovement7_8_outfielderNoCatch_Phase1 (presetLocationToStandAt == 1)
-    /*  9 */ AUTO_MOVEMENT_OFF_BASE_REASSIGN, // autoMovement9_OffBase_coverHome (re-picks a role; covers home as fallback)
+    /*  9 */ AUTO_MOVEMENT_OFF_BASE_REASSIGN, // autoMovement9_offBase_reassign (re-picks a role after leaving a base)
     /* 10 */ AUTO_MOVEMENT_HAS_BALL, // autoMovement10_HasBall
     /* 11 */ AUTO_MOVEMENT_CUTOFF, // autoMovement11_cutoff_setInitialLocation
     /* 12 */ AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS, // autoMovement12_stopBetweenInstructions (stops, then -> 9)
     /* 13 */ AUTO_MOVEMENT_BACK_UP_BALL, // autoMovement13_GoTowardsBallAsBackUp
     /* 14 */ AUTO_MOVEMENT_INFIELD_SUPPORT, // autoMovement14_infieldSupport
     /* 15 */ AUTO_MOVEMENT_GO_TO_BALL_HUMAN, // autoMovement15_selectedFielderOnLooseBall
-    /* 16 */ AUTO_MOVEMENT_TRACK_BALL, // autoMovement16_trackFoulBall (foul balls, and human-team fielders on fair balls)
+    /* 16 */ AUTO_MOVEMENT_TRACK_BALL, // autoMovement16_trackBall (foul balls, and human-team fielders on fair balls)
     /* 17 */ AUTO_MOVEMENT_RUN_OFF_FIELD, // autoMovement17_runningOffField
     /* 18 */ AUTO_MOVEMENT_GO_TO_BALL_AI, // autoMovement2_18_goTowardsBall_phase2 (AI counterpart of 15; sets code 1)
     /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_standStillOnFoul (AI fielder on a foul: just stands still)
@@ -793,7 +794,7 @@ typedef enum _BODY_CHECK_STATUS {
 } BODY_CHECK_STATUS;
 
 // g_FieldingLogic.bodyCheckResult and InMemFielder.bodyCheckResult: outcome of the body check.
-// Set in fielder.c handleBodyCheck2 from the runner's action code. Not the same as BODY_CHECK_STATUS.
+// Set in fielder.c handleBodyCheck2 from the runner's action code, or from the frames left of a plain slide. Not the same as BODY_CHECK_STATUS.
 typedef enum _BODY_CHECK_RESULT {
     /* 0 */ BODY_CHECK_RESULT_NONE,
     /* 1 */ BODY_CHECK_RESULT_FIELDER_WON, // the runner's check failed (RUNNER_ACTION_BODY_CHECK_FAILED); also the default before the roll (runner.c:3873)
@@ -866,11 +867,11 @@ typedef struct _SpecialFieldingActionConstants {
     /*0x4A*/ s16 suctionCatchDiveTotalFrames; // 45
     /*0x4C*/ s16 bigPlayMaxSpareFrames; // 75
     /*0x4E*/ s16 bigPlayMaxHoldFrames; // 60
-    /*0x50*/ s16 smashThrowHoldFrames; // 3
+    /*0x50*/ s16 holdBallButtonFrames; // 3
 #if VERSION >= VERSION_JP // the demos have no such delays
     /*0x52*/ s16 inAirSelectionDelayFrames; // 36
     /*0x54*/ s16 selectionDelayFrames; // 12
-    /*0x56*/ s16 cutoffFrameCycleReset; // 20
+    /*0x56*/ s16 cutoffSwapCooldownFrames; // 20
 #endif
 } SpecialFieldingActionConstants; // size: 0x58
 

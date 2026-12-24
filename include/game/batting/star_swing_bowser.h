@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void bowserStarSwing_spawnTrail(void);
+void bulletStarEffect_spawnTrail(void);
 
 #endif // !__GAME_BATTING_STAR_SWING_BOWSER_H_

@@ -14,7 +14,7 @@ void chargeTex_setRowColor(int row, u8 r, u8 g, u8 b, u8 a);
 void chargeTex_init(void);
 void chargeEffect_updateFade(void);
 void chargeEffect_end(int actorIndex, BOOL immediate);
-void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fullyCharged);
+void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 chargeDown, BOOL fullyCharged);
 void chargeEffect_start(int actorIndex);
 int chargeEffect_getSlot(int actorIndex);
 

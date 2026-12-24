@@ -8,7 +8,7 @@
 #define CUTSCENE_SLOT_COUNT 13
 
 typedef enum _CUTSCENE_KIND {
-    /* 0 */ CUTSCENE_KIND_STAR_CHANCE_VS,
+    /* 0 */ CUTSCENE_KIND_VS_SCREEN,
     /* 1 */ CUTSCENE_KIND_1, // camera scene 107, whose script is empty
     /* 2 */ CUTSCENE_KIND_CHAMPIONSHIP,
     /* 3 */ CUTSCENE_KIND_HOME_RUN_END,

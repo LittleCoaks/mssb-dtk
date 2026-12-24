@@ -149,7 +149,7 @@ void battingPracticeSetup(void) {
 }
 
 void battingPracticeRunFrame(void) {
-    g_GameLogic.hudElementLoadingInd = 0;
+    g_GameLogic.hudShowRequestedInd = 0;
     if (g_Practice.completionMenuActive != 0) {
         practice_updateCompletionMenu();
         return;
@@ -238,7 +238,7 @@ void battingPracticePrepareNextPlay(void) {
 }
 
 void battingPracticeBeginPlay(void) {
-    practiceNewBatter();
+    resetPlayStateForPitch();
     if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
         g_Pitcher.windupCountdownUntilBallReleased = practicePitchDelayFrames[VIDEO_RATE][1];
     }
@@ -253,12 +253,12 @@ void battingPracticeBeginPlay(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+    g_FieldingLogic.restartPlayOverCounterInd = 0;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = 1;
-        g_GameLogic.hudElementLoadingInd = 1;
+        g_GameLogic.hudShowRequestedInd = 1;
     } else {
         g_GameLogic.playersJustReset = 0;
     }

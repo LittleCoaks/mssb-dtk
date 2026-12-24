@@ -45,7 +45,7 @@ void baserunningPracticePrepareNextPlay(void) {
 
 // .text:0x000B6E98 size:0xD4
 void baserunningPracticeBeginPlay(void) {
-    practiceNewBatter();
+    resetPlayStateForPitch();
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[1] = -1;
@@ -57,7 +57,7 @@ void baserunningPracticeBeginPlay(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+    g_FieldingLogic.restartPlayOverCounterInd = 0;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
@@ -212,7 +212,7 @@ void pitchingPracticeSetup(void) {
 
 // .text:0x000B6440 size:0x554
 void pitchingPractice_BaseballControl(void) {
-    g_GameLogic.hudElementLoadingInd = FALSE;
+    g_GameLogic.hudShowRequestedInd = FALSE;
     if (g_Practice.completionMenuActive != FALSE) {
         practice_updateCompletionMenu();
         return;
@@ -295,7 +295,7 @@ void pitchingPracticePrepareNextPlay(void) {
     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = TRUE;
-        g_GameLogic.hudElementLoadingInd = TRUE;
+        g_GameLogic.hudShowRequestedInd = TRUE;
     } else {
         g_GameLogic.playersJustReset = FALSE;
     }
@@ -307,7 +307,7 @@ void pitchingPracticePrepareNextPlay(void) {
 
 // .text:0x000B60F0 size:0xD0
 void pitchingPracticeBeginPlay(void) {
-    practiceNewBatter();
+    resetPlayStateForPitch();
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[1] = -1;
@@ -319,7 +319,7 @@ void pitchingPracticeBeginPlay(void) {
     g_FieldingLogic.framesSincePlayEnded = 0;
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
+    g_FieldingLogic.restartPlayOverCounterInd = 0;
     g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;

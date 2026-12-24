@@ -41,10 +41,10 @@ void endBatterTransition(void);
 void atBatScreen(void);
 void newPitch(void);
 void matchTransitionPrepareNextAB(void);
-void practiceNewBatter(void);
+void resetPlayStateForPitch(void);
 void initNewInning(void);
 void gameStartMovie_update(void);
-void matchStartFadeIn(void);
+void loadGame_update(void);
 void initializeGame(void);
 void baseballMatchSimulation(void);
 

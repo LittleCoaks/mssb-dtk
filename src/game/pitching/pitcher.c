@@ -84,7 +84,7 @@ static u32 pad_05_00001728_bss;
 static const f32 maxPitchCharge = 1.0f;
 
 
-// Frames from the last out to the scene change, by how the at-bat ended.
+// Frames from the end of the at-bat (strikeout, walk or hit batter) to the scene change.
 #define AT_BAT_END_TRANSITION_FRAMES FRAMES(120)
 #define GAME_OVER_EXTRA_FRAMES FRAMES(75)
 #define HIT_BY_PITCH_TRANSITION_FRAMES FRAMES(90)
@@ -134,30 +134,30 @@ static inline void updatePitchYParabola(void) {
             t = (f32)g_Ball.pitchHangtimeCounter - (f32)g_Pitcher.frameWhenUnhittable / 2.0f;
             g_Pitcher.pitchY_parabolicAdjustment =
                 g_Pitcher.verticalOffsetParabolaMidpoint -
-                t * (g_Pitcher.verticalGlobalParabolicVelo * t) / PARABOLA_COEF_SCALE;
+                t * (g_Pitcher.verticalParabolaCoef * t) / PARABOLA_COEF_SCALE;
         } else if (g_Pitcher.eggBallBounceNumber == 1 || g_Pitcher.eggBallBounceNumber == 2) {
-            if (g_Pitcher.framesSinceFirstEggBounce == 1) {
+            if (g_Pitcher.framesSinceLastEggBounce == 1) {
                 if (g_Pitcher.eggBallBounceNumber == 1) {
                     frames = estimateXAndFrameAtBatterZ(&t, g_Pitcher.eggBallBounceZLoc, 0);
-                    g_Pitcher.ballBouncePeakZ = (s16)((f32)frames / 2.0f);
-                    g_Pitcher.verticalGlobalParabolicVelo =
+                    g_Pitcher.framesToEggBouncePeak = (s16)((f32)frames / 2.0f);
+                    g_Pitcher.verticalParabolaCoef =
                         (f32)LERPToNewRange_Float(g_Pitcher.pitchSpeed, yoshiBirdoStarPitchRanges[4], yoshiBirdoStarPitchRanges[5],
                                                   yoshiBirdoStarPitchRanges[6], yoshiBirdoStarPitchRanges[7]);
-                    t = (f32)g_Pitcher.ballBouncePeakZ;
+                    t = (f32)g_Pitcher.framesToEggBouncePeak;
                     g_Pitcher.verticalOffsetParabolaMidpoint =
-                        t * (g_Pitcher.verticalGlobalParabolicVelo * t) / PARABOLA_COEF_SCALE;
+                        t * (g_Pitcher.verticalParabolaCoef * t) / PARABOLA_COEF_SCALE;
                 } else {
                     g_Pitcher.verticalOffsetParabolaMidpoint = 0.3f + strikeZone[4];
                     t = (f32)g_Pitcher.framesUntilBallReachesBatterZ;
-                    g_Pitcher.ballBouncePeakZ = g_Pitcher.framesUntilBallReachesBatterZ;
-                    g_Pitcher.verticalGlobalParabolicVelo =
+                    g_Pitcher.framesToEggBouncePeak = g_Pitcher.framesUntilBallReachesBatterZ;
+                    g_Pitcher.verticalParabolaCoef =
                         PARABOLA_COEF_SCALE * g_Pitcher.verticalOffsetParabolaMidpoint / (t * t);
                 }
             }
-            t = (f32)g_Pitcher.framesSinceFirstEggBounce - (f32)g_Pitcher.ballBouncePeakZ;
+            t = (f32)g_Pitcher.framesSinceLastEggBounce - (f32)g_Pitcher.framesToEggBouncePeak;
             g_Pitcher.pitchY_parabolicAdjustment =
                 g_Pitcher.verticalOffsetParabolaMidpoint -
-                t * (g_Pitcher.verticalGlobalParabolicVelo * t) / PARABOLA_COEF_SCALE;
+                t * (g_Pitcher.verticalParabolaCoef * t) / PARABOLA_COEF_SCALE;
         } else {
             g_Pitcher.pitchY_parabolicAdjustment = 0.0f;
         }
@@ -167,7 +167,7 @@ static inline void updatePitchYParabola(void) {
         t = (f32)g_Ball.pitchHangtimeCounter - (f32)g_Pitcher.frameWhenUnhittable / 2.0f;
         g_Pitcher.pitchY_parabolicAdjustment =
             g_Pitcher.verticalOffsetParabolaMidpoint -
-            t * (g_Pitcher.verticalGlobalParabolicVelo * t) / PARABOLA_COEF_SCALE;
+            t * (g_Pitcher.verticalParabolaCoef * t) / PARABOLA_COEF_SCALE;
     }
 }
 
@@ -194,10 +194,10 @@ void atBat_Pitcher(void) {
     case PITCHER_ACTION_STATE_NO_CONTACT:
         pitch_updateAfterPassingBatter();
         break;
-    case PITCHER_ACTION_STATE_HIT:
+    case PITCHER_ACTION_STATE_AT_BAT_ENDED:
         endAtBatNonHit();
         break;
-    case PITCHER_ACTION_STATE_POST_HIT:
+    case PITCHER_ACTION_STATE_AT_BAT_CLEANUP:
         resetCounter();
         break;
     case PITCHER_ACTION_STATE_HIT_BY_PITCH:
@@ -279,7 +279,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.pitchTarget.z = g_Pitcher.centerOfStrikeZone.z;
     g_Pitcher.pitchTotalTimeCounter = 0;
     g_Pitcher.strikeZoneProcessNumber = 0;
-    g_Pitcher.frameBallCanStartBeingControlled = 0;
+    g_Pitcher.frameAirResistanceStarts = 0;
     g_Pitcher.framePitchPassesMound = 0;
     g_Pitcher.calledStrikeInd = 0;
     g_Pitcher.strikeInd = 0;
@@ -287,7 +287,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.pickOffLoc = PICKOFF_TARGET_NONE;
     g_Pitcher.pitchDidntResultInLiveBallInd = 0;
     g_Pitcher.strikeOutOrWalk = AT_BAT_END_NONE;
-    g_Pitcher.framesUntilPitchGetsToBatter = -1;
+    g_Pitcher.pitchFlightFrames = -1;
     g_Pitcher.pitchChargeUp = 0.0f;
     g_Pitcher.pitchChargeUpAnimationProportion = 0.0f;
     g_Pitcher.pitchChargeFrames = 0;
@@ -306,7 +306,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.bulletPitchFrameCounter = 0;
     g_Pitcher.bulletPitchStageCode = BULLET_PITCH_STAGE_BEFORE_LOOP;
     g_Pitcher.eggBallBounceNumber = 0;
-    g_Pitcher.framesSinceFirstEggBounce = 0;
+    g_Pitcher.framesSinceLastEggBounce = 0;
     g_Pitcher.pitcherOffCenter = 0;
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
@@ -431,7 +431,7 @@ void waitingForPitch(void) {
             controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
         }
         if (g_Pitcher.AIInd != 0) {
-            pitcherAI_prePitchSetConstants();
+            pitcherAI_updatePrePitch();
             return;
         }
     } else {
@@ -446,7 +446,7 @@ void waitingForPitch(void) {
             return;
         }
         if (g_Pitcher.AIInd != 0) {
-            pitcherAI_prePitchSetConstants();
+            pitcherAI_updatePrePitch();
             return;
         }
     }
@@ -563,7 +563,7 @@ void pitchingWindUpFunction(void) {
                 }
             }
         }
-        initPitchStartCurve();
+        initPitchTarget();
         g_Pitcher.pitchChargeFrames = 0;
         g_Pitcher.pitchChargeUp = 0.0f;
         g_Pitcher.pitchChargeUpAnimationProportion = 0.0f;
@@ -680,7 +680,7 @@ void setNonCaptainStarPitchTypeCode(void) {
 }
 
 // .text:0x00073FAC size:0x124 mapped:0x806B3040
-void initPitchStartCurve(void) {
+void initPitchTarget(void) {
     g_Pitcher.pitchTarget.y = g_Batter.boxPosition.y;
     g_Pitcher.pitchTarget.x =
         LinearInterpolateToNewRange(g_Pitcher.pitcher.x, pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MIN_X], pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MAX_X], pitchTargetXRange[0], pitchTargetXRange[1]);
@@ -810,7 +810,7 @@ void endAtBatNonHit(void) {
     } else if (g_Pitcher.framesSinceAtBatEnded >= transitionFrames) {
         g_GameLogic.hudHiddenBetweenPlays = 1;
         g_Ball.postPitchResultCounter = -1;
-        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_POST_HIT;
+        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_AT_BAT_CLEANUP;
         g_Pitcher.currentStateFrameCounter = 0;
         if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
             recordBatterOut();
@@ -879,7 +879,7 @@ void resetCounter(void) {
 }
 
 // .text:0x000736CC size:0x4C mapped:0x806B2760
-void resetBatterCount(void) {
+void recordBatterOutIndex(void) {
     int i;
     for (i = 0; i < 3; i++) {
         if (g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[i] == -1) {
@@ -1105,8 +1105,8 @@ static inline void findFrameWhenUnhittable(f32 ballZ, f32* veloZ) {
             g_Pitcher.framePitchPassesMound = frame;
         }
         if (ballZ <= g_Pitcher.pitchZ_whenAirResistanceStarts) {
-            if (g_Pitcher.frameBallCanStartBeingControlled == 0) {
-                g_Pitcher.frameBallCanStartBeingControlled = frame;
+            if (g_Pitcher.frameAirResistanceStarts == 0) {
+                g_Pitcher.frameAirResistanceStarts = frame;
             }
             newVelo = *veloZ - *veloZ * g_Pitcher.airResistance_veloAdj;
             if (newVelo < -0.05f) {
@@ -1149,20 +1149,20 @@ void pitchSetPhysicsConstants(void) {
     g_Pitcher.airResistance_veloAdj = 0.001f * pc[3];
     veloZ = g_Pitcher.ballVelocity.z;
     findFrameWhenUnhittable(g_Pitcher.ballCurrentPosition.z, &veloZ);
-    g_Pitcher.verticalGlobalParabolicVelo = (f32)pc[5];
+    g_Pitcher.verticalParabolaCoef = (f32)pc[5];
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
-        g_Pitcher.verticalGlobalParabolicVelo = (f32)RandomInt_Game_Range(yoshiBirdoStarPitchRanges[2], yoshiBirdoStarPitchRanges[3]);
+        g_Pitcher.verticalParabolaCoef = (f32)RandomInt_Game_Range(yoshiBirdoStarPitchRanges[2], yoshiBirdoStarPitchRanges[3]);
     }
     g_Pitcher.verticalOffsetParabolaMidpoint =
         ((f32)g_Pitcher.frameWhenUnhittable / 2.0f) *
-        (g_Pitcher.verticalGlobalParabolicVelo * ((f32)g_Pitcher.frameWhenUnhittable / 2.0f)) / PARABOLA_COEF_SCALE;
-    g_Pitcher.horizontalGlobalParabolicVelo = (f32)pc[6];
+        (g_Pitcher.verticalParabolaCoef * ((f32)g_Pitcher.frameWhenUnhittable / 2.0f)) / PARABOLA_COEF_SCALE;
+    g_Pitcher.horizontalParabolaCoef = (f32)pc[6];
     if (g_Pitcher.handedness != 0) {
-        g_Pitcher.horizontalGlobalParabolicVelo = -g_Pitcher.horizontalGlobalParabolicVelo;
+        g_Pitcher.horizontalParabolaCoef = -g_Pitcher.horizontalParabolaCoef;
     }
     g_Pitcher.horizontalOffsetParabolaMidpoint =
         ((f32)g_Pitcher.frameWhenUnhittable / 2.0f) *
-        (g_Pitcher.horizontalGlobalParabolicVelo * ((f32)g_Pitcher.frameWhenUnhittable / 2.0f)) / PARABOLA_COEF_SCALE;
+        (g_Pitcher.horizontalParabolaCoef * ((f32)g_Pitcher.frameWhenUnhittable / 2.0f)) / PARABOLA_COEF_SCALE;
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
         if (g_Pitcher.AIInd != 0) {
             g_Pitcher.warioWaluStarPitchRightLeft = RandomInt_Game(2);
@@ -1198,7 +1198,7 @@ void pitchInAirFunction(void) {
     int idx;
 
     if (g_Pitcher.eggBallBounceNumber != 0) {
-        g_Pitcher.framesSinceFirstEggBounce = g_Pitcher.framesSinceFirstEggBounce + 1;
+        g_Pitcher.framesSinceLastEggBounce = g_Pitcher.framesSinceLastEggBounce + 1;
     }
     g_Pitcher.ballLastPosition.x = g_Pitcher.ballCurrentPosition.x;
     g_Pitcher.ballLastPosition.y = g_Pitcher.ballCurrentPosition.y;
@@ -1345,8 +1345,8 @@ void pitchInAirFunction(void) {
                 estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXAtBatterNoCurve, *batterZ, FALSE);
             estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXAtBatterWithCurve, *batterZ, TRUE);
         }
-        if (g_Pitcher.framesUntilPitchGetsToBatter < 0) {
-            g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
+        if (g_Pitcher.pitchFlightFrames < 0) {
+            g_Pitcher.pitchFlightFrames = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
         }
         pitch_checkHitByPitch();
         if (g_Pitcher.strikeZoneProcessNumber == STRIKE_CHECK_ENTRY &&
@@ -1385,7 +1385,7 @@ void pitchInAirFunction(void) {
             deltaZ = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z;
             deltaY = g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y;
             relX = g_Pitcher.pitchRelease.x;
-            g_Pitcher.frontOfPlateZ2 = g_Pitcher.pitchTarget.z;
+            g_Pitcher.writeOnly_pitchTargetZ = g_Pitcher.pitchTarget.z;
             deltaPlateZ = g_Pitcher.pitchTarget.z - g_Pitcher.pitchRelease.z;
             // Both projections use the release X coordinate as the base.
             g_Pitcher.pitchLinearInterpolateX = relX + (deltaX * deltaPlateZ) / deltaZ;
@@ -1492,7 +1492,7 @@ void updatePitchXParabola(void) {
     } else {
         f32 t = g_Ball.pitchHangtimeCounter - g_Pitcher.frameWhenUnhittable / 2.0f;
         g_Pitcher.pitchX_parabolicAdjustment =
-            g_Pitcher.horizontalOffsetParabolaMidpoint - t * (g_Pitcher.horizontalGlobalParabolicVelo * t) / PARABOLA_COEF_SCALE;
+            g_Pitcher.horizontalOffsetParabolaMidpoint - t * (g_Pitcher.horizontalParabolaCoef * t) / PARABOLA_COEF_SCALE;
     }
 }
 
@@ -1539,7 +1539,7 @@ void eggPitch_setNextBounce(void) {
     dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;
     dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z;
     g_Pitcher.ballVelocity.z = -((f32)g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
-    g_Pitcher.framesSinceFirstEggBounce = 0;
+    g_Pitcher.framesSinceLastEggBounce = 0;
     g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / dz);
     g_Pitcher.ballVelocity.y = -(dy * g_Pitcher.ballVelocity.z / dz);
 }
@@ -1639,7 +1639,7 @@ void pitchCall(void) {
         if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             g_Pitcher.strikeOutOrWalk = AT_BAT_END_STRIKEOUT;
             g_Pitcher.framesSinceAtBatEnded = 0;
-            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_AT_BAT_ENDED;
             g_Pitcher.currentStateFrameCounter = 0;
             QueueTextToDisplay(HUD_BANNER_STRIKEOUT, 0);
             if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
@@ -1666,7 +1666,7 @@ void pitchCall(void) {
         if (g_BallsStrikesOuts.balls >= BALLS_PER_WALK) {
             g_Pitcher.strikeOutOrWalk = AT_BAT_END_WALK;
             g_Pitcher.framesSinceAtBatEnded = 0;
-            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_AT_BAT_ENDED;
             g_Pitcher.currentStateFrameCounter = 0;
             QueueTextToDisplay(HUD_BANNER_WALK, 0);
             if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
@@ -1760,7 +1760,7 @@ void pitch_updateAfterHitByPitch(void) {
     pitch_moveDeflectedBall();
     if (g_Pitcher.currentStateFrameCounter == FRAMES(10)) {
         QueueTextToDisplay(HUD_BANNER_HIT_BY_PITCH, 0);
-        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_AT_BAT_ENDED;
         g_Pitcher.currentStateFrameCounter = 0;
         if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_ACTIVE) {
             if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < MAX_TEAM_STARS) {

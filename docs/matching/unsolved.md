@@ -100,7 +100,7 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/f
 The target keeps 1 to 2 byte counters (`dataSmpSDirNum`, `dataCurveNum`) and static `key` and `result` locals in `.sbss`. Ours puts them in `.bss`, and `.sbss` stayed at 91.43%. Two 18-byte `u8[2][9]` arrays 0x14 apart come out in the opposite order, whichever order they are declared in. `sta_c3` needs an unreferenced `const Vec` at the head of `.rodata`, and no source shape placed it.seen: main/Musyx/synthdata, main/main/team_management/team_management, game/game/stadium/sta_c3
 
 ### Branch shape at a shared tail, or a bne plus b pair → no lever yet
-In `updateFielderMovementIfNoBall` (98.82%) the target has `blt` to the store block and `b` to the epilogue. Ours has `bge` to the epilogue and falls into the store block. A plain if/else, and gotos on one or both arms, compiled byte-identically. Duplicating the shared tail gave 95.59. In the qsort comparators the target keeps `subf` hoisted under a `bnelr`, and a peephole pragma did not change it.
+In `endBallTrackingWhenPlayerTakesControl` (98.82%) the target has `blt` to the store block and `b` to the epilogue. Ours has `bge` to the epilogue and falls into the store block. A plain if/else, and gotos on one or both arms, compiled byte-identically. Duplicating the shared tail gave 95.59. In the qsort comparators the target keeps `subf` hoisted under a `bnelr`, and a peephole pragma did not change it.
 seen: game/game/fielding/fielder
 
 ### Target divides by a constant with `divwu` against `li rN, k`, ours uses a magic multiply → no C spelling found

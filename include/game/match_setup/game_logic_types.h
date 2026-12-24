@@ -28,7 +28,7 @@ typedef enum _GAME_STATUS {
     /* 0x13 */ GAME_STATUS_HOMERUN_END,
     /* 0x14 */ GAME_STATUS_HOMERUN_LAP,
     /* 0x15 */ GAME_STATUS_BATTER_CELEBRATION, // post replay
-    /* 0x16 */ GAME_STATUS_STAR_CHANCE_VS,
+    /* 0x16 */ GAME_STATUS_VS_SCREEN,
     /* 0x17 */ GAME_STATUS_CHAMPIONSHIP,
     /* 0x18 */ GAME_STATUS_0x18,
     /* 0x19 */ GAME_STATUS_MINIGAME_NEW_ROUND,
@@ -119,7 +119,7 @@ typedef enum _STAR_CHANCE_STATE {
 } STAR_CHANCE_STATE;
 
 typedef struct _GameControlsStruct {
-    /*0x000*/ int homeTeamInd;
+    /*0x000*/ int team0IsHome; // as a team number this is the away team, which bats first; ^ 1 is the home team
     /*0x004*/ int teamBatting;
     /*0x008*/ int teamFielding;
     /*0x00C*/ int battingTeamIsHome;  // side at bat: 0 away (top), 1 home; indexes scores[], battingOrder[]
@@ -133,7 +133,7 @@ typedef struct _GameControlsStruct {
     /*0x0EC*/ u32 teamPort[TEAMS_PER_GAME]; // controller port
     /*0x0F4*/ s32 Team_CaptainRosterLoc[TEAMS_PER_GAME];
     /*0x0FC*/ u16 framesInGameStatus;      // frames since the last SetGameStatus
-    /*0x0FE*/ u16 framesInGameStatus_copy; // reset and counted alongside framesInGameStatus
+    /*0x0FE*/ u16 framesInGameStatusStep; // counted alongside framesInGameStatus, and also set to 0 at most changes of gameStatusStep
     /*0x100*/ s16 CountdownUntilFade;
     /*0x102*/ s16 _102;
     /*0x104*/ s16 framePlayEnd;
@@ -164,7 +164,7 @@ typedef struct _GameControlsStruct {
     /*0x12A*/ u8 playBatterWalkupAnimation;
     /*0x12B*/ u8 playersResetPending; // the next pitch puts everyone back on their starting spots (the screen faded out)
     /*0x12C*/ u8 playersJustReset;    // playersResetPending was set when this pitch was prepared
-    /*0x12D*/ u8 hudElementLoadingInd;
+    /*0x12D*/ u8 hudShowRequestedInd; // the at-bat HUD is created on this frame
     /*0x12E*/ u8 hudHiddenBetweenPlays;
     /*0x12F*/ u8 _12F;
     /*0x130*/ E(u8, WIN_TYPE) winType;
@@ -172,16 +172,16 @@ typedef struct _GameControlsStruct {
     /*0x133*/ u8 pausesThisAtBat[TEAMS_PER_GAME];
     /*0x135*/ u8 writeOnly_always0;
     /*0x136*/ u8 writeOnly_always0_2;
-    /*0x137*/ s8 playOverFadeOutStarted;
+    /*0x137*/ s8 championshipTeam; // team that just won the final Challenge match, -1 none
     /*0x138*/ u8 playOver;
-    /*0x139*/ u8 playOverInd;
-    /*0x13A*/ u8 walkOffWinInd;
+    /*0x139*/ u8 pitcherChangedInd; // changed on the pause menu; the VS screen then shows the new pitcher
+    /*0x13A*/ u8 playEndFadeOutStarted; // the fade-out at the end of a play has begun
     /*0x13B*/ u8 gameOverInd;
     /*0x13C*/ u8 scoutFlag_VsScreenInd;
     /*0x13D*/ u8 humanMvpInd; // a human player won the MVP in a single-player game of 5 innings or more
     /*0x13E*/ u8 teamIsCPU[TEAMS_PER_GAME];
     /*0x140*/ u8 pitcherAIInd[TEAMS_PER_GAME];
-    /*0x142*/ u8 teamAIInd[TEAMS_PER_GAME];
+    /*0x142*/ u8 fieldingAIInd[TEAMS_PER_GAME]; // indexed by side, unlike teamIsCPU
     /*0x144*/ u8 autoFielding[TEAMS_PER_GAME];
     /*0x146*/ u8 batterAIInd[TEAMS_PER_GAME];
     /*0x148*/ u8 autoRunningInd[TEAMS_PER_GAME];

@@ -92,7 +92,7 @@ typedef struct StarGaugeScene {
 
 // .text:0x0009C578 size:0x21C mapped:0x806DB60C
 void matchHudDrawingControl(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0) {
+    if (g_GameLogic.hudShowRequestedInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0) {
         g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 1;
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] = 0;
         g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xFF;
@@ -631,13 +631,13 @@ void draw_OnBaseChemLinks(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     addGraphicsElementToScene(node, onBaseChemLinksRecords);
-    if (!(g_Batter.runnersOnBase & 1)) {
+    if (!(g_Batter.chemLinkedRunnersMask & 1)) {
         UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_FIRST_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
-    if (!(g_Batter.runnersOnBase & 2)) {
+    if (!(g_Batter.chemLinkedRunnersMask & 2)) {
         UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_SECOND_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
-    if (!(g_Batter.runnersOnBase & 4)) {
+    if (!(g_Batter.chemLinkedRunnersMask & 4)) {
         UI_RECORD((HudGaugeScene*)node, REC_CHEM_LINKS_THIRD_BASE)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {

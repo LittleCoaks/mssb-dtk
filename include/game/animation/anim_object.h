@@ -69,11 +69,11 @@ typedef struct AnimObject {
 // animation_dispatch.c (handleRunnerActionsAndTagging, fielderAnimations_setAnimation, fielderBodyCheckAnimation).
 typedef enum _FIELDER_ANIM_STATE {
     /* 0 */ FIELDER_ANIM_STATE_NONE,
-    /* 1 */ FIELDER_ANIM_STATE_TAG_BASE_FRONT,         // base tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagDirection within 0x280)
+    /* 1 */ FIELDER_ANIM_STATE_TAG_BASE_FRONT,         // base tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagTargetPos within 0x280)
     /* 2 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_NEG,      // base tag, the runner is on the negative side of the tag direction
     /* 3 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_POS,      // base tag, the runner is on the positive side of the tag direction
     /* 4 */ FIELDER_ANIM_STATE_TAG_RUNNING,            // tag on a running runner; no tag animation
-    /* 5 */ FIELDER_ANIM_STATE_TAG_STANDING,           // standing tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagDirection within 0x1C0)
+    /* 5 */ FIELDER_ANIM_STATE_TAG_STANDING,           // standing tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagTargetPos within 0x1C0)
     /* 6 */ FIELDER_ANIM_STATE_TAG_STANDING_SIDE_POS,  // standing tag, the runner comes from the positive side
     /* 7 */ FIELDER_ANIM_STATE_TAG_STANDING_SIDE_NEG,  // standing tag, the runner comes from the negative side
     /* 8 */ FIELDER_ANIM_STATE_BODY_CHECK,             // body check with the runner (bodyCheckResult set)

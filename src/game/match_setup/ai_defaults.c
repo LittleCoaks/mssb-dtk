@@ -70,7 +70,7 @@ void setDefaultAIValues(void) {
             fl[0x78] = 0;
             fl[0x77] = 0;
             if (RandomInt_Game(100) <
-                aiDashProbabilities[g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].AILevel3Weak0Powerful]) {
+                aiDiveProbabilities[g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].AILevel3Weak0Powerful]) {
                 fl[0x78] = 1;
             }
         }
@@ -78,7 +78,7 @@ void setDefaultAIValues(void) {
         u8* fl = (u8*)&g_FieldingLogic;
         fl[0x78] = 0;
         fl[0x77] = 0;
-        if (RandomInt_Game(100) < aiDashProbabilities[g_Fielders[0].AILevel3Weak0Powerful]) {
+        if (RandomInt_Game(100) < aiDiveProbabilities[g_Fielders[0].AILevel3Weak0Powerful]) {
             fl[0x78] = 1;
         }
     }

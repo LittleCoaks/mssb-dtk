@@ -6,7 +6,7 @@
 void setBatterOutAtBatResult(void);
 void atBatBuntResult(void);
 void atBatResultsForOuts(void);
-BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void);
+BOOL setBaseHitAtBatResult(void);
 void setFoulAtBatResult(void);
 void setHomeRunAtBatResult(void);
 void setStrikeoutOrWalkAtBatResult(void);

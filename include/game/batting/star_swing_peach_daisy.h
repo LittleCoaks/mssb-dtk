@@ -18,8 +18,8 @@ typedef struct _DaisyStarEffectParams {
     /*0x24*/ int scatterFrames[2];
     /*0x2C*/ int fadeFrames[2];
     /*0x34*/ int size[2];
-    /*0x3C*/ int yaw[2];
-    /*0x44*/ int pitch[2];
+    /*0x3C*/ int elevation[2];
+    /*0x44*/ int azimuth[2];
     /*0x4C*/ int radius[2];
     /*0x54*/ int spriteAngle[2];   // degrees
     /*0x5C*/ int swirlSpeed[2];    // degrees per frame around the path

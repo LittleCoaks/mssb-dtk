@@ -91,7 +91,7 @@ void pitcherAINewBatter(void) {
 }
 
 // .text:0x000215AC size:0x1BC mapped:0x80660640
-void pitcherAI_prePitchSetConstants(void) {
+void pitcherAI_updatePrePitch(void) {
     if (g_Pitcher.currentStateFrameCounter == 1) {
         pitcherAISelectMoundLocation();
     }
@@ -216,7 +216,7 @@ void pitcherAISetCurve(void) {
         g_AiLogic.aiPitchCurveEndingX = aIPitchCurveEndingXConstants[loc];
     }
     g_AiLogic.pitchAIDelayCurveStart = 0;
-    prob = pitchAIDelayPitchStartProbabilities[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
+    prob = aiPitchCurveAtOnceProbabilities[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     if (prob < RandomInt_Game(100)) {
         g_AiLogic.pitchAIDelayCurveStart = 1;
     }

@@ -877,7 +877,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
 void thwomp_ballHit(void) {
-    castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_THWOMP);
+    castleHitMarker_queue((g_Ball.hasKnockbackEnergyInd != 0) + CASTLE_HIT_MARKER_THWOMP);
     playStadiumHazardSound(CASTLE_SOUND_THWOMP_HIT);
 }
 
@@ -1550,7 +1550,7 @@ void castleStarPad_ballHit(int offset) {
         }
     }
     if (awarded) {
-        castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_STAR_PAD);
+        castleHitMarker_queue((g_Ball.hasKnockbackEnergyInd != 0) + CASTLE_HIT_MARKER_STAR_PAD);
     }
 }
 

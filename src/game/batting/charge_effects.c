@@ -42,7 +42,7 @@ typedef struct _ChargeBurstParams {
     /*0x00*/ u32 texture;
     /*0x04*/ s32 texIndex;
     /*0x08*/ s32 count;
-    /*0x0C*/ s32 size;
+    /*0x0C*/ s32 halfSize;
     /*0x10*/ s32 life[2];
     /*0x18*/ s32 startDelay[2];
     /*0x20*/ s32 pull[2];     // distance left after one frame, as a fraction
@@ -84,7 +84,7 @@ typedef struct _ChargeFadeNode {
 #define CHARGE_TEX_SLOT_STRIDE 16
 // Burst and pull values are fixed point, scaled by 100000.
 #define CHARGE_FIXED_POINT_SCALE 100000.0f
-// Frames the glow takes to fade out after the batter lets go.
+// Frames the glow takes to fade out when chargeEffect_end is not told to end it at once.
 #define CHARGE_FADE_FRAMES 10
 
 
@@ -203,7 +203,7 @@ void chargeEffect_start(int actorIndex) {
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
-void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fullyCharged) {
+void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 chargeDown, BOOL fullyCharged) {
     AnimObject* actor;
     int slot;
     int row;
@@ -243,10 +243,10 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = charge;
     } else {
-        alpha = chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5);
+        alpha = chargeAlpha[slot] * (0.5 * sin(chargeDown * chargeWaveFreq[slot] / 100.0f) + 0.5);
         row = slot * CHARGE_TEX_SLOT_STRIDE;
         chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
-        chargeSlots[slot].phase = release;
+        chargeSlots[slot].phase = chargeDown;
     }
     if (fullyCharged && g_SceneEffects.chargeGlowActive[slot] == FALSE) {
         g_SceneEffects.chargeGlowActive[slot] = TRUE;

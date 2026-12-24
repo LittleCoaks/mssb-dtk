@@ -1388,7 +1388,7 @@ void camera_replay_pickShot(void) {
         } else { \
             CamFixedView* view = &minigameResultsViews[g_Minigame.GameMode_MiniGame]; \
             if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) { \
-                if (g_GameLogic.gameStatusStep == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
+                if (g_GameLogic.gameStatusStep == 1 && g_GameLogic.framesInGameStatusStep == 0) { \
                     camera_switchScene(CAM_SCENE_SOLO_MINIGAME_RESULTS); \
                 } \
                 camScript_update(); \
@@ -2086,7 +2086,7 @@ void camera_markRunnerAdvance(int recordInd) {
     for (i = 0; i < ARRAY_SIZE(g_Runners); i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_ON_FIELD &&
             g_Runners[i].runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
-            g_Runners[i].runnerStatus != RUNNER_STATUS_SCORED_DEAD_BALL) {
+            g_Runners[i].runnerStatus != RUNNER_STATUS_NOT_IN_PLAY) {
             break;
         }
 
@@ -2138,7 +2138,7 @@ void camera_markBigPlayFielder(void) {
     if (g_pCamera->scripts[0].bigPlayFielderAction != 0) {
         return;
     }
-    g_pCamera->scripts[0].bigPlayFielderAction = g_FieldingLogic.fielderActionBeingProcessed;
+    g_pCamera->scripts[0].bigPlayFielderAction = g_FieldingLogic.lastPickupAction;
     g_pCamera->scripts[0].lastFielderWithBall = g_Ball.fielderWBallIndex;
     g_pCamera->scripts[0].bigPlayFielderFrame = g_Stats.playFrameCounter;
 }

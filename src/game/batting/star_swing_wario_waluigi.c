@@ -32,9 +32,9 @@ typedef enum _GARLIC_TRAIL_STAGE {
 
 // GarlicStarSwingNode.stage: how far the garlic swing has got.
 typedef enum _GARLIC_NODE_STAGE {
-    GARLIC_NODE_STAGE_BEFORE_LIVE_BALL = 0, // the swing has started, the garlic ball is not yet in play
-    GARLIC_NODE_STAGE_LIVE_BALL = 1,        // the garlic ball is in play
-    GARLIC_NODE_STAGE_SPLIT = 2,            // the ball has split in two, and the decoy position is tracked
+    GARLIC_NODE_STAGE_BEFORE_SPLIT = 0, // the ball has not split yet
+    GARLIC_NODE_STAGE_SPLITTING = 1,    // the frame it splits
+    GARLIC_NODE_STAGE_AFTER_SPLIT = 2,  // the ball has split in two
 } GARLIC_NODE_STAGE;
 
 // Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
@@ -72,7 +72,7 @@ void garlicStarSwing_start(int captain) {
         garlicStarSwingState.node = (GarlicStarSwingNode*)insertSceneTask(garlicStarSwing_update, (u16)(currentDrawingItem->priority + 1));
         garlicStarSwingState.node->waluigiInd = captain == CAPTAIN_STAR_TYPE_WALUIGI;
         waluigiInd = garlicStarSwingState.node->waluigiInd;
-        garlicStarSwingState.node->stage = GARLIC_NODE_STAGE_BEFORE_LIVE_BALL;
+        garlicStarSwingState.node->stage = GARLIC_NODE_STAGE_BEFORE_SPLIT;
         garlicStarSwingState.node->delay = garlicStarSwingEmitDelays[waluigiInd][0];
         garlicStarSwingState.node->framesLeft = 0;
         g_SceneEffects.garlicLandingBurstFrames[garlicStarSwingState.node->waluigiInd != 0] =
@@ -99,19 +99,19 @@ void garlicStarSwing_update(void) {
     if (g_System.animationsFrozen != 0) {
         return;
     }
-    if (node->stage == GARLIC_NODE_STAGE_BEFORE_LIVE_BALL && g_Ball.warioWaluGarlicIsActive != 0) {
-        node->stage = GARLIC_NODE_STAGE_LIVE_BALL;
+    if (node->stage == GARLIC_NODE_STAGE_BEFORE_SPLIT && g_Ball.warioWaluGarlicIsActive != 0) {
+        node->stage = GARLIC_NODE_STAGE_SPLITTING;
         node->framesLeft = 0;
     }
     if (node->framesLeft != 0) {
         node->framesLeft--;
         return;
     }
-    if (node->stage == GARLIC_NODE_STAGE_BEFORE_LIVE_BALL) {
+    if (node->stage == GARLIC_NODE_STAGE_BEFORE_SPLIT) {
         // The trail here is picked from framesInLiveBallScene, not from the node stage. The node stages are a separate enum.
         effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
-    } else if (node->stage == GARLIC_NODE_STAGE_LIVE_BALL) {
-        node->stage = GARLIC_NODE_STAGE_SPLIT;
+    } else if (node->stage == GARLIC_NODE_STAGE_SPLITTING) {
+        node->stage = GARLIC_NODE_STAGE_AFTER_SPLIT;
         effectIndex = GARLIC_TRAIL_SPLIT;
     } else {
         effectIndex = GARLIC_TRAIL_AFTER_SPLIT;
@@ -137,7 +137,7 @@ void garlicStarSwing_update(void) {
             spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingTrailParams[effectIndex]);
         }
     }
-    if (node->stage == GARLIC_NODE_STAGE_SPLIT) {
+    if (node->stage == GARLIC_NODE_STAGE_AFTER_SPLIT) {
         memcpy(&g_SceneEffects.garlicDecoyPrevPos, &decoyPos, sizeof(VecXYZ));
     }
     node->framesLeft = node->delay;

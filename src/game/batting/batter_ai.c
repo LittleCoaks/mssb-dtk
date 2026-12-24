@@ -78,7 +78,7 @@ void resetBatterAIBoxPosition(void) {
 
 // .text:0x00020AB0 size:0x30 mapped:0x8065FB44
 void resetLastPitchData(void) {
-    g_AiLogic.lastPitchFramesUntilPitchGetsToBatter = 0;
+    g_AiLogic.lastPitchFlightFrames = 0;
     g_AiLogic.lastPitchType = PITCH_TYPE_NONE;
     g_AiLogic.aiUsedStarSwingInd[0] = 0;
     g_AiLogic.aiUsedStarSwingInd[1] = 0;
@@ -169,7 +169,7 @@ void batterAIPlanNextPitch(void) {
                 g_AiLogic.batterAIUseLastPitchTimingInd = FALSE;
                 if (RandomInt_Game(100) < batterAIChargeSwingProb[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
                     g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BATTER_AI_SWING_CHARGE;
-                    if (g_AiLogic.lastPitchFramesUntilPitchGetsToBatter != 0 &&
+                    if (g_AiLogic.lastPitchFlightFrames != 0 &&
                         RandomInt_Game(100) < batterAIChargeTimingConsts[g_AiLogic.aIBatterDifficulty]) {
                         g_AiLogic.batterAIUseLastPitchTimingInd = TRUE;
                     }
@@ -288,7 +288,7 @@ void batterAITrackLastPitch(void) {
     if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
         return;
     }
-    g_AiLogic.lastPitchFramesUntilPitchGetsToBatter = g_Pitcher.framesUntilPitchGetsToBatter;
+    g_AiLogic.lastPitchFlightFrames = g_Pitcher.pitchFlightFrames;
     g_AiLogic.lastPitchType = g_Pitcher.TypeOfPitch;
     zone = getPitchZone();
     g_AiLogic.lastPitchBallLocZone = zone;
@@ -408,11 +408,11 @@ void batterAIMoveBatter(void) {
     } else {
         g_AiLogic.batterAIBoxPosZVelo = 0.0f;
     }
-    if (g_AiLogic.boxVerticalPoint < hitbox->VerticalRangeFront) {
-        g_AiLogic.boxVerticalPoint = hitbox->VerticalRangeFront;
+    if (g_AiLogic.boxVerticalPoint < hitbox->VerticalRangeMin) {
+        g_AiLogic.boxVerticalPoint = hitbox->VerticalRangeMin;
     }
-    if (g_AiLogic.boxVerticalPoint > hitbox->VerticalRangeBack) {
-        g_AiLogic.boxVerticalPoint = hitbox->VerticalRangeBack;
+    if (g_AiLogic.boxVerticalPoint > hitbox->VerticalRangeMax) {
+        g_AiLogic.boxVerticalPoint = hitbox->VerticalRangeMax;
     }
     g_Batter.boxPosition.x = g_AiLogic.boxHorizontalPoint;
     g_Batter.boxPosition.z = g_AiLogic.boxVerticalPoint;
@@ -566,7 +566,7 @@ BOOL batterAISwingInd(void) {
             // Windup length plus time in the air, both as for the last pitch. The three counters in a row are
             // the live countdown, the charge pitch windup and the curve windup.
             // BUG: after a change-up this adds what is left of the countdown instead of a windup length.
-            contactFrame = (&g_Pitcher.windupCountdownUntilBallReleased)[2 - g_AiLogic.lastPitchType] + g_AiLogic.lastPitchFramesUntilPitchGetsToBatter;
+            contactFrame = (&g_Pitcher.windupCountdownUntilBallReleased)[2 - g_AiLogic.lastPitchType] + g_AiLogic.lastPitchFlightFrames;
             contactFrame -= batterAIChargeTimingConsts[4];
         } else {
             contactFrame = g_Pitcher.curvePitchWindupFrames + 20;

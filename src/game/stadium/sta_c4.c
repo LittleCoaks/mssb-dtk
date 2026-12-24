@@ -1061,15 +1061,15 @@ void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
     switch (obj->variant) {
     case GARDEN_BLOCK_BRICK:
         sfx = PEACH_SOUND_BRICK_BLOCK_HIT;
-        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy;
+        slot = g_Ball.hasKnockbackEnergyInd;
         break;
     case GARDEN_BLOCK_USED:
         sfx = PEACH_SOUND_USED_BLOCK_HIT;
-        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 2;
+        slot = g_Ball.hasKnockbackEnergyInd + 2;
         break;
     case GARDEN_BLOCK_NOTE:
         sfx = PEACH_SOUND_NOTE_BLOCK_HIT;
-        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 4;
+        slot = g_Ball.hasKnockbackEnergyInd + 4;
         break;
     }
     playStadiumHazardSound(sfx);

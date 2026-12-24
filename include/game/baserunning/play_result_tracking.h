@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 void postPlayTrackStats(void);
-void checkForLateThrowError(int throwingFielder);
+void checkForMissedOutError(int throwingFielder);
 void monitorForErrors(void);
 void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void);
 void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void);

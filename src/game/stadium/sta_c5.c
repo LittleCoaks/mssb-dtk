@@ -1236,8 +1236,8 @@ void dkCannonPreDraw(StadiumObject* obj) {
 
 // .text:0x000F466C size:0x30 mapped:0x80733700
 void dkCannonOnHitByBall(void) {
-    processFielderAutoCatch();
-    g_FieldingLogic.knockoutFinished = 1;
+    cancelAllFielderCatches();
+    g_FieldingLogic.fieldersNeedReassignInd = 1;
 }
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
@@ -1779,8 +1779,8 @@ void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
 void dkBarrelOnHitByBall(void) {
     playStadiumHazardSound(DK_SOUND_BARREL_HIT_BY_BALL);
     ballState_thrown_to_holding();
-    processFielderAutoCatch();
-    g_FieldingLogic.knockoutFinished = 1;
+    cancelAllFielderCatches();
+    g_FieldingLogic.fieldersNeedReassignInd = 1;
 }
 
 // .text:0x000F1518 size:0x15C mapped:0x807305AC

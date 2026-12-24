@@ -216,7 +216,7 @@ typedef struct PauseLineupEntry {
 
 // Shared state block of the in-match pause menu.
 typedef struct PauseControl {
-    /* 0x000 */ s32 port;
+    /* 0x000 */ s32 teamOrPort; // the team in a match, the controller port in minigames, Toy Field and practice
     /* 0x004 */ u16 input[3]; // held, newly pressed and auto-repeated buttons (simulated while cpuInControl)
     /* 0x00A */ s16 menuFrames; // minigame and practice menus: frames since the menu opened
     /* 0x00C */ s16 counter;
@@ -235,7 +235,7 @@ typedef struct PauseControl {
     /* 0x1D5 */ u8 isPaused;
     /* 0x1D6 */ u8 _1D6;
     /* 0x1D7 */ u8 _1D7;
-    /* 0x1D8 */ u8 side; // who opened the menu: 0 = fielding team, 1 = batting team. On the results screen, the team shown
+    /* 0x1D8 */ u8 side; // who opened the menu: 0 = fielding team, 1 = batting team. On the results screen, 0 = scoreboard, 1 = stat book
     /* 0x1D9 */ E(u8, OPTION_LIST_EXIT) optionListExit;
     /* 0x1DA */ s8 cursor;
     /* 0x1DB */ u8 _1DB;
@@ -279,7 +279,7 @@ void pauseMenu_loadChangedPitcherAndCatcher(void);
 void pauseMenu_initPitcherCatcherSlots(void);
 void pauseMenu_resumeMatch(void);
 void pauseMenu_applyFieldingPositions(void);
-void pauseMenuControl(int side);
+void pauseMenu_updateControlsScreen(int side);
 void howToPlay_handleInput(void);
 void howToPlayScreen(void);
 void match_checkForPause(void);

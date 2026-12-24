@@ -1,5 +1,5 @@
 // AI probability tables and constants (.data 0x1880-0x1D28): pitcher AI first
-// (invertAILevels .. pitcherAIPitchStartFrames), then batter AI, aiDashProbabilities
+// (invertAILevels .. pitcherAIPitchStartFrames), then batter AI, aiDiveProbabilities
 // (ai_defaults), fielder AI, runner and batter-steal tables. Every user
 // (batter_ai, pitcher_ai, fielder, fielder_ai, runner, ai_defaults) reaches
 // these by symbol, with no pooled base, and the pitcher tables precede the
@@ -56,7 +56,7 @@ u8 pitcherAIStarPitchProbAdjust[4] = {236, 10, 0, 0};
 
 u8 aiPitchWeakCurveProbabilities[4] = {36, 25, 10, 5};
 
-u8 pitchAIDelayPitchStartProbabilities[4][4] = {
+u8 aiPitchCurveAtOnceProbabilities[4][4] = {
     {50, 60, 70, 70},
     {30, 30, 35, 40},
     {50, 50, 55, 60},
@@ -501,7 +501,7 @@ u8 batterAIBuntProb[8][4] = {
     {10, 0, 0, 0},
 };
 
-u8 aiDashProbabilities[8] = {90, 60, 20, 0, 0, 0, 0, 0};
+u8 aiDiveProbabilities[8] = {90, 60, 20, 0, 0, 0, 0, 0};
 
 u8 fielderAINormalThrowProb[4] = {90, 20, 0, 0};
 

@@ -527,7 +527,7 @@ void marioStadium_updateCrowdForCamera(void) {
     case GAME_STATUS_HOMERUN_END:
     case GAME_STATUS_HOMERUN_LAP:
     case GAME_STATUS_BATTER_CELEBRATION:
-    case GAME_STATUS_STAR_CHANCE_VS:
+    case GAME_STATUS_VS_SCREEN:
     case GAME_STATUS_CHAMPIONSHIP:
         pose = 0;
         break;
