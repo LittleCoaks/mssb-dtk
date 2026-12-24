@@ -148,7 +148,7 @@ void* ActorObjectInitTable(u16 count) {
         OSReport("Warning : ActorObjectInitTable関数が引数0で呼ばれました。テーブルは作成されずにリターンします。\n");
         return NULL;
     }
-    t = _OSAllocFromHeap(0x20, count * sizeof(ActorObjectEntry) + 0x34);
+    t = _OSAllocFromHeap(0x20, count * sizeof(ActorObjectEntry) + OFFSET_OF(ActorObjectTable, entries));
     t->count = count;
     PSMTXIdentity(t->mtx);
     for (i = 0; i < t->count; i++) {

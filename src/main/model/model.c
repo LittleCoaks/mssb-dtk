@@ -4175,7 +4175,8 @@ s32 countHalfUnitStepsToGround(int index, int mode) {
         if (bone == NO_BONE) {
             diff = 0.0f;
         } else {
-            ACTGetBonePosition(*(void**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * 0x90 + 0x34), bone, &v);
+            // entries[actorSlot].actor: indexing the entries adds the table first and loses the lwzx
+            ACTGetBonePosition(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + OFFSET_OF(ActorObjectTable, entries[0].actor)), bone, &v);
             diff = v.y;
             diff += obj->pos.y;
         }
@@ -4243,7 +4244,7 @@ s32 getCharacterPartMtx(int objIndex, int part, Mtx* out) {
     if (bone == NO_BONE) {
         return 0;
     }
-    ACTGetBoneMtx(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + 0x34), bone, *out);
+    ACTGetBoneMtx(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone, *out);
     // BUG: adds to the first element of matrix rows past the end of out, as out is a pointer to the matrix.
     *out[0][3] += obj->pos.x;
     *out[1][3] += obj->pos.y;
@@ -4297,7 +4298,8 @@ BOOL getCharacterPartPosition(int objIndex, int part, VecXYZ* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    ACTGetBonePosition(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + 0x34), bone, &v);
+    // entries[actorSlot].actor: indexing the entries adds the table first and loses the lwzx
+    ACTGetBonePosition(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * sizeof(ActorObjectEntry) + OFFSET_OF(ActorObjectTable, entries[0].actor)), bone, &v);
     out->x = v.x;
     out->y = v.y;
     out->z = v.z;

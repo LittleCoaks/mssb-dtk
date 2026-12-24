@@ -85,7 +85,7 @@ void animateDefence(void) {
         model->rotation.x = lbl_3_rodata_1034;
         model->rotation.z = lbl_3_rodata_1034;
         anim->orientation = orientation;
-        if (fielder->_0263 != FALSE) {
+        if (fielder->hideModel != FALSE) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {

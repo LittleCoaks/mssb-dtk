@@ -185,9 +185,9 @@ typedef struct BurstParticle {
     /* 0x45 */ u8 _45[3];
     /* 0x48 */ s16 life;
     /* 0x4A */ s16 remaining;
-    /* 0x4C */ u8 _4C;
+    /* 0x4C */ u8 kind;
     /* 0x4D */ u8 texIndex;
-    /* 0x4E */ u8 _4E;
+    /* 0x4E */ u8 uvIndex;
     /* 0x4F */ u8 additive;
 } BurstParticle;
 
@@ -209,7 +209,7 @@ typedef struct SprayNode {
     /* 0x44 */ u8 _44[0x48 - 0x44];
     /* 0x48 */ s16 delay;
     /* 0x4A */ s16 remaining;
-    /* 0x4C */ u8 _4C;
+    /* 0x4C */ u8 kind;
     /* 0x4D */ u8 tex;
     /* 0x4E */ u8 texCoord;
 } SprayNode;
@@ -1559,8 +1559,8 @@ void initParticleRing(ParticleGroup* g, Vec* pos, ParticleBurstParams* params) {
         node->offset = (f32)params->offset / 100000.0f;
         node->offsetMode = params->offsetMode;
         node->life = node->remaining = params->life;
-        node->_4C = 1;
-        node->_4E = 0;
+        node->kind = 1;
+        node->uvIndex = 0;
         node->texIndex = params->texIndex;
         node->additive = params->additive;
         node = node->next;
@@ -1839,8 +1839,8 @@ void initParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, ParticleBurstParams
         node->offset = (f32)params->offset / 100000.0f;
         node->offsetMode = params->offsetMode;
         node->life = node->remaining = params->life;
-        node->_4C = 1;
-        node->_4E = 0;
+        node->kind = 1;
+        node->uvIndex = 0;
         node->texIndex = params->texIndex;
         node->additive = params->additive;
         node = node->next;
@@ -1970,8 +1970,8 @@ void initAlignedParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, Vec* vel, Pa
         node->offset = (f32)params->offset / 100000.0f;
         node->offsetMode = params->offsetMode;
         node->life = node->remaining = params->life;
-        node->_4C = 1;
-        node->_4E = 0;
+        node->kind = 1;
+        node->uvIndex = 0;
         node->texIndex = params->texIndex;
         node->additive = params->additive;
         node = node->next;
@@ -2694,8 +2694,8 @@ void initBallTrailParticles(ParticleGroup* g, Vec* pos, Vec* dir, BallTrailParam
         node->offset = 0.0f;
         node->offsetMode = 0;
         node->life = node->remaining = params->life;
-        node->_4C = 1;
-        node->_4E = 0;
+        node->kind = 1;
+        node->uvIndex = 0;
         node->texIndex = params->texIndex;
         node->additive = 0;
     } while ((node = node->next) != NULL);
@@ -2820,7 +2820,7 @@ void initWaterSplash(WaterSplashEmitter* splash, WaterSplashParams* params, Vec*
         spray->color[1] = 0xFF;
         spray->color[0] = 0xFF;
         spray->color[3] = (u8)params->sprayAlpha[0];
-        spray->_4C = 1;
+        spray->kind = 1;
         spray->pos.x = params->sprayRadius * (f32)cos((radiansPerDegree * params->sprayStartAngle + (f32)i * (radiansPerDegree * (params->sprayArc / (f32)params->sprayCount)))) + pos->x;
         spray->pos.y = base + (-pos->y - spray->h * k);
         spray->pos.z = params->sprayRadius * (f32)sin((radiansPerDegree * params->sprayStartAngle + (f32)i * (radiansPerDegree * (params->sprayArc / (f32)params->sprayCount)))) + pos->z;

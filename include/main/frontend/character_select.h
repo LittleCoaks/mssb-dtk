@@ -115,7 +115,7 @@ typedef union CharSelectState {
         /* 0x90 */ u8 captainGridFromCharacters;       // the captain grid opens as the character grid leaves
         /* 0x91 */ u8 gridFlags[3];                    // indexed by GRID_FLAG
     };
-    s8 raw[0x94]; // captain_select.c reads randomTimer through this
+    s8 raw[0x94]; // captain_select.c reads randomTimer through this: randomTimer[capIdx] swaps two registers there
 } CharSelectState; // size 0x94
 
 extern CharSelectState charSelectStruct;

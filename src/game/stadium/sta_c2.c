@@ -2600,7 +2600,7 @@ void palaceNadoSand_initParticles(PalaceNadoSandObj* obj) {
         p->alpha = alpha;
         p->delay = 0;
         p->texIndex = PALACE_TEX_SAND_PUFF;
-        p->_4E = 0;
+        p->uvIndex = 0;
     }
 }
 
@@ -2790,7 +2790,7 @@ void palaceSandStar_initBurst(PalaceStarObj* obj, Vec pos) {
             j++;
         }
         p->texIndex = PALACE_TEX_SAND_PUFF;
-        p->_4E = 0;
+        p->uvIndex = 0;
     }
 }
 
@@ -2993,7 +2993,7 @@ void palaceFlame_init(HazardParticleGroup* emitter, u8 flameIndex) {
         p->alpha = alpha;
         p->lifeSpan = p->life = rand() % 24 + 72;
         p->texIndex = PALACE_TEX_FLAME;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->index = i;
         i++;
     }

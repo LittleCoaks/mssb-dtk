@@ -47,7 +47,7 @@ typedef struct _HazardParticle {
     /*0x4A*/ s16 life;
     /*0x4C*/ u8 index;
     /*0x4D*/ u8 texIndex;
-    /*0x4E*/ u8 _4E;
+    /*0x4E*/ u8 uvIndex;
     /*0x4F*/ union {
         u8 lifeSpan; // the value life started from
         E(u8, BOOL) isShrinking;

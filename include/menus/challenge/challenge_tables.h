@@ -42,7 +42,7 @@ typedef struct MovieCue {
     s32 value;
 } MovieCue; // size: 0xC
 
-extern u8 challengeBowserJrCounterStart[CHALLENGE_DIFFICULTY_COUNT];         // starting value of ChallengeState 0x4418 and 0x4419
+extern u8 challengeBowserJrCounterStart[CHALLENGE_DIFFICULTY_COUNT];         // starting value of ChallengeState.bowserJrCounter and bowserJrCounterStart
 extern s16 challengeRandomEncounterChances[CHALLENGE_DIFFICULTY_COUNT][4];     // percent chances, [difficulty][ChallengeState 0x442B]
 extern E(u8, MINI_GAME_ID) challengeMinigameIds[CHALLENGE_MINIGAME_OPPONENT_COUNT];
 extern s16 barrierBreakEventTimers[CHALLENGE_DIFFICULTY_COUNT];

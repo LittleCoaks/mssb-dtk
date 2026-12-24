@@ -700,7 +700,7 @@ u8 fontYOffsets[FONT_GLYPH_COUNT][4] = {
     { 0, 0, 0, 3 },
 };
 #else
-// The widths of the glyphs from glyphBase up to _7F8, in the two small fonts. All other glyphs fill a cell.
+// The widths of the glyphs from glyphBase up to glyphEnd, in the two small fonts. All other glyphs fill a cell.
 u8 fontWidths[][2] = {
 #if VERSION < VERSION_JP // the demos have one more glyph at the start
     { 18, 18 },
@@ -2406,7 +2406,7 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
 
 #if VERSION <= VERSION_JP
     strings = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
-    widthsEnd = screenTextArray._7F8;
+    widthsEnd = screenTextArray.glyphEnd;
     widthsStart = screenTextArray.glyphBase;
 #endif
     while (1) {
@@ -3165,7 +3165,7 @@ void DrawText(s32 blockIndex) {
                 s = col * cellWidth;
                 glyphWidth = cellWidth;
                 if (text->style == TEXT_STYLE_SMALL || text->style == TEXT_STYLE_SMALL_2) {
-                    u16 last = screenTextArray._7F8[0];
+                    u16 last = screenTextArray.glyphEnd[0];
                     u16 first = screenTextArray.glyphBase[0];
                     if (glyph < (last & TEXT_GLYPH_MASK)) {
                         s32 row = glyph - (first & TEXT_GLYPH_MASK) - 1;

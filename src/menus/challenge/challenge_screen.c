@@ -54,13 +54,11 @@ u8 challengeModeCopyClearColor[0xC] = {
 };
 
 
-#define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
 #define SCENE_STATE (menuControlPtr->sceneState)
 
 #define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
 #define CHALLENGE_BYTES ((u8 *)CHALLENGE)
-#define SCOUT_COUNT(character) (*(s8 *)&(character)->scoutFlagsAchieved)
 #define SCOUT_REQUIRED(character) ((character)->scoutFlagPointer->flagsRequired[CHALLENGE->difficulty][CHALLENGE->captain])
 
 typedef enum ChallengeDebugScoutPhase {
@@ -142,12 +140,12 @@ void challengeDebug_editScoutFlagsTask(void) {
         menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
         character = &CHALLENGE->characters[menuWork->debugCharacter];
         if (DEBUG_PAD.rep & INPUT_BUTTON_LEFT) {
-            if (SCOUT_COUNT(character) > 0 && SCOUT_COUNT(character) != SCOUT_REQUIRED(character)) {
-                SCOUT_COUNT(character)--;
+            if (character->scoutFlagsAchieved > 0 && character->scoutFlagsAchieved != SCOUT_REQUIRED(character)) {
+                character->scoutFlagsAchieved--;
             }
         } else if (DEBUG_PAD.rep & INPUT_BUTTON_RIGHT) {
-            if (SCOUT_COUNT(character) < SCOUT_REQUIRED(character)) {
-                SCOUT_COUNT(character)++;
+            if (character->scoutFlagsAchieved < SCOUT_REQUIRED(character)) {
+                character->scoutFlagsAchieved++;
             }
         }
         if (DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
@@ -159,7 +157,7 @@ void challengeDebug_editScoutFlagsTask(void) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
                     if (SCOUT_REQUIRED(character) != 0) {
-                        SCOUT_COUNT(character) = 0;
+                        character->scoutFlagsAchieved = 0;
                     }
                 }
                 CHALLENGE->recruitedChar[i] = FALSE;
@@ -170,7 +168,7 @@ void challengeDebug_editScoutFlagsTask(void) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
                     if (SCOUT_REQUIRED(character) != 0) {
-                        SCOUT_COUNT(character) = SCOUT_REQUIRED(character);
+                        character->scoutFlagsAchieved = SCOUT_REQUIRED(character);
                     }
                 }
             }
@@ -186,7 +184,7 @@ void challengeDebug_editScoutFlagsTask(void) {
 
 // .text:0x0001C860 size:0x734 mapped:0x8065B8F4
 void challengeDebug_editStarMissionsTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
+    DrawingSceneStruct *node = currentDrawingItem; // a ChallengeTask; typed as one, r28 and r29 swap
     ChallengeTrackingStruct *character;
     CharStaticIndex *entry;
     E(s16, STAR_MISSION_TYPE) mission;
@@ -197,7 +195,7 @@ void challengeDebug_editStarMissionsTask(void) {
     u8 row;
     E(u8, BOOL) hasMissions;
 
-    switch (DRAW_STATE(node)) {
+    switch (((ChallengeTask *)node)->phase) {
     case DEBUG_MISSIONS_STATE_SETUP:
         menuWork->debugCharacterRow = 0;
         menuWork->debugCharacterScroll = 0;
@@ -205,7 +203,7 @@ void challengeDebug_editStarMissionsTask(void) {
         menuWork->debugMissionScroll = 0;
         menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
         menuWork->debugMissionCount = STAR_MISSIONS_PER_CHARACTER;
-        DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CHARACTERS;
+        ((ChallengeTask *)node)->phase = DEBUG_MISSIONS_STATE_CHARACTERS;
         break;
     case DEBUG_MISSIONS_STATE_CHARACTERS:
         if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
@@ -213,9 +211,9 @@ void challengeDebug_editStarMissionsTask(void) {
         }
         menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
         if (DEBUG_PAD.trg & INPUT_BUTTON_A) {
-            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_MISSIONS;
+            ((ChallengeTask *)node)->phase = DEBUG_MISSIONS_STATE_MISSIONS;
         } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
-            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CLOSE;
+            ((ChallengeTask *)node)->phase = DEBUG_MISSIONS_STATE_CLOSE;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -267,7 +265,7 @@ void challengeDebug_editStarMissionsTask(void) {
                 countStarMissionsCompleted(menuWork->debugCharacter);
             }
         } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
-            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CHARACTERS;
+            ((ChallengeTask *)node)->phase = DEBUG_MISSIONS_STATE_CHARACTERS;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
@@ -289,7 +287,7 @@ void challengeDebug_editStarMissionsTask(void) {
         break;
     case DEBUG_MISSIONS_STATE_CLOSE:
         node->currentDrawingItem->state = SCENE_STATE_DONE;
-        DRAW_STATE((removeCurrentDrawingItem(), node)) = DEBUG_MISSIONS_STATE_SETUP;
+        ((ChallengeTask *)(removeCurrentDrawingItem(), node))->phase = DEBUG_MISSIONS_STATE_SETUP;
         break;
     }
 }
@@ -607,10 +605,10 @@ enum {
 void challengeModeScreen(void) {
     Static_MSSB_Data *stats;
     GameInitVariables *settings;
-    DrawingSceneStruct *node;
-    DrawingSceneStruct *fresh;
+    ChallengeTask *node;
+    ChallengeTask *fresh;
 
-    node = currentDrawingItem;
+    node = (ChallengeTask *)currentDrawingItem;
     settings = &g_d_GameSettings;
     stats = &Static_Stats_Tables;
     menuWork = &menuWorkBuffer;
@@ -630,7 +628,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_STEP_2;
         break;
     case SCREEN_WAIT_CHILD:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_STEP_2;
         }
         break;
@@ -657,13 +655,13 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_ENDING_MOVIE:
-        fresh = insertSceneTask(challenge_playMovie3Task, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_playMovie3Task, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_WAIT_ENDING_MOVIE;
         break;
     case SCREEN_WAIT_ENDING_MOVIE:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_START_CREDITS;
         }
         break;
@@ -678,52 +676,52 @@ void challengeModeScreen(void) {
 #if VERSION >= VERSION_JP // the demos have no music here
         playStream(13);
 #endif
-        fresh = insertSceneTask(challenge_endingTextTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_endingTextTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_WAIT_CREDITS;
         break;
     case SCREEN_WAIT_CREDITS:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_UNLOAD_CREDITS;
         }
         break;
     case SCREEN_UNLOAD_CREDITS:
-        fresh = insertSceneTask(challenge_unloadEndingTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_unloadEndingTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_WAIT_UNLOAD_CREDITS;
         break;
     case SCREEN_WAIT_UNLOAD_CREDITS:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_FILES;
         }
         break;
     case SCREEN_LOAD_FILES:
         if (CHALLENGE->isEndingScene == 0) {
-            fresh = insertSceneTask(challenge_loadMapFilesTask, 2);
-            DRAW_STATE(fresh) = 0;
-            node->state = 0;
+            fresh = (ChallengeTask *)insertSceneTask(challenge_loadMapFilesTask, 2);
+            fresh->phase = 0;
+            node->childResult = 0;
             SCENE_STATE = SCREEN_WAIT_LOAD_FILES;
         } else {
-            fresh = insertSceneTask(challenge_loadScreenFilesTask, 2);
-            DRAW_STATE(fresh) = 0;
-            node->state = 0;
+            fresh = (ChallengeTask *)insertSceneTask(challenge_loadScreenFilesTask, 2);
+            fresh->phase = 0;
+            node->childResult = 0;
             SCENE_STATE = SCREEN_WAIT_LOAD_FILES;
         }
         break;
     case SCREEN_WAIT_LOAD_FILES:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_SOUNDS;
         }
         break;
     case SCREEN_LOAD_SOUNDS:
         startAudioFileLoaderTask(0x26, pushChallengeSoundGroup);
-        node->state = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_WAIT_LOAD_SOUNDS;
         break;
     case SCREEN_WAIT_LOAD_SOUNDS:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_START_MODE;
         }
         break;
@@ -744,9 +742,9 @@ void challengeModeScreen(void) {
                 challenge_resetRecruits();
                 challenge_updateSuperstars();
             }
-            fresh = insertSceneTask(challenge_openingTask, 2);
-            DRAW_STATE(fresh) = 0;
-            node->state = 0;
+            fresh = (ChallengeTask *)insertSceneTask(challenge_openingTask, 2);
+            fresh->phase = 0;
+            node->childResult = 0;
             SCENE_STATE = SCREEN_WAIT_OPENING;
             break;
         case CHALLENGE_SCENE_CONTINUE:
@@ -769,31 +767,31 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_WAIT_OPENING:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_GO_TO_BOARD;
         }
         break;
     case SCREEN_LOAD_MAP_MODELS:
         menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
-        fresh = insertSceneTask(challenge_loadMapModelsTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_loadMapModelsTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_WAIT_LOAD_MAP_MODELS;
         break;
     case SCREEN_WAIT_LOAD_MAP_MODELS:
-        if (node->state == SCENE_STATE_DONE) {
+        if (node->childResult == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_STAR_MODEL;
         }
         break;
     case SCREEN_LOAD_STAR_MODEL:
-        fresh = insertSceneTask(challenge_loadTeamStarModelTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_loadTeamStarModelTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
         SCENE_STATE = SCREEN_GO_TO_BOARD;
         break;
     case SCREEN_GO_TO_BOARD:
-        if (node->state == SCENE_STATE_DONE) {
-            node->state = 0;
+        if (node->childResult == SCENE_STATE_DONE) {
+            node->childResult = 0;
             currentDrawingItem->func = challenge_boardMain;
             SCENE_STATE = 0; // BOARD_INIT
         }
@@ -805,133 +803,133 @@ void challengeModeScreen(void) {
 
 // .text:0x0001B6CC size:0xE8 mapped:0x8065A760
 void challenge_loadMapFilesTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    DrawingSceneStruct *fresh;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
+    ChallengeTask *fresh;
 
-    switch (DRAW_STATE(node)) {
+    switch (node->phase) {
     case LOAD_MAP_FILES_START:
-        fresh = insertSceneTask(challenge_loadDialogueTextTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
-        DRAW_STATE(node) = LOAD_MAP_FILES_WAIT_TEXT;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_loadDialogueTextTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
+        node->phase = LOAD_MAP_FILES_WAIT_TEXT;
         break;
     case LOAD_MAP_FILES_WAIT_TEXT:
-        if (node->state == SCENE_STATE_DONE) {
-            DRAW_STATE(node) = LOAD_MAP_FILES_TEXTURES;
+        if (node->childResult == SCENE_STATE_DONE) {
+            node->phase = LOAD_MAP_FILES_TEXTURES;
         }
         break;
     case LOAD_MAP_FILES_TEXTURES:
         if (loadChallengeMapTextures() == TRUE) {
-            DRAW_STATE(node) = LOAD_MAP_FILES_MENU_BARS;
+            node->phase = LOAD_MAP_FILES_MENU_BARS;
         }
         break;
     case LOAD_MAP_FILES_MENU_BARS:
         if (loadMenuBars() == TRUE) {
-            DRAW_STATE(node) = LOAD_MAP_FILES_FINISH;
+            node->phase = LOAD_MAP_FILES_FINISH;
         }
         break;
     case LOAD_MAP_FILES_FINISH:
-        node->currentDrawingItem->state = SCENE_STATE_DONE;
+        node->parent->childResult = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = LOAD_MAP_FILES_START;
+        node->phase = LOAD_MAP_FILES_START;
         break;
     }
 }
 
 // .text:0x0001B5C0 size:0x10C mapped:0x8065A654
 void challenge_loadScreenFilesTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    DrawingSceneStruct *fresh;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
+    ChallengeTask *fresh;
 
-    switch (DRAW_STATE(node)) {
+    switch (node->phase) {
     case LOAD_SCREEN_FILES_START:
-        fresh = insertSceneTask(challenge_loadDialogueTextTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
-        DRAW_STATE(node) = LOAD_SCREEN_FILES_WAIT_TEXT;
+        fresh = (ChallengeTask *)insertSceneTask(challenge_loadDialogueTextTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
+        node->phase = LOAD_SCREEN_FILES_WAIT_TEXT;
         break;
     case LOAD_SCREEN_FILES_WAIT_TEXT:
-        if (node->state == SCENE_STATE_DONE) {
-            DRAW_STATE(node) = LOAD_SCREEN_FILES_TEXTURES;
+        if (node->childResult == SCENE_STATE_DONE) {
+            node->phase = LOAD_SCREEN_FILES_TEXTURES;
         }
         break;
     case LOAD_SCREEN_FILES_TEXTURES:
         if (loadChallengeMapTextures() == 1) {
-            DRAW_STATE(node) = LOAD_SCREEN_FILES_MENU_BARS;
+            node->phase = LOAD_SCREEN_FILES_MENU_BARS;
         }
         break;
     case LOAD_SCREEN_FILES_MENU_BARS:
         if (loadMenuBars() == 1) {
-            DRAW_STATE(node) = LOAD_SCREEN_FILES_STADIUM_PREVIEWS;
+            node->phase = LOAD_SCREEN_FILES_STADIUM_PREVIEWS;
         }
         break;
     case LOAD_SCREEN_FILES_STADIUM_PREVIEWS:
         if (loadStadiumPreviews() == 1) {
-            DRAW_STATE(node) = LOAD_SCREEN_FILES_CAPTAIN_FILES;
+            node->phase = LOAD_SCREEN_FILES_CAPTAIN_FILES;
         }
         break;
     case LOAD_SCREEN_FILES_CAPTAIN_FILES:
         if (loadChallengeCaptainFiles() == 1) {
-            DRAW_STATE(node) = LOAD_SCREEN_FILES_FINISH;
+            node->phase = LOAD_SCREEN_FILES_FINISH;
         }
         break;
     case LOAD_SCREEN_FILES_FINISH:
-        node->currentDrawingItem->state = SCENE_STATE_DONE;
+        node->parent->childResult = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = LOAD_SCREEN_FILES_START;
+        node->phase = LOAD_SCREEN_FILES_START;
         break;
     }
 }
 
 // .text:0x0001B52C size:0x94 mapped:0x8065A5C0
 void challenge_loadFontTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
 
-    switch (DRAW_STATE(node)) {
+    switch (node->phase) {
     case LOAD_FONT_START:
         if (loadMenuFont() == TRUE) {
-            DRAW_STATE(node) = 1;
+            node->phase = 1;
         }
         break;
     case 1:
-        DRAW_STATE(node) = LOAD_FONT_FINISH;
+        node->phase = LOAD_FONT_FINISH;
         break;
     case LOAD_FONT_FINISH:
-        node->currentDrawingItem->state = SCENE_STATE_DONE;
+        node->parent->childResult = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = LOAD_FONT_START;
+        node->phase = LOAD_FONT_START;
         break;
     }
 }
 
 // .text:0x0001B314 size:0x218 mapped:0x8065A3A8
 void challenge_loadMapModelsTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    DrawingSceneStruct *fresh;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
+    ChallengeTask *fresh;
     s32 i;
 
-    switch (DRAW_STATE(node)) {
+    switch (node->phase) {
     case LOAD_MAP_MODELS_START:
         menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
-        fresh = insertSceneTask(mapModels_loadActorsTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
-        DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_ACTORS;
+        fresh = (ChallengeTask *)insertSceneTask(mapModels_loadActorsTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
+        node->phase = LOAD_MAP_MODELS_WAIT_ACTORS;
         break;
     case LOAD_MAP_MODELS_WAIT_ACTORS:
-        if (node->state == SCENE_STATE_DONE) {
-            DRAW_STATE(node) = LOAD_MAP_MODELS_LOAD_MAP;
+        if (node->childResult == SCENE_STATE_DONE) {
+            node->phase = LOAD_MAP_MODELS_LOAD_MAP;
         }
         break;
     case LOAD_MAP_MODELS_LOAD_MAP:
-        fresh = insertSceneTask(mapModels_loadMapTask, 2);
-        DRAW_STATE(fresh) = 0;
-        node->state = 0;
-        DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_MAP;
+        fresh = (ChallengeTask *)insertSceneTask(mapModels_loadMapTask, 2);
+        fresh->phase = 0;
+        node->childResult = 0;
+        node->phase = LOAD_MAP_MODELS_WAIT_MAP;
         break;
     case LOAD_MAP_MODELS_WAIT_MAP:
-        if (node->state == SCENE_STATE_DONE) {
-            DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
+        if (node->childResult == SCENE_STATE_DONE) {
+            node->phase = LOAD_MAP_MODELS_FINISH;
         }
         break;
     case 4:
@@ -939,65 +937,65 @@ void challenge_loadMapModelsTask(void) {
             mapModels_setActorVisible(i, 1);
             mapActor_setAnim(i, 1);
         }
-        DRAW_STATE(node) = 5;
+        node->phase = 5;
         break;
     case 5:
         updateMenuSceneActors();
-        DRAW_STATE(node) = 6;
+        node->phase = 6;
         break;
     case 6:
         for (i = 0; i < menuWork->actorCount; i++) {
             mapModels_setActorVisible(i, 0);
         }
         updateMenuSceneActors();
-        DRAW_STATE(node) = 7;
+        node->phase = 7;
         break;
     case 7:
         updateMenuSceneActors();
-        DRAW_STATE(node) = 8;
+        node->phase = 8;
         break;
     case 8:
-        DRAW_STATE(node) = 9;
+        node->phase = 9;
         break;
     case 9:
         mapModels_drawObjects();
-        DRAW_STATE(node) = 10;
+        node->phase = 10;
         break;
     case 10:
         for (i = 0; i < 0x1D; i++) {
             fn_2_8ACB0(i, 0);
         }
         mapModels_drawObjects();
-        DRAW_STATE(node) = 11;
+        node->phase = 11;
         break;
     case 11:
         mapModels_drawObjects();
-        DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
+        node->phase = LOAD_MAP_MODELS_FINISH;
         break;
     case LOAD_MAP_MODELS_FINISH:
-        node->currentDrawingItem->state = SCENE_STATE_DONE;
+        node->parent->childResult = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = LOAD_MAP_MODELS_START;
+        node->phase = LOAD_MAP_MODELS_START;
         break;
     }
 }
 
 // .text:0x0001B1BC size:0x158 mapped:0x8065A250
 void challenge_loadTeamStarModelTask(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
     u32 *file;
     void *texture;
     s32 i;
 
-    switch (DRAW_STATE(node)) {
+    switch (node->phase) {
     case TEAM_STAR_LOAD_START:
         challengeTeamStarModel = &teamStarTexture;
         challengeTeamStarModel->file = ARAMTransfer(teamStarModelFileDescriptorMenus, 0, 0, 0);
-        DRAW_STATE(node) = TEAM_STAR_WAIT_LOAD;
+        node->phase = TEAM_STAR_WAIT_LOAD;
         break;
     case TEAM_STAR_WAIT_LOAD:
         if ((s32)g_DiskLoader.loadStatus.flags[1] == DISK_LOAD_NONE_RUNNING) {
-            DRAW_STATE(node) = TEAM_STAR_CONVERT;
+            node->phase = TEAM_STAR_CONVERT;
         }
         break;
     case TEAM_STAR_CONVERT:
@@ -1010,12 +1008,12 @@ void challenge_loadTeamStarModelTask(void) {
         convertTextureHeader(texture);
         challengeTeamStarModel->texture = (void *)challengeTeamStarModel->file[0];
         setEffectTexture(challengeTeamStarModel->texture);
-        DRAW_STATE(node) = TEAM_STAR_FINISH;
+        node->phase = TEAM_STAR_FINISH;
         break;
     case TEAM_STAR_FINISH:
-        node->currentDrawingItem->state = SCENE_STATE_DONE;
+        node->parent->childResult = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = TEAM_STAR_LOAD_START;
+        node->phase = TEAM_STAR_LOAD_START;
         break;
     }
 }

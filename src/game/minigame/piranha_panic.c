@@ -56,9 +56,6 @@ static GXTexObj pP_pulseTexObj;
 static u8 pP_pulseDrawCount;
 static u8 lbl_3_bss_B7C0;
 
-/* minigamePlayerSelectedOrder is -1 when no player is selected; it is written
- * through a signed-byte lvalue (the shared header still declares it u8). */
-#define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
 #define PP_BALL_POS(i) (g_Minigame.pP_ballPos[i])
 #define PP_BALL_VEL(i) (g_Minigame.pP_ballVelocity[i])
 #define PP_SPAWNER(i) (&g_Minigame.pP_spawners[i])
@@ -134,7 +131,7 @@ void pP_LoadGame(void) {
         g_Scores.Inning = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.turnNumberWithinRound = 0;
-        MINIGAME_SELECTED_ORDER = -1;
+        g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
         if (g_Minigame.multiPlayerInd == 0) {
@@ -1273,7 +1270,7 @@ void pP_SpawnLobbedProjectile(int idx) {
             obj->pos.y = pP_spawnerPositions.points[idx][2].y;
             obj->pos.z = pP_spawnerPositions.points[idx][2].z;
         }
-        obj->_22 = sp->targetPlayer;
+        obj->unused_targetPlayer = sp->targetPlayer;
         fielder = &g_Fielders[sp->targetFielder];
         obj->targetPlayer = sp->targetPlayer;
         dx = pP_fielderStartPositions[g_Minigame.pP_goalIndex[sp->targetPlayer]].x - obj->pos.x;

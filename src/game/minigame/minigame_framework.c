@@ -103,12 +103,6 @@
 MiniGameStruct g_Minigame;
 
 
-#define CHAR_SELECT_BYTE(off) (((s8*)&charSelectStruct)[off])
-#define CHAR_SELECT_UBYTE(off) (((u8*)&charSelectStruct)[off])
-
-#define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
-
-
 E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
 #if VERSION >= VERSION_JP // the demos have Barrel Batter in second place
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT, MINI_GAME_ID_PIRANHA_PANIC,
@@ -1524,11 +1518,11 @@ void minigameCharSelectUpdate(void) {
     if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS) {
         changed = FALSE;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-            CHAR_SELECT_BYTE(0x74 + i) = 0;
+            charSelectStruct.markerVariant[i] = 0;
             sel[i] = -1;
             if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_HUMAN) {
                 if (i != port && g_Minigame.selectSlots[i].confirmedInd == 0 && (g_Controls[i].newButtonInput & INPUT_BUTTON_B) &&
-                    CHAR_SELECT_UBYTE(0x92) != 0) {
+                    charSelectStruct.gridFlags[GRID_FLAG_READY] != 0) {
                     g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_EMPTY;
                     g_Minigame.joinedPlayerCount--;
                     sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
@@ -1563,7 +1557,7 @@ void minigameCharSelectUpdate(void) {
                     }
                 } else if (g_Minigame.selectSlots[i].confirmedInd != 0) {
                     if (g_Controls[i].newButtonInput & INPUT_BUTTON_B) {
-                        if (CHAR_SELECT_UBYTE(0x92) == 0) {
+                        if (charSelectStruct.gridFlags[GRID_FLAG_READY] == 0) {
                             continue;
                         }
                         g_Minigame.selectSlots[i].confirmedInd = FALSE;
@@ -1588,7 +1582,7 @@ void minigameCharSelectUpdate(void) {
                             sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                             goto moveCursor0; // needed to match
                         }
-                        if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
+                        if (charSelectStruct.randomTimer[i] < 0 &&
                             g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
                             g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness && g_Minigame.selectSlots[i].charReadyInd != 0 &&
                             g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
@@ -1598,10 +1592,10 @@ void minigameCharSelectUpdate(void) {
                         }
                         goto afterMove0;
                     } else if ((g_Controls[i].newButtonInput & INPUT_BUTTON_B) && g_d_GameSettings.exhibitionMatchInd != FALSE) {
-                        if (CHAR_SELECT_UBYTE(0x92) == 0) {
+                        if (charSelectStruct.gridFlags[GRID_FLAG_READY] == 0) {
                             continue;
                         }
-                        if (CHAR_SELECT_BYTE(0x7F + i) >= 0) {
+                        if (charSelectStruct.randomTimer[i] >= 0) {
                             goto afterMove0;
                         }
                         g_GameLogic.framesInGameStatusStep = 0;
@@ -1730,7 +1724,7 @@ void minigameCharSelectUpdate(void) {
                 remaining--;
                 g_Minigame.selectSlots[i].charID = CHAR_ID_NONE;
                 g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
-                CHAR_SELECT_BYTE(0x74 + i) = 1;
+                charSelectStruct.markerVariant[i] = 1;
             }
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd == FALSE) {
@@ -1790,7 +1784,7 @@ void minigameCharSelectUpdate(void) {
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
                 if ((pad->newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
                     g_Minigame.selectSlots[i].onBottomControlInd == 0) {
-                    if (CHAR_SELECT_BYTE(0x7F + i) < 0) {
+                    if (charSelectStruct.randomTimer[i] < 0) {
                         if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
                             g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness && g_Minigame.selectSlots[i].charReadyInd != 0 &&
                             g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
@@ -1845,7 +1839,7 @@ void minigameCharSelectUpdate(void) {
                 for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                     if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN && (g_Controls[j].newButtonInput & INPUT_BUTTON_B)) {
 #if VERSION >= VERSION_JP // the demos leave this byte alone
-                        CHAR_SELECT_BYTE(0x7F + i) = -1;
+                        charSelectStruct.randomTimer[i] = -1;
 #endif
                         if (j == port) {
                             for (k = MINIGAME_PLAYER_COUNT - 1; k >= 0; k--) {

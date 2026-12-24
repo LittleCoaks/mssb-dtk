@@ -230,6 +230,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Position codes in battingOrderAndPositionMapping carry +10 and +20 offsets (resetInMemFielders, line ~840 too); enum-shaped, no enum exists.
 - Header types read by initFielders were checked against the target (full-build report per change): lockoutDuration u8 (s8 drops 18 matched fielder/fielder_ai functions), fieldingAIInd u8 (s8 drops 11 across 3 units), home/awayTeamBattingInd int (u32 drops ~20 per field), aiLockoutExtraFramesRange u8 (s8 adds extsb); fielderLockout s8, rosterLoc_skippingCap s8 and range as u8[4], u8[2][2] or a {min,max} struct all compile identically, so they stay as declared.
 - fielderAutoMovementCode values (0, 1, 2, 7, 8, 9, 10, 11 in fielding_reassignBaseCoverage) are enum-shaped; no enum exists.
+- InMemFielder `_0198`, `_01E1`, `_01EB`, `_01F4`, `_0209` and `_0219` are only ever written: cleared at a reset or in one function, and `_0219` set to 1 in initFielders. `_020B` is cleared every frame in fielderResetAndStoreValuesEachFrame after its value is copied to `_020B_stored`, like closingInOnCatchingFlyBall, but nothing sets or reads either. `hideModel` (0x263) is cleared the same way, and nothing sets it either; the two model updaters read it.
 - `#pragma dont_inline` on updateFielderValuesSubFunction3_empty: the function is empty in the target, so nothing shows what kept it a call. The original body probably compiled to nothing but had over 30 statements or a cost over 512.
 - Several functions here are close to an inlining limit (docs/matching/inlining.md, "How MWCC decides"). setFieldersAutoCoordsToStartingPositions has to cost at most 512 and toyField_runTurnPlayerHome more. fielderAI_sendClosestToBall and assignFielderToPresetLocation have to keep at most 30 statements and cost more than 512, which keeps liveBallUpdateFieldingValues, aITeam_sendCornerOutfieldersToPresets and setDeepFlyCornerOutfielderPresets calls.
 
@@ -243,6 +244,10 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 - Enum-shaped values with no enum: the object slots 9..12 passed to releaseAnimObject and loadRunnerActor (one per base runner), and slot 12 in championshipScreen_loadCaptain.
 - `g_MatchHudState[0x9A]` / `[0x9B]` are per-transition step counters and `[0x9E]`, `[0xA0]`, `[0xA2]` are s16 character IDs. `g_MatchHudState` is still a byte array here.
+
+## src/game/match_setup/pause_menu.c
+
+- PauseControl's placeholders are only ever written. `_00E` and `_010` are cleared with `counter` at every screen change, `_1D6`/`_1D7` with `isPaused`, `_1DB`/`_1DC` when the menu opens (match_end.c clears `_1DB` too), and `_21C`/`_21D` with `cpuPitcherChangePending` in initializeAIConstants (at_bat_setup.c). `_209`, `_241` and the padding blocks are never touched. No reader exists, so they keep their offsets.
 
 ## src/game/match_setup/versus_screens.c
 
@@ -317,6 +322,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
+- `SoundCrowdEffects._29` is cleared in sound_initMatchSound and counted down during a live ball, but nothing sets it above 0 or reads the count.
 
 ## src/game/sound/sound_bank_loading.c
 
@@ -371,6 +377,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 ## src/game/stats/stat_tracking.c
 
 - The value 4 of `runnersTargetedWhileBatterForceable` has no name. `update_runnersBeingTargetedWhileBatterCanBeForcedOut` sets it when the targeted runner is safe or has scored and the batter is safe and unforced. A later call can change `REACHED_BASE_TBD` to `REACHED_BASE_FIELDERS_CHOICE_ERROR`.
+- winningPitcher copies `BatterStats_P1_P2[team][bestSlot]._00` (an s16) into StatsScreenScores.winningPitcher, a roster slot that indexes PitcherStats_P1_P2. Nothing in the tree writes `_00`, not even initializeStats, so those two paths always pick slot 0 unless another module fills it. It is probably the player's own roster slot, but with no writer that is a guess, so it keeps its offset.
 - MVPPointWeights at game.rel .data +0x60F8 has ten byte weights and two trailing zeros. The byte at +3 gives five points per unit of StatisticsBatter._22. Its meaning remains unknown.
 - On a tie the retail MVP routine leaves the roster side at -1. At .text +0x75AF4 through +0x75B0C it uses a random side for the captain slot but reads the character from the preceding 0x5A0 bytes. Check whether this initial choice can affect the final award.
 - winningPitcher reads the winning side's starter through `readStarter` and writes the unchanged byte back after the relief-pitcher loop. Both are needed for the match; the original source shape behind them is unknown.
@@ -414,6 +421,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - Particle group type ids (0xF, 0xC, 0xA, 9, 6, 5, 4, ...) and priorities (0x80, 0x11, 0x12, 0x10) are enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 are unknown. The type-9 and type-0xA groups have no payload struct (raw +0x18/+0x24/+0x30/+0x40).
+- drawParticleQuad reads +0x4D (texIndex) and +0x4E (uvIndex) of every particle passed to it, so those names are settled for the node views in this file, minigame_effects.h, stadium_hazards.h, sta_c4.c, sta_c5.h and ball_fielder_collision.c. +0x4C (`kind`) is not: the shared code never reads it, it is set to 1 at spawn and 0 by the free loops, the minigame effects keep their own sub-kind there, and HazardParticle calls it `index`. DriftParticle, RadialNode, FlareNode, GardenSprayParticle and DKJungleSmokeParticle keep `_4C` because nothing touches it.
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - screenBlurState (updateFireworkLight) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
 - spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers.
@@ -579,7 +587,7 @@ dead ends:
 ## src/main/frontend/menu_header.c
 
 - `menuNumber` (0x8034E978, 0x28 bytes) is typed as the `MenuNumber` struct in this unit only; every other unit declares it `u8[0x28]`. A shared header would let the others use field names (`[5]` closeRequest, `[0x24]` closing, `[0x26]` removeNow).
-- `menuHeaderScreens` entries are typed `MenuScreenInfo` here and `MenuLabel` in other units; fields +0x0, +0x4, +0x6, +0xE have no names yet.
+- `menuHeaderScreens` entries are typed `MenuScreenInfo` here and `MenuLabel` in other units.
 - Records 0-8 of `menuHeaderUIRecords` (banner, icon, label records) have no names; only the ticker records have defines.
 
 ## src/main/frontend/process_code_update.c
@@ -721,6 +729,7 @@ readability pass pending: memoryCardTask
 - Keep the nine signed IDs at state offset 0x40B8 distinct. The stride is six bytes. This check ignores the other four bytes of each row. It also requires difficulty below 4 and the signed value at 0x43BC in 0..1000.
 - Use indexed blocks and read the occupancy flags through the global image. Advancing a separate block pointer changes the order of the inner loop registers.
 
+- SceneNode `_19` (startMemoryCardTask's `unk19`: 1 from every menu caller, 0 from match_end.c) is read only in the versions before the USA one, where bit 1 or bit 2 sends answer 3 or NO to CARD_TASK_UNUSED_3 instead of declining. `_1F` is always 2 and only indexes `unused_cardTaskMessageIds[_1F + 3]` in that unused step. Neither has a name, because the step they lead to never runs.
 - Enum-shaped values with no enum in the repo: SceneNode.step (per-task state machines), result1C (scene result: 1 ok, 2 error, 5, 7, 8, 9, 0xA to 0xD), mcardState.status codes, mcardShowMessage message ids.
 
 **Card resources**
@@ -1004,6 +1013,10 @@ The eight functions match with either setting.
 
 - Identify the animation sequence 0x6B that marks the captain preview as settled.
 
+## src/menus/captain_select/teamselect.c
+
+- CapSelectState `_20` is read in captainSelect_countFrames (1 counts frames as if player 2 were absent) and switched on in captainSelect_initState (1 to 4 force a one-player game). But captainSelect_resetModelLoadState clears it just before that switch, and nothing sets it to anything else. `_21[]` and `_23[0..1]` are only set to -1.
+
 ## src/menus/captain_select/captain_select.c
 
 - captainSelect_handleInputs: the button that closes the debug camera menu (`INPUT_BUTTON_START`) is a guess. Retail never runs that arm, and its test was deleted after register allocation. The bytes only show that it loaded something, so it was not the flag cleared just before.
@@ -1014,6 +1027,8 @@ The eight functions match with either setting.
 
 - The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets `ChallengeState.playedWithoutKoopaGreen` when the lineup has no green Koopa.
 - Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask above 30 statements, or the compiler inlines it into challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
+- ChallengeState `_4425` is set with `fileCleared` in challenge_markCleared and cleared only by challenge_initNewGame, which runs only when `fileCleared` is 0, so in practice the two always agree. Nothing reads it, so what makes it different is unknown. `_1605` is cleared just before that call and never set or read. `_4430` (cleared when the Bowser Jr. match starts), `_4438` and `_4449` (cleared at a campaign start) have no readers either.
+- The debug fade page cycles ChallengeState `_443B`, `_443D`, `_443F`, `_4437`, `_4440`, `_4442` and `_443A` in the rows between the `*PlainFade` flags, but the game never reads them. They may be the transition type for each event, left over from a build that read them; nothing proves it.
 - `challenge_applyCaptainMatchResult` reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## src/menus/challenge/challenge_message.c
@@ -1042,7 +1057,8 @@ The eight functions match with either setting.
 
 ## src/menus/challenge/challenge_screen.c
 
-- challengeDebug_editStarMissionsTask case 3 matches only when the state store's base is a comma expression (`DRAW_STATE((removeCurrentDrawingItem(), node)) = 0;`, found by decomp-permuter as `(0, node)`). Casts, `+ 0`, `&*`, a pass-through inline, a statement-level comma and a typed ChallengeSelectionTask store all leave node and the case 2 pad base swapped. The original probably had a different shape here (a macro or helper that evaluates to node); replace the comma if one is found.
+- challengeDebug_editStarMissionsTask case 3 matches only when the state store's base is a comma expression (`((ChallengeTask *)(removeCurrentDrawingItem(), node))->phase = 0;`, found by decomp-permuter as `(0, node)`). Casts, `+ 0`, `&*`, a pass-through inline, a statement-level comma and a typed ChallengeSelectionTask store all leave node and the case 2 pad base swapped. The original probably had a different shape here (a macro or helper that evaluates to node); replace the comma if one is found.
+- The same function keeps `node` as a `DrawingSceneStruct *` and casts it to `ChallengeTask *` at each `phase` access. Declaring `node` as `ChallengeTask *` (at the top, after the other locals, or assigned after them) swaps r28 and r29 between `node` and the loop pointer, even with every access unchanged. The other tasks in the file take `ChallengeTask *` directly.
 
 ## src/menus/challenge/challenge_shop.c
 
@@ -1051,6 +1067,11 @@ The eight functions match with either setting.
 ## src/menus/challenge/challenge_map_models.c
 
 - `#pragma dont_inline` on mapModels_allocActors: without it the function is inlined. It has 26 statements and needs 31, or a cost of 513 (now 440). Writing out the four runnerCharId lines as rep_08E8.c does gives the same code and 25 statements, cost 444.
+
+## src/menus/challenge/challenge_map_actors.c
+
+- MapActor `_C1` and `_C2` are read in mapActor_updateMovement but only ever cleared. While `_C1` is set the speed is capped at maxSpeed and boostFrames is cleared; while `_C1` is clear and `_C2` is set, a stopped boost restarts at 30 frames. Their writer is unknown, maybe code that was cut. `_54` is turned into an angle and compared with heading, but the result is thrown away.
+- MapObject is laid out like MapActor without the Y of velocity and direction, so from speed (0x30 against 0x38) to the heading at 0x44 against 0x4C its fields sit 8 bytes lower. The two reset functions set their fields in the same order. That suggests MapObject `_34`, `_38` and `_3C` are savedSpeed, maxSpeed and acceleration, `_B2` (reset to 0xFF where MapActor.alpha is) is alpha, and `_92`/`_94`, `_AD`/`_AE` and `_80` are the twins of MapActor `_96`/`_98`, `_C5`/`_C6` and `_88`. None of them is read on the object side, so they keep their offsets.
 
 ## src/menus/challenge/challenge_map_warp.c
 

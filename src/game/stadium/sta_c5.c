@@ -1291,8 +1291,8 @@ void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
         p->angle = 0.0f;
         p->spinDir = (f32)(1 - rand() % 2 * 2);
         i++;
-        p->_4D = 0xF;
-        p->_4E = 0;
+        p->texIndex = 0xF;
+        p->uvIndex = 0;
     }
 }
 

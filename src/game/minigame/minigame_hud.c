@@ -3896,7 +3896,7 @@ void minigameHudPlayerMarkers(void) {
                 switch (g_Minigame.GameMode_MiniGame) {
                 case MINI_GAME_ID_WALLBALL:
                     worldToScreen(g_Pitcher.pitcher.x, 0.0f, g_Pitcher.pitcher.z, &x, &y);
-                    if (i == (s8)g_Minigame.minigamePlayerSelectedOrder && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
+                    if (i == g_Minigame.minigamePlayerSelectedOrder && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
                         UI_RECORD(scene, REC_PLAYER_MARKER + i)->flags |= UI_FLAG_VISIBLE;
                     } else {
                         UI_RECORD(scene, REC_PLAYER_MARKER + i)->flags &= ~UI_FLAG_VISIBLE;
@@ -4749,7 +4749,7 @@ int minigameHudWallBallHitPoints(void) {
     if (g_Minigame.wallBall_hitNoteBlock == 1) {
         return wallBall_pitchPowerAndCoinTable[10] * multiplier;
     }
-    return g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] * multiplier;
+    return g_Minigame.miniGameLatestPoints[g_Minigame.minigamePlayerSelectedOrder] * multiplier;
 }
 
 // The scene of minigameHudWallBallPointsPopup. The state is MINIGAME_WALL_BALL_POPUP_STATE.
@@ -4802,7 +4802,7 @@ void minigameHudWallBallPointsPopup(void) {
             UI_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
             if (g_Minigame.multiPlayerInd != 0 || g_Minigame.grandPrixInd != 0
                 || g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
-                n = g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] / 2;
+                n = g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] / 2;
                 if (n != 0) {
                     if (n > 999) {
                         n = 999;
@@ -4920,7 +4920,7 @@ void minigameHudWallBallBowserPenalty(void) {
             && g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             break;
         }
-        half = g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] / 2;
+        half = g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] / 2;
         third = half / 3;
         i = 0;
         do {

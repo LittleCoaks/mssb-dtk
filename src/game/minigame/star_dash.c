@@ -230,7 +230,7 @@ void sD_LoadGame(void) {
             g_Minigame.playerSlots.batterInd[i] = 0;
         }
         g_Minigame.pointsReqToWin_challenge = 0;
-        *(s8*)&g_Minigame.minigamePlayerSelectedOrder = -1;
+        g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         sound_crowd_EffectsStruct.coinSoundCooldown = 0;
         if (!g_Minigame.multiPlayerInd) {

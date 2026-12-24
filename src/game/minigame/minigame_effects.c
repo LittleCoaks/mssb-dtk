@@ -638,7 +638,7 @@ void bobOmbFuseSpark_initAtPitch(MGEffect* effect) {
         p->delay = (u8)i;
         i++;
         p->texIndex = bobOmbFuseSpark_params[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         if (p->delay == 0) {
             mgInitHitParticle(p);
         }
@@ -790,7 +790,7 @@ void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot) {
         p->delay = (u8)i;
         i++;
         p->texIndex = bobOmbFuseSpark_params[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         if (p->delay == 0) {
             bobOmbFuseSpark_placeParticle((MGParticle*)p, pos, rot);
         }
@@ -948,7 +948,7 @@ void chainChomp_initItemSparkleParticle(MGParticle* p, Vec* pos, u8 kind, u8 mod
 
     p->delay = (index != 0) * chainChomp_itemSparkleLayer1Params[3] + index * chainChomp_itemSparkleParams[3] / chainChomp_itemSparkleParams[0];
     p->texIndex = (mode == 4);
-    p->_4E = 0;
+    p->uvIndex = 0;
     p->item = kind;
     p->colorR = p->colorG = p->colorB = 0xFF;
     p->alpha = chainChomp_itemSparkleParams[1];
@@ -1318,7 +1318,7 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
     for (i = 0; i < 4; i++) {
         GXPosition3f32(p->origin.x + corner[i][0], p->origin.y + corner[i][1], -1.0f);
         GXColor1u32(*(u32*)&p->colorR);
-        GXTexCoord2f32(uv[p->_4E + i][0], uv[p->_4E + i][1]);
+        GXTexCoord2f32(uv[p->uvIndex + i][0], uv[p->uvIndex + i][1]);
     }
     GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -1380,7 +1380,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
             p->kind = WALL_BALL_BURST_BOUNCE;
             wallBall_placeBounceParticle(effect, p);
         }
-        p->_4E = 0;
+        p->uvIndex = 0;
         p = p->next;
     } while (p != NULL);
 }
@@ -1592,7 +1592,7 @@ void starDash_initSparksEffect(MGEffect* effect) {
     do {
         p->_4F = 0;
         p->texIndex = starDash_sparkParams[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->kind = i / SD_SPARKS_PER_GROUP + 1;
         i++;
         p = p->next;
@@ -1849,7 +1849,7 @@ void starDash_initDustParticles(MGEffect* effect, Vec* pos) {
     effect->texture = (u32)PM_ASSETS.textures[2];
     do {
         p->texIndex = starDash_dustParams[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->origin.x = pos->x + (f32)(rand() % 1000 - 500) / 1000.0f;
         p->origin.y = -(0.75f + pos->y);
         p->origin.z = pos->z + (f32)(rand() % 1000 - 500) / 1000.0f;
@@ -2011,7 +2011,7 @@ void barrelBatter_initBarrelExplosion(MGEffect* effect) {
         p->barrel = 0;
         p->partKind = BARREL_EXPLOSION_NONE;
         p->life = 0;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p = p->next;
     } while (p != NULL);
 }
@@ -2047,7 +2047,8 @@ void barrelBatter_placeExplosionFlash(MGParticle* p) {
 
 // .text:0x14D2C0 size:0x58
 void barrelBatter_attachExplosionToBone(MGParticle* p) {
-    MGActorList* list = *(MGActorList**)((u8*)hugeAnimStruct.actorTables[2] + (p->barrel + 0x10) * 0x90 + 0x34);
+    // entries[barrel + 0x10].actor: indexing the entries adds the table first and loses the lwzx
+    MGActorList* list = *(MGActorList**)((u8*)hugeAnimStruct.actorTables[2] + (p->barrel + 0x10) * sizeof(ActorObjectEntry) + OFFSET_OF(ActorObjectTable, entries[0].actor));
     MGActor* actor = list->actors[p->bone];
 
     p->origin.x = actor->mtx[0][3];
@@ -2217,7 +2218,7 @@ void chainChomp_initLaunchFlash(MGEffect* effect) {
     effect->texture = (u32)PM_ASSETS.textures[2];
     p = effect->particles;
     p->texIndex = chainChomp_launchFlashParams[0];
-    p->_4E = 0;
+    p->uvIndex = 0;
     p->life = chainChomp_launchFlashParams[2];
     p->sizeX = p->sizeY = (f32)chainChomp_launchFlashParams[4] / 100000.0f;
     p->alpha = chainChomp_launchFlashParams[7];
@@ -2298,7 +2299,7 @@ void wallBall_spawnWallHitPuff(Vec* pos, u8 flag) {
 
 static inline void wallBall_setPuffAppearance(MGParticle* p, const s32* tbl) {
     p->texIndex = tbl[0];
-    p->_4E = 0;
+    p->uvIndex = 0;
     p->life = tbl[2];
     p->sizeX = p->sizeY = (f32)tbl[4] / 100000.0f;
     p->alpha = tbl[10];
@@ -2534,7 +2535,7 @@ void barrelBatter_initMachineSparks(MGPathEffect* effect, s32 frames, Vec* start
     p = effect->particles;
     do {
         p->texIndex = barrelBatter_machineSparkParams[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->delay = (s16)((f32)i * ((f32)effect->total / (f32)barrelBatter_machineSparkParams[2]));
         p->colorR = p->colorG = p->colorB = 0xFF;
         p->life = barrelBatter_machineSparkParams[1];
@@ -2689,7 +2690,7 @@ void barrelBatter_initReleaseRing(MGEffect* effect, Vec* pos) {
     p = effect->particles;
     do {
         p->texIndex = barrelBatter_releaseRingParams[0];
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->life = barrelBatter_releaseRingParams[2];
         p->delay = 0;
         p->origin.x = pos->x;
@@ -3115,7 +3116,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
         p->colorR = p->colorG = p->colorB = 0xFF;
         delay += 2;
         i++;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p = p->next;
     } while (p != NULL);
 }

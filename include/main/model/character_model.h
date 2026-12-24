@@ -117,7 +117,7 @@ typedef struct CharacterModel {
 #if VERSION >= VERSION_JP // the demos have no forced frame
     /* 0x070 */ s16 forcedAnimFrame; // replaces animFrame for one update; -1 for none
 #endif
-    /* 0x072 */ u8 mirrorBones[0x162 - 0x72];
+    /* 0x072 */ u16 mirrorBones[(0x162 - 0x72) / 2]; // bone index map for the mirrored model, by bone index
     /* 0x162 */ u16 partBones[(0x252 - 0x162) / 2]; // bone array index by bone id, 0xFFFF if absent
     /* 0x252 */ E(s8, CHAR_ID) charId;
     /* 0x253 */ u8 _253;

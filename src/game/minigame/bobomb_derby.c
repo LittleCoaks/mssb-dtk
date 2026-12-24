@@ -207,7 +207,7 @@ void bOD_LoadGame(void) {
         g_Minigame.turnNumberWithinRound = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
-        *(s8*)&g_Minigame.minigamePlayerSelectedOrder = -1;
+        g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.bOD_KingBombInd = FALSE;

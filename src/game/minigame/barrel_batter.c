@@ -170,7 +170,7 @@ void bB_LoadGame(void) {
         g_Scores.Inning = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
-        *(s8 *)&g_Minigame.minigamePlayerSelectedOrder = -1;
+        g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw = 0;

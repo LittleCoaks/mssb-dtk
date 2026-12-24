@@ -84,8 +84,6 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
 }
 #endif
 
-#define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->trackIndex * 8))
-
 s32 morphBias; // added to every blended component; nothing sets it
 
 static inline int ctlMidActive(MorphTrackState* ctl) {
@@ -104,7 +102,7 @@ static inline int ctlLowActive(MorphTrackState* ctl) {
 
 u32 getHandTrackFlags(void* p) {
     MorphTrackState* ctl = p;
-    MorphTrack* desc = ACT_DESC(ctl);
+    MorphTrack* desc = &ctl->track + ctl->trackIndex;
     s32 i = desc->keyCount;
 
     while (i-- != 0) {
@@ -118,7 +116,7 @@ u32 getHandTrackFlags(void* p) {
 s32 advanceMorphTrack(void* p) {
     MorphTrackState* ctl = p;
     u32 atRest;
-    MorphTrack* desc = ACT_DESC(ctl);
+    MorphTrack* desc = &ctl->track + ctl->trackIndex;
     MorphKey* keys;
     u16 oldIdx;
     s32 done;
@@ -244,7 +242,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActorBindActor* actor = actorp;
     ActMorphSet* set = setp;
     MorphTrackState* ctl = ctlp;
-    MorphTrack* desc = ACT_DESC(ctl);
+    MorphTrack* desc = &ctl->track + ctl->trackIndex;
 #if VERSION >= VERSION_JP // the demos write back one address range at the end
     MorphSource src;
     MorphRange range;

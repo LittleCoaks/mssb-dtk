@@ -3542,7 +3542,6 @@ void charView_setActorLight(ActorObjectEntry *entry) {
 }
 
 // .text:0x00014710 size:0x178
-#define MIRROR_BONE(model, i) (*(u16 *)&(model)->mirrorBones[(i) * 2])
 
 static inline void dbgSwapPair(CharacterModel *o, u16 first, u16 second) {
     u16 b;
@@ -3551,8 +3550,8 @@ static inline void dbgSwapPair(CharacterModel *o, u16 first, u16 second) {
     a = o->partBones[first];
     b = o->partBones[second];
     if (a != SHORT_TABLE_END && b != SHORT_TABLE_END) {
-        MIRROR_BONE(o, a) = b;
-        MIRROR_BONE(o, b) = a;
+        o->mirrorBones[a] = b;
+        o->mirrorBones[b] = a;
     }
 }
 
@@ -3579,7 +3578,7 @@ void charView_buildMirrorPartTable(CharacterModel *o) {
     u16(*pairs)[2];
 
     for (i = 0; i < SHORT_TABLE_COUNT; i++) {
-        MIRROR_BONE(o, i) = i;
+        o->mirrorBones[i] = i;
     }
 
     dbgSwapPairsNonEmpty(o, gMirrorPartPairs);

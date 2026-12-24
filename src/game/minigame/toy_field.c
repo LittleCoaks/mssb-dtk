@@ -295,7 +295,7 @@ s16 minigameTuningConstants[VIDEO_RATES][9] = {
 #define TOY_FIELD_COIN_VISIBLE(i) (g_Minigame.coinState[i])
 #define TOY_FIELD_COIN_POSITION(i) (g_Minigame.coinPos[i])
 #define TOY_FIELD_COIN_VELOCITY(i) (g_Minigame.coinVelocity[i])
-#define TOY_FIELD_PITCHER_SLOT (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
+#define TOY_FIELD_PITCHER_SLOT (g_Minigame.minigamePlayerSelectedOrder)
 #define TOY_FIELD_TURN_PLAYER (*(s8*)&g_Minigame.toyField_turnPlayer)
 #define TOY_FIELD_FIELDER_SLOT(i) (g_Minigame.playerSlots.participantSlot[(i)])
 #define TOY_FIELD_FIELDER(slot) g_Fielders[(s8)g_Minigame.minigameFielderIndex[(slot)]]
@@ -361,8 +361,9 @@ void toyfieldSimulation(void) {
 
     g_GameLogic.hudShowRequestedInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
-    // miniGameLatestPoints. Naming the array changes the code, so the offset stays.
-    latest = (s16*)((u8*)&g_Minigame + 0x1898);
+    // Not latest = g_Minigame.miniGameLatestPoints: the compiler then shares one base with the
+    // miniGameLatestPoints[...] update below (lhax in place of lha 0x1898).
+    latest = (s16*)((u8*)&g_Minigame + OFFSET_OF(MiniGameStruct, miniGameLatestPoints));
     g_Minigame._19A1 = 0;
     g_Minigame._1925 = 0;
     latest[0] = 0;

@@ -79,8 +79,8 @@ struct MapObject {
     /* 0x0C */ Vec target;
     /* 0x18 */ f32 velocityX;
     /* 0x1C */ f32 velocityZ;
-    /* 0x20 */ f32 _20;
-    /* 0x24 */ f32 _24;
+    /* 0x20 */ f32 directionX; // cleared when speed is 0, as MapActor.direction is
+    /* 0x24 */ f32 directionZ;
     /* 0x28 */ f32 rotationY;
     /* 0x2C */ f32 moveHeading; // radians
     /* 0x30 */ f32 speed;
@@ -91,7 +91,7 @@ struct MapObject {
     /* 0x44 */ f32 debugHeading; // radians
     /* 0x48 */ u8 _48[0x78 - 0x48];
     /* 0x78 */ s32 index; // MAP_OBJECT_ID
-    /* 0x7C */ int _7C;   // starts equal to index
+    /* 0x7C */ int modelIndex; // starts equal to index, as MapActor.modelIndex does; never read
     /* 0x80 */ f32 _80;
     /* 0x84 */ f32 opacity; // 0 to 1
     /* 0x88 */ f32 hopPhase; // radians
@@ -107,7 +107,7 @@ struct MapObject {
     /* 0xA6 */ s16 drawStep; // step of the current draw function
     /* 0xA8 */ E(u8, MAP_OBJECT_ANIM_STOP) stopAnim;
     /* 0xA9 */ u8 _A9;
-    /* 0xAA */ u8 _AA; // copied to MenuActorEntry.unk26
+    /* 0xAA */ E(u8, BOOL) isVisible; // copied to MenuActorEntry.visible every frame; only ever cleared (the map shows objects through MapObjectAnims.visible)
     /* 0xAB */ E(u8, MAP_OBJECT_STATE) state;
     /* 0xAC */ u8 _AC;
     /* 0xAD */ u8 _AD;

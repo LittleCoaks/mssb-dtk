@@ -55,7 +55,7 @@
 
 static inline int minigameFielderAnimationIndex(int fielderIndex) {
     if (fielderIndex == FIELDING_POSITION_PITCHER) {
-        return g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
+        return g_Minigame.playerSlots.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
     }
     return g_Minigame.playerSlots.participantSlot[fielderIndex - FIELDING_POSITION_FIRST_BASE];
 }
@@ -516,7 +516,7 @@ void initializeMiniGameCharacters(void) {
             if (charId < 0) {
                 continue;
             }
-            idx = (charId == (s8)g_Minigame.minigamePlayerSelectedOrder) ? 0 : (i + 2);
+            idx = (charId == g_Minigame.minigamePlayerSelectedOrder) ? 0 : (i + 2);
             setFielderValues(charId, idx);
             fielder = &g_Fielders[idx];
             if (idx == 0) {
@@ -612,7 +612,7 @@ void setDefaultInMemFielder(void) {
         fielder->wallJumpStatus = WALL_JUMP_STATUS_NONE;
         fielder->wallActionCountDown = 0;
         fielder->runningCatchCountDown = 0;
-        fielder->_0263 = 0;
+        fielder->hideModel = 0;
         fielder->runningCatchInd = FALSE;
         fielder->suctionCatchInd = FALSE;
         fielder->catchAnimation = CATCH_ANIMATION_NONE;
@@ -632,8 +632,8 @@ void setDefaultInMemFielder(void) {
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (*(s8*)&g_Minigame.minigamePlayerSelectedOrder >= 0) {
-            if (g_Minigame.playerSlots.aiControlledInd[*(s8*)&g_Minigame.minigamePlayerSelectedOrder]) {
+        if (g_Minigame.minigamePlayerSelectedOrder >= 0) {
+            if (g_Minigame.playerSlots.aiControlledInd[g_Minigame.minigamePlayerSelectedOrder]) {
                 g_Fielders[FIELDING_POSITION_PITCHER].AI_Ind = TRUE;
                 g_Fielders[FIELDING_POSITION_PITCHER].autoFielderInd = TRUE;
             }
@@ -795,7 +795,7 @@ void fielderResetAndStoreValuesEachFrame(void) {
         g_Fielders[i]._020B_stored = g_Fielders[i]._020B;
         g_Fielders[i]._020B = 0;
         g_Fielders[i].needToMoveToCatchThrownBall = 0;
-        g_Fielders[i]._0263 = 0;
+        g_Fielders[i].hideModel = 0;
     }
 
     if (g_Ball.framesSinceHit == 1 ||
@@ -12886,7 +12886,7 @@ void toyField_placeFielders(void) {
 void minigameReadFielderInputs(void) {
     int i;
     int fielderIdx;
-    int slot;
+    s8 slot;
 
     if (pauseControl.isPaused != 0) {
         return;
@@ -12896,7 +12896,7 @@ void minigameReadFielderInputs(void) {
         if (g_Minigame.wallBallRotatePitchersInd != 0) {
             return;
         }
-        fielderIdx = g_Minigame.playerSlots.fielderIndex[(s8) g_Minigame.minigamePlayerSelectedOrder];
+        fielderIdx = g_Minigame.playerSlots.fielderIndex[g_Minigame.minigamePlayerSelectedOrder];
         g_Fielders[fielderIdx].pos.x = g_Pitcher.pitcher.x;
         g_Fielders[fielderIdx].pos.z = g_Pitcher.pitcher.z;
         return;
@@ -12962,8 +12962,8 @@ void minigameReadFielderInputs(void) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         slot = g_Minigame.minigamePlayerSelectedOrder;
-        if ((s8) slot >= 0) {
-            fielderIdx = g_Minigame.playerSlots.fielderIndex[(s8) slot];
+        if (slot >= 0) {
+            fielderIdx = g_Minigame.playerSlots.fielderIndex[slot];
             g_Fielders[fielderIdx].pos.x = g_Pitcher.pitcher.x;
             g_Fielders[fielderIdx].pos.z = g_Pitcher.pitcher.z;
         }

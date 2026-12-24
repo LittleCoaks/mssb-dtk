@@ -205,7 +205,7 @@ typedef struct _MiniGameStruct {
         };
         MinigamePlayerSlots playerSlots;
     };
-    /*0x1904*/ u8 minigamePlayerSelectedOrder;
+    /*0x1904*/ s8 minigamePlayerSelectedOrder; // -1 when no player is selected
     /*0x1905*/ s8 rosterID;
     /*0x1906*/ u8 miniGameNumberOfParticipants;
     /*0x1907*/ u8 humanPlayerCount;

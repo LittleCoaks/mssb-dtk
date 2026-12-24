@@ -617,7 +617,7 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
 static inline s32 teamManagementRemainingScoutFlags(s8 requiredFlags, const ChallengeTrackingStruct* tracking) {
     s32 remaining = requiredFlags;
 
-    remaining -= (s8)tracking->scoutFlagsAchieved;
+    remaining -= tracking->scoutFlagsAchieved;
     return remaining;
 }
 
@@ -2215,7 +2215,7 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
 
     if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0])) {
         for (player = 0; player < PLAYERS_PER_TEAM; player++) {
-            flags = *(s8*)&g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
+            flags = g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
             for (flag = 0; flag < flags; flag++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                 playedFlag = TRUE;

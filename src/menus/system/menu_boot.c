@@ -34,15 +34,19 @@ static u8 lbl_2_bss_0[4];
 
 AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
-// The step of menuRel_bootStep, in its task's own scratch space.
-#define BOOT_STEP(node) (*(u16 *)&(node)->unk_14)
-
 enum {
     BOOT_STEP_LOAD_SOUNDS = 0,
     BOOT_STEP_WAIT_SOUNDS = 1,
     BOOT_STEP_LOAD_ROSTERS = 2,
     BOOT_STEP_WAIT_ROSTERS = 3,
 };
+
+// The boot task as menuRel_init and menuRel_bootStep use it: DrawingSceneStruct with its first spare word named.
+typedef struct MenuBootTask {
+    /* 0x00 */ void (*func)(void);
+    /* 0x04 */ u8 _04[0x14 - 0x04]; // the rest of the DrawingSceneStruct header
+    /* 0x14 */ u16 step;            // BOOT_STEP_*
+} MenuBootTask;
 
 #define CURSOR_WRAP(x) ((x) % STADIUM_REQUEST_COUNT)
 
@@ -124,13 +128,13 @@ void menuRel_mainStep(void) {
 
 // .text:0x00000708 size:0x8C mapped:0x8063F79C
 void menuRel_init(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
+    MenuBootTask *node = (MenuBootTask *)currentDrawingItem;
 
     menuRandomSeed += OSGetTick();
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
     menuControlVariables->rel = MENU_REL_STEP_INIT;
-    BOOT_STEP(node) = BOOT_STEP_LOAD_SOUNDS;
+    node->step = BOOT_STEP_LOAD_SOUNDS;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
     currentDrawingItem->func = menuRel_bootStep;
 }
@@ -156,26 +160,26 @@ void menuInput_updatePortInputs(void) {
 
 // .text:0x00000554 size:0x110 mapped:0x8063F5E8
 void menuRel_bootStep(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    u16 step = BOOT_STEP(node);
+    MenuBootTask *node = (MenuBootTask *)currentDrawingItem;
+    u16 step = node->step;
 
     switch (step) {
     case BOOT_STEP_LOAD_SOUNDS:
         menuRelBootStartTick = OSGetTick();
         startAudioFileLoaderTask(2, (void *)pushMenuSongsSoundGroup);
-        BOOT_STEP(node) = BOOT_STEP_WAIT_SOUNDS;
+        node->step = BOOT_STEP_WAIT_SOUNDS;
         /* fall through */
     case BOOT_STEP_WAIT_SOUNDS:
         if (currentDrawingItem->state != 0) {
             sndVolume(0x7F, 0xA, 0xFF);
-            BOOT_STEP(node) = BOOT_STEP_LOAD_ROSTERS;
+            node->step = BOOT_STEP_LOAD_ROSTERS;
         } else {
             break;
         }
         /* fall through */
     case BOOT_STEP_LOAD_ROSTERS:
         ARAMTransfer(&rosterFileDescriptorMenus, (s32)&Static_Stats_Tables, 1, 0);
-        BOOT_STEP(node) = BOOT_STEP_WAIT_ROSTERS;
+        node->step = BOOT_STEP_WAIT_ROSTERS;
         break;
     case BOOT_STEP_WAIT_ROSTERS:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {

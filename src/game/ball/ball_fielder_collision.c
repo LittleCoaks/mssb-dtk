@@ -37,9 +37,9 @@ typedef struct _DustParticle {
     /*0x44*/ u8 _44[4];
     /*0x48*/ s16 rotDir;
     /*0x4A*/ s16 lifetime;
-    /*0x4C*/ u8 _4C;
-    /*0x4D*/ u8 _4D;
-    /*0x4E*/ u8 _4E;
+    /*0x4C*/ u8 kind;
+    /*0x4D*/ u8 texIndex;
+    /*0x4E*/ u8 uvIndex;
     /*0x4F*/ u8 _4F;
 } DustParticle; // size: 0x50
 
@@ -52,7 +52,7 @@ typedef struct _DustEmitter {
 } DustEmitter;
 
 typedef struct _DustParams {
-    /*0x00*/ s32 _00;
+    /*0x00*/ s32 texIndex;
     /*0x04*/ s32 lifetime;
     /*0x08*/ s32 _08;
     /*0x0C*/ s32 fadeFrames;
@@ -232,8 +232,8 @@ void fielderDust_initParticles(Vec* pos, DustEmitter* emitter, int count) {
         p->color[0] = p->color[1] = p->color[2] = fielderDustParams.shadeBase + shade;
         p->alpha = 0xFF;
         p->lifetime = fielderDustParams.lifetime;
-        p->_4D = fielderDustParams._00;
-        p->_4E = 0;
+        p->texIndex = fielderDustParams.texIndex;
+        p->uvIndex = 0;
         i++;
     }
 }
@@ -302,7 +302,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
     if (deadHead != NULL) {
         p = deadHead;
         do {
-            p->_4C = 0;
+            p->kind = 0;
             p->rotDir = 0;
             p = p->next;
         } while (p != NULL);

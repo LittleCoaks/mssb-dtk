@@ -171,7 +171,7 @@ BOOL decideScoutFlagMission(void) {
             if (idx != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[idx];
                 s8 max = getScoutFlagMax(t, difficulty, captain);
-                if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
+                if (max != 0 && t->scoutFlagsAchieved < max) {
                     if (shouldScoutMissionBeEnabled(SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER)) {
                         scout->scoutMissionID = SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER;
                     }
@@ -200,7 +200,7 @@ BOOL decideScoutFlagMission(void) {
             if (idx != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[idx];
                 s8 max = getScoutFlagMax(t, difficulty, captain);
-                if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
+                if (max != 0 && t->scoutFlagsAchieved < max) {
                     if (shouldScoutMissionBeEnabled(SCOUT_MISSION_RETIRE_FLAGGED_BATTER)) {
                         scout->scoutMissionID = SCOUT_MISSION_RETIRE_FLAGGED_BATTER;
                     }
@@ -665,7 +665,7 @@ void scoutFlag_checkMissionSuccess(void) {
                 }
             }
             t->scoutFlagsAchieved += reward;
-            if ((s8)t->scoutFlagsAchieved > getScoutFlagMax(t, difficulty, captain)) {
+            if (t->scoutFlagsAchieved > getScoutFlagMax(t, difficulty, captain)) {
                 t->scoutFlagsAchieved = getScoutFlagMax(t, difficulty, captain);
             }
         } else {
@@ -694,7 +694,7 @@ void awardScoutFlagsSequential(void) {
             if (ids[k] != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[ids[k]];
                 s8 max = SCOUT_FLAG_MAX(t, difficulty, captain);
-                if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
+                if (max != 0 && t->scoutFlagsAchieved < max) {
                     t->scoutFlagsAchieved++;
                     amount--;
                 }
@@ -722,7 +722,7 @@ void applyScoutFlagRewards(void) {
             ChallengeTrackingStruct* t = &cs->characters[ids[i]];
             if (SCOUT_FLAG_MAX(t, difficulty, captain) != 0) {
                 t->scoutFlagsAchieved += scout->entries[i].amount;
-                if ((s8)t->scoutFlagsAchieved > SCOUT_FLAG_MAX(t, difficulty, captain)) {
+                if (t->scoutFlagsAchieved > SCOUT_FLAG_MAX(t, difficulty, captain)) {
                     t->scoutFlagsAchieved = SCOUT_FLAG_MAX(t, difficulty, captain);
                 }
             }
@@ -850,7 +850,7 @@ BOOL anyScoutFlagIncomplete(void) {
         if (ids[i] != -1) {
             t = &cs->characters[ids[i]];
             if (getScoutFlagMax(t, difficulty, captain) != 0 &&
-                (s8)t->scoutFlagsAchieved < getScoutFlagMax(t, difficulty, captain)) {
+                t->scoutFlagsAchieved < getScoutFlagMax(t, difficulty, captain)) {
                 found = TRUE;
             }
         }
@@ -927,7 +927,7 @@ void recruitWholeTeamAfterMercy(void) {
         if (ids[i] != -1) {
             t = &cs->characters[ids[i]];
             max = SCOUT_FLAG_MAX(t, difficulty, captain);
-            if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
+            if (max != 0 && t->scoutFlagsAchieved < max) {
                 t->scoutFlagsAchieved = max;
             }
         }
