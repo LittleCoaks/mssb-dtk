@@ -45,8 +45,46 @@ ninja
 - **Assets:** the editor puts the game's models, textures, sounds and other
   files in `assets/`. Git ignores the folder, because the files belong to the
   game: don't commit them.
-- **New characters or stadiums:** raise the counts and read the next
-  section, [Adding a character or a stadium](#adding-a-character-or-a-stadium-what-the-compiler-will-point-to).
+- **New characters or stadiums:** raise the counts and read
+  [Adding a character or a stadium](#adding-a-character-or-a-stadium-what-the-compiler-will-point-to).
+
+### Your first change
+
+This example makes every called or swinging strike count as two. It changes one
+line, and you can see it after one pitch.
+
+1. **Find the code.** The count is shown as balls and strikes, so search `src/`
+   for `strikes++`. There are two results: `src/game/ball/ball_physics.c` counts
+   foul balls, and `pitchCall` in `src/game/pitching/pitcher.c` counts the other
+   strikes. [file_map.md](file_map.md) says what each file is for, which helps
+   when a search finds too much.
+2. **Change it.** In `pitchCall`, change
+
+   ```c
+   g_BallsStrikesOuts.strikes++;
+   ```
+
+   to
+
+   ```c
+   g_BallsStrikesOuts.strikes += 2;
+   ```
+3. **Build it.** Run `python configure.py --non-matching`, then `ninja`. If you
+   leave out `--non-matching`, the build stops with `game.rel: FAILED`, because
+   the file no longer equals the original.
+4. **Make the ISO.** In MSSB Editor, open **Game and settings**, choose this
+   folder with **Browse for folder…**, and give it your disc image. Then press
+   **Build**. It also compiles the code, so later you can skip step 3. The ISO
+   is `build/GYQE01/mssb.iso`. The editor's page on
+   [decomp folders](https://github.com/ProjectRio/MSSB-Editor/blob/main/docs/decomp-folders.md)
+   has the details, and the same steps for a terminal.
+5. **See it in the game.** Press **Play**, start an exhibition game and let a
+   strike go by. The count goes from 0-0 to 0-2, and the next strike is an out.
+
+To go back, undo the edit and run `python configure.py` and `ninja`. The build
+then matches the original again.
+
+### Build options
 
 `--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
 still checks against the original. Build it with `ninja -f FILE`.
