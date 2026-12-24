@@ -575,11 +575,11 @@ void mapObjects_init(void) {
         obj = &challengeState->mapObjects[i];
         memset(obj, 0, sizeof(MapObject));
         obj->index = i;
-        obj->_7C = i;
+        obj->modelIndex = i;
         obj->opacity = 0.0f;
         obj->_38 = 0.0f;
         obj->_3C = 0.0f;
-        obj->_AA = 0;
+        obj->isVisible = FALSE;
         obj->_92 = i;
         i++;
         obj->_94 = -1;
@@ -603,11 +603,11 @@ void mapObjects_reset(void) {
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
         obj = &challengeState->mapObjects[i];
         obj->index = i;
-        obj->_7C = i;
+        obj->modelIndex = i;
         obj->opacity = 0.0f;
         obj->_38 = 0.0f;
         obj->_3C = 0.0f;
-        obj->_AA = 0;
+        obj->isVisible = FALSE;
         obj->_92 = i;
         obj->_94 = -1;
         obj->stopAnim = MAP_OBJECT_ANIM_KEEP;
@@ -701,8 +701,8 @@ void mapObject_applySpeed(int idx) {
     obj->target.x = obj->pos.x;
     obj->target.z = obj->pos.z;
     if (0.0f == obj->speed) {
-        obj->_20 = 0.0f;
-        obj->_24 = 0.0f;
+        obj->directionX = 0.0f;
+        obj->directionZ = 0.0f;
     }
 }
 
@@ -718,7 +718,7 @@ void mapObjects_updateModels(void) {
             obj = &challengeState->mapObjects[i];
             memcpy(&entry->pos, &obj->pos, sizeof(Vec));
             entry->rotation.y = obj->rotationY;
-            entry->unk26 = obj->_AA;
+            entry->visible = obj->isVisible;
         }
     }
 }

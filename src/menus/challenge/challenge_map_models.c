@@ -1076,7 +1076,7 @@ void mapModels_clearObjects(void) {
         ACTOR_ENTRIES[i].rotation.x = 0.0f;
         ACTOR_ENTRIES[i].rotation.y = 0.0f;
         ACTOR_ENTRIES[i].rotation.z = 0.0f;
-        ACTOR_ENTRIES[i].unk26 = 0;
+        ACTOR_ENTRIES[i].visible = FALSE;
         ACTOR_ENTRIES[i].beforeDraw = NULL;
         hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = FALSE;
     }

@@ -233,7 +233,7 @@ void fn_2_8ACB0(s32 slot, s32 flag) {
     if (rec == NULL) {
         return;
     }
-    rec->unk26 = flag;
+    rec->visible = flag;
 }
 
 void mapObject_setVisible(s32 slot, s32 flag) {

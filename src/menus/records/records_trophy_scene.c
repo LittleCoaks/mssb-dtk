@@ -255,7 +255,7 @@ void recordsTrophy_initScene(void) {
         TROPHY_ENTRIES[i].rotation.x = 0.0f;
         TROPHY_ENTRIES[i].rotation.y = 0.0f;
         TROPHY_ENTRIES[i].rotation.z = 0.0f;
-        TROPHY_ENTRIES[i].unk26 = 0;
+        TROPHY_ENTRIES[i].visible = FALSE;
         TROPHY_ENTRIES[i].beforeDraw = NULL;
         hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = 0;
     }

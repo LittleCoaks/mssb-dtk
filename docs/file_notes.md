@@ -1053,6 +1053,11 @@ The eight functions match with either setting.
 
 - `#pragma dont_inline` on mapModels_allocActors: without it the function is inlined. It has 26 statements and needs 31, or a cost of 513 (now 440). Writing out the four runnerCharId lines as rep_08E8.c does gives the same code and 25 statements, cost 444.
 
+## src/menus/challenge/challenge_map_actors.c
+
+- MapActor `_C1` and `_C2` are read in mapActor_updateMovement but only ever cleared. While `_C1` is set the speed is capped at maxSpeed and boostFrames is cleared; while `_C1` is clear and `_C2` is set, a stopped boost restarts at 30 frames. Their writer is unknown, maybe code that was cut. `_54` is turned into an angle and compared with heading, but the result is thrown away.
+- MapObject is laid out like MapActor without the Y of velocity and direction, so from speed (0x30 against 0x38) to the heading at 0x44 against 0x4C its fields sit 8 bytes lower. The two reset functions set their fields in the same order. That suggests MapObject `_34`, `_38` and `_3C` are savedSpeed, maxSpeed and acceleration, `_B2` (reset to 0xFF where MapActor.alpha is) is alpha, and `_92`/`_94`, `_AD`/`_AE` and `_80` are the twins of MapActor `_96`/`_98`, `_C5`/`_C6` and `_88`. None of them is read on the object side, so they keep their offsets.
+
 ## src/menus/challenge/challenge_map_warp.c
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
