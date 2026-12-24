@@ -1057,7 +1057,8 @@ The eight functions match with either setting.
 
 ## src/menus/challenge/challenge_screen.c
 
-- challengeDebug_editStarMissionsTask case 3 matches only when the state store's base is a comma expression (`DRAW_STATE((removeCurrentDrawingItem(), node)) = 0;`, found by decomp-permuter as `(0, node)`). Casts, `+ 0`, `&*`, a pass-through inline, a statement-level comma and a typed ChallengeSelectionTask store all leave node and the case 2 pad base swapped. The original probably had a different shape here (a macro or helper that evaluates to node); replace the comma if one is found.
+- challengeDebug_editStarMissionsTask case 3 matches only when the state store's base is a comma expression (`((ChallengeTask *)(removeCurrentDrawingItem(), node))->phase = 0;`, found by decomp-permuter as `(0, node)`). Casts, `+ 0`, `&*`, a pass-through inline, a statement-level comma and a typed ChallengeSelectionTask store all leave node and the case 2 pad base swapped. The original probably had a different shape here (a macro or helper that evaluates to node); replace the comma if one is found.
+- The same function keeps `node` as a `DrawingSceneStruct *` and casts it to `ChallengeTask *` at each `phase` access. Declaring `node` as `ChallengeTask *` (at the top, after the other locals, or assigned after them) swaps r28 and r29 between `node` and the loop pointer, even with every access unchanged. The other tasks in the file take `ChallengeTask *` directly.
 
 ## src/menus/challenge/challenge_shop.c
 
