@@ -254,10 +254,10 @@ void makeThrowVariables(int fielderIndex) {
     }
     liveBallHitPhysics(LIVE_BALL_PHYSICS_NO_FRAME);
     if (g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_BOOST_1 && g_FieldingLogic.smash0_normalThrow1 == 0) {
-        playSoundEffectAtPosition(SFX_THROW_NORMAL, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SFX_THROW_FAST, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     } else {
-        playSoundEffectAtPosition(SFX_THROW_FAST, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(SFX_THROW_NORMAL, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     }
     checkForLateThrowError(fielderIndex);

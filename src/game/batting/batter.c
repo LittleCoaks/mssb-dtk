@@ -1019,8 +1019,8 @@ void calculateHitVariables(void) {
         calculateHorizontalPower();
         if (g_Batter.unused_checkSwingInd) {
             g_Ball.Hit_HorizontalPower /= 2;
-        } else if (!g_Batter.captainStarSwingActivated && g_Batter.contactType >= HIT_CONTACT_TYPE_RIGHT_NICE &&
-                   g_Batter.contactType <= HIT_CONTACT_TYPE_LEFT_NICE && g_Batter.chargeUp >= BATTER_MAX_CHARGE) {
+        } else if (!g_Batter.captainStarSwingActivated && g_Batter.contactType >= HIT_CONTACT_TYPE_LEFT_NICE &&
+                   g_Batter.contactType <= HIT_CONTACT_TYPE_RIGHT_NICE && g_Batter.chargeUp >= BATTER_MAX_CHARGE) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower;
             g_Ball.hardHitIndicator = TRUE;
@@ -1152,10 +1152,10 @@ void calculateContactAndHitType(void) {
     g_Batter.contactType = i;
     
     switch (g_Batter.contactType) {
-        case HIT_CONTACT_TYPE_RIGHT_SOUR: {
+        case HIT_CONTACT_TYPE_LEFT_SOUR: {
             g_Batter.contactQuality = g_Batter.contactQualityAbsolute / g_Batter.contactTypeThresholds[0];
         } break;
-        case HIT_CONTACT_TYPE_RIGHT_NICE: {
+        case HIT_CONTACT_TYPE_LEFT_NICE: {
             g_Batter.contactQuality = inv_lerp(g_Batter.contactTypeThresholds[0], g_Batter.contactTypeThresholds[1],
                                                g_Batter.contactQualityAbsolute);
         } break;
@@ -1172,11 +1172,11 @@ void calculateContactAndHitType(void) {
                 g_Batter.deadCenterContactInd = TRUE;
             }
         } break;
-        case HIT_CONTACT_TYPE_LEFT_NICE: {
+        case HIT_CONTACT_TYPE_RIGHT_NICE: {
             g_Batter.contactQuality = flipped_inv_lerp(g_Batter.contactTypeThresholds[2], g_Batter.contactTypeThresholds[3],
                                                 g_Batter.contactQualityAbsolute);
         } break;
-        default: { // HIT_CONTACT_TYPE_LEFT_SOUR
+        default: { // HIT_CONTACT_TYPE_RIGHT_SOUR
             g_Batter.contactQuality =
                 flipped_inv_lerp(g_Batter.contactTypeThresholds[3], 200.0f, g_Batter.contactQualityAbsolute);
         } break;
@@ -1194,8 +1194,8 @@ void calculateContactAndHitType(void) {
         int contactHitType = HIT_TYPE_SLAP_SOUR;
         if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
             contactHitType = HIT_TYPE_SLAP_PERFECT;
-        } else if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE ||
-                   g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
+        } else if (g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE ||
+                   g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE) {
             contactHitType = HIT_TYPE_SLAP_NICE;
         }
 
@@ -1358,7 +1358,7 @@ void calculateVerticalAngle(void) {
         } else if (inputs->buttonInput & INPUT_BUTTON_DOWN) {
             ang = 1;
         }
-        if (g_Batter.contactType >= HIT_CONTACT_TYPE_RIGHT_NICE && g_Batter.contactType <= HIT_CONTACT_TYPE_LEFT_NICE) {
+        if (g_Batter.contactType >= HIT_CONTACT_TYPE_LEFT_NICE && g_Batter.contactType <= HIT_CONTACT_TYPE_RIGHT_NICE) {
             launchAngle = bB_launchAngles[0][ang];
         } else {
             launchAngle = bB_launchAngles[1][ang];
@@ -1563,7 +1563,7 @@ void calculateHorizontalPower(void) {
     if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE &&
         g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
         int contactKind = CONTACT_KIND_SOUR;
-        if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
+        if (g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE) {
             contactKind = CONTACT_KIND_NICE;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
             contactKind = CONTACT_KIND_PERFECT;
@@ -1679,7 +1679,7 @@ void calculateBuntHorizontalAngle(void) {
 
     horizAngle = lowerAngle + (g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle));
 
-    if (contactType >= HIT_CONTACT_TYPE_RIGHT_NICE && contactType <= HIT_CONTACT_TYPE_LEFT_NICE) {
+    if (contactType >= HIT_CONTACT_TYPE_LEFT_NICE && contactType <= HIT_CONTACT_TYPE_RIGHT_NICE) {
         if (inputs->buttonInput & INPUT_BUTTON_LEFT) {
             if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
                 pullInd = TRUE;
@@ -1691,7 +1691,7 @@ void calculateBuntHorizontalAngle(void) {
         } else {
             pullInd = g_Ball.StaticRandomInt2 % 2;
         }
-    } else if (contactType == HIT_CONTACT_TYPE_RIGHT_SOUR) {
+    } else if (contactType == HIT_CONTACT_TYPE_LEFT_SOUR) {
         pullInd = TRUE;
     }
 

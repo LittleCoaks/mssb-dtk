@@ -103,8 +103,8 @@ typedef enum _SFX_MATCH {
     SFX_PITCH_MISS_SLOW = SOUND_ID(362), // the pitch passes the batter, below speed 0x91
     SFX_PITCH_MISS_FAST = SOUND_ID(363), // the pitch passes the batter, speed 0x91 or more
     SFX_BALL_CAUGHT = SOUND_ID(364), // probable
-    SFX_THROW_FAST = SOUND_ID(365), // a boosted throw
-    SFX_THROW_NORMAL = SOUND_ID(366),
+    SFX_THROW_NORMAL = SOUND_ID(365),
+    SFX_THROW_FAST = SOUND_ID(366), // a boosted smash throw
     SFX_BOBBLE = SOUND_ID(367), // a fielder bobbles the ball; probable
     SFX_HIT_BY_PITCH = SOUND_ID(368),
     SFX_RUNNER_SLIDE = SOUND_ID(369),

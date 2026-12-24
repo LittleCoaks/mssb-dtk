@@ -655,7 +655,7 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
     counter = g_Ball.framesSinceHit;
     if (counter <= 0 || g_Minigame.barrelBatter_scoreCalculatedInd ||
         g_Ball.ballPosition.z < barrelBaseCoordinates[0].z - bB_barrelConsts[VIDEO_RATE][BB_BARREL_CONST_HALF_WIDTH] ||
-        g_Batter.contactType < HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_LEFT_NICE) {
+        g_Batter.contactType < HIT_CONTACT_TYPE_LEFT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_RIGHT_NICE) {
         return;
     }
 

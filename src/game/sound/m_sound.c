@@ -1774,7 +1774,7 @@ void handleGameSound(void) {
             } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
                 playSoundEffect(SFX_BAT_CONTACT_NICE);
                 playCharacterSound(g_Batter.charID, VOICE_HAPPY);
-            } else if (g_Batter.contactType >= HIT_CONTACT_TYPE_RIGHT_NICE && g_Batter.contactType <= HIT_CONTACT_TYPE_LEFT_NICE) {
+            } else if (g_Batter.contactType >= HIT_CONTACT_TYPE_LEFT_NICE && g_Batter.contactType <= HIT_CONTACT_TYPE_RIGHT_NICE) {
                 playCharacterSound(g_Batter.charID, VOICE_HAPPY);
                 playSoundEffect(SFX_BAT_CONTACT_NICE);
             } else {
