@@ -173,7 +173,7 @@ typedef struct _ChallengeState {
 #endif
     /*0x4417*/ u8 _4417;
     /*0x4418*/ u8 bowserJrCounter; // 0 to 5; a match against Bowser Jr. adds 1 when won, takes 1 when lost
-    /*0x4419*/ u8 _4419;           // starts out equal to bowserJrCounter
+    /*0x4419*/ u8 bowserJrCounterStart; // bowserJrCounter's value when the campaign started; never read
     /*0x441A*/ E(u8, BOOL) barrierBreakPending; // Bowser's area is open, but its barrier still stands
     /*0x441B*/ u8 inProgress; // cleared when the ending starts
     /*0x441C*/ E(u8, CHALLENGE_CAPTAIN) captain; // column of the scout flag max tables
@@ -187,8 +187,8 @@ typedef struct _ChallengeState {
     /*0x4421*/ u8 _4421;
     /*0x4422*/ u8 stage; // column of challengeIntermediateStarBUffs_CPU; >= 4 / >= 5 gate the Bowser fight handling
     /*0x4423*/ u8 minigameOpponentsBeatenCount;
-    /*0x4424*/ u8 _4424;
-    /*0x4425*/ u8 _4425;
+    /*0x4424*/ E(u8, BOOL) clearedThisCampaign; // set by challenge_markCleared, cleared by both campaign starts; never read
+    /*0x4425*/ u8 _4425; // set with fileCleared by challenge_markCleared, cleared only by a new campaign on an uncleared file; never read
     /*0x4426*/ u8 captainsBeatenBits; // bit per CHALLENGE_CAPTAIN
     /*0x4427*/ u8 captainsMetBits;
     /*0x4428*/ u8 minigameOpponentsBeatenBits;
@@ -205,7 +205,8 @@ typedef struct _ChallengeState {
     /*0x4437*/ s8 _4437;
     /*0x4438*/ u8 _4438;
     /*0x4439*/ E(u8, BOOL) barrierStands; // the barrier in front of Bowser's area
-    /*0x443A*/ u8 _443A; // the debug menu edits 0x4437 and 0x443A-0x4443
+    /*0x443A*/ u8 _443A; // the debug menu's fade page cycles 0x443B, 0x443D, 0x4437, 0x4440, 0x4442 and 0x443A through 0-3
+                         // and 0x443F through 0-2, beside the *PlainFade flags; nothing else reads them
     /*0x443B*/ s8 _443B;
     /*0x443C*/ s8 minigamePlainFade; // 1: fade out before the minigame instead of showing the captains' portraits
     /*0x443D*/ s8 _443D;

@@ -1015,6 +1015,8 @@ The eight functions match with either setting.
 
 - The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets `ChallengeState.playedWithoutKoopaGreen` when the lineup has no green Koopa.
 - Keep a local pointer to challengeRecruitMask and keep challenge_buildRecruitMask above 30 statements, or the compiler inlines it into challenge_prepareToyField. The menus module uses high and low relocations at .text+0x4C3FA and +0x4C406 for 0x80361C18; it clears 54 bytes, the tracker stride is 0x34, the saved unlock bytes start at 0x80361B20, and the load at 0x800411BC sets a copy length of 0xF7 that excludes the mask.
+- ChallengeState `_4425` is set with `fileCleared` in challenge_markCleared and cleared only by challenge_initNewGame, which runs only when `fileCleared` is 0, so in practice the two always agree. Nothing reads it, so what makes it different is unknown. `_1605` is cleared just before that call and never set or read. `_4430` (cleared when the Bowser Jr. match starts), `_4438` and `_4449` (cleared at a campaign start) have no readers either.
+- The debug fade page cycles ChallengeState `_443B`, `_443D`, `_443F`, `_4437`, `_4440`, `_4442` and `_443A` in the rows between the `*PlainFade` flags, but the game never reads them. They may be the transition type for each event, left over from a build that read them; nothing proves it.
 - `challenge_applyCaptainMatchResult` reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## src/menus/challenge/challenge_message.c

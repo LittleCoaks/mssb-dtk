@@ -603,7 +603,7 @@ void challenge_markCleared(void) {
     s32 captain;
     s32 difficulty;
 
-    challengeState->_4424 = TRUE;
+    challengeState->clearedThisCampaign = TRUE;
     challengeState->_4425 = TRUE;
     challengeState->inProgress = FALSE;
 
