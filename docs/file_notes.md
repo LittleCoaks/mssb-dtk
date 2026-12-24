@@ -245,6 +245,10 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - Enum-shaped values with no enum: the object slots 9..12 passed to releaseAnimObject and loadRunnerActor (one per base runner), and slot 12 in championshipScreen_loadCaptain.
 - `g_MatchHudState[0x9A]` / `[0x9B]` are per-transition step counters and `[0x9E]`, `[0xA0]`, `[0xA2]` are s16 character IDs. `g_MatchHudState` is still a byte array here.
 
+## src/game/match_setup/pause_menu.c
+
+- PauseControl's placeholders are only ever written. `_00E` and `_010` are cleared with `counter` at every screen change, `_1D6`/`_1D7` with `isPaused`, `_1DB`/`_1DC` when the menu opens (match_end.c clears `_1DB` too), and `_21C`/`_21D` with `cpuPitcherChangePending` in initializeAIConstants (at_bat_setup.c). `_209`, `_241` and the padding blocks are never touched. No reader exists, so they keep their offsets.
+
 ## src/game/match_setup/versus_screens.c
 
 - g_pCutsceneState is a pointer to the VsScreenState struct (declared only in this .c). The symbol size 0x288 is probably the pointee size.
