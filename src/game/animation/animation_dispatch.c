@@ -76,8 +76,7 @@ typedef enum _PLAY_ANIM_RESULT {
 } PLAY_ANIM_RESULT;
 
 
-#define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
-#define MINIGAME_SELECTED_SLOT() (g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder])
+#define MINIGAME_SELECTED_SLOT() (g_Minigame.playerSlots.characterIndex[g_Minigame.minigamePlayerSelectedOrder])
 
 #if VERSION >= VERSION_EU
 s16 batterFrameCounts[7][VIDEO_RATES] = {
@@ -801,10 +800,10 @@ void pitcherAnimation(void) {
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (MINIGAME_SELECTED_ORDER < 0) {
+        if (g_Minigame.minigamePlayerSelectedOrder < 0) {
             return;
         }
-        idx = g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER];
+        idx = g_Minigame.playerSlots.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
     }
 
     obj = ANIM_OBJ(idx);
@@ -846,7 +845,7 @@ void pitcherAnimation(void) {
         if (g_Minigame.wallBallRotatePitchersInd != 0) {
             return;
         }
-        idx = MINIGAME_SELECTED_ORDER;
+        idx = g_Minigame.minigamePlayerSelectedOrder;
     }
 
     if (g_PlayAnimState[0] != 0) {
@@ -1013,8 +1012,8 @@ void pitcherAnimation(void) {
                 g_Pitcher.pitcher.x = x;
                 g_Pitcher.pitcher.z = z;
                 if (g_d_GameSettings.minigamesEnabled) {
-                    g_Fielders[(s8)g_Minigame.minigameFielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder]].pos.x = x;
-                    g_Fielders[(s8)g_Minigame.minigameFielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder]].pos.z = z;
+                    g_Fielders[(s8)g_Minigame.minigameFielderIndex[g_Minigame.minigamePlayerSelectedOrder]].pos.x = x;
+                    g_Fielders[(s8)g_Minigame.minigameFielderIndex[g_Minigame.minigamePlayerSelectedOrder]].pos.z = z;
                 } else {
                     g_Fielders[FIELDING_POSITION_PITCHER].pos.x = x;
                     g_Fielders[FIELDING_POSITION_PITCHER].pos.z = z;
@@ -1554,7 +1553,7 @@ void fielderAnimations(void) {
             }
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL &&
-            (s8)fielder->minigamePlayerSlot == (s8)g_Minigame.minigamePlayerSelectedOrder && g_Minigame.wallBallRotatePitchersInd == 0) {
+            (s8)fielder->minigamePlayerSlot == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.wallBallRotatePitchersInd == 0) {
             continue;
         }
 

@@ -201,11 +201,11 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
             g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
-            char_stats = &inMemRoster[g_GameLogic.teamFielding][(s8)g_Minigame.minigamePlayerSelectedOrder];
+            char_stats = &inMemRoster[g_GameLogic.teamFielding][g_Minigame.minigamePlayerSelectedOrder];
             idx = 0;
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
-        idx = g_Minigame.minigameControlStruct[0].characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
+        idx = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.minigamePlayerSelectedOrder];
         char_stats = &inMemRoster[0][idx];
     }
 

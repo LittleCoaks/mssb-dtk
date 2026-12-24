@@ -295,7 +295,7 @@ s16 minigameTuningConstants[VIDEO_RATES][9] = {
 #define TOY_FIELD_COIN_VISIBLE(i) (g_Minigame.coinState[i])
 #define TOY_FIELD_COIN_POSITION(i) (g_Minigame.coinPos[i])
 #define TOY_FIELD_COIN_VELOCITY(i) (g_Minigame.coinVelocity[i])
-#define TOY_FIELD_PITCHER_SLOT (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
+#define TOY_FIELD_PITCHER_SLOT (g_Minigame.minigamePlayerSelectedOrder)
 #define TOY_FIELD_TURN_PLAYER (*(s8*)&g_Minigame.toyField_turnPlayer)
 #define TOY_FIELD_FIELDER_SLOT(i) (g_Minigame.playerSlots.participantSlot[(i)])
 #define TOY_FIELD_FIELDER(slot) g_Fielders[(s8)g_Minigame.minigameFielderIndex[(slot)]]

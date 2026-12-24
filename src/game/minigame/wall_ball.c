@@ -213,7 +213,7 @@ void wallBallPrepareNextBatter(void) {
     g_Minigame.miniGameLatestPoints[3] = 0;
     resetBallValuesBetweenBatters();
     resetPitcherValuesBetweenBatters(0);
-    setPitcherStatsToInMemPitcher(*(s8*)&g_Minigame.minigamePlayerSelectedOrder);
+    setPitcherStatsToInMemPitcher(g_Minigame.minigamePlayerSelectedOrder);
     VEC_COPY(&g_Batter.boxPosition, &initialBoxPosition);
     SetGameStatus(GAME_STATUS_DEFAULT);
 }
@@ -255,7 +255,7 @@ void wallBallPrepareNextPitch(void) {
 
 // .text:0x001158F8 size:0x80
 void wallBallResetPlayState(void) {
-    setPitcherStatsToInMemPitcher(*(s8*)&g_Minigame.minigamePlayerSelectedOrder);
+    setPitcherStatsToInMemPitcher(g_Minigame.minigamePlayerSelectedOrder);
     setDefaultInMemBall();
     setDefaultInMemPitcher();
     setDefaultInMemFielder();
@@ -403,11 +403,11 @@ void wallBallCalculatePointsAndEndTurn(void) {
 
             if (g_Minigame.wallBall_hitNoteBlock == 1) {
                 delta = g_Minigame.wallBall_noteBlockExtraPoints + wallBall_pitchPowerAndCoinTable[10] * multiplier;
-                g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += delta;
+                g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] += delta;
                 g_Minigame.wallBall_noteBlockExtraPoints = 0;
             } else {
-                delta = g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] * multiplier;
-                g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += delta;
+                delta = g_Minigame.miniGameLatestPoints[g_Minigame.minigamePlayerSelectedOrder] * multiplier;
+                g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] += delta;
             }
         } else {
             delta = 0;
@@ -416,11 +416,11 @@ void wallBallCalculatePointsAndEndTurn(void) {
                 s16 half;
                 s16 i;
 
-                half = g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] / 2;
+                half = g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] / 2;
 
-                g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] -= half;
+                g_Minigame.miniGameCurrentPoints[g_Minigame.minigamePlayerSelectedOrder] -= half;
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-                    if (i != (s8)g_Minigame.minigamePlayerSelectedOrder) {
+                    if (i != g_Minigame.minigamePlayerSelectedOrder) {
                         g_Minigame.miniGameCurrentPoints[i] += half / 3;
                     }
                 }
@@ -429,7 +429,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         }
 
         if (g_d_GameSettings.exhibitionMatchInd == 0 &&
-            (s8)g_Minigame.minigamePlayerSelectedOrder == scoutState.humanTeam) {
+            g_Minigame.minigamePlayerSelectedOrder == scoutState.humanTeam) {
             starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_WALL_BALL_NOTE_BLOCKS, delta, g_Minigame.wallBall_hitNoteBlock);
         }
 
@@ -438,7 +438,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         g_Minigame.wallBall_lastPitcherZ = g_Pitcher.pitcherCoord.z;
 #else
         if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE || g_Minigame.multiPlayerInd != 0) {
-            int fielder = g_Minigame.playerSlots.fielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
+            int fielder = g_Minigame.playerSlots.fielderIndex[g_Minigame.minigamePlayerSelectedOrder];
 
             g_Fielders[fielder].pos.x = g_Pitcher.pitcherCoord.x;
             g_Fielders[fielder].pos.z = g_Pitcher.pitcherCoord.z;
@@ -854,7 +854,7 @@ void wallBallHandleWallHit(void) {
             u8 count;
             g_Minigame.wallBallPitchPowerRemaining = -wall->strength;
             wall->state = WALL_BALL_WALL_STATE_BROKEN;
-            g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += wallBall_pitchPowerAndCoinTable[7 + wall->kind];
+            g_Minigame.miniGameLatestPoints[g_Minigame.minigamePlayerSelectedOrder] += wallBall_pitchPowerAndCoinTable[7 + wall->kind];
             count = (u8)wallBall_nCoinsToGenerate[wall->kind];
             for (coin = 0; coin < WALL_BALL_MAX_COINS; coin++) {
                 if (g_Minigame.coinState[coin] == FALSE) {
@@ -871,7 +871,7 @@ void wallBallHandleWallHit(void) {
                     if ((u8)--count == 0) break;
                 }
             }
-            rumblePlayer(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.minigamePlayerSelectedOrder], 0);
         } else {
             wall->tiltAngle = 0.0f;
             wall->tiltVelocity = wallBall_wallMotionConsts[VIDEO_RATE][0];
@@ -1031,7 +1031,7 @@ void wallBallClearInputs(void) {
 void wallBallAIPitches(void) {
     MiniGameStruct* minigame = &g_Minigame;
     int i = 0;
-    u8 difficulty = minigame->playerSlots.aiStrength[(s8)minigame->minigamePlayerSelectedOrder];
+    u8 difficulty = minigame->playerSlots.aiStrength[minigame->minigamePlayerSelectedOrder];
     s16 minimum = 0;
     s16 maximum = S16_MAX;
     int lastSpecial = 0;
@@ -1091,7 +1091,7 @@ void wallBallMultiplayer_AIControl(void) {
     do {
         s8 character = g_Minigame.playerSlots.characterIndex[i];
         if (character < 0 || character >= 4) continue;
-        if ((s8)i != (s8)g_Minigame.minigamePlayerSelectedOrder) continue;
+        if ((s8)i != g_Minigame.minigamePlayerSelectedOrder) continue;
         if (!g_Minigame.playerSlots.aiControlledInd[i]) continue;
 
         g_Minigame.portOfAIBeingProcessed[character] = TRUE;

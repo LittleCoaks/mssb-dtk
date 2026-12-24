@@ -162,7 +162,7 @@ void updatePitcherChargeEffect(void) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled != FALSE) {
-        actor = g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder];
+        actor = g_Minigame.playerSlots.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
     }
     if (timer < 0) {
         return;
