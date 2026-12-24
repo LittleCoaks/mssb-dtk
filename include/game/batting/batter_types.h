@@ -85,12 +85,12 @@ typedef struct _InMemBatterType {
     /*0xA5*/ bool moonShotInd;
     /*0xA6*/ u8 beginningOfABAnimationOccuring;
     /*0xA7*/ u8 batterIsBeingCentredInd;
-    /*0xA8*/ u8 invisibleBallForPeachStarHit;
+    /*0xA8*/ u8 invisibleBallForPeachDaisyStarHit;
     /*0xA9*/ E(u8, STICK_SIDEWAYS_INPUT) inputDirection;
     /*0xAA*/ u8 chemLinksOnBase;
     /*0xAB*/ u8 runnersOnBase;
     /*0xAC*/ E(s8, HIT_TYPE) hitType;
-    /*0xAD*/ E(u8, BALL_HITTABLE) isBallInHittableZone;
+    /*0xAD*/ E(u8, BALL_HITTABLE) ballHittableState;
     /*0xAE*/ u8 swungInHittableZoneInd; // the ball could be hit when the swing started, whether or not it was
     /*0xAF*/ E(u8, REGULAR_STAR_SWING) nonCaptainStarSwingActivated;
 } InMemBatterType; // size: 0xb0

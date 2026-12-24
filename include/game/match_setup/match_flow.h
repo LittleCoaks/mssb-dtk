@@ -26,7 +26,7 @@ void loadRunnersThenStartPlay(void);
 void endOfMatch(void);
 void challenge_onGameEnd(void);
 void endOfGameCheck(int afterRunScored);
-void inningImportanceAI(void);
+void resetInningState(void);
 void switchHalfInning(void);
 void inningChange(void);
 void goToInningTransitionOrEndOfGame(void);

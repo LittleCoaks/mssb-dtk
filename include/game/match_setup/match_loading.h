@@ -27,7 +27,7 @@ void clearHudPopupQueue(void);
 void toyFieldCharacterFile_onLoaded(int file, int dest, int player);
 int updateToyFieldCharacterLoad(void);
 void loadToyFieldCharacterFiles(void);
-int reloadFieldModelsStep(int frame);
+int loadLineupModelsStep(int frame);
 void loadPracticeFiles(void);
 void loadMinigameFiles(void);
 void loadMatchFiles(void);

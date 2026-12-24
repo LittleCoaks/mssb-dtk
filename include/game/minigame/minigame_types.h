@@ -444,7 +444,7 @@ typedef struct _MiniGameStruct {
     /*0x1D7C*/ InputStruct aiInputs[MINIGAME_PLAYER_COUNT]; // synthetic pad input of AI-controlled players, read in place of g_Controls
     /*0x1DBC*/ u8 isAIControlled[MINIGAME_PLAYER_COUNT];
     /*0x1DC0*/ u8 ccs_aiControlledInd[MINIGAME_PLAYER_COUNT];
-    /*0x1DC4*/ u8 portOfAIBeingProcessed[MINIGAME_PLAYER_COUNT];
+    /*0x1DC4*/ u8 aiInputInd[MINIGAME_PLAYER_COUNT];
     /*0x1DC8*/ u8 aiDrivenInputInd[MINIGAME_PLAYER_COUNT];
     /*0x1DCC*/ union {
         struct {

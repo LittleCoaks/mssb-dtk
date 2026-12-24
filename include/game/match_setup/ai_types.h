@@ -53,7 +53,7 @@ typedef struct {
     /* 0x28 */ f32 batterAIDesiredXPosInBox;
     /* 0x2C */ f32 batterAIDesiredZPosInBox;
     /* 0x30 */ f32 batterAITrackBallPoorlyOffset;
-    /* 0x34 */ f32 aIMoundLocationX;
+    /* 0x34 */ f32 aIDesiredMoundX;
     /* 0x38 */ f32 aiPitchCurveEndingX;
     /* 0x3C */ f32 _3C;
     /* 0x40 */ s16 AIFrameToBeginPitch;

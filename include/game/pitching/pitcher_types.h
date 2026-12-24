@@ -143,7 +143,7 @@ typedef struct _InMemPitcherType {
     /*0x14F*/ u8 strikeZoneProcessNumber;
     /*0x150*/ u8 specialPitchTypeCode;
     /*0x151*/ u8 frameBallCanStartBeingControlled; // first frame past pitchZ_whenAirResistanceStarts
-    /*0x152*/ u8 pitchInAirInd;
+    /*0x152*/ u8 framePitchPassesMound; // 0 until it is known
     /*0x153*/ u8 cancelParabolicAdjustmentInd;
     /*0x154*/ u8 pitchDidntResultInLiveBallInd;
     /*0x155*/ u8 framesUntilUnhittable;

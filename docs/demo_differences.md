@@ -91,7 +91,7 @@ In the source, `#if VERSION >= VERSION_JP` marks the code that the demos lack. T
 | writeSaveTask | IO errors are treated like any failure. Always shows the failed message and waits for it to close. |
 | checkCardTask, startMemoryCardCheck | The first shows the "no card" message itself and waits. The second clears cardDeclined. |
 | memoryCardCheckTask | Always checks, 29 steps, no "read failed" or "IO error" steps. "No" to delete does nothing. Messages stay until answered. |
-| mcard_scene | Reset is locked while the card is in use, like US and unlike JP. An extra slot load/save task is never called; `unused_loadSaveTask` is absent; `unused_loadSaveSlotTask` doesn't count a wrong device as an inserted card. |
+| mcard_scene | Reset is locked while the card is in use, like US and unlike JP. An extra slot load/save task is never called; `unused_loadSaveTask` is absent; `loadSaveSlotTask` doesn't count a wrong device as an inserted card. |
 | mcard_message_box | The OK box still handles input in the frame it is asked to close and returns YES. The yes/no box can't be asked to close. The waiting message closes when the card timer runs out. resetAllowed isn't changed. The US demo uses sprite ids 419–421. |
 
 ## Menus, Challenge mode, debug module and SDK

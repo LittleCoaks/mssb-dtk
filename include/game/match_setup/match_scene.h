@@ -5,7 +5,7 @@
 #include "main/system/scene_task_list.h"
 
 void manageEventStates(void);
-void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state);
+void setHudRecordDigit(DrawingSceneStruct* node, int slot, int handle, int state);
 void unregisterMatchHudObjects(void);
 void animateMatchScene(void);
 void initMatchHud(void);

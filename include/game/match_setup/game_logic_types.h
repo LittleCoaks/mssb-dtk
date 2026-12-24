@@ -16,7 +16,7 @@ typedef enum _GAME_STATUS {
     /* 0x07 */ GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY,
     /* 0x08 */ GAME_STATUS_TRANSITION,
     /* 0x09 */ GAME_STATUS_END_OF_GAME,
-    /* 0x0A */ GAME_STATUS_0xA,
+    /* 0x0A */ GAME_STATUS_LOAD_RUNNERS, // loads the runners, then starts the next play
     /* 0x0B */ GAME_STATUS_PAUSED,
     /* 0x0C */ GAME_STATUS_0xC,
     /* 0x0D */ GAME_STATUS_HOW_TO_PLAY_SCREEN,

@@ -30,7 +30,7 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType);
 void processLandedBallBouncing(void);
 void processBallInAir_Landed(void);
 void calcHowFoulTheBallWillBe(void);
-f32 ballDistCalculator(f32 x, f32 z);
+f32 calcDistanceFromBallPath(f32 x, f32 z);
 void setDeadBall_ballDead(void);
 void setDeadBall_groundRuleDoubleOrBallDead(void);
 void setDeadBall_homeRun(void);

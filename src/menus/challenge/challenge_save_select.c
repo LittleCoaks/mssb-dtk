@@ -81,7 +81,7 @@ extern void saveSelect_chooseFileOption(void);
 extern void saveSelect_updateDelete(void);
 extern void saveSelect_loadSavedTeam(void);
 #if VERSION < VERSION_JP // the demos read the file from the card again. The later versions don't use this function
-extern void unused_startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind);
+extern void startLoadSaveSlotTask(u8 slot, u8 port, u8 chan, u8 async, u8 blockMask, u8 challengeSlot, u8 dialogKind);
 #endif
 
 
@@ -557,7 +557,7 @@ void saveSelect_update(void) {
         case MCARD_ANSWER_A_BUTTON:
         case MCARD_ANSWER_YES:
 #if VERSION < VERSION_JP // the demos read the file from the card again
-            unused_startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
+            startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
             saveSelectState = SAVE_SELECT_SAVING;
 #else
             applyLoadedSaveData(2, Static_Stats_Tables.selectedChallengeFile);
@@ -753,7 +753,7 @@ void saveSelect_chooseFileOption(void) {
             break;
         case FILE_OPTION_CONTINUE:
 #if VERSION < VERSION_JP // the demos read the file from the card again
-            unused_startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
+            startLoadSaveSlotTask(0, 0, 0, 0, 2, Static_Stats_Tables.selectedChallengeFile, 0);
 #else
             applyLoadedSaveData(2, Static_Stats_Tables.selectedChallengeFile);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
