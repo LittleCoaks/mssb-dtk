@@ -612,7 +612,7 @@ void setDefaultInMemFielder(void) {
         fielder->wallJumpStatus = WALL_JUMP_STATUS_NONE;
         fielder->wallActionCountDown = 0;
         fielder->runningCatchCountDown = 0;
-        fielder->_0263 = 0;
+        fielder->hideModel = 0;
         fielder->runningCatchInd = FALSE;
         fielder->suctionCatchInd = FALSE;
         fielder->catchAnimation = CATCH_ANIMATION_NONE;
@@ -795,7 +795,7 @@ void fielderResetAndStoreValuesEachFrame(void) {
         g_Fielders[i]._020B_stored = g_Fielders[i]._020B;
         g_Fielders[i]._020B = 0;
         g_Fielders[i].needToMoveToCatchThrownBall = 0;
-        g_Fielders[i]._0263 = 0;
+        g_Fielders[i].hideModel = 0;
     }
 
     if (g_Ball.framesSinceHit == 1 ||

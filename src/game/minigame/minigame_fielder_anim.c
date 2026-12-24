@@ -247,7 +247,7 @@ void updateMinigameFielderAnimations(void) {
             }
             obj->terrain = fielder->terrainUnderfoot;
 
-            if (g_Fielders[j]._0263 != 0) {
+            if (g_Fielders[j].hideModel != 0) {
                 obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {

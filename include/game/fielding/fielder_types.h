@@ -574,7 +574,7 @@ typedef struct _InMemFielder {
     /*0x260*/ u8 runningCatchInd;
     /*0x261*/ E(u8, ACTION_ANGLE_TYPE) actionAngleType;
     /*0x262*/ u8 runningCatchCountDown;
-    /*0x263*/ u8 _0263;
+    /*0x263*/ u8 hideModel; // nonzero: the model is not drawn this frame (DRAW_MODE_NOT_DRAWN); cleared every frame, never set
     /*0x264*/ u8 caughtBallInAir;
     /*0x265*/ u8 suctionCatchInd;
     /*0x266*/ u8 _0266;
