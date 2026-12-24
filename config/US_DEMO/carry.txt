@@ -141,8 +141,8 @@ size   menus fileOptionNames_saveSelectUI 0xC0
 # minigame_framework.c: four functions of one shape, in the finished game's order.
 pair   game minigame_getAIDrivenInputInd 0x105DC4
 size   game minigame_getAIDrivenInputInd 0x44
-pair   game AI_getPort 0x105E08
-size   game AI_getPort 0x44
+pair   game minigame_getAiInputInd 0x105E08
+size   game minigame_getAiInputInd 0x44
 pair   game minigame_getCcsAIControlledInd 0x105E4C
 size   game minigame_getCcsAIControlledInd 0x44
 pair   game minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased 0x105E90
@@ -417,7 +417,7 @@ symbol main sCardTitle = .rodata:0x800E1CE0; // type:object size:0x19 scope:loca
 symbol main sCardComment = .rodata:0x800E1CFC; // type:object size:0xF scope:local
 extract sCardTitle card/sCardTitle.inc
 extract sCardComment card/sCardComment.inc
-symbol main unused_startLoadSaveSlotTask = .text:0x8003C704; // type:function size:0x90
+symbol main startLoadSaveSlotTask = .text:0x8003C704; // type:function size:0x90
 pair main applyLoadedSaveData 0x8003E730
 split main main/mcard/mcard_scene.c extab 0x80005F38 0x80005F88
 split main main/mcard/mcard_scene.c extabindex 0x80007994 0x80007A0C

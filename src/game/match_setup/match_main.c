@@ -282,7 +282,7 @@ void initGameState(void) {
     home = g_d_GameSettings.home_AwaySetting;
     g_GameLogic.AIDifficulty0Special3Weak[0] = inningSetting.aiDifficulty;
     g_GameLogic.AIDifficulty0Special3Weak[1] = inningSetting.aiDifficulty;
-    configureTeamsForGame_Unused(0, home, g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting],
+    configureTeamsForGame(0, home, g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting],
                                  g_d_GameSettings.challengeCaptains[g_d_GameSettings.home_AwaySetting ^ 1]);
     if (mode == GAME_TYPE_PRACTICE) {
         g_GameLogic.AIDifficulty0Special3Weak[home] = 1;
@@ -409,7 +409,7 @@ void SetGameStatus(int status) {
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
-void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1) {
+void configureTeamsForGame(int battingTeamIsHome, int homeTeamInd, int team0, int team1) {
     g_GameLogic.battingTeamIsHome = battingTeamIsHome;
     g_GameLogic.fieldingTeamIsHome = battingTeamIsHome ^ 1;
     g_GameLogic.homeTeamInd = homeTeamInd;

@@ -3727,9 +3727,9 @@ u32 minigame_getCcsAIControlledInd(s8 player) {
     return 0;
 }
 
-u32 AI_getPort(s8 player) {
+u32 minigame_getAiInputInd(s8 player) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
-        return g_Minigame.portOfAIBeingProcessed[player];
+        return g_Minigame.aiInputInd[player];
     }
     return 0;
 }

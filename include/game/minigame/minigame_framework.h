@@ -189,7 +189,7 @@ void minigamePauseMenuUpdate(void);
 void minigamePauseHelpUpdate(void);
 u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8);
 u32 minigame_getCcsAIControlledInd(s8 player);
-u32 AI_getPort(s8);
+u32 minigame_getAiInputInd(s8);
 u32 minigame_getAIDrivenInputInd(s8 player);
 int minigame_compareDisplayedPoints(const void* a, const void* b);
 int minigame_getLeadingPlayer(void);

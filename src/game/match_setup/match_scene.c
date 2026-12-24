@@ -837,7 +837,7 @@ void unregisterMatchHudObjects(void) {
 }
 
 // .text:0x000972A0 size:0x28 mapped:0x806D6334
-void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state) {
+void setHudRecordDigit(DrawingSceneStruct* node, int slot, int handle, int state) {
     setUIPartTextureFromElement(node, slot, handle, 0x28, state);
 }
 

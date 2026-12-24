@@ -2151,7 +2151,7 @@ retry: // goto: an endless loop with breaks does not match
 }
 
 // .text:0x00009ACC size:0x4A4 mapped:0x80648B60
-void css_restoreRosterStats(u16 team) {
+void css_fillRosterWithCaptain(u16 team) {
     s32 i;
     s32 slotTeam;
     CharacterStats *dst;
@@ -2298,7 +2298,7 @@ void css_calcDebugRosterColors(void) {
 }
 
 // .text:0x00008CF8 size:0x8E0 mapped:0x80647D8C
-void css_backupRosterStats(u16 team) {
+void css_updateCaptainFilledRoster(u16 team) {
     CharacterStats *dst;
     CharacterStats *src;
     s32 slotTeam;
@@ -2330,7 +2330,7 @@ void css_backupRosterStats(u16 team) {
                 cssRosterCharIDs[team][i] = inMemRoster[team][i].stats.CharID;
             }
         }
-        css_restoreRosterStats(team);
+        css_fillRosterWithCaptain(team);
     } else if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME) {
         for (slotTeam = 0; slotTeam < TEAMS_PER_GAME; slotTeam++) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {

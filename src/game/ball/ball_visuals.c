@@ -365,7 +365,7 @@ void ballAnimations(void) {
              // the demos show the ball for longer after a hit
              g_Pitcher.currentStateFrameCounter < DEMO_VALUE(10, 1) || g_FieldingLogic.liveBallReason) &&
             g_Ball.wallHitCount < 2 && !g_Batter.hitByPitch && !g_Pitcher.peachDaisyStarAnimationOn &&
-            !g_Batter.invisibleBallForPeachStarHit &&
+            !g_Batter.invisibleBallForPeachDaisyStarHit &&
             (g_d_GameSettings.StadiumID != STADIUM_ID_YOHSI_PARK || !g_Ball.pauseBallMovementWhenInPlant) &&
             (!(g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT ||
                g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT ||
@@ -516,7 +516,7 @@ void ballVisuals_updateLandingMarker(void) {
 #if VERSION >= VERSION_JP // the demos hide the marker while the ball itself is invisible
     if (g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_PEACH || g_Ball.currentStarSwing2 == CAPTAIN_STAR_TYPE_DAISY) {
 #else
-    if (g_Batter.invisibleBallForPeachStarHit) {
+    if (g_Batter.invisibleBallForPeachDaisyStarHit) {
 #endif
         return;
     }

@@ -185,7 +185,7 @@ void setInitialFielderMovements_restOfFielders(void);
 void setIntendedLocationAheadOfBallPath(int fielderIndex, f32* outX, f32* outZ);
 void autoMovement13_GoTowardsBallAsBackUp(int fielderIndex);
 void autoMovement6_outfielderNoCatch_Phase2(int fielderIndex);
-void autoMovement7_8_outfiederNoCatch_Phase1(int fielderIndex);
+void autoMovement7_8_outfielderNoCatch_Phase1(int fielderIndex);
 void releaseCoverAssignment_outOfLine(int fielderIndex);
 void fielding_reassignBaseCoverage(void);
 void setInitialFielderMovements_CoverBases(void);

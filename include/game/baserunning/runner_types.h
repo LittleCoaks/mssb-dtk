@@ -230,7 +230,7 @@ typedef struct _InMemRunnerType {
     /*0x131*/ u8 runnerDidntReachOnError;
     /*0x132*/ u8 countsTowardRBI; // whether a run by this runner adds to the batter's RBIs; the run counts either way
     /*0x133*/ E(u8, LEADOFF_STATUS) leadOffStatus;
-    /*0x134*/ u8 unused_const_1;
+    /*0x134*/ u8 always1_aiDecidesInd;
     /*0x135*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionDesired;
     /*0x136*/ E(u8, RUNNER_MOVEMENT_TYPE) nextDirectionBeingProcessed;
     /*0x137*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionCode;

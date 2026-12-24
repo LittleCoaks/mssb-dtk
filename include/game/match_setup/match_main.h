@@ -5,7 +5,7 @@
 #include "game/camera/cutscene_state.h"
 
 void resetCount(void);
-void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1);
+void configureTeamsForGame(int battingTeamIsHome, int homeTeamInd, int team0, int team1);
 void SetGameStatus(int status);
 void exitToMenuControl(void);
 void initGameState(void);
