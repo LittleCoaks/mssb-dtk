@@ -10,16 +10,17 @@ file sits where it does, and how much that placement is worth trusting.
 
 Three kinds of evidence, in descending strength:
 
-1. **Named functions in the file.** After the Ghidra name import, 663 of 1769
-   `src/game` functions (37%) carry real names. Where most of a file is named
-   and the names agree on a theme, the purpose is not really in doubt.
-2. **Call graph.** For files that are still mostly placeholders, what they call
-   is very diagnostic — 181 calls to `overrideUIPartTexture` says "icon/HUD management"
+1. **Named functions in the file.** 2,372 of the 2,404 `src/game` functions
+   (99%) have names. Where the names agree on a theme, the purpose is not really
+   in doubt.
+2. **Call graph.** For files that were mostly placeholders when they were sorted,
+   what they call is very diagnostic — 181 calls to `overrideUIPartTexture` says "icon/HUD management"
    regardless of what the functions are called.
 3. **Section layout.** A unit with `text=0` has no code at all and cannot be a
    gameplay file whatever its neighbours do.
 
-Every row is tagged:
+Every row is tagged. The tags date from when the files were sorted, and most
+functions have been named since:
 
 | tag | meaning |
 |---|---|
@@ -36,20 +37,21 @@ reads like a fact.
 
 The **was** column carries each file's original split-tool name, so anything
 that still refers to a file as `rep_720` -- Ghidra, older commits, notes --
-can be looked up here. Counts are `functions (named)` and total function bytes.
+can be looked up here. Counts are `functions (named)` and total function bytes,
+for the USA version on 2026-12-23.
 
 ---
 
-## ball/ — 7 files, 82 fns (59 named)
+## ball/ — 7 files, 83 fns (81 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `ball_collision_burst.c` | `rep_3C80` | 1 (0) | 556 | Particle burst and emitter when the ball hits the stadium (water roll, burst by collision type); sole caller `ballCollisionLogic`. Was `ball_contact_burst.c` until 2026-12-17. | med |
-| `ball_fielder_collision.c` | `rep_4090` | 5 (2) | 4,808 | Ball↔fielder collision detection. | med |
-| `ball_physics.c` | `rep_540` | 44 (34) | 40,344 | Core ball state machine: bounce/roll, air→landed, fair/foul, dead ball, ground-rule double, hit classification, throw-time estimation. | high |
+| `ball_collision_burst.c` | `rep_3C80` | 1 (1) | 556 | Particle burst and emitter when the ball hits the stadium (water roll, burst by collision type); sole caller `ballCollisionLogic`. Was `ball_contact_burst.c` until 2026-12-17. | med |
+| `ball_fielder_collision.c` | `rep_4090` | 5 (5) | 4,808 | Ball↔fielder collision detection. | med |
+| `ball_physics.c` | `rep_540` | 44 (44) | 40,344 | Core ball state machine: bounce/roll, air→landed, fair/foul, dead ball, ground-rule double, hit classification, throw-time estimation. | high |
 | `ball_trajectory.c` | `rep_17E0` | 1 (1) | 672 | `categorizeBallTrajectory` only. | high |
-| `ball_visuals.c` | `rep_EA0` | 20 (11) | 11,672 | Trail effect, spin, animation sub-passes. | high |
-| `collision_primitives.c` | `rep_D0` | 4 (4) | 2,960 | Bounding boxes, triangles, stadium hazards. | high |
+| `ball_visuals.c` | `rep_EA0` | 20 (18) | 11,672 | Trail effect, spin, animation sub-passes. | high |
+| `collision_primitives.c` | `rep_D0` | 5 (5) | 3,024 | Bounding boxes, triangles, stadium hazards. | high |
 | `foul_detection.c` | `rep_1CB8` | 7 (7) | 1,348 | Foul determination and terrain/fielder catchability tests. | high |
 
 ## batting/ — 9 files, 92 fns (all named)
@@ -57,7 +59,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `at_bat_results.c` | `auto_00_0009CD90` | 17 (17) | 7,508 | At-bat result codes (`DETAILED_RESULT`): outs, strikeouts/walks, bunts, forced runners; `setAtBatResult`, `iterateBatter`; array shuffles and weighted random picks. | high |
-| `batter.c` | `game_batter` | 25 (25) | 16,184 | Batter at-bat: swing/bunt decisions, contact and hit-type calculation, launch angle and power, star swings. Nearly fully named. | high |
+| `batter.c` | `game_batter` | 25 (25) | 18,668 | Batter at-bat: swing/bunt decisions, contact and hit-type calculation, launch angle and power, star swings. Nearly fully named. | high |
 | `batter_ai.c` | `rep_8C8` + `auto_00_00020A60` | 18 (18) | 10,052 | The CPU batter: `batterAIPlanNextPitch` rolls its plan before each pitch (swing type, bunt, steal, where to stand), then it reads and follows the pitch in the box, decides whether to offer (`batterAIRollSwingAtPitch`) and picks the swing frame and stick. Its tables are in `match_setup/ai_tables.c`, described in `batter_ai.h`. | high |
 | `charge_effects.c` | `rep_1F58` | 13 (13) | 4,368 | The charge-up effect of batters and pitchers: particles drawn in (`chargeEffect_*`), the pulsing colour on the model (`chargeTex_*`) and the glow at full charge (`chargeGlow_*`). | high |
 | `star_effect_glow.c` | `data_only/rep_3B70` | 2 (2) | 964 | An additive glow quad at the captain star-effect position (shared effects block `+0x440`, set by `scene_effects.c` for star swings and star pitches): `starEffectGlow_queue` builds it, smaller before contact and larger once the ball is hit, and `starEffectGlow_draw` is its draw callback. Nothing calls `starEffectGlow_queue`, so it looks like leftover code; which captain it served is unknown (it links between `star_swing_peach_daisy.c` and `stat_book.c`). `.data 0x271A8-0x273DC` ends at the last eight-byte object. Leave the next four bytes unassigned for alignment. | inferred |
@@ -66,28 +68,28 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `star_swing_peach_daisy.c` | `rep_3AE8` | 5 (5) | 2,708 | The Peach and Daisy star swing and star pitch effect: finds where the ball will be, spawns the effect towards it, and tells `ball_physics.c` when Daisy's hidden ball reappears. | high |
 | `star_swing_wario_waluigi.c` | `rep_3D50` | 2 (2) | 888 | Wario / Waluigi branch of the captain star-swing effect dispatch: the garlic trail, the burst when the ball splits, and the decoy's trail. | high |
 
-## pitching/ — 5 files, 69 fns (39 named)
+## pitching/ — 5 files, 69 fns (all named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `perfect_pitch_gfx.c` | `rep_2308` | 8 (1) | 2,040 | Perfect-pitch graphics. | med |
-| `pitcher.c` | `rep_1200` | 42 (23) | 25,812 | Windup, release, curve, physics constants, pickoffs, count/at-bat reset. | high |
+| `perfect_pitch_gfx.c` | `rep_2308` | 8 (8) | 2,040 | Perfect-pitch graphics. | med |
+| `pitcher.c` | `rep_1200` | 42 (42) | 25,812 | Windup, release, curve, physics constants, pickoffs, count/at-bat reset. | high |
 | `pitcher_ai.c` | `rep_940` | 10 (10) | 3,740 | Pitch selection, curve direction, mound movement, and the AI pickoff roll and execution (`pitcherAIDecidePickoff`, `aIPickoff`). | high |
-| `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD0-0xA018` begins three words before the texture array at `0x9FDC`. | med |
-| `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`pitcherRelief_pickReliever`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
+| `pitcher_fire_effect.c` | `rep_2390` | 4 (4) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD0-0xA018` begins three words before the texture array at `0x9FDC`. | med |
+| `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (5) | 1,612 | Reliever swap on low stamina (`pitcherRelief_pickReliever`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
 
-## baserunning/ — 1 file, 78 fns (48 named)
-
-| file | was | fns (named) | bytes | purpose | conf |
-|---|---|---|---|---|---|
-| `runner.c` | `rep_13B8` | 78 (48) | 55,544 | Human and AI baserunning: direction input, base rounding, overrun, slide/body-check, position and RBI tracking. | high |
-
-## fielding/ — 2 files, 284 fns (196 named)
+## baserunning/ — 1 file, 78 fns (all named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `fielder.c` | `rep_AC8` | 225 (165) | 214,836 | Largest gameplay unit. Fielder behaviour end to end: per-frame movement and position, the 29-entry `autoMovement` dispatch table, fielder selection, catches (dive/run/jump/bobble), throw interception and cutoff positioning, wall jumps and clambers, knockouts, minigame fielding. | high |
-| `fielder_ai.c` | `rep_18E8` | 59 (31) | 51,548 | Which runner to target, throw-vs-chase, tag plays, throw/run timing estimates. | high |
+| `runner.c` | `rep_13B8` | 78 (78) | 55,544 | Human and AI baserunning: direction input, base rounding, overrun, slide/body-check, position and RBI tracking. | high |
+
+## fielding/ — 2 files, 284 fns (283 named)
+
+| file | was | fns (named) | bytes | purpose | conf |
+|---|---|---|---|---|---|
+| `fielder.c` | `rep_AC8` | 225 (225) | 214,836 | Largest gameplay unit. Fielder behaviour end to end: per-frame movement and position, the 29-entry `autoMovement` dispatch table, fielder selection, catches (dive/run/jump/bobble), throw interception and cutoff positioning, wall jumps and clambers, knockouts, minigame fielding. | high |
+| `fielder_ai.c` | `rep_18E8` | 59 (58) | 51,548 | Which runner to target, throw-vs-chase, tag plays, throw/run timing estimates. | high |
 
 ## camera/ — 2 files, 130 fns (126 named)
 
@@ -96,44 +98,44 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `camera.c` | `rep_720` | 76 (74) | 36,024 | All in-match camera work: live-ball tracking, replay cameras, fielder-action zoom, pause-menu angles, Bob-omb Derby camera. | high |
 | `camera_script.c` | `rep_3090` + gap `0xFBD58` (camera scene switching) | 54 (52) | 45,400 | Camera-script interpreter: per-scene scripts (`camSceneScripts`) of `CAM_CMD` commands and their arguments, run by `camScript_runCommands` (state in `CamScript`; some commands call `animation_init` setups and `scene_effects`), scene switching (`camera_switchScene`, `camera_replay`), filter steps, and the script heap and data-file load (`camScript_allocMotionBuffers`, `camScript_loadMotionFile`). Also evaluates the camera motion files, samples splines and follows fielders, runners and the ball. Formerly misread as transform math. | high |
 
-## animation/ — 8 files, 131 fns (57 named)
+## animation/ — 8 files, 131 fns (124 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `actor_transform.c` | `rep_3F60` | 9 (2) | 3,432 | Actor transform/animation update, chemistry-link graphics. | med |
-| `animation_dispatch.c` | `rep_E08` | 29 (28) | 28,068 | Central dispatcher — per-role entry points for fielder, runner, batter, pitcher, minigame, match. | high |
-| `animation_init.c` | `rep_A78` | 7 (1) | 2,044 | `initVsSituations` plus the helpers that apply animation setup-table entries; the camera-script VM calls them. | med |
+| `actor_transform.c` | `rep_3F60` | 9 (9) | 3,432 | Actor transform/animation update, chemistry-link graphics. | med |
+| `animation_dispatch.c` | `rep_E08` | 29 (29) | 28,068 | Central dispatcher — per-role entry points for fielder, runner, batter, pitcher, minigame, match. | high |
+| `animation_init.c` | `rep_A78` | 7 (6) | 2,044 | `initVsSituations` plus the helpers that apply animation setup-table entries; the camera-script VM calls them. | med |
 | `defence_animation.c` | `rep_FE0` | 4 (3) | 1,544 | `animateDefence` (writes `hugeAnimStruct` objects 0–8 for the fielders), `computeAdjustedFielderOrientation`, `hideAllFielderModels`. | high |
 | `offence_animation.c` | `rep_1090` | 6 (4) | 1,092 | `animateOffence`: writes `hugeAnimStruct` objects 9–12 from `g_Runners`; called next to `animateDefence` in the per-frame chain. | high |
-| `keyframed_sprite_effect.c` | `hud/rep_21F8` | 3 (3) | 952 | A 16-frame keyframed sprite effect drawn through `scene_effects.c`'s sprite-animation player (`fn_3_BF8F8`) with its own node evaluator (scale, X translate, Y/Z rotation, alpha), the shared effects textures and a SRCALPHA/DSTALPHA blend. Nothing calls `keyframedSpriteEffect_draw`/`_stop` or writes its state, so it looks like leftover code; not a HUD element, hence `animation/`. What it showed is unknown. | inferred |
-| `scene_effects.c` | `rep_1E08` | 57 (13) | 26,372 | Sprites, dust clouds, sun, fireworks, contact-word sprites, pause-state visuals. | med |
-| `star_sparks.c` | `rep_3E58` | 16 (3) | 7,524 | Star-spark particle effects over a shared template: `fieldingSpawnSpark`/`starSparks_startForFieldingAbility` (used by fielders and runners), star-swing transforms (`starSparks_spawnAtBall`), and the Magikoopa catch animation. | med |
+| `keyframed_sprite_effect.c` | `hud/rep_21F8` | 3 (3) | 968 | A 16-frame keyframed sprite effect drawn through `scene_effects.c`'s sprite-animation player (`fn_3_BF8F8`) with its own node evaluator (scale, X translate, Y/Z rotation, alpha), the shared effects textures and a SRCALPHA/DSTALPHA blend. Nothing calls `keyframedSpriteEffect_draw`/`_stop` or writes its state, so it looks like leftover code; not a HUD element, hence `animation/`. What it showed is unknown. | inferred |
+| `scene_effects.c` | `rep_1E08` | 57 (54) | 26,372 | Sprites, dust clouds, sun, fireworks, contact-word sprites, pause-state visuals. | med |
+| `star_sparks.c` | `rep_3E58` | 16 (16) | 7,524 | Star-spark particle effects over a shared template: `fieldingSpawnSpark`/`starSparks_startForFieldingAbility` (used by fielders and runners), star-swing transforms (`starSparks_spawnAtBall`), and the Magikoopa catch animation. | med |
 
-## hud/ — 5 files, 66 fns (33 named)
+## hud/ — 5 files, 66 fns (65 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
-| `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
-| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setUIPartTextureFromElement`. | med |
-| `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
+| `hud_gauges.c` | `rep_1770` | 15 (15) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
+| `hud_scoreboard.c` | `rep_16B8` | 43 (43) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
+| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (3) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setUIPartTextureFromElement`. | med |
+| `runner_items.c` | `rep_9B0` | 4 (3) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
 | `toyfield_score_update.c` | `rep_1668` + `auto_00_0009143C` | 1 (1) | 228 | `hud_ScoreUpdate_ToyFieldOffScreenPlayers`: queues the off-screen-player and RBI score-update drawing functions. Matching. | high |
 
-## math/ — 2 files, 34 fns (31 named)
+## math/ — 2 files, 35 fns (all named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `game_math.c` | `rep_1838` | 26 (24) | 5,524 | Angle and vector library: short-angle↔radian conversion, `atan2`, normalisation, line intersection, clamping, game RNG. | high |
-| `spline.c` | `rep_140` | 8 (7) | 8,496 | Generic 2D/3D spline build, resample and evaluate; `spline2D_evaluatePoints` is the baserunning wrapper. Also used by the camera, scene effects and Star Dash. | high |
+| `game_math.c` | `rep_1838` | 27 (27) | 5,560 | Angle and vector library: short-angle↔radian conversion, `atan2`, normalisation, line intersection, clamping, game RNG. | high |
+| `spline.c` | `rep_140` | 8 (8) | 8,496 | Generic 2D/3D spline build, resample and evaluate; `spline2D_evaluatePoints` is the baserunning wrapper. Also used by the camera, scene effects and Star Dash. | high |
 
-## sound/ — 2 files, 56 fns (20 named)
+## sound/ — 2 files, 56 fns (55 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `m_sound.c` | *(unchanged)* | 39 (19) | 22,208 | Stadium emitters, ball-bounce SFX, height-based adjustment, at-bat cues, replay transition. | high |
-| `sound_bank_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load steps that load, push and free sound banks: per-character voice banks, per-stadium banks and minigame banks (`audioFileDescriptors`, `fn_800216F8`/`fn_80021518`/`fn_800214D0`), called from `match_loading.c`. Was `match_setup/character_loading.c` until 2026-12-17. | med |
+| `m_sound.c` | *(unchanged)* | 39 (39) | 22,208 | Stadium emitters, ball-bounce SFX, height-based adjustment, at-bat cues, replay transition. | high |
+| `sound_bank_loading.c` | gap `0x90754` | 17 (16) | 2,464 | Match-load steps that load, push and free sound banks: per-character voice banks, per-stadium banks and minigame banks (`audioFileDescriptors`, `fn_800216F8`/`fn_80021518`/`fn_800214D0`), called from `match_loading.c`. Was `match_setup/character_loading.c` until 2026-12-17. | med |
 
-## match_setup/ — 19 files, 122 fns (91 named)
+## match_setup/ — 19 files, 149 fns (148 named)
 
 The glue that stands a match up and tears it down — loading and transition state,
 controller input, the versus/championship/home-run screens and pause entry — plus the
@@ -150,19 +152,19 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `character_constants.c` | `data_only/data_69C0.c` | 0 (0) | — | Data-only TU of per-character / per-actor constants (`.data 0x69C0-0x8088`), mostly 54-row tables indexed by character: `BatterHitbox`, `ChargePowerConstants`, `hitByPitchHitboxes`, `runnerCharConsts`, `FielderHitboxConsts`, `throwWindupReleaseFrames`, `bodyCheckAnimFrames`, `characterHeightsCm`; also a few per-fielder-position flag bytes and a minigame `UIRecordDescriptor` table. Users across batting, pitching, baserunning, fielding, animation, `roster_init` and the minigames all reach it by symbol. | med |
 | `gameplay_tables.c` | `data_428C` | 0 (0) | — | Field coordinates, bounce, hit-trajectory, fielding and bobble constants; challenge coin tables, `CommonUIFiles_matchEnd` and star power costs (0x5FF4-0x6510, formerly `match_flow_data.c`). Has no `repHeaderData` of its own, like `match_setup/ai_tables.c` and `match_setup/character_constants.c`; whether it is a separate data file or `match_main.c`'s / `match_end.c`'s `.data` is open (no pooled reference decides it). | inferred |
 | `controller_input.c` | `rep_10E8` | 3 (3) | 2,012 | Controller input reading and magnitude interpretation; `resetInputTrackers`. | high |
-| `game_rel_entry.c` | `rep_0` | 0 (0) | — | REL `_prolog`/`_epilog`; a leftover debug mode/stadium picker (`fn_3_258`, whose data still lists Japanese NPB stadium names) and the roster ARAM load (`debugLoadRosters`). | med |
-| `loading_state.c` | `rep_60` | 1 (1) | 632 | `manageLoadingState`. | high |
-| `match_end.c` | `match_flow.c` `0x5B220-0x5C418` + `rep_D68` | 8 (4) | 4,600 | End-of-game screen (`matchEndGameScreenFunction`, `endOfGame_menuControl`), the shared exit-menu helpers used by the pause, practice and minigame menus (`exitMenu_main`, `fn_3_5B220`/`5B368`/`5B408`), challenge coin award (`fn_3_5B41C`) and `startChallengeModeMatch`. Owns the 12-entry jump table at `.data 0x6510`. | med |
-| `match_flow.c` | `auto_00_0005985C` (`0x5C418-0x60768`) + `rep_DB8` | 30 (26) | 17,232 | The in-play state machine: `baseballMatchSimulation`, `newPitch`, `checkIfPlayOver`, `handleDeadBall`, `processScoreChanges`, `inningChange`, `switchHalfInning`, `endOfMatch`, `initializeGame`. | high |
-| `match_loading.c` | `auto_00_0005985C` + `rep_CC8` | 9 (3) | 3,436 | Step-wise in-game / match-end file and ARAM loaders keyed on game mode; `QueueTextToDisplay` event queue; Toy Field character files. | med |
-| `match_main.c` | `match_flow.c` `0x5A684-0x5B220` + `rep_D18` | 9 (8) | 2,972 | Match top level: `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl`, `initGameState`, `initMatchSettingsAndStartLoad`, and the tiny `SetGameStatus`/`resetCount`/`configureTeamsForGame` used across the REL. `Matching`. | med |
-| `match_scene.c` | `rep_1720` + `auto_00_00097144` | 15 (14) | 8,804 | In-match scene orchestration: `manageEventStates` (event/text queue), `animateMatchScene` (per-frame HUD, pause, MVP and scoreboard dispatch), `initMatchHud`, HUD teardown, and the pause menu (controls screen, option list, sub-panel, page indicator, team management). Code-only gap adopted by the header-only `rep_1720` TU. | high |
-| `match_transitions.c` | gap `0x6B4C8` | 6 (5) | 2,524 | Transition loaders used by `match_flow`/`versus_screens` (`loadMVPCharacter`, `loadRunnerActors`, `loadFieldingTeamGraphics`) and `animateShadows_nonBall`. | med |
-| `pause_menu.c` | `rep_1A80` | 22 (9) | 13,256 | Pause controls, position swaps and pitcher and catcher loading. `.data 0xF510-0xFA68` starts at the first table. Leave `0xF50C-0xF510` unassigned for alignment. | high |
+| `game_rel_entry.c` | `rep_0` | 4 (4) | 1,268 | REL `_prolog`/`_epilog`; a leftover debug mode/stadium picker (`fn_3_258`, whose data still lists Japanese NPB stadium names) and the roster ARAM load (`debugLoadRosters`). | med |
+| `loading_state.c` | `rep_60` | 2 (2) | 992 | `manageLoadingState`. | high |
+| `match_end.c` | `match_flow.c` `0x5B220-0x5C418` + `rep_D68` | 8 (8) | 4,600 | End-of-game screen (`matchEndGameScreenFunction`, `endOfGame_menuControl`), the shared exit-menu helpers used by the pause, practice and minigame menus (`exitMenu_main`, `fn_3_5B220`/`5B368`/`5B408`), challenge coin award (`fn_3_5B41C`) and `startChallengeModeMatch`. Owns the 12-entry jump table at `.data 0x6510`. | med |
+| `match_flow.c` | `auto_00_0005985C` (`0x5C418-0x60768`) + `rep_DB8` | 30 (30) | 17,232 | The in-play state machine: `baseballMatchSimulation`, `newPitch`, `checkIfPlayOver`, `handleDeadBall`, `processScoreChanges`, `inningChange`, `switchHalfInning`, `endOfMatch`, `initializeGame`. | high |
+| `match_loading.c` | `auto_00_0005985C` + `rep_CC8` | 9 (9) | 3,436 | Step-wise in-game / match-end file and ARAM loaders keyed on game mode; `QueueTextToDisplay` event queue; Toy Field character files. | med |
+| `match_main.c` | `match_flow.c` `0x5A684-0x5B220` + `rep_D18` | 9 (9) | 2,972 | Match top level: `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl`, `initGameState`, `initMatchSettingsAndStartLoad`, and the tiny `SetGameStatus`/`resetCount`/`configureTeamsForGame` used across the REL. `Matching`. | med |
+| `match_scene.c` | `rep_1720` + `auto_00_00097144` | 15 (15) | 8,804 | In-match scene orchestration: `manageEventStates` (event/text queue), `animateMatchScene` (per-frame HUD, pause, MVP and scoreboard dispatch), `initMatchHud`, HUD teardown, and the pause menu (controls screen, option list, sub-panel, page indicator, team management). Code-only gap adopted by the header-only `rep_1720` TU. | high |
+| `match_transitions.c` | gap `0x6B4C8` | 6 (6) | 2,524 | Transition loaders used by `match_flow`/`versus_screens` (`loadMVPCharacter`, `loadRunnerActors`, `loadFieldingTeamGraphics`) and `animateShadows_nonBall`. | med |
+| `pause_menu.c` | `rep_1A80` | 22 (22) | 13,256 | Pause controls, position swaps and pitcher and catcher loading. `.data 0xF510-0xFA68` starts at the first table. Leave `0xF50C-0xF510` unassigned for alignment. | high |
 | `roster_init.c` | `rep_1188` | 7 (7) | 7,700 | Roster setup — stats into the in-memory batter/pitcher/fielder structs. | high |
 | `scene_skip.c` | `auto_00_0006C854` | 3 (3) | 1,332 | `checkForButtonPressToSkip` (first player to press a skip button, human/CPU and minigame-slot aware), its inlined per-player test `isSkipButtonPressedForPlayer`, and `rumblePlayer`. No .rodata of its own, so it may originally belong to a neighbouring TU. | med |
-| `transition_init.c` | `rep_1038` | 7 (5) | 1,388 | Transition initialisation, inning-end reset, non-minigame graphics. | med |
-| `versus_screens.c` | `rep_A00` | 20 (9) | 11,608 | Versus screen, championship screen, home-run trot, post-replay celebrations. Owns `.data 0x1D28-0x3C40` (`AnimSetupEntry` table, home-run camera scene IDs, `vsSituations`, matchup table). | high |
+| `transition_init.c` | `rep_1038` | 7 (7) | 1,388 | Transition initialisation, inning-end reset, non-minigame graphics. | med |
+| `versus_screens.c` | `rep_A00` | 20 (19) | 11,608 | Versus screen, championship screen, home-run trot, post-replay celebrations. Owns `.data 0x1D28-0x3C40` (`AnimSetupEntry` table, home-run camera scene IDs, `vsSituations`, matchup table). | high |
 
 ## replay/ — 2 files, 13 fns (12 named)
 
@@ -171,22 +173,22 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `replay_inputs.c` | `rep_1330` | 7 (6) | 4,720 | Replay trigger and playback: `determineIfReplayShouldPlay`, skip button, restore the `g_Stats` snapshot, save live structs, per-frame input playback (`useReplayInputs`). | high |
 | `replay_state.c` | `auto_00_0007CE90` | 6 (6) | 2,316 | `replay_update`, snapshot of every game struct into `g_Stats` at the start of the play (`PlaySnapshot`), last-play stats, per-frame replay input recording. | high |
 
-## stats/ — 4 files, 49 fns (42 named)
+## stats/ — 4 files, 49 fns (48 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `run_scoring.c` | `auto_00_0009C578` | 1 (1) | 860 | `runScored`: score, go-ahead/comeback, pitcher runs-allowed bookkeeping. | high |
 | `stat_book.c` | `rep_3BD8` + `auto_00_0015C5F4` | 11 (11) | 12,160 | Post-game stat book: `compileStatsForBook` (per-player batting/pitching page totals), `drawBookNumbers`, the page/team/scroll state machine (`statBook_init`/`_update`), MVP banner and MVP scoreboard scenes, `animateMVP_GameEnd`. `rep_3BD8` owned only the repHeaderData .rodata block; this code-only gap sits at the matching place in .text order and uses no float constants, so it is that TU's code. `.data 0x273E0-0x27C98` starts at the first UI record. `0x273DC-0x273E0` is an alignment gap. | high |
 | `stat_lookups.c` | `auto_00_0006D4A0` | 3 (3) | 368 | Per-player stat lookups: `getAdjustedPitcherStamina`, `checkFieldingStat`, `calculateChemistry`. | high |
-| `stat_tracking.c` | `auto_00_000759BC` + `rep_12D0` + `auto_00_0007976C` | 34 (27) | 25,188 | Everything the match counts: stats per at-bat result, steals and pickoffs, MVP, winning/losing/save pitcher, bookkeeping after a play (errors, forced-out targeting, total bases), pitch counts, new-inning resets, `initializeStats`. One file, because the demos inline functions across the three parts. | high |
+| `stat_tracking.c` | `auto_00_000759BC` + `rep_12D0` + `auto_00_0007976C` | 34 (33) | 25,188 | Everything the match counts: stats per at-bat result, steals and pickoffs, MVP, winning/losing/save pitcher, bookkeeping after a play (errors, forced-out targeting, total bases), pitch counts, new-inning resets, `initializeStats`. One file, because the demos inline functions across the three parts. | high |
 
-## challenge/ — 1 file, 22 fns (20 named)
+## challenge/ — 1 file, 22 fns (all named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `star_missions.c` | `rep_3DA8` + `auto_00_001658F0` | 22 (20) | 23,384 | Challenge-mode star missions (quantity-based, offensive, whole-game, per-pitch tracking, mercy recruiting) and scout-flag missions (`shouldScoutMissionBeEnabled`, `decideScoutFlagMission`, reward assignment). | high |
+| `star_missions.c` | `rep_3DA8` + `auto_00_001658F0` | 22 (22) | 23,384 | Challenge-mode star missions (quantity-based, offensive, whole-game, per-pitch tracking, mercy recruiting) and scout-flag missions (`shouldScoutMissionBeEnabled`, `decideScoutFlagMission`, reward assignment). | high |
 
-## stadium/ — 11 files, 373 fns (120 named)
+## stadium/ — 11 files, 384 fns (374 named)
 
 **The five `sta_c*.c` filenames are CONFIRMED original filenames, not
 inferences.** Each of those units emits its own source filename as an
@@ -213,43 +215,43 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FCC` ends where `pitcher_fire_effect.c` begins. | high |
-| `sta_c1.c` | `rep_1FD8` | 49 (14) | 31,256 | Bowser Castle — thwomps, fireballs, star pads, screen shake. Filename inferred from the `sta_c<STADIUM_ID>` pattern. | high (name: inferred) |
-| `sta_c2.c` | `sta_c2` | 88 (23) | 53,608 | Wario Palace — chain chomp state machine, sand/star hazards, haze texture. | high |
-| `sta_c3.c` | `rep_2998` | 32 (15) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`parkPlant_drawShadows`). | high (name: inferred) |
-| `sta_c4.c` | `sta_c4` | 27 (2) | 14,612 | Peach Garden (`loadPeachGarden`). | med |
-| `sta_c5.c` | `sta_c5` | 72 (28) | 42,004 | DK Jungle — Klaptrap AI (roam/chase/launched), barrel cannon, barrel physics. | high |
-| `sta_c6.c` | `sta_c6` | 32 (4) | 14,496 | Toy Field (`loadToyField`, object collisions). | med |
-| `stadium_draw.c` | `rep_1C0` | 14 (3) | 9,564 | Stadium and stadium-object drawing, inning score display. | med |
-| `stadium_framework.c` | `rep_1D58` | 39 (23) | 8,800 | Shared framework: object/hazard loading, bounding boxes, collision triangles, lighting. Used by all stadiums. | high |
-| `stadium_scoreboard_digits.c` | `rep_4138` | 9 (2) | 2,964 | In-stadium scoreboard digits: world-space quads for score, inning and ball/strike/out (`scoreboardDigits_update`); only Mario Stadium (`sta_c0`) calls it. | med |
-| `stadium_star.c` | `rep_23E8` | 3 (2) | 368 | The stadium star: `stadiumStar_award` (called by every hazard stadium — Wario Palace, Peach Garden, DK Jungle, Bowser Castle, Yoshi Park) spawns the star at the hit position, plays the star sound and gives the batting team a star (max 5); `stadiumStar_update` drifts and spins it for 80 frames. No filename string in the binary, so the name is descriptive. | high |
+| `sta_c0.c` | `sta_c0` | 8 (8) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FCC` ends where `pitcher_fire_effect.c` begins. | high |
+| `sta_c1.c` | `rep_1FD8` | 49 (49) | 31,256 | Bowser Castle — thwomps, fireballs, star pads, screen shake. Filename inferred from the `sta_c<STADIUM_ID>` pattern. | high (name: inferred) |
+| `sta_c2.c` | `sta_c2` | 88 (85) | 53,608 | Wario Palace — chain chomp state machine, sand/star hazards, haze texture. | high |
+| `sta_c3.c` | `rep_2998` | 32 (32) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`parkPlant_drawShadows`). | high (name: inferred) |
+| `sta_c4.c` | `sta_c4` | 27 (26) | 14,612 | Peach Garden (`loadPeachGarden`). | med |
+| `sta_c5.c` | `sta_c5` | 73 (70) | 42,136 | DK Jungle — Klaptrap AI (roam/chase/launched), barrel cannon, barrel physics. | high |
+| `sta_c6.c` | `sta_c6` | 32 (32) | 14,496 | Toy Field (`loadToyField`, object collisions). | med |
+| `stadium_draw.c` | `rep_1C0` | 24 (24) | 12,124 | Stadium and stadium-object drawing, inning score display. | med |
+| `stadium_framework.c` | `rep_1D58` | 39 (36) | 8,800 | Shared framework: object/hazard loading, bounding boxes, collision triangles, lighting. Used by all stadiums. | high |
+| `stadium_scoreboard_digits.c` | `rep_4138` | 9 (9) | 2,964 | In-stadium scoreboard digits: world-space quads for score, inning and ball/strike/out (`scoreboardDigits_update`); only Mario Stadium (`sta_c0`) calls it. | med |
+| `stadium_star.c` | `rep_23E8` | 3 (3) | 368 | The stadium star: `stadiumStar_award` (called by every hazard stadium — Wario Palace, Peach Garden, DK Jungle, Bowser Castle, Yoshi Park) spawns the star at the hit position, plays the star sound and gives the batting team a star (max 5); `stadiumStar_update` drifts and spins it for 80 frames. No filename string in the binary, so the name is descriptive. | high |
 
-## minigame/ — 15 files, 648 fns (601 named)
+## minigame/ — 15 files, 648 fns (647 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `barrel_batter.c` | `rep_34B0` | 39 (19) | 21,384 | Barrel selection/replacement, hit scoring. | high |
+| `barrel_batter.c` | `rep_34B0` | 39 (39) | 21,384 | Barrel selection/replacement, hit scoring. | high |
 | `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6B8` holds an unused byte, the firework toggle and an unreferenced block that could also belong to a neighbour. | high |
 | `chain_chomp_sprint.c` | `rep_36D8` | 37 (37) | 21,684 | Chain Chomp Sprint. | med |
 | `kinoko.c` | `stadium/kinoko.c` | 15 (14) | 13,260 | The power-up ribbon effect: six colour-cycling ribbons trail from a powered-up minigame player's hands, torso, head and feet, plus a pulsing TEV glow layer. Called only by Star Dash and Chain Chomp Sprint. | high |
 | `minigame_effects.c` | *(unchanged)* | 125 (125) | 68,304 | Shared effects and pitching-machine animation: 187 `rand`, `allocParticleEffect`, `GXSetBlendMode`/`ZMode`, `sin`/`cos`, 17 calls to `pitchingMachinePitching`. Named functions span Barrel Batter, Wall Ball and Bob-omb Derby, so this is common effect code rather than one minigame. | inferred |
-| `minigame_fielder_anim.c` | `rep_2940` | 9 (8) | 5,624 | Minigame fielder animations, Toy Field coin models, character-select and results fielder placement. | med |
-| `minigame_framework.c` | `rep_31A0` | 59 (58) | 38,392 | Shared minigame state machine: mode dispatch on `GAME_STATUS`, character select, stadium load, grand-prix ordering, rankings and coin awards, and the per-minigame constant tables in its `.data`. | high |
+| `minigame_fielder_anim.c` | `rep_2940` | 9 (9) | 5,624 | Minigame fielder animations, Toy Field coin models, character-select and results fielder placement. | med |
+| `minigame_framework.c` | `rep_31A0` | 59 (59) | 38,392 | Shared minigame state machine: mode dispatch on `GAME_STATUS`, character select, stadium load, grand-prix ordering, rankings and coin awards, and the per-minigame constant tables in its `.data`. | high |
 | `minigame_winner_spotlight.c` | `data_only/rep_3CE0` | 7 (7) | 3,332 | Minigame results spotlight: the screen dims, then up to four light beams (sized per character) with ground discs come down on the winners. `minigame_fielder_anim.c` starts it (`minigameWinnerSpotlight_start`, `_show` next to `minigameWinnerStars_spawn`), `scene_effects.c` queues the draw each frame while it is active (`_queue` -> `_draw`), and `minigame_framework.c` / `toy_field.c` stop it next to `minigameWinnerStars_stop`. `_clearDepth` resets the depth buffer with a full-screen quad. | med |
-| `minigame_hud.c` | `hud/rep_3448` | 70 (65) | 66,516 | Score panels, timers, banners and icons. The result display and its encoder now start this unit at `.text 0x11D780`. The first table is `hudPlayerPositions` at `.data 0x226E0`. | high |
+| `minigame_hud.c` | `hud/rep_3448` | 70 (70) | 66,516 | Score panels, timers, banners and icons. The result display and its encoder now start this unit at `.text 0x11D780`. The first table is `hudPlayerPositions` at `.data 0x226E0`. | high |
 | `minigame_models.c` | `rep_3310`, then `pitching_machine.c` | 60 (60) | 28,900 | Load, update and unload models for all minigames. The shared archive loader ends at `.text 0x11D780`. The last model constant at `.data 0x226DC` precedes the HUD tables. | med |
 | `piranha_panic.c` | `rep_37A8` | 36 (36) | 22,292 | Piranha Panic. | med |
 | `star_dash.c` | `rep_3520` | 71 (71) | 39,092 | Star Dash. | med |
-| `toy_field.c` | `rep_28A8` | 37 (36) | 31,832 | Toy Field gameplay — points, ball state, inning transitions, pause. | high |
-| `toy_field_hud.c` | `rep_2BF8` | 26 (8) | 20,112 | Toy Field off-screen character indicator. | high |
+| `toy_field.c` | `rep_28A8` | 37 (37) | 31,832 | Toy Field gameplay — points, ball state, inning transitions, pause. | high |
+| `toy_field_hud.c` | `rep_2BF8` | 26 (26) | 20,112 | Toy Field off-screen character indicator. | high |
 | `wall_ball.c` | `rep_3290` | 29 (29) | 13,060 | Wall breaking/replacement, AI pitching, pitcher rotation. | high |
 
 The [minigame split](splits.md#minigame-hud-in-gamerel) moves eight functions
 from the model unit to the HUD. Both units remain `NonMatching`. The split
 follows the result screen calls and the table references.
 
-## practice/ — 10 files, 105 fns (91 named)
+## practice/ — 9 files, 115 fns (113 named)
 
 Every practice function is now in a practice unit: menus, the
 practice modes (batting, fielding, pitching, baserunning, free fielding),
@@ -257,13 +259,13 @@ guided instructions and pause handling, and the scene/HUD code.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `baserunning_practice.c` | `rep_1C68` + unassigned `.text` | 6 (4) | 2,352 | Baserunning practice setup, control, level completion and transition helpers. The contiguous code and header table support this grouping; the original TU boundary is inferred. | med |
+| `baserunning_practice.c` | `rep_1C68` + unassigned `.text` | 6 (5) | 2,352 | Baserunning practice setup, control, level completion and transition helpers. The contiguous code and header table support this grouping; the original TU boundary is inferred. | med |
 | `batting_practice.c` | `rep_1AD0` + unassigned `.text` | 12 (12) | 3,484 | Batting practice state machine, play setup, success tests and completion tracking. Owns `g_Practice`. | high |
 | `fielding_practice.c` | `rep_1B20` + unassigned `.text` | 16 (15) | 4,436 | Fielding practice state machine, the hit of each play, AI swing decision and completion tracking. | high |
 | `free_fielding_practice.c` | `rep_3A98` + tail of old `practice_scene.c` | 8 (8) | 2,568 | Free fielding practice: load, switcher, control, memory reset. | high |
 | `guided_practice.c` | `rep_1B70` + unassigned `.text` | 28 (28) | 11,556 | Guided instructions, practice pause/menu controls, input reset and CPU input playback, `transitionToPlayerControl`, the per-frame dispatcher `practiceSimulation`, and practice screen, roster and character loading. | high |
-| `pitching_practice.c` | `rep_1C18` + unassigned `.text` | 14 (4) | 4,608 | Pitching practice ball control and state machine. | med |
-| `practice_menu.c` | `rep_1BC8` + unassigned `.text` | 9 (8) | 5,288 | Practice main/sub menu state handling, character-select menu and its cursor update, menu screen switching. Owns the three jump tables at `.data 0x10A30-0x10A90`. | med |
+| `pitching_practice.c` | `rep_1C18` + unassigned `.text` | 14 (14) | 4,608 | Pitching practice ball control and state machine. | med |
+| `practice_menu.c` | `rep_1BC8` + unassigned `.text` | 9 (9) | 5,288 | Practice main/sub menu state handling, character-select menu and its cursor update, menu screen switching. Owns the three jump tables at `.data 0x10A30-0x10A90`. | med |
 | `practice_model_load.c` | `data_only/rep_3E00` | 2 (2) | 616 | Practice-mode model load: `practiceModel_loadStep` (polled by the practice loading flow `loadPracticeFiles` in `match_loading.c`, which `match_main.c` installs only for `GAME_TYPE_PRACTICE`) ARAM-loads one packed file (actor layout, geometry, texture, animation) and `practiceModel_setup` unpacks it into a one-actor `hugeAnimStruct` model table. Which model it is has not been identified. | inferred |
 | `practice_scene.c` | `rep_3A48` + unassigned `.text` | 20 (20) | 12,140 | Practice instructions, goal HUD, menus' scene updates and HUD drawing. | high |
 
@@ -435,9 +437,9 @@ would leave no trace there.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `yd_step.c` | `rep_0200` | 7 (3) | 344 | Scene-dispatch state machine for the whole menu REL. `currentScreenFunctionChooser` steps the active screen by indexing the 18-entry `pCurrentScreenControlFunction` table (`.data:0x138`) with the current screen ID; `changeScreenVariables` performs a transition by shifting the current screen/state into the previous screen/state slots and resetting the state. Also holds the small step stubs the table points at, including `removedStep`, the panic stub wired into the two table slots whose screens were cut. | high |
-| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenu_update` is an 11-state sub-dispatcher it delegates to. Also holds `randomizeMatchSetup` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
-| `dictionary.c` | `rep_0A58` + `text_5597C` + tail of `text_53408` | 21 (0) | 12,288 | Dictionary screen, slot 7. `fn_2_54BB0` implements 11 kana tabs over 231 entries. It schedules `fn_2_549B4`. Three functions now precede the dispatcher and 17 row callbacks follow it. See the naming note below. | high (external verification) |
+| `yd_step.c` | `rep_0200` | 7 (7) | 344 | Scene-dispatch state machine for the whole menu REL. `currentScreenFunctionChooser` steps the active screen by indexing the 18-entry `pCurrentScreenControlFunction` table (`.data:0x138`) with the current screen ID; `changeScreenVariables` performs a transition by shifting the current screen/state into the previous screen/state slots and resetting the state. Also holds the small step stubs the table points at, including `removedStep`, the panic stub wired into the two table slots whose screens were cut. | high |
+| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (14) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenu_update` is an 11-state sub-dispatcher it delegates to. Also holds `randomizeMatchSetup` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
+| `dictionary.c` | `rep_0A58` + `text_5597C` + tail of `text_53408` | 46 (42) | 20,364 | Dictionary screen, slot 7. `fn_2_54BB0` implements 11 kana tabs over 231 entries. It schedules `fn_2_549B4`. Three functions now precede the dispatcher and 17 row callbacks follow it. See the naming note below. | high (external verification) |
 
 `yd_step.c` is the one file in the tree whose name is not an inference at all: the
 original filename survives verbatim in the shipped binary, as the first argument of
@@ -496,17 +498,17 @@ category sibling in this REL.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `options_saveSettings`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
+| `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (8) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `options_saveSettings`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
 | `model_state_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
-| `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `challenge_applyResultAndCheckCleared` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
+| `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (3) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `challenge_applyResultAndCheckCleared` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
 ### captain_select/ — 3 files, 58 fns (18 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `captain_select.c` | `rep_04B0` | 17 (10) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
-| `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `captainSelect_loadChallengeCaptainRoster`, `captainSelect_initState`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
-| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`captainSelectLoad_loadQueuedModelsTask`/`captainSelectLoad_loadInitialModelsTask`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`captainSelectLoad_applyActorAnims`, `captainSelectLoad_applyVisibleActorAnims`, `fn_2_1937C`). | med |
+| `captain_select.c` | `rep_04B0` | 17 (17) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
+| `teamselect.c` | `rep_0438` | 19 (19) | 9,932 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `captainSelect_loadChallengeCaptainRoster`, `captainSelect_initState`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
+| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (25) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`captainSelectLoad_loadQueuedModelsTask`/`captainSelectLoad_loadInitialModelsTask`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`captainSelectLoad_applyActorAnims`, `captainSelectLoad_applyVisibleActorAnims`, `fn_2_1937C`). | med |
 
 `captainSelect*` is a distinct symbol family from the much larger
 `characterSelect*`/`css*` one — `characterSelectBPress` (the CSS B handler) can return *to* captain
@@ -704,9 +706,9 @@ completely disjoint, with nothing shared or common between them.
 
 | module | what it is | units | source tree | state |
 |---|---|---|---|---|
-| `main` | the DOL | 480 named + ~600 `auto_*` | `libs/` (`Dolphin`, `PowerPC_EABI_Support`, `TRK_MINNOW_DOLPHIN`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
-| `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
-| `menus` | menu REL | 75 | `src/menus/**` | 55 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
+| `main` | the DOL | 113 of the game's own, plus the libraries | `libs/` (`Dolphin`, `PowerPC_EABI_Support`, `TRK_MINNOW_DOLPHIN`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | 886 functions in `src/main`. All of it matches, libraries included. |
+| `game` | match REL | 104 | `src/game/**` | 2,404 functions in 101 files; 3 files hold only data. Sorted into the 17 folders documented above. All match. |
+| `menus` | menu REL | 52 | `src/menus/**` | 1,228 functions in 45 files; 7 files hold only data. All match. `captain_select/` includes the debug unlock menu. |
 | `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | all 13 units match; named for the root menu's tools in the 2026-12-17 naming round (the table of renamed units above), with the stadium viewer's two files in `stadium_viewer/`; `hand_track.c` was `rep_7920.c` until 2026-12-22 |
 
 ### DOL loader and movie playback
@@ -812,18 +814,17 @@ in-match screens, the pause menu, practice mode — not menu-REL code that ended
 in the wrong folder. The split config assigns every one of those units to the
 `game` module, and no split path is declared by two modules.
 
-## src/main/text — the DOL text engine (3 files, 17 fns incl. 5 without C)
+## src/main/text — the DOL text engine (3 files, 19 fns)
 
 The pool of 30 `ScreenText` blocks at `0x80366B18` and everything that fills,
 measures, draws and frees them (main.dol `.text` 0x8000F150-0x80011000).
 Identified from the Ghidra-named functions, the shared `screenTextArray`
 accesses, and Rio's live-RE documentation of the engine. `text.c` is one
-translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
-17 functions are fully matched, 5 have no C yet.
+translation unit (see `docs/splits.md`, "The text engine is one unit"). All of it matches.
 
 | file | was | fns | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7644 | `initDiscErrorTexture`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `text_startLetterReveal`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
+| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7,644 | `initDiscErrorTexture`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `text_startLetterReveal`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
 | `text_draw_conditional.c` | `File_0x80010f2c.c` | 1 | 116 | `drawTextGroup` — gating wrapper around the draw pass. | high |
 | `text_init.c` | `File_0x80010fa0.c` | 1 | 96 | `initTextRendering`. | high |
 
@@ -834,18 +835,18 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `libs/Dolphin/src` | 189 | GameCube SDK, organised by library: `os` (24), `MSL_C` (59), `TRK_MINNOW_DOLPHIN` (28), `card` (16), `gx` (15), `dvd` (8), `mtx` (7), `Runtime` (6), `gba` (4), `dsp` (3), plus `ai`/`ar`/`exi`/`si`/`vi`/`pad`/`thp`/`gd`/`db`/`base`. |
 | `libs/Musyx/src` | 26 | MusyX audio engine — synth (`synth*.c`, `seq*.c`), hardware/DSP (`hw_*.c`), effects (`reverb*.c`, `chorus_fx.c`), streaming. |
 | `libs/C3/src/texPalette`, `libs/C3/src/structures` | 4 | The SDK `texPalette.c` (`TEXGet`) and `structures` modules (`List.c`: `DSInitList`/`DSInsertListObject`; `dolphinString.c`: `Strcmp`; `Tree.c`: `DSInitTree`/`DSInsertBranchBelow`), main.dol `.text` `0x80091450-0x80091608`; replaces `Unknown/File_0x80091450.c`. |
-| `libs/C3/src/actor` | 2 | `act.c` (the actor: `ACTSort`, layout loading, bone matrices, shadow-pass bone update; main.dol `.text` `0x800B2AC8-0x800B4A44`, `NonMatching`) and `actorAnim.c` (per-bone animation control: `AnimateActorBones`, `ACTSetAnimation`; `0x800B4A44-0x800B4E9C`, `Matching`). Replace `Unknown/File_0x800b2ac8 ... 4908.c`. |
+| `libs/C3/src/actor` | 2 | `act.c` (the actor: `ACTSort`, layout loading, bone matrices, shadow-pass bone update; main.dol `.text` `0x800B2AC8-0x800B4A44`, `Matching`) and `actorAnim.c` (per-bone animation control: `AnimateActorBones`, `ACTSetAnimation`; `0x800B4A44-0x800B4E9C`, `Matching`). Replace `Unknown/File_0x800b2ac8 ... 4908.c`. |
 | `libs/C3/src/anim` | 2 | `animBank.c` (`ANIMGet`, `ANIMGetSequence`, `ANIMGetTrackFromSequence`, `ANIMGetKeyFrameFromTrack`; `Matching`) and `animPipe.c` (the `Do*Animation` interpolators, `ANIMTick`, `ANIMBind`; main.dol `.text` `0x800B516C-0x800B79D0`; `Matching`). The binary names the second one: its `OSPanic` strings say `animPipe.c`. |
-| `libs/C3/src/actor/boneAnim.c` | 1 | `ACTSetBoneTrack` (`0x800B79D0-0x800B7D3C`, stub). Listed with `libs/C3/src/actor` above. |
-| `libs/C3/src/geoPalette` | 3 | `DisplayObject.c` (the display-object renderer, `0x800B993C-0x800BCB44`, 21 functions, `Matching`, built with `GC/2.6`), `normalTable.c` (the 254-normal table and its quantize byte, `Matching`) and `geoPalette.c` (`LoadGeoPalette`, the geometry-palette pointer fixups, `0x800BCB44-0x800BD1F0`, `NonMatching`). |
+| `libs/C3/src/actor/boneAnim.c` | 1 | `ACTSetBoneTrack` (`0x800B79D0-0x800B7D3C`, `Matching`). Listed with `libs/C3/src/actor` above. |
+| `libs/C3/src/geoPalette` | 3 | `DisplayObject.c` (the display-object renderer, `0x800B993C-0x800BCB44`, 21 functions, `Matching`, built with `GC/2.6`), `normalTable.c` (the 254-normal table and its quantize byte, `Matching`) and `geoPalette.c` (`LoadGeoPalette`, the geometry-palette pointer fixups, `0x800BCB44-0x800BD1F0`, `Matching`). |
 | `libs/C3/src/skinning`, `libs/C3/src/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
 | `libs/C3/src/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`setCullFrustum`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
 | `src/main/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
 | `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, the render-state and projection setters and the per-frame draw callback `drawSpriteLayer`; main.dol `.text` `0x800B0D28-0x800B2AC8`, 23 functions, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`addShadowBoundsPoint`, `DrawShadows`/`GetDrawShadows`/`getShadowState`, `loadShadowTlut` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
+| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`addShadowBoundsPoint`, `DrawShadows`/`GetDrawShadows`/`getShadowState`, `loadShadowTlut` and eight more functions; main.dol `.text` `0x800BDE8C-0x800BF074`, `Matching`); address-named because the binary gives no file name. |
 | `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `loadLineupCharacters`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initMirrorBoneMap`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `Matching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/game_settings_init.c` and `file/aram_stack.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
 The MetroTRK file traps are in `libs/TRK_MINNOW_DOLPHIN/src/targsupp.s`.
@@ -903,20 +904,6 @@ belong in struct definitions rather than in `symbols.txt`.
 
 So a Ghidra import is not the way to more DOL addresses. The addresses are
 already here.
-
-## Earlier work estimates
-
-Use `build/GYQE01/report.json` for current counts. The following ranking
-predates the minigame and HUD splits.
-
-Ranked by un-decompiled bytes in files that contain code, the largest gaps are
-`minigame/minigame_effects.c` (123 fns, 4 named), `camera/camera_script.c` (56/6),
-`minigame/minigame_hud.c` (38/1), `minigame/minigame_models.c` (55/2) and
-`minigame/star_dash.c` (69/5).
-
-Four of those five are also the weakest-evidence rows in this document — the
-uncertainty and the work have the same cause, and naming them would firm up the
-map as much as it would advance the decomp.
 
 ## Shared DOL data
 
