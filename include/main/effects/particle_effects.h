@@ -55,7 +55,8 @@ typedef struct ParticleNode {
     /*0x4A*/ s16 life;
     /*0x4C*/ u8 kind;
     /*0x4D*/ u8 texIndex;
-    /*0x4E*/ u8 _4E[2];
+    /*0x4E*/ u8 uvIndex; // first corner's row in particleQuadTexCoords (drawParticleQuad)
+    /*0x4F*/ u8 _4F;
     /*0x50*/ f32 sizeStep;
     /*0x54*/ s32 alphaStep;
     /*0x58*/ u8 _58[8];

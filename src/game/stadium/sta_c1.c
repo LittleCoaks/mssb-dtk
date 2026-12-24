@@ -829,7 +829,7 @@ void thwomp_initSmoke(HazardParticleGroup* handle, StadiumObject* obj) {
         p->pos.z = handle->targetPos->z;
         p->delay = i / 4;
         p->texIndex = CASTLE_TEX_SMOKE;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->colorR = p->colorG = p->colorB = 0x7F;
         p->alpha = 0x99;
         p->life = 1;
@@ -1264,7 +1264,7 @@ void castleFireball_initTrail(HazardParticleGroup* handle, StadiumObject* obj) {
         p->delay = i;
         i += 4;
         p->texIndex = CASTLE_TEX_FIREBALL_TRAIL;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->colorB = 0xFF;
         p->colorG = 0xFF;
         p->colorR = 0xFF;
@@ -1414,7 +1414,7 @@ void castleFireball_initUpwardExplosion(HazardParticleGroup* handle, Vec pos) {
         p->sizeX = p->sizeY = 4.4f;
         p->delay = i / 6;
         p->texIndex = CASTLE_TEX_EXPLOSION;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->colorR = p->colorG = p->colorB = p->alpha = 0xFF;
         p->life = 1;
         i++;
@@ -1488,7 +1488,7 @@ void castleFireball_initExplosion(HazardParticleGroup* handle, StadiumObject* ob
         p->sizeX = p->sizeY = 4.4f;
         p->delay = i / 6;
         p->texIndex = CASTLE_TEX_EXPLOSION;
-        p->_4E = 0;
+        p->uvIndex = 0;
         p->colorR = p->colorG = p->colorB = p->alpha = 0xFF;
         p->life = 1;
         i++;
@@ -1732,7 +1732,7 @@ void castleFlame_init(HazardParticleGroup* handle, u8 idx) {
         p->alpha = alpha;
         p->lifeSpan = p->life = rand() % 24 + 72;
         p->texIndex = CASTLE_TEX_FLAME;
-        p->_4E = 0;
+        p->uvIndex = 0;
         i += 4;
     }
 }

@@ -108,8 +108,8 @@ typedef struct _GardenSprayParticle {
     /*0x48*/ s16 age;
     /*0x4A*/ s16 lifetime;
     /*0x4C*/ u8 _4C;
-    /*0x4D*/ u8 _4D;
-    /*0x4E*/ u8 _4E;
+    /*0x4D*/ u8 texIndex;
+    /*0x4E*/ u8 uvIndex;
     /*0x4F*/ u8 index;
 } GardenSprayParticle; // size: 0x50
 
@@ -1264,8 +1264,8 @@ void peachGarden_initFountainSpray(GardenSprayEmitter* emitter) {
         p->color[0] = 0xFF;
         p->alpha = 0xFF;
         p->lifetime = 0x80;
-        p->_4D = 0x1B;
-        p->_4E = 0;
+        p->texIndex = 0x1B;
+        p->uvIndex = 0;
     }
 }
 

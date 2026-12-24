@@ -71,7 +71,7 @@ typedef struct _MGParticle {
     /*0x4A*/ s16 life;
     /*0x4C*/ u8 kind;
     /*0x4D*/ u8 texIndex;
-    /*0x4E*/ u8 _4E;
+    /*0x4E*/ u8 uvIndex;
     /*0x4F*/ union {
         /* Chain chomp item sparkles: the item the sparkle belongs to, 0xFF for none. */
         u8 item;
@@ -114,7 +114,7 @@ typedef struct _MGFollowParticle {
     /*0x4A*/ s16 life;
     /*0x4C*/ u8 kind;
     /*0x4D*/ u8 texIndex;
-    /*0x4E*/ u8 _4E;
+    /*0x4E*/ u8 uvIndex;
 } MGFollowParticle;
 
 typedef struct _MGActor {

@@ -414,6 +414,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 - Particle group type ids (0xF, 0xC, 0xA, 9, 6, 5, 4, ...) and priorities (0x80, 0x11, 0x12, 0x10) are enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 are unknown. The type-9 and type-0xA groups have no payload struct (raw +0x18/+0x24/+0x30/+0x40).
+- drawParticleQuad reads +0x4D (texIndex) and +0x4E (uvIndex) of every particle passed to it, so those names are settled for the node views in this file, minigame_effects.h, stadium_hazards.h, sta_c4.c, sta_c5.h and ball_fielder_collision.c. +0x4C (`kind`) is not: the shared code never reads it, it is set to 1 at spawn and 0 by the free loops, the minigame effects keep their own sub-kind there, and HazardParticle calls it `index`. DriftParticle, RadialNode, FlareNode, GardenSprayParticle and DKJungleSmokeParticle keep `_4C` because nothing touches it.
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - screenBlurState (updateFireworkLight) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
 - spawnChargeParticles and spawnParticleRing take s32 where callers pass pointers.

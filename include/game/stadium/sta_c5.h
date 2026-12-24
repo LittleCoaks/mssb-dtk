@@ -167,8 +167,8 @@ typedef struct _DKJungleSmokeParticle {
     /*0x48*/ s16 startDelay;
     /*0x4A*/ s16 framesLeft;
     /*0x4C*/ u8 _4C;
-    /*0x4D*/ u8 _4D;
-    /*0x4E*/ u8 _4E;
+    /*0x4D*/ u8 texIndex;
+    /*0x4E*/ u8 uvIndex;
     /*0x4F*/ u8 index;
 } DKJungleSmokeParticle; // size: 0x50
 
