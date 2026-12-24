@@ -2047,7 +2047,8 @@ void barrelBatter_placeExplosionFlash(MGParticle* p) {
 
 // .text:0x14D2C0 size:0x58
 void barrelBatter_attachExplosionToBone(MGParticle* p) {
-    MGActorList* list = *(MGActorList**)((u8*)hugeAnimStruct.actorTables[2] + (p->barrel + 0x10) * 0x90 + 0x34);
+    // entries[barrel + 0x10].actor: indexing the entries adds the table first and loses the lwzx
+    MGActorList* list = *(MGActorList**)((u8*)hugeAnimStruct.actorTables[2] + (p->barrel + 0x10) * sizeof(ActorObjectEntry) + OFFSET_OF(ActorObjectTable, entries[0].actor));
     MGActor* actor = list->actors[p->bone];
 
     p->origin.x = actor->mtx[0][3];

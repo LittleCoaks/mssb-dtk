@@ -361,8 +361,9 @@ void toyfieldSimulation(void) {
 
     g_GameLogic.hudElementLoadingInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
-    // miniGameLatestPoints. Naming the array changes the code, so the offset stays.
-    latest = (s16*)((u8*)&g_Minigame + 0x1898);
+    // Not latest = g_Minigame.miniGameLatestPoints: the compiler then shares one base with the
+    // miniGameLatestPoints[...] update below (lhax in place of lha 0x1898).
+    latest = (s16*)((u8*)&g_Minigame + OFFSET_OF(MiniGameStruct, miniGameLatestPoints));
     g_Minigame._19A1 = 0;
     g_Minigame._1925 = 0;
     latest[0] = 0;
