@@ -1273,7 +1273,7 @@ void pP_SpawnLobbedProjectile(int idx) {
             obj->pos.y = pP_spawnerPositions.points[idx][2].y;
             obj->pos.z = pP_spawnerPositions.points[idx][2].z;
         }
-        obj->_22 = sp->targetPlayer;
+        obj->unused_targetPlayer = sp->targetPlayer;
         fielder = &g_Fielders[sp->targetFielder];
         obj->targetPlayer = sp->targetPlayer;
         dx = pP_fielderStartPositions[g_Minigame.pP_goalIndex[sp->targetPlayer]].x - obj->pos.x;

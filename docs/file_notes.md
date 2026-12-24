@@ -322,6 +322,7 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 - sndEmitter (.bss 0x2138, owned by another TU, declared extern here): the 0x64 gap at 0x1FD0 and the 0xA0 tail at 0x2098 are sized, but their contents are unknown.
 - Magic values with no named constant: 0x3f and 0x7f as sound-control arguments, the 0xa0 time argument in fn_3_903B8, the 3000 default in fadeOutMusicOverFrames, 0xff as a volume in fn_3_902FC, and the 0-4 replay command states in processStreamCommandQueue.
 - someCountDown (0x33, u8) is named from store order, not confirmed.
+- `SoundCrowdEffects._29` is cleared in sound_initMatchSound and counted down during a live ball, but nothing sets it above 0 or reads the count.
 
 ## src/game/sound/sound_bank_loading.c
 
@@ -1011,6 +1012,10 @@ The eight functions match with either setting.
 ## src/menus/captain_select/captain_model_load.c
 
 - Identify the animation sequence 0x6B that marks the captain preview as settled.
+
+## src/menus/captain_select/teamselect.c
+
+- CapSelectState `_20` is read in captainSelect_countFrames (1 counts frames as if player 2 were absent) and switched on in captainSelect_initState (1 to 4 force a one-player game). But captainSelect_resetModelLoadState clears it just before that switch, and nothing sets it to anything else. `_21[]` and `_23[0..1]` are only set to -1.
 
 ## src/menus/captain_select/captain_select.c
 

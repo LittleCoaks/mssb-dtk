@@ -95,7 +95,7 @@ typedef struct _PPProjectile {
     /*0x18*/ f32 gravity;
     /*0x1C*/ s32 targetPlayer;
     /*0x20*/ s16 frames;
-    /*0x22*/ s16 _22; // targetPlayer again, never read
+    /*0x22*/ s16 unused_targetPlayer; // targetPlayer again, never read
     /*0x24*/ s16 _24;
     /*0x26*/ u8 state; // 0 free, 1 straight, 2 lobbed
     /*0x27*/ u8 _27;
