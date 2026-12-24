@@ -13,10 +13,11 @@ request, forks included.
   `read:packages` scope as the Actions secret `GHCR_TOKEN`; the workflow uses
   it in place of the job token when it is set.
 - **Other versions:** the `versions` job splits and rebuilds `GYQJ01`,
-  `GYQP01`, `US_DEMO` and `JP_DEMO`, and runs each one's sha1 check. It skips a
-  version, with a notice, until the build container has its
-  `orig/<VERSION>/sys/main.dol` and `orig/<VERSION>/files/aaaa.dat`. To add
-  one, a maintainer commits those two files to the private build repository.
+  `GYQP01`, `US_DEMO` and `JP_DEMO`, and runs each one's sha1 check. The build
+  container has the files of all four. The job skips a version, with a notice,
+  if the container is missing its `orig/<VERSION>/sys/main.dol` or
+  `orig/<VERSION>/files/aaaa.dat`. To add one, a maintainer commits those two
+  files to the private build repository.
 - **Compile check on every pull request:** `compile.yml` runs on every PR,
   forks included, with no secrets and no game files.
   `tools/compile_check.py` writes a stand-in `config.json` listing every
