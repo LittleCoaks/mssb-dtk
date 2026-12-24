@@ -1192,7 +1192,7 @@ void running_beginFrame_updateTaggedStates(void) {
             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                 runner->taggedState = RUNNER_TAGGED_RUNNING;
             }
-            if (g_FieldingLogic.framesUntilTagCompletes < 5 && runner->actionCode != RUNNER_ACTION_NONE) {
+            if (g_FieldingLogic.framesLeftInTagPlay < 5 && runner->actionCode != RUNNER_ACTION_NONE) {
                 runner->taggedState = RUNNER_TAGGED_IN_ACTION;
 #if VERSION < VERSION_JP // in the demos only a tag on a sliding runner counts for the star mission
                 if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {

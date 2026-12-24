@@ -1645,7 +1645,7 @@ void fielder_tryStartTag(int fielderIndex) {
                         g_FieldingLogic.fielderTagType = FIELDER_TAG_STANDING;
                         g_FieldingLogic.runnerBeingTargettedForOut = i;
                         g_FieldingLogic.tagStage = TAG_STAGE_IN_PROGRESS;
-                        g_FieldingLogic.framesUntilTagCompletes = TAG_COMPLETE_FRAMES;
+                        g_FieldingLogic.framesLeftInTagPlay = TAG_COMPLETE_FRAMES;
                         g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                         g_FieldingLogic.tagStartedInd = 1;
                         goto tagFound;
@@ -1680,7 +1680,7 @@ void fielder_tryStartTag(int fielderIndex) {
                                 }
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagStage = TAG_STAGE_IN_PROGRESS;
-                                g_FieldingLogic.framesUntilTagCompletes = TAG_COMPLETE_FRAMES;
+                                g_FieldingLogic.framesLeftInTagPlay = TAG_COMPLETE_FRAMES;
                                 g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagStartedInd = 1;
                                 goto tagFound;
@@ -1717,7 +1717,7 @@ void fielder_tryStartTag(int fielderIndex) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagStage = TAG_STAGE_IN_PROGRESS;
-                                g_FieldingLogic.framesUntilTagCompletes = TAG_COMPLETE_FRAMES;
+                                g_FieldingLogic.framesLeftInTagPlay = TAG_COMPLETE_FRAMES;
                                 g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagStartedInd = 1;
                                 if (g_FieldingLogic.runnerChasingAfter >= 0) {
@@ -1763,7 +1763,7 @@ void fielder_tryStartTag(int fielderIndex) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagStage = TAG_STAGE_IN_PROGRESS;
-                                g_FieldingLogic.framesUntilTagCompletes = TAG_COMPLETE_FRAMES;
+                                g_FieldingLogic.framesLeftInTagPlay = TAG_COMPLETE_FRAMES;
                                 g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagStartedInd = 1;
                                 if (g_FieldingLogic.runnerChasingAfter >= 0) {
@@ -1807,8 +1807,8 @@ tagFound: // goto: five exits leave nested loops and share this tail
 void fielder_continueTag(int fielderIndex) {
     s8 baseOn;
 
-    if (g_FieldingLogic.framesUntilTagCompletes > 0) {
-        g_FieldingLogic.framesUntilTagCompletes--;
+    if (g_FieldingLogic.framesLeftInTagPlay > 0) {
+        g_FieldingLogic.framesLeftInTagPlay--;
     }
     baseOn = g_FieldingLogic.baseFielderIsOn;
     if (baseOn >= 0) {
@@ -1817,7 +1817,7 @@ void fielder_continueTag(int fielderIndex) {
             g_FieldingLogic.ballHolderTargetBase = -1;
         }
     }
-    if (g_FieldingLogic.framesUntilTagCompletes <= 0) {
+    if (g_FieldingLogic.framesLeftInTagPlay <= 0) {
         g_FieldingLogic.tagStage = TAG_STAGE_COMPLETE;
     }
     if (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING && g_FieldingLogic.tagStage == TAG_STAGE_IN_PROGRESS) {

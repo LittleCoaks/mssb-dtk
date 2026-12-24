@@ -675,7 +675,7 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.chaseTargetBase = -1;
         g_FieldingLogic.runnerBeingTargettedForOut = -1;
         g_FieldingLogic.lastThrowingFielder = FIELDING_POSITION_NONE;
-        g_FieldingLogic.framesUntilTagCompletes = 0;
+        g_FieldingLogic.framesLeftInTagPlay = 0;
         g_FieldingLogic.throwWindupFrames = 0;
         g_FieldingLogic.fieldersWhoCanCatchBall_bitIndicators = 0;
         g_FieldingLogic.liveBallReason = PICKOFF_STEAL_CODE_NONE;
@@ -1575,7 +1575,7 @@ void handleBodyCheck2(int fielderIndex) {
         if (g_Runners[runnerIndex].baseStandingOn >= 0 ||
             g_Runners[runnerIndex].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
             g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_NONE;
-            g_FieldingLogic.framesUntilTagCompletes = 0;
+            g_FieldingLogic.framesLeftInTagPlay = 0;
         }
         return;
     }
@@ -1614,7 +1614,7 @@ void handleBodyCheck2(int fielderIndex) {
         if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_WON) {
             fielder->bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
             g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
-            g_FieldingLogic.framesUntilTagCompletes = BODY_CHECK_FRAMES;
+            g_FieldingLogic.framesLeftInTagPlay = BODY_CHECK_FRAMES;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_BODY_CHECK_WON;
             fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResultThisPlay = BODY_CHECK_RESULT_RUNNER_WON;
@@ -1628,17 +1628,17 @@ void handleBodyCheck2(int fielderIndex) {
             fielder->bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
             fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
-            g_FieldingLogic.framesUntilTagCompletes = runner->actionFrames_countDown;
+            g_FieldingLogic.framesLeftInTagPlay = runner->actionFrames_countDown;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_BODY_CHECK_FAILED;
             g_FieldingLogic.bodyCheckResultThisPlay = BODY_CHECK_RESULT_FIELDER_WON;
             fielder->bodyCheckRunnerNumber = i;
         } else {
             if (runner->actionFrames_countDown < BODY_CHECK_FRAMES) {
                 g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
-                g_FieldingLogic.framesUntilTagCompletes = BODY_CHECK_FRAMES;
+                g_FieldingLogic.framesLeftInTagPlay = BODY_CHECK_FRAMES;
             } else {
                 g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
-                g_FieldingLogic.framesUntilTagCompletes = runner->actionFrames_countDown;
+                g_FieldingLogic.framesLeftInTagPlay = runner->actionFrames_countDown;
             }
         }
 
@@ -2644,16 +2644,16 @@ void setFielderVelocity(int fielderIndex) {
                 dist -= 1.2f;
                 if (g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_4) {
                     dist *= 0.5f;
-                    if (g_FieldingLogic.framesUntilTagCompletes > 0) {
-                        dist /= (f32)g_FieldingLogic.framesUntilTagCompletes;
+                    if (g_FieldingLogic.framesLeftInTagPlay > 0) {
+                        dist /= (f32)g_FieldingLogic.framesLeftInTagPlay;
                     }
                     fielder->currentVelocity = dist;
                 } else {
                     if (dist < 0.0f) {
                         dist = 0.0f;
                     }
-                    if (g_FieldingLogic.framesUntilTagCompletes > 0) {
-                        fielder->currentVelocity = dist / (f32)g_FieldingLogic.framesUntilTagCompletes;
+                    if (g_FieldingLogic.framesLeftInTagPlay > 0) {
+                        fielder->currentVelocity = dist / (f32)g_FieldingLogic.framesLeftInTagPlay;
                     } else {
                         fielder->currentVelocity = dist;
                     }

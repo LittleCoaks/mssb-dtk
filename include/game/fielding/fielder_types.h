@@ -87,7 +87,7 @@ typedef struct {
     /*0x00e6*/ s16 throwWindUpFrameCounter;
     /*0x00e8*/ s16 runnerBeingTargettedForOut;
     /*0x00ea*/ s16 lastThrowingFielder;
-    /*0x00ec*/ s16 framesUntilTagCompletes; // also counts down a body check
+    /*0x00ec*/ s16 framesLeftInTagPlay; // of a tag, a body check or the runner's slide. A sliding runner can be out before it reaches 0
     /*0x00ee*/ s16 framesSincePlayEnded;
     /*0x00f0*/ s16 throwWindupFrames;
     /*0x00f2*/ s16 fieldersWhoCanCatchBall_bitIndicators;
@@ -343,11 +343,12 @@ typedef enum _KNOCKOUT_STATUS {
     /* 2 */ KNOCKOUT_STATUS_DOWN,    // lying down, no movement (knockOutStage2Frames)
 } KNOCKOUT_STATUS;
 
-// g_FieldingLogic.tagStage: how far a tag has got. fielder_ai.c sets it. runner.c calls the runner out only once the tag is complete.
+// g_FieldingLogic.tagStage: how far a tag has got, set in fielder_ai.c. A running or standing runner is out at TAG_STAGE_COMPLETE.
+// A tag on a sliding runner is decided by bodyCheckResult instead, and the out comes while the stage is still TAG_STAGE_IN_PROGRESS.
 typedef enum _TAG_STAGE {
     /* 0 */ TAG_STAGE_NONE,
-    /* 1 */ TAG_STAGE_IN_PROGRESS, // the tag has started: framesUntilTagCompletes counts down
-    /* 2 */ TAG_STAGE_COMPLETE,    // the tag has landed: the runner is out unless he is safe on a base
+    /* 1 */ TAG_STAGE_IN_PROGRESS, // the tag has started
+    /* 2 */ TAG_STAGE_COMPLETE,    // framesLeftInTagPlay has run out
 } TAG_STAGE;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
